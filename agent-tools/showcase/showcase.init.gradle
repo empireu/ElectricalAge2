@@ -1,0 +1,51 @@
+// Runs the client with the showcase in its own game directory, needs a JDK 17 in JAVA_HOME:
+// gradlew runClient -I agent-tools/showcase/showcase.init.gradle -Pshowcase=drivetrain -PshowcaseDirectory=C:/somewhere
+allprojects {
+    afterEvaluate { project ->
+        if (!project.hasProperty('showcase')) {
+            return
+        }
+
+        def directory = new File(project.property('showcaseDirectory').toString()).canonicalFile
+        def client = project.extensions.getByName('minecraft').runs.getByName('client')
+
+        client.workingDirectory directory.path
+        client.property 'eln2.showcase', project.property('showcase').toString()
+        client.property 'eln2.showcaseDirectory', directory.path
+        client.args '--width', '1280', '--height', '720'
+
+        project.gradle.taskGraph.beforeTask { task ->
+            if (task.name != 'runClient') {
+                return
+            }
+
+            def actual = new File(client.workingDirectory).canonicalFile
+            println "SHOWCASE DIRECTORY ${actual}"
+
+            if (actual != directory) {
+                throw new GradleException("The client would run in ${actual} instead of ${directory}")
+            }
+
+            if (project.hasProperty('showcaseDryRun')) {
+                throw new GradleException('Dry run, the client was not started')
+            }
+
+            directory.mkdirs()
+            project.delete(new File(directory, 'saves/showcase'))
+            project.delete(new File(directory, 'screenshots'))
+            new File(directory, 'options.txt').text = [
+                'version:3465',
+                'soundCategory_master:0.0',
+                'pauseOnLostFocus:false',
+                'onboardAccessibility:false',
+                'tutorialStep:none',
+                'narrator:0',
+                'skipMultiplayerWarning:true',
+                'renderDistance:6',
+                'maxFps:60',
+                'enableVsync:false',
+                ''
+            ].join('\n')
+        }
+    }
+}
