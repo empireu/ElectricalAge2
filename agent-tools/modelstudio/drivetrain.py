@@ -1,0 +1,176 @@
+"""Models for the drivetrain parts: gearboxes, flywheel, clutch and hand crank.
+
+python agent-tools/modelstudio/drivetrain.py
+"""
+
+import materials as m
+from studio import Model, Texture, item_model
+
+AXIS = (8, 8, 8)
+SHAFT = 0.7
+
+SHAFT_STEEL = m.brushed(m.STEEL, "z")
+FRAME = m.metal(m.DARK_IRON, grime=0.2)
+CASTING = m.metal(m.IRON, grime=0.2, rivets=9)
+FLANGE = m.metal(m.PALE, grime=0.12)
+
+DIGITS = {
+    "2": ["###", "..#", "###", "#..", "###"],
+    "4": ["#.#", "#.#", "###", "..#", "..#"],
+}
+
+
+def plate(digit):
+    rows = ["yyyyyyyyyyy", "y.........y"]
+    rows += ["y.k..." + line.replace("#", "k") + ".y" for line in DIGITS[digit]]
+    rows += ["y.........y", "yyyyyyyyyyy"]
+    rows[4] = "y.k.k." + rows[4][6:]
+    return rows
+
+
+def pedestal(model, name, z0, z1, width=2.0):
+    model.box(f"{name}_post", (8 - width, 1, z0), (8 + width, 10, z1), FRAME, share="post")
+
+
+def gearbox(name, digit, big_radius):
+    texture = Texture(f"block/gearbox/{name}")
+    body = Model(texture)
+    label = m.decal(CASTING, plate(digit), {"y": m.YELLOW, ".": (188, 182, 166), "k": (28, 28, 30)}, ("east", "west"))
+
+    body.box("base", (2, 0, 1), (14, 1, 15), FRAME)
+    body.box("housing", (3, 1, 4), (13, 12, 12), label)
+    body.box("lid", (2.5, 12, 3.5), (13.5, 13, 12.5), FRAME)
+    body.box("lid_ribs_a", (4, 13, 4.5), (12, 13.5, 5.5), CASTING, share="rib")
+    body.box("lid_ribs_b", (4, 13, 7.5), (12, 13.5, 8.5), CASTING, share="rib")
+    body.box("lid_ribs_c", (4, 13, 10.5), (12, 13.5, 11.5), CASTING, share="rib")
+    body.box("foot_front", (3, 1, 2.5), (13, 2.5, 4), FRAME, share="foot")
+    body.box("foot_back", (3, 1, 12), (13, 2.5, 13.5), FRAME, share="foot")
+
+    def bearing(radius, bright):
+        return m.radial(AXIS, "z", [(1.1, 0.35), (radius * 0.55, 0.7), (radius * 0.8, bright), (radius + 1, 0.8)], m.PALE)
+
+    # The fast end is the small bearing at the front, the slow end is the big one at the back:
+    body.drum("bearing_fast", AXIS, 2.2, 2.6, 4, bearing(2.2, 1.0), sides=8)
+    body.drum("bearing_slow", AXIS, big_radius, 12, 13.4, bearing(big_radius, 1.05))
+
+    fast = Model(texture).box("shaft", (8 - SHAFT, 8 - SHAFT, 0), (8 + SHAFT, 8 + SHAFT, 4), SHAFT_STEEL, share="shaft")
+    slow = Model(texture).box("shaft", (8 - SHAFT, 8 - SHAFT, 0), (8 + SHAFT, 8 + SHAFT, 4), SHAFT_STEEL, share="shaft")
+    slow.box("collar", (6.8, 6.8, 0.8), (9.2, 9.2, 2.2), m.metal(m.BRASS, edges=False), share="collar")
+
+    inventory = Model(texture).extend(body, fast)
+    inventory.box("shaft_back", (8 - SHAFT, 8 - SHAFT, 13.4), (8 + SHAFT, 8 + SHAFT, 16), SHAFT_STEEL)
+
+    print(body.save(f"gearbox/{name}/body"))
+    print(fast.save(f"gearbox/{name}/shaft_fast"))
+    print(slow.save(f"gearbox/{name}/shaft_slow"))
+    print(inventory.save(f"gearbox/{name}/inventory"))
+    print(texture.save())
+
+
+def flywheel():
+    texture = Texture("block/flywheel/iron_flywheel")
+    body = Model(texture)
+
+    body.box("base", (1, 0, 1), (15, 1, 15), FRAME)
+
+    for name, z0 in (("front", 1.5), ("back", 12.5)):
+        body.box(f"{name}_foot", (3, 1, z0 - 0.5), (13, 2.5, z0 + 2.5), FRAME, share="foot")
+        body.box(f"{name}_post", (5.5, 2.5, z0), (10.5, 10.5, z0 + 2), CASTING, share="post")
+        body.box(f"{name}_cap", (6, 10.5, z0 + 0.25), (10, 11.25, z0 + 1.75), m.metal(m.BRASS), share="cap")
+
+    wheel_faces = m.radial(
+        AXIS, "z",
+        [(1.4, 1.2), (2.4, 0.75), (5.1, 0.34), (5.4, 0.7), (6.5, 1.12), (6.8, 0.85), (7.2, 1.2)],
+        m.IRON, spokes=6, spoke_color=m.IRON, spoke_range=(2.0, 5.2),
+        rim=m.metal(m.STEEL, grime=0.12, edges=False, settle=0.0),
+    )
+
+    rotor = Model(texture)
+    rotor.box("shaft", (8 - SHAFT, 8 - SHAFT, 0), (8 + SHAFT, 8 + SHAFT, 16), SHAFT_STEEL)
+    rotor.drum("wheel", AXIS, 6.9, 4.25, 11.75, wheel_faces)
+
+    inventory = Model(texture).extend(body, rotor)
+
+    print(body.save("flywheel/body"))
+    print(rotor.save("flywheel/rotor"))
+    print(inventory.save("flywheel/inventory"))
+    print(texture.save())
+
+
+def clutch():
+    texture = Texture("block/clutch/friction_clutch")
+    body = Model(texture)
+
+    body.box("base", (3, 0, 0.5), (13, 1, 15.5), FRAME)
+    body.box("front_post", (6, 1, 1), (10, 10, 2.5), FRAME, share="post")
+    body.box("back_post", (6, 1, 13.5), (10, 10, 15), FRAME, share="post")
+    body.box("rail_left", (4, 1, 3), (5, 2, 13), CASTING, share="rail")
+    body.box("rail_right", (11, 1, 3), (12, 2, 13), CASTING, share="rail")
+    body.box("solenoid", (10.5, 2, 9.5), (13, 6, 12.5), m.by_face(m.metal(m.DARK_IRON), up=m.metal(m.ORANGE)))
+    body.box("solenoid_coil", (10.75, 2.75, 9.25), (12.75, 5.25, 12.75), m.fins(m.COPPER, 2))
+    body.box("terminal", (13, 2.5, 10.5), (13.75, 3.5, 11.5), m.metal(m.ORANGE, edges=False))
+
+    lining = m.radial(AXIS, "z", [(1.3, 1.1), (2.6, 0.7), (4.6, 1.0), (4.9, 0.7), (6, 1.05)], m.IRON,
+                      rim=m.metal(m.STEEL, edges=False, settle=0.0))
+    friction = m.radial(AXIS, "z", [(1.3, 0.8), (2.6, 0.6), (6, 1.0)], (108, 74, 52),
+                        rim=m.metal((108, 74, 52), edges=False, settle=0.0))
+
+    driven = Model(texture)
+    driven.box("shaft", (8 - SHAFT, 8 - SHAFT, 0), (8 + SHAFT, 8 + SHAFT, 5), SHAFT_STEEL, share="shaft")
+    driven.drum("plate", AXIS, 5.0, 5, 6.5, lining, sides=8)
+    driven.drum("lining", AXIS, 4.6, 6.5, 7.25, friction, sides=8)
+
+    output = Model(texture)
+    output.box("shaft", (8 - SHAFT, 8 - SHAFT, 8.5), (8 + SHAFT, 8 + SHAFT, 16), SHAFT_STEEL)
+
+    pressing = Model(texture)
+    pressing.drum("plate", AXIS, 5.0, 8, 9.5, lining, sides=8)
+    pressing.box("sleeve", (6.75, 6.75, 9.5), (9.25, 9.25, 12), m.metal(m.BRASS))
+
+    inventory = Model(texture).extend(body, driven, output, pressing)
+
+    print(body.save("clutch/body"))
+    print(driven.save("clutch/front_shaft"))
+    print(output.save("clutch/back_shaft"))
+    print(pressing.save("clutch/pressure_plate"))
+    print(inventory.save("clutch/inventory"))
+    print(texture.save())
+
+
+def hand_crank():
+    texture = Texture("block/hand_crank/hand_crank")
+    body = Model(texture)
+    timber = m.wood()
+
+    body.box("base", (4, 0, 2), (12, 1, 12), timber)
+    body.box("front_post", (6, 1, 2.5), (10, 10, 4.5), timber, share="post")
+    body.box("back_post", (6, 1, 9.5), (10, 10, 11.5), timber, share="post")
+    body.box("brace", (7, 1, 4.5), (9, 3, 9.5), timber)
+    body.box("front_band", (5.75, 8.75, 2.25), (10.25, 9.5, 4.75), FRAME, share="band")
+    body.box("back_band", (5.75, 8.75, 9.25), (10.25, 9.5, 11.75), FRAME, share="band")
+
+    crank = Model(texture)
+    crank.box("shaft", (8 - SHAFT, 8 - SHAFT, 0), (8 + SHAFT, 8 + SHAFT, 12), SHAFT_STEEL)
+    crank.box("arm", (7.25, 7, 11.75), (8.75, 14, 12.75), m.metal(m.IRON))
+    crank.box("grip_pin", (7.6, 12.6, 12.75), (8.4, 13.4, 13.25), m.metal(m.STEEL, edges=False))
+    crank.box("grip", (7.25, 12.25, 13.25), (8.75, 13.75, 16), m.wood((150, 104, 58)))
+
+    inventory = Model(texture).extend(body, crank)
+
+    print(body.save("hand_crank/body"))
+    print(crank.save("hand_crank/crank"))
+    print(inventory.save("hand_crank/inventory"))
+    print(texture.save())
+
+
+if __name__ == "__main__":
+    gearbox("iron_gearbox_2", "2", 3.4)
+    gearbox("iron_gearbox_4", "4", 4.6)
+    flywheel()
+    clutch()
+    hand_crank()
+    item_model("iron_gearbox_2", "gearbox/iron_gearbox_2/inventory")
+    item_model("iron_gearbox_4", "gearbox/iron_gearbox_4/inventory")
+    item_model("iron_flywheel", "flywheel/inventory")
+    item_model("friction_clutch", "clutch/inventory")
+    item_model("hand_crank", "hand_crank/inventory")

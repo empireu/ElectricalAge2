@@ -1,0 +1,337 @@
+"""Builds Minecraft JSON models out of boxes and paints their textures.
+
+A Texture is shared by the Model objects that use it. Faces are packed into it automatically.
+Materials are functions that receive a Surface and return colors, see materials.py.
+"""
+
+import json
+import math
+import zlib
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+from render import ASSETS, FACE_CORNERS, rotation_matrix
+
+DISPLAY = {
+    "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375] * 3},
+    "thirdperson_lefthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375] * 3},
+    "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.4] * 3},
+    "firstperson_lefthand": {"rotation": [0, 225, 0], "scale": [0.4] * 3},
+    "ground": {"translation": [0, 3, 0], "scale": [0.25] * 3},
+    "gui": {"rotation": [30, 225, 0], "scale": [0.625] * 3},
+    "fixed": {"scale": [0.5] * 3},
+}
+
+SIDES = {"north": (2, 0), "south": (2, 1), "west": (0, 0), "east": (0, 1), "up": (1, 1), "down": (1, 0)}
+EPSILON = 1e-6
+
+
+@dataclass
+class Surface:
+    """What a material gets to paint: one face, sampled at its pixel centers."""
+
+    face: str
+    width: int
+    height: int
+    column: np.ndarray
+    row: np.ndarray
+    position: np.ndarray
+    low: np.ndarray
+    high: np.ndarray
+    seed: int
+    density: float
+
+    @property
+    def random(self):
+        return np.random.default_rng(self.seed)
+
+    def edge_distance(self):
+        return np.minimum.reduce([self.column, self.row, self.width - 1 - self.column, self.height - 1 - self.row])
+
+
+@dataclass
+class Element:
+    name: str
+    low: np.ndarray
+    high: np.ndarray
+    material: object
+    rotation: tuple = None
+    faces: dict = field(default_factory=dict)
+    omit: tuple = ()
+    share: str = None
+
+
+class Texture:
+    def __init__(self, path, size=128, density=2):
+        self.path = path
+        self.size = size
+        self.density = density
+        self.image = np.zeros((size, size, 4), dtype=np.uint8)
+        self.shelves = []
+        self.next_shelf = 0
+        self.shared = {}
+
+    def allocate(self, width, height):
+        best = None
+
+        for shelf in self.shelves:
+            if height <= shelf["height"] and shelf["used"] + width <= self.size:
+                if best is None or shelf["height"] < best["height"]:
+                    best = shelf
+
+        if best is None or best["height"] > height * 1.5 + 2:
+            if self.next_shelf + height <= self.size:
+                best = {"y": self.next_shelf, "height": height, "used": 0}
+                self.next_shelf += height
+                self.shelves.append(best)
+
+        if best is None:
+            raise RuntimeError(f"{self.path}: no room for {width}x{height}, use a larger size")
+
+        x = best["used"]
+        best["used"] += width
+        return x, best["y"]
+
+    def paint(self, surface, material, key):
+        if key is not None and key in self.shared:
+            return self.shared[key]
+
+        colors = np.clip(material(surface), 0, 255)
+
+        if colors.shape[-1] == 3:
+            colors = np.concatenate([colors, np.full(colors.shape[:2] + (1,), 255.0)], axis=-1)
+
+        x, y = self.allocate(surface.width, surface.height)
+        self.image[y:y + surface.height, x:x + surface.width] = colors.astype(np.uint8)
+        region = (x, y, surface.width, surface.height)
+
+        if key is not None:
+            self.shared[key] = region
+
+        return region
+
+    def save(self):
+        target = ASSETS / "eln2/textures" / (self.path + ".png")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        Image.fromarray(self.image, "RGBA").save(target)
+        used = sum(shelf["used"] * shelf["height"] for shelf in self.shelves)
+        return f"{self.path}.png {self.size}px, {100 * used // self.size ** 2}% used"
+
+
+class Model:
+    def __init__(self, texture):
+        self.texture = texture
+        self.elements = []
+
+    def box(self, name, low, high, material, rotate=None, omit=(), share=None):
+        """rotate is (axis, degrees, origin). Boxes with the same share key and size reuse one painted face."""
+        low, high = np.array(low, dtype=float), np.array(high, dtype=float)
+
+        if (high <= low).any():
+            raise ValueError(f"{name}: empty box {low} {high}")
+
+        self.elements.append(Element(name, low, high, material, rotate, {}, tuple(omit), share))
+        return self
+
+    def drum(self, name, center, radius, start, end, material, axis="z", sides=16, omit=()):
+        """A round solid along an axis, made of crossed boxes. sides is 8 or 16."""
+        count = sides // 2
+        half = radius * math.tan(math.pi / sides)
+        index = "xyz".index(axis)
+        across = [i for i in range(3) if i != index]
+        angles = [0.0, 45.0] if sides == 8 else [0.0, 22.5, 45.0, -22.5]
+        order = 0
+
+        for angle in angles:
+            for swap in (False, True):
+                low, high = np.zeros(3), np.zeros(3)
+                first, second = (half, radius) if not swap else (radius, half)
+                inset = 0.012 * order
+                low[index], high[index] = start + inset, end - inset
+                low[across[0]], high[across[0]] = center[across[0]] - first, center[across[0]] + first
+                low[across[1]], high[across[1]] = center[across[1]] - second, center[across[1]] + second
+                rotation = (axis, angle, tuple(center)) if angle else None
+                hidden = [face for face, (i, _) in SIDES.items() if i == across[1 if swap else 0]]
+                self.box(f"{name}_{order}", low, high, material, rotation, (*omit, *hidden))
+                order += 1
+
+        assert order == count
+        return self
+
+    def extend(self, *others):
+        for other in others:
+            assert other.texture is self.texture
+            self.elements.extend(
+                Element(e.name, e.low, e.high, e.material, e.rotation, dict(e.faces), e.omit, e.share)
+                for e in other.elements
+            )
+
+        return self
+
+    def covered(self, element, face):
+        if element.rotation is not None:
+            return False
+
+        axis, side = SIDES[face]
+        plane = element.high[axis] if side else element.low[axis]
+        across = [i for i in range(3) if i != axis]
+
+        for other in self.elements:
+            if other is element or other.rotation is not None or getattr(other.material, "transparent", False):
+                continue
+
+            if side:
+                outside = other.low[axis] <= plane + EPSILON and other.high[axis] > plane + EPSILON
+            else:
+                outside = other.high[axis] >= plane - EPSILON and other.low[axis] < plane - EPSILON
+
+            if outside and all(
+                other.low[i] <= element.low[i] + EPSILON and other.high[i] >= element.high[i] - EPSILON for i in across
+            ):
+                return True
+
+        return False
+
+    def fighting(self):
+        """Names of box pairs with overlapping faces in the same plane, which flicker in the game."""
+        result = []
+
+        for index, first in enumerate(self.elements):
+            for second in self.elements[index + 1:]:
+                if first.rotation != second.rotation:
+                    continue
+
+                for face, (axis, side) in SIDES.items():
+                    a = first.high[axis] if side else first.low[axis]
+                    b = second.high[axis] if side else second.low[axis]
+                    across = [i for i in range(3) if i != axis]
+
+                    if abs(a - b) < EPSILON and all(
+                        min(first.high[i], second.high[i]) - max(first.low[i], second.low[i]) > EPSILON for i in across
+                    ):
+                        if not (self.covered(first, face) or self.covered(second, face)):
+                            result.append(f"{first.name}/{second.name} {face}")
+
+        return result
+
+    def surface(self, element, face):
+        density = self.texture.density
+        size = element.high - element.low
+        extent = {"north": (0, 1), "south": (0, 1), "west": (2, 1), "east": (2, 1), "up": (0, 2), "down": (0, 2)}[face]
+        width = max(1, int(round(size[extent[0]] * density)))
+        height = max(1, int(round(size[extent[1]] * density)))
+        row, column = np.mgrid[0:height, 0:width]
+        corners = np.array([element.low + size * np.array(corner) for corner in FACE_CORNERS[face]], dtype=float)
+        u = ((column + 0.5) / width)[..., None]
+        v = ((row + 0.5) / height)[..., None]
+        position = corners[0] + (corners[1] - corners[0]) * u + (corners[3] - corners[0]) * v
+
+        if element.rotation is not None:
+            axis, angle, origin = element.rotation
+            origin = np.array(origin, dtype=float)
+            position = (position - origin) @ rotation_matrix(axis, angle).T + origin
+
+        seed = zlib.crc32(f"{self.texture.path}/{element.share or element.name}/{face}".encode())
+        return Surface(face, width, height, column, row, position, element.low, element.high, seed, density)
+
+    def to_json(self, display=None):
+        elements = []
+        scale = 16.0 / self.texture.size
+
+        for element in self.elements:
+            faces = {}
+
+            for face in FACE_CORNERS:
+                if face in element.omit or self.covered(element, face):
+                    continue
+
+                surface = self.surface(element, face)
+                key = (element.name, tuple(element.low), tuple(element.high), face)
+
+                if element.share is not None:
+                    kind = face if face in ("up", "down") else "side"
+                    key = (element.share, kind, surface.width, surface.height)
+
+                x, y, width, height = self.texture.paint(surface, element.material, key)
+                faces[face] = {
+                    "uv": [x * scale, y * scale, (x + width) * scale, (y + height) * scale],
+                    "texture": "#0",
+                }
+
+            entry = {
+                "name": element.name,
+                "from": [round(float(value), 4) for value in element.low],
+                "to": [round(float(value), 4) for value in element.high],
+            }
+
+            if element.rotation is not None:
+                axis, angle, origin = element.rotation
+                entry["rotation"] = {"angle": angle, "axis": axis, "origin": [round(float(value), 4) for value in origin]}
+
+            entry["faces"] = faces
+
+            if faces:
+                elements.append(entry)
+
+        location = "eln2:" + self.texture.path
+        return {
+            "credit": "Made with modelstudio",
+            "texture_size": [self.texture.size, self.texture.size],
+            "textures": {"0": location, "particle": location},
+            "elements": elements,
+            "display": display or DISPLAY,
+        }
+
+    def save(self, path, display=None):
+        for problem in self.fighting():
+            print(f"  z-fighting in {path}: {problem}")
+
+        for element in self.elements:
+            if (element.low < -16).any() or (element.high > 32).any():
+                print(f"  out of bounds in {path}: {element.name}")
+
+        target = ASSETS / "eln2/models/block" / (path + ".json")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        data = self.to_json(display)
+        target.write_text(dump(data), encoding="utf-8", newline="\n")
+        return f"{path}.json {len(data['elements'])} boxes, {sum(len(e['faces']) for e in data['elements'])} faces"
+
+
+def dump(data):
+    """JSON with one line per face, like Blockbench writes it."""
+    lines = ["{"]
+    keys = [key for key in data if key != "elements"]
+
+    for key in keys[:3]:
+        lines.append(f'\t"{key}": {json.dumps(data[key])},')
+
+    lines.append('\t"elements": [')
+
+    for index, element in enumerate(data["elements"]):
+        lines.append("\t\t{")
+        lines.append(f'\t\t\t"name": {json.dumps(element["name"])},')
+        lines.append(f'\t\t\t"from": {json.dumps(element["from"])},')
+        lines.append(f'\t\t\t"to": {json.dumps(element["to"])},')
+
+        if "rotation" in element:
+            lines.append(f'\t\t\t"rotation": {json.dumps(element["rotation"])},')
+
+        lines.append('\t\t\t"faces": {')
+        faces = [f'\t\t\t\t"{name}": {json.dumps(face)}' for name, face in element["faces"].items()]
+        lines.append(",\n".join(faces))
+        lines.append("\t\t\t}")
+        lines.append("\t\t}" + ("," if index + 1 < len(data["elements"]) else ""))
+
+    lines.append("\t],")
+    lines.append(f'\t"display": {json.dumps(data["display"])}')
+    lines.append("}")
+    return "\n".join(lines) + "\n"
+
+
+def item_model(name, parent):
+    """Writes an item model that shows a block model."""
+    target = ASSETS / "eln2/models/item" / (name + ".json")
+    target.write_text('{\n    "parent": "eln2:block/' + parent + '"\n}\n', encoding="utf-8", newline="\n")
