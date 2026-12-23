@@ -1,0 +1,34 @@
+{
+    "variants": {
+        "saturation=0": [
+            { "model": "eln2:block/petroleum/oil_bearing_rock_dry" },
+            { "model": "eln2:block/petroleum/oil_bearing_rock_dry", "x": 90 },
+            { "model": "eln2:block/petroleum/oil_bearing_rock_dry", "x": 180, "y": 90 },
+            { "model": "eln2:block/petroleum/oil_bearing_rock_dry", "x": 270, "y": 180 }
+        ],
+        "saturation=1": [
+            { "model": "eln2:block/petroleum/oil_bearing_rock_low" },
+            { "model": "eln2:block/petroleum/oil_bearing_rock_low", "x": 90 },
+            { "model": "eln2:block/petroleum/oil_bearing_rock_low", "x": 180, "y": 90 },
+            { "model": "eln2:block/petroleum/oil_bearing_rock_low", "x": 270, "y": 180 }
+        ],
+        "saturation=2": [
+            { "model": "eln2:block/petroleum/oil_bearing_rock_low" },
+            { "model": "eln2:block/petroleum/oil_bearing_rock_low", "x": 90 },
+            { "model": "eln2:block/petroleum/oil_bearing_rock_low", "x": 180, "y": 90 },
+            { "model": "eln2:block/petroleum/oil_bearing_rock_low", "x": 270, "y": 180 }
+        ],
+        "saturation=3": [
+            { "model": "eln2:block/petroleum/oil_bearing_rock" },
+            { "model": "eln2:block/petroleum/oil_bearing_rock", "x": 90 },
+            { "model": "eln2:block/petroleum/oil_bearing_rock", "x": 180, "y": 90 },
+            { "model": "eln2:block/petroleum/oil_bearing_rock", "x": 270, "y": 180 }
+        ],
+        "saturation=4": [
+            { "model": "eln2:block/petroleum/oil_bearing_rock" },
+            { "model": "eln2:block/petroleum/oil_bearing_rock", "x": 90 },
+            { "model": "eln2:block/petroleum/oil_bearing_rock", "x": 180, "y": 90 },
+            { "model": "eln2:block/petroleum/oil_bearing_rock", "x": 270, "y": 180 }
+        ]
+    }
+}

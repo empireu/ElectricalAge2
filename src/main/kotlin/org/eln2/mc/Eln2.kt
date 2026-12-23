@@ -72,6 +72,7 @@ import org.eln2.mc.common.specs.SpecRegistry
 import org.eln2.mc.common.specs.foundation.SpecContainerPart
 import org.eln2.mc.common.specs.foundation.SpecPlacementOverlayClient
 import org.eln2.mc.common.specs.foundation.SpecPreviewRenderer
+import org.eln2.mc.common.worldgen.FeatureRegistry
 import org.eln2.mc.integration.sodium.EmbeddiumCompat
 import org.eln2.mc.integration.sodium.SodiumPlugin
 import java.io.InputStream
@@ -110,6 +111,7 @@ class Eln2 {
         RecipeRegistry.setup(modEventBus)
         SoundRegistry.setup(modEventBus)
         ForgeFluidRegistry.setup(modEventBus)
+        FeatureRegistry.setup(modEventBus)
 
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT) {
             Runnable {

@@ -1,0 +1,6 @@
+{
+    "type": "forge:add_features",
+    "biomes": "#eln2:oil_rich",
+    "features": "eln2:oil_deposit_rich",
+    "step": "underground_ores"
+}

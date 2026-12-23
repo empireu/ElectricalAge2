@@ -1,5 +1,6 @@
 // Runs the client with the showcase in its own game directory, needs a JDK 17 in JAVA_HOME:
 // gradlew runClient -I agent-tools/showcase/showcase.init.gradle -Pshowcase=drivetrain -PshowcaseDirectory=C:/somewhere
+// Add -PshowcaseTerrain=1 for the scenes that need a normal world:
 allprojects {
     afterEvaluate { project ->
         if (!project.hasProperty('showcase')) {
@@ -12,6 +13,11 @@ allprojects {
         client.workingDirectory directory.path
         client.property 'eln2.showcase', project.property('showcase').toString()
         client.property 'eln2.showcaseDirectory', directory.path
+
+        if (project.hasProperty('showcaseTerrain')) {
+            client.property 'eln2.showcaseTerrain', 'true'
+        }
+
         client.args '--width', '1280', '--height', '720'
 
         project.gradle.taskGraph.beforeTask { task ->

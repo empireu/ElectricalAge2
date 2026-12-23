@@ -123,6 +123,8 @@
     "block.eln2.kinetic_rolling_machine": "Kinetic Rolling Machine",
     "block.eln2.vulcanizing_autoclave": "Autoclave",
     "block.eln2.fluid_pipe": "Fluid Pipe",
+    "block.eln2.oil_bearing_rock": "Oil-Bearing Rock",
+    "block.eln2.oil_seep": "Oil Seep",
 
     // Wire Parts:
     "item.eln2.standard_uninsulated_copper_thermal_wire": "Standard Uninsulated Copper Thermal Conduit",

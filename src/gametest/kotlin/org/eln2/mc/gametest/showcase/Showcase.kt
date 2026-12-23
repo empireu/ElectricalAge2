@@ -33,7 +33,7 @@ import java.io.File
 import kotlin.math.atan2
 import kotlin.math.hypot
 
-class SceneBuilder(val level: ServerLevel, val player: ServerPlayer, val origin: BlockPos) {
+class SceneBuilder(val level: ServerLevel, val player: ServerPlayer, var origin: BlockPos) {
     fun position(x: Int, y: Int, z: Int): BlockPos = origin.offset(x, y, z)
 
     fun floor(sizeX: Int, sizeZ: Int, block: Block = Blocks.SMOOTH_STONE) {
@@ -75,13 +75,10 @@ class Shot(val name: String, val camera: Vec3, val target: Vec3, val delay: Int)
 class Scene(
     val name: String,
     val shots: List<Shot>,
+    val usesTerrain: Boolean = false,
     val build: SceneBuilder.() -> (() -> Unit)?
 )
 
-/**
- * Builds the scenes of [ShowcaseScenes] in a new flat world, saves a screenshot of each shot and closes the game.
- * Only runs when the system property eln2.showcase is set to a comma separated list of scene names, or to all.
- * */
 @Mod.EventBusSubscriber(modid = MODID, value = [Dist.CLIENT], bus = Mod.EventBusSubscriber.Bus.FORGE)
 object Showcase {
     private const val WORLD_NAME = "showcase"
@@ -91,6 +88,7 @@ object Showcase {
     private const val FIELD_OF_VIEW = 50
 
     private val selection = System.getProperty("eln2.showcase")
+    private val usesTerrain = System.getProperty("eln2.showcaseTerrain") != null
 
     private enum class State {
         Title,
@@ -110,12 +108,15 @@ object Showcase {
     private var isBuilt = false
 
     @Volatile
+    private var sceneOrigin = BlockPos.ZERO
+
+    @Volatile
     private var serverUpdate: (() -> Unit)? = null
 
     private val scenes by lazy {
         val names = selection!!.split(",").toSet()
 
-        ShowcaseScenes.ALL.filter { "all" in names || it.name in names }
+        ShowcaseScenes.ALL.filter { it.usesTerrain == usesTerrain && ("all" in names || it.name in names) }
     }
 
     @SubscribeEvent
@@ -204,15 +205,20 @@ object Showcase {
             WorldDataConfiguration.DEFAULT
         )
 
+        val preset = if (usesTerrain) {
+            WorldPresets.NORMAL
+        }
+        else {
+            WorldPresets.FLAT
+        }
+
         minecraft.createWorldOpenFlows().createFreshLevel(WORLD_NAME, settings, WorldOptions(0L, false, false)) {
             it.registryOrThrow(Registries.WORLD_PRESET)
-                .getHolderOrThrow(WorldPresets.FLAT)
+                .getHolderOrThrow(preset)
                 .value()
                 .createWorldDimensions()
         }
     }
-
-    private fun sceneOrigin() = BlockPos(sceneIndex * SCENE_SPACING, -60, 0)
 
     private fun beginScene(minecraft: Minecraft) {
         if (sceneIndex >= scenes.size) {
@@ -222,10 +228,10 @@ object Showcase {
         }
 
         val scene = scenes[sceneIndex]
-        val origin = sceneOrigin()
         val server = checkNotNull(minecraft.singleplayerServer)
         val playerId = minecraft.player!!.uuid
 
+        sceneOrigin = BlockPos(sceneIndex * SCENE_SPACING, -60, 0)
         state = State.Building
         isBuilt = false
         shotIndex = 0
@@ -240,8 +246,11 @@ object Showcase {
                 level.gameRules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, server)
                 level.dayTime = 4000L
 
-                aim(player, origin, scene.shots.first())
-                serverUpdate = scene.build(SceneBuilder(level, player, origin))
+                aim(player, sceneOrigin, scene.shots.first())
+
+                val builder = SceneBuilder(level, player, sceneOrigin)
+                serverUpdate = scene.build(builder)
+                sceneOrigin = builder.origin
             } catch (error: Throwable) {
                 LOG.error("SHOWCASE SCENE FAILED: ${scene.name}", error)
             }
@@ -269,7 +278,7 @@ object Showcase {
         }
 
         val shot = scene.shots[shotIndex]
-        val origin = sceneOrigin()
+        val origin = sceneOrigin
         val server = checkNotNull(minecraft.singleplayerServer)
         val playerId = minecraft.player!!.uuid
 

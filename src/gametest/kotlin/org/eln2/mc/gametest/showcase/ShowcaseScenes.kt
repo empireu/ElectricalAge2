@@ -1,11 +1,16 @@
 package org.eln2.mc.gametest.showcase
 
+import net.minecraft.core.BlockPos
+import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.Vec3
+import org.eln2.mc.LOG
 import org.eln2.mc.common.content.ClutchCell
 import org.eln2.mc.common.content.HandCrankCell
+import org.eln2.mc.common.content.OilReservoir
 import org.eln2.mc.common.content.VoltageSourceCell
 import org.eln2.mc.common.content.modules.Eln2BasicComponents
 import org.eln2.mc.common.content.modules.Eln2Kinetic
+import org.eln2.mc.common.content.modules.Eln2Petroleum
 import org.eln2.mc.common.content.modules.Eln2Signal
 import org.eln2.mc.common.content.modules.Eln2Wires
 import org.eln2.mc.gametest.cellAs
@@ -58,5 +63,56 @@ object ShowcaseScenes {
         return@Scene { crankCell.push(false) }
     }
 
-    val ALL = listOf(DRIVETRAIN)
+    private val DEPOSIT = Scene(
+        "deposit",
+        listOf(
+            Shot("seep", Vec3(9.0, 10.0, 12.0), Vec3(0.0, 0.0, 0.0), 160),
+            Shot("above", Vec3(1.0, 34.0, 22.0), Vec3(0.0, 0.0, 0.0), 60)
+        ),
+        usesTerrain = true
+    ) {
+        val rock = Eln2Petroleum.OIL_BEARING_ROCK.get()
+        val seep = Eln2Petroleum.OIL_SEEP.get()
+        val rocks = ArrayList<BlockPos>()
+        val seeps = ArrayList<BlockPos>()
+
+        for (chunkX in -SEARCH_RADIUS..SEARCH_RADIUS) {
+            for (chunkZ in -SEARCH_RADIUS..SEARCH_RADIUS) {
+                val chunk = level.getChunk(chunkX, chunkZ)
+
+                chunk.findBlocks({ state: BlockState -> state.`is`(rock) || state.`is`(seep) }) { position, state ->
+                    if (state.`is`(rock)) {
+                        rocks.add(position.immutable())
+                    }
+                    else {
+                        seeps.add(position.immutable())
+                    }
+                }
+            }
+        }
+
+        val chunkCount = (2 * SEARCH_RADIUS + 1) * (2 * SEARCH_RADIUS + 1)
+        val remaining = rocks.toHashSet()
+        val sizes = ArrayList<Int>()
+
+        while (remaining.isNotEmpty()) {
+            val deposit = OilReservoir.survey(level, remaining.first())
+
+            sizes.add(deposit.size)
+            remaining.removeAll(deposit.toSet())
+            remaining.remove(remaining.firstOrNull())
+        }
+
+        LOG.info("SHOWCASE DEPOSITS $chunkCount chunks, ${rocks.size} rocks, ${seeps.size} seeps, sizes ${sizes.sortedDescending()}")
+
+        val visible = seeps.filter { level.canSeeSky(it.above()) }
+
+        origin = visible.minByOrNull { it.distSqr(origin) } ?: seeps.firstOrNull() ?: rocks.first()
+
+        return@Scene null
+    }
+
+    private const val SEARCH_RADIUS = 11
+
+    val ALL = listOf(DRIVETRAIN, DEPOSIT)
 }
