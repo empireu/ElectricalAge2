@@ -19,6 +19,7 @@ import net.minecraftforge.client.model.generators.ItemModelBuilder
 import net.minecraftforge.client.model.generators.ItemModelProvider
 import net.minecraftforge.client.model.generators.loaders.DynamicFluidContainerModelBuilder
 import net.minecraftforge.client.model.generators.loaders.ItemLayerModelBuilder
+import net.minecraftforge.common.Tags
 import net.minecraftforge.common.data.BlockTagsProvider
 import net.minecraftforge.common.data.ExistingFileHelper
 import net.minecraftforge.fluids.FluidStack
@@ -293,6 +294,65 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .define('G', Eln2Ingredients.IRON_GEAR.get())
             .unlockedBy("has_gear", has(Eln2Ingredients.IRON_GEAR.get()))
             .save(pWriter, resource("crafting/primitive_standard_iron_hub_joint"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Kinetic.HAND_CRANK_PART.item.get())
+            .pattern("SI ")
+            .pattern("PIP")
+            .pattern("WWW")
+            .define('S', Tags.Items.RODS_WOODEN)
+            .define('I', Items.IRON_INGOT)
+            .define('P', ItemTags.PLANKS)
+            .define('W', ItemTags.WOODEN_SLABS)
+            .unlockedBy("has_iron_ingot", has(Items.IRON_INGOT))
+            .save(pWriter, resource("crafting/hand_crank"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Kinetic.IRON_GEARBOX_2.partInfo.item.get())
+            .pattern("PLP")
+            .pattern("SGG")
+            .pattern("PMS")
+            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .define('L', Eln2Ingredients.CREOSOTE_BRUSH.get())
+            .define('S', Eln2Ingredients.IRON_SHAFT.get())
+            .define('G', Eln2Ingredients.IRON_GEAR.get())
+            .define('M', Eln2Ingredients.MACHINE_FRAME.get())
+            .unlockedBy("has_gear", has(Eln2Ingredients.IRON_GEAR.get()))
+            .save(pWriter, resource("crafting/iron_gearbox_2"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Kinetic.IRON_GEARBOX_4.partInfo.item.get())
+            .pattern("GLG")
+            .pattern("SBG")
+            .pattern("P P")
+            .define('G', Eln2Ingredients.IRON_GEAR.get())
+            .define('L', Eln2Ingredients.CREOSOTE_BRUSH.get())
+            .define('S', Eln2Ingredients.IRON_SHAFT.get())
+            .define('B', Eln2Kinetic.IRON_GEARBOX_2.partInfo.item.get())
+            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .unlockedBy("has_gearbox", has(Eln2Kinetic.IRON_GEARBOX_2.partInfo.item.get()))
+            .save(pWriter, resource("crafting/iron_gearbox_4"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Kinetic.IRON_FLYWHEEL_PART.item.get())
+            .pattern("BPB")
+            .pattern("ASA")
+            .pattern("BPB")
+            .define('B', Items.IRON_BLOCK)
+            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .define('A', Eln2Ingredients.IRON_AXLE_MOUNT.get())
+            .define('S', Eln2Ingredients.IRON_SHAFT.get())
+            .unlockedBy("has_shaft", has(Eln2Ingredients.IRON_SHAFT.get()))
+            .save(pWriter, resource("crafting/iron_flywheel"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Kinetic.FRICTION_CLUTCH_PART.item.get())
+            .pattern("ACA")
+            .pattern("SFS")
+            .pattern("PRP")
+            .define('A', Eln2Ingredients.ASBESTOS_FIBER.get())
+            .define('C', Eln2Ingredients.COPPER_COIL.get())
+            .define('S', Eln2Ingredients.IRON_SHAFT.get())
+            .define('F', Eln2Ingredients.IRON_AXLE_MOUNT.get())
+            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .define('R', Items.REDSTONE)
+            .unlockedBy("has_shaft", has(Eln2Ingredients.IRON_SHAFT.get()))
+            .save(pWriter, resource("crafting/friction_clutch"))
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.COKE_OVEN_BLOCK_ITEM.get())
             .pattern("PBP")

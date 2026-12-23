@@ -1,0 +1,57 @@
+{
+	"credit": "Made with modelstudio",
+	"texture_size": [128, 128],
+	"textures": {"0": "eln2:block/hand_crank/hand_crank", "particle": "eln2:block/hand_crank/hand_crank"},
+	"elements": [
+		{
+			"name": "shaft",
+			"from": [7.3, 7.3, 0.0],
+			"to": [8.7, 8.7, 12.0],
+			"faces": {
+				"north": {"uv": [3.5, 2.75, 3.875, 3.125], "texture": "#0"},
+				"west": {"uv": [3.875, 2.75, 6.875, 3.125], "texture": "#0"},
+				"east": {"uv": [6.875, 2.75, 9.875, 3.125], "texture": "#0"},
+				"up": {"uv": [0.0, 5.125, 0.375, 8.125], "texture": "#0"},
+				"down": {"uv": [0.375, 5.125, 0.75, 8.125], "texture": "#0"}
+			}
+		},
+		{
+			"name": "arm",
+			"from": [7.25, 7.0, 11.75],
+			"to": [8.75, 14.0, 12.75],
+			"faces": {
+				"north": {"uv": [5.5, 0.25, 5.875, 2.0], "texture": "#0"},
+				"south": {"uv": [5.875, 0.25, 6.25, 2.0], "texture": "#0"},
+				"west": {"uv": [6.25, 0.25, 6.5, 2.0], "texture": "#0"},
+				"east": {"uv": [6.5, 0.25, 6.75, 2.0], "texture": "#0"},
+				"up": {"uv": [10.75, 0.0, 11.125, 0.25], "texture": "#0"},
+				"down": {"uv": [11.125, 0.0, 11.5, 0.25], "texture": "#0"}
+			}
+		},
+		{
+			"name": "grip_pin",
+			"from": [7.6, 12.6, 12.75],
+			"to": [8.4, 13.4, 13.25],
+			"faces": {
+				"west": {"uv": [11.5, 0.0, 11.625, 0.25], "texture": "#0"},
+				"east": {"uv": [11.625, 0.0, 11.75, 0.25], "texture": "#0"},
+				"up": {"uv": [11.75, 0.0, 12.0, 0.125], "texture": "#0"},
+				"down": {"uv": [12.0, 0.0, 12.25, 0.125], "texture": "#0"}
+			}
+		},
+		{
+			"name": "grip",
+			"from": [7.25, 12.25, 13.25],
+			"to": [8.75, 13.75, 16.0],
+			"faces": {
+				"north": {"uv": [9.875, 2.75, 10.25, 3.125], "texture": "#0"},
+				"south": {"uv": [10.25, 2.75, 10.625, 3.125], "texture": "#0"},
+				"west": {"uv": [10.625, 2.75, 11.375, 3.125], "texture": "#0"},
+				"east": {"uv": [11.375, 2.75, 12.125, 3.125], "texture": "#0"},
+				"up": {"uv": [0.5, 3.25, 0.875, 4.0], "texture": "#0"},
+				"down": {"uv": [0.875, 3.25, 1.25, 4.0], "texture": "#0"}
+			}
+		}
+	],
+	"display": {"thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "thirdperson_lefthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.4, 0.4, 0.4]}, "firstperson_lefthand": {"rotation": [0, 225, 0], "scale": [0.4, 0.4, 0.4]}, "ground": {"translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]}, "gui": {"rotation": [30, 225, 0], "scale": [0.625, 0.625, 0.625]}, "fixed": {"scale": [0.5, 0.5, 0.5]}}
+}

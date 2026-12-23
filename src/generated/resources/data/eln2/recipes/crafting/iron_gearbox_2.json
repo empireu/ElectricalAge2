@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "eln2:iron_gear"
+    },
+    "L": {
+      "item": "eln2:creosote_brush"
+    },
+    "M": {
+      "item": "eln2:machine_frame"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    },
+    "S": {
+      "item": "eln2:iron_shaft"
+    }
+  },
+  "pattern": [
+    "PLP",
+    "SGG",
+    "PMS"
+  ],
+  "result": {
+    "item": "eln2:iron_gearbox_2"
+  },
+  "show_notification": true
+}

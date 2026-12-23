@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "eln2:asbestos_fiber"
+    },
+    "C": {
+      "item": "eln2:copper_coil"
+    },
+    "F": {
+      "item": "eln2:iron_axle_mount"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "S": {
+      "item": "eln2:iron_shaft"
+    }
+  },
+  "pattern": [
+    "ACA",
+    "SFS",
+    "PRP"
+  ],
+  "result": {
+    "item": "eln2:friction_clutch"
+  },
+  "show_notification": true
+}

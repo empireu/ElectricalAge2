@@ -3,6 +3,7 @@
 package org.eln2.mc.common.content.modules
 
 import dev.engine_room.flywheel.api.visualization.VisualizerRegistry
+import dev.engine_room.flywheel.lib.model.baked.PartialModel
 import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer
 import net.minecraftforge.client.event.EntityRenderersEvent
 import net.minecraftforge.registries.RegistryObject
@@ -226,6 +227,151 @@ object Eln2Kinetic : ContentModule() {
                 )
             }
         }
+    }
+
+    private fun gearbox(
+        id: String,
+        ratio: Double,
+        body: PartialModel,
+        fastShaft: PartialModel,
+        slowShaft: PartialModel
+    ) = joint(id, Vector3d(12.0, 13.5, 16.0)) {
+        withShaft(Base6Direction3d.Front, ratio)
+        withShaft(Base6Direction3d.Back, 1.0)
+
+        baseThermalData = ThermalMassDefinition(
+            ChemicalElement.Iron.asMaterial,
+            mass = Quantity(120.0, KILOGRAM)
+        )
+
+        inertia = Quantity(0.1, KILOGRAM_METER2)
+
+        friction = NodeFrictionDescription(
+            0.02,
+            Quantity(0.25, NEWTON_METER),
+            Quantity(0.5, NEWTON_METER)
+        )
+
+        alwaysInstanceShafts = true
+
+        finish {
+            JointPartModel.build(body) {
+                withModel(Base6Direction3d.Front, fastShaft, null)
+                withModel(Base6Direction3d.Back, slowShaft, null)
+            }
+        }
+    }
+
+    val IRON_GEARBOX_2 = gearbox(
+        "iron_gearbox_2",
+        2.0,
+        FlwModels.IRON_GEARBOX_2_BODY,
+        FlwModels.IRON_GEARBOX_2_SHAFT_FAST,
+        FlwModels.IRON_GEARBOX_2_SHAFT_SLOW
+    )
+
+    val IRON_GEARBOX_4 = gearbox(
+        "iron_gearbox_4",
+        4.0,
+        FlwModels.IRON_GEARBOX_4_BODY,
+        FlwModels.IRON_GEARBOX_4_SHAFT_FAST,
+        FlwModels.IRON_GEARBOX_4_SHAFT_SLOW
+    )
+
+    //#endregion
+
+    //#region Flywheel, Clutch and Hand Crank
+
+    val INLINE_SHAFT_MAP = directionPoleMapPlanar(Base6Direction3d.Back, Base6Direction3d.Front)
+    val INLINE_SHAFT_MASK = Base6Direction3d.Front + Base6Direction3d.Back
+
+    val IRON_FLYWHEEL_CELL = cellMemoize("iron_flywheel") {
+        val mass = Quantity(1000.0, KILOGRAM)
+
+        val options = FlywheelOptions(
+            mass,
+            Quantity(0.44, METER),
+            NodeFrictionDescription(
+                0.02,
+                Quantity(0.5, NEWTON_METER),
+                Quantity(1.0, NEWTON_METER)
+            ),
+            Quantity(6000.0, NEWTON_METER),
+            Quantity(50.0, REVOLUTION_PER_SECOND),
+            ThermalMassDefinition(ChemicalElement.Iron.asMaterial, mass = mass),
+            ConnectionParameters.DEFAULT
+        )
+
+        CellFactory {
+            FlywheelCell(it, INLINE_SHAFT_MAP, options)
+        }
+    }
+
+    val IRON_FLYWHEEL_PART = partImmediateBB("iron_flywheel", 14.0, 15.0, 16.0) {
+        FlywheelPart(it, IRON_FLYWHEEL_CELL, INLINE_SHAFT_MASK)
+    }
+
+    val HAND_CRANK_CELL = cellMemoize("hand_crank") {
+        val map = monopolarMapPlanar(Base6Direction3d.Front)
+
+        val options = HandCrankOptions(
+            FrictionNodeDescription(
+                Quantity(0.5, KILOGRAM_METER2),
+                0.01,
+                Quantity(0.2, NEWTON_METER),
+                Quantity(0.4, NEWTON_METER)
+            ),
+            Quantity(40.0, NEWTON_METER),
+            Quantity(18.0, RADIAN_PER_SECOND),
+            Quantity(10.0, REVOLUTION_PER_SECOND),
+            Quantity(0.4, SECOND),
+            0.02f
+        )
+
+        CellFactory {
+            HandCrankCell(it, map, options)
+        }
+    }
+
+    val HAND_CRANK_PART = partImmediateBB("hand_crank", 8.0, 10.0, 14.0) {
+        HandCrankPart(it, HAND_CRANK_CELL, Base6Direction3dMask.ofRelative(Base6Direction3d.Front))
+    }
+
+    val FRICTION_CLUTCH_SIGNAL_DIRECTION = Base6Direction3d.Right
+
+    val FRICTION_CLUTCH_CONNECTION_MODELS = mapOf(
+        FRICTION_CLUTCH_SIGNAL_DIRECTION to FlwModels.SIGNAL_WIRE_CONNECTION.hub
+    )
+
+    val FRICTION_CLUTCH_CELL = cellMemoize("friction_clutch") {
+        val signalMap = monopolarMapPlanar(FRICTION_CLUTCH_SIGNAL_DIRECTION)
+
+        val options = ClutchOptions(
+            FrictionNodeDescription(
+                Quantity(0.5, KILOGRAM_METER2),
+                0.01,
+                Quantity(0.1, NEWTON_METER),
+                Quantity(0.2, NEWTON_METER)
+            ),
+            Quantity(800.0, NEWTON_METER),
+            Quantity(600.0, NEWTON_METER),
+            20.0,
+            Quantity(80.0, REVOLUTION_PER_SECOND),
+            Quantity(450.0, CELSIUS),
+            ThermalMassDefinition(
+                ChemicalElement.Iron.asMaterial,
+                mass = Quantity(20.0, KILOGRAM)
+            ),
+            ConnectionParameters(conductance = Quantity(10.0, WATT_PER_KELVIN))
+        )
+
+        CellFactory {
+            ClutchCell(it, INLINE_SHAFT_MAP, signalMap, options)
+        }
+    }
+
+    val FRICTION_CLUTCH_PART = partImmediateBB("friction_clutch", 11.0, 13.0, 16.0) {
+        ClutchPart(it, FRICTION_CLUTCH_CELL, INLINE_SHAFT_MASK)
     }
 
     //#endregion

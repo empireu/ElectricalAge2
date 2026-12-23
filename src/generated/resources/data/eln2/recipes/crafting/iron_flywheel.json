@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "eln2:iron_axle_mount"
+    },
+    "B": {
+      "item": "minecraft:iron_block"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    },
+    "S": {
+      "item": "eln2:iron_shaft"
+    }
+  },
+  "pattern": [
+    "BPB",
+    "ASA",
+    "BPB"
+  ],
+  "result": {
+    "item": "eln2:iron_flywheel"
+  },
+  "show_notification": true
+}

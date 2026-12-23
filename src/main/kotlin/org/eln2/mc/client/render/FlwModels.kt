@@ -65,6 +65,25 @@ object FlwModels {
     val STANDARD_IRON_STRAIGHT_JOINT_SHAFT = partialBlock("joint/standard_iron_straight_joint/shaft")
     val STANDARD_IRON_STRAIGHT_JOINT_SHAFT_BODY = partialBlock("joint/standard_iron_straight_joint/shaft_body")
 
+    val IRON_GEARBOX_2_BODY = partialBlock("gearbox/iron_gearbox_2/body")
+    val IRON_GEARBOX_2_SHAFT_FAST = partialBlock("gearbox/iron_gearbox_2/shaft_fast")
+    val IRON_GEARBOX_2_SHAFT_SLOW = partialBlock("gearbox/iron_gearbox_2/shaft_slow")
+
+    val IRON_GEARBOX_4_BODY = partialBlock("gearbox/iron_gearbox_4/body")
+    val IRON_GEARBOX_4_SHAFT_FAST = partialBlock("gearbox/iron_gearbox_4/shaft_fast")
+    val IRON_GEARBOX_4_SHAFT_SLOW = partialBlock("gearbox/iron_gearbox_4/shaft_slow")
+
+    val IRON_FLYWHEEL_BODY = partialBlock("flywheel/body")
+    val IRON_FLYWHEEL_ROTOR = partialBlock("flywheel/rotor")
+
+    val FRICTION_CLUTCH_BODY = partialBlock("clutch/body")
+    val FRICTION_CLUTCH_FRONT_SHAFT = partialBlock("clutch/front_shaft")
+    val FRICTION_CLUTCH_BACK_SHAFT = partialBlock("clutch/back_shaft")
+    val FRICTION_CLUTCH_PRESSURE_PLATE = partialBlock("clutch/pressure_plate")
+
+    val HAND_CRANK_BODY = partialBlock("hand_crank/body")
+    val HAND_CRANK_CRANK = partialBlock("hand_crank/crank")
+
     //#endregion
 
     //#region Batteries

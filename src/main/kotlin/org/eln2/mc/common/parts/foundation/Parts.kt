@@ -1224,7 +1224,8 @@ interface AnimatedPart {
 abstract class GridCellPart<C : Cell>(
     ci: PartCreateInfo,
     provider: CellProvider<C>,
-) : CellPart<C>(ci, provider), GridTerminalContainer {
+    pipelikeMaskPart: Base6Direction3dMask = Base6Direction3dMask.EMPTY
+) : CellPart<C>(ci, provider, pipelikeMaskPart), GridTerminalContainer {
     var containerID: UUID = UUID.randomUUID()
         private set
 
