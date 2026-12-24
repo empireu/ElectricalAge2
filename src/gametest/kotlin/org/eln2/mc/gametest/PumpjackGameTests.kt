@@ -21,6 +21,7 @@ import org.eln2.mc.common.content.PumpjackWell
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2Kinetic
 import org.eln2.mc.common.content.modules.Eln2Petroleum
+import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
 import org.eln2.mc.mathematics.FacingDirection
 import kotlin.math.PI
 import kotlin.math.abs
@@ -324,6 +325,52 @@ object PumpjackGameTests {
 
     @GameTest(template = ARENA)
     @JvmStatic
+    fun pumpjackCollectsGasOnItsRightSideAndFlaresTheRest(helper: GameTestHelper) {
+        helper.placeColumn(ROCK, ROCK, ROCK)
+
+        val pumpjack = helper.placePumpjack()
+        val wellhead = helper.level.getBlockEntity(pumpjack.wellheadPos)!!
+
+        fun drain(side: Direction) = wellhead.getCapability(ForgeCapabilities.FLUID_HANDLER, side).resolve().get()
+            .drain(1000, IFluidHandler.FluidAction.EXECUTE)
+
+        pumpjack.work(3, volume = 10.0)
+
+        checkClose(30.0 * OPTIONS.gasPerOil, pumpjack.gasTank.amount, 1e-6, "Collected gas")
+
+        checkThat(!pumpjack.well.isFlaring) {
+            "The pumpjack burns off gas although there is room"
+        }
+
+        val gas = drain(Direction.EAST)
+        val oil = drain(Direction.WEST)
+
+        checkThat(gas.fluid == Eln2ForgeFluids.METHANE.get() && gas.amount == 300) {
+            "The right side of the wellhead gave ${gas.amount} mB of ${gas.displayName.string}"
+        }
+
+        checkThat(oil.fluid == Eln2ForgeFluids.CRUDE_OIL.get() && oil.amount == 30) {
+            "The left side of the wellhead gave ${oil.amount} mB of ${oil.displayName.string}"
+        }
+
+        pumpjack.gasTank.mergeStack(
+            FractionalFluidStack(Eln2ForgeFluids.METHANE.get(), OPTIONS.gasTankCapacity), false
+        )
+
+        pumpjack.work(2, volume = 10.0)
+
+        checkClose(20.0, pumpjack.tank.amount, 1e-6, "Oil pumped with a full gas tank")
+        checkClose(OPTIONS.gasTankCapacity, pumpjack.gasTank.amount, 1e-6, "Gas in the full tank")
+
+        checkThat(pumpjack.well.isFlaring) {
+            "The pumpjack does not burn off the gas"
+        }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
     fun pumpjackKeepsItsContentsWhenSaved(helper: GameTestHelper) {
         helper.placeColumn(ROCK, ROCK)
 
@@ -339,6 +386,7 @@ object PumpjackGameTests {
         pumpjack.load(tag)
 
         checkClose(33.0, pumpjack.tank.amount, 1e-6, "Loaded oil")
+        checkClose(33.0 * OPTIONS.gasPerOil, pumpjack.gasTank.amount, 1e-6, "Loaded gas")
 
         checkThat(pumpjack.casings.getStackInSlot(0).count == 7) {
             "Expected 7 casings, got ${pumpjack.casings.getStackInSlot(0)}"

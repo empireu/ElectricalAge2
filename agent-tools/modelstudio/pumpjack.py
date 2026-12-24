@@ -97,6 +97,14 @@ def base(texture):
     model.box("valve_stem", (3.85, 5.85, 1.45), (4.15, 6.8, 1.75), ROD)
     model.box("valve_wheel", (3.1, 6.8, 0.7), (4.9, 7.05, 2.5), m.metal(m.RED, edges=True))
 
+    # Gas outlet of the casing, with a flare stack at the corner:
+    gas = m.painted(m.YELLOW, grime=0.16)
+    model.box("gas_line", (5.2, 1.7, 3.5), (7.6, 2.7, 4.5), gas)
+    model.box("gas_flange", (7.5, 1.2, 3), (8, 3.2, 5), FRAME)
+    model.box("flare_feed", (6.65, 1.8, 1.35), (7.35, 2.5, 3.5), gas)
+    model.box("flare_stack", (6.7, 1.75, 0.7), (7.3, 13, 1.3), gas)
+    model.box("flare_tip", (6.5, 13, 0.5), (7.5, 14.4, 1.5), m.fins(m.DARK_IRON, 2))
+
     return model
 
 

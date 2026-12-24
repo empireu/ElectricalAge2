@@ -100,7 +100,9 @@ object Eln2Petroleum : ContentModule() {
         drillingTorque = Quantity(60.0, NEWTON_METER),
         drillingBaseEnergy = Quantity(10000.0, JOULE),
         drillingEnergyPerHardness = Quantity(5000.0, JOULE),
-        tankCapacity = 4000.0
+        tankCapacity = 4000.0,
+        gasPerOil = 10.0,
+        gasTankCapacity = 4000.0
     )
 
     val PUMPJACK_CELL = cellMemoize("pumpjack") {

@@ -60,6 +60,7 @@ import org.eln2.mc.common.content.processing.FertilizerPlantBlockEntity
 import org.eln2.mc.common.content.processing.PhaseChangeModuleBlockEntity
 import org.eln2.mc.gametest.cellAs
 import org.eln2.mc.gametest.graph
+import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
 import org.eln2.mc.mathematics.FacingDirection
 import org.eln2.mc.resource
 
@@ -161,6 +162,7 @@ object ShowcaseScenes {
         val pumpjack = level.getBlockEntity(position(6, 0, 7)) as PumpjackBlockEntity
 
         pumpjack.casings.insertItem(0, ItemStack(Eln2Petroleum.WELL_CASING.item.get(), 32), false)
+        pumpjack.gasTank.mergeStack(FractionalFluidStack(Eln2ForgeFluids.METHANE.get(), 4000.0), false)
 
         val flywheel = part(5, 7, Eln2Kinetic.IRON_FLYWHEEL_PART, FacingDirection.EAST)
         val flywheelCell = flywheel.cellAs<FlywheelCell>()
