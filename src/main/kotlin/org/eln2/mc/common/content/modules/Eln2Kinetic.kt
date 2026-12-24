@@ -173,6 +173,11 @@ object Eln2Kinetic : ContentModule() {
             CONVEYOR_BELT_BLOCK_ENTITY.get(),
             SimpleBlockEntityVisualizer(::ConveyorBeltBlockEntityVisual) { false }
         )
+
+        VisualizerRegistry.setVisualizer(
+            SORTING_BELT_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::ConveyorBeltBlockEntityVisual) { false }
+        )
     }
 
     override fun registerPartVisualizers() {
@@ -203,6 +208,7 @@ object Eln2Kinetic : ContentModule() {
         )
 
         event.registerBlockEntityRenderer(CONVEYOR_BELT_BLOCK_ENTITY.get(), ::ConveyorBeltRenderer)
+        event.registerBlockEntityRenderer(SORTING_BELT_BLOCK_ENTITY.get(), ::SortingBeltRenderer)
     }
 
     //#region Joints
@@ -626,6 +632,10 @@ object Eln2Kinetic : ContentModule() {
     val CONVEYOR_BELT_BLOCK = blockAndItem("conveyor_belt", ::ConveyorBeltBlock).withSelfDrop()
 
     val CONVEYOR_BELT_BLOCK_ENTITY = blockEntityOnly("conveyor_belt", CONVEYOR_BELT_BLOCK, ::ConveyorBeltBlockEntity)
+
+    val SORTING_BELT_BLOCK = blockAndItem("sorting_belt", ::SortingBeltBlock).withSelfDrop()
+
+    val SORTING_BELT_BLOCK_ENTITY = blockEntityOnly("sorting_belt", SORTING_BELT_BLOCK, ::SortingBeltBlockEntity)
 
     //#endregion
 

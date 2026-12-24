@@ -30,6 +30,7 @@ import org.eln2.mc.common.content.MiningRigBlockEntity
 import org.eln2.mc.common.content.OilReservoir
 import org.eln2.mc.common.content.PumpjackBlockEntity
 import org.eln2.mc.common.content.SignalReferenceCell
+import org.eln2.mc.common.content.SortingBeltBlockEntity
 import org.eln2.mc.common.content.TeslaCoilBlockEntity
 import org.eln2.mc.common.content.TransporterBlockEntity
 import org.eln2.mc.common.content.TransporterDestination
@@ -78,8 +79,12 @@ object ShowcaseScenes {
         return level.getBlockEntity(position)!!
     }
 
-    private fun SceneBuilder.conveyorBelt(x: Int, z: Int, facing: Direction): ConveyorBeltBlockEntity {
-        val block = Eln2Kinetic.CONVEYOR_BELT_BLOCK.block.get()
+    private fun SceneBuilder.conveyorBelt(
+        x: Int,
+        z: Int,
+        facing: Direction,
+        block: Block = Eln2Kinetic.CONVEYOR_BELT_BLOCK.block.get()
+    ): ConveyorBeltBlockEntity {
         val position = position(x, 0, z)
         val state = block.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing)
 
@@ -645,6 +650,47 @@ object ShowcaseScenes {
         }
     }
 
+    private val SORTING_BELT = Scene(
+        "sorting_belt",
+        listOf(
+            Shot("overview", Vec3(10.0, 3.6, 10.6), Vec3(5.4, 0.8, 6.0), 100),
+            Shot("screen", Vec3(5.2, 2.2, 9.6), Vec3(4.4, 1.0, 7.0), 15),
+            Shot("behind", Vec3(2.6, 2.4, 3.0), Vec3(4.8, 0.9, 6.0), 15)
+        )
+    ) {
+        floor(12, 12)
+
+        val sortedItems = listOf(Items.COAL, Items.RAW_IRON)
+        val first = conveyorBelt(4, 9, Direction.NORTH)
+
+        conveyorBelt(4, 8, Direction.NORTH)
+
+        sortedItems.forEachIndexed { index, item ->
+            val z = 7 - 2 * index
+            val sorter = conveyorBelt(4, z, Direction.NORTH, Eln2Kinetic.SORTING_BELT_BLOCK.block.get())
+
+            (sorter as SortingBeltBlockEntity).changeFilter(ItemStack(item))
+            conveyorBelt(4, z - 1, Direction.NORTH)
+            repeat(3) { conveyorBelt(5 + it, z, Direction.EAST) }
+            level.setBlockAndUpdate(position(8, 0, z), Blocks.BARREL.defaultBlockState())
+        }
+
+        level.setBlockAndUpdate(position(4, 0, 3), Blocks.BARREL.defaultBlockState())
+
+        val flywheelCell = part(3, 9, Eln2Kinetic.IRON_FLYWHEEL_PART, FacingDirection.EAST).cellAs<FlywheelCell>()
+        val items = sortedItems + Items.COBBLESTONE
+
+        return@Scene {
+            flywheelCell.graph.runSuspended {
+                flywheelCell.kinetic.node.angularVelocity = 40.0
+            }
+
+            if (first.track.hasSpaceAt(0.2)) {
+                first.insert(0.2, 0.0, ItemStack(items.random()), false)
+            }
+        }
+    }
+
     private var arcFurnacePosition = BlockPos.ZERO
 
     private fun openArcFurnace(minecraft: Minecraft) {
@@ -716,6 +762,7 @@ object ShowcaseScenes {
         ARC_FURNACE,
         VARIABLE_SPEED_MOTOR,
         CONVEYOR_BELT,
+        SORTING_BELT,
         ADVANCEMENTS,
         DEPOSIT
     )

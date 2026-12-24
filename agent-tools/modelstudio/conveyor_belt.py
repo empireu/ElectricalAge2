@@ -25,6 +25,13 @@ LIP = m.metal(m.IRON, grime=0.2, edges=False)
 RUBBER = m.metal(m.RUBBER, grime=0.12, edges=False, settle=0.0)
 RIBS = m.metal((66, 66, 71), grime=0.1, edges=False, settle=0.0)
 SHAFT = m.brushed(m.STEEL, axis="x")
+PAINT = m.painted(m.YELLOW, grime=0.18)
+SCREEN = m.metal((122, 138, 128),grime=0.05, rough=0.01, edges=False, settle=0.0)
+
+SORTING_DISPLAY = {
+    name: {**view, "scale": [0.72 * value for value in view["scale"]]} if "scale" in view else view
+    for name, view in DISPLAY.items()
+}
 
 
 def frame(texture, has_front, has_back):
@@ -103,8 +110,39 @@ def shaft(texture):
     return model
 
 
-def save_blockstate():
-    names = {(False, False): "middle", (True, False): "front", (False, True): "back", (True, True): "single"}
+def scanner(texture):
+    """The arch of the sorting belt, with a screen on both sides that shows the sorted item."""
+    model = Model(texture)
+
+    for side, low in {"left": 0.5, "right": 14.1}.items():
+        model.box(f"post_{side}", (low, 10.4, 7.1), (low + 1.4, 20, 8.9), PAINT, share="post")
+
+    model.box("beam", (1.9, 18.4, 7.1), (14.1, 20, 8.9), PAINT)
+    model.box("housing", (4.4, 17.6, 6.6), (11.6, 24.4, 9.4), m.painted(m.BLUE, grime=0.16))
+    model.box("screen_front", (5.2, 18.4, 6.4), (10.8, 23.6, 6.6), SCREEN, share="screen")
+    model.box("screen_back", (5.2, 18.4, 9.4), (10.8, 23.6, 9.6), SCREEN, share="screen")
+    model.box("eye", (6.6, 17.0, 7.3), (9.4, 17.6, 8.7), m.metal((196, 46, 40), grime=0.05, edges=False, settle=0.0))
+    model.box("lamp", (7.4, 24.4, 7.4), (8.6, 25.2, 8.6), m.metal(m.GREEN, grime=0.05, edges=False, settle=0.0))
+    return model
+
+
+def save_sorting_blockstate(names):
+    parts = []
+
+    for facing, angle in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+        rotation = {"y": angle} if angle else {}
+        parts.append({"when": {"facing": facing}, "apply": {"model": "eln2:block/conveyor_belt/scanner", **rotation}})
+
+        for (has_front, has_back), name in names.items():
+            condition = {"facing": facing, "front_end": str(has_front).lower(), "back_end": str(has_back).lower()}
+            parts.append({"when": condition, "apply": {"model": f"eln2:block/conveyor_belt/frame_{name}", **rotation}})
+
+    path = ASSETS / "eln2/blockstates/sorting_belt.json"
+    path.write_text(json.dumps({"multipart": parts}, indent=4) + "\n", encoding="utf-8", newline="\n")
+    print(path)
+
+
+def save_blockstate(names):
     variants = {}
 
     for facing, angle in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
@@ -136,6 +174,7 @@ def main():
         "ribs_single": ribs(texture, FRONT_ROLLER + PITCH, BACK_ROLLER),
         "ribs_end": ribs_end(texture),
         "shaft": shaft(texture),
+        "scanner": scanner(texture),
     }
 
     texture.reserve(*parts.values())
@@ -149,8 +188,16 @@ def main():
     inventory.extend(parts["ribs_end"], offset=(0, 0, BACK_ROLLER - 8))
     print(inventory.save("conveyor_belt/inventory", DISPLAY))
     item_model("conveyor_belt", "conveyor_belt/inventory")
+
+    sorting = Model(texture)
+    sorting.extend(inventory, parts["scanner"], offset=(0, -3, 0))
+    print(sorting.save("conveyor_belt/sorting_inventory", SORTING_DISPLAY))
+    item_model("sorting_belt", "conveyor_belt/sorting_inventory")
     print(texture.save())
-    save_blockstate()
+
+    names = {(False, False): "middle", (True, False): "front", (False, True): "back", (True, True): "single"}
+    save_blockstate(names)
+    save_sorting_blockstate(names)
 
 
 if __name__ == "__main__":

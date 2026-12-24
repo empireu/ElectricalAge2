@@ -136,7 +136,10 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
 
         obtain("gearbox", joint, item("iron_gearbox_2"), item("iron_gearbox_4"))
         obtain("centrifugal_pump", joint, item("centrifugal_pump"))
-        obtain("conveyor_belt", joint, item("conveyor_belt"))
+
+        val conveyorBelt = obtain("conveyor_belt", joint, item("conveyor_belt"))
+
+        obtain("sorting_belt", conveyorBelt, item("sorting_belt"))
 
         val flywheel = obtain("flywheel", joint, item("iron_flywheel"))
 

@@ -121,6 +121,10 @@ class ConveyorItem(val id: Int, var stack: ItemStack, var position: Double, var 
         }
     }
 
+    fun approachOffset(target: Double, step: Double) {
+        offset += (target - offset).coerceIn(-step, step)
+    }
+
     fun rememberPosition() {
         previousPosition = position
         previousOffset = offset
@@ -182,8 +186,9 @@ class ConveyorTrack {
     /**
      * Moves the items by [distance], which is negative if the belt runs backwards.
      * The leading item stops at [exitLimit], which is its progress towards the end it moves to.
+     * Items that match the [diversion] stop in the middle of the belt and move to the side from there.
      * */
-    fun advance(distance: Double, exitLimit: Double, tick: Long) {
+    fun advance(distance: Double, exitLimit: Double, tick: Long, diversion: ConveyorDiversion? = null) {
         val isForward = distance > 0.0
         val step = abs(distance)
 
@@ -201,27 +206,59 @@ class ConveyorTrack {
 
             if (item.lastMoveTick != tick) {
                 item.lastMoveTick = tick
-                item.moveTo(min(progress + step, max(limit, progress)), isForward)
-                item.offset = Mth.approach(item.offset.toFloat(), 0.0f, step.toFloat()).toDouble()
+
+                val isDiverted = diversion != null &&
+                    progress < CENTER + SPACING_TOLERANCE &&
+                    diversion.accepts(item.stack)
+
+                if (isDiverted && progress > CENTER - SPACING_TOLERANCE) {
+                    val target = diversion!!.offset
+
+                    if (item.offset * target <= 0.0 || abs(item.offset) < abs(target)) {
+                        item.approachOffset(target, step)
+                    }
+                }
+                else {
+                    val stop = if (isDiverted) {
+                        min(limit, CENTER)
+                    }
+                    else {
+                        limit
+                    }
+
+                    item.moveTo(min(progress + step, max(stop, progress)), isForward)
+                    item.approachOffset(0.0, step)
+                }
             }
 
             limit = item.progress(isForward) - SPACING
         }
     }
 
+    fun findDiverted(diversion: ConveyorDiversion) = itemsInternal.firstOrNull {
+        abs(it.position - CENTER) < SPACING_TOLERANCE && diversion.accepts(it.stack)
+    }
+
     companion object {
         const val SPACING = 1.0 / 3.0
         const val CAPACITY = 3
+        const val CENTER = 0.5
         private const val SPACING_TOLERANCE = 1e-4
     }
 }
 
-class ConveyorSnapshot(val entries: List<Entry>, val isExitBlocked: Boolean) {
+/**
+ * Describes which items leave the belt at its side, and how far they may move from its center line.
+ * */
+class ConveyorDiversion(val offset: Double, val accepts: (ItemStack) -> Boolean)
+
+class ConveyorSnapshot(val entries: List<Entry>, val isExitBlocked: Boolean, val isSideBlocked: Boolean) {
     class Entry(val id: Int, val stack: ItemStack, val position: Float, val offset: Float)
 
     companion object {
         fun serialize(snapshot: ConveyorSnapshot, buffer: FriendlyByteBuf) {
             buffer.writeBoolean(snapshot.isExitBlocked)
+            buffer.writeBoolean(snapshot.isSideBlocked)
 
             buffer.writeCollection(snapshot.entries) { target, entry ->
                 target.writeVarInt(entry.id)
@@ -233,12 +270,13 @@ class ConveyorSnapshot(val entries: List<Entry>, val isExitBlocked: Boolean) {
 
         fun deserialize(buffer: FriendlyByteBuf): ConveyorSnapshot {
             val isExitBlocked = buffer.readBoolean()
+            val isSideBlocked = buffer.readBoolean()
 
             val entries = buffer.readList {
                 Entry(it.readVarInt(), it.readItem(), it.readFloat(), it.readFloat())
             }
 
-            return ConveyorSnapshot(entries, isExitBlocked)
+            return ConveyorSnapshot(entries, isExitBlocked, isSideBlocked)
         }
     }
 }
@@ -368,14 +406,15 @@ class ConveyorBeltKineticObject(cell: ConveyorBeltCell) : KineticObject<Conveyor
 
 //#region Block
 
-class ConveyorBeltBlock : UprightHorizontalDirectionCellBlock<ConveyorBeltCell>() {
+open class ConveyorBeltBlock : UprightHorizontalDirectionCellBlock<ConveyorBeltCell>() {
     init {
+        @Suppress("LeakingThis")
         registerDefaultState(defaultBlockState().setValue(FRONT_END, true).setValue(BACK_END, true))
     }
 
     override fun getCellProvider() = Eln2Kinetic.CONVEYOR_BELT_CELL.get()
 
-    override fun newBlockEntity(pPos: BlockPos, pState: BlockState) = ConveyorBeltBlockEntity(pPos, pState)
+    override fun newBlockEntity(pPos: BlockPos, pState: BlockState): BlockEntity = ConveyorBeltBlockEntity(pPos, pState)
 
     override fun createBlockStateDefinition(pBuilder: StateDefinition.Builder<Block, BlockState>) {
         super.createBlockStateDefinition(pBuilder)
@@ -533,11 +572,13 @@ class ConveyorBeltBlock : UprightHorizontalDirectionCellBlock<ConveyorBeltCell>(
     }
 }
 
-class ConveyorBeltBlockEntity(pos: BlockPos, state: BlockState) :
-    CellBlockEntity<ConveyorBeltCell>(pos, state, Eln2Kinetic.CONVEYOR_BELT_BLOCK_ENTITY.get()),
+open class ConveyorBeltBlockEntity(pos: BlockPos, state: BlockState, targetType: BlockEntityType<*>) :
+    CellBlockEntity<ConveyorBeltCell>(pos, state, targetType),
     BulkPacketHandlerBlockEntity,
     ComponentDisplay
 {
+    constructor(pos: BlockPos, state: BlockState) : this(pos, state, Eln2Kinetic.CONVEYOR_BELT_BLOCK_ENTITY.get())
+
     val facing: Direction
         get() = blockState.getValue(HorizontalDirectionalBlock.FACING)
 
@@ -546,8 +587,41 @@ class ConveyorBeltBlockEntity(pos: BlockPos, state: BlockState) :
     var isExitBlocked = false
         private set
 
-    private var beltSpeed = 0.0
+    var isSideBlocked = false
+        private set
+
+    /**
+     * The side towards which the items accepted by [isDiverted] leave the belt, or null if it has no such exit.
+     * */
+    protected open val diversionSide: Direction? = null
+
+    var beltSpeed = 0.0
+        private set
+
     private var needsSync = false
+
+    protected open fun isDiverted(stack: ItemStack) = false
+
+    private fun diversion(openLimit: Double): ConveyorDiversion? {
+        val side = diversionSide
+            ?: return null
+
+        val limit = if (isSideBlocked) {
+            EDGE_STOP
+        }
+        else {
+            openLimit
+        }
+
+        val direction = if (side == facing.clockWise) {
+            1.0
+        }
+        else {
+            -1.0
+        }
+
+        return ConveyorDiversion((limit - CENTER) * direction, this::isDiverted)
+    }
 
     @ClientOnly
     val rotation = BasicKineticPart.RenderStateImpl()
@@ -683,7 +757,7 @@ class ConveyorBeltBlockEntity(pos: BlockPos, state: BlockState) :
         facing.opposite
     }
 
-    private fun beltAt(direction: Direction): ConveyorBeltBlockEntity? {
+    protected fun beltAt(direction: Direction): ConveyorBeltBlockEntity? {
         val position = blockPos.relative(direction)
 
         if (!level!!.isLoaded(position)) {
@@ -726,7 +800,7 @@ class ConveyorBeltBlockEntity(pos: BlockPos, state: BlockState) :
     }
 
     @ServerOnly
-    fun serverTick(distance: Double) {
+    open fun serverTick(distance: Double) {
         beltSpeed = distance
 
         if (track.items.isNotEmpty() && !distance.approxEq(0.0)) {
@@ -734,7 +808,8 @@ class ConveyorBeltBlockEntity(pos: BlockPos, state: BlockState) :
             val tick = level!!.gameTime
 
             releaseLeadingItem(isForward, abs(distance), tick)
-            track.advance(distance, exitLimit(isForward, 1.0), tick)
+            releaseDivertedItem(abs(distance), tick)
+            track.advance(distance, exitLimit(isForward, 1.0), tick, diversion(1.0))
             level!!.blockEntityChanged(blockPos)
         }
 
@@ -755,43 +830,79 @@ class ConveyorBeltBlockEntity(pos: BlockPos, state: BlockState) :
             item.progress(isForward) + step
         }
 
-        if (reached < EDGE_STOP) {
-            setExitBlocked(false)
-            return
-        }
-
         val direction = exitDirection(isForward)
+
+        val isBlocked = reached >= EDGE_STOP &&
+            !handOver(item, direction, reached, isExitBlocked, tick) &&
+            beltAt(direction)?.isInLineWith(direction) != true
+
+        if (isExitBlocked != isBlocked) {
+            isExitBlocked = isBlocked
+            needsSync = true
+        }
+    }
+
+    private fun releaseDivertedItem(step: Double, tick: Long) {
+        val side = diversionSide
+            ?: return
+
+        val diversion = diversion(1.0)
+            ?: return
+
+        val item = track.findDiverted(diversion)
+        val reached = CENTER + abs(item?.offset ?: 0.0) + step
+
+        val isBlocked = item != null &&
+            item.offset * diversion.offset > 0.0 &&
+            reached >= EDGE_STOP &&
+            !handOver(item, side, reached, isSideBlocked, tick)
+
+        if (isSideBlocked != isBlocked) {
+            isSideBlocked = isBlocked
+            needsSync = true
+        }
+    }
+
+    /**
+     * Gives the [item] to whatever is next to the belt in the [direction].
+     * @param reached How far the item gets in this tick, where 1 is the edge of the belt.
+     * @return True, if the item was given away or can move on to the edge. False, if it must wait.
+     * */
+    private fun handOver(
+        item: ConveyorItem,
+        direction: Direction,
+        reached: Double,
+        wasBlocked: Boolean,
+        tick: Long
+    ): Boolean {
         val position = blockPos.relative(direction)
 
         if (!level!!.isLoaded(position)) {
-            setExitBlocked(true)
-            return
+            return false
         }
 
         val next = level!!.getBlockEntity(position)
 
         if (next is ConveyorBeltBlockEntity) {
-            if (next.isInLineWith(direction)) {
+            return if (next.isInLineWith(direction)) {
                 moveOntoNextBelt(item, next, direction, reached - 1.0, tick)
             }
             else {
                 moveOntoSideOfBelt(item, next, direction, reached, tick)
             }
-
-            return
         }
 
         val inventory = next
             ?.getCapability(ForgeCapabilities.ITEM_HANDLER, direction.opposite)
             ?.resolve()
             ?.orElse(null)
+            ?: return dropOffTheEdge(item, direction, reached)
 
-        if (inventory != null) {
-            moveIntoInventory(item, inventory, tick)
+        if (wasBlocked && tick % INVENTORY_RETRY_INTERVAL != 0L) {
+            return false
         }
-        else {
-            dropOffTheEnd(item, direction, reached)
-        }
+
+        return moveIntoInventory(item, inventory)
     }
 
     private fun moveOntoNextBelt(
@@ -800,24 +911,28 @@ class ConveyorBeltBlockEntity(pos: BlockPos, state: BlockState) :
         direction: Direction,
         overshoot: Double,
         tick: Long
-    ) {
-        setExitBlocked(false)
+    ): Boolean {
+        val clearance = next.entryClearance(direction) - max(overshoot, 0.0)
 
-        if (overshoot < 0.0) {
-            return
+        if (next.track.items.isNotEmpty() && clearance < ConveyorTrack.SPACING) {
+            return false
         }
 
-        if (next.track.items.isNotEmpty() && next.entryClearance(direction) - overshoot < ConveyorTrack.SPACING) {
-            return
+        if (overshoot < 0.0) {
+            return true
         }
 
         item.moveTo(overshoot, direction == next.facing)
 
-        if (next.facing != facing) {
-            item.offset = -item.offset
+        item.offset = when {
+            direction.axis != facing.axis -> 0.0
+            next.facing == facing -> item.offset
+            else -> -item.offset
         }
 
         transfer(item, next, tick)
+
+        return true
     }
 
     private fun moveOntoSideOfBelt(
@@ -826,13 +941,13 @@ class ConveyorBeltBlockEntity(pos: BlockPos, state: BlockState) :
         direction: Direction,
         reached: Double,
         tick: Long
-    ) {
-        val hasSpace = next.track.hasSpaceAt(CENTER)
+    ): Boolean {
+        if (!next.track.hasSpaceAt(CENTER)) {
+            return false
+        }
 
-        setExitBlocked(!hasSpace)
-
-        if (!hasSpace || reached < 1.0) {
-            return
+        if (reached < 1.0) {
+            return true
         }
 
         item.position = CENTER
@@ -845,6 +960,8 @@ class ConveyorBeltBlockEntity(pos: BlockPos, state: BlockState) :
         }
 
         transfer(item, next, tick)
+
+        return true
     }
 
     private fun transfer(item: ConveyorItem, next: ConveyorBeltBlockEntity, tick: Long) {
@@ -855,40 +972,42 @@ class ConveyorBeltBlockEntity(pos: BlockPos, state: BlockState) :
         contentsChanged()
     }
 
-    private fun moveIntoInventory(item: ConveyorItem, inventory: IItemHandler, tick: Long) {
-        if (isExitBlocked && tick % INVENTORY_RETRY_INTERVAL != 0L) {
-            return
-        }
-
+    private fun moveIntoInventory(item: ConveyorItem, inventory: IItemHandler): Boolean {
         val remainder = ItemHandlerHelper.insertItemStacked(inventory, item.stack, false)
 
         if (remainder.isEmpty) {
-            setExitBlocked(false)
             track.remove(item)
             contentsChanged()
-            return
+            return true
         }
-
-        setExitBlocked(true)
 
         if (remainder.count != item.stack.count) {
             item.stack = remainder.copy()
             contentsChanged()
         }
+
+        return false
     }
 
-    private fun dropOffTheEnd(item: ConveyorItem, direction: Direction, reached: Double) {
+    private fun dropOffTheEdge(item: ConveyorItem, direction: Direction, reached: Double): Boolean {
+        val lateralOffset = if (direction.axis == facing.axis) {
+            item.offset
+        }
+        else {
+            0.0
+        }
+
         val center = Vec3.atBottomCenterOf(blockPos)
             .add(0.0, ConveyorBeltBlock.SURFACE_HEIGHT, 0.0)
             .add(Vec3.atLowerCornerOf(direction.normal).scale(DROP_DISTANCE))
-            .add(Vec3.atLowerCornerOf(facing.clockWise.normal).scale(item.offset))
+            .add(Vec3.atLowerCornerOf(facing.clockWise.normal).scale(lateralOffset))
 
-        val hasSpace = level!!.noCollision(AABB.ofSize(center.add(0.0, DROP_SIZE, 0.0), DROP_SIZE, DROP_SIZE, DROP_SIZE))
+        if (!level!!.noCollision(AABB.ofSize(center.add(0.0, DROP_SIZE, 0.0), DROP_SIZE, DROP_SIZE, DROP_SIZE))) {
+            return false
+        }
 
-        setExitBlocked(!hasSpace)
-
-        if (!hasSpace || reached < 1.0) {
-            return
+        if (reached < 1.0) {
+            return true
         }
 
         val velocity = Vec3.atLowerCornerOf(direction.normal).scale(abs(beltSpeed))
@@ -898,13 +1017,8 @@ class ConveyorBeltBlockEntity(pos: BlockPos, state: BlockState) :
         level!!.addFreshEntity(entity)
         track.remove(item)
         contentsChanged()
-    }
 
-    private fun setExitBlocked(isBlocked: Boolean) {
-        if (isExitBlocked != isBlocked) {
-            isExitBlocked = isBlocked
-            needsSync = true
-        }
+        return true
     }
 
     /**
@@ -985,7 +1099,7 @@ class ConveyorBeltBlockEntity(pos: BlockPos, state: BlockState) :
             ConveyorSnapshot.Entry(it.id, it.stack.copy(), it.position.toFloat(), it.offset.toFloat())
         }
 
-        sendBulkPacket(ConveyorSnapshot::serialize, ConveyorSnapshot(entries, isExitBlocked))
+        sendBulkPacket(ConveyorSnapshot::serialize, ConveyorSnapshot(entries, isExitBlocked, isSideBlocked))
     }
 
     @ClientOnly
@@ -993,6 +1107,7 @@ class ConveyorBeltBlockEntity(pos: BlockPos, state: BlockState) :
         val known = track.items.associateBy { it.id }
 
         isExitBlocked = snapshot.isExitBlocked
+        isSideBlocked = snapshot.isSideBlocked
         track.clear()
 
         snapshot.entries.forEach { entry ->
@@ -1031,7 +1146,12 @@ class ConveyorBeltBlockEntity(pos: BlockPos, state: BlockState) :
         track.items.forEach { it.rememberPosition() }
 
         if (!distance.approxEq(0.0)) {
-            track.advance(distance, exitLimit(distance > 0.0, CLIENT_OPEN_LIMIT), level!!.gameTime)
+            track.advance(
+                distance,
+                exitLimit(distance > 0.0, CLIENT_OPEN_LIMIT),
+                level!!.gameTime,
+                diversion(CLIENT_OPEN_LIMIT)
+            )
         }
     }
 
@@ -1086,7 +1206,7 @@ class ConveyorBeltBlockEntity(pos: BlockPos, state: BlockState) :
         private const val OFFSET = "offset"
 
         private const val MAX_STACK_SIZE = 64
-        private const val CENTER = 0.5
+        private const val CENTER = ConveyorTrack.CENTER
         private const val EDGE_STOP = 0.8
         private const val END_INLET_DISTANCE = 0.1
         private const val SIDE_INLET_OFFSET = 0.4
@@ -1105,8 +1225,10 @@ class ConveyorBeltBlockEntity(pos: BlockPos, state: BlockState) :
 
 //#region Rendering
 
-class ConveyorBeltRenderer(context: BlockEntityRendererProvider.Context) : BlockEntityRenderer<ConveyorBeltBlockEntity> {
-    private val itemRenderer = context.itemRenderer
+open class ConveyorBeltRenderer(
+    context: BlockEntityRendererProvider.Context
+) : BlockEntityRenderer<ConveyorBeltBlockEntity> {
+    protected val itemRenderer = context.itemRenderer
 
     override fun render(
         pBlockEntity: ConveyorBeltBlockEntity,

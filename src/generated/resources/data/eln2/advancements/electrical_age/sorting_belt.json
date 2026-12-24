@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/conveyor_belt",
+  "criteria": {
+    "has_sorting_belt": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:sorting_belt"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.sorting_belt.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:sorting_belt"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.sorting_belt.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_sorting_belt"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

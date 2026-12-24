@@ -1,0 +1,211 @@
+{
+    "multipart": [
+        {
+            "when": {
+                "facing": "north"
+            },
+            "apply": {
+                "model": "eln2:block/conveyor_belt/scanner"
+            }
+        },
+        {
+            "when": {
+                "facing": "north",
+                "front_end": "false",
+                "back_end": "false"
+            },
+            "apply": {
+                "model": "eln2:block/conveyor_belt/frame_middle"
+            }
+        },
+        {
+            "when": {
+                "facing": "north",
+                "front_end": "true",
+                "back_end": "false"
+            },
+            "apply": {
+                "model": "eln2:block/conveyor_belt/frame_front"
+            }
+        },
+        {
+            "when": {
+                "facing": "north",
+                "front_end": "false",
+                "back_end": "true"
+            },
+            "apply": {
+                "model": "eln2:block/conveyor_belt/frame_back"
+            }
+        },
+        {
+            "when": {
+                "facing": "north",
+                "front_end": "true",
+                "back_end": "true"
+            },
+            "apply": {
+                "model": "eln2:block/conveyor_belt/frame_single"
+            }
+        },
+        {
+            "when": {
+                "facing": "east"
+            },
+            "apply": {
+                "model": "eln2:block/conveyor_belt/scanner",
+                "y": 90
+            }
+        },
+        {
+            "when": {
+                "facing": "east",
+                "front_end": "false",
+                "back_end": "false"
+            },
+            "apply": {
+                "model": "eln2:block/conveyor_belt/frame_middle",
+                "y": 90
+            }
+        },
+        {
+            "when": {
+                "facing": "east",
+                "front_end": "true",
+                "back_end": "false"
+            },
+            "apply": {
+                "model": "eln2:block/conveyor_belt/frame_front",
+                "y": 90
+            }
+        },
+        {
+            "when": {
+                "facing": "east",
+                "front_end": "false",
+                "back_end": "true"
+            },
+            "apply": {
+                "model": "eln2:block/conveyor_belt/frame_back",
+                "y": 90
+            }
+        },
+        {
+            "when": {
+                "facing": "east",
+                "front_end": "true",
+                "back_end": "true"
+            },
+            "apply": {
+                "model": "eln2:block/conveyor_belt/frame_single",
+                "y": 90
+            }
+        },
+        {
+            "when": {
+                "facing": "south"
+            },
+            "apply": {
+                "model": "eln2:block/conveyor_belt/scanner",
+                "y": 180
+            }
+        },
+        {
+            "when": {
+                "facing": "south",
+                "front_end": "false",
+                "back_end": "false"
+            },
+            "apply": {
+                "model": "eln2:block/conveyor_belt/frame_middle",
+                "y": 180
+            }
+        },
+        {
+            "when": {
+                "facing": "south",
+                "front_end": "true",
+                "back_end": "false"
+            },
+            "apply": {
+                "model": "eln2:block/conveyor_belt/frame_front",
+                "y": 180
+            }
+        },
+        {
+            "when": {
+                "facing": "south",
+                "front_end": "false",
+                "back_end": "true"
+            },
+            "apply": {
+                "model": "eln2:block/conveyor_belt/frame_back",
+                "y": 180
+            }
+        },
+        {
+            "when": {
+                "facing": "south",
+                "front_end": "true",
+                "back_end": "true"
+            },
+            "apply": {
+                "model": "eln2:block/conveyor_belt/frame_single",
+                "y": 180
+            }
+        },
+        {
+            "when": {
+                "facing": "west"
+            },
+            "apply": {
+                "model": "eln2:block/conveyor_belt/scanner",
+                "y": 270
+            }
+        },
+        {
+            "when": {
+                "facing": "west",
+                "front_end": "false",
+                "back_end": "false"
+            },
+            "apply": {
+                "model": "eln2:block/conveyor_belt/frame_middle",
+                "y": 270
+            }
+        },
+        {
+            "when": {
+                "facing": "west",
+                "front_end": "true",
+                "back_end": "false"
+            },
+            "apply": {
+                "model": "eln2:block/conveyor_belt/frame_front",
+                "y": 270
+            }
+        },
+        {
+            "when": {
+                "facing": "west",
+                "front_end": "false",
+                "back_end": "true"
+            },
+            "apply": {
+                "model": "eln2:block/conveyor_belt/frame_back",
+                "y": 270
+            }
+        },
+        {
+            "when": {
+                "facing": "west",
+                "front_end": "true",
+                "back_end": "true"
+            },
+            "apply": {
+                "model": "eln2:block/conveyor_belt/frame_single",
+                "y": 270
+            }
+        }
+    ]
+}

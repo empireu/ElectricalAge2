@@ -524,6 +524,16 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_shaft", has(Eln2Ingredients.IRON_SHAFT.get()))
             .save(pWriter, resource("crafting/conveyor_belt"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Kinetic.SORTING_BELT_BLOCK.item.get())
+            .pattern("PCP")
+            .pattern("P P")
+            .pattern(" B ")
+            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .define('C', Eln2Ingredients.PRIMITIVE_CIRCUIT.get())
+            .define('B', Eln2Kinetic.CONVEYOR_BELT_BLOCK.item.get())
+            .unlockedBy("has_conveyor_belt", has(Eln2Kinetic.CONVEYOR_BELT_BLOCK.item.get()))
+            .save(pWriter, resource("crafting/sorting_belt"))
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2ForgeFluids.GAS_RELEASE_BLOCK.item.get())
             .pattern("PG")
             .define('P', Eln2ForgeFluids.FLUID_PIPE_BLOCK.item.get())

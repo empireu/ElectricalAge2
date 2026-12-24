@@ -19,6 +19,8 @@
     "advancements.eln2.joint.description": "Carry rotation over a distance with iron joints. Creosote keeps them turning",
     "advancements.eln2.conveyor_belt.title": "Keep It Rolling",
     "advancements.eln2.conveyor_belt.description": "Build a conveyor belt and turn it with a shaft. It carries items from machine to machine, and also you",
+    "advancements.eln2.sorting_belt.title": "Out of Sorts",
+    "advancements.eln2.sorting_belt.description": "Build a sorting belt, which picks one kind of item out of a mixed line",
     "advancements.eln2.centrifugal_pump.title": "Go With the Flow",
     "advancements.eln2.centrifugal_pump.description": "Build a centrifugal pump, which lifts water for your boilers when a shaft turns it",
     "advancements.eln2.water_wheel.title": "Run of the Mill",
@@ -242,6 +244,7 @@
     "block.eln2.arc_furnace": "Electric Arc Furnace",
     "block.eln2.centrifugal_pump": "Centrifugal Pump",
     "block.eln2.conveyor_belt": "Conveyor Belt",
+    "block.eln2.sorting_belt": "Sorting Belt",
     "block.eln2.water_wheel": "Water Wheel",
 
     // Wire Parts:
@@ -688,6 +691,10 @@
     "waila.eln2.well_depth": "Well Depth",
     "waila.eln2.well_casings": "Well Casings",
     "waila.eln2.belt_speed": "Belt Speed",
+    "waila.eln2.sorted_item": "Sorts out",
+    "waila.eln2.sorted_item.none": "nothing",
+    "tooltip.eln2.sorting_belt.filter": "Use an item on it to choose what it sorts out, or sneak and use an empty hand to clear it",
+    "tooltip.eln2.sorting_belt.side": "Pushes the chosen item to the side with a belt or a machine, and to the right if both have one",
     "tooltip.eln2.conveyor_belt.drive": "Turned by a shaft at the side of any belt. Belts that touch move together",
     "tooltip.eln2.conveyor_belt.ends": "Puts items into the machine or onto the belt at its end, or drops them",
     "waila.eln2.centrifugal_pump_status": "Status",

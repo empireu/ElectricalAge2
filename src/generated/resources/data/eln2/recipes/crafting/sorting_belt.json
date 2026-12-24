@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "eln2:conveyor_belt"
+    },
+    "C": {
+      "item": "eln2:primitive_circuit"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    }
+  },
+  "pattern": [
+    "PCP",
+    "P P",
+    " B "
+  ],
+  "result": {
+    "item": "eln2:sorting_belt"
+  },
+  "show_notification": true
+}

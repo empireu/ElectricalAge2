@@ -9,6 +9,7 @@ import net.minecraft.world.entity.item.ItemEntity
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
+import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.HopperBlock
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
@@ -22,6 +23,7 @@ import org.eln2.mc.MODID
 import org.eln2.mc.common.content.ConveyorBeltBlockEntity
 import org.eln2.mc.common.content.ConveyorTrack
 import org.eln2.mc.common.content.FlywheelCell
+import org.eln2.mc.common.content.SortingBeltBlockEntity
 import org.eln2.mc.common.content.modules.Eln2Kinetic
 import org.eln2.mc.common.parts.foundation.Part
 import org.eln2.mc.mathematics.FacingDirection
@@ -34,8 +36,11 @@ object ConveyorBeltGameTests {
     private const val SPEED = 50.0
     private const val TRAVEL_PER_TICK = SPEED / (2.0 * PI) * 0.125 * SECONDS_PER_TICK
 
-    private fun GameTestHelper.placeBelt(position: BlockPos, facing: Direction = Direction.NORTH): ConveyorBeltBlockEntity {
-        val block = Eln2Kinetic.CONVEYOR_BELT_BLOCK.block.get()
+    private fun GameTestHelper.placeBelt(
+        position: BlockPos,
+        facing: Direction = Direction.NORTH,
+        block: Block = Eln2Kinetic.CONVEYOR_BELT_BLOCK.block.get()
+    ): ConveyorBeltBlockEntity {
         val absolute = absolutePos(position)
 
         setBlock(position, block.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing))
@@ -401,6 +406,132 @@ object ConveyorBeltGameTests {
 
         checkThat(count == 21) {
             "$count ingots were dropped"
+        }
+
+        helper.succeed()
+    }
+
+    private class SortingLine(helper: GameTestHelper) {
+        val belts = listOf(
+            helper.placeBelt(arenaPosition(8, 11)),
+            helper.placeBelt(arenaPosition(8, 10), block = Eln2Kinetic.SORTING_BELT_BLOCK.block.get()),
+            helper.placeBelt(arenaPosition(8, 9))
+        )
+
+        val sorter = belts[1] as SortingBeltBlockEntity
+        val drive = helper.placeDrive(belts[0], 7, 11)
+        val iron = ItemStack(Items.IRON_INGOT)
+        val gold = ItemStack(Items.GOLD_INGOT)
+
+        init {
+            sorter.changeFilter(gold)
+        }
+    }
+
+    private fun GameTestHelper.checkChest(position: BlockPos, item: Item, expected: Int) {
+        val chest = chestAt(position)
+        val total = (0 until chest.containerSize).sumOf { chest.getItem(it).count }
+
+        checkThat(chest.countItem(item) == expected && total == expected) {
+            "The chest at $position holds ${chest.countItem(item)} of $total items, expected $expected $item"
+        }
+    }
+
+    private fun sortsInto(helper: GameTestHelper, sideX: Int, speed: Double, receiver: () -> Unit) {
+        val line = SortingLine(helper)
+        val end = arenaPosition(8, 8)
+        val side = arenaPosition(sideX, 10)
+        val remaining = ArrayDeque(List(8) { if (it % 2 == 0) line.gold else line.iron })
+
+        helper.setBlock(end, Blocks.CHEST)
+        receiver()
+
+        helper.startSequence()
+            .thenExecuteFor(250) {
+                line.drive.spin(speed)
+
+                if (remaining.isNotEmpty() && line.belts[0].put(remaining.first().item).isEmpty) {
+                    remaining.removeFirst()
+                }
+            }
+            .thenExecute {
+                checkThat(line.belts.countItems() == 0) {
+                    "There are still ${line.belts.countItems()} items on the belts"
+                }
+
+                helper.checkChest(end, Items.IRON_INGOT, 4)
+                helper.checkChest(side, Items.GOLD_INGOT, 4)
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 400)
+    @JvmStatic
+    fun sortingBeltSortsToTheRight(helper: GameTestHelper) = sortsInto(helper, 9, SPEED) {
+        helper.setBlock(arenaPosition(9, 10), Blocks.CHEST)
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 400)
+    @JvmStatic
+    fun sortingBeltFindsTheChestOnTheLeft(helper: GameTestHelper) = sortsInto(helper, 7, SPEED) {
+        helper.setBlock(arenaPosition(7, 10), Blocks.CHEST)
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 400)
+    @JvmStatic
+    fun sortingBeltSortsOntoAnotherBelt(helper: GameTestHelper) = sortsInto(helper, 11, SPEED) {
+        helper.placeBelt(arenaPosition(9, 10), Direction.EAST)
+        helper.placeBelt(arenaPosition(10, 10), Direction.EAST)
+        helper.setBlock(arenaPosition(11, 10), Blocks.CHEST)
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 400)
+    @JvmStatic
+    fun sortingBeltWaitsForSpaceAtItsSide(helper: GameTestHelper) {
+        val line = SortingLine(helper)
+        val wall = arenaPosition(9, 10)
+
+        helper.setBlock(wall, Blocks.STONE)
+        line.sorter.put(Items.GOLD_INGOT, 3)
+
+        helper.startSequence()
+            .thenExecuteFor(60) {
+                line.drive.spin(SPEED)
+            }
+            .thenExecute {
+                val item = line.sorter.track.items.single()
+
+                checkClose(0.5, item.position, 1e-3, "Position of the waiting stack")
+                checkClose(0.3, item.offset, 1e-3, "Distance of the waiting stack from the middle")
+                helper.setBlock(wall, Blocks.AIR)
+            }
+            .thenExecuteFor(40) {
+                line.drive.spin(SPEED)
+            }
+            .thenExecute {
+                checkThat(helper.droppedItems(Items.GOLD_INGOT) == 3) {
+                    "${helper.droppedItems(Items.GOLD_INGOT)} ingots were dropped"
+                }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun sortingBeltRemembersItsFilter(helper: GameTestHelper) {
+        val line = SortingLine(helper)
+        val restored = SortingBeltBlockEntity(line.sorter.blockPos, line.sorter.blockState)
+
+        restored.load(line.sorter.saveWithFullMetadata())
+
+        checkThat(ItemStack.isSameItem(restored.filter, line.gold)) {
+            "The filter is ${restored.filter}"
+        }
+
+        line.sorter.changeFilter(ItemStack.EMPTY)
+
+        checkThat(line.sorter.filter.isEmpty) {
+            "The filter was not cleared"
         }
 
         helper.succeed()
