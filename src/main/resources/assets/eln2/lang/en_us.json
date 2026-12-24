@@ -1056,6 +1056,7 @@
     "message.eln2.transporter.completed": "Transport complete",
     "tooltip.eln2.tesla_coil.reach": "Strikes hostile creatures up to %s blocks away, if nothing is in between",
     "tooltip.eln2.tesla_coil.spares": "Spares creatures with a name tag and neutral ones that are not angry",
+    "tooltip.eln2.tesla_coil.rods": "Strikes a lightning rod in reach when it is full and there is nothing to defend against",
     "waila.eln2.oil_flow": "Oil Flow",
     "waila.eln2.crude_oil_stored": "Crude Oil",
     "waila.eln2.methane_stored": "Methane",

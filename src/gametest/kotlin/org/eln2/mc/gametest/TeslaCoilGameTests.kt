@@ -8,6 +8,7 @@ import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.Mob
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
 import org.eln2.mc.MODID
@@ -153,6 +154,52 @@ object TeslaCoilGameTests {
             .thenExecuteAfter(OPTIONS.strikeInterval) {
                 checkThat(husk.lostHealth() > 0.0f) {
                     "The coil does not strike after the wall is gone"
+                }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    @JvmStatic
+    fun fullTeslaCoilStrikesLightningRodsAfterMonsters(helper: GameTestHelper) {
+        val rod = arenaPosition(5, 8)
+        val coil = helper.placeCoil(charge = 1.0)
+        val husk = helper.placeMob(EntityType.HUSK, arenaPosition(8, 4))
+
+        helper.setBlock(rod.below(), Blocks.STONE)
+        helper.setBlock(rod, Blocks.LIGHTNING_ROD)
+
+        fun isPowered() = helper.getBlockState(rod).getValue(BlockStateProperties.POWERED)
+
+        helper.startSequence()
+            .thenExecuteAfter(4) {
+                checkThat(husk.lostHealth() > 0.0f && !isPowered()) {
+                    "The coil strikes a rod before it strikes a monster"
+                }
+
+                husk.discard()
+            }
+            .thenExecuteAfter(2 * OPTIONS.strikeInterval) {
+                checkThat(!isPowered() && coil.cell.chargeLevel.fraction > 0.8) {
+                    "The coil wastes the energy for its defense on a rod"
+                }
+
+                coil.cell.graph.runSuspended {
+                    coil.cell.store(!OPTIONS.charge.capacity)
+                }
+            }
+            .thenExecuteAfter(7) {
+                checkThat(isPowered()) {
+                    "The full coil does not strike the rod"
+                }
+
+                val spent = (1.0 - coil.cell.chargeLevel.fraction) * !OPTIONS.charge.capacity
+
+                checkClose(!OPTIONS.strikeEnergy, spent, 100.0, "Energy of a strike")
+            }
+            .thenExecuteAfter(10) {
+                checkThat(!isPowered()) {
+                    "The redstone pulse of the rod does not end"
                 }
             }
             .thenSucceed()

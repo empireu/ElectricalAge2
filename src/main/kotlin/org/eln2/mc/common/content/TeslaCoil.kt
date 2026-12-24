@@ -14,12 +14,15 @@ import net.minecraft.server.level.ServerLevel
 import net.minecraft.sounds.SoundSource
 import net.minecraft.world.entity.Mob
 import net.minecraft.world.entity.NeutralMob
+import net.minecraft.world.entity.ai.village.poi.PoiManager
+import net.minecraft.world.entity.ai.village.poi.PoiTypes
 import net.minecraft.world.entity.monster.Enemy
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.ClipContext
 import net.minecraft.world.level.Level
+import net.minecraft.world.level.block.LightningRodBlock
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityTicker
 import net.minecraft.world.level.block.entity.BlockEntityType
@@ -49,6 +52,7 @@ import org.eln2.mc.extensions.times
 import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.integration.ComponentDisplayList
 import kotlin.math.PI
+import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -143,6 +147,7 @@ class TeslaCoilBlock : UprightHorizontalDirectionCellBlock<TeslaCoilCell>() {
         )
 
         pTooltip.add(Component.translatable("tooltip.$MODID.tesla_coil.spares").withStyle(ChatFormatting.GRAY))
+        pTooltip.add(Component.translatable("tooltip.$MODID.tesla_coil.rods").withStyle(ChatFormatting.GRAY))
     }
 
     @Suppress("OVERRIDE_DEPRECATION")
@@ -199,14 +204,74 @@ class TeslaCoilBlockEntity(pos: BlockPos, state: BlockState) :
 
         val target = findTarget(electrodePosition, options.reach, emptySet())
 
-        if (target == null) {
+        val rod = if (target == null && cell.chargeLevel.fraction >= ROD_CHARGE) {
+            findLightningRod()
+        }
+        else {
+            null
+        }
+
+        if (target == null && rod == null) {
             cooldown = SEARCH_INTERVAL
             return
         }
 
         cooldown = options.strikeInterval
         cell.store(-!options.strikeEnergy)
-        strike(target)
+
+        if (target != null) {
+            strike(target)
+        }
+        else if (rod != null) {
+            strike(rod)
+        }
+    }
+
+    @ServerOnly
+    private fun findLightningRod(): BlockPos? {
+        val level = this.level as ServerLevel
+
+        return level.poiManager.findClosest(
+            { it.`is`(PoiTypes.LIGHTNING_ROD) },
+            { isRodExposed(it) },
+            BlockPos.containing(electrodePosition),
+            ceil(options.reach).toInt(),
+            PoiManager.Occupancy.ANY
+        ).orElse(null)
+    }
+
+    private fun isRodExposed(position: BlockPos): Boolean {
+        val state = level!!.getBlockState(position)
+
+        if (state.block !is LightningRodBlock) {
+            return false
+        }
+
+        val tip = tipOf(position, state)
+
+        if (!tip.closerThan(electrodePosition, options.reach)) {
+            return false
+        }
+
+        val hit = level!!.clip(
+            ClipContext(tip, electrodePosition, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, null)
+        )
+
+        return hit.type == HitResult.Type.MISS || hit.blockPos == position || isOwnBlock(hit.blockPos)
+    }
+
+    private fun tipOf(position: BlockPos, state: BlockState): Vec3 =
+        Vec3.atCenterOf(position) + Vec3.atLowerCornerOf(state.getValue(LightningRodBlock.FACING).normal) * ROD_LENGTH
+
+    @ServerOnly
+    fun strike(rod: BlockPos) {
+        val level = this.level as ServerLevel
+        val state = level.getBlockState(rod)
+        val tip = tipOf(rod, state)
+
+        (state.block as LightningRodBlock).onLightningStrike(state, level, rod)
+        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, tip.x, tip.y, tip.z, SPARK_COUNT, 0.1, 0.1, 0.1, 0.1)
+        showStrike(listOf(electrodePosition, tip))
     }
 
     @ServerOnly
@@ -241,6 +306,13 @@ class TeslaCoilBlockEntity(pos: BlockPos, state: BlockState) :
                 findTarget(center, options.jumpReach, struck)
             }
         }
+
+        showStrike(points)
+    }
+
+    @ServerOnly
+    private fun showStrike(points: List<Vec3>) {
+        val level = this.level as ServerLevel
 
         level.playSound(
             null,
@@ -385,6 +457,8 @@ class TeslaCoilBlockEntity(pos: BlockPos, state: BlockState) :
         private val ELECTRODE = Vec3(0.5, 2.62, 0.5)
         private const val ELECTRODE_RADIUS = 0.46
         private const val SEARCH_INTERVAL = 5
+        private const val ROD_CHARGE = 0.95
+        private const val ROD_LENGTH = 0.48
         private const val SPARK_COUNT = 10
         private const val STRIKE_THICKNESS = 0.05
         private const val STRIKE_LIFETIME = 7
