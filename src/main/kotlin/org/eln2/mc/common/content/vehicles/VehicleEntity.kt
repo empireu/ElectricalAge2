@@ -534,10 +534,15 @@ abstract class VehicleEntity(
             return false
         }
 
-        playVehicleSound(SoundEvents.ANVIL_LAND, 0.3f, 1.6f)
+        val isStruck = pSource.directEntity != null
+
+        if (isStruck) {
+            playVehicleSound(SoundEvents.ANVIL_LAND, 0.3f, 1.6f)
+        }
+
         damagePart(VehiclePartOptions.BODY, pAmount * options.meleeFactor)
 
-        return true
+        return isStruck
     }
 
     private fun absorbProjectile(hit: ColliderHit, source: DamageSource, amount: Double): Boolean {

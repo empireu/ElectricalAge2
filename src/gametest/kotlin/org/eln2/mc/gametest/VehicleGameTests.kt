@@ -353,6 +353,19 @@ object VehicleGameTests {
 
     @GameTest(template = ARENA)
     @JvmStatic
+    fun lavaDamagesTheBodyWithoutTheSoundOfAHit(helper: GameTestHelper) {
+        val buggy = helper.placeVehicle(BUGGY)
+        val isStruck = buggy.hurt(helper.level.damageSources().lava(), 4.0f)
+
+        checkThat(!isStruck && buggy.partHealth.fraction(VehiclePartOptions.BODY) < 1.0) {
+            "Lava counts as a hit: $isStruck, body at ${buggy.partHealth.fraction(VehiclePartOptions.BODY)}"
+        }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
     fun wrenchAndPlatesRepairAVehicle(helper: GameTestHelper) {
         val buggy = helper.placeVehicle(BUGGY)
         val player = helper.makeMockSurvivalPlayer()
