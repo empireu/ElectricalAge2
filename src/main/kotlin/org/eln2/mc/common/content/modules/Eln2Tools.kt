@@ -3,6 +3,7 @@
 package org.eln2.mc.common.content.modules
 
 import org.ageseries.libage.data.*
+import org.eln2.mc.common.content.DivingHelmetItem
 import org.eln2.mc.common.content.DrillItem
 import org.eln2.mc.common.content.DrillModel
 import org.eln2.mc.common.content.ExoskeletonItem
@@ -10,6 +11,8 @@ import org.eln2.mc.common.content.ExoskeletonOptions
 import org.eln2.mc.common.content.FlashlightItem
 import org.eln2.mc.common.content.FlashlightModel
 import org.eln2.mc.common.content.HandbookItem
+import org.eln2.mc.common.content.OxygenTankItem
+import org.eln2.mc.common.content.OxygenTankOptions
 import org.eln2.mc.common.content.ScrewdriverItem
 import org.eln2.mc.common.content.WrenchItem
 import org.eln2.mc.common.items.ItemRegistry.item
@@ -56,6 +59,12 @@ object Eln2Tools : ContentModule() {
         stepHeightBonus = 0.5,
         jumpVelocityBonus = 0.14
     )
+
+    val OXYGEN_TANK_OPTIONS = OxygenTankOptions(capacity = 4000, ticksPerMillibucket = 5)
+
+    val DIVING_HELMET = item("diving_helmet") { DivingHelmetItem() }
+
+    val OXYGEN_TANK = item("oxygen_tank") { OxygenTankItem(OXYGEN_TANK_OPTIONS) }
 
     val EXOSKELETON = item("exoskeleton") {
         ExoskeletonItem(EXOSKELETON_OPTIONS)

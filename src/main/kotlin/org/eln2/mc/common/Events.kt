@@ -25,6 +25,7 @@ import net.minecraftforge.common.data.ForgeAdvancementProvider
 import net.minecraftforge.data.event.GatherDataEvent
 import net.minecraftforge.event.AddReloadListenerEvent
 import net.minecraftforge.event.TickEvent
+import net.minecraftforge.event.entity.living.LivingBreatheEvent
 import net.minecraftforge.event.entity.living.LivingEvent
 import net.minecraftforge.event.entity.living.LivingFallEvent
 import net.minecraftforge.event.entity.player.PlayerEvent
@@ -534,6 +535,11 @@ object ForgeEvents {
     @SubscribeEvent @JvmStatic
     fun onLivingFall(event: LivingFallEvent) {
         ExoskeletonItem.onLivingFall(event)
+    }
+
+    @SubscribeEvent @JvmStatic
+    fun onLivingBreathe(event: LivingBreatheEvent) {
+        OxygenTankItem.onLivingBreathe(event)
     }
 
     @SubscribeEvent @JvmStatic

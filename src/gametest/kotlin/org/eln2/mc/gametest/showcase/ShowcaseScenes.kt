@@ -1070,6 +1070,28 @@ object ShowcaseScenes {
         }
     }
 
+    private val DIVING_GEAR = Scene(
+        "diving_gear",
+        listOf(
+            Shot("front", Vec3(5.5, 1.7, 8.2), Vec3(4.5, 1.1, 4.5), 40),
+            Shot("behind", Vec3(6.0, 1.9, 1.6), Vec3(4.5, 1.1, 4.5), 20)
+        )
+    ) {
+        floor(9, 9)
+
+        for ((index, yaw) in listOf(-20.0f, 0.0f, 20.0f).withIndex()) {
+            val stand = ArmorStand(EntityType.ARMOR_STAND, level)
+            val position = position(3 + index, 0, 4)
+
+            stand.moveTo(position.x + 0.5, position.y.toDouble(), position.z + 0.5, yaw, 0.0f)
+            stand.setItemSlot(EquipmentSlot.HEAD, ItemStack(Eln2Tools.DIVING_HELMET.get()))
+            stand.setItemSlot(EquipmentSlot.CHEST, ItemStack(Eln2Tools.OXYGEN_TANK.get()))
+            level.addFreshEntity(stand)
+        }
+
+        return@Scene null
+    }
+
     private val EXOSKELETON = Scene(
         "exoskeleton",
         listOf(
@@ -1294,6 +1316,7 @@ object ShowcaseScenes {
         AGRICULTURE,
         HARVESTER,
         EXOSKELETON,
+        DIVING_GEAR,
         BUCKET_ELEVATOR,
         BUGGY,
         BUGGY_NIGHT,

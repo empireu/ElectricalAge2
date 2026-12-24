@@ -170,6 +170,8 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         val electrolysis = obtain("electrolysis", generator, item("electrolysis"))
         val filament = obtain("tungsten_filament", electrolysis, item("tungsten_filament"))
 
+        obtain("diving_gear", electrolysis, item("oxygen_tank"), icon = item("diving_helmet"))
+
         reach("lamp_lit", filament, Milestone.LampLit, item("light_bulb_240v_100w"), FrameType.GOAL)
 
         val circuit = obtain("circuit", filament, item("primitive_circuit"))

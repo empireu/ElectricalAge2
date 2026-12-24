@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "P": {
+      "tag": "forge:plates/copper"
+    },
+    "R": {
+      "item": "eln2:rubber"
+    }
+  },
+  "pattern": [
+    "PPP",
+    "PGP",
+    "RRR"
+  ],
+  "result": {
+    "item": "eln2:diving_helmet"
+  },
+  "show_notification": true
+}

@@ -1,0 +1,39 @@
+{
+  "parent": "eln2:electrical_age/electrolysis",
+  "criteria": {
+    "has_oxygen_tank": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:oxygen_tank"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.diving_gear.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:diving_helmet",
+      "nbt": "{Damage:0}"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.diving_gear.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_oxygen_tank"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
