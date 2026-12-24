@@ -683,7 +683,7 @@ abstract class BurnerCell(ci: CellCreateInfo, val burnerCellOptions: BurnerCellO
 /**
  * The mass of coal loaded per item.
  * */
-private val COAL_ITEM_MASS = Quantity(1.0, KILOGRAM)
+val COAL_ITEM_MASS = Quantity(1.0, KILOGRAM)
 
 private data class BurnerActivityPacket(val injectionRate: Double) {
     companion object {

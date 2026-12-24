@@ -2594,7 +2594,7 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
 
         BurningRecipe.Builder(Eln2Processing.BURNING_RECIPE)
             .withInput(Eln2WeightedItemIngredient(Ingredient.of(Eln2ConventionTags.DUST_SULFUR), 1))
-            .withOutputFluid(FluidStack(Eln2ForgeFluids.SULFUR_DIOXIDE.get(), 250))
+            .withOutputFluid(FluidStack(Eln2ForgeFluids.SULFUR_DIOXIDE.get(), 25000))
             .withTemperatureRange(648.0, 698.0)
             .withDuration(1800)
             .unlockedBy("has_sulfur_dust", has(Eln2Ingredients.SULFUR_DUST.get()))
@@ -2604,7 +2604,7 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withInput(Eln2WeightedItemIngredient(Ingredient.of(Eln2ConventionTags.COAL_EQUIVALENT)))
             .withInput(Eln2WeightedItemIngredient(Ingredient.of(Eln2Ingredients.POTASSIUM_NITRATE_DUST.get())))
             .withInput(Eln2WeightedItemIngredient(taggedIngredient(Items.SAND)))
-            .withOutputFluid(FluidStack(Eln2ForgeFluids.NITROGEN_DIOXIDE.get(), 125))
+            .withOutputFluid(FluidStack(Eln2ForgeFluids.NITROGEN_DIOXIDE.get(), 12500))
             .withTemperatureRange(710.01, 723.51)
             .withDuration(1800)
             .unlockedBy("has_potassium_nitrate_dust", has(Eln2Ingredients.POTASSIUM_NITRATE_DUST.get()))

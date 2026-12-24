@@ -2,7 +2,7 @@
   "type": "eln2:burning",
   "duration": 1800,
   "gas_output": {
-    "amount": 125,
+    "amount": 12500,
     "fluid": "eln2:nitrogen_dioxide"
   },
   "inputItems": [

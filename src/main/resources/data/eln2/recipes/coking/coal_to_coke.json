@@ -2,7 +2,7 @@
     "type": "eln2:coking",
     "inputItems": [
         {
-            "requiredValue": 72,
+            "requiredValue": 120,
             "options": [
                 {
                     "ingredient": { "item": "minecraft:coal" },
@@ -14,7 +14,7 @@
     "outputItems": [
         {
             "item": "eln2:coke",
-            "count": 1
+            "count": 2
         }
     ],
     "outputFluid": {
