@@ -623,7 +623,13 @@ class CentrifugalPumpBlockEntity(pos: BlockPos, state: BlockState) :
                 return
             }
 
-            val receiver = level!!.getBlockEntity(blockPos.relative(side))
+            val position = blockPos.relative(side)
+
+            if (!level!!.isLoaded(position)) {
+                return@forEach
+            }
+
+            val receiver = level!!.getBlockEntity(position)
                 ?.getCapability(ForgeCapabilities.FLUID_HANDLER, side.opposite)
                 ?.resolve()
                 ?.orElse(null)

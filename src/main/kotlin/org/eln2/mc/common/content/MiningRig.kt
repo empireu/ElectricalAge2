@@ -735,8 +735,13 @@ class MiningRigBlockEntity(pos: BlockPos, state: BlockState) :
     @ServerOnly
     fun pushProducts() {
         val side = representativeFacing
+        val position = blockPos.relative(side)
 
-        val receiver = level!!.getBlockEntity(blockPos.relative(side))
+        if (!level!!.isLoaded(position)) {
+            return
+        }
+
+        val receiver = level!!.getBlockEntity(position)
             ?.getCapability(ForgeCapabilities.ITEM_HANDLER, side.opposite)
             ?.resolve()
             ?.orElse(null)

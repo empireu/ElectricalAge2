@@ -430,6 +430,12 @@ class PumpjackWell(private val blockEntity: PumpjackBlockEntity) {
     val reservoirBlockCount get() = reservoir.size
 
     fun update(dt: Double, pumpedVolume: Double, drillingWork: Double) {
+        if (!level.isLoaded(blockEntity.wellheadPos)) {
+            flowRate = 0.0
+            blockEntity.cell.load = PumpjackLoad.None
+            return
+        }
+
         if (ticksUntilScan-- <= 0) {
             scan()
         }
