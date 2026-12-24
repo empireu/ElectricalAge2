@@ -1,7 +1,7 @@
 {
     "parent": "eln2:block/primitive_dc_to_dc_converter/primitive_dc_to_dc_converter",
     "display": {
-        "gui": {"rotation": [30.0, 225.0, 0.0], "translation": [0.0, 1.72, 1.28], "scale": [0.592, 0.592, 0.592]},
+        "gui": {"rotation": [30.0, 45.0, 0.0], "translation": [0.0, 1.72, 1.28], "scale": [0.592, 0.592, 0.592]},
         "ground": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 3.53, 0.0], "scale": [0.237, 0.237, 0.237]},
         "fixed": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 1.07, 0.0], "scale": [0.474, 0.474, 0.474]},
         "thirdperson_righthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 3.11, 0.95], "scale": [0.355, 0.355, 0.355]},
