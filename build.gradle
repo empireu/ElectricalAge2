@@ -31,6 +31,9 @@ sourceSets {
 }
 
 println "Java: ${System.getProperty 'java.version'}, JVM: ${System.getProperty 'java.vm.version'} (${System.getProperty 'java.vendor'}), Arch: ${System.getProperty 'os.arch'}"
+def gameTestShard = project.findProperty('gameTestShard') ?: 'all'
+def gameTestDirectory = gameTestShard == 'all' ? 'run-gametest' : "run-gametest-${gameTestShard}"
+
 minecraft {
     mappings channel: mapping_channel, version: mapping_version
 
@@ -72,8 +75,12 @@ minecraft {
         // The persistence test needs a restart, so it runs in two phases, on the same world:
         // gradlew runGameTestServer -PgameTestPhase=save
         // gradlew runGameTestServer -PgameTestPhase=load
+        // The short and the long tests can run side by side, each in its own directory:
+        // gradlew runGameTestServer -PgameTestShard=short
+        // gradlew runGameTestServer -PgameTestShard=long
         gameTestServer {
-            workingDirectory project.file('run-gametest')
+            workingDirectory project.file(gameTestDirectory)
+            property 'eln2.gameTestShard', gameTestShard
             property 'forge.enabledGameTestNamespaces', project.hasProperty('gameTestPhase') ? "${mod_id}_${project.property('gameTestPhase')}" : mod_id
         }
 
@@ -385,12 +392,12 @@ tasks.matching { it.name == 'runGameTestServer' }.configureEach {
 
     doFirst {
         if (project.findProperty('gameTestPhase') != 'load') {
-            delete(file('run-gametest/world'))
+            delete(file("${gameTestDirectory}/world"))
         }
 
-        delete(file('run-gametest/logs/latest.log'))
+        delete(file("${gameTestDirectory}/logs/latest.log"))
 
-        def serverPropertiesFile = file('run-gametest/server.properties')
+        def serverPropertiesFile = file("${gameTestDirectory}/server.properties")
         def serverProperties = new Properties()
 
         if (serverPropertiesFile.exists()) {
@@ -405,7 +412,7 @@ tasks.matching { it.name == 'runGameTestServer' }.configureEach {
 
     // A failure during mod loading exits with code 0, so the exit code alone does not prove that the tests ran.
     doLast {
-        def serverLog = file('run-gametest/logs/latest.log')
+        def serverLog = file("${gameTestDirectory}/logs/latest.log")
 
         if (!serverLog.exists() || !serverLog.text.contains('GAME TESTS COMPLETE')) {
             throw new GradleException("The game tests did not run, see ${serverLog}")
