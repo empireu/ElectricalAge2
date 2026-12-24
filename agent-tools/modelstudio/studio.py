@@ -292,6 +292,9 @@ class Model:
                 "texture": "#0",
             }
 
+            if getattr(element.material, "tint", None) is not None:
+                painted[id(element)][face]["tintindex"] = element.material.tint
+
         for element in self.elements:
             faces = painted.get(id(element), {})
 

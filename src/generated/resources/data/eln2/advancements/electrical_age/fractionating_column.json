@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/oil_struck",
+  "criteria": {
+    "has_fractionating_base": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:fractionating_base"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.fractionating_column.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:fractionating_base"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.fractionating_column.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_fractionating_base"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

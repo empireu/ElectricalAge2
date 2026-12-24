@@ -180,6 +180,17 @@ def fins(color=DARK_IRON, period=3, horizontal=True, gap=0.45):
     return paint
 
 
+def tinted(index=0, brightness=0.95):
+    """A pale liquid behind glass that the game colors with the given tint index."""
+
+    def paint(surface):
+        shine = np.where(surface.column <= surface.width // 4, 1.12, 1.0)
+        return tint((236, 236, 236), brightness * shine + 0.05 * smooth_noise(surface, 4))
+
+    paint.tint = index
+    return paint
+
+
 def wood(color=WOOD):
     def paint(surface):
         stretch = (4.0, 0.6) if surface.width >= surface.height else (0.6, 4.0)

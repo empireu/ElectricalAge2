@@ -90,6 +90,7 @@ import org.eln2.mc.common.content.processing.AssemblerBlock
 import org.eln2.mc.common.content.processing.AssemblerBlockEntity
 import org.eln2.mc.common.content.processing.AssemblerInventory
 import org.eln2.mc.common.content.processing.FertilizerPlantBlockEntity
+import org.eln2.mc.common.content.processing.FractionatorDraw
 import org.eln2.mc.common.content.processing.PhaseChangeModuleBlockEntity
 import org.eln2.mc.gametest.cellAs
 import org.eln2.mc.gametest.graph
@@ -1608,6 +1609,46 @@ object ShowcaseScenes {
         return@Scene null
     }
 
+    private val FRACTIONATION = Scene(
+        "fractionation",
+        listOf(
+            Shot("overview", Vec3(8.5, 3.5, 10.0), Vec3(5.0, 1.8, 5.5), 60),
+            Shot("glass", Vec3(6.6, 2.6, 8.4), Vec3(5.5, 1.9, 5.5), 20),
+            Shot("behind", Vec3(2.0, 4.5, 1.5), Vec3(5.5, 1.8, 5.5), 20)
+        )
+    ) {
+        floor(12, 12)
+
+        fun section(x: Int, y: Int, block: Block): BlockEntity {
+            val position = position(x, y, 5)
+            val state = block.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH)
+
+            level.setBlockAndUpdate(position, state)
+            block.setPlacedBy(level, position, state, null, ItemStack.EMPTY)
+
+            return level.getBlockEntity(position)!!
+        }
+
+        fun tower(x: Int, trayCount: Int) {
+            section(x, 0, Eln2Processing.FRACTIONATING_BASE_BLOCK.block.get())
+
+            repeat(trayCount) { index ->
+                val tray = section(x, index + 1, Eln2Processing.FRACTIONATING_TRAY_BLOCK.block.get())
+
+                (tray as FractionatorDraw).tank.add(Eln2ForgeFluids.DIESEL.get(), 600.0 + 700.0 * index)
+            }
+
+            val condenser = section(x, trayCount + 1, Eln2Processing.FRACTIONATING_CONDENSER_BLOCK.block.get())
+
+            (condenser as FractionatorDraw).tank.add(Eln2ForgeFluids.NAPHTHA.get(), 1100.0)
+        }
+
+        tower(5, 2)
+        tower(3, 1)
+
+        return@Scene null
+    }
+
     private val HARVESTER = Scene(
         "harvester",
         listOf(
@@ -1837,6 +1878,7 @@ object ShowcaseScenes {
         TELEMETRY,
         AGRICULTURE,
         HARVESTER,
+        FRACTIONATION,
         EXOSKELETON,
         STIRLING_ENGINE,
         COOLING_FAN,

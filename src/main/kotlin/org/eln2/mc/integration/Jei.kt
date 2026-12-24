@@ -210,6 +210,7 @@ class Eln2Jei : IModPlugin {
         registration.addRecipeCatalyst(ItemStack(Eln2Processing.INSULATED_DISTILLATION_MODULE_BLOCK.item.get()), phaseChangeCategory.jeiRecipeType)
         registration.addRecipeCatalyst(ItemStack(Eln2Processing.CONDENSER_DISTILLATION_MODULE_BLOCK.item.get()), phaseChangeCategory.jeiRecipeType)
         registration.addRecipeCatalyst(ItemStack(Eln2ForgeFluids.IRON_TANK.blockAndItem.item.get()), phaseChangeCategory.jeiRecipeType)
+        registration.addRecipeCatalyst(ItemStack(Eln2Processing.FRACTIONATING_BASE_BLOCK.item.get()), phaseChangeCategory.jeiRecipeType)
 
         registration.addRecipeCatalyst(ItemStack(Eln2Processing.TREE_TAP_PART.item.get()), treeExtractionCategory.jeiRecipeType)
         registration.addRecipeCatalyst(ItemStack(Eln2Processing.LEAD_CHAMBER_BLOCK.item.get()), leadChamberCategory.jeiRecipeType)

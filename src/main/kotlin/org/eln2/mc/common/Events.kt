@@ -63,7 +63,9 @@ import org.eln2.mc.common.content.fluid.FluidPipeNetworkManager
 import org.eln2.mc.common.content.modules.ContentManager
 import org.eln2.mc.common.content.modules.Eln2Ingredients
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
+import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.processing.LeadChamberExecutionManager
+import org.eln2.mc.common.content.processing.FractionatorSightGlass
 import org.eln2.mc.common.content.processing.TreeExtractionManager
 import org.eln2.mc.common.events.Scheduler
 import org.eln2.mc.common.events.schedulePost
@@ -265,6 +267,12 @@ object ClientModEvents {
                 lookupTable.get(pTintIndex)
             }, block)
         }
+
+        event.register(
+            { _, level, position, _ -> FractionatorSightGlass.getTint(level, position) },
+            Eln2Processing.FRACTIONATING_TRAY_BLOCK.block.get(),
+            Eln2Processing.FRACTIONATING_CONDENSER_BLOCK.block.get()
+        )
     }
 }
 

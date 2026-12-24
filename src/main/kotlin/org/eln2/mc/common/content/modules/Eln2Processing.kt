@@ -566,6 +566,65 @@ object Eln2Processing : ContentModule() {
 
     //#endregion
 
+    //#region Fractionating Column
+
+    val FRACTIONATION_OPTIONS = FractionationOptions(
+        baseDefinition = ThermalMassDefinition(
+            PhaseChangeModuleCell.HULL_MATERIAL,
+            mass = Quantity(100.0, KILOGRAM)
+        ),
+        baseLeakage = ConnectionParameters(conductance = Quantity(5.0, WATT_PER_KELVIN)),
+        condenserDefinition = ThermalMassDefinition(
+            PhaseChangeModuleCell.HULL_MATERIAL,
+            mass = Quantity(80.0, KILOGRAM)
+        ),
+        condenserLeakage = ConnectionParameters(conductance = Quantity(200.0, WATT_PER_KELVIN)),
+        bypassTemperature = Quantity(800.0, KELVIN),
+        bypassConductance = Quantity(500.0, WATT_PER_KELVIN),
+        breakdownTemperature = Quantity(1200.0, KELVIN),
+        maxTrays = 8,
+        sectionRate = 1.5,
+        baseTankCapacity = 4000.0,
+        productTankCapacity = 2000.0
+    )
+
+    val FRACTIONATING_BASE_CELL = cellImmediate("fractionating_base") {
+        FractionatorBaseCell(it, FRACTIONATION_OPTIONS)
+    }
+
+    val FRACTIONATING_BASE_BLOCK = blockAndItem("fractionating_base", ::FractionatorBaseBlock)
+        .withSelfDrop()
+
+    val FRACTIONATING_BASE_BLOCK_ENTITY = blockEntityOnly(
+        "fractionating_base",
+        FRACTIONATING_BASE_BLOCK,
+        ::FractionatorBaseBlockEntity
+    )
+
+    val FRACTIONATING_TRAY_BLOCK = blockAndItem("fractionating_tray", ::FractionatorTrayBlock)
+        .withSelfDrop()
+
+    val FRACTIONATING_TRAY_BLOCK_ENTITY = blockEntityOnly(
+        "fractionating_tray",
+        FRACTIONATING_TRAY_BLOCK,
+        ::FractionatorTrayBlockEntity
+    )
+
+    val FRACTIONATING_CONDENSER_CELL = cellImmediate("fractionating_condenser") {
+        FractionatorCondenserCell(it, FRACTIONATION_OPTIONS)
+    }
+
+    val FRACTIONATING_CONDENSER_BLOCK = blockAndItem("fractionating_condenser", ::FractionatorCondenserBlock)
+        .withSelfDrop()
+
+    val FRACTIONATING_CONDENSER_BLOCK_ENTITY = blockEntityOnly(
+        "fractionating_condenser",
+        FRACTIONATING_CONDENSER_BLOCK,
+        ::FractionatorCondenserBlockEntity
+    )
+
+    //#endregion
+
     //#region Tree Tap
 
     val TREE_TAP_PART = partAndItemWithProvider("tree_tap", TreeTapPartProvider())
