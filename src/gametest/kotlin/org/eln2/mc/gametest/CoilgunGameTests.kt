@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.Blocks
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
 import org.eln2.mc.MODID
-import org.eln2.mc.common.content.CoilgunItem
+import org.eln2.mc.common.content.ChargedItem
 import org.eln2.mc.common.content.PlayerPowerManager
 import org.eln2.mc.common.content.modules.Eln2InventoryPower
 import org.eln2.mc.common.content.modules.Eln2Tools
@@ -170,7 +170,7 @@ object CoilgunGameTests {
 
     private fun ServerPlayer.live() {
         PlayerPowerManager.tick(this)
-        CoilgunItem.onPlayerTickEnd(this)
+        ChargedItem.onPlayerTickEnd(this)
     }
 
     private fun ServerPlayer.energyInCells() = inventory.items.filter { it.item == POWER_CELL }.sumOf {

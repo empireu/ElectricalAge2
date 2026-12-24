@@ -6,6 +6,10 @@ import net.minecraft.client.gui.screens.advancements.AdvancementsScreen
 import net.minecraft.client.gui.screens.inventory.BookViewScreen
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
+import net.minecraft.core.registries.Registries
+import net.minecraft.data.worldgen.features.TreeFeatures
+import net.minecraft.tags.BlockTags
+import net.minecraft.util.RandomSource
 import net.minecraft.world.Difficulty
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.ai.attributes.Attributes
@@ -1139,6 +1143,73 @@ object ShowcaseScenes {
         minecraft.options.hideGui = hidesGui
     }
 
+    private var isFelling = false
+    private var lumberjackMode = GameType.SPECTATOR
+
+    private val CHAINSAW = Scene(
+        "chainsaw",
+        listOf(
+            Shot("trees", Vec3(36.0, 14.0, 34.0), Vec3(36.0, 4.0, 0.0), 40),
+            Shot("first_person", Vec3(0.5, 1.62, 3.0), Vec3(0.5, 1.2, 0.5), 20) {
+                showShooter(it, CameraType.FIRST_PERSON, false)
+                lumberjackMode = GameType.SURVIVAL
+            },
+            Shot("third_person", Vec3(0.5, 1.62, 3.0), Vec3(2.5, 1.4, 0.5), 20) {
+                showShooter(it, CameraType.THIRD_PERSON_FRONT, true)
+            },
+            Shot("felled", Vec3(36.0, 14.0, 34.0), Vec3(36.0, 4.0, 0.0), 30) {
+                showShooter(it, CameraType.FIRST_PERSON, true)
+                lumberjackMode = GameType.SPECTATOR
+                isFelling = true
+            }
+        )
+    ) {
+        val features = level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE)
+
+        val trees = listOf(
+            TreeFeatures.OAK, TreeFeatures.FANCY_OAK, TreeFeatures.BIRCH, TreeFeatures.PINE, TreeFeatures.ACACIA,
+            TreeFeatures.CHERRY, TreeFeatures.DARK_OAK
+        )
+
+        val trunks = trees.mapIndexed { index, tree ->
+            val trunk = position(index * 12, 0, 0)
+
+            features.getOrThrow(tree).place(level, level.chunkSource.generator, RandomSource.create(5L), trunk)
+
+            trunk
+        }
+
+        fun logsAround(trunk: BlockPos) = BlockPos
+            .betweenClosedStream(trunk.offset(-5, 0, -5), trunk.offset(6, 30, 6))
+            .filter { level.getBlockState(it).`is`(BlockTags.LOGS) }
+            .count()
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack(Eln2Tools.CHAINSAW.get()))
+
+        return@Scene {
+            if (player.gameMode.gameModeForPlayer != lumberjackMode) {
+                player.setGameMode(lumberjackMode)
+            }
+
+            if (isFelling) {
+                isFelling = false
+                player.setGameMode(GameType.SURVIVAL)
+
+                trunks.forEachIndexed { index, trunk ->
+                    val before = logsAround(trunk)
+
+                    Eln2Tools.CHAINSAW.get().setEnergy(player.mainHandItem, 30000.0)
+                    player.gameMode.destroyBlock(trunk)
+
+                    LOG.info(
+                        "SHOWCASE CHAINSAW ${trees[index].location()}: $before logs, ${logsAround(trunk)} left, " +
+                            "${Eln2Tools.CHAINSAW.get().getEnergy(player.mainHandItem)} J left"
+                    )
+                }
+            }
+        }
+    }
+
     private val COILGUN = Scene(
         "coilgun",
         listOf(
@@ -1514,6 +1585,7 @@ object ShowcaseScenes {
         AGRICULTURE,
         HARVESTER,
         EXOSKELETON,
+        CHAINSAW,
         COILGUN,
         MINERS_HELMET,
         DIVING_GEAR,

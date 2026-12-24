@@ -24,6 +24,18 @@
             }
         ]
     },
+    "chainsaw.cut": {
+        "sounds": [
+            {
+                "name": "eln2:chainsaw/cut0",
+                "stream": false
+            },
+            {
+                "name": "eln2:chainsaw/cut1",
+                "stream": false
+            }
+        ]
+    },
     "coilgun.shot": {
         "sounds": [
             {

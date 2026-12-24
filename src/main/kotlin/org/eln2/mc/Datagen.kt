@@ -2082,6 +2082,17 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_steel_plate", has(Eln2Ingredients.STEEL_PLATE.get()))
             .save(pWriter, resource("crafting/exoskeleton"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, Eln2Tools.CHAINSAW.get())
+            .pattern("  R")
+            .pattern("PPM")
+            .pattern(" GR")
+            .define('P', taggedIngredient(Eln2Ingredients.STEEL_PLATE.get()))
+            .define('M', Eln2Ingredients.BRUSHED_DC_MOTOR.get())
+            .define('G', Eln2Ingredients.IRON_GEAR.get())
+            .define('R', Eln2Ingredients.RUBBER.get())
+            .unlockedBy("has_brushed_dc_motor", has(Eln2Ingredients.BRUSHED_DC_MOTOR.get()))
+            .save(pWriter, resource("crafting/chainsaw"))
+
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, Eln2Tools.COILGUN.get())
             .pattern("KKK")
             .pattern("PCP")

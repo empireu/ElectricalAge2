@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": {
+      "item": "eln2:iron_gear"
+    },
+    "M": {
+      "item": "eln2:brushed_dc_motor"
+    },
+    "P": {
+      "tag": "forge:plates/steel"
+    },
+    "R": {
+      "item": "eln2:rubber"
+    }
+  },
+  "pattern": [
+    "  R",
+    "PPM",
+    " GR"
+  ],
+  "result": {
+    "item": "eln2:chainsaw"
+  },
+  "show_notification": true
+}

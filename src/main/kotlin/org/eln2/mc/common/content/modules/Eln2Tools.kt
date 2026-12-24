@@ -4,6 +4,8 @@ package org.eln2.mc.common.content.modules
 
 import org.ageseries.libage.data.*
 import org.eln2.mc.common.content.CarbideLampOptions
+import org.eln2.mc.common.content.ChainsawItem
+import org.eln2.mc.common.content.ChainsawOptions
 import org.eln2.mc.common.content.CoilgunItem
 import org.eln2.mc.common.content.CoilgunOptions
 import org.eln2.mc.common.content.DivingHelmetItem
@@ -66,6 +68,21 @@ object Eln2Tools : ContentModule() {
     val COILGUN = item("coilgun") { CoilgunItem(COILGUN_OPTIONS) }
 
     val COILGUN_SHOT_SOUND = soundEventVariableRange("coilgun.shot")
+
+    val CHAINSAW_OPTIONS = ChainsawOptions(
+        storeCapacity = Quantity(30.0, KILO * JOULE),
+        chargingPower = Quantity(400.0, WATT),
+        energyPerBlock = Quantity(500.0, JOULE),
+        woodSpeed = 14.0f,
+        leavesSpeed = 20.0f,
+        maximumLogs = 160,
+        maximumSpread = 6,
+        minimumLeaves = 6
+    )
+
+    val CHAINSAW = item("chainsaw") { ChainsawItem(CHAINSAW_OPTIONS) }
+
+    val CHAINSAW_CUT_SOUND = soundEventVariableRange("chainsaw.cut")
 
     val EXOSKELETON_OPTIONS = ExoskeletonOptions(
         storeCapacity = Quantity(20.0, KILO * JOULE),

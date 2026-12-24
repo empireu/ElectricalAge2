@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/steel",
+  "criteria": {
+    "has_chainsaw": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:chainsaw"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.chainsaw.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:chainsaw"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.chainsaw.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_chainsaw"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

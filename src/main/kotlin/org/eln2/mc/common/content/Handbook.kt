@@ -22,7 +22,7 @@ enum class HandbookChapter(val id: String, val pageCount: Int) {
     Chemistry("chemistry", 2),
     Oil("oil", 4),
     Farming("farming", 2),
-    Gear("gear", 5),
+    Gear("gear", 6),
     Trouble("trouble", 2)
 }
 

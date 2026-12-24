@@ -16,7 +16,6 @@ import net.minecraft.world.InteractionResultHolder
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
-import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.TooltipFlag
@@ -29,7 +28,6 @@ import net.minecraftforge.client.extensions.common.IClientItemExtensions
 import org.ageseries.libage.data.*
 import org.eln2.mc.MODID
 import org.eln2.mc.common.content.modules.Eln2Tools
-import java.util.UUID
 import java.util.function.Consumer
 import kotlin.math.ceil
 import kotlin.math.min
@@ -51,47 +49,11 @@ data class CoilgunOptions(
 )
 
 /**
- * Charges the capacitors of the coilgun [stack] from the power cells of the player who holds it.
+ * Shoots iron nuggets.
  * */
-class CoilgunCharger(val gun: CoilgunItem, val stack: ItemStack) : InventoryPowerConsumer {
-    override val priority = InventoryPowerPriority.Normal
-
-    private var receivedEnergy = 0.0
-
-    override fun powerDemand(): Quantity<Power> {
-        val missing = !gun.options.storeCapacity - gun.getEnergy(stack) - receivedEnergy
-
-        return Quantity(min(!gun.options.chargingPower, missing / TICK).coerceAtLeast(0.0), WATT)
-    }
-
-    override fun receivePower(granted: Quantity<Energy>): Quantity<Energy> {
-        receivedEnergy += !granted
-
-        return granted
-    }
-
-    fun store() {
-        if (receivedEnergy > 0.0) {
-            gun.setEnergy(stack, gun.getEnergy(stack) + receivedEnergy)
-            receivedEnergy = 0.0
-        }
-    }
-
-    companion object {
-        private const val TICK = 1.0 / 20.0
-    }
-}
-
-/**
- * Shoots iron nuggets. The energy for the shots is stored in the item, which is charged from power cells while it is held.
- * */
-class CoilgunItem(val options: CoilgunOptions) : Item(Properties().stacksTo(1)) {
-    fun getEnergy(stack: ItemStack) = stack.tag?.getDouble(ENERGY) ?: 0.0
-
-    fun setEnergy(stack: ItemStack, energy: Double) {
-        stack.orCreateTag.putDouble(ENERGY, energy.coerceIn(0.0, !options.storeCapacity))
-    }
-
+class CoilgunItem(val options: CoilgunOptions) :
+    ChargedItem(options.storeCapacity, options.chargingPower, options.shotEnergy)
+{
     override fun use(pLevel: Level, pPlayer: Player, pUsedHand: InteractionHand): InteractionResultHolder<ItemStack> {
         val stack = pPlayer.getItemInHand(pUsedHand)
 
@@ -99,11 +61,11 @@ class CoilgunItem(val options: CoilgunOptions) : Item(Properties().stacksTo(1)) 
             return InteractionResultHolder.consume(stack)
         }
 
-        charger(pPlayer)?.store()
+        storeReceivedEnergy(pPlayer)
 
         val isFree = pPlayer.abilities.instabuild
 
-        if (!isFree && getEnergy(stack) < !options.shotEnergy) {
+        if (!isFree && !isUsable(stack)) {
             return refuse(pPlayer, stack, "charge")
         }
 
@@ -213,20 +175,6 @@ class CoilgunItem(val options: CoilgunOptions) : Item(Properties().stacksTo(1)) 
         }
     }
 
-    override fun shouldCauseReequipAnimation(oldStack: ItemStack, newStack: ItemStack, slotChanged: Boolean) =
-        slotChanged || oldStack.item !== newStack.item
-
-    override fun isBarVisible(pStack: ItemStack) = true
-
-    override fun getBarWidth(pStack: ItemStack) = ceil(BAR_WIDTH * getEnergy(pStack) / !options.storeCapacity).toInt()
-
-    override fun getBarColor(pStack: ItemStack) = if (getEnergy(pStack) >= !options.shotEnergy) {
-        BAR_COLOR
-    }
-    else {
-        EMPTY_BAR_COLOR
-    }
-
     override fun appendHoverText(
         pStack: ItemStack,
         pLevel: Level?,
@@ -259,47 +207,11 @@ class CoilgunItem(val options: CoilgunOptions) : Item(Properties().stacksTo(1)) 
     }
 
     companion object {
-        private const val ENERGY = "energy"
-        private const val STORE_INTERVAL = 10
         private const val TARGET_MARGIN = 0.15
         private const val IMPACT_PARTICLES = 12
         private const val MAXIMUM_TRAIL_PARTICLES = 40
         private const val TRAIL_SPACING = 1.6
         private const val MUZZLE_DISTANCE = 1.1
         private const val MUZZLE_SIDE = 0.3
-        private const val BAR_WIDTH = 13.0
-        private const val BAR_COLOR = 0x60C4E8
-        private const val EMPTY_BAR_COLOR = 0xE05040
-
-        private val chargers = HashMap<UUID, CoilgunCharger>()
-
-        private fun charger(player: ServerPlayer) = chargers[player.uuid]
-
-        fun clearAll() = chargers.clear()
-
-        fun clearPlayer(uuid: UUID) {
-            chargers.remove(uuid)
-        }
-
-        fun onPlayerTickEnd(player: ServerPlayer) {
-            val stack = player.mainHandItem
-            val previous = chargers[player.uuid]
-
-            if (previous != null && previous.stack !== stack) {
-                previous.store()
-                chargers.remove(player.uuid)
-                PlayerPowerManager.unregisterConsumer(player, previous)
-            }
-
-            val gun = stack.item as? CoilgunItem ?: return
-
-            val charger = chargers.getOrPut(player.uuid) {
-                CoilgunCharger(gun, stack).also { PlayerPowerManager.registerConsumer(player, it) }
-            }
-
-            if (player.tickCount % STORE_INTERVAL == 0) {
-                charger.store()
-            }
-        }
     }
 }
