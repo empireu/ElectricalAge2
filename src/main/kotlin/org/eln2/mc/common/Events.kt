@@ -84,6 +84,15 @@ import org.eln2.mc.common.parts.PartRegistry
 import org.eln2.mc.common.specs.foundation.SpecPlacementOverlayServer
 import org.eln2.mc.extensions.formatted
 import java.util.function.Supplier
+import net.minecraft.client.renderer.block.BlockModelShaper
+import net.minecraft.client.renderer.block.model.ItemOverrides
+import net.minecraft.client.renderer.block.model.ItemTransforms
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite
+import net.minecraft.client.resources.model.SimpleBakedModel
+import net.minecraft.core.Direction
+import net.minecraft.world.level.block.Blocks
+import net.minecraftforge.client.event.ModelEvent
+import net.minecraftforge.client.model.data.ModelData
 
 @Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD)
 object ModEvents {
@@ -184,6 +193,36 @@ object ClientModEvents {
         )
 
         ContentManager.registerBlockEntityRenderers(event)
+    }
+
+    @SubscribeEvent @JvmStatic
+    fun addParticlesToBlocksWithoutModel(event: ModelEvent.ModifyBakingResult) {
+        val ironModel = event.models[BlockModelShaper.stateToModelLocation(Blocks.IRON_BLOCK.defaultBlockState())]
+            ?: return
+
+        val particleModel = SimpleBakedModel(
+            emptyList(),
+            Direction.entries.associateWith { emptyList() },
+            false,
+            false,
+            false,
+            ironModel.getParticleIcon(ModelData.EMPTY),
+            ItemTransforms.NO_TRANSFORMS,
+            ItemOverrides.EMPTY
+        )
+
+        ForgeRegistries.BLOCKS.entries
+            .filter { (key, _) -> key.location().namespace == MODID }
+            .flatMap { (_, block) -> block.stateDefinition.possibleStates }
+            .filter { it.hasBlockEntity() }
+            .forEach { state ->
+                val location = BlockModelShaper.stateToModelLocation(state)
+                val icon = event.models[location]?.getParticleIcon(ModelData.EMPTY)
+
+                if (icon == null || icon.contents().name() == MissingTextureAtlasSprite.getLocation()) {
+                    event.models[location] = particleModel
+                }
+            }
     }
 
     private fun createTintLookupTable(layers: Set<Pair<Int, MyColor>>) : Int2IntMap {

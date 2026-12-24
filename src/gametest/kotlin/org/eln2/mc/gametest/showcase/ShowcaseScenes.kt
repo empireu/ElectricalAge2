@@ -108,6 +108,8 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
+import net.minecraft.core.particles.BlockParticleOption
+import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraftforge.common.capabilities.ForgeCapabilities
 import org.eln2.mc.common.recipes.foundation.CATALYST_SLOT
@@ -864,6 +866,8 @@ object ShowcaseScenes {
         "items",
         List(ITEM_SHEETS) { page ->
             screenShot("$page") { minecraft ->
+                checkBlockModels(minecraft)
+
                 val pages = CreativeTabRegistry.createEntries()
                     .sortedBy { it.category }
                     .flatMap { it.stacks }
@@ -1012,6 +1016,28 @@ object ShowcaseScenes {
         floor(4, 4)
 
         return@Scene null
+    }
+
+    private val LANDING_PARTICLES = Scene(
+        "landing_particles",
+        listOf(Shot("machines", Vec3(6.0, 3.0, 9.5), Vec3(6.0, 0.8, 6.0), 40))
+    ) {
+        floor(12, 12)
+
+        bigBlock(4, 6, Eln2Kinetic.CENTRIFUGAL_PUMP_BLOCK.item.get())
+        bigBlock(8, 6, Eln2ForgeFluids.IRON_TANK.blockAndItem.item.get())
+
+        val positions = listOf(position(4, 0, 6), position(8, 0, 6))
+
+        return@Scene {
+            positions.forEach {
+                level.sendParticles(
+                    BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(it)).setPos(it),
+                    it.x + 0.5, it.y + 1.1, it.z + 0.5,
+                    20, 0.3, 0.1, 0.3, 0.15
+                )
+            }
+        }
     }
 
     private var crusherPosition = BlockPos.ZERO
@@ -2137,6 +2163,7 @@ object ShowcaseScenes {
         SCREWDRIVER_BOX,
         RECIPE_PAGES,
         MACHINE_MENUS,
+        LANDING_PARTICLES,
         RECIPE_TRANSFER,
         ADVANCEMENTS,
         DEPOSIT

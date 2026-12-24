@@ -1,18 +1,28 @@
 package org.eln2.mc.gametest.showcase
 
+import dev.engine_room.flywheel.api.visualization.VisualizerRegistry
 import mezz.jei.api.IModPlugin
 import mezz.jei.api.JeiPlugin
 import mezz.jei.api.constants.VanillaTypes
 import mezz.jei.api.recipe.RecipeIngredientRole
 import mezz.jei.api.runtime.IJeiRuntime
+import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.screens.Screen
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite
+import net.minecraft.core.Direction
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
+import net.minecraft.util.RandomSource
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
+import net.minecraft.world.level.block.LiquidBlock
+import net.minecraft.world.level.block.RenderShape
+import net.minecraft.world.level.block.state.BlockState
+import net.minecraftforge.client.model.data.ModelData
 import net.minecraftforge.registries.ForgeRegistries
 import org.eln2.mc.MODID
+import org.eln2.mc.common.blocks.foundation.MultiblockDelegateUprightHorizontalDirectionCellBlock
 import org.eln2.mc.integration.RecipePage
 import org.eln2.mc.resource
 
@@ -152,5 +162,43 @@ class TooltipScreen(private val stacks: List<ItemStack>) : Screen(Component.empt
             .flatMap { ItemStack(it.value).getTooltipLines(null, TooltipFlag.NORMAL) }
             .map { it.string }
             .filter { MISSING_TEXT.containsMatchIn(it) }
+    }
+}
+
+fun checkBlockModels(minecraft: Minecraft) {
+    val shaper = minecraft.blockRenderer.blockModelShaper
+    val missingTexture = MissingTextureAtlasSprite.getLocation()
+    val random = RandomSource.create()
+
+    val states = ForgeRegistries.BLOCKS.entries
+        .filter { (key, block) -> key.location().namespace == MODID && block !is LiquidBlock }
+        .flatMap { (_, block) -> block.stateDefinition.possibleStates }
+
+    val withoutParticles = states.filter {
+        shaper.getBlockModel(it).getParticleIcon(ModelData.EMPTY).contents().name() == missingTexture
+    }
+
+    val drawnByThemselves = states.filter {
+        it.block !is MultiblockDelegateUprightHorizontalDirectionCellBlock<*>
+    }
+
+    val undrawn = drawnByThemselves.filter { state ->
+        val model = shaper.getBlockModel(state)
+
+        val hasQuads = (Direction.entries + null).any { side ->
+            model.getQuads(state, side, random, ModelData.EMPTY, null).isNotEmpty()
+        }
+
+        val hasVisualizer = ForgeRegistries.BLOCK_ENTITY_TYPES.any { type ->
+            type.isValid(state) && VisualizerRegistry.getVisualizer(type) != null
+        }
+
+        state.renderShape == RenderShape.MODEL && !hasQuads && !hasVisualizer
+    }
+
+    fun names(problems: List<BlockState>) = problems.map { it.block.descriptionId }.distinct().joinToString()
+
+    check(withoutParticles.isEmpty() && undrawn.isEmpty()) {
+        "No particle texture: ${names(withoutParticles)}. Nothing draws: ${names(undrawn)}"
     }
 }
