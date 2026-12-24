@@ -300,7 +300,7 @@ object FluidFuelManager : SimpleJsonResourceReloadListener(GsonBuilder().create(
 
             val fuel = FluidFuel(
                 fluid,
-                Quantity(json.getDouble("heatingValue"), JOULE_PER_MILLIBUCKET),
+                Quantity(json.getDouble("heatingValue") * PROPERTY_SCALAR, JOULE_PER_MILLIBUCKET),
                 json.getBool("compressionIgnition")
             )
 

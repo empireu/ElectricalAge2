@@ -91,7 +91,7 @@ We use different naming conventions for liquids at STP and gases at STP:
       $$HeatingValue_{eln2} = HeatingValue_{real\_gravimetric} \times Density_{liquid\_anchor}$$
     * *Example (Diesel):* $42.6\ MJ/kg \times 0.82 = 34.9\ MJ/mB$ -> `34900000.0`.
     * **Gases:** use the liquid density, just like the other properties. The code divides by the expansion factor.
-    * It is a fuel energy density, so it is not scaled (see below).
+    * The file keeps the real-world value, it is scaled when it is loaded (see below).
 * **Compression Ignition (`compressionIgnition`):** whether diesel engines can burn the fuel.
 
 ### 6. Game-Energy Scaling
@@ -99,7 +99,7 @@ Real-world fluid energy values are enormous compared to the thermal mass of in-g
 
 To bring the ratio of fluid energy to machine thermal mass into a playable range, all fluid-specific energy properties are scaled by a constant `PROPERTY_SCALAR` ($1/10$) at load time:
 
-* **Applied to:** `specificHeatCapacity` and `enthalpy` (in both boiling and condensation transformations).
-* **Not applied to:** `density`, `gasExpansionFactor`, fuel energy density (e.g. coal at 24 MJ/kg), or machine thermal mass. These are material/structural properties, not fluid properties.
-* **JSON files keep real-world values.** The scaling is applied in the loaders (`PhysicalFluidManager.apply` and `FluidTransformationManager.apply`), so the DTOs and all downstream code see scaled values. Tooltips display the scaled (game-internal) values, since those are what the simulation actually uses.
+* **Applied to:** `specificHeatCapacity`, `enthalpy` (in both boiling and condensation transformations) and `heatingValue`.
+* **Not applied to:** `density`, `gasExpansionFactor`, solid fuel energy density (e.g. coal at 24 MJ/kg), or machine thermal mass. These are material/structural properties, not fluid properties.
+* **JSON files keep real-world values.** The scaling is applied in the loaders (`PhysicalFluidManager.apply`, `FluidTransformationManager.apply` and `FluidFuelManager.apply`), so the DTOs and all downstream code see scaled values. Tooltips display the scaled (game-internal) values, since those are what the simulation actually uses.
 * **Effect:** Per gas mB energy drops 10x, giving the player time to react to heating and making passive cooling feasible. Total fuel energy is conserved: the same coal boils more water per mB, but the total energy released is unchanged.
