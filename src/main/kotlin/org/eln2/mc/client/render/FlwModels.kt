@@ -99,6 +99,9 @@ object FlwModels {
     val BUCKET_ELEVATOR_CHAIN = partialBlock("bucket_elevator/chain")
     val BUCKET_ELEVATOR_BUCKET = partialBlock("bucket_elevator/bucket")
 
+    val BUGGY_BODY = partialBlock("buggy/body")
+    val BUGGY_WHEEL = partialBlock("buggy/wheel")
+
     val ALTERNATOR_BODY = partialBlock("alternator/body")
     val ALTERNATOR_ROTOR = partialBlock("alternator/rotor")
 

@@ -1,0 +1,353 @@
+package org.eln2.mc.gametest
+
+import net.minecraft.gametest.framework.GameTest
+import net.minecraft.gametest.framework.GameTestHelper
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.world.InteractionHand
+import net.minecraft.world.entity.EntityType
+import net.minecraft.world.inventory.ChestMenu
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
+import net.minecraft.world.level.Level
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.phys.Vec3
+import net.minecraftforge.fluids.FluidStack
+import net.minecraftforge.fluids.capability.IFluidHandler
+import net.minecraftforge.gametest.GameTestHolder
+import net.minecraftforge.gametest.PrefixGameTestTemplate
+import org.eln2.mc.MODID
+import org.eln2.mc.common.content.BuggyControls
+import org.eln2.mc.common.content.BuggyEntity
+import org.eln2.mc.common.content.BuggyItem
+import org.eln2.mc.common.content.BuggySurface
+import org.eln2.mc.common.content.modules.Eln2ForgeFluids
+import org.eln2.mc.common.content.modules.Eln2Petroleum
+import org.eln2.mc.common.fluids.foundation.FluidFuelManager
+import kotlin.math.abs
+
+@GameTestHolder(MODID)
+@PrefixGameTestTemplate(false)
+object BuggyGameTests {
+    private val OPTIONS get() = Eln2Petroleum.BUGGY_OPTIONS
+    private val DIESEL get() = Eln2ForgeFluids.DIESEL.get()
+    private val FUEL_ENERGY get() = !FluidFuelManager.getFuel(DIESEL)!!.heatingValue
+    private const val NORTH_YAW = 180.0f
+
+    private class RemoteControlledBuggy(level: Level) : BuggyEntity(Eln2Petroleum.BUGGY_ENTITY.get(), level) {
+        var controls: BuggyControls? = null
+
+        override fun readControls() = controls
+    }
+
+    private fun GameTestHelper.pave(block: Block = Blocks.STONE) {
+        for (x in 0 until 16) {
+            for (z in 0 until 16) {
+                setBlock(arenaPosition(x, z).below(), block)
+            }
+        }
+    }
+
+    private fun GameTestHelper.placeBuggy(fuel: Int = 100, z: Int = 13): RemoteControlledBuggy {
+        val buggy = RemoteControlledBuggy(level)
+        val position = absoluteVec(Vec3.atBottomCenterOf(arenaPosition(8, z)))
+
+        buggy.moveTo(position.x, position.y, position.z, NORTH_YAW, 0.0f)
+
+        if (fuel > 0) {
+            buggy.tank.fill(FluidStack(DIESEL, fuel), IFluidHandler.FluidAction.EXECUTE)
+        }
+
+        level.addFreshEntity(buggy)
+
+        return buggy
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun betterGroundMakesTheBuggyFaster(helper: GameTestHelper) {
+        fun topSpeed(surface: BuggySurface): Double {
+            var speed = 0.0
+
+            repeat(4000) {
+                speed = OPTIONS.nextSpeed(surface, speed, 1.0, true, 0.05)
+            }
+
+            return speed
+        }
+
+        checkClose(20.9, topSpeed(BuggySurface.Road), 0.2, "Top speed on asphalt")
+        checkClose(18.5, topSpeed(BuggySurface.Hard), 0.2, "Top speed on stone")
+        checkClose(14.3, topSpeed(BuggySurface.Soft), 0.2, "Top speed on grass")
+        checkClose(9.3, topSpeed(BuggySurface.Loose), 0.2, "Top speed on sand")
+
+        checkThat(BuggySurface.of(Eln2Petroleum.ASPHALT.block.get().defaultBlockState()) == BuggySurface.Road) {
+            "Asphalt is not a road"
+        }
+
+        checkThat(BuggySurface.of(Blocks.GRASS_BLOCK.defaultBlockState()) == BuggySurface.Soft) {
+            "Grass is not soft"
+        }
+
+        checkThat(BuggySurface.of(Blocks.SAND.defaultBlockState()) == BuggySurface.Loose) {
+            "Sand is not loose"
+        }
+
+        checkThat(BuggySurface.of(Blocks.PACKED_ICE.defaultBlockState()) == BuggySurface.Ice) {
+            "Ice is not slippery"
+        }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun buggyDrivesStraightAndBurnsFuelForItsWork(helper: GameTestHelper) {
+        helper.pave(Eln2Petroleum.ASPHALT.block.get())
+
+        val buggy = helper.placeBuggy()
+        var start = Vec3.ZERO
+
+        helper.startSequence()
+            .thenExecuteAfter(5) {
+                start = buggy.position()
+                buggy.controls = BuggyControls(1.0, 0.0)
+            }
+            .thenExecuteAfter(21) {
+                val movement = buggy.position().subtract(start)
+
+                checkClose(8.3, buggy.speed, 0.8, "Speed after one second")
+                checkClose(-5.0, movement.z, 1.2, "Distance after one second")
+                checkClose(0.0, movement.x, 1e-3, "Sideways movement")
+                checkClose(0.0, movement.y, 1e-3, "Vertical movement")
+
+                val motionEnergy = 0.5 * !OPTIONS.mass * buggy.speed * buggy.speed
+                val burned = FUEL_ENERGY - !buggy.fuelEnergy
+
+                checkThat(burned > motionEnergy / OPTIONS.efficiency && burned < motionEnergy / OPTIONS.efficiency * 1.5) {
+                    "The buggy burned $burned J to get $motionEnergy J"
+                }
+
+                buggy.controls = BuggyControls(-1.0, 0.0)
+            }
+            .thenExecuteAfter(24) {
+                checkThat(buggy.speed < 0.0 && buggy.speed >= -!OPTIONS.reverseSpeed - 0.5) {
+                    "The buggy is not driving backwards, its speed is ${buggy.speed}"
+                }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun buggyClimbsBlocksAndStopsAtWalls(helper: GameTestHelper) {
+        helper.pave()
+
+        for (x in 0 until 16) {
+            for (z in 0..9) {
+                helper.setBlock(arenaPosition(x, z), Blocks.STONE)
+            }
+
+            helper.setBlock(arenaPosition(x, 3).above(), Blocks.STONE)
+            helper.setBlock(arenaPosition(x, 3).above(2), Blocks.STONE)
+        }
+
+        val buggy = helper.placeBuggy()
+
+        buggy.controls = BuggyControls(1.0, 0.0)
+
+        helper.startSequence()
+            .thenExecuteAfter(60) {
+                val position = helper.relativeVec(buggy.position())
+
+                checkClose(PART_LAYER + 1.0, position.y, 1e-3, "Height")
+                checkClose(4.0 + BuggyEntity.WIDTH / 2.0, position.z, 0.05, "Position at the wall")
+                checkClose(0.0, buggy.speed, 0.5, "Speed at the wall")
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun buggyTurnsLeft(helper: GameTestHelper) {
+        helper.pave()
+
+        val buggy = helper.placeBuggy()
+
+        helper.startSequence()
+            .thenExecuteAfter(5) {
+                buggy.controls = BuggyControls(0.6, 1.0)
+            }
+            .thenExecuteAfter(20) {
+                val start = helper.relativeVec(buggy.position())
+
+                checkThat(buggy.yRot < NORTH_YAW - 15.0f && buggy.yRot > NORTH_YAW - 120.0f) {
+                    "The buggy faces ${buggy.yRot} degrees"
+                }
+
+                checkThat(start.x < 8.4) {
+                    "The buggy did not turn to the west, it is at $start"
+                }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun buggyNeedsFuelAndAir(helper: GameTestHelper) {
+        helper.pave()
+
+        val buggy = helper.placeBuggy(fuel = 0)
+        val start = buggy.position()
+
+        checkThat(buggy.tank.fill(FluidStack(Eln2ForgeFluids.NAPHTHA.get(), 100), IFluidHandler.FluidAction.EXECUTE) == 0) {
+            "The buggy accepts naphtha"
+        }
+
+        buggy.controls = BuggyControls(1.0, 0.0)
+
+        helper.startSequence()
+            .thenExecuteAfter(15) {
+                checkThat(!buggy.isEngineRunning && buggy.position().distanceTo(start) < 0.01) {
+                    "The buggy drives without fuel"
+                }
+
+                buggy.tank.fill(FluidStack(DIESEL, 1), IFluidHandler.FluidAction.EXECUTE)
+            }
+            .thenExecuteAfter(5) {
+                checkThat(buggy.isEngineRunning) {
+                    "The engine is off with fuel in the tank"
+                }
+
+                for (x in 5..11) {
+                    for (z in 5..15) {
+                        for (y in 0..1) {
+                            helper.setBlock(arenaPosition(x, z).above(y), Blocks.WATER)
+                        }
+                    }
+                }
+            }
+            .thenExecuteAfter(5) {
+                checkThat(!buggy.isEngineRunning) {
+                    "The engine runs under water"
+                }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun buggyKeepsItsFuelAndCargo(helper: GameTestHelper) {
+        helper.pave()
+
+        val buggy = helper.placeBuggy(fuel = 700)
+
+        buggy.trunk.setItem(20, ItemStack(Items.DIAMOND, 7))
+
+        val restored = BuggyEntity(Eln2Petroleum.BUGGY_ENTITY.get(), helper.level)
+
+        restored.load(buggy.saveWithoutId(CompoundTag()))
+
+        checkThat(restored.tank.fluidAmount == 700 && restored.trunk.getItem(20).count == 7) {
+            "The restored buggy has ${restored.tank.fluidAmount} mB and ${restored.trunk.getItem(20)}"
+        }
+
+        checkThat(BuggyItem.FUEL in checkNotNull(buggy.createItem().tag)) {
+            "The item has lost the fuel"
+        }
+
+        val player = helper.makeMockSurvivalPlayer()
+
+        helper.startSequence()
+            .thenExecuteAfter(2) {
+                repeat(20) {
+                    buggy.hurt(helper.level.damageSources().playerAttack(player), 4.0f)
+                }
+
+                checkThat(buggy.isRemoved) {
+                    "The buggy survived"
+                }
+
+                helper.assertItemEntityCountIs(Items.DIAMOND, arenaPosition(8, 13), 4.0, 7)
+                helper.assertItemEntityCountIs(Eln2Petroleum.BUGGY_ITEM.get(), arenaPosition(8, 13), 4.0, 1)
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun playerFuelsLoadsAndEntersTheBuggy(helper: GameTestHelper) {
+        helper.pave()
+
+        val buggy = BuggyEntity(Eln2Petroleum.BUGGY_ENTITY.get(), helper.level)
+        val position = helper.absoluteVec(Vec3.atBottomCenterOf(arenaPosition(8, 8)))
+        val player = helper.placeServerPlayer(arenaPosition(8, 11))
+
+        player.abilities.instabuild = false
+        buggy.moveTo(position.x, position.y, position.z, NORTH_YAW, 0.0f)
+        helper.level.addFreshEntity(buggy)
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack(Eln2ForgeFluids.DIESEL.get().bucket))
+        buggy.interact(player, InteractionHand.MAIN_HAND)
+
+        checkThat(buggy.tank.fluidAmount == 1000 && player.mainHandItem.`is`(Items.BUCKET)) {
+            "The tank has ${buggy.tank.fluidAmount} mB and the player holds ${player.mainHandItem}"
+        }
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY)
+        player.isShiftKeyDown = true
+        buggy.interact(player, InteractionHand.MAIN_HAND)
+
+        checkThat(player.containerMenu is ChestMenu && player.vehicle == null) {
+            "The trunk is not open"
+        }
+
+        player.closeContainer()
+        player.isShiftKeyDown = false
+        buggy.interact(player, InteractionHand.MAIN_HAND)
+
+        checkThat(player.vehicle == buggy && buggy.controllingPassenger == player) {
+            "The player is not driving"
+        }
+
+        helper.startSequence()
+            .thenExecuteAfter(5) {
+                checkThat(buggy.isEngineRunning) {
+                    "The engine is off"
+                }
+
+                checkThat(abs(player.y - buggy.y) < 0.2 && player.distanceTo(buggy) < 0.6f) {
+                    "The driver sits at ${player.position()}, the buggy is at ${buggy.position()}"
+                }
+
+                player.stopRiding()
+
+                checkThat(player.distanceTo(buggy) > 1.2f && abs(player.y - buggy.y) < 0.1) {
+                    "The player got out at ${player.position()}, the buggy is at ${buggy.position()}"
+                }
+
+                player.leave()
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun buggyRunsOverMonsters(helper: GameTestHelper) {
+        helper.pave(Eln2Petroleum.ASPHALT.block.get())
+
+        val zombie = helper.spawnWithNoFreeWill(EntityType.HUSK, arenaPosition(8, 5))
+        val buggy = helper.placeBuggy()
+
+        helper.startSequence()
+            .thenExecuteAfter(5) {
+                buggy.controls = BuggyControls(1.0, 0.0)
+            }
+            .thenExecuteAfter(30) {
+                checkThat(zombie.health < zombie.maxHealth) {
+                    "The husk was not hurt, the buggy is at ${helper.relativeVec(buggy.position())}"
+                }
+            }
+            .thenSucceed()
+    }
+}

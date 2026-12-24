@@ -1,5 +1,6 @@
 package org.eln2.mc.gametest.showcase
 
+import net.minecraft.client.CameraType
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen
 import net.minecraft.client.gui.screens.inventory.BookViewScreen
@@ -11,12 +12,14 @@ import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
+import net.minecraft.world.level.GameType
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.CropBlock
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.world.level.material.Fluids
 import net.minecraft.world.phys.Vec3
 import net.minecraftforge.fluids.FluidStack
@@ -27,6 +30,7 @@ import org.eln2.mc.MODID
 import org.eln2.mc.client.screens.HandbookScreen
 import org.eln2.mc.common.content.AlternatorCell
 import org.eln2.mc.common.content.BucketElevatorBlockEntity
+import org.eln2.mc.common.content.BuggyEntity
 import org.eln2.mc.common.content.ClutchCell
 import org.eln2.mc.common.content.ConveyorBeltBlockEntity
 import org.eln2.mc.common.content.DieselEngineBlockEntity
@@ -454,8 +458,12 @@ object ShowcaseScenes {
 
     private fun showAdvancements(minecraft: Minecraft, scrollX: Double, scrollY: Double) {
         val currentScreen = minecraft.screen
+        val advancements = minecraft.player!!.connection.advancements
+        val root = advancements.advancements.get(resource("$ADVANCEMENT_FOLDER/root"))
 
         if (currentScreen is AdvancementsScreen) {
+            advancements.setSelectedTab(root, true)
+
             repeat(2) {
                 currentScreen.mouseDragged(0.0, 0.0, 0, scrollX, scrollY)
             }
@@ -463,10 +471,117 @@ object ShowcaseScenes {
             return
         }
 
-        val advancements = minecraft.player!!.connection.advancements
-
         minecraft.setScreen(AdvancementsScreen(advancements))
-        advancements.setSelectedTab(advancements.advancements.get(resource("$ADVANCEMENT_FOLDER/root")), true)
+        advancements.setSelectedTab(root, true)
+    }
+
+    @Volatile
+    private var isDriving = false
+
+    private fun drive(minecraft: Minecraft, camera: CameraType) {
+        isDriving = true
+        minecraft.options.cameraType = camera
+        minecraft.options.keyUp.isDown = true
+    }
+
+    private fun stopDriving(minecraft: Minecraft) {
+        val vehicle = checkNotNull(minecraft.player!!.vehicle) {
+            "The player is not driving"
+        }
+
+        LOG.info("SHOWCASE BUGGY client at ${vehicle.position()}, speed ${(vehicle as BuggyEntity).speed}")
+
+        check(vehicle.z > BUGGY_MIN_DISTANCE) {
+            "The buggy only drove to ${vehicle.position()}"
+        }
+
+        isDriving = false
+        minecraft.options.cameraType = CameraType.FIRST_PERSON
+        minecraft.options.keyUp.isDown = false
+    }
+
+    private const val BUGGY_MIN_DISTANCE = 25.0
+
+    private val BUGGY = Scene(
+        "buggy",
+        listOf(
+            Shot("front", Vec3(9.4, 2.2, 12.2), Vec3(5.4, 0.7, 5.6), 60),
+            Shot("behind", Vec3(3.2, 2.6, 0.2), Vec3(6.4, 0.7, 5.2), 20),
+            Shot("driving", Vec3(4.0, 4.6, -4.0), Vec3(4.0, 3.0, 4.0), 40) {
+                drive(it, CameraType.THIRD_PERSON_BACK)
+            },
+            Shot("cockpit", Vec3(4.0, 3.0, -4.0), Vec3(4.0, 2.6, 4.0), 40) {
+                drive(it, CameraType.FIRST_PERSON)
+            },
+            Shot("parked", Vec3(11.0, 2.0, 8.0), Vec3(7.5, 0.8, 5.0), 30, ::stopDriving)
+        )
+    ) {
+        for (x in 0..11) {
+            for (z in -6..160) {
+                val block = if (x == 6) {
+                    Eln2Petroleum.MARKED_ASPHALT.block.get()
+                }
+                else {
+                    Eln2Petroleum.ASPHALT.block.get()
+                }
+
+                val state = if (x == 6) {
+                    block.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.Z)
+                }
+                else {
+                    block.defaultBlockState()
+                }
+
+                level.setBlockAndUpdate(position(x, -1, z), state)
+            }
+        }
+
+        fun buggy(x: Double, z: Double): BuggyEntity {
+            val buggy = BuggyEntity(Eln2Petroleum.BUGGY_ENTITY.get(), level)
+            val position = Vec3.atLowerCornerOf(position(0, 0, 0)).add(x, 0.0, z)
+
+            buggy.moveTo(position.x, position.y, position.z, 0.0f, 0.0f)
+            buggy.tank.fill(FluidStack(Eln2ForgeFluids.DIESEL.get(), 1500), IFluidHandler.FluidAction.EXECUTE)
+            level.addFreshEntity(buggy)
+
+            return buggy
+        }
+
+        val driven = buggy(3.5, 5.0)
+        val occupied = buggy(8.0, 5.0)
+
+        level.server.setDifficulty(Difficulty.NORMAL, true)
+
+        repeat(2) {
+            val husk = checkNotNull(EntityType.HUSK.create(level))
+
+            husk.isNoAi = true
+            husk.isSilent = true
+            husk.moveTo(occupied.x, occupied.y, occupied.z, 0.0f, 0.0f)
+            level.addFreshEntity(husk)
+            husk.startRiding(occupied, true)
+        }
+
+        var ticks = 0
+
+        return@Scene {
+            if (isDriving && player.vehicle == null) {
+                player.setGameMode(GameType.CREATIVE)
+                player.startRiding(driven, true)
+            }
+
+            if (!isDriving && player.vehicle != null) {
+                player.stopRiding()
+                player.setGameMode(GameType.SPECTATOR)
+            }
+
+            if (ticks++ % 20 == 0) {
+                LOG.info(
+                    "SHOWCASE BUGGY server at ${driven.position()}, speed ${driven.speed}, " +
+                        "running ${driven.isEngineRunning}, fuel ${driven.tank.fluidAmount} mB and ${!driven.fuelEnergy} J"
+                )
+            }
+        }
     }
 
     private const val BOOK_TEXT_WIDTH = 114
@@ -1100,6 +1215,7 @@ object ShowcaseScenes {
         HARVESTER,
         EXOSKELETON,
         BUCKET_ELEVATOR,
+        BUGGY,
         HANDBOOK,
         ADVANCEMENTS,
         DEPOSIT

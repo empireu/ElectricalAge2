@@ -6,6 +6,8 @@ import dev.engine_room.flywheel.api.visualization.VisualizerRegistry
 import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer
 import net.minecraft.core.BlockPos
 import net.minecraft.tags.BlockTags
+import net.minecraft.world.entity.EntityType
+import net.minecraft.world.entity.MobCategory
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
@@ -32,6 +34,8 @@ import org.eln2.mc.common.cells.foundation.CellFactory
 import org.eln2.mc.common.content.*
 import org.eln2.mc.common.content.modules.ContentManager.withSelfDrop
 import org.eln2.mc.common.content.modules.ContentManager.withTagDatagen
+import org.eln2.mc.common.entities.EntityRegistry
+import org.eln2.mc.common.items.ItemRegistry.item
 import org.eln2.mc.common.sounds.SoundRegistry.soundEventVariableRange
 import org.eln2.mc.common.worldgen.FeatureRegistry.feature
 import org.eln2.mc.directionPoleMapPlanar
@@ -61,6 +65,30 @@ object Eln2Petroleum : ContentModule() {
     val MARKED_ASPHALT = blockAndItem<Block>("marked_asphalt") { MarkedAsphaltBlock() }
         .withTagDatagen(BlockTags.MINEABLE_WITH_PICKAXE)
         .withSelfDrop()
+
+    //#endregion
+
+    //#region Buggy
+
+    val BUGGY_OPTIONS = BuggyOptions(
+        mass = Quantity(800.0, KILOGRAM),
+        enginePower = Quantity(40.0, KILO * WATT),
+        efficiency = 0.42,
+        idlePower = Quantity(4.0, KILO * WATT),
+        tankCapacity = 2000,
+        dragFactor = 4.0,
+        reverseSpeed = Quantity(5.0, METER_PER_SECOND),
+        wheelbase = Quantity(2.0, METER),
+        maxSteeringAngle = 0.55
+    )
+
+    val BUGGY_ENTITY: RegistryObject<EntityType<BuggyEntity>> = EntityRegistry.entity(
+        "buggy", MobCategory.MISC, ::BuggyEntity
+    ) {
+        it.sized(BuggyEntity.WIDTH, BuggyEntity.HEIGHT).clientTrackingRange(10).updateInterval(2)
+    }
+
+    val BUGGY_ITEM = item("buggy") { BuggyItem() }
 
     //#endregion
 
@@ -219,5 +247,6 @@ object Eln2Petroleum : ContentModule() {
     override fun registerBlockEntityRenderers(event: EntityRenderersEvent.RegisterRenderers) {
         event.registerBlockEntityRenderer(PUMPJACK_BLOCK_ENTITY.get(), DummyBlockEntityRendererProvider())
         event.registerBlockEntityRenderer(DIESEL_ENGINE_BLOCK_ENTITY.get(), DummyBlockEntityRendererProvider())
+        event.registerEntityRenderer(BUGGY_ENTITY.get(), ::BuggyRenderer)
     }
 }

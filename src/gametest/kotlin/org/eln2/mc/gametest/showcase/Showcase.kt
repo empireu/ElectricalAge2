@@ -108,6 +108,7 @@ class Scene(
 object Showcase {
     private const val WORLD_NAME = "showcase"
     private const val SCENE_SPACING = 64
+    private const val TICKS_AFTER_BUILDING = 10
     private const val MAX_TICKS = 20 * 60 * 5
     private const val EYE_HEIGHT = 1.62
     private const val FIELD_OF_VIEW = 50
@@ -196,7 +197,7 @@ object Showcase {
             }
 
             State.Building -> {
-                if (isBuilt) {
+                if (isBuilt && ticksUntilShot-- <= 0) {
                     beginShot(minecraft)
                 }
             }
@@ -257,6 +258,8 @@ object Showcase {
         val playerId = minecraft.player!!.uuid
 
         sceneOrigin = BlockPos(sceneIndex * SCENE_SPACING, -60, 0)
+        minecraft.setScreen(null)
+        ticksUntilShot = TICKS_AFTER_BUILDING
         state = State.Building
         isBuilt = false
         shotIndex = 0
@@ -267,6 +270,7 @@ object Showcase {
                 val player = checkNotNull(server.playerList.getPlayer(playerId))
                 val level = player.serverLevel()
 
+                player.setGameMode(GameType.SPECTATOR)
                 level.gameRules.getRule(GameRules.RULE_DAYLIGHT).set(false, server)
                 level.gameRules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, server)
                 level.dayTime = 4000L

@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/diesel_engine",
+  "criteria": {
+    "has_buggy": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:buggy"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.buggy.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:buggy"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.buggy.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_buggy"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
