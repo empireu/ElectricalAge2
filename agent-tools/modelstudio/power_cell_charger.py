@@ -1,6 +1,6 @@
 """Model of the power cell charger: a socket for a cell between two busbars, with a voltmeter in the south.
 
-The terminals are on the floor, minus in the west and plus in the east.
+The terminals are on the floor, plus in the west and minus in the east.
 
 python agent-tools/modelstudio/power_cell_charger.py
 """
@@ -29,10 +29,10 @@ def charger(texture):
     ring = m.radial(SOCKET, "y", [(2.75, 0.12), (3.3, 0.9), (4.2, 1.1)], m.BRASS, rim=BRASS)
     model.drum("contact_ring", SOCKET, 3.5, 11.4, 11.8, ring, axis="y", sides=16)
 
-    for name, x, color in (("minus", 2.4, MINUS), ("plus", 11.8, PLUS)):
+    for name, x, color in (("plus", 2.4, PLUS), ("minus", 11.8, MINUS)):
         model.box(f"insulator_{name}", (x, 9.4, 7.1), (x + 1.8, 11.6, 8.9), BLACK, share="insulator")
         model.box(f"terminal_{name}", (x + 0.3, 11.6, 7.4), (x + 1.5, 12.6, 8.6), color)
-        reach = (x + 0.6, 4.8) if name == "minus" else (11.2, x + 1.2)
+        reach = (x + 0.6, 4.8) if name == "plus" else (11.2, x + 1.2)
         model.box(f"busbar_{name}", (reach[0], 11.0, 7.65), (reach[1], 11.5, 8.35), COPPER)
 
     for index in range(3):
@@ -47,8 +47,8 @@ def charger(texture):
     model.box("lamp", (11, 5.6, 14), (12.4, 7, 14.6), m.metal((112, 206, 96), grime=0.02, edges=False, settle=0.0))
     model.box("knob", (11, 3.4, 14), (12.4, 4.8, 14.8), BLACK)
 
-    for name, low, high in (("minus", 0, 1.4), ("plus", 14.6, 16)):
-        contact = (-0.02, 0.6) if name == "minus" else (15.4, 16.02)
+    for name, low, high in (("plus", 0, 1.4), ("minus", 14.6, 16)):
+        contact = (-0.02, 0.6) if name == "plus" else (15.4, 16.02)
         model.box(f"port_{name}", (low, 0, 6.6), (high, 2.4, 9.4), BLACK, share="port")
         model.box(f"port_contact_{name}", (contact[0], 0.2, 7), (contact[1], 1.5, 9), COPPER, share="port_contact")
         mark = MINUS if name == "minus" else PLUS
