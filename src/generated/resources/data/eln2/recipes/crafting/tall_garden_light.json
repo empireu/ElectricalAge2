@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "L": {
+      "item": "eln2:small_garden_light"
+    }
+  },
+  "pattern": [
+    "LL",
+    "II"
+  ],
+  "result": {
+    "count": 2,
+    "item": "eln2:tall_garden_light"
+  },
+  "show_notification": true
+}

@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "eln2:probe_body"
+    },
+    "C": {
+      "item": "eln2:primitive_circuit"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    },
+    "T": {
+      "item": "eln2:vacuum_tube"
+    }
+  },
+  "pattern": [
+    "GTB",
+    "PCP"
+  ],
+  "result": {
+    "item": "eln2:basic_single_channel_oscilloscope"
+  },
+  "show_notification": true
+}

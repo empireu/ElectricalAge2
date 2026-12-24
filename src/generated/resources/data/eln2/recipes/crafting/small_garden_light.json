@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    },
+    "Q": {
+      "item": "minecraft:quartz"
+    },
+    "W": {
+      "item": "eln2:copper_wire"
+    }
+  },
+  "pattern": [
+    " Q ",
+    "WGW",
+    " P "
+  ],
+  "result": {
+    "count": 4,
+    "item": "eln2:small_garden_light"
+  },
+  "show_notification": true
+}

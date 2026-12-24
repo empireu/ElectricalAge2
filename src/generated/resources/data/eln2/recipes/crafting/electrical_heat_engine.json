@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "eln2:iron_gear"
+    },
+    "I": {
+      "tag": "forge:plates/iron"
+    },
+    "M": {
+      "item": "eln2:crude_magnet"
+    },
+    "P": {
+      "tag": "forge:plates/copper"
+    },
+    "S": {
+      "item": "eln2:iron_shaft"
+    },
+    "W": {
+      "item": "eln2:copper_coil"
+    }
+  },
+  "pattern": [
+    "PMP",
+    "WSW",
+    "IGI"
+  ],
+  "result": {
+    "item": "eln2:electrical_heat_engine"
+  },
+  "show_notification": true
+}

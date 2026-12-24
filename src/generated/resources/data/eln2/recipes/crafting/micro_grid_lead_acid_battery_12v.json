@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "eln2:dilute_sulfuric_acid_bucket"
+    },
+    "C": {
+      "item": "eln2:lead_acid_battery_cell"
+    },
+    "G": {
+      "tag": "forge:glue"
+    },
+    "N": {
+      "item": "eln2:micro_grid_interface"
+    }
+  },
+  "pattern": [
+    "NAN",
+    "GCG"
+  ],
+  "result": {
+    "item": "eln2:micro_grid_lead_acid_battery_12v"
+  },
+  "show_notification": true
+}

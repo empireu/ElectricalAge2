@@ -707,6 +707,20 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_copper_rod", has(Eln2Ingredients.COPPER_ROD.get()))
             .save(pWriter, resource("crafting/micro_grid_copper_cable"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Grid.POWER_GRID_CONNECT_IRON.item.get(), 4)
+            .pattern("W W")
+            .pattern(" W ")
+            .define('W', Eln2Ingredients.IRON_WIRE.get())
+            .unlockedBy("has_iron_wire", has(Eln2Ingredients.IRON_WIRE.get()))
+            .save(pWriter, resource("crafting/power_grid_iron_cable"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Grid.MICRO_GRID_CONNECT_IRON.item.get(), 4)
+            .pattern(" W ")
+            .pattern(" W ")
+            .define('W', Eln2Ingredients.IRON_WIRE.get())
+            .unlockedBy("has_iron_wire", has(Eln2Ingredients.IRON_WIRE.get()))
+            .save(pWriter, resource("crafting/micro_grid_iron_cable"))
+
         //#endregion
 
         //#region Grid Interfaces
@@ -1044,6 +1058,16 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_battery_base", has(Eln2Ingredients.LEAD_ACID_BATTERY_BASE_12V.get()))
             .save(pWriter, resource("crafting/lead_acid_battery_12v"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Batteries.BATTERY_SPEC_12V.item.get())
+            .pattern("NAN")
+            .pattern("GCG")
+            .define('N', Eln2Grid.MICRO_GRID_INTERFACE_PART.item.get())
+            .define('A', Eln2ForgeFluids.DILUTE_SULFURIC_ACID.bucket.get())
+            .define('G', Ingredient.of(Eln2ConventionTags.GLUE))
+            .define('C', Eln2Ingredients.LEAD_ACID_BATTERY_CELL.get())
+            .unlockedBy("has_battery_cell", has(Eln2Ingredients.LEAD_ACID_BATTERY_CELL.get()))
+            .save(pWriter, resource("crafting/micro_grid_lead_acid_battery_12v"))
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2InventoryPower.LEAD_ACID_POWER_CELL.get())
             .pattern("PBP")
             .pattern("BAB")
@@ -1292,6 +1316,108 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .define('M', Eln2Ingredients.MACHINE_FRAME.get())
             .unlockedBy("has_primitive_circuit", has(Eln2Ingredients.PRIMITIVE_CIRCUIT.get()))
             .save(pWriter, resource("crafting/primitive_dc_to_dc_converter"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2PowerDevices.DC_TO_DC_CONVERTER_SPEC.item.get())
+            .pattern("NCN")
+            .pattern("IPI")
+            .define('N', Eln2Grid.MICRO_GRID_INTERFACE_PART.item.get())
+            .define('C', Eln2Ingredients.PRIMITIVE_CIRCUIT.get())
+            .define('I', Eln2Ingredients.INDUCTOR.get())
+            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .unlockedBy("has_primitive_circuit", has(Eln2Ingredients.PRIMITIVE_CIRCUIT.get()))
+            .save(pWriter, resource("crafting/micro_grid_dc_to_dc_converter_800w"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2BasicComponents.DIODE_PART.item.get())
+            .pattern("CLC")
+            .pattern("WRW")
+            .define('C', taggedIngredient(Eln2Ingredients.COPPER_PLATE.get()))
+            .define('L', taggedIngredient(Eln2Ingredients.LEAD_PLATE.get()))
+            .define('W', Eln2Wires.STANDARD_INSULATED_COPPER_ELECTRICAL_WIRE.part.item.get())
+            .define('R', Eln2Ingredients.RUBBER.get())
+            .unlockedBy("has_rubber", has(Eln2Ingredients.RUBBER.get()))
+            .save(pWriter, resource("crafting/diode"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.FURNACE_BLOCK.item.get())
+            .pattern("AWA")
+            .pattern("PFP")
+            .pattern("PMP")
+            .define('A', Eln2Ingredients.ASBESTOS_FIBER.get())
+            .define('W', Eln2Wires.STANDARD_INSULATED_COPPER_ELECTRICAL_WIRE.part.item.get())
+            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .define('F', Items.FURNACE)
+            .define('M', Eln2Ingredients.MACHINE_FRAME.get())
+            .unlockedBy("has_machine_frame", has(Eln2Ingredients.MACHINE_FRAME.get()))
+            .save(pWriter, resource("crafting/furnace"))
+
+        //#endregion
+
+        //#region Small Generators
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Thermal.ELECTRICAL_HEAT_ENGINE_PART.item.get())
+            .pattern("PMP")
+            .pattern("WSW")
+            .pattern("IGI")
+            .define('P', taggedIngredient(Eln2Ingredients.COPPER_PLATE.get()))
+            .define('M', Eln2Ingredients.CRUDE_MAGNET.get())
+            .define('W', Eln2Ingredients.COPPER_COIL.get())
+            .define('S', Eln2Ingredients.IRON_SHAFT.get())
+            .define('I', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .define('G', Eln2Ingredients.IRON_GEAR.get())
+            .unlockedBy("has_copper_coil", has(Eln2Ingredients.COPPER_COIL.get()))
+            .save(pWriter, resource("crafting/electrical_heat_engine"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Solar.PHOTOVOLTAIC_PANEL_PART.item.get())
+            .pattern("GGG")
+            .pattern("QQQ")
+            .pattern("WPW")
+            .define('G', Items.GLASS_PANE)
+            .define('Q', Items.QUARTZ)
+            .define('W', Eln2Ingredients.COPPER_WIRE.get())
+            .define('P', taggedIngredient(Eln2Ingredients.COPPER_PLATE.get()))
+            .unlockedBy("has_quartz", has(Items.QUARTZ))
+            .save(pWriter, resource("crafting/photovoltaic_panel"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Lights.SMALL_GARDEN_LIGHT.item.get(), 4)
+            .pattern(" Q ")
+            .pattern("WGW")
+            .pattern(" P ")
+            .define('Q', Items.QUARTZ)
+            .define('W', Eln2Ingredients.COPPER_WIRE.get())
+            .define('G', Items.GLASS)
+            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .unlockedBy("has_quartz", has(Items.QUARTZ))
+            .save(pWriter, resource("crafting/small_garden_light"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Lights.TALL_GARDEN_LIGHT.item.get(), 2)
+            .pattern("LL")
+            .pattern("II")
+            .define('L', Eln2Lights.SMALL_GARDEN_LIGHT.item.get())
+            .define('I', Items.IRON_INGOT)
+            .unlockedBy("has_small_garden_light", has(Eln2Lights.SMALL_GARDEN_LIGHT.item.get()))
+            .save(pWriter, resource("crafting/tall_garden_light"))
+
+        //#endregion
+
+        //#region Oscilloscopes
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Signal.BASIC_SINGLE_CHANNEL_OSCILLOSCOPE_PART.item.get())
+            .pattern("GTB")
+            .pattern("PCP")
+            .define('G', Items.GLASS_PANE)
+            .define('T', Eln2Ingredients.VACUUM_TUBE.get())
+            .define('B', Eln2Ingredients.PROBE_BODY.get())
+            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .define('C', Eln2Ingredients.PRIMITIVE_CIRCUIT.get())
+            .unlockedBy("has_probe_body", has(Eln2Ingredients.PROBE_BODY.get()))
+            .save(pWriter, resource("crafting/basic_single_channel_oscilloscope"))
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Eln2Signal.FLAT_OSCILLOSCOPE_PART.item.get())
+            .requires(Eln2Signal.BASIC_SINGLE_CHANNEL_OSCILLOSCOPE_PART.item.get())
+            .requires(Eln2Ingredients.VACUUM_TUBE.get())
+            .requires(Eln2Ingredients.PROBE_BODY.get())
+            .unlockedBy("has_probe_body", has(Eln2Ingredients.PROBE_BODY.get()))
+            .save(pWriter, resource("crafting/basic_two_channel_oscilloscope"))
+
         //#endregion
 
         //#region Switch
