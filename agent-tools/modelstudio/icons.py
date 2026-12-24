@@ -41,6 +41,20 @@ def bands(period, width=0.5, phase=0.0):
     return lambda points: ((points[..., 2] / period + phase) % 1.0 < width).astype(int)
 
 
+# Tinted bases
+
+@icon("dust_base", base=True)
+def dust_base():
+    grains = speckle(4, 0.2, 1.0)
+    heap = merged(
+        shifted(ball((6.6, 2.6, 4.0)), (0, -4.2, 0)),
+        shifted(ball((4.6, 3.6, 3.4)), (-0.2, -2.4, 0)),
+        shifted(ball((2.5, 3.2, 2.6)), (0.3, 0.2, 0)),
+    )
+    crumbs = merged(*(shifted(ball(0.75), at) for at in ((-6.6, -5.9, 2), (6.2, -5.4, 2), (3.9, -0.6, 2))))
+    return render(Solid(heap, WHITE, shade=grains, gloss=0.0, level=-0.14), Solid(crumbs, WHITE, gloss=0.0, level=-0.1))
+
+
 # Motor
 
 SHAFT_START, SHAFT_END = np.array((-6.6, -6.6, -3.0)), np.array((6.6, 6.6, 3.0))

@@ -88,28 +88,6 @@ SHAFT = ("e3e8ec", "b3bac2", "6d747f")
 
 # Tinted bases
 
-@pixel_icon("dust_base", base=True)
-def dust_base():
-    return pixels([
-        "................",
-        "................",
-        "................",
-        ".......kk.......",
-        "......kHHk......",
-        ".....kHHLLk.....",
-        "....kHHLLMLk....",
-        "....kHLLLLMk....",
-        "...kHLMLLLLMk...",
-        "..kHLLLLLMLLMk..",
-        ".kHLLLMLLLLLMMk.",
-        ".kHLLLLLLMLLMDk.",
-        "kHLMLLLMLLLMLMDk",
-        "kLLLLLMLLLMLMDDk",
-        ".kkkkkkkkkkkkkk.",
-        "................",
-    ], **GRAY)
-
-
 def sheet(k, top, light, side):
     return pixels([
         "................",
