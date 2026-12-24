@@ -24,10 +24,13 @@ import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.SimpleContainer
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
 import net.minecraft.world.item.crafting.Recipe
 import net.minecraft.world.item.crafting.RecipeManager
 import net.minecraft.world.level.ItemLike
 import net.minecraftforge.fluids.FluidType
+import org.ageseries.libage.data.NEWTON_METER
+import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.data.Temperature
 import org.ageseries.libage.data.classify
 import org.ageseries.libage.data.classifyAuxiliary
@@ -159,6 +162,23 @@ class Eln2Jei : IModPlugin {
                 fertilizer.acid,
                 fertilizer.energy.classify(),
                 fertilizer.fertilizer
+            )
+        )
+
+        val press = Eln2Processing.DIAMOND_PRESS_OPTIONS
+
+        registration.addIngredientInfo(
+            listOf(ItemStack(Items.DIAMOND), ItemStack(Eln2Processing.DIAMOND_PRESS_BLOCK_ITEM.get())),
+            VanillaTypes.ITEM_STACK,
+            Component.translatable(
+                "jei.eln2.diamond_press",
+                press.cokePerDiamond,
+                press.pressingTime.classify(),
+                press.workingPressure.classify(),
+                press.workingTemperature.classify(),
+                press.minimumAngularVelocity.classify(),
+                press.torque(!press.reliefPressure).let { Quantity(it, NEWTON_METER).classify() },
+                press.load.ratedPower.classify()
             )
         )
     }

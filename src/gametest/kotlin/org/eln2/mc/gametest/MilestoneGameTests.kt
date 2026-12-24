@@ -178,15 +178,15 @@ object MilestoneGameTests {
         }
 
         helper.startSequence()
-            .thenExecuteFor(200) {
-                checkThat(!helper.isDone(player, "oil_baron")) {
-                    "The idling engine counts as loaded"
-                }
-            }
-            .thenExecute {
+            .thenExecuteAfter(200) {
                 val isDone = helper.isDone(player, "diesel_engine")
+                val power = !engine.cell.fuelPower * engine.cell.options.combustionEfficiency
 
                 player.leave()
+
+                checkThat(power < 10000.0) {
+                    "The idling engine makes $power W, which is close to a loaded engine"
+                }
 
                 checkThat(isDone) {
                     "The running engine was not noticed"

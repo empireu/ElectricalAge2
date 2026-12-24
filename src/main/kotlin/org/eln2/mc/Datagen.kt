@@ -491,6 +491,17 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_ender_pearl", has(Items.ENDER_PEARL))
             .save(pWriter, resource("crafting/transporter"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.DIAMOND_PRESS_BLOCK_ITEM.get())
+            .pattern("SSS")
+            .pattern("KDK")
+            .pattern("SPS")
+            .define('S', Eln2ConventionTags.INGOT_STEEL)
+            .define('K', Eln2Ingredients.COPPER_COIL.get())
+            .define('D', Items.DIAMOND)
+            .define('P', Eln2Kinetic.CENTRIFUGAL_PUMP_BLOCK.item.get())
+            .unlockedBy("has_steel_ingot", has(Eln2Ingredients.STEEL_INGOT.get()))
+            .save(pWriter, resource("crafting/diamond_press"))
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.FERTILIZER_PLANT_BLOCK_ITEM.get())
             .pattern("SCS")
             .pattern("KFK")

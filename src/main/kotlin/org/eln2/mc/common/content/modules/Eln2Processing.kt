@@ -19,6 +19,7 @@ import org.ageseries.libage.sim.ChemicalElement
 import org.ageseries.libage.sim.ConnectionParameters
 import org.ageseries.libage.sim.ThermalMassDefinition
 import org.ageseries.libage.utils.addUnique
+import org.eln2.mc.FrictionNodeDescription
 import org.eln2.mc.NodeFrictionDescription
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.DummyBlockEntityRendererProvider
@@ -262,6 +263,11 @@ object Eln2Processing : ContentModule() {
         )
 
         VisualizerRegistry.setVisualizer(
+            DIAMOND_PRESS_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::DiamondPressBlockEntityVisual) { true }
+        )
+
+        VisualizerRegistry.setVisualizer(
             FERTILIZER_PLANT_BLOCK_ENTITY.get(),
             SimpleBlockEntityVisualizer(::FertilizerPlantBlockEntityVisual) { true }
         )
@@ -305,6 +311,11 @@ object Eln2Processing : ContentModule() {
 
         event.registerBlockEntityRenderer(
             ARC_FURNACE_BLOCK_ENTITY.get(),
+            DummyBlockEntityRendererProvider()
+        )
+
+        event.registerBlockEntityRenderer(
+            DIAMOND_PRESS_BLOCK_ENTITY.get(),
             DummyBlockEntityRendererProvider()
         )
 
@@ -1182,6 +1193,68 @@ object Eln2Processing : ContentModule() {
     val SPRINKLER_BLOCK = blockAndItem("sprinkler", ::SprinklerBlock).withSelfDrop()
 
     val SPRINKLER_BLOCK_ENTITY = blockEntityOnly("sprinkler", SPRINKLER_BLOCK, ::SprinklerBlockEntity)
+
+    //#endregion
+
+    //#region Diamond Press
+
+    val DIAMOND_PRESS_OPTIONS = DiamondPressOptions(
+        load = RemoteControlledLoadOptions(
+            ratedPower = Quantity(8.0, KILO * WATT),
+            inputResistance = Quantity(0.05, OHM),
+            inputCapacitance = Quantity(0.01, FARAD),
+            minEquivalentResistance = Quantity(5.0, OHM),
+            breakdownPotential = Quantity(600.0, VOLT)
+        ),
+        node = FrictionNodeDescription(
+            Quantity(1.0, KILOGRAM_METER2),
+            0.01,
+            Quantity(1.0, NEWTON_METER),
+            Quantity(2.0, NEWTON_METER)
+        ),
+        maxTorque = Quantity(3000.0, NEWTON_METER),
+        breakdownAngularVelocity = Quantity(30.0, REVOLUTION_PER_SECOND),
+        workingPressure = Quantity(5.0, GIGA * PASCAL),
+        reliefPressure = Quantity(6.5, GIGA * PASCAL),
+        pumpedPressure = Quantity(12.5, MEGA * PASCAL),
+        leakTime = Quantity(20.0, SECOND),
+        ratedTorque = Quantity(250.0, NEWTON_METER),
+        capsule = ThermalMassDefinition(
+            ChemicalElement.Iron.asMaterial,
+            mass = Quantity(1.2, KILOGRAM)
+        ),
+        insulation = ConnectionParameters(
+            conductance = Quantity(2.5, WATT_PER_KELVIN)
+        ),
+        workingTemperature = Quantity(1700.0, KELVIN),
+        regulatedTemperature = Quantity(1900.0, KELVIN),
+        regulationBand = 100.0,
+        pressingTime = Quantity(180.0, SECOND),
+        cokePerDiamond = 4
+    )
+
+    val DIAMOND_PRESS_CELL = cellMemoize("diamond_press") {
+        val electricalMap = directionPoleMapPlanar(Base6Direction3d.Left, Base6Direction3d.Right)
+        val signalMap = monopolarMapPlanar(Base6Direction3d.Back)
+        val kineticMap = monopolarMapPlanar(Base6Direction3d.Front)
+
+        CellFactory {
+            DiamondPressCell(it, electricalMap, signalMap, kineticMap, DIAMOND_PRESS_OPTIONS)
+        }
+    }
+
+    val DIAMOND_PRESS_BLOCK = blockOnly("diamond_press", ::DiamondPressBlock).withSelfDrop()
+
+    val DIAMOND_PRESS_BLOCK_ENTITY =
+        blockEntityOnly("diamond_press", DIAMOND_PRESS_BLOCK, ::DiamondPressBlockEntity)
+
+    val DIAMOND_PRESS_DELEGATE_MAP = defineDelegateMap("diamond_press") {
+        principal(0, 1, 0, Supplier { Eln2Petroleum.MACHINE_PORT_BLOCK.get() })
+    }
+
+    val DIAMOND_PRESS_BLOCK_ITEM = blockItemOnly("diamond_press") {
+        BigBlockItem(DIAMOND_PRESS_DELEGATE_MAP.value, DIAMOND_PRESS_BLOCK.get())
+    }
 
     //#endregion
 

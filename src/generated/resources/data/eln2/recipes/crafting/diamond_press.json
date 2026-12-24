@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "K": {
+      "item": "eln2:copper_coil"
+    },
+    "P": {
+      "item": "eln2:centrifugal_pump"
+    },
+    "S": {
+      "tag": "forge:ingots/steel"
+    }
+  },
+  "pattern": [
+    "SSS",
+    "KDK",
+    "SPS"
+  ],
+  "result": {
+    "item": "eln2:diamond_press"
+  },
+  "show_notification": true
+}

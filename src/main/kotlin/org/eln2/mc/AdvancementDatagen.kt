@@ -213,6 +213,7 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         obtain("miners_helmet", steel, item("miners_helmet"))
         obtain("coilgun", steel, item("coilgun"))
         obtain("chainsaw", steel, item("chainsaw"))
+        obtain("diamond_press", steel, item("diamond_press"), frame = FrameType.GOAL)
 
         obtain("creosote", distillation, item("creosote_bottle"), item("creosote_bucket"))
         obtain("fuel_burner", distillation, item("fuel_burner"))

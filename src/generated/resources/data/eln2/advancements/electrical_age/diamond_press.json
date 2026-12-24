@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/steel",
+  "criteria": {
+    "has_diamond_press": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:diamond_press"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.diamond_press.description"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:diamond_press"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.diamond_press.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_diamond_press"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -31,6 +31,10 @@ import net.minecraft.world.level.material.Fluids
 import net.minecraft.world.phys.Vec3
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.capability.IFluidHandler
+import org.ageseries.libage.data.GIGA
+import org.ageseries.libage.data.KELVIN
+import org.ageseries.libage.data.PASCAL
+import org.ageseries.libage.data.Quantity
 import org.eln2.mc.Eln2AdvancementDatagen.Companion.FOLDER as ADVANCEMENT_FOLDER
 import org.eln2.mc.LOG
 import org.eln2.mc.MODID
@@ -72,6 +76,8 @@ import net.minecraftforge.registries.ForgeRegistries
 import org.eln2.mc.common.content.modules.Eln2Wires
 import org.eln2.mc.common.content.processing.ArcFurnaceBlock
 import org.eln2.mc.common.content.processing.ArcFurnaceBlockEntity
+import org.eln2.mc.common.content.processing.DiamondPressBlockEntity
+import org.eln2.mc.common.content.processing.DiamondPressInventory
 import org.eln2.mc.common.content.processing.ArcFurnaceInventory
 import org.eln2.mc.common.content.processing.AssemblerBlock
 import org.eln2.mc.common.content.processing.AssemblerBlockEntity
@@ -757,6 +763,9 @@ object ShowcaseScenes {
                 ShowcaseJeiPlugin.showUsesOf(ItemStack(Eln2Processing.ARC_FURNACE_BLOCK_ITEM.get()))
             },
             screenShot("fertilizer") { ShowcaseJeiPlugin.showRecipesFor(ItemStack(Eln2Processing.FERTILIZER.get())) },
+            screenShot("diamond_press") {
+                ShowcaseJeiPlugin.showRecipesFor(ItemStack(Eln2Processing.DIAMOND_PRESS_BLOCK_ITEM.get()))
+            },
             screenShot("coilgun") { ShowcaseJeiPlugin.showRecipesFor(ItemStack(Eln2Tools.COILGUN.get())) }
         )
     ) {
@@ -1141,6 +1150,42 @@ object ShowcaseScenes {
     private fun showShooter(minecraft: Minecraft, camera: CameraType, hidesGui: Boolean) {
         minecraft.options.cameraType = camera
         minecraft.options.hideGui = hidesGui
+    }
+
+    private val DIAMOND_PRESS = Scene(
+        "diamond_press",
+        listOf(
+            Shot("front", Vec3(6.4, 2.4, 8.6), Vec3(4.6, 1.0, 4.5), 120),
+            Shot("capsule", Vec3(5.2, 1.5, 6.4), Vec3(4.5, 0.8, 4.5), 20),
+            Shot("back", Vec3(7.6, 2.6, 1.0), Vec3(4.6, 0.9, 4.0), 20)
+        )
+    ) {
+        floor(9, 9)
+        bigBlock(4, 4, Eln2Processing.DIAMOND_PRESS_BLOCK_ITEM.get())
+
+        val press = level.getBlockEntity(position(4, 0, 4)) as DiamondPressBlockEntity
+        val source = part(2, 4, Eln2BasicComponents.VOLTAGE_SOURCE_PART, FacingDirection.EAST)
+        val flywheel = part(4, 3, Eln2Kinetic.IRON_FLYWHEEL_PART, FacingDirection.NORTH).cellAs<FlywheelCell>()
+
+        part(3, 4, WIRE)
+        part(5, 4, WIRE)
+        part(6, 4, Eln2BasicComponents.GROUND_PART)
+
+        press.inventory.insertItem(
+            DiamondPressInventory.INPUT_SLOT, ItemStack(Eln2Ingredients.COKE.get(), 32), false
+        )
+
+        source.graph().runSuspended {
+            source.cellAs<VoltageSourceCell>().voltageSource.source.potential = 240.0
+            press.cell.capsule.temperature = Quantity(1750.0, KELVIN)
+            press.cell.pressure = Quantity(4.0, GIGA * PASCAL)
+        }
+
+        return@Scene {
+            flywheel.graph.runSuspended {
+                flywheel.kinetic.node.angularVelocity = 26.0
+            }
+        }
     }
 
     private var isFelling = false
@@ -1585,6 +1630,7 @@ object ShowcaseScenes {
         AGRICULTURE,
         HARVESTER,
         EXOSKELETON,
+        DIAMOND_PRESS,
         CHAINSAW,
         COILGUN,
         MINERS_HELMET,

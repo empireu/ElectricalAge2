@@ -409,6 +409,12 @@ object FlwModels {
     val ASSEMBLER_CARRIAGE = partialBlock("assembler/carriage")
     val ASSEMBLER_TOOL = partialBlock("assembler/tool")
 
+    val DIAMOND_PRESS_BODY = partialBlock("diamond_press/body")
+    val DIAMOND_PRESS_RAM = partialBlock("diamond_press/ram")
+    val DIAMOND_PRESS_CAPSULE = partialBlock("diamond_press/capsule")
+    val DIAMOND_PRESS_ROTOR = partialBlock("diamond_press/rotor")
+    val DIAMOND_PRESS_NEEDLE = partialBlock("diamond_press/needle")
+
     val FERTILIZER_PLANT_COMPRESSOR = partialBlock("fertilizer_plant/compressor")
     val FERTILIZER_PLANT_REACTOR = partialBlock("fertilizer_plant/reactor")
     val FERTILIZER_PLANT_PISTON = partialBlock("fertilizer_plant/piston")

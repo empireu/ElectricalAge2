@@ -1023,7 +1023,7 @@ class ArcFurnaceBlockEntityVisual(
             1.0
         }
 
-        val color = evaluateGlow(!state.temperature)
+        val color = HeatGlow.evaluate(!state.temperature)
 
         glow.color(
             (color.x * flicker).toInt(),
@@ -1031,13 +1031,6 @@ class ArcFurnaceBlockEntityVisual(
             (color.z * flicker).toInt(),
             0xFF
         ).setChanged()
-    }
-
-    private fun evaluateGlow(temperature: Double): Vec3 {
-        val clamped = temperature.coerceIn(GLOW_COLORS.first().first, GLOW_COLORS.last().first)
-        val (low, high) = GLOW_COLORS.zipWithNext().first { (_, high) -> clamped <= high.first }
-
-        return low.second.lerp(high.second, map(clamped, low.first, high.first, 0.0, 1.0))
     }
 
     override fun _delete() {
@@ -1051,14 +1044,26 @@ class ArcFurnaceBlockEntityVisual(
         private const val RAISED_HEIGHT = 0.36
         private const val SHAKE_HEIGHT = 0.01
         private const val LIFT_SMOOTHING = 0.5
+    }
+}
 
-        private val GLOW_COLORS = listOf(
-            700.0 to Vec3(26.0, 22.0, 22.0),
-            1000.0 to Vec3(130.0, 24.0, 8.0),
-            1300.0 to Vec3(224.0, 78.0, 18.0),
-            1600.0 to Vec3(255.0, 158.0, 52.0),
-            1850.0 to Vec3(255.0, 228.0, 150.0)
-        )
+object HeatGlow {
+    private val COLORS = listOf(
+        700.0 to Vec3(26.0, 22.0, 22.0),
+        1000.0 to Vec3(130.0, 24.0, 8.0),
+        1300.0 to Vec3(224.0, 78.0, 18.0),
+        1600.0 to Vec3(255.0, 158.0, 52.0),
+        1850.0 to Vec3(255.0, 228.0, 150.0)
+    )
+
+    /**
+     * Gets the color of a hot surface, with components from 0 to 255.
+     * */
+    fun evaluate(temperature: Double): Vec3 {
+        val clamped = temperature.coerceIn(COLORS.first().first, COLORS.last().first)
+        val (low, high) = COLORS.zipWithNext().first { (_, high) -> clamped <= high.first }
+
+        return low.second.lerp(high.second, map(clamped, low.first, high.first, 0.0, 1.0))
     }
 }
 
