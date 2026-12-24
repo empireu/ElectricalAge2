@@ -15,11 +15,13 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.GameType
+import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.Vec3
 import net.minecraftforge.common.util.FakePlayerFactory
 import org.eln2.mc.common.blocks.BlockRegistry
+import org.eln2.mc.common.blocks.foundation.CellBlockEntity
 import org.eln2.mc.common.blocks.foundation.MultipartBlockEntity
 import org.eln2.mc.common.cells.foundation.Cell
 import org.eln2.mc.common.cells.foundation.CellGraph
@@ -121,6 +123,17 @@ fun GameTestHelper.placeBigBlockFacingNorth(position: BlockPos, item: Item) {
     val hit = BlockHitResult(Vec3.atCenterOf(floor).add(0.0, 0.5, 0.0), Direction.UP, floor, false)
 
     item.useOn(UseOnContext(player, InteractionHand.MAIN_HAND, hit))
+}
+
+fun GameTestHelper.placeCellBlock(position: BlockPos, block: Block): CellBlockEntity<*> {
+    setBlock(position, block)
+
+    val absolute = absolutePos(position)
+
+    block.setPlacedBy(level, absolute, level.getBlockState(absolute), makeMockPlayer(), ItemStack.EMPTY)
+
+    return getBlockEntity(position) as? CellBlockEntity<*>
+        ?: gameTestFail("There is no cell at $position")
 }
 
 fun GameTestHelper.placeServerPlayer(position: BlockPos): ServerPlayer {

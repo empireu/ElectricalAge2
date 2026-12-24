@@ -4,7 +4,6 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
-import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.material.Fluids
@@ -39,20 +38,8 @@ object CentrifugalPumpGameTests {
         offsets.forEach { (x, z) -> setBlock(bottom.offset(x, 0, z), fluid) }
     }
 
-    private fun GameTestHelper.placeCell(position: BlockPos, block: Block) {
-        setBlock(position, block)
-
-        val absolute = absolutePos(position)
-
-        block.setPlacedBy(level, absolute, level.getBlockState(absolute), makeMockPlayer(), ItemStack.EMPTY)
-    }
-
-    private fun GameTestHelper.placePump(): CentrifugalPumpBlockEntity {
-        placeCell(POSITION, Eln2Kinetic.CENTRIFUGAL_PUMP_BLOCK.block.get())
-
-        return getBlockEntity(POSITION) as? CentrifugalPumpBlockEntity
-            ?: gameTestFail("Could not place a pump at $POSITION")
-    }
+    private fun GameTestHelper.placePump() =
+        placeCellBlock(POSITION, Eln2Kinetic.CENTRIFUGAL_PUMP_BLOCK.block.get()) as CentrifugalPumpBlockEntity
 
     private fun CentrifugalPumpBlockEntity.pump(volume: Double) {
         intake.requestScan()
@@ -199,7 +186,7 @@ object CentrifugalPumpGameTests {
 
         helper.setBlock(POSITION.offset(0, 0, 1), pipe)
         helper.setBlock(POSITION.offset(0, 0, 2), pipe)
-        helper.placeCell(tankPosition, Eln2ForgeFluids.IRON_TANK.blockAndItem.block.get())
+        helper.placeCellBlock(tankPosition, Eln2ForgeFluids.IRON_TANK.blockAndItem.block.get())
 
         val tank = helper.getBlockEntity(tankPosition) as PhaseChangeModuleBlockEntity
 

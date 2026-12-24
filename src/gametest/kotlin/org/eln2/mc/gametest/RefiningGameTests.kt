@@ -1,21 +1,28 @@
 package org.eln2.mc.gametest
 
 import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
-import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.Block
-import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraftforge.fluids.capability.IFluidHandler
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
 import org.ageseries.libage.data.KELVIN
 import org.ageseries.libage.data.Quantity
 import org.eln2.mc.MODID
+import org.eln2.mc.common.content.DieselEngineBlockEntity
+import org.eln2.mc.common.content.DieselEngineCell
+import org.eln2.mc.common.content.FlywheelCell
+import org.eln2.mc.common.content.PumpjackBlockEntity
+import org.eln2.mc.common.content.fluid.FluidPipeBlockEntity
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
+import org.eln2.mc.common.content.modules.Eln2Kinetic
+import org.eln2.mc.common.content.modules.Eln2Petroleum
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.processing.PhaseChangeModuleBlockEntity
 import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
+import org.eln2.mc.mathematics.FacingDirection
 
 @GameTestHolder(MODID)
 @PrefixGameTestTemplate(false)
@@ -23,14 +30,26 @@ object RefiningGameTests {
     private val BOILER = BlockPos(8, 2, 8)
     private const val CRUDE_OIL = 100.0
 
-    private fun GameTestHelper.placeCellBlock(position: BlockPos, block: Block): BlockEntity {
-        setBlock(position, block)
+    private class Refinery(helper: GameTestHelper, base: BlockPos) {
+        val boiler = helper.placeModule(base, Eln2Processing.INSULATED_DISTILLATION_MODULE_BLOCK.block.get())
+        val dieselTray: PhaseChangeModuleBlockEntity
+        val naphthaTray: PhaseChangeModuleBlockEntity
 
-        val absolute = absolutePos(position)
+        init {
+            val column = Eln2Processing.DISTILLATION_COLUMN_BLOCK.block.get()
+            val condenser = Eln2Processing.CONDENSER_DISTILLATION_MODULE_BLOCK.block.get()
 
-        block.setPlacedBy(level, absolute, level.getBlockState(absolute), makeMockPlayer(), ItemStack.EMPTY)
+            helper.placeCellBlock(base.above(1), column)
+            dieselTray = helper.placeModule(base.above(2), condenser)
+            helper.placeCellBlock(base.above(3), column)
+            naphthaTray = helper.placeModule(base.above(4), condenser)
+        }
 
-        return getBlockEntity(position) ?: gameTestFail("No block entity at $position")
+        fun holdTemperatures() {
+            boiler.hold(650.0)
+            dieselTray.hold(400.0)
+            naphthaTray.hold(300.0)
+        }
     }
 
     private fun GameTestHelper.placeModule(position: BlockPos, block: Block) =
@@ -42,33 +61,100 @@ object RefiningGameTests {
         }
     }
 
+    private fun GameTestHelper.placePipes(vararg positions: BlockPos) {
+        positions.forEach { setBlock(it, Eln2ForgeFluids.FLUID_PIPE_BLOCK.block.get()) }
+    }
+
+    private fun GameTestHelper.attachValve(position: BlockPos, side: Direction, valve: FluidPipeBlockEntity.ModuleType) {
+        val pipe = getBlockEntity(position) as? FluidPipeBlockEntity
+            ?: gameTestFail("There is no pipe at $position")
+
+        pipe.modules[side.get3DDataValue()] = valve
+        pipe.neighborChanged()
+
+        checkThat(pipe.modules[side.get3DDataValue()] == valve) {
+            "The pipe at $position does not see a machine on its $side side"
+        }
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 800)
+    @JvmStatic
+    fun oilFromTheGroundRunsAnEngine(helper: GameTestHelper) {
+        val rock = Eln2Petroleum.OIL_BEARING_ROCK.get()
+
+        helper.setBlock(BlockPos(3, 1, 9), rock)
+        helper.setBlock(BlockPos(3, 0, 9), rock)
+        helper.placeBigBlockFacingNorth(BlockPos(3, 2, 12), Eln2Petroleum.PUMPJACK_BLOCK_ITEM.get())
+        helper.placeBigBlockFacingNorth(BlockPos(10, 2, 8), Eln2Petroleum.DIESEL_ENGINE_BLOCK_ITEM.get())
+
+        val pumpjack = helper.getBlockEntity(BlockPos(3, 2, 12)) as PumpjackBlockEntity
+        val engine = helper.getBlockEntity(BlockPos(10, 2, 8)) as DieselEngineBlockEntity
+        val refinery = Refinery(helper, BlockPos(3, 2, 6))
+        val flywheel = helper.placePart(2, 12, Eln2Kinetic.IRON_FLYWHEEL_PART, FacingDirection.EAST)
+
+        helper.placePipes(BlockPos(3, 2, 8), BlockPos(3, 2, 7))
+        helper.placePipes(*Array(6) { BlockPos(4 + it, 4, 6) }, BlockPos(9, 3, 6), BlockPos(9, 2, 6))
+
+        val sequence = helper.startSequence()
+
+        sequence.thenExecuteAfter(5) {
+            helper.attachValve(BlockPos(3, 2, 8), Direction.SOUTH, FluidPipeBlockEntity.ModuleType.ExtractionValve)
+            helper.attachValve(BlockPos(3, 2, 7), Direction.NORTH, FluidPipeBlockEntity.ModuleType.InsertionValve)
+            helper.attachValve(BlockPos(4, 4, 6), Direction.WEST, FluidPipeBlockEntity.ModuleType.ExtractionValve)
+            helper.attachValve(BlockPos(9, 2, 6), Direction.EAST, FluidPipeBlockEntity.ModuleType.InsertionValve)
+
+            flywheel.graph().runSuspended {
+                flywheel.cellAs<FlywheelCell>().kinetic.node.angularVelocity = 60.0
+            }
+        }
+
+        sequence.thenExecuteFor(500) {
+            refinery.holdTemperatures()
+        }
+
+        sequence.thenExecute {
+            val diesel = Eln2ForgeFluids.DIESEL.get()
+
+            checkThat(engine.tank.fluid.fluid == diesel && engine.tank.fluidAmount >= 5) {
+                "The engine got ${engine.tank.fluidAmount} mB of ${engine.tank.fluid.displayName.string}, the pumpjack " +
+                    "is ${pumpjack.well.status} with ${pumpjack.tank.amount} mB, the boiler holds " +
+                    "${refinery.boiler.liquidTank.amount} mB, the tray ${refinery.dieselTray.liquidTank.amount} mB"
+            }
+
+            engine.cell.graph.runSuspended {
+                engine.cell.kinetic.node.angularVelocity = 20.0
+            }
+        }
+
+        sequence.thenExecuteAfter(100) {
+            val speed = engine.cell.graph.runSuspended { engine.cell.kinetic.node.angularVelocity }
+
+            checkThat(engine.cell.status == DieselEngineCell.Status.Running && speed > 100.0) {
+                "The engine turns at $speed rad/s, its status is ${engine.cell.status}"
+            }
+        }
+
+        sequence.thenSucceed()
+    }
+
     @GameTest(template = ARENA, timeoutTicks = 600)
     @JvmStatic
     fun columnSplitsCrudeOilIntoNaphthaDieselAndBitumen(helper: GameTestHelper) {
-        val column = Eln2Processing.DISTILLATION_COLUMN_BLOCK.block.get()
-        val condenser = Eln2Processing.CONDENSER_DISTILLATION_MODULE_BLOCK.block.get()
+        val refinery = Refinery(helper, BOILER)
 
-        val boiler = helper.placeModule(BOILER, Eln2Processing.INSULATED_DISTILLATION_MODULE_BLOCK.block.get())
-        helper.placeCellBlock(BOILER.above(1), column)
-        val dieselTray = helper.placeModule(BOILER.above(2), condenser)
-        helper.placeCellBlock(BOILER.above(3), column)
-        val naphthaTray = helper.placeModule(BOILER.above(4), condenser)
-
-        boiler.sideHandler.fillFractional(
+        refinery.boiler.sideHandler.fillFractional(
             FractionalFluidStack(Eln2ForgeFluids.CRUDE_OIL.source.get(), CRUDE_OIL),
             IFluidHandler.FluidAction.EXECUTE
         )
 
         helper.startSequence()
             .thenExecuteFor(400) {
-                boiler.hold(650.0)
-                dieselTray.hold(400.0)
-                naphthaTray.hold(300.0)
+                refinery.holdTemperatures()
             }
             .thenExecute {
-                val diesel = dieselTray.liquidTank.getAmountOf(Eln2ForgeFluids.DIESEL.source.get())
-                val naphtha = naphthaTray.liquidTank.getAmountOf(Eln2ForgeFluids.NAPHTHA.source.get())
-                val bitumen = boiler.liquidTank.getAmountOf(Eln2ForgeFluids.BITUMEN.source.get())
+                val diesel = refinery.dieselTray.liquidTank.getAmountOf(Eln2ForgeFluids.DIESEL.source.get())
+                val naphtha = refinery.naphthaTray.liquidTank.getAmountOf(Eln2ForgeFluids.NAPHTHA.source.get())
+                val bitumen = refinery.boiler.liquidTank.getAmountOf(Eln2ForgeFluids.BITUMEN.source.get())
 
                 checkClose(0.4 * CRUDE_OIL, naphtha, 0.5, "Naphtha")
                 checkClose(0.6 * 0.6 * CRUDE_OIL, diesel, 0.5, "Diesel")

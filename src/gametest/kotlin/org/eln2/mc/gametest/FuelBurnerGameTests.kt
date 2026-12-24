@@ -1,10 +1,7 @@
 package org.eln2.mc.gametest
 
-import net.minecraft.core.BlockPos
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
-import net.minecraft.world.item.ItemStack
-import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.world.level.material.Fluid
 import net.minecraft.world.level.material.Fluids
@@ -16,7 +13,6 @@ import net.minecraftforge.registries.ForgeRegistries
 import org.ageseries.libage.data.KELVIN
 import org.ageseries.libage.data.Quantity
 import org.eln2.mc.MODID
-import org.eln2.mc.common.blocks.foundation.CellBlockEntity
 import org.eln2.mc.common.cells.foundation.CellGraph
 import org.eln2.mc.common.cells.foundation.CellGraphManager
 import org.eln2.mc.common.content.FuelBurnerBlockEntity
@@ -38,19 +34,8 @@ object FuelBurnerGameTests {
     private val HEAVY_OIL get() = Eln2ForgeFluids.HEAVY_OIL.get()
     private val FUEL_GAS get() = Eln2ForgeFluids.FUEL_GAS.get()
 
-    private fun GameTestHelper.placeCell(position: BlockPos, block: Block): CellBlockEntity<*> {
-        setBlock(position, block)
-
-        val absolute = absolutePos(position)
-
-        block.setPlacedBy(level, absolute, level.getBlockState(absolute), makeMockPlayer(), ItemStack.EMPTY)
-
-        return getBlockEntity(position) as? CellBlockEntity<*>
-            ?: gameTestFail("There is no cell at $position")
-    }
-
     private fun GameTestHelper.placeBurner(fluid: Fluid = HEAVY_OIL, amount: Int = 100): FuelBurnerBlockEntity {
-        val burner = placeCell(POSITION, Eln2HeatGenerators.FUEL_BURNER_BLOCK.block.get()) as FuelBurnerBlockEntity
+        val burner = placeCellBlock(POSITION, Eln2HeatGenerators.FUEL_BURNER_BLOCK.block.get()) as FuelBurnerBlockEntity
 
         if (amount > 0) {
             burner.tank.fill(FluidStack(fluid, amount), IFluidHandler.FluidAction.EXECUTE)
@@ -244,7 +229,7 @@ object FuelBurnerGameTests {
     fun fuelBurnerHeatsABoilerNextToIt(helper: GameTestHelper) {
         val burner = helper.placeBurner()
 
-        val boiler = helper.placeCell(
+        val boiler = helper.placeCellBlock(
             POSITION.east(),
             Eln2Processing.INSULATED_DISTILLATION_MODULE_BLOCK.block.get()
         )
