@@ -24,6 +24,18 @@
             }
         ]
     },
+    "coilgun.shot": {
+        "sounds": [
+            {
+                "name": "eln2:coilgun/shot0",
+                "stream": false
+            },
+            {
+                "name": "eln2:coilgun/shot1",
+                "stream": false
+            }
+        ]
+    },
     "tesla_coil.strike": {
         "sounds": [
             {

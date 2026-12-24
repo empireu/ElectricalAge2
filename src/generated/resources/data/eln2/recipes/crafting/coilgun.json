@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": {
+      "item": "eln2:primitive_circuit"
+    },
+    "K": {
+      "item": "eln2:copper_coil"
+    },
+    "P": {
+      "tag": "forge:plates/steel"
+    },
+    "R": {
+      "item": "eln2:rubber"
+    }
+  },
+  "pattern": [
+    "KKK",
+    "PCP",
+    " PR"
+  ],
+  "result": {
+    "item": "eln2:coilgun"
+  },
+  "show_notification": true
+}

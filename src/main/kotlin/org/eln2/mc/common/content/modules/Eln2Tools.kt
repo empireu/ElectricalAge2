@@ -4,6 +4,8 @@ package org.eln2.mc.common.content.modules
 
 import org.ageseries.libage.data.*
 import org.eln2.mc.common.content.CarbideLampOptions
+import org.eln2.mc.common.content.CoilgunItem
+import org.eln2.mc.common.content.CoilgunOptions
 import org.eln2.mc.common.content.DivingHelmetItem
 import org.eln2.mc.common.content.DrillItem
 import org.eln2.mc.common.content.DrillModel
@@ -18,6 +20,7 @@ import org.eln2.mc.common.content.OxygenTankOptions
 import org.eln2.mc.common.content.ScrewdriverItem
 import org.eln2.mc.common.content.WrenchItem
 import org.eln2.mc.common.items.ItemRegistry.item
+import org.eln2.mc.common.sounds.SoundRegistry.soundEventVariableRange
 import org.joml.Vector3f
 
 object Eln2Tools : ContentModule() {
@@ -48,6 +51,21 @@ object Eln2Tools : ContentModule() {
     val FLASHLIGHT = item("flashlight") {
         FlashlightItem(FLASHLIGHT_MODEL)
     }
+
+    val COILGUN_OPTIONS = CoilgunOptions(
+        storeCapacity = Quantity(12.0, KILO * JOULE),
+        chargingPower = Quantity(400.0, WATT),
+        shotEnergy = Quantity(2.0, KILO * JOULE),
+        damage = 12.0,
+        reach = 64.0,
+        maximumTargets = 3,
+        pierceFactor = 0.6,
+        cooldown = 12
+    )
+
+    val COILGUN = item("coilgun") { CoilgunItem(COILGUN_OPTIONS) }
+
+    val COILGUN_SHOT_SOUND = soundEventVariableRange("coilgun.shot")
 
     val EXOSKELETON_OPTIONS = ExoskeletonOptions(
         storeCapacity = Quantity(20.0, KILO * JOULE),

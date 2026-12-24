@@ -467,6 +467,7 @@ object ForgeEvents {
         DrillItem.clearAll()
         FlashlightItem.clearAll()
         ExoskeletonItem.clearAll()
+        CoilgunItem.clearAll()
     }
 
     private fun scheduleWorldTrackingEventServer(event: BlockEvent, handler: (ServerLevel, BlockPos) -> Unit) {
@@ -526,6 +527,7 @@ object ForgeEvents {
             FlashlightItem.onPlayerTickEnd(player)
             ExoskeletonItem.onPlayerTickEnd(player)
             MinersHelmetItem.onPlayerTickEnd(player)
+            CoilgunItem.onPlayerTickEnd(player)
         }
     }
 
@@ -571,6 +573,7 @@ object ForgeEvents {
             DrillItem.clearPlayer(player.uuid)
             FlashlightItem.clearPlayer(player.uuid)
             ExoskeletonItem.clearPlayer(player.uuid)
+            CoilgunItem.clearPlayer(player.uuid)
         }
     }
 
@@ -582,6 +585,7 @@ object ForgeEvents {
             DrillItem.clearPlayer(player.uuid)
             FlashlightItem.clearPlayer(player.uuid)
             ExoskeletonItem.clearPlayer(player.uuid)
+            CoilgunItem.clearPlayer(player.uuid)
         }
     }
 
@@ -593,6 +597,7 @@ object ForgeEvents {
             DrillItem.clearPlayer(player.uuid)
             FlashlightItem.clearPlayer(player.uuid)
             ExoskeletonItem.clearPlayer(player.uuid)
+            CoilgunItem.clearPlayer(player.uuid)
             Networking.send(DrillPowerMessage(0.0f), player)
         }
     }
@@ -605,6 +610,7 @@ object ForgeEvents {
             DrillItem.clearPlayer(player.uuid)
             FlashlightItem.clearPlayer(player.uuid)
             ExoskeletonItem.clearPlayer(player.uuid)
+            CoilgunItem.clearPlayer(player.uuid)
             Networking.send(DrillPowerMessage(0.0f), player)
         }
     }
@@ -617,6 +623,7 @@ object ForgeEvents {
             DrillItem.clearPlayer(player.uuid)
             FlashlightItem.clearPlayer(player.uuid)
             ExoskeletonItem.clearPlayer(player.uuid)
+            CoilgunItem.clearPlayer(player.uuid)
             Networking.send(DrillPowerMessage(0.0f), player)
         }
     }
