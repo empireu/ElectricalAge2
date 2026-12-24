@@ -4,12 +4,16 @@ package org.eln2.mc.common.content
 
 import dev.engine_room.flywheel.api.visualization.VisualizationContext
 import dev.engine_room.flywheel.lib.instance.TransformedInstance
+import net.minecraft.ChatFormatting
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.network.chat.Component
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.TooltipFlag
+import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityTicker
@@ -423,6 +427,17 @@ class DieselEngineBlock : UprightHorizontalDirectionCellBlock<DieselEngineCell>(
     override fun getCellProvider() = Eln2Petroleum.DIESEL_ENGINE_CELL.get()
 
     override fun newBlockEntity(pPos: BlockPos, pState: BlockState) = DieselEngineBlockEntity(pPos, pState)
+
+    override fun appendHoverText(
+        pStack: ItemStack,
+        pLevel: BlockGetter?,
+        pTooltip: MutableList<Component>,
+        pFlag: TooltipFlag
+    ) {
+        super.appendHoverText(pStack, pLevel, pTooltip, pFlag)
+        pTooltip.add(Component.translatable("tooltip.$MODID.diesel_engine.start").withStyle(ChatFormatting.GRAY))
+        pTooltip.add(Component.translatable("tooltip.$MODID.diesel_engine.throttle").withStyle(ChatFormatting.GRAY))
+    }
 
     @Deprecated("Deprecated in Java")
     override fun skipRendering(pState: BlockState, pAdjacentState: BlockState, pDirection: Direction) = true

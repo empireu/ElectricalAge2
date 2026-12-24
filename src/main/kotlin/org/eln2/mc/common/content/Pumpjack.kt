@@ -297,6 +297,16 @@ class WellCasingBlock : RotatedPillarBlock(
         pContext: CollisionContext
     ): VoxelShape = SHAPES.getValue(pState.getValue(AXIS))
 
+    override fun appendHoverText(
+        pStack: ItemStack,
+        pLevel: BlockGetter?,
+        pTooltip: MutableList<Component>,
+        pFlag: TooltipFlag
+    ) {
+        super.appendHoverText(pStack, pLevel, pTooltip, pFlag)
+        pTooltip.add(Component.translatable("tooltip.$MODID.well_casing.use").withStyle(ChatFormatting.GRAY))
+    }
+
     companion object {
         private val SHAPES = mapOf(
             Direction.Axis.X to box(0.0, 4.0, 4.0, 16.0, 12.0, 12.0),

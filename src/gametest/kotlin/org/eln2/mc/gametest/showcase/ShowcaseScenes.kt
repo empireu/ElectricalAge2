@@ -31,6 +31,7 @@ import org.eln2.mc.Eln2AdvancementDatagen.Companion.FOLDER as ADVANCEMENT_FOLDER
 import org.eln2.mc.LOG
 import org.eln2.mc.MODID
 import org.eln2.mc.client.screens.HandbookScreen
+import org.eln2.mc.common.content.HandbookChapter
 import org.eln2.mc.common.content.AlternatorCell
 import org.eln2.mc.common.content.BucketElevatorBlockEntity
 import org.eln2.mc.common.content.BuggyEntity
@@ -63,6 +64,7 @@ import org.eln2.mc.common.content.modules.Eln2PowerDevices
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.modules.Eln2Signal
 import org.eln2.mc.common.content.modules.Eln2Tools
+import net.minecraftforge.registries.ForgeRegistries
 import org.eln2.mc.common.content.modules.Eln2Wires
 import org.eln2.mc.common.content.processing.ArcFurnaceBlock
 import org.eln2.mc.common.content.processing.ArcFurnaceBlockEntity
@@ -686,13 +688,73 @@ object ShowcaseScenes {
         (minecraft.screen as BookViewScreen).setPage(page)
     }
 
+    private fun clickOilChapter(minecraft: Minecraft) {
+        val screen = checkNotNull(minecraft.screen)
+        val line = 2 + HandbookChapter.Oil.ordinal
+
+        screen.mouseClicked(screen.width / 2.0 - 57.0, 36.0 + 9.0 * line, 0)
+    }
+
     private val HANDBOOK = Scene(
         "handbook",
-        listOf(0, 1, 2, 4, 7, 11, 20, 23).map { page ->
+        listOf(0, 2, 4, 7, 11, 20, 23, 1).map { page ->
             Shot("page_$page", Vec3(2.0, 3.0, 8.0), Vec3(2.0, 0.0, 2.0), 20) {
                 showHandbook(it, page)
             }
+        } + Shot("oil_chapter", Vec3(2.0, 3.0, 8.0), Vec3(2.0, 0.0, 2.0), 20, ::clickOilChapter)
+    ) {
+        floor(4, 4)
+
+        return@Scene null
+    }
+
+    private fun screenShot(name: String, openScreen: (Minecraft) -> Unit) =
+        Shot(name, Vec3(2.0, 3.0, 8.0), Vec3(2.0, 0.0, 2.0), 20, openScreen)
+
+    private val TOOLTIPS = Scene(
+        "tooltips",
+        listOf(
+            Pair(
+                "drivetrain",
+                listOf(
+                    "iron_gearbox_2", "iron_gearbox_4", "friction_clutch", "hand_crank", "alternator",
+                    "variable_speed_motor"
+                )
+            ),
+            Pair("petroleum", listOf("diesel_engine", "fuel_burner", "well_casing", "marked_asphalt", "pumpjack")),
+            Pair("gear", listOf("coilgun", "miners_helmet", "diving_helmet", "oxygen_tank"))
+        ).map { (name, items) ->
+            screenShot(name) { minecraft ->
+                minecraft.setScreen(
+                    TooltipScreen(items.map { ItemStack(checkNotNull(ForgeRegistries.ITEMS.getValue(resource(it)))) })
+                )
+            }
         }
+    ) {
+        floor(4, 4)
+
+        val missing = TooltipScreen.findMissingTexts()
+
+        check(missing.isEmpty()) {
+            "Texts are missing: $missing"
+        }
+
+        return@Scene null
+    }
+
+    private val RECIPE_PAGES = Scene(
+        "recipe_pages",
+        listOf(
+            screenShot("steel") { ShowcaseJeiPlugin.showRecipesFor(ItemStack(Eln2Ingredients.STEEL_INGOT.get())) },
+            screenShot("carbide") {
+                ShowcaseJeiPlugin.showRecipesFor(ItemStack(Eln2Ingredients.CALCIUM_CARBIDE.get()))
+            },
+            screenShot("arc_furnace") {
+                ShowcaseJeiPlugin.showUsesOf(ItemStack(Eln2Processing.ARC_FURNACE_BLOCK_ITEM.get()))
+            },
+            screenShot("fertilizer") { ShowcaseJeiPlugin.showRecipesFor(ItemStack(Eln2Processing.FERTILIZER.get())) },
+            screenShot("coilgun") { ShowcaseJeiPlugin.showRecipesFor(ItemStack(Eln2Tools.COILGUN.get())) }
+        )
     ) {
         floor(4, 4)
 
@@ -1348,6 +1410,33 @@ object ShowcaseScenes {
         }
     }
 
+    private val RECIPE_TRANSFER = Scene(
+        "recipe_transfer",
+        listOf(
+            screenShot("menu", ::openAssembler),
+            screenShot("recipe") { ShowcaseJeiPlugin.showRecipesFor(ItemStack(Items.HOPPER)) },
+            screenShot("transferred") {
+                val screen = checkNotNull(it.screen)
+                val x = screen.width * 0.6635
+                val y = screen.height * 0.587
+
+                screen.mouseMoved(x, y)
+                screen.mouseClicked(x, y, 0)
+                screen.mouseReleased(x, y, 0)
+            }
+        )
+    ) {
+        floor(8, 8)
+        bigBlock(4, 4, Eln2Processing.ASSEMBLER_BLOCK_ITEM.get())
+        assemblerPosition = position(4, 0, 4)
+
+        player.setGameMode(GameType.SURVIVAL)
+        player.inventory.setItem(9, ItemStack(Items.IRON_INGOT, 32))
+        player.inventory.setItem(10, ItemStack(Items.CHEST, 4))
+
+        return@Scene null
+    }
+
     private var arcFurnacePosition = BlockPos.ZERO
 
     private fun openArcFurnace(minecraft: Minecraft) {
@@ -1433,6 +1522,9 @@ object ShowcaseScenes {
         BUGGY_NIGHT,
         FLASHLIGHT,
         HANDBOOK,
+        TOOLTIPS,
+        RECIPE_PAGES,
+        RECIPE_TRANSFER,
         ADVANCEMENTS,
         DEPOSIT
     )

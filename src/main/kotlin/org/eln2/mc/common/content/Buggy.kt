@@ -100,7 +100,7 @@ enum class BuggySurface(val rollingResistance: Double, val grip: Double) {
         private const val ICE_FRICTION = 0.9f
 
         fun of(state: BlockState) = when {
-            state.block is AsphaltBlock || state.block is MarkedAsphaltBlock -> Road
+            state.block is AsphaltBlock -> Road
             state.block.friction > ICE_FRICTION -> Ice
             state.`is`(Blocks.DIRT_PATH) -> Hard
             state.`is`(BlockTags.SAND) || state.`is`(BlockTags.SNOW) || state.`is`(Blocks.GRAVEL) -> Loose

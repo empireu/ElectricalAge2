@@ -6,13 +6,18 @@ import com.mojang.serialization.Codec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet
+import net.minecraft.ChatFormatting
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.particles.DustParticleOptions
+import net.minecraft.network.chat.Component
 import net.minecraft.tags.BlockTags
 import net.minecraft.util.RandomSource
 import net.minecraft.util.valueproviders.IntProvider
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.item.context.BlockPlaceContext
+import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.WorldGenLevel
 import net.minecraft.world.level.block.Block
@@ -28,6 +33,7 @@ import net.minecraft.world.level.levelgen.Heightmap
 import net.minecraft.world.level.levelgen.feature.Feature
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration
+import org.eln2.mc.MODID
 import org.eln2.mc.common.content.modules.Eln2Petroleum
 import org.joml.Vector3f
 import kotlin.math.ceil
@@ -96,9 +102,19 @@ private fun asphaltProperties() = BlockBehaviour.Properties.copy(Blocks.STONE)
     .strength(1.5f, 6.0f)
     .speedFactor(1.25f)
 
-class AsphaltBlock : Block(asphaltProperties())
+open class AsphaltBlock : Block(asphaltProperties()) {
+    override fun appendHoverText(
+        pStack: ItemStack,
+        pLevel: BlockGetter?,
+        pTooltip: MutableList<Component>,
+        pFlag: TooltipFlag
+    ) {
+        super.appendHoverText(pStack, pLevel, pTooltip, pFlag)
+        pTooltip.add(Component.translatable("tooltip.$MODID.asphalt.speed").withStyle(ChatFormatting.GRAY))
+    }
+}
 
-class MarkedAsphaltBlock : Block(asphaltProperties()) {
+class MarkedAsphaltBlock : AsphaltBlock() {
     init {
         registerDefaultState(defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.Z))
     }

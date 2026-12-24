@@ -2,6 +2,7 @@
 
 package org.eln2.mc.common.content
 
+import net.minecraft.ChatFormatting
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.particles.ParticleTypes
@@ -9,7 +10,10 @@ import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.util.RandomSource
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.item.context.UseOnContext
+import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
@@ -263,6 +267,17 @@ class FuelBurnerBlock : UprightHorizontalDirectionCellBlock<FuelBurnerCell>(
     override fun getCellProvider() = Eln2HeatGenerators.FUEL_BURNER_CELL.get()
 
     override fun newBlockEntity(pPos: BlockPos, pState: BlockState) = FuelBurnerBlockEntity(pPos, pState)
+
+    override fun appendHoverText(
+        pStack: ItemStack,
+        pLevel: BlockGetter?,
+        pTooltip: MutableList<Component>,
+        pFlag: TooltipFlag
+    ) {
+        super.appendHoverText(pStack, pLevel, pTooltip, pFlag)
+        pTooltip.add(Component.translatable("tooltip.$MODID.fuel_burner.purpose").withStyle(ChatFormatting.GRAY))
+        pTooltip.add(Component.translatable("tooltip.$MODID.fuel_burner.signal").withStyle(ChatFormatting.GRAY))
+    }
 
     override fun animateTick(pState: BlockState, pLevel: Level, pPos: BlockPos, pRandom: RandomSource) {
         if (!pState.getValue(BlockStateProperties.LIT)) {
