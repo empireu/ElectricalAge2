@@ -409,6 +409,10 @@ object FlwModels {
     val ASSEMBLER_CARRIAGE = partialBlock("assembler/carriage")
     val ASSEMBLER_TOOL = partialBlock("assembler/tool")
 
+    val COOLING_FAN_STAND = partialBlock("cooling_fan/stand")
+    val COOLING_FAN_HEAD = partialBlock("cooling_fan/head")
+    val COOLING_FAN_BLADES = partialBlock("cooling_fan/blades")
+
     val SUCTION_COLLECTOR_BODY = partialBlock("suction_collector/body")
     val SUCTION_COLLECTOR_FAN = partialBlock("suction_collector/fan")
 

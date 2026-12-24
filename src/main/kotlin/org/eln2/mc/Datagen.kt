@@ -478,6 +478,16 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_capacitor", has(Eln2Ingredients.CAPACITOR.get()))
             .save(pWriter, resource("crafting/tesla_coil"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2PowerDevices.COOLING_FAN_BLOCK.item.get())
+            .pattern("BPB")
+            .pattern("PMP")
+            .pattern("BPB")
+            .define('B', Items.IRON_BARS)
+            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .define('M', Eln2Ingredients.BRUSHED_DC_MOTOR.get())
+            .unlockedBy("has_brushed_dc_motor", has(Eln2Ingredients.BRUSHED_DC_MOTOR.get()))
+            .save(pWriter, resource("crafting/cooling_fan"))
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2PowerDevices.SUCTION_COLLECTOR_BLOCK.item.get())
             .pattern("BBB")
             .pattern("PMP")

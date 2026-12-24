@@ -28,7 +28,7 @@
 
     "handbook.eln2.heat.title": "Heat",
     "handbook.eln2.heat.1": "Burners make heat, and thermal conduits carry it.\n\nA thermoelectric generator needs a hot side and a cool side. The larger the difference, the more it makes.",
-    "handbook.eln2.heat.2": "Engines, motors and generators have to get rid of heat. Give them radiators, or they lose power and break.\n\nA steam turbine turns the heat of a boiler into motion.",
+    "handbook.eln2.heat.2": "Engines, motors and generators have to get rid of heat. Give them radiators, or they lose power and break. A cooling fan makes both work much better.\n\nA steam turbine turns the heat of a boiler into motion.",
 
     "handbook.eln2.metals.title": "Metals",
     "handbook.eln2.metals.1": "Crushed ore gives more metal.\n\nThree parts of copper and one part of tin make bronze in an alloying smelter.",
@@ -169,6 +169,8 @@
     "advancements.eln2.fuel_burner.description": "Build a fuel burner, which runs on fuel gas, coal tar, heavy oil and other fuels, and holds the temperature you set",
     "advancements.eln2.mining_rig.title": "Can You Dig It",
     "advancements.eln2.mining_rig.description": "Build a mining rig, which drills down through the ground and mines the ores around its well",
+    "advancements.eln2.cooling_fan.title": "Your Biggest Fan",
+    "advancements.eln2.cooling_fan.description": "Build a cooling fan. It keeps machines cool, and tilted up it lifts whoever stands on it",
     "advancements.eln2.suction_collector.title": "That Sucks",
     "advancements.eln2.suction_collector.description": "Build a suction collector, which picks up everything that lies around it",
     "advancements.eln2.tesla_coil.title": "Shocking Hospitality",
@@ -662,6 +664,10 @@
     "block.eln2.burner_reactor": "Burner Reactor",
     "block.eln2.power_cell_charger": "Power Cell Charger",
     "block.eln2.primitive_dc_to_dc_converter": "Primitive DC-DC Converter",
+    "block.eln2.cooling_fan": "Cooling Fan",
+    "tooltip.eln2.cooling_fan.cooling": "Takes the heat out of machines and radiators up to %s blocks in front of it",
+    "tooltip.eln2.cooling_fan.tilt": "Use it with an empty hand to tilt it up. Strong enough to lift you",
+    "waila.eln2.fan_cooling_power": "Removed Heat",
     "block.eln2.suction_collector": "Suction Collector",
     "tooltip.eln2.suction_collector.reach": "Draws in dropped items up to %s blocks away, if nothing is in between",
     "tooltip.eln2.suction_collector.outlet": "Passes them to a belt or container behind it, or into an empty hand",

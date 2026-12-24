@@ -186,6 +186,7 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         obtain("mining_rig", circuit, item("mining_rig"))
         obtain("assembler", circuit, item("assembler"))
         obtain("tesla_coil", circuit, item("tesla_coil"))
+        obtain("cooling_fan", circuit, item("cooling_fan"))
 
         reach(
             "transported", circuit, Milestone.Transported, item("transporter"), FrameType.CHALLENGE,

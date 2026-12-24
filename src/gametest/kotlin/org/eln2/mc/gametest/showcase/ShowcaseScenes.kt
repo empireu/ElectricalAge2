@@ -48,6 +48,7 @@ import org.eln2.mc.common.content.BucketElevatorBlockEntity
 import org.eln2.mc.common.content.BuggyEntity
 import org.eln2.mc.common.content.ClutchCell
 import org.eln2.mc.common.content.ConveyorBeltBlockEntity
+import org.eln2.mc.common.content.CoolingFanBlockEntity
 import org.eln2.mc.common.content.DieselEngineBlockEntity
 import org.eln2.mc.common.content.FlywheelCell
 import org.eln2.mc.common.content.FuelBurnerBlockEntity
@@ -62,6 +63,7 @@ import org.eln2.mc.common.content.SignalReferenceCell
 import org.eln2.mc.common.content.SortingBeltBlockEntity
 import org.eln2.mc.common.content.SprinklerBlockEntity
 import org.eln2.mc.common.content.TeslaCoilBlockEntity
+import org.eln2.mc.common.content.ThermalWireCell
 import org.eln2.mc.common.content.TransporterBlockEntity
 import org.eln2.mc.common.content.TransporterDestination
 import org.eln2.mc.common.content.VoltageSourceCell
@@ -1207,6 +1209,52 @@ object ShowcaseScenes {
         minecraft.options.hideGui = hidesGui
     }
 
+    private val COOLING_FAN = Scene(
+        "cooling_fan",
+        listOf(
+            Shot("overview", Vec3(8.5, 3.4, 9.5), Vec3(4.5, 1.0, 4.5), 80),
+            Shot("blades", Vec3(3.6, 1.6, 3.4), Vec3(5.5, 0.5, 6.5), 20),
+            Shot("tilted", Vec3(4.0, 2.6, 9.0), Vec3(2.0, 1.4, 6.0), 20)
+        )
+    ) {
+        floor(10, 10)
+
+        fun fan(x: Int): CoolingFanBlockEntity {
+            val fan = cellBlock(x, 6, Eln2PowerDevices.COOLING_FAN_BLOCK.block.get()) as CoolingFanBlockEntity
+            val source = part(x - 1, 6, Eln2BasicComponents.VOLTAGE_SOURCE_PART, FacingDirection.EAST)
+
+            part(x + 1, 6, Eln2BasicComponents.GROUND_PART)
+
+            source.graph().runSuspended {
+                source.cellAs<VoltageSourceCell>().voltageSource.source.potential = 240.0
+            }
+
+            return fan
+        }
+
+        fan(5)
+        fan(2).tilt()
+
+        val radiators = (2..5).map { part(5, it, Eln2Wires.THERMAL_RADIATOR_PART) } +
+            (2..5).map { part(8, it, Eln2Wires.THERMAL_RADIATOR_PART) }
+
+        radiators.forEach { radiator ->
+            radiator.graph().runSuspended {
+                radiator.cellAs<ThermalWireCell>().thermalWire.thermalBody.temperature = Quantity(1100.0, KELVIN)
+            }
+        }
+
+        listOf(Items.FEATHER, Items.PAPER, Items.OAK_LEAVES).forEachIndexed { index, item ->
+            val position = position(2, 1, 6).center.add(0.0, 0.5 * index, 0.0)
+
+            level.addFreshEntity(
+                ItemEntity(level, position.x, position.y, position.z, ItemStack(item), 0.0, 0.0, 0.0)
+            )
+        }
+
+        return@Scene null
+    }
+
     private val SUCTION_COLLECTOR = Scene(
         "suction_collector",
         listOf(
@@ -1724,6 +1772,7 @@ object ShowcaseScenes {
         AGRICULTURE,
         HARVESTER,
         EXOSKELETON,
+        COOLING_FAN,
         SUCTION_COLLECTOR,
         DIAMOND_PRESS,
         CHAINSAW,

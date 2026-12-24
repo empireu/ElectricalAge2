@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:iron_bars"
+    },
+    "M": {
+      "item": "eln2:brushed_dc_motor"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    }
+  },
+  "pattern": [
+    "BPB",
+    "PMP",
+    "BPB"
+  ],
+  "result": {
+    "item": "eln2:cooling_fan"
+  },
+  "show_notification": true
+}

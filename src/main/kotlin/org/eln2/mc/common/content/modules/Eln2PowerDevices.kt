@@ -37,6 +37,11 @@ import org.eln2.mc.common.blocks.foundation.BigBlockItem
 import org.eln2.mc.common.cells.CellRegistry.cellMemoize
 import org.eln2.mc.common.cells.foundation.CellFactory
 import org.eln2.mc.common.content.ChargeableLoadOptions
+import org.eln2.mc.common.content.CoolingFanBlock
+import org.eln2.mc.common.content.CoolingFanBlockEntity
+import org.eln2.mc.common.content.CoolingFanBlockEntityVisual
+import org.eln2.mc.common.content.CoolingFanCell
+import org.eln2.mc.common.content.CoolingFanOptions
 import org.eln2.mc.common.content.DcToDcConverterModel
 import org.eln2.mc.common.content.DcToDcConverterSpec
 import org.eln2.mc.common.content.PrimitivePowerConverterBlock
@@ -91,6 +96,11 @@ object Eln2PowerDevices : ContentModule() {
         )
 
         VisualizerRegistry.setVisualizer(
+            COOLING_FAN_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::CoolingFanBlockEntityVisual) { true }
+        )
+
+        VisualizerRegistry.setVisualizer(
             SUCTION_COLLECTOR_BLOCK_ENTITY.get(),
             SimpleBlockEntityVisualizer(::SuctionCollectorBlockEntityVisual) { true }
         )
@@ -109,6 +119,11 @@ object Eln2PowerDevices : ContentModule() {
 
         event.registerBlockEntityRenderer(
             TESLA_COIL_BLOCK_ENTITY.get(),
+            DummyBlockEntityRendererProvider()
+        )
+
+        event.registerBlockEntityRenderer(
+            COOLING_FAN_BLOCK_ENTITY.get(),
             DummyBlockEntityRendererProvider()
         )
 
@@ -243,6 +258,38 @@ object Eln2PowerDevices : ContentModule() {
     }
 
     val TESLA_COIL_STRIKE_SOUND = soundEventVariableRange("tesla_coil.strike")
+
+    //#endregion
+
+    //#region Cooling Fan
+
+    val COOLING_FAN_OPTIONS = CoolingFanOptions(
+        load = RemoteControlledLoadOptions(
+            ratedPower = Quantity(1.0, KILO * WATT),
+            inputResistance = Quantity(0.2, OHM),
+            inputCapacitance = Quantity(0.01, FARAD),
+            minEquivalentResistance = Quantity(40.0, OHM),
+            breakdownPotential = Quantity(600.0, VOLT)
+        ),
+        reach = 8,
+        coolingReach = 5,
+        coolingFactor = 6.0,
+        push = 0.12,
+        spinUpTime = Quantity(1.0, SECOND)
+    )
+
+    val COOLING_FAN_CELL = cellMemoize("cooling_fan") {
+        val electricalMap = directionPoleMapPlanar(Base6Direction3d.Left, Base6Direction3d.Right)
+        val signalMap = monopolarMapPlanar(Base6Direction3d.Back)
+
+        CellFactory {
+            CoolingFanCell(it, electricalMap, signalMap, COOLING_FAN_OPTIONS)
+        }
+    }
+
+    val COOLING_FAN_BLOCK = blockAndItem("cooling_fan", ::CoolingFanBlock).withSelfDrop()
+
+    val COOLING_FAN_BLOCK_ENTITY = blockEntityOnly("cooling_fan", COOLING_FAN_BLOCK, ::CoolingFanBlockEntity)
 
     //#endregion
 
