@@ -143,7 +143,7 @@ object FlwInstanceTypes {
         .build()
 
     val TRANSFORMED_LIGHT_OVERRIDE: InstanceType<TransformedLightOverrideInstance> = SimpleInstanceType.builder(::TransformedLightOverrideInstance)
-        .cullShader(resource("instance/cull/default.glsl"))
+        .cullShader(resource("instance/cull/transformed_light_override.glsl"))
         .vertexShader(resource("instance/transformed_light_override.vert"))
         .layout(
             LayoutBuilder.create()
