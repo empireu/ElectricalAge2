@@ -784,7 +784,7 @@ interface ValidateFormationBlockEntity<Self> where Self : BlockEntity, Self : Va
     fun validateMultiblockFormation()
 }
 
-class BigBlockItem(val definition: MultiblockDelegateMap, representative: Block) : BlockItem(representative, Properties()) {
+open class BigBlockItem(val definition: MultiblockDelegateMap, representative: Block) : BlockItem(representative, Properties()) {
     override fun place(pContext: BlockPlaceContext): InteractionResult {
         val facing = checkNotNull(block.getStateForPlacement(pContext)) {
             "Expected default state $block"

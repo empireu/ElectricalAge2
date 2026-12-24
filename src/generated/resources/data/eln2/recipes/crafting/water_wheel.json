@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": {
+      "tag": "minecraft:logs"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "S": {
+      "item": "eln2:iron_shaft"
+    }
+  },
+  "pattern": [
+    "PLP",
+    "LSL",
+    "PLP"
+  ],
+  "result": {
+    "item": "eln2:water_wheel"
+  },
+  "show_notification": true
+}

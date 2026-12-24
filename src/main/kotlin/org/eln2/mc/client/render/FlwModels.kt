@@ -84,6 +84,8 @@ object FlwModels {
     val HAND_CRANK_BODY = partialBlock("hand_crank/body")
     val HAND_CRANK_CRANK = partialBlock("hand_crank/crank")
 
+    val WATER_WHEEL = partialBlock("water_wheel/wheel")
+
     val ALTERNATOR_BODY = partialBlock("alternator/body")
     val ALTERNATOR_ROTOR = partialBlock("alternator/rotor")
 

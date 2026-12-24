@@ -22,6 +22,7 @@ import org.eln2.mc.resource
 
 enum class Milestone(val id: String) {
     HandCrankTurned("hand_crank_turned"),
+    WaterWheelTurning("water_wheel_turning"),
     LampLit("lamp_lit"),
     SteamTurbineRunning("steam_turbine_running"),
     OilStruck("oil_struck"),

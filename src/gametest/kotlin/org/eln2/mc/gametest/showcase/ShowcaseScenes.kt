@@ -508,8 +508,57 @@ object ShowcaseScenes {
 
     private const val SEARCH_RADIUS = 11
 
+    private val WATER_WHEEL = Scene(
+        "water_wheel",
+        listOf(
+            Shot("overview", Vec3(13.5, 6.5, 13.0), Vec3(6.5, 2.4, 6.0), 200),
+            Shot("wheel", Vec3(8.5, 4.6, 12.0), Vec3(6.0, 2.5, 6.5), 20),
+            Shot("shaft", Vec3(9.5, 5.0, 1.5), Vec3(6.5, 2.6, 5.0), 20)
+        )
+    ) {
+        val bricks = Blocks.STONE_BRICKS.defaultBlockState()
+        val planks = Blocks.OAK_PLANKS.defaultBlockState()
+
+        floor(14, 14, Blocks.GRASS_BLOCK)
+
+        for (x in 0..11) {
+            level.setBlockAndUpdate(position(x, 0, 6), bricks)
+            level.setBlockAndUpdate(position(x, 0, 8), bricks)
+        }
+
+        for (z in 1..6) {
+            for (x in 5..7) {
+                for (y in 0..1) {
+                    level.setBlockAndUpdate(position(x, y, z), bricks)
+                }
+            }
+        }
+
+        for (x in 8..11) {
+            level.setBlockAndUpdate(position(x + 1, 4, 7), planks)
+            level.setBlockAndUpdate(position(x + 1, 5, 6), planks)
+            level.setBlockAndUpdate(position(x + 1, 5, 8), planks)
+        }
+
+        for (y in 0..4) {
+            level.setBlockAndUpdate(position(11, y, 7), Blocks.OAK_LOG.defaultBlockState())
+        }
+
+        level.setBlockAndUpdate(position(12, 5, 7), planks)
+        bigBlock(6, 7, Eln2Kinetic.WATER_WHEEL_BLOCK_ITEM.get(), y = 3)
+        part(6, 6, JOINT, y = 2)
+        part(6, 5, Eln2Kinetic.IRON_GEARBOX_4.partInfo, y = 2)
+        part(6, 4, Eln2Kinetic.IRON_GEARBOX_4.partInfo, y = 2)
+        part(6, 3, Eln2Kinetic.IRON_FLYWHEEL_PART, y = 2)
+
+        level.setBlockAndUpdate(position(11, 5, 7), Blocks.WATER.defaultBlockState())
+
+        return@Scene null
+    }
+
     val ALL = listOf(
         DRIVETRAIN,
+        WATER_WHEEL,
         PUMPJACK,
         DIESEL_ENGINE,
         ALTERNATOR,

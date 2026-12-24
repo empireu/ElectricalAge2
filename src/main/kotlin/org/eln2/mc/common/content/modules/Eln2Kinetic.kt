@@ -163,6 +163,11 @@ object Eln2Kinetic : ContentModule() {
             CENTRIFUGAL_PUMP_BLOCK_ENTITY.get(),
             SimpleBlockEntityVisualizer(::CentrifugalPumpBlockEntityVisual) { true }
         )
+
+        VisualizerRegistry.setVisualizer(
+            WATER_WHEEL_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::WaterWheelBlockEntityVisual) { true }
+        )
     }
 
     override fun registerPartVisualizers() {
@@ -184,6 +189,11 @@ object Eln2Kinetic : ContentModule() {
 
         event.registerBlockEntityRenderer(
             CENTRIFUGAL_PUMP_BLOCK_ENTITY.get(),
+            DummyBlockEntityRendererProvider()
+        )
+
+        event.registerBlockEntityRenderer(
+            WATER_WHEEL_BLOCK_ENTITY.get(),
             DummyBlockEntityRendererProvider()
         )
     }
@@ -528,6 +538,55 @@ object Eln2Kinetic : ContentModule() {
     val CENTRIFUGAL_PUMP_BLOCK_ENTITY = blockEntityOnly(
         "centrifugal_pump", CENTRIFUGAL_PUMP_BLOCK, ::CentrifugalPumpBlockEntity
     )
+
+    //#endregion
+
+    //#region Water Wheel
+
+    val WATER_WHEEL_OPTIONS = WaterWheelOptions(
+        node = FrictionNodeDescription(
+            Quantity(1600.0, KILOGRAM_METER2),
+            5.0,
+            Quantity(20.0, NEWTON_METER),
+            Quantity(40.0, NEWTON_METER)
+        ),
+        paddleRadius = Quantity(1.9, METER),
+        massFlowPerSide = 600.0,
+        streamVelocity = Quantity(2.0, METER_PER_SECOND),
+        fallVelocity = Quantity(3.5, METER_PER_SECOND),
+        maxWaterTorque = Quantity(5000.0, NEWTON_METER),
+        maxShaftTorque = Quantity(6000.0, NEWTON_METER),
+        breakdownAngularVelocity = Quantity(2.0, REVOLUTION_PER_SECOND)
+    )
+
+    val WATER_WHEEL_CELL = cellMemoize("water_wheel") {
+        CellFactory {
+            WaterWheelCell(it, INLINE_SHAFT_MAP, WATER_WHEEL_OPTIONS)
+        }
+    }
+
+    val WATER_WHEEL_BLOCK = blockOnly("water_wheel", ::WaterWheelBlock).withSelfDrop()
+
+    val WATER_WHEEL_BLOCK_ENTITY = blockEntityOnly("water_wheel", WATER_WHEEL_BLOCK, ::WaterWheelBlockEntity)
+
+    val WATER_WHEEL_DELEGATE_MAP = defineDelegateMap("water_wheel") {
+        val fullBlock = registerDelegate(
+            0.0, 0.0, 0.0,
+            1.0, 1.0, 1.0
+        )
+
+        for (x in -1..1) {
+            for (y in -1..1) {
+                if (x != 0 || y != 0) {
+                    principal(x, y, 0, fullBlock)
+                }
+            }
+        }
+    }
+
+    val WATER_WHEEL_BLOCK_ITEM = blockItemOnly("water_wheel") {
+        WaterWheelItem(WATER_WHEEL_DELEGATE_MAP.value, WATER_WHEEL_BLOCK.get())
+    }
 
     //#endregion
 
