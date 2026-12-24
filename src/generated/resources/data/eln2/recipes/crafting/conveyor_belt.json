@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": {
+      "tag": "forge:plates/iron"
+    },
+    "R": [
+      {
+        "item": "eln2:rubber"
+      },
+      {
+        "item": "minecraft:leather"
+      }
+    ],
+    "S": {
+      "item": "eln2:iron_shaft"
+    }
+  },
+  "pattern": [
+    "RRR",
+    "PSP"
+  ],
+  "result": {
+    "count": 4,
+    "item": "eln2:conveyor_belt"
+  },
+  "show_notification": true
+}

@@ -3,12 +3,14 @@ package org.eln2.mc.gametest.showcase
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen
 import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
 import net.minecraft.world.Difficulty
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.HorizontalDirectionalBlock
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.Vec3
@@ -19,6 +21,7 @@ import org.eln2.mc.LOG
 import org.eln2.mc.MODID
 import org.eln2.mc.common.content.AlternatorCell
 import org.eln2.mc.common.content.ClutchCell
+import org.eln2.mc.common.content.ConveyorBeltBlockEntity
 import org.eln2.mc.common.content.DieselEngineBlockEntity
 import org.eln2.mc.common.content.FlywheelCell
 import org.eln2.mc.common.content.FuelBurnerBlockEntity
@@ -73,6 +76,17 @@ object ShowcaseScenes {
         block.setPlacedBy(level, position, state, null, ItemStack.EMPTY)
 
         return level.getBlockEntity(position)!!
+    }
+
+    private fun SceneBuilder.conveyorBelt(x: Int, z: Int, facing: Direction): ConveyorBeltBlockEntity {
+        val block = Eln2Kinetic.CONVEYOR_BELT_BLOCK.block.get()
+        val position = position(x, 0, z)
+        val state = block.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing)
+
+        level.setBlockAndUpdate(position, Block.updateFromNeighbourShapes(state, level, position))
+        block.setPlacedBy(level, position, state, null, ItemStack.EMPTY)
+
+        return level.getBlockEntity(position) as ConveyorBeltBlockEntity
     }
 
     private fun SceneBuilder.fueledBurner(x: Int, z: Int) {
@@ -590,6 +604,47 @@ object ShowcaseScenes {
         return@Scene null
     }
 
+    private val CONVEYOR_BELT = Scene(
+        "conveyor_belt",
+        listOf(
+            Shot("overview", Vec3(11.5, 5.0, 12.0), Vec3(6.0, 0.4, 6.5), 60),
+            Shot("corner", Vec3(5.6, 2.2, 5.4), Vec3(3.6, 0.6, 3.4), 30),
+            Shot("end", Vec3(10.9, 1.7, 5.4), Vec3(9.2, 0.6, 3.5), 15),
+            Shot("drive", Vec3(1.2, 2.0, 9.4), Vec3(3.2, 0.5, 7.4), 15)
+        )
+    ) {
+        floor(12, 12)
+
+        val belts = List(6) { conveyorBelt(3, 9 - it, Direction.NORTH) } +
+            List(6) { conveyorBelt(3 + it, 3, Direction.EAST) } +
+            List(3) { conveyorBelt(6, 6 - it, Direction.NORTH) }
+
+        val flywheelCell = part(2, 8, Eln2Kinetic.IRON_FLYWHEEL_PART, FacingDirection.EAST).cellAs<FlywheelCell>()
+
+        val items = listOf(
+            Items.RAW_IRON, Items.COBBLESTONE, Items.COAL, Items.OAK_LOG, Items.GOLD_INGOT, Items.REDSTONE,
+            Items.IRON_BLOCK, Items.DIAMOND, Items.COPPER_INGOT, Items.APPLE, Items.IRON_PICKAXE, Items.BRICKS
+        )
+
+        belts.forEachIndexed { index, belt ->
+            belt.insert(0.4, 0.0, ItemStack(items[index % items.size], 1 + index * 5 % 40), false)
+        }
+
+        return@Scene {
+            flywheelCell.graph.runSuspended {
+                flywheelCell.kinetic.node.angularVelocity = 25.0
+            }
+
+            if (belts[0].track.hasSpaceAt(0.2)) {
+                belts[0].insert(0.2, 0.0, ItemStack(items.random()), false)
+            }
+
+            if (belts[12].track.hasSpaceAt(0.2)) {
+                belts[12].insert(0.2, 0.0, ItemStack(items.random()), false)
+            }
+        }
+    }
+
     private var arcFurnacePosition = BlockPos.ZERO
 
     private fun openArcFurnace(minecraft: Minecraft) {
@@ -660,6 +715,7 @@ object ShowcaseScenes {
         TRANSPORTER,
         ARC_FURNACE,
         VARIABLE_SPEED_MOTOR,
+        CONVEYOR_BELT,
         ADVANCEMENTS,
         DEPOSIT
     )

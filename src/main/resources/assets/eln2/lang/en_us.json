@@ -17,6 +17,8 @@
     "advancements.eln2.wind_turbine.description": "Build a wind turbine, so that you no longer have to turn everything by hand",
     "advancements.eln2.joint.title": "Shaft Work",
     "advancements.eln2.joint.description": "Carry rotation over a distance with iron joints. Creosote keeps them turning",
+    "advancements.eln2.conveyor_belt.title": "Keep It Rolling",
+    "advancements.eln2.conveyor_belt.description": "Build a conveyor belt and turn it with a shaft. It carries items from machine to machine, and also you",
     "advancements.eln2.centrifugal_pump.title": "Go With the Flow",
     "advancements.eln2.centrifugal_pump.description": "Build a centrifugal pump, which lifts water for your boilers when a shaft turns it",
     "advancements.eln2.water_wheel.title": "Run of the Mill",
@@ -239,6 +241,7 @@
     "block.eln2.mining_rig": "Mining Rig",
     "block.eln2.arc_furnace": "Electric Arc Furnace",
     "block.eln2.centrifugal_pump": "Centrifugal Pump",
+    "block.eln2.conveyor_belt": "Conveyor Belt",
     "block.eln2.water_wheel": "Water Wheel",
 
     // Wire Parts:
@@ -684,6 +687,9 @@
     "waila.eln2.pumpjack_status.blocked": "Cannot drill any deeper",
     "waila.eln2.well_depth": "Well Depth",
     "waila.eln2.well_casings": "Well Casings",
+    "waila.eln2.belt_speed": "Belt Speed",
+    "tooltip.eln2.conveyor_belt.drive": "Turned by a shaft at the side of any belt. Belts that touch move together",
+    "tooltip.eln2.conveyor_belt.ends": "Puts items into the machine or onto the belt at its end, or drops them",
     "waila.eln2.centrifugal_pump_status": "Status",
     "waila.eln2.centrifugal_pump_status.pumping": "Pumping",
     "waila.eln2.centrifugal_pump_status.stopped": "Stopped",

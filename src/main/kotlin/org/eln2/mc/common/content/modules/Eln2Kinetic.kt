@@ -168,6 +168,11 @@ object Eln2Kinetic : ContentModule() {
             WATER_WHEEL_BLOCK_ENTITY.get(),
             SimpleBlockEntityVisualizer(::WaterWheelBlockEntityVisual) { true }
         )
+
+        VisualizerRegistry.setVisualizer(
+            CONVEYOR_BELT_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::ConveyorBeltBlockEntityVisual) { false }
+        )
     }
 
     override fun registerPartVisualizers() {
@@ -196,6 +201,8 @@ object Eln2Kinetic : ContentModule() {
             WATER_WHEEL_BLOCK_ENTITY.get(),
             DummyBlockEntityRendererProvider()
         )
+
+        event.registerBlockEntityRenderer(CONVEYOR_BELT_BLOCK_ENTITY.get(), ::ConveyorBeltRenderer)
     }
 
     //#region Joints
@@ -592,6 +599,33 @@ object Eln2Kinetic : ContentModule() {
     val CENTRIFUGAL_PUMP_BLOCK_ENTITY = blockEntityOnly(
         "centrifugal_pump", CENTRIFUGAL_PUMP_BLOCK, ::CentrifugalPumpBlockEntity
     )
+
+    //#endregion
+
+    //#region Conveyor Belt
+
+    val CONVEYOR_BELT_OPTIONS = ConveyorBeltOptions(
+        node = FrictionNodeDescription(
+            Quantity(0.1, KILOGRAM_METER2),
+            0.002,
+            Quantity(0.2, NEWTON_METER),
+            Quantity(0.3, NEWTON_METER)
+        ),
+        torquePerStack = Quantity(0.15, NEWTON_METER),
+        travelPerRevolution = Quantity(0.125, METER),
+        maxTorque = Quantity(1000.0, NEWTON_METER),
+        breakdownAngularVelocity = Quantity(40.0, REVOLUTION_PER_SECOND)
+    )
+
+    val CONVEYOR_BELT_CELL = cellMemoize("conveyor_belt") {
+        CellFactory {
+            ConveyorBeltCell(it, CONVEYOR_BELT_OPTIONS)
+        }
+    }
+
+    val CONVEYOR_BELT_BLOCK = blockAndItem("conveyor_belt", ::ConveyorBeltBlock).withSelfDrop()
+
+    val CONVEYOR_BELT_BLOCK_ENTITY = blockEntityOnly("conveyor_belt", CONVEYOR_BELT_BLOCK, ::ConveyorBeltBlockEntity)
 
     //#endregion
 

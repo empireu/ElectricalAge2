@@ -90,6 +90,13 @@ object FlwModels {
     val ALTERNATOR_BODY = partialBlock("alternator/body")
     val ALTERNATOR_ROTOR = partialBlock("alternator/rotor")
 
+    val CONVEYOR_BELT_SHAFT = partialBlock("conveyor_belt/shaft")
+    val CONVEYOR_BELT_RIBS_MIDDLE = partialBlock("conveyor_belt/ribs_middle")
+    val CONVEYOR_BELT_RIBS_FRONT = partialBlock("conveyor_belt/ribs_front")
+    val CONVEYOR_BELT_RIBS_BACK = partialBlock("conveyor_belt/ribs_back")
+    val CONVEYOR_BELT_RIBS_SINGLE = partialBlock("conveyor_belt/ribs_single")
+    val CONVEYOR_BELT_RIBS_END = partialBlock("conveyor_belt/ribs_end")
+
     val VARIABLE_SPEED_MOTOR_BODY = partialBlock("variable_speed_motor/body")
     val VARIABLE_SPEED_MOTOR_ROTOR = partialBlock("variable_speed_motor/rotor")
 

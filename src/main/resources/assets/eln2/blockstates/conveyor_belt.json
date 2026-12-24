@@ -1,0 +1,64 @@
+{
+    "variants": {
+        "back_end=false,facing=north,front_end=false": {
+            "model": "eln2:block/conveyor_belt/frame_middle"
+        },
+        "back_end=false,facing=north,front_end=true": {
+            "model": "eln2:block/conveyor_belt/frame_front"
+        },
+        "back_end=true,facing=north,front_end=false": {
+            "model": "eln2:block/conveyor_belt/frame_back"
+        },
+        "back_end=true,facing=north,front_end=true": {
+            "model": "eln2:block/conveyor_belt/frame_single"
+        },
+        "back_end=false,facing=east,front_end=false": {
+            "model": "eln2:block/conveyor_belt/frame_middle",
+            "y": 90
+        },
+        "back_end=false,facing=east,front_end=true": {
+            "model": "eln2:block/conveyor_belt/frame_front",
+            "y": 90
+        },
+        "back_end=true,facing=east,front_end=false": {
+            "model": "eln2:block/conveyor_belt/frame_back",
+            "y": 90
+        },
+        "back_end=true,facing=east,front_end=true": {
+            "model": "eln2:block/conveyor_belt/frame_single",
+            "y": 90
+        },
+        "back_end=false,facing=south,front_end=false": {
+            "model": "eln2:block/conveyor_belt/frame_middle",
+            "y": 180
+        },
+        "back_end=false,facing=south,front_end=true": {
+            "model": "eln2:block/conveyor_belt/frame_front",
+            "y": 180
+        },
+        "back_end=true,facing=south,front_end=false": {
+            "model": "eln2:block/conveyor_belt/frame_back",
+            "y": 180
+        },
+        "back_end=true,facing=south,front_end=true": {
+            "model": "eln2:block/conveyor_belt/frame_single",
+            "y": 180
+        },
+        "back_end=false,facing=west,front_end=false": {
+            "model": "eln2:block/conveyor_belt/frame_middle",
+            "y": 270
+        },
+        "back_end=false,facing=west,front_end=true": {
+            "model": "eln2:block/conveyor_belt/frame_front",
+            "y": 270
+        },
+        "back_end=true,facing=west,front_end=false": {
+            "model": "eln2:block/conveyor_belt/frame_back",
+            "y": 270
+        },
+        "back_end=true,facing=west,front_end=true": {
+            "model": "eln2:block/conveyor_belt/frame_single",
+            "y": 270
+        }
+    }
+}
