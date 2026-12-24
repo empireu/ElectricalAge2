@@ -8,6 +8,7 @@ import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
 import org.eln2.mc.common.content.ScrewdriverItem
 import org.eln2.mc.common.network.Networking
+import java.util.Locale
 
 class ScrewdriverConfigScreen : Screen(TITLE) {
     private lateinit var editBox: EditBox
@@ -20,13 +21,13 @@ class ScrewdriverConfigScreen : Screen(TITLE) {
         val boxY = height / 2 - 10
 
         editBox = EditBox(font, boxX, boxY, boxWidth, 18, Component.translatable("item.eln2.screwdriver.config.value"))
-        editBox.setFilter { it.isEmpty() || it.toDoubleOrNull() != null }
+        editBox.setFilter { it.isEmpty() || it == "-" || it.toDoubleOrNull() != null }
 
         val stack = Minecraft.getInstance().player!!.mainHandItem
         val existing = ScrewdriverItem.getConfigValue(stack)
 
         if(existing.isPresent) {
-            editBox.value = "%.3f".format(existing.unwrap())
+            editBox.value = "%.3f".format(Locale.ROOT, existing.unwrap())
         }
 
         addRenderableWidget(editBox)

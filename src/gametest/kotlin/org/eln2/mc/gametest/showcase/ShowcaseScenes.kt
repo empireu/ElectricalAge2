@@ -2,6 +2,7 @@ package org.eln2.mc.gametest.showcase
 
 import net.minecraft.client.CameraType
 import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen
 import net.minecraft.client.gui.screens.inventory.BookViewScreen
 import net.minecraft.core.BlockPos
@@ -39,6 +40,7 @@ import org.eln2.mc.Eln2AdvancementDatagen.Companion.FOLDER as ADVANCEMENT_FOLDER
 import org.eln2.mc.LOG
 import org.eln2.mc.MODID
 import org.eln2.mc.client.screens.HandbookScreen
+import org.eln2.mc.client.screens.ScrewdriverConfigScreen
 import org.eln2.mc.common.content.HandbookChapter
 import org.eln2.mc.common.content.AlternatorCell
 import org.eln2.mc.common.content.BucketElevatorBlockEntity
@@ -54,6 +56,7 @@ import org.eln2.mc.common.content.MiningRigBlockEntity
 import org.eln2.mc.common.content.NixieDisplayCell
 import org.eln2.mc.common.content.OilReservoir
 import org.eln2.mc.common.content.PumpjackBlockEntity
+import org.eln2.mc.common.content.ScrewdriverItem
 import org.eln2.mc.common.content.SignalReferenceCell
 import org.eln2.mc.common.content.SortingBeltBlockEntity
 import org.eln2.mc.common.content.SprinklerBlockEntity
@@ -89,6 +92,7 @@ import org.eln2.mc.gametest.graph
 import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
 import org.eln2.mc.mathematics.FacingDirection
 import org.eln2.mc.resource
+import java.util.Locale
 import kotlin.random.Random
 
 object ShowcaseScenes {
@@ -748,6 +752,53 @@ object ShowcaseScenes {
         check(missing.isEmpty()) {
             "Texts are missing: $missing"
         }
+
+        return@Scene null
+    }
+
+    private fun openScrewdriverBox(minecraft: Minecraft): EditBox {
+        val defaultLocale = Locale.getDefault(Locale.Category.FORMAT)
+
+        try {
+            Locale.setDefault(Locale.Category.FORMAT, Locale.GERMANY)
+            ScrewdriverConfigScreen.open()
+        }
+        finally {
+            Locale.setDefault(Locale.Category.FORMAT, defaultLocale)
+        }
+
+        return minecraft.screen!!.children().filterIsInstance<EditBox>().single()
+    }
+
+    private val SCREWDRIVER_BOX = Scene(
+        "screwdriver_box",
+        listOf(
+            screenShot("stored") { minecraft ->
+                val text = openScrewdriverBox(minecraft).value
+
+                check(text == "1.500") {
+                    "The stored value is shown as '$text'"
+                }
+            },
+            screenShot("negative") { minecraft ->
+                val box = openScrewdriverBox(minecraft)
+
+                box.value = ""
+                box.isFocused = true
+                "-7.5".forEach { box.charTyped(it, 0) }
+
+                check(box.value == "-7.5") {
+                    "Typing a negative number gives '${box.value}'"
+                }
+            }
+        )
+    ) {
+        floor(4, 4)
+
+        val screwdriver = ItemStack(Eln2Tools.SCREWDRIVER.get())
+
+        ScrewdriverItem.setConfigValue(screwdriver, 1.5)
+        player.setItemInHand(InteractionHand.MAIN_HAND, screwdriver)
 
         return@Scene null
     }
@@ -1641,6 +1692,7 @@ object ShowcaseScenes {
         FLASHLIGHT,
         HANDBOOK,
         TOOLTIPS,
+        SCREWDRIVER_BOX,
         RECIPE_PAGES,
         RECIPE_TRANSFER,
         ADVANCEMENTS,
