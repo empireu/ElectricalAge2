@@ -4,6 +4,7 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "eln2.refmap.json",
   "mixins": [
+    "AccessorServerGamePacketListener",
     "MixinBlockPlaceContext",
     "MixinLightEngine",
     "MixinRebuildTask",

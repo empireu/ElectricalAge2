@@ -1255,6 +1255,51 @@ object ShowcaseScenes {
         return@Scene null
     }
 
+    private var flyerMode = GameType.SPECTATOR
+
+    private val COOLING_FAN_LIFT = Scene(
+        "cooling_fan_lift",
+        listOf(
+            Shot("standing", Vec3(4.5, 2.62, 4.5), Vec3(4.5, 2.4, 0.0), 10) {
+                showShooter(it, CameraType.THIRD_PERSON_BACK, true)
+                flyerMode = GameType.SURVIVAL
+            },
+            Shot("hovering", Vec3(4.5, 2.62, 4.5), Vec3(4.5, 1.6, 0.0), 120),
+            Shot("landed", Vec3(4.5, 1.62, 8.5), Vec3(4.5, 1.6, 0.0), 20) {
+                showShooter(it, CameraType.FIRST_PERSON, true)
+                flyerMode = GameType.SPECTATOR
+            }
+        )
+    ) {
+        floor(10, 10)
+
+        val fan = cellBlock(4, 4, Eln2PowerDevices.COOLING_FAN_BLOCK.block.get()) as CoolingFanBlockEntity
+        val source = part(2, 4, Eln2BasicComponents.VOLTAGE_SOURCE_PART, FacingDirection.EAST)
+        var tick = 0
+
+        part(3, 4, WIRE)
+        part(5, 4, WIRE)
+        part(6, 4, Eln2BasicComponents.GROUND_PART)
+        fan.tilt()
+
+        source.graph().runSuspended {
+            source.cellAs<VoltageSourceCell>().voltageSource.source.potential = 240.0
+        }
+
+        return@Scene {
+            if (player.gameMode.gameModeForPlayer != flyerMode) {
+                player.setGameMode(flyerMode)
+            }
+
+            if (tick++ % 10 == 0) {
+                LOG.info(
+                    "SHOWCASE FAN player %.2f blocks above the fan, fall distance %.2f, health %.0f"
+                        .format(player.y - fan.blockPos.y - 1.0, player.fallDistance, player.health)
+                )
+            }
+        }
+    }
+
     private val SUCTION_COLLECTOR = Scene(
         "suction_collector",
         listOf(
@@ -1773,6 +1818,7 @@ object ShowcaseScenes {
         HARVESTER,
         EXOSKELETON,
         COOLING_FAN,
+        COOLING_FAN_LIFT,
         SUCTION_COLLECTOR,
         DIAMOND_PRESS,
         CHAINSAW,

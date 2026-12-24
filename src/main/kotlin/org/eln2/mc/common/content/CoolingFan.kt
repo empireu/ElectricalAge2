@@ -15,6 +15,7 @@ import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerLevel
+import net.minecraft.server.level.ServerPlayer
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.world.InteractionHand
@@ -52,6 +53,7 @@ import org.eln2.mc.common.network.serverToClient.sendBulkPacket
 import org.eln2.mc.extensions.*
 import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.integration.ComponentDisplayList
+import org.eln2.mc.mixin.AccessorServerGamePacketListener
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cbrt
@@ -297,6 +299,7 @@ class CoolingFanBlockEntity(pos: BlockPos, state: BlockState) :
         if (airflow > MIN_AIRFLOW) {
             coolingPower = Quantity(coolMachines(airflow, dt) / dt)
             pushEntities(airflow) { it !is Player }
+            allowHovering()
         }
         else {
             coolingPower = Quantity(0.0)
@@ -324,12 +327,13 @@ class CoolingFanBlockEntity(pos: BlockPos, state: BlockState) :
         }
     }
 
+    private val stream
+        get() = AABB(blockPos.relative(direction)).minmax(AABB(blockPos.relative(direction, length)))
+
     private fun pushEntities(airflow: Double, predicate: (Entity) -> Boolean) {
         if (length == 0) {
             return
         }
-
-        val stream = AABB(blockPos.relative(direction)).minmax(AABB(blockPos.relative(direction, length)))
 
         val entities = level!!.getEntitiesOfClass(Entity::class.java, stream) {
             (it is ItemEntity || it is LivingEntity) && predicate(it)
@@ -337,6 +341,20 @@ class CoolingFanBlockEntity(pos: BlockPos, state: BlockState) :
 
         entities.forEach {
             push(it, airflow)
+        }
+    }
+
+    /**
+     * Keeps servers that don't allow flying from kicking the players that hover over the fan.
+     * */
+    @ServerOnly
+    private fun allowHovering() {
+        if (!isUpright || length == 0) {
+            return
+        }
+
+        level!!.getEntitiesOfClass(ServerPlayer::class.java, stream).forEach {
+            (it.connection as AccessorServerGamePacketListener).`eln2$setAboveGroundTickCount`(0)
         }
     }
 

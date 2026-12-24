@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
+import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.item.ItemEntity
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
@@ -21,6 +22,7 @@ import org.eln2.mc.common.content.modules.Eln2PowerDevices
 import org.eln2.mc.common.content.modules.Eln2Wires
 import org.eln2.mc.common.parts.foundation.Part
 import org.eln2.mc.mathematics.FacingDirection
+import org.eln2.mc.mixin.AccessorServerGamePacketListener
 import kotlin.math.exp
 import kotlin.math.ln
 
@@ -161,6 +163,39 @@ object CoolingFanGameTests {
                 fan.load(restored)
 
                 checkThat(fan.isUpright) { "The tilt was not saved" }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    @JvmStatic
+    fun hoveringPlayersAreNotKickedForFlying(helper: GameTestHelper) {
+        val fan = helper.placeFan()
+        val hovering = helper.placeServerPlayer(POSITION.above(3))
+        val flying = helper.placeServerPlayer(POSITION.offset(-4, 3, -4))
+        val players = listOf(hovering, flying)
+
+        fun ServerPlayer.floatingTicks() =
+            (connection as AccessorServerGamePacketListener).`eln2$getAboveGroundTickCount`()
+
+        fun float(ticks: Int) = players.forEach {
+            (it.connection as AccessorServerGamePacketListener).`eln2$setAboveGroundTickCount`(ticks)
+        }
+
+        helper.startSequence()
+            .thenExecuteAfter(60) { float(70) }
+            .thenExecuteAfter(5) {
+                val horizontalTicks = hovering.floatingTicks()
+
+                fan.tilt()
+
+                checkThat(horizontalTicks == 70) { "A fan that does not lift the player changed the count" }
+            }
+            .thenExecuteAfter(5) {
+                val ticks = players.map { it.floatingTicks() }
+
+                players.forEach { it.leave() }
+                checkThat(ticks == listOf(0, 70)) { "The players are floating for $ticks ticks" }
             }
             .thenSucceed()
     }
