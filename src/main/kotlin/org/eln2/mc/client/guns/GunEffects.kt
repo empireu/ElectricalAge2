@@ -717,7 +717,7 @@ object GunEffects {
         if (isFirstPerson) {
             drawGlow(GlowPainter(buffer.getBuffer(GlowRenderTypes.GLOW)), glow)
         }
-        else if (heldGlows.size < MAXIMUM_HELD_GLOWS) {
+        else if (DynamicLightManager.isRenderingLevelEntities && heldGlows.size < MAXIMUM_HELD_GLOWS) {
             heldGlows.add(glow)
         }
     }
