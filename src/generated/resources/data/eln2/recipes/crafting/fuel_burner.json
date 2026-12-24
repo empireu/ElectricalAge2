@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "eln2:insulated_combustion_chamber"
+    },
+    "C": {
+      "tag": "forge:plates/copper"
+    },
+    "G": {
+      "item": "eln2:iron_gear"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    },
+    "S": {
+      "item": "minecraft:flint_and_steel"
+    },
+    "V": {
+      "item": "eln2:fluid_pipe_insertion_valve"
+    }
+  },
+  "pattern": [
+    "PPP",
+    "CBC",
+    "VSG"
+  ],
+  "result": {
+    "item": "eln2:fuel_burner"
+  },
+  "show_notification": true
+}

@@ -4,6 +4,8 @@ import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen
 import net.minecraft.core.BlockPos
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.Vec3
 import net.minecraftforge.fluids.FluidStack
@@ -14,14 +16,17 @@ import org.eln2.mc.MODID
 import org.eln2.mc.common.content.ClutchCell
 import org.eln2.mc.common.content.DieselEngineBlockEntity
 import org.eln2.mc.common.content.FlywheelCell
+import org.eln2.mc.common.content.FuelBurnerBlockEntity
 import org.eln2.mc.common.content.HandCrankCell
 import org.eln2.mc.common.content.OilReservoir
 import org.eln2.mc.common.content.PumpjackBlockEntity
 import org.eln2.mc.common.content.VoltageSourceCell
 import org.eln2.mc.common.content.modules.Eln2BasicComponents
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
+import org.eln2.mc.common.content.modules.Eln2HeatGenerators
 import org.eln2.mc.common.content.modules.Eln2Kinetic
 import org.eln2.mc.common.content.modules.Eln2Petroleum
+import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.modules.Eln2Signal
 import org.eln2.mc.common.content.modules.Eln2Wires
 import org.eln2.mc.gametest.cellAs
@@ -139,6 +144,34 @@ object ShowcaseScenes {
         return@Scene null
     }
 
+    private val FUEL_BURNER = Scene(
+        "fuel_burner",
+        listOf(
+            Shot("overview", Vec3(7.5, 2.4, 8.5), Vec3(5.2, 0.5, 5.5), 80),
+            Shot("behind", Vec3(3.0, 2.2, 3.0), Vec3(5.2, 0.5, 5.5), 20)
+        )
+    ) {
+        floor(12, 12)
+
+        fun cellBlock(x: Int, z: Int, block: Block): BlockEntity {
+            val position = position(x, 0, z)
+            val state = block.defaultBlockState()
+
+            level.setBlockAndUpdate(position, state)
+            block.setPlacedBy(level, position, state, null, ItemStack.EMPTY)
+
+            return level.getBlockEntity(position)!!
+        }
+
+        val burner = cellBlock(5, 5, Eln2HeatGenerators.FUEL_BURNER_BLOCK.block.get()) as FuelBurnerBlockEntity
+
+        burner.tank.fill(FluidStack(Eln2ForgeFluids.HEAVY_OIL.get(), 4000), IFluidHandler.FluidAction.EXECUTE)
+        cellBlock(3, 5, Eln2HeatGenerators.FUEL_BURNER_BLOCK.block.get())
+        cellBlock(6, 5, Eln2Processing.INSULATED_DISTILLATION_MODULE_BLOCK.block.get())
+
+        return@Scene null
+    }
+
     private fun showAdvancements(minecraft: Minecraft, scrollX: Double, scrollY: Double) {
         val currentScreen = minecraft.screen
 
@@ -238,5 +271,5 @@ object ShowcaseScenes {
 
     private const val SEARCH_RADIUS = 11
 
-    val ALL = listOf(DRIVETRAIN, PUMPJACK, DIESEL_ENGINE, ADVANCEMENTS, DEPOSIT)
+    val ALL = listOf(DRIVETRAIN, PUMPJACK, DIESEL_ENGINE, FUEL_BURNER, ADVANCEMENTS, DEPOSIT)
 }

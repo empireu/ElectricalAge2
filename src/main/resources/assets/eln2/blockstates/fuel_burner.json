@@ -1,0 +1,34 @@
+{
+    "variants": {
+        "facing=north,lit=false": {
+            "model": "eln2:block/fuel_burner/burner"
+        },
+        "facing=north,lit=true": {
+            "model": "eln2:block/fuel_burner/burner_lit"
+        },
+        "facing=east,lit=false": {
+            "model": "eln2:block/fuel_burner/burner",
+            "y": 90
+        },
+        "facing=east,lit=true": {
+            "model": "eln2:block/fuel_burner/burner_lit",
+            "y": 90
+        },
+        "facing=south,lit=false": {
+            "model": "eln2:block/fuel_burner/burner",
+            "y": 180
+        },
+        "facing=south,lit=true": {
+            "model": "eln2:block/fuel_burner/burner_lit",
+            "y": 180
+        },
+        "facing=west,lit=false": {
+            "model": "eln2:block/fuel_burner/burner",
+            "y": 270
+        },
+        "facing=west,lit=true": {
+            "model": "eln2:block/fuel_burner/burner_lit",
+            "y": 270
+        }
+    }
+}

@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/distillation",
+  "criteria": {
+    "has_fuel_burner": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:fuel_burner"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.fuel_burner.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:fuel_burner"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.fuel_burner.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_fuel_burner"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

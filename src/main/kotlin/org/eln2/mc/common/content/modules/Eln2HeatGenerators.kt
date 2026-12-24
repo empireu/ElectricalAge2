@@ -6,8 +6,12 @@ import dev.engine_room.flywheel.api.visualization.VisualizerRegistry
 import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer
 import net.minecraft.client.gui.screens.MenuScreens
 import net.minecraftforge.client.event.EntityRenderersEvent
+import org.ageseries.libage.data.CELSIUS
+import org.ageseries.libage.data.KELVIN
+import org.ageseries.libage.data.KILO
 import org.ageseries.libage.data.KILOGRAM
 import org.ageseries.libage.data.Quantity
+import org.ageseries.libage.data.WATT
 import org.ageseries.libage.data.WATT_PER_KELVIN
 import org.ageseries.libage.data.WATT_PER_METER_KELVIN
 import org.ageseries.libage.sim.ChemicalElement
@@ -170,6 +174,43 @@ object Eln2HeatGenerators : ContentModule() {
     }
 
     val ADVANCED_COAL_BURNER_MENU = menu("advanced_coal_burner", ::AdvancedCoalBurnerMenu)
+
+    //#endregion
+
+    //#region Fuel Burner
+
+    val FUEL_BURNER_OPTIONS = FuelBurnerOptions(
+        ratedPower = Quantity(150.0, KILO * WATT),
+        flameTemperature = Quantity(2200.0, KELVIN),
+        thermostatBand = Quantity(10.0, KELVIN),
+        minSetpoint = Quantity(300.0, KELVIN),
+        maxSetpoint = Quantity(1500.0, KELVIN),
+        defaultSetpoint = Quantity(800.0, KELVIN),
+        breakdownTemperature = Quantity(1800.0, CELSIUS),
+        hullDefinition = ThermalMassDefinition(
+            ChemicalElement.Iron.asMaterial.copy(thermalConductivity = Quantity(3000.0, WATT_PER_METER_KELVIN)),
+            mass = Quantity(60.0, KILOGRAM)
+        ),
+        leakage = ConnectionParameters(conductance = Quantity(5.0, WATT_PER_KELVIN)),
+        tankCapacity = 4000
+    )
+
+    val FUEL_BURNER_CELL = cellMemoize("fuel_burner") {
+        val thermalMap = monopolarMapPlanar(
+            Base6Direction3dMask.FRONT + Base6Direction3dMask.LEFT + Base6Direction3dMask.RIGHT
+        )
+
+        val signalMap = monopolarMapPlanar(Base6Direction3d.Back)
+
+        CellFactory {
+            FuelBurnerCell(it, thermalMap, signalMap, FUEL_BURNER_OPTIONS)
+        }
+    }
+
+    val FUEL_BURNER_BLOCK = blockAndItem("fuel_burner", ::FuelBurnerBlock)
+        .withSelfDrop()
+
+    val FUEL_BURNER_BLOCK_ENTITY = blockEntityOnly("fuel_burner", FUEL_BURNER_BLOCK, ::FuelBurnerBlockEntity)
 
     //#endregion
 }

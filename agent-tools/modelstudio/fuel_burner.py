@@ -1,0 +1,95 @@
+"""Model of the burner for liquid and gaseous fuels. The viewing port faces south, towards the player.
+
+python agent-tools/modelstudio/fuel_burner.py
+"""
+
+import json
+
+import materials as m
+from studio import ASSETS, DISPLAY, Model, Texture, item_model
+
+CENTER = (8, 8, 8)
+PORT = (8, 9.5, 14)
+FLUE = (8, 14, 5)
+
+PAINT = (134, 58, 40)
+FRAME = m.metal(m.DARK_IRON, grime=0.2)
+CASTING = m.metal(m.IRON, grime=0.2, rivets=5)
+SHELL = m.painted(PAINT, grime=0.18, rivets=6)
+PIPE = m.metal(m.BRASS, edges=False, settle=0.0)
+COPPER = m.metal(m.COPPER, grime=0.2)
+GLASS = (44, 48, 56)
+FLAME = (255, 176, 58)
+
+
+def burner(texture, is_lit):
+    model = Model(texture)
+
+    model.box("rail_left", (2.5, 0, 0.5), (4.5, 1.6, 15.5), FRAME, share="rail")
+    model.box("rail_right", (11.5, 0, 0.5), (13.5, 1.6, 15.5), FRAME, share="rail")
+    model.box("saddle_back", (3.5, 1.6, 2.2), (12.5, 3.6, 4.2), FRAME, share="saddle")
+    model.box("saddle_front", (3.5, 1.6, 9.2), (12.5, 3.6, 11.2), FRAME, share="saddle")
+
+    end = m.radial(CENTER, "z", [(4.6, 1.0), (5.0, 0.7), (6.0, 1.1)], m.IRON, rim=SHELL)
+    model.drum("shell", CENTER, 5.6, 1.4, 12, end, sides=8)
+    model.drum("band_back", CENTER, 5.9, 2.6, 3.8, m.radial(CENTER, "z", [(6.4, 0.8)], m.DARK_IRON, rim=FRAME), sides=8)
+    model.drum("front_plate", CENTER, 6.2, 12, 13, m.radial(CENTER, "z", [(5.2, 1.0), (6.6, 0.75)], m.IRON, rim=CASTING), sides=8)
+
+    # Heat outlets:
+    model.box("outlet_back", (5.5, 5.5, 0), (10.5, 10.5, 1.4), COPPER)
+    model.box("outlet_left", (0, 5.5, 5.5), (2.4, 10.5, 10.5), COPPER)
+    model.box("outlet_right", (13.6, 5.5, 5.5), (16, 10.5, 10.5), COPPER)
+
+    if is_lit:
+        glass = m.radial(PORT, "z", [(0.7, 1.0), (1.4, 0.86), (2.0, 0.62)], FLAME, grime=0.02)
+    else:
+        glass = m.radial(PORT, "z", [(0.7, 0.8), (1.4, 1.0), (2.0, 0.7)], GLASS, grime=0.05)
+
+    ring = m.radial(PORT, "z", [(2.7, 1.1)], m.BRASS, rim=PIPE)
+    model.drum("port_ring", PORT, 2.5, 13, 13.8, ring, sides=8)
+    model.drum("port_flame" if is_lit else "port_glass", PORT, 1.7, 13.8, 14.2, glass, sides=8)
+
+    # Blower with the signal terminal below the gun:
+    model.box("blower", (9.6, 2, 13), (14, 6.2, 16), m.by_face(m.metal(m.STEEL, grime=0.16, rivets=4), south=m.fins(m.DARK_IRON, 2)))
+    model.box("gun", (3.4, 3.4, 13), (6.6, 6.2, 15), CASTING)
+    model.box("valve", (4.2, 3.9, 15), (5.8, 5.7, 15.8), m.metal((176, 44, 34), edges=False, settle=0.0))
+    model.box("fuel_line", (4.6, 6.2, 13.4), (5.4, 13.8, 14.2), PIPE)
+    model.box("fuel_line_top", (4.6, 13, 6), (5.4, 13.8, 13.4), PIPE)
+    model.box("terminal", (7.1, 1.6, 13.4), (8.9, 3.4, 16), m.metal(m.BLUE, edges=False, settle=0.0))
+
+    model.box("flue_base", (5.8, 13, 2.8), (10.2, 14, 7.2), FRAME)
+    soot = m.radial(FLUE, "y", [(1.1, 0.12), (1.9, 0.9)], m.DARK_IRON, rim=m.metal((86, 66, 56), grime=0.3, edges=False, settle=0.3))
+    model.drum("flue", FLUE, 1.7, 14, 16, soot, axis="y", sides=8)
+    return model
+
+
+def main():
+    texture = Texture("block/fuel_burner/fuel_burner", size=128, density=2)
+    parts = {"burner": burner(texture, False), "burner_lit": burner(texture, True)}
+
+    texture.reserve(*parts.values())
+
+    for name, model in parts.items():
+        print(model.save(f"fuel_burner/{name}", DISPLAY))
+
+    item_model("fuel_burner", "fuel_burner/burner")
+    print(texture.save())
+
+    variants = {}
+
+    for facing, angle in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+        for lit in (False, True):
+            variant = {"model": f"eln2:block/fuel_burner/{'burner_lit' if lit else 'burner'}"}
+
+            if angle:
+                variant["y"] = angle
+
+            variants[f"facing={facing},lit={str(lit).lower()}"] = variant
+
+    path = ASSETS / "eln2/blockstates/fuel_burner.json"
+    path.write_text(json.dumps({"variants": variants}, indent=4) + "\n", encoding="utf-8", newline="\n")
+    print(path)
+
+
+if __name__ == "__main__":
+    main()
