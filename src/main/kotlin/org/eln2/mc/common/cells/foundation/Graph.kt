@@ -381,7 +381,10 @@ class SimulationExecutionSubgraph(val graph: CellGraph) {
             lock.lock()
 
             try {
-                if(pauseRequested) {
+                /**
+                 * The game thread may resume and request another pause before this thread wakes up, so every iteration confirms the pause:
+                 * */
+                while (pauseRequested) {
                     isPaused = true
 
                     /**
@@ -392,9 +395,7 @@ class SimulationExecutionSubgraph(val graph: CellGraph) {
                     /**
                      * Wait for resume:
                      * */
-                    while (pauseRequested) {
-                        resumeCondition.await()
-                    }
+                    resumeCondition.await()
                 }
             }
             finally {
