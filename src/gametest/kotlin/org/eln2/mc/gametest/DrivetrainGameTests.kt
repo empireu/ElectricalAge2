@@ -218,6 +218,34 @@ object DrivetrainGameTests {
             .thenSucceed()
     }
 
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    @JvmStatic
+    fun steelFlywheelSurvivesMoreThanAnIronOne(helper: GameTestHelper) {
+        val position = arenaPosition(7, 7)
+        val flywheel = helper.placePart(7, 7, Eln2Kinetic.STEEL_FLYWHEEL_PART)
+
+        fun spin(revolutionsPerSecond: Double) = flywheel.read {
+            flywheel.flywheelNode().angularVelocity = revolutionsPerSecond * 2.0 * Math.PI
+        }
+
+        spin(90.0)
+
+        helper.startSequence()
+            .thenExecuteAfter(40) {
+                checkThat(helper.partOrNullAt(position) != null) {
+                    "The steel flywheel burst at 90 revolutions per second"
+                }
+
+                spin(100.0)
+            }
+            .thenExecuteAfter(40) {
+                checkThat(helper.partOrNullAt(position) == null) {
+                    "The steel flywheel has not burst at 100 revolutions per second"
+                }
+            }
+            .thenSucceed()
+    }
+
     @GameTest(template = ARENA)
     @JvmStatic
     fun explosionGrowsWithTheStoredEnergy(helper: GameTestHelper) {

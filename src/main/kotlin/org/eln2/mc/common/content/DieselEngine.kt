@@ -31,9 +31,6 @@ import org.ageseries.libage.sim.ThermalMassDefinition
 import org.ageseries.libage.sim.electrical.ElectricalComponentSet
 import org.ageseries.libage.sim.electrical.ElectricalConnectivityMap
 import org.ageseries.libage.sim.electrical.Resistor
-import org.ageseries.libage.sim.kinetic.KineticExtension
-import org.ageseries.libage.sim.kinetic.KineticMono
-import org.ageseries.libage.sim.kinetic.KineticNodeSet
 import org.eln2.mc.*
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.AnimatedBigBlockEntityVisual
@@ -49,8 +46,6 @@ import org.eln2.mc.common.network.serverToClient.sendBulkPacket
 import org.eln2.mc.common.sounds.foundation.SimpleLoopingBlockEntitySoundInstance
 import org.eln2.mc.common.sounds.foundation.SoundInfo
 import org.eln2.mc.common.sounds.foundation.SoundInstanceTickEvent
-import org.eln2.mc.extensions.loadNbt
-import org.eln2.mc.extensions.saveNbt
 import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.integration.ComponentDisplayList
 import org.eln2.mc.mathematics.Base6Direction3d
@@ -130,25 +125,6 @@ data class DieselEngineOptions(
 
 //#region Cell
 
-class DieselEngineKineticObject(cell: DieselEngineCell) : KineticObject<DieselEngineCell>(cell), PersistentObject {
-    val node = KineticMono()
-
-    init {
-        cell.options.node.applyTo(node)
-        node.setSafeTorque(cell.options.maxShaftTorque)
-    }
-
-    override fun addNodes(builder: KineticNodeSet) {
-        builder.add(node)
-    }
-
-    override fun offerExtension(remote: KineticObject<*>): KineticExtension = node.extension
-
-    override fun saveObjectNbt() = node.saveNbt()
-
-    override fun loadObjectNbt(tag: CompoundTag) = node.loadNbt(tag)
-}
-
 class DieselEngineThrottleObject(cell: DieselEngineCell) : ElectricalObject<DieselEngineCell>(cell) {
     val signalResistor = Resistor().also { it.resistance = SIGNAL_COMPARE_RESISTANCE }
 
@@ -198,7 +174,7 @@ class DieselEngineCell(
         get() = ThermalSize.Any
 
     @SimObject
-    val kinetic = DieselEngineKineticObject(this)
+    val kinetic = ShaftEndObject(this, options.node, options.maxShaftTorque)
 
     @SimObject
     val thermal = ThermalWireObject(this, options.thermalDefinition(), options.leakage)

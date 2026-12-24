@@ -75,6 +75,7 @@ object FlwModels {
 
     val IRON_FLYWHEEL_BODY = partialBlock("flywheel/body")
     val IRON_FLYWHEEL_ROTOR = partialBlock("flywheel/rotor")
+    val STEEL_FLYWHEEL_ROTOR = partialBlock("flywheel/steel_rotor")
 
     val FRICTION_CLUTCH_BODY = partialBlock("clutch/body")
     val FRICTION_CLUTCH_FRONT_SHAFT = partialBlock("clutch/front_shaft")
@@ -88,6 +89,9 @@ object FlwModels {
 
     val ALTERNATOR_BODY = partialBlock("alternator/body")
     val ALTERNATOR_ROTOR = partialBlock("alternator/rotor")
+
+    val VARIABLE_SPEED_MOTOR_BODY = partialBlock("variable_speed_motor/body")
+    val VARIABLE_SPEED_MOTOR_ROTOR = partialBlock("variable_speed_motor/rotor")
 
     //#endregion
 

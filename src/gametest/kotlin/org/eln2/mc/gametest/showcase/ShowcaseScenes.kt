@@ -26,6 +26,7 @@ import org.eln2.mc.common.content.HandCrankCell
 import org.eln2.mc.common.content.MiningRigBlockEntity
 import org.eln2.mc.common.content.OilReservoir
 import org.eln2.mc.common.content.PumpjackBlockEntity
+import org.eln2.mc.common.content.SignalReferenceCell
 import org.eln2.mc.common.content.TeslaCoilBlockEntity
 import org.eln2.mc.common.content.TransporterBlockEntity
 import org.eln2.mc.common.content.TransporterDestination
@@ -561,6 +562,34 @@ object ShowcaseScenes {
         return@Scene null
     }
 
+    private val VARIABLE_SPEED_MOTOR = Scene(
+        "variable_speed_motor",
+        listOf(
+            Shot("overview", Vec3(9.0, 2.6, 10.4), Vec3(5.4, 0.5, 6.2), 100),
+            Shot("panel", Vec3(6.6, 1.7, 9.8), Vec3(5.5, 0.5, 8.0), 20),
+            Shot("flywheels", Vec3(8.0, 1.8, 4.2), Vec3(5.5, 0.5, 6.0), 20)
+        )
+    ) {
+        floor(12, 12)
+
+        val source = part(3, 8, Eln2BasicComponents.VOLTAGE_SOURCE_PART, FacingDirection.EAST)
+
+        part(4, 8, WIRE)
+        part(5, 8, Eln2Kinetic.VARIABLE_SPEED_MOTOR_PART)
+        part(6, 8, WIRE)
+        part(7, 8, Eln2BasicComponents.GROUND_PART)
+        part(5, 9, Eln2Signal.SIGNAL_REFERENCE_PART).cellAs<SignalReferenceCell>().value = 100.0
+        part(5, 7, JOINT)
+        part(5, 6, Eln2Kinetic.STEEL_FLYWHEEL_PART)
+        part(5, 5, Eln2Kinetic.IRON_FLYWHEEL_PART)
+
+        source.graph().runSuspended {
+            source.cellAs<VoltageSourceCell>().voltageSource.source.potential = 240.0
+        }
+
+        return@Scene null
+    }
+
     private var arcFurnacePosition = BlockPos.ZERO
 
     private fun openArcFurnace(minecraft: Minecraft) {
@@ -630,6 +659,7 @@ object ShowcaseScenes {
         TESLA_COIL,
         TRANSPORTER,
         ARC_FURNACE,
+        VARIABLE_SPEED_MOTOR,
         ADVANCEMENTS,
         DEPOSIT
     )

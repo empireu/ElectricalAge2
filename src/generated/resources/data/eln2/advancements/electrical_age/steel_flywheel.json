@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/steel",
+  "criteria": {
+    "has_steel_flywheel": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:steel_flywheel"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.steel_flywheel.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:steel_flywheel"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.steel_flywheel.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_steel_flywheel"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -20,9 +20,6 @@ import org.ageseries.libage.sim.electrical.Inductor
 import org.ageseries.libage.sim.electrical.LinearDiode
 import org.ageseries.libage.sim.electrical.PotentialSource
 import org.ageseries.libage.sim.electrical.Resistor
-import org.ageseries.libage.sim.kinetic.KineticExtension
-import org.ageseries.libage.sim.kinetic.KineticMono
-import org.ageseries.libage.sim.kinetic.KineticNodeSet
 import org.eln2.mc.*
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.common.blocks.foundation.MultipartVisualizationContext
@@ -34,9 +31,7 @@ import org.eln2.mc.common.sounds.foundation.SimpleLoopingPartSoundInstance
 import org.eln2.mc.common.sounds.foundation.SoundInfo
 import org.eln2.mc.common.sounds.foundation.SoundInstanceTickEvent
 import org.eln2.mc.extensions.getQuantity
-import org.eln2.mc.extensions.loadNbt
 import org.eln2.mc.extensions.putQuantity
-import org.eln2.mc.extensions.saveNbt
 import org.eln2.mc.integration.ComponentDisplayList
 import org.eln2.mc.mathematics.Base6Direction3d
 import org.eln2.mc.mathematics.Base6Direction3dMask
@@ -61,24 +56,6 @@ data class AlternatorOptions(
     val leakage: ConnectionParameters
 ) {
     val nominalPower = Quantity<Power>(!maxCurrent * !defaultPotential)
-}
-
-class AlternatorKineticObject(cell: AlternatorCell) : KineticObject<AlternatorCell>(cell), PersistentObject {
-    val node = KineticMono()
-
-    init {
-        cell.options.node.applyTo(node)
-    }
-
-    override fun addNodes(builder: KineticNodeSet) {
-        builder.add(node)
-    }
-
-    override fun offerExtension(remote: KineticObject<*>): KineticExtension = node.extension
-
-    override fun saveObjectNbt() = node.saveNbt()
-
-    override fun loadObjectNbt(tag: CompoundTag) = node.loadNbt(tag)
 }
 
 class AlternatorElectricalObject(cell: AlternatorCell) : ElectricalObject<AlternatorCell>(cell) {
@@ -154,7 +131,7 @@ class AlternatorCell(
         get() = KineticSize.Standard
 
     @SimObject
-    val kinetic = AlternatorKineticObject(this)
+    val kinetic = ShaftEndObject(this, options.node)
 
     @SimObject
     val electrical = AlternatorElectricalObject(this)
@@ -212,7 +189,7 @@ class AlternatorCell(
     )
 
     @Replicator
-    fun powerReplicator(target: PowerLoadConsumer) = AlternatorPowerReplicator(this, target)
+    fun powerReplicator(target: PowerLoadConsumer) = PowerLoadReplicator(target) { !outputPower }
 
     override fun thermalObjectPredicate(remote: ThermalObject<*>) = false
 
@@ -287,7 +264,7 @@ class AlternatorCell(
     }
 }
 
-class AlternatorPowerReplicator(val cell: AlternatorCell, val consumer: PowerLoadConsumer) : ReplicatorBehavior {
+class PowerLoadReplicator(private val consumer: PowerLoadConsumer, private val power: () -> Double) : ReplicatorBehavior {
     private var replicatedPower = 0.0
 
     override fun subscribe(subscribers: SubscriberCollection<SimulationPhase>) {
@@ -295,7 +272,7 @@ class AlternatorPowerReplicator(val cell: AlternatorCell, val consumer: PowerLoa
     }
 
     private fun scan(dt: Double, phase: SimulationPhase) {
-        val power = !cell.outputPower
+        val power = this.power()
 
         if (!power.approxEq(replicatedPower, TOLERANCE)) {
             replicatedPower = power
@@ -309,18 +286,12 @@ class AlternatorPowerReplicator(val cell: AlternatorCell, val consumer: PowerLoa
     }
 }
 
-class AlternatorPart(
+abstract class HummingRotorPart<C : Cell>(
     ci: PartCreateInfo,
-    provider: RegistryObject<CellProvider<AlternatorCell>>,
-    pipelikeMask: Base6Direction3dMask
-) : RotorPart<AlternatorCell>(ci, provider.get(), pipelikeMask),
-    PowerLoadConsumer,
-    ScrewdriverScrollable,
-    ScrewdriverInteractable
-{
-    override val rotorState: RotatingKineticState
-        get() = RotatingKineticState.accessor(cell.kinetic.node).get()
-
+    provider: CellProvider<C>,
+    pipelikeMask: Base6Direction3dMask,
+    private val nominalPower: Quantity<Power>
+) : RotorPart<C>(ci, provider, pipelikeMask), PowerLoadConsumer {
     @ClientOnly
     private var renderPower = 0.0
 
@@ -328,10 +299,9 @@ class AlternatorPart(
     private val powerSmoother = FramerateIndependentSmoother1d(0.25)
 
     @ClientOnly
-    private var hum: SimpleLoopingPartSoundInstance<AlternatorPart>? = null
+    private var hum: SimpleLoopingPartSoundInstance<HummingRotorPart<C>>? = null
 
-    override fun createVisual(ctx: MultipartVisualizationContext) =
-        RotorPartVisual(ctx, this, FlwModels.ALTERNATOR_BODY, FlwModels.ALTERNATOR_ROTOR)
+    protected abstract val electricalLoad: Quantity<Power>
 
     @ClientOnly
     override fun clientTick() {
@@ -344,10 +314,7 @@ class AlternatorPart(
         hum = SimpleLoopingPartSoundInstance(this, Eln2Kinetic.MOTOR_ELECTROMAGNETIC_SOUND.get()).also { sound ->
             sound.events.registerHandler<SoundInstanceTickEvent> {
                 powerSmoother.update(renderPower)
-                sound.soundInfo = SoundInfo.electromagnetic(
-                    powerSmoother.value,
-                    !Eln2Kinetic.ALTERNATOR_OPTIONS.nominalPower
-                )
+                sound.soundInfo = SoundInfo.electromagnetic(powerSmoother.value, !nominalPower)
             }
 
             sound.registerOnAudioManager()
@@ -373,9 +340,38 @@ class AlternatorPart(
         super.onSyncSuggested()
 
         if (hasCell) {
-            onPowerLoadChange(!cell.outputPower)
+            onPowerLoadChange(!electricalLoad)
         }
     }
+
+    private data class PowerPacket(val power: Double) {
+        companion object {
+            fun serialize(packet: PowerPacket, buffer: FriendlyByteBuf) {
+                buffer.writeDouble(packet.power)
+            }
+
+            fun deserialize(buffer: FriendlyByteBuf) = PowerPacket(buffer.readDouble())
+        }
+    }
+}
+
+class AlternatorPart(
+    ci: PartCreateInfo,
+    provider: RegistryObject<CellProvider<AlternatorCell>>,
+    pipelikeMask: Base6Direction3dMask
+) : HummingRotorPart<AlternatorCell>(
+    ci,
+    provider.get(),
+    pipelikeMask,
+    Eln2Kinetic.ALTERNATOR_OPTIONS.nominalPower
+), ScrewdriverScrollable, ScrewdriverInteractable {
+    override val rotorState: RotatingKineticState
+        get() = RotatingKineticState.accessor(cell.kinetic.node).get()
+
+    override val electricalLoad get() = cell.outputPower
+
+    override fun createVisual(ctx: MultipartVisualizationContext) =
+        RotorPartVisual(ctx, this, FlwModels.ALTERNATOR_BODY, FlwModels.ALTERNATOR_ROTOR)
 
     @ServerOnly
     override fun scrollScrewdriver(player: ServerPlayer, delta: Double): Boolean {
@@ -410,16 +406,6 @@ class AlternatorPart(
         builder.quantityOutput(cell.outputPower)
         builder.quantity(cell.kinetic.node.angularVelocityQuantity)
         builder.quantity(cell.thermal.thermalBody.temperature)
-    }
-
-    private data class PowerPacket(val power: Double) {
-        companion object {
-            fun serialize(packet: PowerPacket, buffer: FriendlyByteBuf) {
-                buffer.writeDouble(packet.power)
-            }
-
-            fun deserialize(buffer: FriendlyByteBuf) = PowerPacket(buffer.readDouble())
-        }
     }
 
     companion object {

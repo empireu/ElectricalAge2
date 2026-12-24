@@ -67,8 +67,7 @@ def gearbox(name, digit, big_radius):
     print(texture.save())
 
 
-def flywheel():
-    texture = Texture("block/flywheel/iron_flywheel")
+def flywheel_stand(texture):
     body = Model(texture)
 
     body.box("base", (1, 0, 1), (15, 1, 15), FRAME)
@@ -77,6 +76,13 @@ def flywheel():
         body.box(f"{name}_foot", (3, 1, z0 - 0.5), (13, 2.5, z0 + 2.5), FRAME, share="foot")
         body.box(f"{name}_post", (5.5, 2.5, z0), (10.5, 10.5, z0 + 2), CASTING, share="post")
         body.box(f"{name}_cap", (6, 10.5, z0 + 0.25), (10, 11.25, z0 + 1.75), m.metal(m.BRASS), share="cap")
+
+    return body
+
+
+def flywheel():
+    texture = Texture("block/flywheel/iron_flywheel")
+    body = flywheel_stand(texture)
 
     wheel_faces = m.radial(
         AXIS, "z",
@@ -94,6 +100,31 @@ def flywheel():
     print(body.save("flywheel/body"))
     print(rotor.save("flywheel/rotor"))
     print(inventory.save("flywheel/inventory"))
+    print(texture.save())
+
+
+def steel_flywheel():
+    """The rotor of the steel flywheel, a solid disc that gets thinner towards its rim. It uses the stand of the iron one."""
+    texture = Texture("block/flywheel/steel_flywheel", size=256)
+    blue_steel = (116, 130, 152)
+    polished = m.metal((150, 164, 184), grime=0.08, edges=False, settle=0.0)
+
+    disc_faces = m.radial(
+        AXIS, "z",
+        [(1.4, 1.2), (2.2, 0.62), (3.4, 1.14), (3.7, 0.7), (4.7, 0.98), (5.0, 0.72), (6.3, 1.1), (6.6, 0.8), (7.2, 1.25)],
+        blue_steel, rim=polished,
+    )
+
+    rotor = Model(texture)
+    rotor.box("shaft", (8 - SHAFT, 8 - SHAFT, 0), (8 + SHAFT, 8 + SHAFT, 16), SHAFT_STEEL)
+    rotor.drum("disc", AXIS, 6.9, 5.25, 10.75, disc_faces)
+    rotor.drum("web", AXIS, 4.8, 4.25, 11.75, disc_faces)
+    rotor.drum("band", AXIS, 7.05, 7.2, 8.8, m.radial(AXIS, "z", [(7.2, 0.9)], m.BRASS, rim=m.metal(m.BRASS, edges=False, settle=0.0)))
+
+    inventory = Model(texture).extend(flywheel_stand(texture), rotor)
+
+    print(rotor.save("flywheel/steel_rotor"))
+    print(inventory.save("flywheel/steel_inventory"))
     print(texture.save())
 
 
@@ -167,10 +198,12 @@ if __name__ == "__main__":
     gearbox("iron_gearbox_2", "2", 3.4)
     gearbox("iron_gearbox_4", "4", 4.6)
     flywheel()
+    steel_flywheel()
     clutch()
     hand_crank()
     item_model("iron_gearbox_2", "gearbox/iron_gearbox_2/inventory")
     item_model("iron_gearbox_4", "gearbox/iron_gearbox_4/inventory")
     item_model("iron_flywheel", "flywheel/inventory")
+    item_model("steel_flywheel", "flywheel/steel_inventory")
     item_model("friction_clutch", "clutch/inventory")
     item_model("hand_crank", "hand_crank/inventory")

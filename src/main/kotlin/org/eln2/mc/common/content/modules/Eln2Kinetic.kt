@@ -306,7 +306,7 @@ object Eln2Kinetic : ContentModule() {
     val INLINE_SHAFT_MAP = directionPoleMapPlanar(Base6Direction3d.Back, Base6Direction3d.Front)
     val INLINE_SHAFT_MASK = Base6Direction3d.Front + Base6Direction3d.Back
 
-    val IRON_FLYWHEEL_CELL = cellMemoize("iron_flywheel") {
+    private fun flywheelCell(id: String, burstAngularVelocity: Quantity<AngularVelocity>) = cellMemoize(id) {
         val mass = Quantity(1000.0, KILOGRAM)
 
         val options = FlywheelOptions(
@@ -318,7 +318,7 @@ object Eln2Kinetic : ContentModule() {
                 Quantity(1.0, NEWTON_METER)
             ),
             Quantity(6000.0, NEWTON_METER),
-            Quantity(50.0, REVOLUTION_PER_SECOND),
+            burstAngularVelocity,
             ThermalMassDefinition(ChemicalElement.Iron.asMaterial, mass = mass),
             ConnectionParameters.DEFAULT
         )
@@ -328,8 +328,16 @@ object Eln2Kinetic : ContentModule() {
         }
     }
 
+    val IRON_FLYWHEEL_CELL = flywheelCell("iron_flywheel", Quantity(50.0, REVOLUTION_PER_SECOND))
+
     val IRON_FLYWHEEL_PART = partImmediateBB("iron_flywheel", 14.0, 15.0, 16.0) {
-        FlywheelPart(it, IRON_FLYWHEEL_CELL, INLINE_SHAFT_MASK)
+        FlywheelPart(it, IRON_FLYWHEEL_CELL, INLINE_SHAFT_MASK, FlwModels.IRON_FLYWHEEL_ROTOR)
+    }
+
+    val STEEL_FLYWHEEL_CELL = flywheelCell("steel_flywheel", Quantity(95.0, REVOLUTION_PER_SECOND))
+
+    val STEEL_FLYWHEEL_PART = partImmediateBB("steel_flywheel", 14.0, 15.0, 16.0) {
+        FlywheelPart(it, STEEL_FLYWHEEL_CELL, INLINE_SHAFT_MASK, FlwModels.STEEL_FLYWHEEL_ROTOR)
     }
 
     val HAND_CRANK_CELL = cellMemoize("hand_crank") {
@@ -501,6 +509,52 @@ object Eln2Kinetic : ContentModule() {
 
     val ALTERNATOR_PART = partImmediateBB("alternator", 16.0, 16.0, 16.0) {
         AlternatorPart(it, ALTERNATOR_CELL, Base6Direction3dMask.ofRelative(Base6Direction3d.Front))
+    }
+
+    val VARIABLE_SPEED_MOTOR_OPTIONS = VariableSpeedMotorOptions(
+        load = RemoteControlledLoadOptions(
+            ratedPower = Quantity(45.0, KILO * WATT),
+            inputResistance = Quantity(0.015, OHM),
+            inputCapacitance = Quantity(0.01, FARAD),
+            minEquivalentResistance = Quantity(0.95, OHM),
+            breakdownPotential = Quantity(600.0, VOLT)
+        ),
+        node = FrictionNodeDescription(
+            Quantity(5.0, KILOGRAM_METER2),
+            0.04,
+            Quantity(0.5, NEWTON_METER),
+            Quantity(1.0, NEWTON_METER)
+        ),
+        maxTorque = Quantity(600.0, NEWTON_METER),
+        slip = Quantity(5.0, RADIAN_PER_SECOND),
+        driveEfficiency = 0.95,
+        windingLoss = Quantity(3.0, KILO * WATT),
+        linkCapacity = Quantity(9.0, KILO * JOULE),
+        defaultAngularVelocity = Quantity(104.72, RADIAN_PER_SECOND),
+        maxAngularVelocity = Quantity(20.0, REVOLUTION_PER_SECOND),
+        breakdownAngularVelocity = Quantity(40.0, REVOLUTION_PER_SECOND),
+        deratingTemperature = Quantity(110.0, CELSIUS),
+        shutdownTemperature = Quantity(140.0, CELSIUS),
+        breakdownTemperature = Quantity(155.0, CELSIUS),
+        thermalDefinition = ThermalMassDefinition(
+            ChemicalElement.Iron.asMaterial.copy(thermalConductivity = Quantity(3000.0, WATT_PER_METER_KELVIN)),
+            mass = Quantity(100.0, KILOGRAM)
+        ),
+        leakage = ConnectionParameters(conductance = Quantity(40.0, WATT_PER_KELVIN))
+    )
+
+    val VARIABLE_SPEED_MOTOR_CELL = cellMemoize("variable_speed_motor") {
+        val kineticMap = monopolarMapPlanar(Base6Direction3d.Front)
+        val electricalMap = directionPoleMapPlanar(Base6Direction3d.Left, Base6Direction3d.Right)
+        val signalMap = monopolarMapPlanar(Base6Direction3d.Back)
+
+        CellFactory {
+            VariableSpeedMotorCell(it, kineticMap, electricalMap, signalMap, VARIABLE_SPEED_MOTOR_OPTIONS)
+        }
+    }
+
+    val VARIABLE_SPEED_MOTOR_PART = partImmediateBB("variable_speed_motor", 16.0, 16.0, 16.0) {
+        VariableSpeedMotorPart(it, VARIABLE_SPEED_MOTOR_CELL, Base6Direction3dMask.ofRelative(Base6Direction3d.Front))
     }
 
     //#endregion

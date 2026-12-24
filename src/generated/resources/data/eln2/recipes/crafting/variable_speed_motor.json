@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "eln2:bearing_assembly"
+    },
+    "C": {
+      "item": "eln2:copper_coil"
+    },
+    "E": {
+      "item": "eln2:primitive_circuit"
+    },
+    "F": {
+      "item": "eln2:machine_frame"
+    },
+    "K": {
+      "item": "eln2:capacitor"
+    },
+    "R": {
+      "item": "eln2:rotor_coil_assembly"
+    },
+    "S": {
+      "tag": "forge:plates/steel"
+    }
+  },
+  "pattern": [
+    "KEK",
+    "CRC",
+    "SFB"
+  ],
+  "result": {
+    "item": "eln2:variable_speed_motor"
+  },
+  "show_notification": true
+}

@@ -88,6 +88,32 @@ class ShaftSound<P : Part>(
     }
 }
 
+class ShaftEndObject<C : Cell>(
+    cell: C,
+    description: FrictionNodeDescription,
+    maxTorque: Quantity<Torque>? = null
+) : KineticObject<C>(cell), PersistentObject {
+    val node = KineticMono()
+
+    init {
+        description.applyTo(node)
+
+        if (maxTorque != null) {
+            node.setSafeTorque(maxTorque)
+        }
+    }
+
+    override fun addNodes(builder: KineticNodeSet) {
+        builder.add(node)
+    }
+
+    override fun offerExtension(remote: KineticObject<*>): KineticExtension = node.extension
+
+    override fun saveObjectNbt() = node.saveNbt()
+
+    override fun loadObjectNbt(tag: CompoundTag) = node.loadNbt(tag)
+}
+
 class RotorInstance(
     private val visualizationContext: MultipartVisualizationContext,
     private val part: Part,
@@ -330,13 +356,14 @@ class FlywheelCell(
 class FlywheelPart(
     ci: PartCreateInfo,
     provider: RegistryObject<CellProvider<FlywheelCell>>,
-    pipelikeMask: Base6Direction3dMask
+    pipelikeMask: Base6Direction3dMask,
+    private val rotorModel: PartialModel
 ) : RotorPart<FlywheelCell>(ci, provider.get(), pipelikeMask) {
     override val rotorState: RotatingKineticState
         get() = RotatingKineticState(cell.kinetic.node.angle, cell.kinetic.node.angularVelocity)
 
     override fun createVisual(ctx: MultipartVisualizationContext) =
-        RotorPartVisual(ctx, this, FlwModels.IRON_FLYWHEEL_BODY, FlwModels.IRON_FLYWHEEL_ROTOR)
+        RotorPartVisual(ctx, this, FlwModels.IRON_FLYWHEEL_BODY, rotorModel)
 
     override fun submitDisplay(builder: ComponentDisplayList) {
         builder.quantity(cell.kinetic.node.kineticEnergyQuantity)
@@ -359,24 +386,6 @@ data class HandCrankOptions(
     val exhaustionPerPush: Float
 )
 
-class HandCrankObject(cell: HandCrankCell) : KineticObject<HandCrankCell>(cell), PersistentObject {
-    val node = KineticMono()
-
-    init {
-        cell.options.node.applyTo(node)
-    }
-
-    override fun addNodes(builder: KineticNodeSet) {
-        builder.add(node)
-    }
-
-    override fun offerExtension(remote: KineticObject<*>): KineticExtension = node.extension
-
-    override fun saveObjectNbt() = node.saveNbt()
-
-    override fun loadObjectNbt(tag: CompoundTag) = node.loadNbt(tag)
-}
-
 class HandCrankCell(
     ci: CellCreateInfo,
     override val kineticMap: MonopoleMap,
@@ -386,7 +395,7 @@ class HandCrankCell(
         get() = KineticSize.Standard
 
     @SimObject
-    val kinetic = HandCrankObject(this)
+    val kinetic = ShaftEndObject(this, options.node)
 
     @Behavior
     val breakdown = KineticBreakdownBehavior.create(options.breakdownAngularVelocity, this) {

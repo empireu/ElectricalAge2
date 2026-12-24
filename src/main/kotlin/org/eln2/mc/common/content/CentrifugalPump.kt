@@ -36,9 +36,6 @@ import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.capability.IFluidHandler
 import org.ageseries.libage.data.*
 import org.ageseries.libage.mathematics.approxEq
-import org.ageseries.libage.sim.kinetic.KineticExtension
-import org.ageseries.libage.sim.kinetic.KineticMono
-import org.ageseries.libage.sim.kinetic.KineticNodeSet
 import org.eln2.mc.*
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.AnimatedMachineVisual
@@ -56,8 +53,6 @@ import org.eln2.mc.common.network.serverToClient.sendBulkPacket
 import org.eln2.mc.common.sounds.foundation.SimpleLoopingBlockEntitySoundInstance
 import org.eln2.mc.common.sounds.foundation.SoundInfo
 import org.eln2.mc.common.sounds.foundation.SoundInstanceTickEvent
-import org.eln2.mc.extensions.loadNbt
-import org.eln2.mc.extensions.saveNbt
 import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.integration.ComponentDisplayList
 import kotlin.math.abs
@@ -117,27 +112,6 @@ data class PumpSuction(val lift: Double, val density: Double)
 
 //#region Cell
 
-class CentrifugalPumpKineticObject(cell: CentrifugalPumpCell) :
-    KineticObject<CentrifugalPumpCell>(cell), PersistentObject
-{
-    val node = KineticMono()
-
-    init {
-        cell.options.node.applyTo(node)
-        node.setSafeTorque(cell.options.maxTorque)
-    }
-
-    override fun addNodes(builder: KineticNodeSet) {
-        builder.add(node)
-    }
-
-    override fun offerExtension(remote: KineticObject<*>): KineticExtension = node.extension
-
-    override fun saveObjectNbt() = node.saveNbt()
-
-    override fun loadObjectNbt(tag: CompoundTag) = node.loadNbt(tag)
-}
-
 class CentrifugalPumpCell(
     ci: CellCreateInfo,
     override val kineticMap: MonopoleMap,
@@ -147,7 +121,7 @@ class CentrifugalPumpCell(
         get() = KineticSize.Standard
 
     @SimObject
-    val kinetic = CentrifugalPumpKineticObject(this)
+    val kinetic = ShaftEndObject(this, options.node, options.maxTorque)
 
     @Behavior
     val breakdown = KineticBreakdownBehavior.create(options.breakdownAngularVelocity, this) {

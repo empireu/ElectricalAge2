@@ -351,6 +351,16 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_shaft", has(Eln2Ingredients.IRON_SHAFT.get()))
             .save(pWriter, resource("crafting/iron_flywheel"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Kinetic.STEEL_FLYWHEEL_PART.item.get())
+            .pattern("SPS")
+            .pattern("SFS")
+            .pattern("SPS")
+            .define('S', taggedIngredient(Eln2Ingredients.STEEL_INGOT.get()))
+            .define('P', taggedIngredient(Eln2Ingredients.STEEL_PLATE.get()))
+            .define('F', Eln2Kinetic.IRON_FLYWHEEL_PART.item.get())
+            .unlockedBy("has_steel_ingot", has(Eln2Ingredients.STEEL_INGOT.get()))
+            .save(pWriter, resource("crafting/steel_flywheel"))
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Kinetic.FRICTION_CLUTCH_PART.item.get())
             .pattern("ACA")
             .pattern("SFS")
@@ -774,6 +784,20 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .define('B', Eln2Ingredients.BEARING_ASSEMBLY.get())
             .unlockedBy("has_rotor_coil_assembly", has(Eln2Ingredients.ROTOR_COIL_ASSEMBLY.get()))
             .save(pWriter, resource("crafting/alternator"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Kinetic.VARIABLE_SPEED_MOTOR_PART.item.get())
+            .pattern("KEK")
+            .pattern("CRC")
+            .pattern("SFB")
+            .define('K', Eln2Ingredients.CAPACITOR.get())
+            .define('E', Eln2Ingredients.PRIMITIVE_CIRCUIT.get())
+            .define('C', Eln2Ingredients.COPPER_COIL.get())
+            .define('R', Eln2Ingredients.ROTOR_COIL_ASSEMBLY.get())
+            .define('S', taggedIngredient(Eln2Ingredients.STEEL_PLATE.get()))
+            .define('F', Eln2Ingredients.MACHINE_FRAME.get())
+            .define('B', Eln2Ingredients.BEARING_ASSEMBLY.get())
+            .unlockedBy("has_steel_plate", has(Eln2Ingredients.STEEL_PLATE.get()))
+            .save(pWriter, resource("crafting/variable_speed_motor"))
 
         //#endregion
 
