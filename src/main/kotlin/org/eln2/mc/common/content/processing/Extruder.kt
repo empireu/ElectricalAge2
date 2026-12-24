@@ -4,7 +4,6 @@ import dev.engine_room.flywheel.api.visualization.VisualizationContext
 import dev.engine_room.flywheel.lib.instance.InstanceTypes
 import dev.engine_room.flywheel.lib.instance.TransformedInstance
 import dev.engine_room.flywheel.lib.material.Materials
-import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.core.BlockPos
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
@@ -30,12 +29,12 @@ import net.minecraftforge.registries.RegistryObject
 import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.data.WATT
 import org.ageseries.libage.mathematics.geometry.Vector3d
-import org.ageseries.libage.mathematics.map
 import org.eln2.mc.ClientOnly
 import org.eln2.mc.MODID
 import org.eln2.mc.ServerOnly
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.PartialModelHelper
+import org.eln2.mc.client.screens.ProgressSupplierMenu
 import org.eln2.mc.common.cells.foundation.CellProvider
 import org.eln2.mc.common.containers.*
 import org.eln2.mc.common.content.modules.Eln2Processing
@@ -46,7 +45,6 @@ import org.eln2.mc.common.recipes.foundation.OUTPUT_SLOT
 import org.eln2.mc.extensions.eln2StillValid
 import org.eln2.mc.extensions.recipeExists
 import org.eln2.mc.extensions.transformFacingBlock
-import org.eln2.mc.resource
 
 class ExtruderBlock<C : ProcessingCell>(cell: RegistryObject<CellProvider<C>>) : ProcessingMachineBlock<C, ExtruderBlockEntity<C>>(cell) {
     init {
@@ -152,7 +150,7 @@ class ExtruderMenu(
     val access: ContainerLevelAccess,
     val level: Level,
     val block: ExtruderBlock<*>?
-) : AbstractContainerMenu(Eln2Processing.EXTRUDER_MENU.get(), pContainerId) {
+) : AbstractContainerMenu(Eln2Processing.EXTRUDER_MENU.get(), pContainerId), ProgressSupplierMenu {
     @ServerOnly
     constructor(entity: ExtruderBlockEntity<*>, id: Int, inventory: Inventory): this(
         id,
@@ -203,34 +201,8 @@ class ExtruderMenu(
         ContainerHelper.addPlayerGrid(playerInventory, this::addSlot)
     }
 
+    override fun getProgressForRender() = containerData.progress
+
     override fun stillValid(pPlayer: Player) = this.eln2StillValid<ExtruderBlock<*>>(access, pPlayer)
     override fun quickMoveStack(pPlayer: Player, pIndex: Int) = ContainerHelper.quickMove(slots, pPlayer, pIndex)
-}
-
-class ExtruderScreen(menu: ExtruderMenu, playerInventory: Inventory, title: Component) : MyAbstractContainerScreen<ExtruderMenu>(menu, playerInventory, title) {
-    companion object {
-        private val BASE_TEXTURE = resource("textures/gui/container/extruder_base.png")
-        private val PROGRESS_TEXTURE = resource("textures/gui/container/extruder_progress.png")
-    }
-
-    override fun renderBg(pGuiGraphics: GuiGraphics, pPartialTick: Float, pMouseX: Int, pMouseY: Int) {
-        blitHelper(pGuiGraphics, BASE_TEXTURE)
-
-        pGuiGraphics.blit(
-            PROGRESS_TEXTURE,
-            leftPos, topPos,
-            0.0f,
-            0.0f,
-            map(
-                menu.containerData.progress,
-                0f,
-                1f,
-                54.0f,
-                129.0f
-            ).toInt(),
-            256,
-            256,
-            256
-        )
-    }
 }

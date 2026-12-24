@@ -1,6 +1,5 @@
 package org.eln2.mc.common.content.processing
 
-import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
@@ -21,13 +20,12 @@ import net.minecraftforge.items.ItemStackHandler
 import net.minecraftforge.registries.RegistryObject
 import org.ageseries.libage.data.Power
 import org.ageseries.libage.data.Quantity
-import org.ageseries.libage.mathematics.map
 import org.eln2.mc.ClientOnly
 import org.eln2.mc.MODID
 import org.eln2.mc.ServerOnly
+import org.eln2.mc.client.screens.ProgressSupplierMenu
 import org.eln2.mc.common.cells.foundation.CellProvider
 import org.eln2.mc.common.containers.ContainerHelper
-import org.eln2.mc.common.containers.MyAbstractContainerScreen
 import org.eln2.mc.common.containers.ProgressContainerData
 import org.eln2.mc.common.containers.SlotItemHandlerWithPlacePredicate
 import org.eln2.mc.common.containers.SlotItemHandlerWithPlacePredicateAndSkipPickupCheck
@@ -38,7 +36,6 @@ import org.eln2.mc.common.recipes.foundation.OUTPUT_SLOT
 import org.eln2.mc.extensions.eln2StillValid
 import org.eln2.mc.extensions.nextDouble
 import org.eln2.mc.extensions.recipeExists
-import org.eln2.mc.resource
 import org.joml.Vector3f
 import kotlin.math.ceil
 
@@ -173,7 +170,7 @@ class CrusherMenu(
     val containerData: ProgressContainerData,
     val access: ContainerLevelAccess,
     val level: Level,
-) : AbstractContainerMenu(Eln2Processing.CRUSHER_MENU.get(), pContainerId) {
+) : AbstractContainerMenu(Eln2Processing.CRUSHER_MENU.get(), pContainerId), ProgressSupplierMenu {
     @ServerOnly
     constructor(entity: CrusherBlockEntity<*>, id: Int, inventory: Inventory): this(
         id,
@@ -212,36 +209,9 @@ class CrusherMenu(
         ContainerHelper.addPlayerGrid(playerInventory, this::addSlot)
     }
 
+    override fun getProgressForRender() = containerData.progress
+
     override fun stillValid(pPlayer: Player) = eln2StillValid<CrusherBlock<*>>(access, pPlayer)
 
     override fun quickMoveStack(pPlayer: Player, pIndex: Int) = ContainerHelper.quickMove(slots, pPlayer, pIndex)
 }
-
-class CrusherScreen(menu: CrusherMenu, playerInventory: Inventory, title: Component) : MyAbstractContainerScreen<CrusherMenu>(menu, playerInventory, title) {
-    companion object {
-        private val BASE_TEXTURE = resource("textures/gui/container/crusher_base.png")
-        private val PROGRESS_TEXTURE = resource("textures/gui/container/crusher_progress.png")
-    }
-
-    override fun renderBg(pGuiGraphics: GuiGraphics, pPartialTick: Float, pMouseX: Int, pMouseY: Int) {
-        blitHelper(pGuiGraphics, BASE_TEXTURE)
-
-        pGuiGraphics.blit(
-            PROGRESS_TEXTURE,
-            leftPos, topPos,
-            0.0f,
-            0.0f,
-            map(
-                menu.containerData.progress,
-                0f,
-                1f,
-                53.0f,
-                121.0f
-            ).toInt(),
-            256,
-            256,
-            256
-        )
-    }
-}
-

@@ -340,8 +340,26 @@ object Eln2Processing : ContentModule() {
         }
 
         MenuScreens.register(FURNACE_MENU.get(), ::FurnaceScreen)
-        MenuScreens.register(CRUSHER_MENU.get(), ::CrusherScreen)
-        MenuScreens.register(EXTRUDER_MENU.get(), ::ExtruderScreen)
+
+        MenuScreens.register(CRUSHER_MENU.get()) { menu, inventory, title ->
+            BasicProgressScreen(
+                menu, inventory, title,
+                resource("textures/gui/container/crusher_base.png"),
+                resource("textures/gui/container/crusher_progress.png"),
+                53.0f,
+                121.0f
+            )
+        }
+
+        MenuScreens.register(EXTRUDER_MENU.get()) { menu, inventory, title ->
+            BasicProgressScreen(
+                menu, inventory, title,
+                resource("textures/gui/container/extruder_base.png"),
+                resource("textures/gui/container/extruder_progress.png"),
+                54.0f,
+                129.0f
+            )
+        }
 
         MenuScreens.register(ROLLING_MACHINE_MENU.get()) { menu, inventory, title ->
             BasicProgressScreen(
