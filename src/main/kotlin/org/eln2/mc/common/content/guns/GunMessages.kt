@@ -25,7 +25,9 @@ private fun FriendlyByteBuf.writeVector(vector: Vec3) {
 
 private fun FriendlyByteBuf.readVector() = Vec3(readDouble(), readDouble(), readDouble())
 
-private inline fun Supplier<NetworkEvent.Context>.handleOnMainThread(crossinline action: (NetworkEvent.Context) -> Unit) {
+private inline fun Supplier<NetworkEvent.Context>.handleOnMainThread(
+    crossinline action: (NetworkEvent.Context) -> Unit
+) {
     val context = get()
 
     context.enqueueWork { action(context) }

@@ -15,7 +15,13 @@ import kotlin.random.Random
 
 @ClientOnly
 class SparkSystem {
-    private class Spark(var position: Vec3, var velocity: Vec3, val lifetime: Int, val width: Float, val color: GlowColor) {
+    private class Spark(
+        var position: Vec3,
+        var velocity: Vec3,
+        val lifetime: Int,
+        val width: Float,
+        val color: GlowColor
+    ) {
         var previousPosition: Vec3 = position
         var age = 0
     }
@@ -42,7 +48,9 @@ class SparkSystem {
                 direction = direction.reverse()
             }
 
-            val velocity = direction.normalize().add(normal.scale(0.7)).scale(speed * Random.nextDouble().pow(1.4) + 0.5)
+            val velocity = direction.normalize()
+                .add(normal.scale(0.7))
+                .scale(speed * Random.nextDouble().pow(1.4) + 0.5)
 
             val lifetime = if (isHeavy) {
                 Random.nextInt(8, 34)

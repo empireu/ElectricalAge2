@@ -266,7 +266,9 @@ open class CarEntity(
         val reach = boundingBox.inflate(0.2, 0.0, 0.2).expandTowards(direction.scale(abs(speed) * TICK))
 
         val victims = level().getEntities(this, reach) {
-            it is LivingEntity && it.isAlive && it !is Player && !hasPassenger(it) && !(it is TamableAnimal && it.isTame)
+            val isPet = it is TamableAnimal && it.isTame
+
+            it is LivingEntity && it.isAlive && it !is Player && !hasPassenger(it) && !isPet
         }
 
         victims.forEach {

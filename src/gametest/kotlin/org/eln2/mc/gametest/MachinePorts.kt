@@ -36,7 +36,13 @@ import org.eln2.mc.mathematics.FacingDirection
 
 class Machine(val name: String, val cameraDistance: Double, val place: (level: ServerLevel, position: BlockPos) -> Unit)
 
-class MachinePort(val kind: String, val side: Direction, val offset: BlockPos, val position: BlockPos, val part: Part?) {
+class MachinePort(
+    val kind: String,
+    val side: Direction,
+    val offset: BlockPos,
+    val position: BlockPos,
+    val part: Part?
+) {
     override fun toString() = "$kind on the $side of the block at ${offset.x} ${offset.z}"
 }
 

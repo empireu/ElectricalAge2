@@ -689,7 +689,8 @@ abstract class VehicleEntity(
             ?: passengers.indexOf(passenger).coerceIn(options.seats.indices)
     }
 
-    private fun changeSeats(change: (CompoundTag) -> Unit) = entityData.set(SEATS, entityData.get(SEATS).copy().also(change))
+    private fun changeSeats(change: (CompoundTag) -> Unit) =
+        entityData.set(SEATS, entityData.get(SEATS).copy().also(change))
 
     override fun addPassenger(pPassenger: Entity) {
         super.addPassenger(pPassenger)
@@ -874,7 +875,9 @@ abstract class VehicleEntity(
             level().addParticle(ParticleTypes.SMALL_FLAME, engine.x, engine.y, engine.z, 0.0, 0.03, 0.0)
         }
 
-        if (fuelLevel > 0.0 && partHealth.fraction(VehiclePartOptions.FUEL_TANK) < LEAK_CONDITION && random.nextInt(4) == 0) {
+        val isLeaking = fuelLevel > 0.0 && partHealth.fraction(VehiclePartOptions.FUEL_TANK) < LEAK_CONDITION
+
+        if (isLeaking && random.nextInt(4) == 0) {
             val leak = toWorld(options.exhaust)
 
             level().addParticle(ParticleTypes.DRIPPING_HONEY, leak.x, leak.y, leak.z, 0.0, 0.0, 0.0)

@@ -136,9 +136,10 @@ object BuggyGameTests {
                 checkClose(0.0, movement.y, 1e-3, "Vertical movement")
 
                 val motionEnergy = 0.5 * !OPTIONS.mass * buggy.speed * buggy.speed
+                val leastBurned = motionEnergy / OPTIONS.vehicle.efficiency
                 val burned = FUEL_ENERGY - !buggy.fuelEnergy
 
-                checkThat(burned > motionEnergy / OPTIONS.vehicle.efficiency && burned < motionEnergy / OPTIONS.vehicle.efficiency * 1.5) {
+                checkThat(burned > leastBurned && burned < leastBurned * 1.5) {
                     "The buggy burned $burned J to get $motionEnergy J"
                 }
 

@@ -94,7 +94,12 @@ object GunEffects {
 
     private class HeldGlow(val shooter: LivingEntity, val gun: GunItem, val model: GunModel, val pose: Matrix4f)
 
-    private class FlashLight(val source: DynamicLightSource, val startTime: Long, val duration: Double, val power: Float)
+    private class FlashLight(
+        val source: DynamicLightSource,
+        val startTime: Long,
+        val duration: Double,
+        val power: Float
+    )
 
     private val slugs = Int2ObjectOpenHashMap<SlugVisual>()
     private val tracers = Int2ObjectOpenHashMap<Tracer>()
@@ -180,7 +185,9 @@ object GunEffects {
             ownerEntity = shooter
         )
 
-        lights.add(FlashLight(source, Util.getNanos(), style.flashTime * 1.6, 1.4f * style.flashSize.coerceAtMost(1.4f)))
+        val power = 1.4f * style.flashSize.coerceAtMost(1.4f)
+
+        lights.add(FlashLight(source, Util.getNanos(), style.flashTime * 1.6, power))
 
         val range = if (style.leavesTracer) {
             10.0f
@@ -228,7 +235,9 @@ object GunEffects {
                 .add(anchor.x.toDouble(), anchor.y.toDouble(), anchor.z.toDouble())
         }
 
-        return shooter.getEyePosition(partialTick).add(shooter.getViewVector(partialTick).scale(0.8)).add(0.0, -0.12, 0.0)
+        return shooter.getEyePosition(partialTick)
+            .add(shooter.getViewVector(partialTick).scale(0.8))
+            .add(0.0, -0.12, 0.0)
     }
 
     fun onShot(message: GunShotMessage) {
@@ -600,7 +609,10 @@ object GunEffects {
             )
 
             if (coreFade > 0.0f) {
-                painter.beam(viewStart, viewEnd, startWidth, endWidth, GlowColor.WHITE, coreFade * startAlpha, coreFade * endAlpha)
+                painter.beam(
+                    viewStart, viewEnd, startWidth, endWidth,
+                    GlowColor.WHITE, coreFade * startAlpha, coreFade * endAlpha
+                )
             }
         }
 
