@@ -39,6 +39,8 @@ import org.ageseries.libage.sim.ChemicalElement
 import org.ageseries.libage.utils.libageUseValidation
 import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Logger
+import org.eln2.mc.client.guns.GunClient
+import org.eln2.mc.client.guns.GunEffects
 import org.eln2.mc.client.input.KeyMappingRegistry
 import org.eln2.mc.client.overlays.OverlayRegistry
 import org.eln2.mc.client.render.FlwModels
@@ -151,6 +153,15 @@ class Eln2 {
         modEventBus.addListener(DynamicLightManager::register)
 
         forgeEventBus.addListener(DynamicLightManager::render)
+        forgeEventBus.addListener(GunClient::onClientTick)
+        forgeEventBus.addListener(GunClient::onRenderTick)
+        forgeEventBus.addListener(GunClient::onClick)
+        forgeEventBus.addListener(GunClient::onMovementInput)
+        forgeEventBus.addListener(EventPriority.LOWEST, GunClient::onComputeFieldOfView)
+        forgeEventBus.addListener(GunClient::onComputeCameraAngles)
+        forgeEventBus.addListener(GunClient::onRenderOverlay)
+        forgeEventBus.addListener(GunClient::onRenderHand)
+        forgeEventBus.addListener(GunEffects::render)
         forgeEventBus.addListener(::registerClientCommands)
 
         forgeEventBus.addListener(EventPriority.LOWEST, SpecContainerPart::renderHighlightEvent)

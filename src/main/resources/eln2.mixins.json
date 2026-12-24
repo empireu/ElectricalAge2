@@ -14,7 +14,8 @@
     "MixinDebugRenderer",
     "client.MixinItemInHandRenderer",
     "client.MixinLevelRenderer",
-    "client.MixinLocalPlayer"
+    "client.MixinLocalPlayer",
+    "client.MixinMouseHandler"
   ],
   "minVersion": "0.8"
 }

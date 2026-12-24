@@ -2,12 +2,16 @@
 
 package org.eln2.mc.common.content.modules
 
+import net.minecraft.client.gui.screens.MenuScreens
+import net.minecraft.tags.BlockTags
+import net.minecraft.world.item.Items
+import net.minecraft.world.level.block.Block
 import org.ageseries.libage.data.*
+import org.eln2.mc.common.blocks.BlockRegistry.blockAndItem
+import org.eln2.mc.common.containers.ContainerRegistry.menu
 import org.eln2.mc.common.content.CarbideLampOptions
 import org.eln2.mc.common.content.ChainsawItem
 import org.eln2.mc.common.content.ChainsawOptions
-import org.eln2.mc.common.content.CoilgunItem
-import org.eln2.mc.common.content.CoilgunOptions
 import org.eln2.mc.common.content.DivingHelmetItem
 import org.eln2.mc.common.content.DrillItem
 import org.eln2.mc.common.content.DrillModel
@@ -21,8 +25,26 @@ import org.eln2.mc.common.content.OxygenTankItem
 import org.eln2.mc.common.content.OxygenTankOptions
 import org.eln2.mc.common.content.ScrewdriverItem
 import org.eln2.mc.common.content.WrenchItem
+import org.eln2.mc.common.content.guns.AttachmentSlot
+import org.eln2.mc.common.content.guns.BallisticOptions
+import org.eln2.mc.common.content.guns.GunAccuracyOptions
+import org.eln2.mc.common.content.guns.GunAttachment
+import org.eln2.mc.common.content.guns.GunAttachmentItem
+import org.eln2.mc.common.content.guns.GunDamage
+import org.eln2.mc.common.content.guns.GunItem
+import org.eln2.mc.common.content.guns.GunOptions
+import org.eln2.mc.common.content.guns.GunRecoilOptions
+import org.eln2.mc.common.content.guns.GunSounds
+import org.eln2.mc.common.content.guns.GunTableBlock
+import org.eln2.mc.common.content.guns.GunTableMenu
+import org.eln2.mc.common.content.guns.GunTableScreen
+import org.eln2.mc.common.content.guns.LaserOptions
+import org.eln2.mc.common.content.guns.SightOptions
+import org.eln2.mc.common.content.modules.ContentManager.withSelfDrop
+import org.eln2.mc.common.content.modules.ContentManager.withTagDatagen
 import org.eln2.mc.common.items.ItemCategory
 import org.eln2.mc.common.items.ItemRegistry.item
+import org.eln2.mc.common.items.ItemRegistry.itemDefault
 import org.eln2.mc.common.sounds.SoundRegistry.soundEventVariableRange
 import org.joml.Vector3f
 
@@ -55,20 +77,146 @@ object Eln2Tools : ContentModule() {
         FlashlightItem(FLASHLIGHT_MODEL)
     }
 
-    val COILGUN_OPTIONS = CoilgunOptions(
+    val IRON_SIGHTS = item("iron_sights") {
+        GunAttachmentItem(GunAttachment(AttachmentSlot.Sight, sight = SightOptions(zoom = 1.3, hasReticle = false)))
+    }
+
+    val SCOPE = item("scope") {
+        GunAttachmentItem(GunAttachment(AttachmentSlot.Sight, sight = SightOptions(zoom = 8.0, hasReticle = true)))
+    }
+
+    val GUN_LIGHT_MODEL = FlashlightModel(
+        powerDemand = Quantity(50.0, WATT),
+        nominalIntensity = 1.0f,
+        nominalRange = 32.0f,
+        halfAngleDeg = 22.0f,
+        color = Vector3f(0.95f, 0.97f, 1.0f),
+    )
+
+    val GUN_FLASHLIGHT = item("gun_flashlight") {
+        GunAttachmentItem(GunAttachment(AttachmentSlot.Side, light = GUN_LIGHT_MODEL))
+    }
+
+    val LASER_SIGHT = item("laser_sight") {
+        GunAttachmentItem(
+            GunAttachment(
+                AttachmentSlot.Side,
+                laser = LaserOptions(range = 96.0, hipSpreadFactor = 0.55, color = 0xFF2418)
+            )
+        )
+    }
+
+    val COILGUN_SHOT_SOUND = soundEventVariableRange("coilgun.shot")
+    val RAILGUN_SHOT_SOUND = soundEventVariableRange("railgun.shot")
+    val RAILGUN_SEQUENCE_SOUND = soundEventVariableRange("railgun.sequence")
+    val GUN_CHARGING_SOUND = soundEventVariableRange("gun.charging")
+    val SLUG_PASSING_SOUND = soundEventVariableRange("gun.passing")
+    val SONIC_BOOM_SOUND = soundEventVariableRange("gun.sonic_boom")
+    val METAL_IMPACT_SOUND = soundEventVariableRange("gun.metal_impact")
+    val STONE_IMPACT_SOUND = soundEventVariableRange("gun.stone_impact")
+    val HEAVY_IMPACT_SOUND = soundEventVariableRange("gun.heavy_impact")
+
+    val COILGUN_OPTIONS = GunOptions(
         storeCapacity = Quantity(12.0, KILO * JOULE),
         chargingPower = Quantity(400.0, WATT),
         shotEnergy = Quantity(2.0, KILO * JOULE),
-        damage = 12.0,
-        reach = 64.0,
-        maximumTargets = 3,
-        pierceFactor = 0.6,
-        cooldown = 12
+        ammunition = { Items.IRON_NUGGET },
+        sequenceTicks = 0,
+        cooldownTicks = 12,
+        aimTime = Quantity(0.25, SECOND),
+        accuracy = GunAccuracyOptions(
+            hipSpread = 1.8,
+            aimedSpread = 0.16,
+            movementSpread = 0.45,
+            airborneSpread = 4.0,
+            turningSpread = 0.012,
+            shotSpread = 1.6,
+            heartbeatSpread = 1.1,
+            crouchingFactor = 0.7
+        ),
+        ballistics = BallisticOptions(
+            muzzleSpeed = Quantity(95.0, METER_PER_SECOND),
+            speedVariation = 0.012,
+            drag = 0.0022,
+            flatDistance = Quantity(40.0, METER),
+            maximumDistance = Quantity(220.0, METER),
+            damage = 12.0,
+            penetration = Quantity(4.0, MILLI * METER),
+            maximumTargets = 3,
+            pierceFactor = 0.6,
+            knockback = 0.25,
+            breaksBlocks = false
+        ),
+        damageType = GunDamage.SLUG,
+        recoil = GunRecoilOptions(
+            pitch = 2.2,
+            yaw = 0.7,
+            climb = 0.5,
+            roll = 1.3,
+            kickback = 0.13,
+            push = 0.0
+        ),
+        sounds = GunSounds(COILGUN_SHOT_SOUND, GUN_CHARGING_SOUND),
+        slots = listOf(AttachmentSlot.Sight, AttachmentSlot.Side),
+        defaultAttachments = listOf(IRON_SIGHTS)
     )
 
-    val COILGUN = item("coilgun") { CoilgunItem(COILGUN_OPTIONS) }
+    val COILGUN = item("coilgun") { GunItem(COILGUN_OPTIONS) }
 
-    val COILGUN_SHOT_SOUND = soundEventVariableRange("coilgun.shot")
+    val TUNGSTEN_SABOT = itemDefault("tungsten_sabot")
+
+    val RAILGUN_OPTIONS = GunOptions(
+        storeCapacity = Quantity(200.0, KILO * JOULE),
+        chargingPower = Quantity(2.0, KILO * WATT),
+        shotEnergy = Quantity(50.0, KILO * JOULE),
+        ammunition = TUNGSTEN_SABOT,
+        sequenceTicks = 40,
+        cooldownTicks = 50,
+        aimTime = Quantity(0.5, SECOND),
+        accuracy = GunAccuracyOptions(
+            hipSpread = 3.0,
+            aimedSpread = 0.05,
+            movementSpread = 0.8,
+            airborneSpread = 6.0,
+            turningSpread = 0.012,
+            shotSpread = 4.0,
+            heartbeatSpread = 1.2,
+            crouchingFactor = 0.6
+        ),
+        ballistics = BallisticOptions(
+            muzzleSpeed = Quantity(1900.0, METER_PER_SECOND),
+            speedVariation = 0.004,
+            drag = 0.0002,
+            flatDistance = Quantity(400.0, METER),
+            maximumDistance = Quantity(320.0, METER),
+            damage = 130.0,
+            penetration = Quantity(60.0, MILLI * METER),
+            maximumTargets = 6,
+            pierceFactor = 0.8,
+            knockback = 1.6,
+            breaksBlocks = true
+        ),
+        damageType = GunDamage.SABOT,
+        recoil = GunRecoilOptions(
+            pitch = 8.5,
+            yaw = 2.4,
+            climb = 2.6,
+            roll = 4.5,
+            kickback = 0.34,
+            push = 0.55
+        ),
+        sounds = GunSounds(RAILGUN_SHOT_SOUND, GUN_CHARGING_SOUND, RAILGUN_SEQUENCE_SOUND),
+        slots = listOf(AttachmentSlot.Sight, AttachmentSlot.Side),
+        defaultAttachments = listOf(IRON_SIGHTS)
+    )
+
+    val RAILGUN = item("railgun") { GunItem(RAILGUN_OPTIONS) }
+
+    val GUN_TABLE = blockAndItem<Block>("gun_table") { GunTableBlock() }
+        .withTagDatagen(BlockTags.MINEABLE_WITH_PICKAXE)
+        .withSelfDrop()
+
+    val GUN_TABLE_MENU = menu("gun_table", ::GunTableMenu)
 
     val CHAINSAW_OPTIONS = ChainsawOptions(
         storeCapacity = Quantity(30.0, KILO * JOULE),
@@ -118,10 +266,16 @@ object Eln2Tools : ContentModule() {
         ExoskeletonItem(EXOSKELETON_OPTIONS)
     }
 
+    override fun setupScreens() {
+        MenuScreens.register(GUN_TABLE_MENU.get(), ::GunTableScreen)
+    }
+
     init {
         assignCategory(
             ItemCategory.Gear,
-            HANDBOOK, WRENCH, SCREWDRIVER, DRILL, CHAINSAW, FLASHLIGHT, COILGUN,
+            HANDBOOK, WRENCH, SCREWDRIVER, DRILL, CHAINSAW, FLASHLIGHT,
+            COILGUN, RAILGUN, TUNGSTEN_SABOT, IRON_SIGHTS, SCOPE, GUN_FLASHLIGHT, LASER_SIGHT,
+            GUN_TABLE.item,
             EXOSKELETON, DIVING_HELMET, OXYGEN_TANK, MINERS_HELMET
         )
     }

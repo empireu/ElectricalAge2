@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": {
+      "item": "eln2:primitive_circuit"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "L": {
+      "item": "eln2:light_bulb_240v_100w"
+    },
+    "P": {
+      "tag": "forge:plates/steel"
+    }
+  },
+  "pattern": [
+    "PPP",
+    "GLC"
+  ],
+  "result": {
+    "item": "eln2:gun_flashlight"
+  },
+  "show_notification": true
+}

@@ -56,6 +56,84 @@
             }
         ]
     },
+    "railgun.shot": {
+        "sounds": [
+            {
+                "name": "eln2:railgun/shot",
+                "stream": false
+            }
+        ]
+    },
+    "railgun.sequence": {
+        "sounds": [
+            {
+                "name": "eln2:railgun/sequence",
+                "stream": false,
+                "attenuation_distance": 32
+            }
+        ]
+    },
+    "gun.charging": {
+        "sounds": [
+            {
+                "name": "eln2:gun/charging",
+                "stream": false,
+                "attenuation_distance": 12
+            }
+        ]
+    },
+    "gun.passing": {
+        "sounds": [
+            {
+                "name": "eln2:gun/passing0",
+                "stream": false
+            },
+            {
+                "name": "eln2:gun/passing1",
+                "stream": false
+            }
+        ]
+    },
+    "gun.sonic_boom": {
+        "sounds": [
+            {
+                "name": "eln2:gun/sonic_boom",
+                "stream": false
+            }
+        ]
+    },
+    "gun.metal_impact": {
+        "sounds": [
+            {
+                "name": "eln2:gun/metal_impact0",
+                "stream": false
+            },
+            {
+                "name": "eln2:gun/metal_impact1",
+                "stream": false
+            }
+        ]
+    },
+    "gun.stone_impact": {
+        "sounds": [
+            {
+                "name": "eln2:gun/stone_impact0",
+                "stream": false
+            },
+            {
+                "name": "eln2:gun/stone_impact1",
+                "stream": false
+            }
+        ]
+    },
+    "gun.heavy_impact": {
+        "sounds": [
+            {
+                "name": "eln2:gun/heavy_impact",
+                "stream": false
+            }
+        ]
+    },
     "tesla_coil.strike": {
         "sounds": [
             {

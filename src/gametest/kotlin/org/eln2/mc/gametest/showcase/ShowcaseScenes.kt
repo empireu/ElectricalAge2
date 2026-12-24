@@ -1726,57 +1726,6 @@ object ShowcaseScenes {
         }
     }
 
-    private val COILGUN = Scene(
-        "coilgun",
-        listOf(
-            Shot("first_person", Vec3(4.5, 1.62, 13.5), Vec3(4.5, 1.2, 3.0), 63) {
-                showShooter(it, CameraType.FIRST_PERSON, false)
-            },
-            Shot("behind", Vec3(4.5, 1.62, 13.5), Vec3(4.5, 1.2, 3.0), 63) {
-                showShooter(it, CameraType.THIRD_PERSON_BACK, true)
-            },
-            Shot("front", Vec3(4.5, 1.62, 13.5), Vec3(4.5, 1.2, 3.0), 63) {
-                showShooter(it, CameraType.THIRD_PERSON_FRONT, true)
-            },
-            Shot("targets", Vec3(8.0, 2.2, 8.0), Vec3(4.5, 1.0, 3.0), 30) {
-                showShooter(it, CameraType.FIRST_PERSON, true)
-            }
-        )
-    ) {
-        floor(9, 16)
-
-        for (x in 0..8) {
-            for (y in 0..3) {
-                level.setBlockAndUpdate(position(x, y, 0), Blocks.STONE_BRICKS.defaultBlockState())
-            }
-        }
-
-        level.server.setDifficulty(Difficulty.NORMAL, true)
-
-        for (z in 2..6 step 2) {
-            val target = checkNotNull(EntityType.HUSK.create(level))
-            val position = position(4, 0, z)
-
-            target.isNoAi = true
-            target.getAttribute(Attributes.MAX_HEALTH)?.baseValue = 1000.0
-            target.health = 1000.0f
-            target.moveTo(position.x + 0.5, position.y.toDouble(), position.z + 0.5, 0.0f, 0.0f)
-            level.addFreshEntity(target)
-        }
-
-        val gun = ItemStack(Eln2Tools.COILGUN.get())
-
-        Eln2Tools.COILGUN.get().setEnergy(gun, 9000.0)
-        player.setGameMode(GameType.CREATIVE)
-        player.setItemInHand(InteractionHand.MAIN_HAND, gun)
-
-        return@Scene {
-            if (level.gameTime % 3L == 0L) {
-                Eln2Tools.COILGUN.get().use(level, player, InteractionHand.MAIN_HAND)
-            }
-        }
-    }
-
     private val MINERS_HELMET = Scene(
         "miners_helmet",
         listOf(
@@ -2149,7 +2098,6 @@ object ShowcaseScenes {
         SUCTION_COLLECTOR,
         DIAMOND_PRESS,
         CHAINSAW,
-        COILGUN,
         MINERS_HELMET,
         DIVING_GEAR,
         BUCKET_ELEVATOR,
@@ -2171,5 +2119,5 @@ object ShowcaseScenes {
         RECIPE_TRANSFER,
         ADVANCEMENTS,
         DEPOSIT
-    )
+    ) + GunScenes.ALL
 }

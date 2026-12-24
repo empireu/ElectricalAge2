@@ -13,6 +13,11 @@ import org.eln2.mc.common.*
 import org.eln2.mc.common.content.DrillPowerMessage
 import org.eln2.mc.common.content.FlashlightPowerMessage
 import org.eln2.mc.common.content.ScrewdriverItem
+import org.eln2.mc.common.content.guns.GunImpactMessage
+import org.eln2.mc.common.content.guns.GunSequenceMessage
+import org.eln2.mc.common.content.guns.GunShotMessage
+import org.eln2.mc.common.content.guns.GunSwitchMessage
+import org.eln2.mc.common.content.guns.GunTriggerMessage
 import org.eln2.mc.common.grids.GridConnectionCreateMessage
 import org.eln2.mc.common.grids.GridConnectionDeleteMessage
 import org.eln2.mc.common.grids.GridConnectionUpdateRenderMessage
@@ -149,6 +154,51 @@ object Networking {
             FlashlightPowerMessage::encode,
             FlashlightPowerMessage::decode,
             FlashlightPowerMessage::handle,
+            Optional.of(NetworkDirection.PLAY_TO_CLIENT)
+        )
+
+        channel.registerMessage(
+            id(),
+            GunTriggerMessage::class.java,
+            GunTriggerMessage::encode,
+            GunTriggerMessage::decode,
+            GunTriggerMessage::handle,
+            Optional.of(NetworkDirection.PLAY_TO_SERVER)
+        )
+
+        channel.registerMessage(
+            id(),
+            GunSwitchMessage::class.java,
+            GunSwitchMessage::encode,
+            GunSwitchMessage::decode,
+            GunSwitchMessage::handle,
+            Optional.of(NetworkDirection.PLAY_TO_SERVER)
+        )
+
+        channel.registerMessage(
+            id(),
+            GunSequenceMessage::class.java,
+            GunSequenceMessage::encode,
+            GunSequenceMessage::decode,
+            GunSequenceMessage::handle,
+            Optional.of(NetworkDirection.PLAY_TO_CLIENT)
+        )
+
+        channel.registerMessage(
+            id(),
+            GunShotMessage::class.java,
+            GunShotMessage::encode,
+            GunShotMessage::decode,
+            GunShotMessage::handle,
+            Optional.of(NetworkDirection.PLAY_TO_CLIENT)
+        )
+
+        channel.registerMessage(
+            id(),
+            GunImpactMessage::class.java,
+            GunImpactMessage::encode,
+            GunImpactMessage::decode,
+            GunImpactMessage::handle,
             Optional.of(NetworkDirection.PLAY_TO_CLIENT)
         )
 

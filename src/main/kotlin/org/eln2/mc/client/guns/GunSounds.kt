@@ -1,0 +1,157 @@
+package org.eln2.mc.client.guns
+
+import net.minecraft.client.Minecraft
+import net.minecraft.client.multiplayer.ClientLevel
+import net.minecraft.client.player.AbstractClientPlayer
+import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance
+import net.minecraft.client.resources.sounds.SoundInstance
+import net.minecraft.sounds.SoundEvent
+import net.minecraft.sounds.SoundSource
+import net.minecraft.util.Mth
+import net.minecraft.world.entity.LivingEntity
+import org.eln2.mc.ClientOnly
+import org.eln2.mc.common.content.guns.GunItem
+import java.util.UUID
+
+@ClientOnly
+class GunSequenceSound(private val shooter: LivingEntity, event: SoundEvent) :
+    AbstractTickableSoundInstance(event, SoundSource.PLAYERS, SoundInstance.createUnseededRandom())
+{
+    init {
+        volume = 1.6f
+        follow()
+    }
+
+    private fun follow() {
+        x = shooter.x
+        y = shooter.eyeY
+        z = shooter.z
+    }
+
+    override fun tick() {
+        if (shooter.isRemoved) {
+            stop()
+            return
+        }
+
+        follow()
+    }
+}
+
+@ClientOnly
+class GunChargingSound(private val player: AbstractClientPlayer, event: SoundEvent) :
+    AbstractTickableSoundInstance(event, SoundSource.PLAYERS, SoundInstance.createUnseededRandom())
+{
+    var charge = 0.0
+
+    private var target = 0.0f
+
+    init {
+        looping = true
+        delay = 0
+        volume = 0.01f
+        follow()
+    }
+
+    fun setActive(isActive: Boolean) {
+        target = if (isActive) {
+            FULL_VOLUME
+        }
+        else {
+            0.0f
+        }
+    }
+
+    private fun follow() {
+        x = player.x
+        y = player.y + 1.0
+        z = player.z
+        pitch = (0.75 + 0.55 * charge).toFloat()
+    }
+
+    override fun tick() {
+        volume = Mth.approach(volume, target, FADE_STEP)
+
+        if (player.isRemoved || (volume <= 0.0f && target <= 0.0f)) {
+            stop()
+            return
+        }
+
+        follow()
+    }
+
+    companion object {
+        private const val FULL_VOLUME = 0.55f
+        private const val FADE_STEP = 0.07f
+    }
+}
+
+@ClientOnly
+object GunChargingSounds {
+    private const val CHARGING_TIMEOUT = 14
+
+    private class Charging(val gun: GunItem, var energy: Double) {
+        var ticksSinceIncrease = CHARGING_TIMEOUT
+        var sound: GunChargingSound? = null
+    }
+
+    private val states = HashMap<UUID, Charging>()
+
+    fun clear() = states.clear()
+
+    fun isCharging(player: AbstractClientPlayer) =
+        (states[player.uuid]?.ticksSinceIncrease ?: CHARGING_TIMEOUT) < CHARGING_TIMEOUT
+
+    fun tick(level: ClientLevel) {
+        val seen = HashSet<UUID>()
+
+        for (player in level.players()) {
+            val stack = player.mainHandItem
+            val gun = stack.item as? GunItem ?: continue
+            val energy = gun.getEnergy(stack)
+            var state = states[player.uuid]
+
+            seen.add(player.uuid)
+
+            if (state?.gun !== gun) {
+                state?.sound?.setActive(false)
+                state = Charging(gun, energy)
+                states[player.uuid] = state
+            }
+
+            update(player, state!!, energy)
+        }
+
+        states.entries.removeIf { (uuid, state) ->
+            if (uuid !in seen) {
+                state.sound?.setActive(false)
+            }
+
+            uuid !in seen
+        }
+    }
+
+    private fun update(player: AbstractClientPlayer, state: Charging, energy: Double) {
+        if (energy > state.energy) {
+            state.ticksSinceIncrease = 0
+        }
+        else {
+            state.ticksSinceIncrease++
+        }
+
+        state.energy = energy
+
+        val capacity = !state.gun.options.storeCapacity
+        val isActive = state.ticksSinceIncrease < CHARGING_TIMEOUT && energy < capacity * 0.999
+
+        if (isActive && state.sound?.isStopped != false) {
+            state.sound = GunChargingSound(player, state.gun.options.sounds.charging.get()).also {
+                it.charge = energy / capacity
+                Minecraft.getInstance().soundManager.queueTickingSound(it)
+            }
+        }
+
+        state.sound?.setActive(isActive)
+        state.sound?.charge = energy / capacity
+    }
+}

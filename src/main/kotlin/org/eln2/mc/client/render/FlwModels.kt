@@ -431,6 +431,15 @@ object FlwModels {
     val FERTILIZER_PLANT_REACTOR = partialBlock("fertilizer_plant/reactor")
     val FERTILIZER_PLANT_PISTON = partialBlock("fertilizer_plant/piston")
 
+    val COILGUN = partialBlock("gun/coilgun")
+    val COILGUN_LAMPS = List(3) { partialBlock("gun/coilgun_lamp_$it") }
+    val RAILGUN = partialBlock("gun/railgun")
+    val RAILGUN_LAMPS = List(4) { partialBlock("gun/railgun_lamp_$it") }
+    val IRON_SIGHTS = partialBlock("gun/iron_sights")
+    val SCOPE = partialBlock("gun/scope")
+    val GUN_FLASHLIGHT = partialBlock("gun/flashlight")
+    val LASER_SIGHT = partialBlock("gun/laser_sight")
+
     fun partialBlock(path: String): PartialModel = PartialModel.of(resource("block/$path"))
     fun polarBlock(path: String): PolarModel = PolarModel(resource("block/$path"))
 

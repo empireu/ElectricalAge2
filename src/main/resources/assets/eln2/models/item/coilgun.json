@@ -1,3 +1,87 @@
 {
-    "parent": "eln2:block/coilgun"
+    "parent": "builtin/entity",
+    "textures": {
+        "particle": "eln2:block/gun/coilgun"
+    },
+    "display": {
+        "thirdperson_righthand": {
+            "translation": [
+                0,
+                0.6,
+                1.0
+            ],
+            "scale": [
+                0.72,
+                0.72,
+                0.72
+            ]
+        },
+        "thirdperson_lefthand": {
+            "translation": [
+                0,
+                0.6,
+                1.0
+            ],
+            "scale": [
+                0.72,
+                0.72,
+                0.72
+            ]
+        },
+        "firstperson_righthand": {
+            "scale": [
+                0.62,
+                0.62,
+                0.62
+            ]
+        },
+        "firstperson_lefthand": {
+            "scale": [
+                0.62,
+                0.62,
+                0.62
+            ]
+        },
+        "ground": {
+            "translation": [
+                0,
+                3,
+                0
+            ],
+            "scale": [
+                0.45,
+                0.45,
+                0.45
+            ]
+        },
+        "gui": {
+            "rotation": [
+                20,
+                125,
+                0
+            ],
+            "translation": [
+                0,
+                0.4,
+                0
+            ],
+            "scale": [
+                0.6,
+                0.6,
+                0.6
+            ]
+        },
+        "fixed": {
+            "rotation": [
+                0,
+                90,
+                0
+            ],
+            "scale": [
+                0.675,
+                0.675,
+                0.675
+            ]
+        }
+    }
 }

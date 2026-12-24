@@ -1,0 +1,19 @@
+{
+    "variants": {
+        "facing=north": {
+            "model": "eln2:block/gun/gun_table"
+        },
+        "facing=east": {
+            "model": "eln2:block/gun/gun_table",
+            "y": 90
+        },
+        "facing=south": {
+            "model": "eln2:block/gun/gun_table",
+            "y": 180
+        },
+        "facing=west": {
+            "model": "eln2:block/gun/gun_table",
+            "y": 270
+        }
+    }
+}

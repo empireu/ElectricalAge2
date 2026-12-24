@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": {
+      "tag": "forge:plates/bronze"
+    },
+    "P": {
+      "tag": "forge:plates/copper"
+    },
+    "T": {
+      "item": "eln2:tungsten_filament"
+    }
+  },
+  "pattern": [
+    " T ",
+    "BTB",
+    " P "
+  ],
+  "result": {
+    "count": 4,
+    "item": "eln2:tungsten_sabot"
+  },
+  "show_notification": true
+}

@@ -11,7 +11,6 @@ import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.level.Level
 import net.minecraft.server.level.ServerPlayer
-import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Item
@@ -22,20 +21,20 @@ import org.ageseries.libage.data.*
 import org.ageseries.libage.mathematics.approxEq
 import net.minecraftforge.network.NetworkEvent
 import org.eln2.mc.client.dynamicLight.DynamicLightManager
+import org.eln2.mc.client.render.foundation.HandAnchor
+import org.eln2.mc.client.render.foundation.HandAnchors
+import org.eln2.mc.common.content.guns.GunAttachments
+import org.eln2.mc.common.content.guns.GunItem
 import org.eln2.mc.common.network.Networking
 import org.eln2.mc.client.dynamicLight.DynamicLightSource
 import org.joml.Vector3f
 import net.minecraft.world.phys.Vec3
-import com.mojang.blaze3d.vertex.PoseStack
 import net.minecraft.Util
 import net.minecraft.util.Mth
 import net.minecraft.world.InteractionHand
-import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.HumanoidArm
-import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.level.ClipContext
 import net.minecraft.world.phys.HitResult
-import net.minecraftforge.client.ForgeHooksClient
 import java.util.*
 import java.util.function.Supplier
 import kotlin.math.cos
@@ -60,12 +59,12 @@ data class FlashlightModel(
 )
 
 /**
- * Per-player power consumer for the [FlashlightItem]. Created when a flashlight is held, destroyed when it leaves the player's hands.
+ * Per-player power consumer for a held flashlight. Created when a flashlight is held, destroyed when it leaves the player's hands.
  * Reports a constant demand to [PlayerPowerManager] while active. The granted/demand fraction modulates the flashlight's intensity and range.
  * */
 private class FlashlightPowerConsumer(
     private val player: ServerPlayer,
-    private val flashlight: FlashlightItem,
+    val flashlight: FlashlightModel,
 ) : InventoryPowerConsumer {
     override val priority = InventoryPowerPriority.Low
 
@@ -81,10 +80,10 @@ private class FlashlightPowerConsumer(
         private set
 
     override fun powerDemand(): Quantity<Power> {
-        if (!isHoldingFlashlight(player, flashlight)) {
+        if (findHeldLight(player) !== flashlight) {
             return Quantity(0.0, WATT)
         }
-        return flashlight.flashlightModel.powerDemand
+        return flashlight.powerDemand
     }
 
     override fun receivePower(granted: Quantity<Energy>): Quantity<Energy> {
@@ -107,9 +106,13 @@ private class FlashlightPowerConsumer(
     }
 }
 
-private fun isHoldingFlashlight(player: Player, flashlight: FlashlightItem): Boolean {
-    return player.mainHandItem.item === flashlight || player.offhandItem.item === flashlight
+private fun lightOf(stack: ItemStack): FlashlightModel? = when (val item = stack.item) {
+    is FlashlightItem -> item.flashlightModel
+    is GunItem -> GunAttachments.light(stack)
+    else -> null
 }
+
+private fun findHeldLight(player: Player) = lightOf(player.mainHandItem) ?: lightOf(player.offhandItem)
 
 /**
  * An electrically-powered flashlight. Draws energy from [PowerCellItem]s in the player's inventory via [PlayerPowerManager].
@@ -138,6 +141,8 @@ class FlashlightItem(val flashlightModel: FlashlightModel) : Item(Properties().s
         )
     }
     companion object {
+        val LENS_POSITION = Vector3f(0.85f, 0.85f, 0.5f)
+
         private const val DT = 1.0 / 20.0
         private const val SYNC_INTERVAL_TICKS = 5
 
@@ -159,19 +164,22 @@ class FlashlightItem(val flashlightModel: FlashlightModel) : Item(Properties().s
          * Manages the flashlight power consumer lifecycle and syncs the fraction to tracking players.
          * */
         fun onPlayerTickEnd(player: ServerPlayer) {
-            val holdingFlashlight = findHeldFlashlight(player)
+            val heldLight = findHeldLight(player)
 
-            if (holdingFlashlight == null) {
+            if (heldLight == null || consumers[player.uuid]?.flashlight.let { it != null && it !== heldLight }) {
                 consumers.remove(player.uuid)?.let {
                     PlayerPowerManager.unregisterConsumer(player, it)
                 }
                 syncTickCounters.remove(player.uuid)
+            }
+
+            if (heldLight == null) {
                 return
             }
 
             val consumer = consumers[player.uuid]
             if (consumer == null) {
-                val newConsumer = FlashlightPowerConsumer(player, holdingFlashlight)
+                val newConsumer = FlashlightPowerConsumer(player, heldLight)
                 consumers[player.uuid] = newConsumer
                 PlayerPowerManager.registerConsumer(player, newConsumer)
                 return
@@ -189,15 +197,9 @@ class FlashlightItem(val flashlightModel: FlashlightModel) : Item(Properties().s
             }
         }
 
-        private fun findHeldFlashlight(player: ServerPlayer): FlashlightItem? {
-            val mainHand = player.mainHandItem.item as? FlashlightItem
-            if (mainHand != null) {
-                return mainHand
-            }
-            return player.offhandItem.item as? FlashlightItem
-        }
+        private class HeldLightSource(val flashlight: FlashlightModel, val source: DynamicLightSource)
 
-        private val clientLightSources = HashMap<UUID, DynamicLightSource>()
+        private val clientLightSources = HashMap<UUID, HeldLightSource>()
         private var updateCallbackRegistered = false
 
         /**
@@ -216,12 +218,12 @@ class FlashlightItem(val flashlightModel: FlashlightModel) : Item(Properties().s
          * */
         fun clearClient() {
             requireIsOnRenderThread()
-            for (source in clientLightSources.values) {
-                DynamicLightManager.removeLightSource(source)
+            for (light in clientLightSources.values) {
+                DynamicLightManager.removeLightSource(light.source)
             }
             clientLightSources.clear()
             FlashlightPowerMessage.clearClient()
-            FlashlightHandAnchors.clear()
+            HandAnchors.clear()
         }
 
         /**
@@ -233,24 +235,26 @@ class FlashlightItem(val flashlightModel: FlashlightModel) : Item(Properties().s
             val seenPlayers = HashSet<UUID>()
 
             for (player in level.players()) {
-                val flashlight = findHeldFlashlightClient(player) ?: continue
+                val flashlight = findHeldLight(player) ?: continue
                 val uuid = player.uuid
                 seenPlayers.add(uuid)
 
-                if (!clientLightSources.containsKey(uuid)) {
-                    val source = createClientLightSource(player, flashlight)
-                    clientLightSources[uuid] = source
+                var light = clientLightSources[uuid]
+
+                if (light?.flashlight !== flashlight) {
+                    light?.let { DynamicLightManager.removeLightSource(it.source) }
+                    light = HeldLightSource(flashlight, createClientLightSource(player, flashlight))
+                    clientLightSources[uuid] = light
                 }
 
-                val source = clientLightSources[uuid]!!
                 val fraction = FlashlightPowerMessage.getClientFraction(uuid)
-                applyFraction(source, flashlight, fraction)
+                applyFraction(light!!.source, flashlight, fraction)
             }
 
             val removed = ArrayList<UUID>()
-            for ((uuid, source) in clientLightSources) {
+            for ((uuid, light) in clientLightSources) {
                 if (uuid !in seenPlayers) {
-                    DynamicLightManager.removeLightSource(source)
+                    DynamicLightManager.removeLightSource(light.source)
                     removed.add(uuid)
                 }
             }
@@ -259,19 +263,10 @@ class FlashlightItem(val flashlightModel: FlashlightModel) : Item(Properties().s
             }
         }
 
-        private fun findHeldFlashlightClient(player: AbstractClientPlayer): FlashlightItem? {
-            val mainHand = player.mainHandItem.item as? FlashlightItem
-            if (mainHand != null) {
-                return mainHand
-            }
-            return player.offhandItem.item as? FlashlightItem
-        }
-
         private fun createClientLightSource(
             player: AbstractClientPlayer,
-            flashlight: FlashlightItem,
+            model: FlashlightModel,
         ): DynamicLightSource {
-            val model = flashlight.flashlightModel
             val pose = FlashlightClientPose(player, model.nominalRange.toDouble())
             return DynamicLightManager.createLightSource(
                 poseUpdater = pose::compute,
@@ -283,81 +278,11 @@ class FlashlightItem(val flashlightModel: FlashlightModel) : Item(Properties().s
             )
         }
 
-        private fun applyFraction(source: DynamicLightSource, flashlight: FlashlightItem, fraction: Float) {
-            val model = flashlight.flashlightModel
+        private fun applyFraction(source: DynamicLightSource, model: FlashlightModel, fraction: Float) {
             val smoothFraction = smoothstep(fraction.toDouble()).toFloat()
             source.intensity = model.nominalIntensity * smoothFraction
             source.range = model.nominalRange * (0.3f + 0.7f * smoothFraction)
         }
-    }
-}
-
-object FlashlightHandAnchors {
-    private const val MAXIMUM_ANCHOR_AGE_FRAMES = 2L
-    private const val PRUNE_THRESHOLD = 64
-
-    private val lensModelPosition = Vector3f(0.85f, 0.85f, 0.5f)
-    private val anchors = HashMap<Long, HandAnchor>()
-
-    private class HandAnchor(val viewPosition: Vector3f, val frameIndex: Long)
-
-    fun capture(
-        entity: LivingEntity,
-        stack: ItemStack,
-        context: ItemDisplayContext,
-        leftHand: Boolean,
-        poseStack: PoseStack,
-    ) {
-        if (stack.item !is FlashlightItem) {
-            return
-        }
-
-        val isThirdPersonHand = context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND ||
-            context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND
-
-        if (!context.firstPerson() && !(isThirdPersonHand && DynamicLightManager.isRenderingLevelEntities)) {
-            return
-        }
-
-        val modelSeed = entity.id + context.ordinal
-        val model = Minecraft.getInstance().itemRenderer.getModel(stack, entity.level(), entity, modelSeed)
-        val lensTransform = PoseStack()
-        lensTransform.mulPoseMatrix(poseStack.last().pose())
-        ForgeHooksClient.handleCameraTransforms(lensTransform, model, context, leftHand)
-        lensTransform.translate(-0.5f, -0.5f, -0.5f)
-
-        val arm = if (leftHand) HumanoidArm.LEFT else HumanoidArm.RIGHT
-        val hand = if (arm == entity.mainArm) InteractionHand.MAIN_HAND else InteractionHand.OFF_HAND
-        val viewPosition = lensTransform.last().pose().transformPosition(Vector3f(lensModelPosition))
-
-        if (anchors.size > PRUNE_THRESHOLD) {
-            anchors.values.removeIf { isStale(it) }
-        }
-
-        anchors[anchorKey(entity, hand)] = HandAnchor(viewPosition, DynamicLightManager.frameIndex)
-    }
-
-    fun cameraRelativePosition(entity: Entity, hand: InteractionHand): Vector3f? {
-        val anchor = anchors[anchorKey(entity, hand)] ?: return null
-
-        if (isStale(anchor)) {
-            return null
-        }
-
-        return DynamicLightManager.cameraRelativeFromView(anchor.viewPosition)
-    }
-
-    fun clear() {
-        anchors.clear()
-    }
-
-    private fun isStale(anchor: HandAnchor): Boolean {
-        return DynamicLightManager.frameIndex - anchor.frameIndex > MAXIMUM_ANCHOR_AGE_FRAMES
-    }
-
-    private fun anchorKey(entity: Entity, hand: InteractionHand): Long {
-        val handIndex = if (hand == InteractionHand.MAIN_HAND) 0L else 1L
-        return (entity.id.toLong() shl 1) or handIndex
     }
 }
 
@@ -368,7 +293,7 @@ private class FlashlightClientPose(private val player: AbstractClientPlayer, pri
     fun compute(partialTick: Float): Pair<Vec3, Vec3> {
         val eyePosition = player.getEyePosition(partialTick)
         val lookDirection = player.getViewVector(partialTick)
-        val isInMainHand = player.mainHandItem.item is FlashlightItem
+        val isInMainHand = lightOf(player.mainHandItem) != null
         val hand = if (isInMainHand) InteractionHand.MAIN_HAND else InteractionHand.OFF_HAND
         val handPosition = keepOutOfBlocks(eyePosition, findHandPosition(hand, eyePosition, lookDirection, partialTick))
         val target = eyePosition.add(lookDirection.scale(updateConvergenceDistance(eyePosition, partialTick)))
@@ -387,7 +312,7 @@ private class FlashlightClientPose(private val player: AbstractClientPlayer, pri
         lookDirection: Vec3,
         partialTick: Float,
     ): Vec3 {
-        val anchor = FlashlightHandAnchors.cameraRelativePosition(player, hand)
+        val anchor = HandAnchors.cameraRelativePosition(player, hand, HandAnchor.Light)
 
         if (anchor != null) {
             val cameraPosition = Minecraft.getInstance().gameRenderer.mainCamera.position

@@ -50,6 +50,8 @@ import org.ageseries.libage.data.classify
 import org.ageseries.libage.utils.Stopwatch
 import org.ageseries.libage.utils.putUnique
 import org.eln2.mc.*
+import org.eln2.mc.client.guns.GunClient
+import org.eln2.mc.client.guns.GunEffects
 import org.eln2.mc.client.render.DebugVisualizer
 import org.eln2.mc.client.dynamicLight.DynamicLightManager
 import org.eln2.mc.client.render.foundation.MyColor
@@ -61,6 +63,8 @@ import org.eln2.mc.common.cells.foundation.SimulationExecutionSubgraph
 import org.eln2.mc.common.content.*
 import org.eln2.mc.common.content.fluid.BucketFluidInteraction
 import org.eln2.mc.common.content.fluid.FluidPipeNetworkManager
+import org.eln2.mc.common.content.guns.GunProjectiles
+import org.eln2.mc.common.content.guns.GunShooters
 import org.eln2.mc.common.content.modules.ContentManager
 import org.eln2.mc.common.content.modules.Eln2Ingredients
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
@@ -495,6 +499,16 @@ object ForgeEvents {
     }
 
     @SubscribeEvent @JvmStatic
+    fun onLevelTick(event: TickEvent.LevelTickEvent) {
+        val level = event.level as? ServerLevel
+            ?: return
+
+        if (event.phase == TickEvent.Phase.END) {
+            GunProjectiles.onLevelTickEnd(level)
+        }
+    }
+
+    @SubscribeEvent @JvmStatic
     fun onPlayerWatch(event: ChunkWatchEvent.Watch) {
         GhostLightServer.playerWatch(event.level, event.player, event.pos)
         GridConnectionManagerServer.playerWatch(event.level, event.player, event.pos)
@@ -524,6 +538,8 @@ object ForgeEvents {
         FlashlightItem.clearAll()
         ExoskeletonItem.clearAll()
         ChargedItem.clearAll()
+        GunShooters.clearAll()
+        GunProjectiles.clearAll()
     }
 
     private fun scheduleWorldTrackingEventServer(event: BlockEvent, handler: (ServerLevel, BlockPos) -> Unit) {
@@ -564,6 +580,8 @@ object ForgeEvents {
             FlashlightPowerMessage.reset()
             FlashlightItem.clearClient()
             MinersHelmetItem.clearClient()
+            GunClient.clear()
+            GunEffects.clear()
             DynamicLightManager.clear()
         }
     }
@@ -584,6 +602,7 @@ object ForgeEvents {
             ExoskeletonItem.onPlayerTickEnd(player)
             MinersHelmetItem.onPlayerTickEnd(player)
             ChargedItem.onPlayerTickEnd(player)
+            GunShooters.onPlayerTickEnd(player)
         }
     }
 
@@ -630,6 +649,7 @@ object ForgeEvents {
             FlashlightItem.clearPlayer(player.uuid)
             ExoskeletonItem.clearPlayer(player.uuid)
             ChargedItem.clearPlayer(player.uuid)
+            GunShooters.clearPlayer(player.uuid)
         }
     }
 
@@ -642,6 +662,7 @@ object ForgeEvents {
             FlashlightItem.clearPlayer(player.uuid)
             ExoskeletonItem.clearPlayer(player.uuid)
             ChargedItem.clearPlayer(player.uuid)
+            GunShooters.clearPlayer(player.uuid)
         }
     }
 
@@ -654,6 +675,7 @@ object ForgeEvents {
             FlashlightItem.clearPlayer(player.uuid)
             ExoskeletonItem.clearPlayer(player.uuid)
             ChargedItem.clearPlayer(player.uuid)
+            GunShooters.clearPlayer(player.uuid)
             Networking.send(DrillPowerMessage(0.0f), player)
         }
     }
@@ -667,6 +689,7 @@ object ForgeEvents {
             FlashlightItem.clearPlayer(player.uuid)
             ExoskeletonItem.clearPlayer(player.uuid)
             ChargedItem.clearPlayer(player.uuid)
+            GunShooters.clearPlayer(player.uuid)
             Networking.send(DrillPowerMessage(0.0f), player)
         }
     }
@@ -680,6 +703,7 @@ object ForgeEvents {
             FlashlightItem.clearPlayer(player.uuid)
             ExoskeletonItem.clearPlayer(player.uuid)
             ChargedItem.clearPlayer(player.uuid)
+            GunShooters.clearPlayer(player.uuid)
             Networking.send(DrillPowerMessage(0.0f), player)
         }
     }

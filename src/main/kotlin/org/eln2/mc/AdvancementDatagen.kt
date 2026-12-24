@@ -214,7 +214,9 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         obtain("steel_flywheel", steel, item("steel_flywheel"))
         obtain("exoskeleton", steel, item("exoskeleton"))
         obtain("miners_helmet", steel, item("miners_helmet"))
-        obtain("coilgun", steel, item("coilgun"))
+        val coilgun = obtain("coilgun", steel, item("coilgun"))
+
+        obtain("railgun", coilgun, item("railgun"), frame = FrameType.GOAL)
         obtain("chainsaw", steel, item("chainsaw"))
         obtain("diamond_press", steel, item("diamond_press"), frame = FrameType.GOAL)
 
