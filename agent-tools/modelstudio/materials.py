@@ -200,6 +200,24 @@ def wood(color=WOOD):
     return paint
 
 
+BRICK_COLORS = np.array([(150, 74, 54), (162, 84, 60), (138, 66, 50), (156, 88, 68)], dtype=float)
+MORTAR = (104, 92, 84)
+
+
+def bricks(surface):
+    """Courses of 2 pixels with mortar between them, which continue around the corners."""
+    across = surface.position[..., 0] if surface.face in ("north", "south", "up", "down") else surface.position[..., 2]
+    along = surface.position[..., 2] if surface.face in ("up", "down") else surface.position[..., 1]
+    course = np.floor(along / 2.0)
+    shifted = across + 2.0 * (course % 2)
+    brick = np.floor(shifted / 4.0)
+    pick = ((course * 7 + brick * 13 + 3) % len(BRICK_COLORS)).astype(int)
+    colors = BRICK_COLORS[pick] * (1.0 + grain(surface, 0.07))[..., None]
+    mortar = (along - course * 2.0 < 0.5) | (shifted - brick * 4.0 < 0.5)
+    colors[mortar] = np.array(MORTAR, dtype=float)
+    return colors
+
+
 def painted(color, chips=0.06, **options):
     """Paint over iron, worn through at the edges."""
     base = metal(color, **options)

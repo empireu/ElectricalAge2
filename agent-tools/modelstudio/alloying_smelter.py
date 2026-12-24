@@ -3,8 +3,6 @@
 python agent-tools/modelstudio/alloying_smelter.py
 """
 
-import numpy as np
-
 import materials as m
 from studio import DISPLAY, Model, Texture, facing_blockstate, item_model
 
@@ -18,21 +16,6 @@ FIRE = (255, 160, 48)
 MELT = (255, 186, 74)
 COALS = (70, 40, 32)
 COLD_MELT = (126, 112, 92)
-BRICK_COLORS = np.array([(150, 74, 54), (162, 84, 60), (138, 66, 50), (156, 88, 68)], dtype=float)
-
-
-def bricks(surface):
-    """Courses of 2 pixels with mortar between them, which continue around the corners."""
-    across = surface.position[..., 0] if surface.face in ("north", "south", "up", "down") else surface.position[..., 2]
-    along = surface.position[..., 2] if surface.face in ("up", "down") else surface.position[..., 1]
-    course = np.floor(along / 2.0)
-    shifted = across + 2.0 * (course % 2)
-    brick = np.floor(shifted / 4.0)
-    pick = ((course * 7 + brick * 13 + 3) % len(BRICK_COLORS)).astype(int)
-    colors = BRICK_COLORS[pick] * (1.0 + m.grain(surface, 0.07))[..., None]
-    mortar = (along - course * 2.0 < 0.5) | (shifted - brick * 4.0 < 0.5)
-    colors[mortar] = np.array((104, 92, 84), dtype=float)
-    return colors
 
 
 def smelter(texture, is_lit):
@@ -41,7 +24,7 @@ def smelter(texture, is_lit):
     fire = m.metal(FIRE if is_lit else COALS, grime=0.4, rough=0.12, edges=False, settle=0.0)
     melt = m.metal(MELT if is_lit else COLD_MELT, grime=0.2, rough=0.05, edges=False, settle=0.0)
     model.box("plinth", (0.4, 0, 0.4), (15.6, 2, 15.6), STONE)
-    model.box("hearth", (1.4, 2, 1.4), (14.6, 9.6, 14), bricks)
+    model.box("hearth", (1.4, 2, 1.4), (14.6, 9.6, 14), m.bricks)
     model.box("slab", (0.8, 9.6, 0.8), (15.2, 11, 14.6), STONE)
 
     for name, x, z in (("a", 1, 1), ("b", 13.4, 1), ("c", 1, 12.8), ("d", 13.4, 12.8)):
@@ -67,7 +50,7 @@ def smelter(texture, is_lit):
     model.box("hook_right", (2.4, 11, 8.6), (3.4, 14, 10.2), FRAME, share="hook")
     model.box("hook_left", (12.6, 11, 8.6), (13.6, 14, 10.2), FRAME, share="hook")
 
-    model.box("chimney", (5, 11, 1), (11, 15, 4.4), bricks)
+    model.box("chimney", (5, 11, 1), (11, 15, 4.4), m.bricks)
     model.box("chimney_cap", (4.5, 15, 0.6), (11.5, 16, 4.8), m.by_face(STONE, up=STONE))
     model.box("chimney_hole", (6, 15.98, 1.6), (10, 16.02, 3.8), SOOT)
     return model
