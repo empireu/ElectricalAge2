@@ -145,7 +145,7 @@ object ContainerHelper {
                         if (toTransfer > 0) {
                             target.count += toTransfer
                             sourceStack.count -= toTransfer
-                            slot.setChanged()
+                            slot.set(target)
                         }
                     }
                 }
@@ -182,7 +182,7 @@ object ContainerHelper {
         }
 
         if (sourceStack.count != sourceSize) {
-            pSourceSlot.setChanged()
+            pSourceSlot.set(sourceStack)
             return true
         }
 
