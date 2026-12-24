@@ -99,7 +99,7 @@ object ExoskeletonGameTests {
             .thenSucceed()
     }
 
-    @GameTest(template = ARENA, timeoutTicks = 1500)
+    @GameTest(template = ARENA, timeoutTicks = 1500, batch = LONG_BATCH)
     @JvmStatic
     fun exoskeletonPaysForWalkingFromThePowerCells(helper: GameTestHelper) {
         val player = helper.placeWearer(2)
@@ -137,7 +137,7 @@ object ExoskeletonGameTests {
             .thenSucceed()
     }
 
-    @GameTest(template = ARENA, timeoutTicks = 1500)
+    @GameTest(template = ARENA, timeoutTicks = 1500, batch = LONG_BATCH)
     @JvmStatic
     fun exoskeletonSoftensFallsWhileItHasEnergy(helper: GameTestHelper) {
         val player = helper.placeWearer(2)

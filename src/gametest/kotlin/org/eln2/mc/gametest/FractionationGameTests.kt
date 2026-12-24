@@ -434,19 +434,19 @@ object FractionationGameTests {
             .thenSucceed()
     }
 
-    @GameTest(template = ARENA, timeoutTicks = 7100)
+    @GameTest(template = ARENA, timeoutTicks = 7100, batch = LONG_BATCH)
     @JvmStatic
     fun coolingFanKeepsTheColumnAtFullSpeed(helper: GameTestHelper) = helper.measureSteadyRate(hasFan = true) {
         checkThat(it > 1.3) { "The column only processes $it mB/s with a fan" }
     }
 
-    @GameTest(template = ARENA, timeoutTicks = 7100)
+    @GameTest(template = ARENA, timeoutTicks = 7100, batch = LONG_BATCH)
     @JvmStatic
     fun warmCondenserSlowsTheColumnDown(helper: GameTestHelper) = helper.measureSteadyRate(hasFan = false) {
         checkThat(it in 0.2..1.0) { "The column processes $it mB/s without a fan" }
     }
 
-    @GameTest(template = ARENA, timeoutTicks = 4100)
+    @GameTest(template = ARENA, timeoutTicks = 4100, batch = LONG_BATCH)
     @JvmStatic
     fun fuelBurnerRunsTheColumnWithoutAnyControl(helper: GameTestHelper) {
         val burner = helper.placeCellBlock(

@@ -120,7 +120,7 @@ object DiamondPressGameTests {
             .thenSucceed()
     }
 
-    @GameTest(template = ARENA, timeoutTicks = 8000)
+    @GameTest(template = ARENA, timeoutTicks = 8000, batch = LONG_BATCH)
     @JvmStatic
     fun diamondPressMakesADiamondFromAColdStart(helper: GameTestHelper) {
         val press = helper.placePress()
@@ -221,7 +221,7 @@ object DiamondPressGameTests {
             .thenSucceed()
     }
 
-    @GameTest(template = ARENA, timeoutTicks = 1300)
+    @GameTest(template = ARENA, timeoutTicks = 1300, batch = LONG_BATCH)
     @JvmStatic
     fun diamondPressPumpTakesTheRatedTorque(helper: GameTestHelper) {
         val press = helper.placePress(isPowered = false)

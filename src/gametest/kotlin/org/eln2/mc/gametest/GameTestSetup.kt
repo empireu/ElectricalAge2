@@ -12,6 +12,11 @@ import org.eln2.mc.MODID
 const val DEFAULT_BATCH = "defaultBatch"
 
 /**
+ * For tests of 1000 ticks or more, because a batch takes as long as its slowest test.
+ * */
+const val LONG_BATCH = "long"
+
+/**
  * Logs the stack trace of failed tests, because the vanilla reporter only logs the message.
  * */
 private object StackTraceTestReporter : TestReporter {
@@ -31,4 +36,8 @@ object GameTestSetup {
     fun installReporter(level: ServerLevel) {
         GlobalTestReporter.replaceWith(StackTraceTestReporter)
     }
+
+    @BeforeBatch(batch = LONG_BATCH)
+    @JvmStatic
+    fun installReporterForLongTests(level: ServerLevel) = installReporter(level)
 }

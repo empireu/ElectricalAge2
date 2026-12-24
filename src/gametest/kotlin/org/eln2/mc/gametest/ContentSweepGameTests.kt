@@ -175,7 +175,7 @@ object ContentSweepGameTests {
         .sortedBy { it.key.location().path }
         .map { it.value }
 
-    @GameTest(template = ARENA, timeoutTicks = 4000)
+    @GameTest(template = ARENA, timeoutTicks = 4000, batch = LONG_BATCH)
     @JvmStatic
     fun everyItemCanBePlacedSimulatedSavedAndBroken(helper: GameTestHelper) {
         val sweep = Sweep(helper, FakePlayerFactory.getMinecraft(helper.level))

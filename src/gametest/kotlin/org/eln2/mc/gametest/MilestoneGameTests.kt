@@ -195,7 +195,7 @@ object MilestoneGameTests {
             .thenSucceed()
     }
 
-    @GameTest(template = ARENA, timeoutTicks = 1000)
+    @GameTest(template = ARENA, timeoutTicks = 1000, batch = LONG_BATCH)
     @JvmStatic
     fun loadedDieselEngineIsAMilestone(helper: GameTestHelper) {
         val player = helper.placeServerPlayer(CORNER)
