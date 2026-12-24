@@ -19,7 +19,9 @@ import org.ageseries.libage.data.KELVIN
 import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.sim.ThermalMass
 import org.eln2.mc.MODID
+import org.eln2.mc.common.content.FuelBurnerBlockEntity
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
+import org.eln2.mc.common.content.modules.Eln2HeatGenerators
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.modules.Eln2Wires
 import org.eln2.mc.common.content.processing.FractionatingColumn
@@ -385,6 +387,37 @@ object FractionationGameTests {
         }
 
         helper.succeed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 4100)
+    @JvmStatic
+    fun fuelBurnerRunsTheColumnWithoutAnyControl(helper: GameTestHelper) {
+        val burner = helper.placeCellBlock(
+            BASE.west(), Eln2HeatGenerators.FUEL_BURNER_BLOCK.block.get()
+        ) as FuelBurnerBlockEntity
+
+        val tower = helper.placeTower(1)
+
+        checkThat(burner.cell.connections.contains(tower.base.cell)) {
+            "The burner did not connect to the base"
+        }
+
+        burner.tank.fill(FluidStack(HEAVY_OIL, 100), IFluidHandler.FluidAction.EXECUTE)
+        tower.feed(200.0)
+
+        helper.startSequence()
+            .thenExecuteAfter(4000) {
+                val processed = 200.0 - tower.base.feedTank.amount
+
+                checkThat(processed > 50.0) {
+                    "The column processed only $processed mB, it is ${tower.column.status}"
+                }
+
+                checkHolds(tower.condenser!!.tank, NAPHTHA, 0.4 * processed, 0.5, "Condenser")
+                checkHolds(tower.trays[0].tank, DIESEL, 0.36 * processed, 0.5, "Tray")
+                checkHolds(tower.base.residueTank, BITUMEN, 0.24 * processed, 0.5, "Residue")
+            }
+            .thenSucceed()
     }
 
     @GameTest(template = ARENA)
