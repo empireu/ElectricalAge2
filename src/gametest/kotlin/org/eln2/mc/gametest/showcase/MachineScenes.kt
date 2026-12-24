@@ -1,10 +1,16 @@
 package org.eln2.mc.gametest.showcase
 
+import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
+import net.minecraft.world.InteractionHand
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
 import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.Vec3
+import net.minecraftforge.common.util.FakePlayerFactory
 import org.ageseries.libage.data.KELVIN
 import org.ageseries.libage.data.Quantity
 import org.eln2.mc.LOG
@@ -13,9 +19,12 @@ import org.eln2.mc.common.content.ThermalWireCell
 import org.eln2.mc.common.content.fluid.FluidPipeBlockEntity
 import org.eln2.mc.common.content.fluid.FluidPipeBlockEntity.ModuleType
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
+import org.eln2.mc.common.content.modules.Eln2HeatGenerators
 import org.eln2.mc.common.content.modules.Eln2InventoryPower
 import org.eln2.mc.common.content.modules.Eln2Kinetic
+import org.eln2.mc.common.content.modules.Eln2PowerDevices
 import org.eln2.mc.common.content.modules.Eln2Processing
+import org.eln2.mc.common.content.modules.Eln2Tools
 import org.eln2.mc.common.content.modules.Eln2Wires
 import org.eln2.mc.common.content.processing.AlloyingSmelterBlock
 import org.eln2.mc.common.content.processing.BurnerBlock
@@ -131,6 +140,46 @@ object MachineScenes {
         return@Scene null
     }
 
+    private fun SceneBuilder.useWrench(position: BlockPos) {
+        val player = FakePlayerFactory.getMinecraft(level)
+        val hit = BlockHitResult(Vec3.atCenterOf(position), Direction.SOUTH, position, false)
+        val wrench = ItemStack(Eln2Tools.WRENCH.get())
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, wrench)
+        player.isShiftKeyDown = true
+        wrench.useOn(UseOnContext(player, InteractionHand.MAIN_HAND, hit))
+        player.isShiftKeyDown = false
+    }
+
+    private val REMADE_PROCESSING = Scene(
+        "remade_processing",
+        listOf(
+            Shot("small", Vec3(4.4, 2.2, 8.2), Vec3(4.6, 0.8, 4.5), 100),
+            Shot("burner", Vec3(0.4, 1.8, 7.0), Vec3(2.5, 1.0, 4.5), 10),
+            Shot("sealer", Vec3(8.9, 1.5, 6.6), Vec3(7.5, 0.5, 4.5), 10),
+            Shot("autoclaves", Vec3(13.6, 2.2, 8.4), Vec3(13.4, 0.6, 4.0), 10),
+            Shot("inside", Vec3(16.0, 1.5, 7.2), Vec3(15.4, 0.6, 4.0), 10),
+            Shot("oven", Vec3(19.0, 2.4, 8.4), Vec3(21.0, 0.8, 4.0), 10)
+        )
+    ) {
+        floor(26, 12)
+
+        bigBlock(2, 4, Eln2HeatGenerators.ADVANCED_COAL_BURNER_BLOCK_ITEM.get())
+        cellBlock(5, 0, 4, Eln2PowerDevices.PRIMITIVE_DC_TO_DC_CONVERTER_BLOCK.block.get().defaultBlockState())
+        bigBlock(7, 4, Eln2Processing.VACUUM_SEALING_BRUSHED_DC_MOTOR.blockAndItem.item.get())
+        bigBlock(12, 4, Eln2Processing.VULCANIZING_AUTOCLAVE_BLOCK_ITEM.get())
+        bigBlock(15, 4, Eln2Processing.VULCANIZING_AUTOCLAVE_BLOCK_ITEM.get())
+        bigBlock(21, 4, Eln2Processing.COKE_OVEN_BLOCK_ITEM.get())
+
+        part(3, 4, Eln2Wires.STANDARD_INSULATED_COPPER_THERMAL_WIRE.part)
+        part(4, 4, Eln2Wires.SIGNAL_WIRE.part)
+        part(8, 4, Eln2Wires.STANDARD_INSULATED_COPPER_ELECTRICAL_WIRE.part)
+
+        useWrench(position(15, 0, 4))
+
+        return@Scene null
+    }
+
     private val FITTINGS = Scene(
         "fittings",
         listOf(
@@ -180,5 +229,5 @@ object MachineScenes {
         }
     }
 
-    val ALL = PORTS + REMADE + FITTINGS
+    val ALL = PORTS + REMADE + REMADE_PROCESSING + FITTINGS
 }
