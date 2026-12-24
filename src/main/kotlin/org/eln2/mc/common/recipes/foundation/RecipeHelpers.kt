@@ -45,6 +45,8 @@ data class Eln2WeightedItemIngredient(val ingredient: Ingredient, val value: Int
  * @param requiredValue The total value required. Basically, the value of an item stack is the number of items multiplied by [Eln2WeightedItemIngredient.value].
  * */
 data class Eln2WeightedItemRecipeRequirement(val options: List<Eln2WeightedItemIngredient>, val requiredValue: Int) {
+    fun countNeeded(option: Eln2WeightedItemIngredient) = (requiredValue + option.value - 1) / option.value
+
     fun toNetwork(buf: FriendlyByteBuf) {
         buf.writeCollection(options) { _, ingredient ->
             ingredient.toNetwork(buf)

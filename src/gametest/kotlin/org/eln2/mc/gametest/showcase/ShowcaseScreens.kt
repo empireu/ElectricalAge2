@@ -13,6 +13,7 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
 import net.minecraftforge.registries.ForgeRegistries
 import org.eln2.mc.MODID
+import org.eln2.mc.integration.RecipePage
 import org.eln2.mc.resource
 
 @JeiPlugin
@@ -33,6 +34,35 @@ class ShowcaseJeiPlugin : IModPlugin {
         fun showRecipesFor(stack: ItemStack) = show(stack, RecipeIngredientRole.OUTPUT)
 
         fun showUsesOf(stack: ItemStack) = show(stack, RecipeIngredientRole.INPUT, RecipeIngredientRole.CATALYST)
+
+        fun showPage(name: String) {
+            val runtime = checkNotNull(this.runtime) { "JEI has not started" }
+            val recipeType = runtime.recipeManager.getRecipeType(resource(name))
+
+            runtime.recipesGui.showTypes(listOf(recipeType.orElseThrow()))
+        }
+
+        fun checkPages() {
+            val runtime = checkNotNull(this.runtime) { "JEI has not started" }
+
+            val problems = runtime.recipeManager.createRecipeCategoryLookup().get()
+                .toList()
+                .filterIsInstance<RecipePage<*>>()
+                .mapNotNull { findProblem(runtime, it) }
+
+            check(problems.isEmpty()) { problems.joinToString() }
+        }
+
+        private fun <T : Any> findProblem(runtime: IJeiRuntime, page: RecipePage<T>): String? {
+            val recipes = runtime.recipeManager.createRecipeLookup(page.recipeType).get().toList()
+            val overflowing = recipes.count { !page.fits(it) }
+
+            if (recipes.isNotEmpty() && overflowing == 0) {
+                return null
+            }
+
+            return "$overflowing of ${recipes.size} recipes do not fit on the page ${page.recipeType.uid}"
+        }
 
         private fun show(stack: ItemStack, vararg roles: RecipeIngredientRole) {
             val runtime = checkNotNull(this.runtime) { "JEI has not started" }

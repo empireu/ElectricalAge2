@@ -444,7 +444,7 @@ class HydrogenReductionFurnaceBlockEntity(pos: BlockPos, state: BlockState) :
          * The maximum hydrogen input rate, in mB/tick.
          * This defines the maximum processing speed of the machine.
          * */
-        private const val HYDROGEN_FLOW_RATE = 2.5
+        const val HYDROGEN_FLOW_RATE = 2.5
         private const val NOMINAL_POWER = 500.0
 
         fun tick(pLevel: Level?, pPos: BlockPos?, pState: BlockState?, pBlockEntity: BlockEntity?) {

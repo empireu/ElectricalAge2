@@ -108,6 +108,10 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
+import net.minecraft.world.phys.BlockHitResult
+import net.minecraftforge.common.capabilities.ForgeCapabilities
+import org.eln2.mc.common.recipes.foundation.CATALYST_SLOT
+import org.eln2.mc.common.recipes.foundation.INPUT_SLOT
 
 object ShowcaseScenes {
     private val WIRE get() = Eln2Wires.STANDARD_INSULATED_COPPER_ELECTRICAL_WIRE.part
@@ -981,23 +985,84 @@ object ShowcaseScenes {
     private val RECIPE_PAGES = Scene(
         "recipe_pages",
         listOf(
-            screenShot("steel") { ShowcaseJeiPlugin.showRecipesFor(ItemStack(Eln2Ingredients.STEEL_INGOT.get())) },
-            screenShot("carbide") {
-                ShowcaseJeiPlugin.showRecipesFor(ItemStack(Eln2Ingredients.CALCIUM_CARBIDE.get()))
-            },
-            screenShot("arc_furnace") {
-                ShowcaseJeiPlugin.showUsesOf(ItemStack(Eln2Processing.ARC_FURNACE_BLOCK_ITEM.get()))
-            },
-            screenShot("fertilizer") { ShowcaseJeiPlugin.showRecipesFor(ItemStack(Eln2Processing.FERTILIZER.get())) },
-            screenShot("diamond_press") {
-                ShowcaseJeiPlugin.showRecipesFor(ItemStack(Eln2Processing.DIAMOND_PRESS_BLOCK_ITEM.get()))
-            },
-            screenShot("coilgun") { ShowcaseJeiPlugin.showRecipesFor(ItemStack(Eln2Tools.COILGUN.get())) }
-        )
+            "crushing",
+            "rolling",
+            "extruding",
+            "coking",
+            "alloying",
+            "arc_smelting",
+            "vulcanizing",
+            "burning",
+            "hydrogen_reduction",
+            "electrolysis",
+            "vacuum_sealing",
+            "phase_change",
+            "fractionation",
+            "tree_extraction",
+            "lead_chamber",
+            "fertilizer",
+            "diamond_pressing"
+        ).map { name ->
+            screenShot(name) {
+                ShowcaseJeiPlugin.checkPages()
+                ShowcaseJeiPlugin.showPage(name)
+            }
+        }
     ) {
         floor(4, 4)
 
         return@Scene null
+    }
+
+    private var crusherPosition = BlockPos.ZERO
+    private var extruderPosition = BlockPos.ZERO
+
+    private fun useBlock(minecraft: Minecraft, position: BlockPos) {
+        val server = minecraft.singleplayerServer!!
+
+        server.execute {
+            val level = server.overworld()
+            val hit = BlockHitResult(Vec3.atCenterOf(position), Direction.UP, position, false)
+
+            level.getBlockState(position).use(level, server.playerList.players.first(), InteractionHand.MAIN_HAND, hit)
+        }
+    }
+
+    private val MACHINE_MENUS = Scene(
+        "machine_menus",
+        listOf(
+            Shot("machines", Vec3(6.5, 3.0, 10.0), Vec3(6.5, 0.5, 6.0), 60),
+            Shot("crusher", Vec3(6.5, 3.0, 10.0), Vec3(6.5, 0.5, 6.0), 60) { useBlock(it, crusherPosition) },
+            Shot("extruder", Vec3(6.5, 3.0, 10.0), Vec3(6.5, 0.5, 6.0), 20) { useBlock(it, extruderPosition) }
+        )
+    ) {
+        floor(12, 12)
+
+        crusherPosition = position(5, 0, 6)
+        extruderPosition = position(9, 0, 6)
+
+        bigBlock(5, 6, Eln2Processing.CRUSHER_PRIMITIVE_KINETIC.blockAndItem.item.get())
+        bigBlock(9, 6, Eln2Processing.EXTRUDER_PRIMITIVE_KINETIC.blockAndItem.item.get())
+
+        fun insert(position: BlockPos, slot: Int, stack: ItemStack) {
+            level.getBlockEntity(position)!!
+                .getCapability(ForgeCapabilities.ITEM_HANDLER)
+                .resolve()
+                .get()
+                .insertItem(slot, stack, false)
+        }
+
+        insert(crusherPosition, INPUT_SLOT, ItemStack(Items.IRON_INGOT, 16))
+        insert(extruderPosition, CATALYST_SLOT, ItemStack(Eln2Processing.EXTRUDER_WIRE_DIE.get()))
+        insert(extruderPosition, INPUT_SLOT, ItemStack(Eln2Ingredients.HOT_COPPER_INGOT.get(), 16))
+
+        val cranks = listOf(4, 8).map {
+            part(it, 6, Eln2Kinetic.HAND_CRANK_PART, FacingDirection.EAST).cellAs<HandCrankCell>()
+        }
+
+        return@Scene {
+            cranks.forEach { it.push(false) }
+        }
     }
 
     private val ADVANCEMENTS = Scene(
@@ -2071,6 +2136,7 @@ object ShowcaseScenes {
         TOOLTIPS,
         SCREWDRIVER_BOX,
         RECIPE_PAGES,
+        MACHINE_MENUS,
         RECIPE_TRANSFER,
         ADVANCEMENTS,
         DEPOSIT

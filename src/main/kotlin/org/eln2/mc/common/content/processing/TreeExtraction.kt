@@ -124,8 +124,8 @@ class TreeTapPartProvider : PartProvider() {
 
 class TreeTapPart(ci: PartCreateInfo) : Part(ci), TickablePart, ComponentDisplay {
     companion object {
-        private const val MIN_INTERVAL = 20 * 3
-        private const val MAX_INTERVAL = 20 * 5
+        const val MIN_INTERVAL = 20 * 3
+        const val MAX_INTERVAL = 20 * 5
 
         /**
          * The number of logs needed to consider the tree valid.
