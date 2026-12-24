@@ -19,6 +19,7 @@ import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.LevelEvent
+import net.minecraft.world.level.block.LiquidBlock
 import net.minecraft.world.level.block.RotatedPillarBlock
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityTicker
@@ -333,6 +334,39 @@ class WellCasingBlock : RotatedPillarBlock(
     }
 }
 
+object WellBore {
+    fun findBottom(level: Level, top: BlockPos): BlockPos {
+        val position = top.mutable()
+
+        while (level.getBlockState(position).`is`(Eln2Petroleum.WELL_CASING.get())) {
+            position.move(Direction.DOWN)
+        }
+
+        return position.immutable()
+    }
+
+    fun isDrillable(level: Level, position: BlockPos) =
+        !level.isOutsideBuildHeight(position) &&
+        level.getBlockEntity(position) == null &&
+        level.getBlockState(position).getDestroySpeed(level, position) >= 0.0f
+
+    fun hardness(level: Level, position: BlockPos): Double {
+        val state = level.getBlockState(position)
+
+        return if (state.block is LiquidBlock) {
+            0.0
+        }
+        else {
+            state.getDestroySpeed(level, position).toDouble()
+        }
+    }
+
+    fun placeCasing(level: Level, position: BlockPos) {
+        level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, position, Block.getId(level.getBlockState(position)))
+        level.setBlockAndUpdate(position, Eln2Petroleum.WELL_CASING.get().defaultBlockState())
+    }
+}
+
 class PumpjackWell(private val blockEntity: PumpjackBlockEntity) {
     enum class Status(val translationKey: String) {
         Pumping("pumping"),
@@ -387,11 +421,7 @@ class PumpjackWell(private val blockEntity: PumpjackBlockEntity) {
         ticksUntilScan = SCAN_INTERVAL
 
         val top = blockEntity.wellheadPos.below()
-        val position = top.mutable()
-
-        while (level.getBlockState(position).`is`(Eln2Petroleum.WELL_CASING.get())) {
-            position.move(Direction.DOWN)
-        }
+        val position = WellBore.findBottom(level, top)
 
         if (!isScanned || position != bottom) {
             if (isScanned) {
@@ -399,7 +429,7 @@ class PumpjackWell(private val blockEntity: PumpjackBlockEntity) {
             }
 
             isScanned = true
-            bottom = position.immutable()
+            bottom = position
             depth = top.y - bottom.y
             reservoir.clear()
         }
@@ -429,7 +459,7 @@ class PumpjackWell(private val blockEntity: PumpjackBlockEntity) {
             }
         }
 
-        if (!isDrillable(state)) {
+        if (!WellBore.isDrillable(level, bottom)) {
             return Status.Blocked
         }
 
@@ -440,11 +470,6 @@ class PumpjackWell(private val blockEntity: PumpjackBlockEntity) {
             Status.Drilling
         }
     }
-
-    private fun isDrillable(state: BlockState) =
-        !level.isOutsideBuildHeight(bottom) &&
-        level.getBlockEntity(bottom) == null &&
-        state.getDestroySpeed(level, bottom) >= 0.0f
 
     private fun pump(dt: Double, pumpedVolume: Double) {
         val requested = min(pumpedVolume, blockEntity.tank.remainingCapacity)
@@ -476,15 +501,12 @@ class PumpjackWell(private val blockEntity: PumpjackBlockEntity) {
     }
 
     private fun drill(work: Double) {
-        val state = level.getBlockState(bottom)
-        val hardness = state.getDestroySpeed(level, bottom).toDouble()
-
-        if (!isDrillable(state)) {
+        if (!WellBore.isDrillable(level, bottom)) {
             requestScan()
             return
         }
 
-        drillingProgress += work / options.drillingEnergy(hardness)
+        drillingProgress += work / options.drillingEnergy(WellBore.hardness(level, bottom))
 
         if (work > 0.0) {
             blockEntity.setChanged()
@@ -500,10 +522,7 @@ class PumpjackWell(private val blockEntity: PumpjackBlockEntity) {
         }
 
         drillingProgress = 0.0
-
-        level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, bottom, Block.getId(state))
-        level.setBlockAndUpdate(bottom, Eln2Petroleum.WELL_CASING.get().defaultBlockState())
-
+        WellBore.placeCasing(level, bottom)
         requestScan()
     }
 

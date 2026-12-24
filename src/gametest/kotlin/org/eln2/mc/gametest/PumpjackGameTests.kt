@@ -168,6 +168,24 @@ object PumpjackGameTests {
 
     @GameTest(template = ARENA)
     @JvmStatic
+    fun pumpjackIsNotSlowedDownByFluids(helper: GameTestHelper) {
+        val pumpjack = helper.placePumpjack()
+
+        pumpjack.addCasings(2)
+
+        listOf(Blocks.WATER, Blocks.LAVA).forEachIndexed { index, block ->
+            val position = WELL_TOP.below(index)
+
+            helper.setBlock(position, block)
+            pumpjack.work(1, work = 1.01 * OPTIONS.drillingEnergy(0.0))
+            helper.assertBlockPresent(CASING, position)
+        }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
     fun pumpjackDrainsTheReservoirWithoutLosingOil(helper: GameTestHelper) {
         helper.placeColumn(ROCK, ROCK, Blocks.BEDROCK)
 
