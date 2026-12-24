@@ -352,11 +352,11 @@ object MiningRigGameTests {
         helper.startSequence()
             .thenExecuteAfter(20) {
                 rig.checkStatus(MiningRigStatus.Drilling)
-                checkClose(!OPTIONS.ratedPower, !rig.cell.inputPower, 50.0, "Power")
+                checkClose(!OPTIONS.load.ratedPower, !rig.cell.inputPower, 50.0, "Power")
                 initialProgress = rig.excavator.progress
             }
             .thenExecuteAfter(40) {
-                val expected = !OPTIONS.ratedPower * 40.0 * SECONDS_PER_TICK
+                val expected = !OPTIONS.load.ratedPower * 40.0 * SECONDS_PER_TICK
 
                 checkClose(
                     expected,
@@ -397,7 +397,7 @@ object MiningRigGameTests {
                     rig.cell.graph.runSuspended { referenceCell.value = signal }
                 }
                 .thenExecuteAfter(20) {
-                    checkClose(share * !OPTIONS.ratedPower, !rig.cell.inputPower, 100.0, "Power at a signal of $signal V")
+                    checkClose(share * !OPTIONS.load.ratedPower, !rig.cell.inputPower, 100.0, "Power at a signal of $signal V")
                 }
         }
 

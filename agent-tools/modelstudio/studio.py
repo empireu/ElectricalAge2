@@ -332,6 +332,23 @@ class Model:
         return f"{path}.json {len(data['elements'])} boxes, {sum(len(e['faces']) for e in data['elements'])} faces"
 
 
+class LoweredModel(Model):
+    """Subtracts lift from every height."""
+
+    def __init__(self, texture, lift):
+        super().__init__(texture)
+        self.lift = lift
+
+    def lowered(self, point):
+        return point[0], point[1] - self.lift, point[2]
+
+    def box(self, name, low, high, material, rotate=None, omit=(), share=None):
+        if rotate is not None:
+            rotate = (rotate[0], rotate[1], self.lowered(rotate[2]))
+
+        return super().box(name, self.lowered(low), self.lowered(high), material, rotate, omit, share)
+
+
 def dump(data):
     """JSON with one line per face, like Blockbench writes it."""
     lines = ["{"]

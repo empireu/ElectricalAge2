@@ -4,8 +4,11 @@ package org.eln2.mc.common.content.modules
 
 import dev.engine_room.flywheel.api.visualization.VisualizerRegistry
 import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer
+import net.minecraft.world.phys.AABB
 import net.minecraftforge.client.event.EntityRenderersEvent
 import org.ageseries.libage.data.FARAD
+import org.ageseries.libage.data.JOULE
+import org.ageseries.libage.data.KILO
 import org.ageseries.libage.data.KILOGRAM
 import org.ageseries.libage.data.OHM
 import org.ageseries.libage.data.Quantity
@@ -15,6 +18,8 @@ import org.ageseries.libage.sim.ChemicalElement
 import org.ageseries.libage.sim.ConnectionParameters
 import org.ageseries.libage.sim.ThermalMassDefinition
 import org.eln2.mc.client.render.FlwModels
+import org.eln2.mc.directionPoleMapPlanar
+import org.eln2.mc.mathematics.Base6Direction3d
 import org.eln2.mc.mathematics.Base6Direction3dMask
 import org.eln2.mc.monopolarMapPlanar
 import org.eln2.mc.client.render.foundation.BasicSpecVisual
@@ -23,13 +28,23 @@ import org.eln2.mc.client.render.foundation.FlwVisualizerRegistry.setSpecVisuali
 import org.eln2.mc.client.render.foundation.TestBlockEntityVisual
 import org.eln2.mc.common.blocks.BlockRegistry.blockAndItem
 import org.eln2.mc.common.blocks.BlockRegistry.blockEntityOnly
+import org.eln2.mc.common.blocks.BlockRegistry.blockItemOnly
+import org.eln2.mc.common.blocks.BlockRegistry.blockOnly
+import org.eln2.mc.common.blocks.BlockRegistry.defineDelegateMap
+import org.eln2.mc.common.blocks.foundation.BigBlockItem
 import org.eln2.mc.common.cells.CellRegistry.cellMemoize
 import org.eln2.mc.common.cells.foundation.CellFactory
 import org.eln2.mc.common.content.DcToDcConverterModel
 import org.eln2.mc.common.content.DcToDcConverterSpec
 import org.eln2.mc.common.content.PrimitivePowerConverterBlock
 import org.eln2.mc.common.content.PrimitivePowerConverterBlockEntity
+import org.eln2.mc.common.content.RemoteControlledLoadOptions
 import org.eln2.mc.common.content.TerminalDcToDcConverterCell
+import org.eln2.mc.common.content.TeslaCoilBlock
+import org.eln2.mc.common.content.TeslaCoilBlockEntity
+import org.eln2.mc.common.content.TeslaCoilBlockEntityVisual
+import org.eln2.mc.common.content.TeslaCoilCell
+import org.eln2.mc.common.content.TeslaCoilOptions
 import org.eln2.mc.common.content.modules.ContentManager.withSelfDrop
 import org.eln2.mc.common.sounds.SoundRegistry.soundEventVariableRange
 import org.eln2.mc.extensions.transformFacingBlock
@@ -54,11 +69,21 @@ object Eln2PowerDevices : ContentModule() {
                 }
             }) { true }
         )
+
+        VisualizerRegistry.setVisualizer(
+            TESLA_COIL_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::TeslaCoilBlockEntityVisual) { true }
+        )
     }
 
     override fun registerBlockEntityRenderers(event: EntityRenderersEvent.RegisterRenderers) {
         event.registerBlockEntityRenderer(
             PRIMITIVE_DC_TO_DC_CONVERTER_BLOCK_ENTITY.get(),
+            DummyBlockEntityRendererProvider()
+        )
+
+        event.registerBlockEntityRenderer(
+            TESLA_COIL_BLOCK_ENTITY.get(),
             DummyBlockEntityRendererProvider()
         )
     }
@@ -136,4 +161,51 @@ object Eln2PowerDevices : ContentModule() {
     )
 
     val POWER_ELECTROMAGNETIC_SOUND = soundEventVariableRange("power.electromagnetic")
+
+    //#region Tesla Coil
+
+    val TESLA_COIL_OPTIONS = TeslaCoilOptions(
+        load = RemoteControlledLoadOptions(
+            ratedPower = Quantity(5.0, KILO * WATT),
+            inputResistance = Quantity(0.1, OHM),
+            inputCapacitance = Quantity(0.01, FARAD),
+            minEquivalentResistance = Quantity(8.0, OHM),
+            breakdownPotential = Quantity(600.0, VOLT)
+        ),
+        capacity = Quantity(60.0, KILO * JOULE),
+        strikeEnergy = Quantity(10.0, KILO * JOULE),
+        leakage = Quantity(100.0, WATT),
+        reach = 10.0,
+        strikeInterval = 20,
+        damage = 12.0,
+        jumpReach = 4.0,
+        maxJumps = 2,
+        jumpDamageFactor = 0.6
+    )
+
+    val TESLA_COIL_CELL = cellMemoize("tesla_coil") {
+        val electricalMap = directionPoleMapPlanar(Base6Direction3d.Left, Base6Direction3d.Right)
+        val signalMap = monopolarMapPlanar(Base6Direction3d.Back)
+
+        CellFactory {
+            TeslaCoilCell(it, electricalMap, signalMap, TESLA_COIL_OPTIONS)
+        }
+    }
+
+    val TESLA_COIL_BLOCK = blockOnly("tesla_coil", ::TeslaCoilBlock).withSelfDrop()
+
+    val TESLA_COIL_BLOCK_ENTITY = blockEntityOnly("tesla_coil", TESLA_COIL_BLOCK, ::TeslaCoilBlockEntity)
+
+    val TESLA_COIL_DELEGATE_MAP = defineDelegateMap("tesla_coil") {
+        delegate(0, 1, 0, AABB(0.25, 0.0, 0.25, 0.75, 1.0, 0.75))
+        delegate(0, 2, 0, AABB(0.03, 0.0, 0.03, 0.97, 0.9, 0.97))
+    }
+
+    val TESLA_COIL_BLOCK_ITEM = blockItemOnly("tesla_coil") {
+        BigBlockItem(TESLA_COIL_DELEGATE_MAP.value, TESLA_COIL_BLOCK.get())
+    }
+
+    val TESLA_COIL_STRIKE_SOUND = soundEventVariableRange("tesla_coil.strike")
+
+    //#endregion
 }

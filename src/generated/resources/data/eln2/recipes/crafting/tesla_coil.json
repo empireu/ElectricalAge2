@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "eln2:copper_coil"
+    },
+    "E": {
+      "item": "eln2:primitive_circuit"
+    },
+    "F": {
+      "item": "eln2:machine_frame"
+    },
+    "K": {
+      "item": "eln2:capacitor"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    },
+    "W": {
+      "item": "eln2:enameled_copper_wire"
+    }
+  },
+  "pattern": [
+    "PPP",
+    "WCW",
+    "KFE"
+  ],
+  "result": {
+    "item": "eln2:tesla_coil"
+  },
+  "show_notification": true
+}

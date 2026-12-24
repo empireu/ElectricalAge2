@@ -8,7 +8,7 @@ python agent-tools/modelstudio/mining_rig.py
 """
 
 import materials as m
-from studio import Model, Texture, item_model
+from studio import LoweredModel, Model, Texture, item_model
 
 CENTER = (8, 0, 8)
 PAINT = (196, 150, 34)
@@ -33,23 +33,6 @@ PANEL = [
     ".yyyyyy..oooooo.",
     "................",
 ]
-
-
-class LoweredModel(Model):
-    """Subtracts lift from every height."""
-
-    def __init__(self, texture, lift):
-        super().__init__(texture)
-        self.lift = lift
-
-    def lowered(self, point):
-        return point[0], point[1] - self.lift, point[2]
-
-    def box(self, name, low, high, material, rotate=None, omit=(), share=None):
-        if rotate is not None:
-            rotate = (rotate[0], rotate[1], self.lowered(rotate[2]))
-
-        return super().box(name, self.lowered(low), self.lowered(high), material, rotate, omit, share)
 
 
 def tower(texture):

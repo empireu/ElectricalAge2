@@ -45,12 +45,6 @@ import net.minecraftforge.items.ItemStackHandler
 import org.ageseries.libage.data.*
 import org.ageseries.libage.mathematics.FramerateIndependentSmoother1d
 import org.ageseries.libage.mathematics.approxEq
-import org.ageseries.libage.sim.Pole
-import org.ageseries.libage.sim.electrical.Capacitor
-import org.ageseries.libage.sim.electrical.ElectricalComponentSet
-import org.ageseries.libage.sim.electrical.ElectricalConnectivityMap
-import org.ageseries.libage.sim.electrical.PowerConsumer
-import org.ageseries.libage.sim.electrical.Resistor
 import org.eln2.mc.*
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.AnimatedBigBlockEntityVisual
@@ -75,18 +69,13 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.exp
-import kotlin.math.max
 import kotlin.math.sin
 import kotlin.math.sqrt
 
 //#region Model
 
 data class MiningRigOptions(
-    val ratedPower: Quantity<Power>,
-    val inputResistance: Quantity<Resistance>,
-    val inputCapacitance: Quantity<Capacitance>,
-    val minEquivalentResistance: Quantity<Resistance>,
-    val breakdownPotential: Quantity<Potential>,
+    val load: RemoteControlledLoadOptions,
     val baseEnergy: Quantity<Energy>,
     val energyPerHardness: Quantity<Energy>,
     val energyPerMeter: Quantity<Energy>,
@@ -122,79 +111,14 @@ enum class MiningRigTask(val translationKey: String) {
 
 //#region Cell
 
-class MiningRigElectricalObject(cell: MiningRigCell) : ElectricalObject<MiningRigCell>(cell), PersistentObject {
-    val inputResistor = Resistor().also { it.resistance = !cell.options.inputResistance }
-    val inputCapacitor = Capacitor().also { it.capacitance = !cell.options.inputCapacitance }
-    val inputConsumer = PowerConsumer().also { it.minEquivalentResistance = !cell.options.minEquivalentResistance }
-    val signalResistor = Resistor().also { it.resistance = SIGNAL_COMPARE_RESISTANCE }
-
-    var isRemoteControlled = false
-        private set
-
-    val command: Double
-        get() = if (isRemoteControlled) {
-            (signalResistor.potential / MAX_SIGNAL).coerceIn(0.0, 1.0)
-        }
-        else {
-            1.0
-        }
-
-    override fun offerPolar(remote: ElectricalObject<*>) =
-        when (cell.electricalMap.evaluateOrNull(cell, remote.cell)) {
-            Pole.Positive -> inputResistor.positive
-            Pole.Negative -> inputCapacitor.negative
-            null -> signalResistor.positive
-        }
-
-    override fun addComponents(circuit: ElectricalComponentSet) {
-        circuit.add(inputResistor)
-        circuit.add(inputCapacitor)
-        circuit.add(inputConsumer)
-        circuit.add(signalResistor)
-    }
-
-    override fun build(map: ElectricalConnectivityMap) {
-        super.build(map)
-        map.join(inputResistor.negative, inputCapacitor.positive)
-        map.join(inputCapacitor.positive, inputConsumer.positive)
-        map.join(inputCapacitor.negative, inputConsumer.negative)
-        map.ground(signalResistor.negative)
-
-        isRemoteControlled = connections.any { cell.signalMap.evaluates(cell, it.cell) }
-    }
-
-    override fun saveObjectNbt() = CompoundTag().also {
-        it.put(CAPACITOR, inputCapacitor.saveNbt())
-    }
-
-    override fun loadObjectNbt(tag: CompoundTag) {
-        inputCapacitor.loadNbt(tag.getCompound(CAPACITOR))
-    }
-
-    companion object {
-        private const val CAPACITOR = "capacitor"
-    }
-}
-
 class MiningRigCell(
     ci: CellCreateInfo,
-    val electricalMap: PoleMap,
-    val signalMap: MonopoleMap,
+    electricalMap: PoleMap,
+    signalMap: MonopoleMap,
     val options: MiningRigOptions
-) : Cell(ci), SidedElectrical<MiningRigCell> {
-    @SimObject
-    val electrical = MiningRigElectricalObject(this)
-
-    @Behavior
-    val dielectricBreakdown = DielectricBreakdownBehavior.create(this).also {
-        it.addPort(electrical.inputConsumer, !options.breakdownPotential, !options.breakdownPotential)
-    }
-
+) : RemoteControlledLoadCell(ci, electricalMap, signalMap, options.load) {
     @CrossThreadAccess @Volatile
     var isWorking = false
-
-    var inputPower = Quantity<Power>(0.0)
-        private set
 
     var angularVelocity = 0.0
         private set
@@ -205,47 +129,33 @@ class MiningRigCell(
     val rotationState get() = RotatingKineticState(angle, angularVelocity)
 
     val supplyStatus: MiningRigStatus?
-        get() = when {
-            electrical.command < COMMAND_EPSILON -> MiningRigStatus.SwitchedOff
-            electrical.inputCapacitor.potential < -REVERSED_POTENTIAL -> MiningRigStatus.ReversedPolarity
-            isWorking && !inputPower < MIN_WORKING_POWER -> MiningRigStatus.NoPower
-            else -> null
+        get() = when (fault) {
+            LoadFault.SwitchedOff -> MiningRigStatus.SwitchedOff
+            LoadFault.ReversedPolarity -> MiningRigStatus.ReversedPolarity
+            LoadFault.NoPower -> MiningRigStatus.NoPower
+            null -> null
+        }
+
+    override val demandedPower: Double
+        get() = if (isWorking) {
+            !loadOptions.ratedPower * electrical.command
+        }
+        else {
+            0.0
         }
 
     @Replicator
     fun replicator(target: MiningRigBlockEntity) = MiningRigReplicator(this, target)
 
-    override fun getElectricalSizeOnSide(side: Base6Direction3d, targetCell: Cell) = when {
-        signalMap.evaluates(this, targetCell) -> ElectricalSize.Signal
-        electricalMap.evaluateOrNull(this, targetCell) != null -> ElectricalSize.Standard
-        else -> null
-    }
-
-    override fun subscribe(subscribers: SubscriberCollection<SimulationPhase>) {
-        subscribers.addPre(this::simulationPre)
-        subscribers.addPost(this::simulationPost)
-    }
-
     override fun subscribeServerThread(subscribers: SubscriberCollection<ServerPhase>) {
         subscribers.addEnd(this::serverEnd)
     }
 
-    private fun simulationPre(dt: Double, phase: SimulationPhase) {
-        electrical.inputConsumer.targetPower = if (isWorking) {
-            !options.ratedPower * electrical.command
-        }
-        else {
-            0.0
-        }
-    }
+    override fun consume(energy: Double, dt: Double) {
+        work += energy
 
-    private fun simulationPost(dt: Double, phase: SimulationPhase) {
-        val power = max(electrical.inputConsumer.power, 0.0)
-
-        inputPower = Quantity(power)
-        work += power * dt
-
-        val targetAngularVelocity = !options.ratedAngularVelocity * sqrt(power / !options.ratedPower)
+        val power = energy / dt
+        val targetAngularVelocity = !options.ratedAngularVelocity * sqrt(power / !loadOptions.ratedPower)
 
         angularVelocity += (targetAngularVelocity - angularVelocity) * (1.0 - exp(-dt / SPIN_UP_TIME))
 
@@ -297,9 +207,6 @@ class MiningRigCell(
     }
 
     companion object {
-        private const val COMMAND_EPSILON = 0.01
-        private const val REVERSED_POTENTIAL = 1.0
-        private const val MIN_WORKING_POWER = 1.0
         private const val SPIN_UP_TIME = 0.4
         private const val STOPPED_ANGULAR_VELOCITY = 0.05
         private const val STROKE_INTERVAL = 4

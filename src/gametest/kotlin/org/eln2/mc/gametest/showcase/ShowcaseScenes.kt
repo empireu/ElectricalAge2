@@ -3,6 +3,8 @@ package org.eln2.mc.gametest.showcase
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen
 import net.minecraft.core.BlockPos
+import net.minecraft.world.Difficulty
+import net.minecraft.world.entity.EntityType
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
@@ -23,12 +25,14 @@ import org.eln2.mc.common.content.HandCrankCell
 import org.eln2.mc.common.content.MiningRigBlockEntity
 import org.eln2.mc.common.content.OilReservoir
 import org.eln2.mc.common.content.PumpjackBlockEntity
+import org.eln2.mc.common.content.TeslaCoilBlockEntity
 import org.eln2.mc.common.content.VoltageSourceCell
 import org.eln2.mc.common.content.modules.Eln2BasicComponents
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2HeatGenerators
 import org.eln2.mc.common.content.modules.Eln2Kinetic
 import org.eln2.mc.common.content.modules.Eln2Petroleum
+import org.eln2.mc.common.content.modules.Eln2PowerDevices
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.modules.Eln2Signal
 import org.eln2.mc.common.content.modules.Eln2Wires
@@ -316,6 +320,51 @@ object ShowcaseScenes {
         return@Scene null
     }
 
+    private val TESLA_COIL = Scene(
+        "tesla_coil",
+        listOf(
+            Shot("overview", Vec3(9.0, 3.4, 11.6), Vec3(6.6, 1.1, 5.0), 100),
+            Shot("strike", Vec3(5.6, 2.4, 9.8), Vec3(6.6, 1.4, 4.6), 13),
+            Shot("machine", Vec3(6.6, 2.0, 8.2), Vec3(5.5, 1.3, 5.5), 11),
+            Shot("arc", Vec3(4.2, 2.4, 7.6), Vec3(5.4, 2.4, 5.4), 13)
+        )
+    ) {
+        floor(12, 12)
+        level.server.setDifficulty(Difficulty.NORMAL, true)
+
+        bigBlock(5, 5, Eln2PowerDevices.TESLA_COIL_BLOCK_ITEM.get())
+
+        val coil = level.getBlockEntity(position(5, 0, 5)) as TeslaCoilBlockEntity
+
+        part(4, 5, WIRE)
+        part(6, 5, WIRE)
+
+        val husks = listOf(Pair(9.5, 4.5), Pair(10.5, 2.5), Pair(2.5, 1.5)).map { (x, z) ->
+            EntityType.HUSK.create(level)!!.also {
+                val corner = Vec3.atLowerCornerOf(position(0, 0, 0))
+
+                it.moveTo(corner.x + x, corner.y, corner.z + z, 90.0f, 0.0f)
+                it.isNoAi = true
+                it.setPersistenceRequired()
+                level.addFreshEntity(it)
+            }
+        }
+
+        var ticks = 0
+
+        return@Scene {
+            husks.forEach { it.health = it.maxHealth }
+
+            coil.cell.graph.runSuspended {
+                coil.cell.store(1e6)
+            }
+
+            if (ticks++ % 6 == 0) {
+                coil.strike(husks[if (ticks % 12 < 6) 0 else 2])
+            }
+        }
+    }
+
     private fun showAdvancements(minecraft: Minecraft, scrollX: Double, scrollY: Double) {
         val currentScreen = minecraft.screen
 
@@ -424,6 +473,7 @@ object ShowcaseScenes {
         CENTRIFUGAL_PUMP,
         FUEL_BURNER,
         INSTRUMENTS,
+        TESLA_COIL,
         ADVANCEMENTS,
         DEPOSIT
     )

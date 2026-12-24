@@ -7,6 +7,22 @@
             }
         ]
     },
+    "tesla_coil.strike": {
+        "sounds": [
+            {
+                "name": "eln2:tesla_coil/strike0",
+                "stream": false
+            },
+            {
+                "name": "eln2:tesla_coil/strike1",
+                "stream": false
+            },
+            {
+                "name": "eln2:tesla_coil/strike2",
+                "stream": false
+            }
+        ]
+    },
     "crusher.rock": {
         "sounds": [
             {

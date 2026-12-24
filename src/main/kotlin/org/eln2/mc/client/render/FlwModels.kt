@@ -338,6 +338,9 @@ object FlwModels {
 
     val PRIMITIVE_DC_TO_DC_CONVERTER = partialBlock("primitive_dc_to_dc_converter/primitive_dc_to_dc_converter")
 
+    val TESLA_COIL = partialBlock("tesla_coil/tesla_coil")
+    val ELECTRIC_ARC_SEGMENT = partialBlock("electric_arc/segment")
+
     fun partialBlock(path: String): PartialModel = PartialModel.of(resource("block/$path"))
     fun polarBlock(path: String): PolarModel = PolarModel(resource("block/$path"))
 

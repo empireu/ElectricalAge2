@@ -990,11 +990,13 @@ object Eln2Processing : ContentModule() {
     //#region Mining Rig
 
     val MINING_RIG_OPTIONS = MiningRigOptions(
-        ratedPower = Quantity(5.0, KILO * WATT),
-        inputResistance = Quantity(0.1, OHM),
-        inputCapacitance = Quantity(0.01, FARAD),
-        minEquivalentResistance = Quantity(8.0, OHM),
-        breakdownPotential = Quantity(600.0, VOLT),
+        load = RemoteControlledLoadOptions(
+            ratedPower = Quantity(5.0, KILO * WATT),
+            inputResistance = Quantity(0.1, OHM),
+            inputCapacitance = Quantity(0.01, FARAD),
+            minEquivalentResistance = Quantity(8.0, OHM),
+            breakdownPotential = Quantity(600.0, VOLT)
+        ),
         baseEnergy = Quantity(10.0, KILO * JOULE),
         energyPerHardness = Quantity(5.0, KILO * JOULE),
         energyPerMeter = Quantity(1.0, KILO * JOULE),
