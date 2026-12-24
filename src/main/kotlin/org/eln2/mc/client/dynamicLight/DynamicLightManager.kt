@@ -130,11 +130,11 @@ object DynamicLightManager {
     }
 
     /**
-     * Clears all light sources and update callbacks. Called on level unload / disconnect.
+     * Clears all light sources. Called on level unload / disconnect.
+     * The update callbacks are kept, because they are only registered once during client setup.
      * */
     fun clear() {
         lightSources.clear()
-        updateCallbacks.clear()
     }
 
     /**
