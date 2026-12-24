@@ -379,13 +379,13 @@ object GunGameTests {
                     "The railgun does not start its sequence"
                 }
             }
-            .thenExecuteFor(20) { shooter.live() }
+            .thenExecuteFor(10) { shooter.live() }
             .thenExecute {
                 checkThat(shooter.shoot() == ShotResult.NotReady && shooter.rounds == ROUNDS) {
                     "The railgun shoots before it is charged"
                 }
             }
-            .thenExecuteFor(20) { shooter.live() }
+            .thenExecuteFor(9) { shooter.live() }
             .thenExecute {
                 checkThat(shooter.shoot() == ShotResult.Fired) {
                     "The railgun does not shoot"
@@ -408,7 +408,7 @@ object GunGameTests {
 
         helper.startSequence()
             .thenExecuteAfter(5) { GunShooters.beginSequence(shooter) }
-            .thenExecuteFor(30) { shooter.live() }
+            .thenExecuteFor(10) { shooter.live() }
             .thenExecute { shooter.inventory.selected = 1 }
             .thenExecuteFor(2) { shooter.live() }
             .thenExecute { shooter.inventory.selected = 0 }

@@ -82,7 +82,7 @@ class GunChargingSound(private val player: AbstractClientPlayer, event: SoundEve
 
     companion object {
         private const val FULL_VOLUME = 0.55f
-        private const val FADE_STEP = 0.07f
+        private const val FADE_STEP = 0.11f
     }
 }
 
@@ -131,6 +131,9 @@ object GunChargingSounds {
         }
     }
 
+    private fun isDischarging(player: AbstractClientPlayer, gun: GunItem) = GunEffects.isSequenceRunning(player) ||
+        gun.options.sequenceTicks > 0 && player.cooldowns.isOnCooldown(gun)
+
     private fun update(player: AbstractClientPlayer, state: Charging, energy: Double) {
         if (energy > state.energy) {
             state.ticksSinceIncrease = 0
@@ -142,7 +145,8 @@ object GunChargingSounds {
         state.energy = energy
 
         val capacity = !state.gun.options.storeCapacity
-        val isActive = state.ticksSinceIncrease < CHARGING_TIMEOUT && energy < capacity * 0.999
+        val isCharging = state.ticksSinceIncrease < CHARGING_TIMEOUT && energy < capacity * 0.999
+        val isActive = isCharging && !isDischarging(player, state.gun)
 
         if (isActive && state.sound?.isStopped != false) {
             state.sound = GunChargingSound(player, state.gun.options.sounds.charging.get()).also {

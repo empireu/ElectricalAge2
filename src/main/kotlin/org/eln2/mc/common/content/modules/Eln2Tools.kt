@@ -170,7 +170,7 @@ object Eln2Tools : ContentModule() {
         chargingPower = Quantity(2.0, KILO * WATT),
         shotEnergy = Quantity(50.0, KILO * JOULE),
         ammunition = TUNGSTEN_SABOT,
-        sequenceTicks = 40,
+        sequenceTicks = 19,
         cooldownTicks = 50,
         aimTime = Quantity(0.5, SECOND),
         accuracy = GunAccuracyOptions(

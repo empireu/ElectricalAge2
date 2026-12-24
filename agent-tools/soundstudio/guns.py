@@ -146,46 +146,36 @@ RUMBLE = {15: -40, 28: -3, 40: 0, 70: -2, 130: -5, 300: -10, 700: -18, 1500: -34
 
 
 def railgun_sequence(seed, length):
-    """The rails under voltage: a steady singing tone in dense sizzle, a whistle that climbs out of hearing, and arcs."""
+    """The rails under voltage: a steady singing tone in dense sizzle, and a whistle that climbs out of hearing."""
     random = np.random.default_rng(seed)
     tail = 0.1
     time = timeline(length + tail)
     progress = np.minimum(time / length, 1.0)
 
-    sizzle = shaped_noise(random, time, SIZZLE) * flutter(random, time, 45.0, 0.3)
-    growl = shaped_noise(random, time, GROWL) * flutter(random, time, 14.0, 0.35) * (0.45 + 0.95 * progress ** 1.5)
+    sizzle = shaped_noise(random, time, SIZZLE) * flutter(random, time, 10.0, 0.12)
+    growl = shaped_noise(random, time, GROWL) * flutter(random, time, 6.0, 0.15) * (0.45 + 0.95 * progress ** 1.5)
     hum = sum(np.sin(2.0 * np.pi * 50.0 * n * time + n) / n ** 0.6 for n in (1, 2, 3, 4, 6)) * (0.35 + 0.5 * progress)
 
-    singing = electric_tone(random, time, 1585.0 + 190.0 * progress, 24.0) * flutter(random, time, 16.0, 0.35)
-    octave = electric_tone(random, time, 3190.0 + 560.0 * progress, 45.0) * flutter(random, time, 12.0, 0.4)
-    whistle = electric_tone(random, time, 11500.0 + 4300.0 * progress, 170.0) * flutter(random, time, 20.0, 0.3)
-    shimmer = electric_tone(random, time, 8650.0 - 1000.0 * progress, 140.0) * flutter(random, time, 25.0, 0.5)
+    singing = electric_tone(random, time, 1585.0 + 190.0 * progress, 24.0) * flutter(random, time, 8.0, 0.2)
+    octave = electric_tone(random, time, 3190.0 + 560.0 * progress, 45.0) * flutter(random, time, 8.0, 0.25)
+    whistle = electric_tone(random, time, 11500.0 + 4300.0 * progress, 170.0) * flutter(random, time, 8.0, 0.2)
+    shimmer = electric_tone(random, time, 8650.0 - 1000.0 * progress, 140.0) * flutter(random, time, 8.0, 0.3)
 
     strands = sum(
         electric_tone(random, time, low + (high - low) * progress, 35.0)
-        * np.exp(-((progress - middle) / 0.16) ** 2) * flutter(random, time, 14.0, 0.5)
+        * np.exp(-((progress - middle) / 0.16) ** 2) * flutter(random, time, 8.0, 0.25)
         for low, high, middle in (
             (1080.0, 1060.0, 0.12), (2050.0, 3300.0, 0.38), (1500.0, 2900.0, 0.55), (6100.0, 5200.0, 0.72),
             (2300.0, 3500.0, 0.8), (11900.0, 11300.0, 0.97)
         )
     )
 
-    arcs = np.zeros(len(time))
-    moment = 0.12
-
-    while moment < length - 0.03:
-        share = moment / length
-        center = random.uniform(1700.0, 3600.0)
-        burst = filtered(noise(random, time), 0.7 * center, 1.6 * center)
-        arcs += burst / burst.std() * decay(time, moment, random.uniform(0.012, 0.04), 0.001) * random.uniform(0.5, 1.5)
-        moment += random.exponential(0.2 * (1.0 - share) + 0.035)
-
     ignition = shaped_noise(random, time, SNAP) * decay(time, 0.004, 0.02, 0.0005)
 
     signal = (
         sizzle + 1.25 * growl + 1.1 * hum + (0.95 - 0.35 * progress) * singing + (0.15 + 0.3 * progress) * octave
         + 0.36 * whistle * np.clip((0.95 - progress) / 0.15, 0.0, 1.0) + 0.16 * shimmer + 0.3 * strands
-        + 1.1 * arcs * (0.5 + 0.7 * progress) + 2.2 * ignition
+        + 1.2 * ignition
     )
 
     signal *= np.clip(time / 0.035, 0.0, 1.0) * (0.55 + 0.45 * progress)
@@ -229,16 +219,12 @@ def railgun_shot(seed):
     swell = np.clip(time / 0.45, 0.0, 1.0) * np.exp(-np.maximum(time - 0.9, 0.0) / 0.45)
     rumble = shaped_noise(random, time, RUMBLE) * flutter(random, time, 9.0, 0.3) * swell
 
-    latch = shaped_noise(random, time, {30: -30, 110: -4, 200: 0, 600: -3, 1500: -14, 5000: -30, 18000: -60})
-    latch *= decay(time, 0.66, 0.06, 0.003)
-
-    for start, strength in ((0.73, 1.0), (0.92, 0.5), (1.0, 0.3), (1.2, 0.35)):
-        click = filtered(noise(random, time), 3800, 7200)
-        latch += 0.22 * strength * click / click.std() * decay(time, start, 0.013, 0.0005)
+    recoil = shaped_noise(random, time, {30: -30, 110: -4, 200: 0, 600: -3, 1500: -14, 5000: -30, 18000: -60})
+    recoil *= decay(time, 0.62, 0.09, 0.02)
 
     signal = (
         6.5 * snaps + 5.0 * kick + 8.0 * boom + 1.5 * plasma + 1.1 * embers + 1.5 * falling + 0.22 * ringing
-        + 4.5 * rumble + 6.5 * latch
+        + 4.5 * rumble + 2.5 * recoil
     )
 
     return master(echo(signal, random, 1.6, 1600.0, 0.12), 2.6, 0.9, 0.7)
@@ -335,7 +321,7 @@ def main():
         "gun/stone_impact1": stone_impact(7),
         "gun/heavy_impact": heavy_impact(8),
         "gun/sonic_boom": sonic_boom(11),
-        "railgun/sequence": railgun_sequence(12, 2.0),
+        "railgun/sequence": railgun_sequence(12, 0.95),
         "railgun/shot": railgun_shot(13),
     }
 

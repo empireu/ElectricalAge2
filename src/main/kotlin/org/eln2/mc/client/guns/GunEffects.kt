@@ -128,6 +128,8 @@ object GunEffects {
         GunChargingSounds.clear()
     }
 
+    fun isSequenceRunning(shooter: LivingEntity) = shooter.id in sequences
+
     fun recoilOf(entity: LivingEntity): Float {
         val flash = flashes[entity.id]
             ?: return 0.0f

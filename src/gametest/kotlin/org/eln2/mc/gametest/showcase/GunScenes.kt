@@ -168,13 +168,13 @@ object GunScenes {
         "railgun",
         listOf(
             lane("hip", 60) { look(it) },
-            lane("charging", 16) { shoot(it) },
-            lane("charged", 18) { },
+            lane("charging", 7) { shoot(it) },
+            lane("charged", 6) { },
             lane("flash", 4) { },
             lane("recovering", 8) { },
             lane("sights", 60) { look(it, isAiming = true) },
             lane("behind", 40) { look(it, CameraType.THIRD_PERSON_BACK) },
-            lane("behind_charging", 34) { shoot(it) },
+            lane("behind_charging", 13) { shoot(it) },
             lane("behind_flash", 4) { },
             lane("front", 60) { look(it, CameraType.THIRD_PERSON_FRONT) }
         )
