@@ -210,6 +210,7 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         obtain("variable_speed_motor", steel, item("variable_speed_motor"))
         obtain("steel_flywheel", steel, item("steel_flywheel"))
         obtain("exoskeleton", steel, item("exoskeleton"))
+        obtain("miners_helmet", steel, item("miners_helmet"))
 
         obtain("creosote", distillation, item("creosote_bottle"), item("creosote_bucket"))
         obtain("fuel_burner", distillation, item("fuel_burner"))

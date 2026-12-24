@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "H": {
+      "item": "minecraft:iron_helmet"
+    },
+    "P": {
+      "tag": "forge:plates/copper"
+    }
+  },
+  "pattern": [
+    " G ",
+    "PHP"
+  ],
+  "result": {
+    "item": "eln2:miners_helmet"
+  },
+  "show_notification": true
+}

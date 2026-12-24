@@ -506,6 +506,7 @@ object ForgeEvents {
             DrillPowerMessage.reset()
             FlashlightPowerMessage.reset()
             FlashlightItem.clearClient()
+            MinersHelmetItem.clearClient()
             DynamicLightManager.clear()
         }
     }
@@ -524,6 +525,7 @@ object ForgeEvents {
             DrillItem.onPlayerTickEnd(player)
             FlashlightItem.onPlayerTickEnd(player)
             ExoskeletonItem.onPlayerTickEnd(player)
+            MinersHelmetItem.onPlayerTickEnd(player)
         }
     }
 

@@ -3,6 +3,7 @@
 package org.eln2.mc.common.content.modules
 
 import org.ageseries.libage.data.*
+import org.eln2.mc.common.content.CarbideLampOptions
 import org.eln2.mc.common.content.DivingHelmetItem
 import org.eln2.mc.common.content.DrillItem
 import org.eln2.mc.common.content.DrillModel
@@ -11,6 +12,7 @@ import org.eln2.mc.common.content.ExoskeletonOptions
 import org.eln2.mc.common.content.FlashlightItem
 import org.eln2.mc.common.content.FlashlightModel
 import org.eln2.mc.common.content.HandbookItem
+import org.eln2.mc.common.content.MinersHelmetItem
 import org.eln2.mc.common.content.OxygenTankItem
 import org.eln2.mc.common.content.OxygenTankOptions
 import org.eln2.mc.common.content.ScrewdriverItem
@@ -65,6 +67,16 @@ object Eln2Tools : ContentModule() {
     val DIVING_HELMET = item("diving_helmet") { DivingHelmetItem() }
 
     val OXYGEN_TANK = item("oxygen_tank") { OxygenTankItem(OXYGEN_TANK_OPTIONS) }
+
+    val CARBIDE_LAMP_OPTIONS = CarbideLampOptions(
+        ticksPerCarbide = 12000,
+        intensity = 0.7f,
+        range = 20.0f,
+        halfAngle = 42.0f,
+        color = Vector3f(1.0f, 0.88f, 0.62f)
+    )
+
+    val MINERS_HELMET = item("miners_helmet") { MinersHelmetItem(CARBIDE_LAMP_OPTIONS) }
 
     val EXOSKELETON = item("exoskeleton") {
         ExoskeletonItem(EXOSKELETON_OPTIONS)

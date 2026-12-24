@@ -2082,6 +2082,15 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_steel_plate", has(Eln2Ingredients.STEEL_PLATE.get()))
             .save(pWriter, resource("crafting/exoskeleton"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, Eln2Tools.MINERS_HELMET.get())
+            .pattern(" G ")
+            .pattern("PHP")
+            .define('G', Items.GLASS_PANE)
+            .define('P', taggedIngredient(Eln2Ingredients.COPPER_PLATE.get()))
+            .define('H', Items.IRON_HELMET)
+            .unlockedBy("has_calcium_carbide", has(Eln2Ingredients.CALCIUM_CARBIDE.get()))
+            .save(pWriter, resource("crafting/miners_helmet"))
+
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, Eln2Tools.DIVING_HELMET.get())
             .pattern("PPP")
             .pattern("PGP")
@@ -2241,6 +2250,12 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             "steel_ingot", 300, ItemStack(Eln2Ingredients.STEEL_INGOT.get(), 8),
             Ingredient.of(Eln2ConventionTags.INGOT_IRON) to 8,
             Ingredient.of(Eln2Ingredients.COKE.get(), Eln2Ingredients.COKE_DUST.get()) to 1
+        )
+
+        arcSmelting(
+            "calcium_carbide", 300, ItemStack(Eln2Ingredients.CALCIUM_CARBIDE.get(), 8),
+            Ingredient.of(Items.CALCITE, Items.DRIPSTONE_BLOCK) to 8,
+            Ingredient.of(Eln2Ingredients.COKE.get(), Eln2Ingredients.COKE_DUST.get()) to 4
         )
 
         arcSmelting(

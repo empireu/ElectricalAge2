@@ -76,6 +76,7 @@ import org.eln2.mc.gametest.graph
 import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
 import org.eln2.mc.mathematics.FacingDirection
 import org.eln2.mc.resource
+import kotlin.random.Random
 
 object ShowcaseScenes {
     private val WIRE get() = Eln2Wires.STANDARD_INSULATED_COPPER_ELECTRICAL_WIRE.part
@@ -1070,6 +1071,57 @@ object ShowcaseScenes {
         }
     }
 
+    private val MINERS_HELMET = Scene(
+        "miners_helmet",
+        listOf(
+            Shot("tunnel", Vec3(3.5, 1.62, 19.0), Vec3(3.5, 1.2, 8.0), 120),
+            Shot("miner", Vec3(3.5, 1.62, 6.0), Vec3(3.3, 1.2, 2.0), 40)
+        )
+    ) {
+        val ores = listOf(Blocks.IRON_ORE, Blocks.COAL_ORE, Blocks.REDSTONE_ORE, Blocks.DIAMOND_ORE, Blocks.COPPER_ORE)
+        val random = Random(4)
+
+        for (x in 0..6) {
+            for (z in 0..22) {
+                for (y in -1..4) {
+                    val isTunnel = x in 2..4 && z in 1..20 && y in 0..2
+
+                    val block = when {
+                        isTunnel -> Blocks.AIR
+                        random.nextDouble() < 0.12 -> ores.random(random)
+                        random.nextDouble() < 0.2 -> Blocks.COBBLESTONE
+                        else -> Blocks.STONE
+                    }
+
+                    level.setBlockAndUpdate(position(x, y, z), block.defaultBlockState())
+                }
+            }
+        }
+
+        for (z in 4..16 step 6) {
+            for (y in 0..1) {
+                level.setBlockAndUpdate(position(2, y, z), Blocks.OAK_FENCE.defaultBlockState())
+                level.setBlockAndUpdate(position(4, y, z), Blocks.OAK_FENCE.defaultBlockState())
+            }
+
+            for (x in 2..4) {
+                level.setBlockAndUpdate(position(x, 2, z), Blocks.OAK_PLANKS.defaultBlockState())
+            }
+        }
+
+        val stand = ArmorStand(EntityType.ARMOR_STAND, level)
+        val standPosition = position(3, 0, 2)
+
+        stand.moveTo(standPosition.x + 0.5, standPosition.y.toDouble(), standPosition.z + 0.5, 10.0f, 0.0f)
+        stand.setItemSlot(EquipmentSlot.HEAD, ItemStack(Eln2Tools.MINERS_HELMET.get()))
+        level.addFreshEntity(stand)
+
+        player.setGameMode(GameType.CREATIVE)
+        player.setItemSlot(EquipmentSlot.HEAD, ItemStack(Eln2Tools.MINERS_HELMET.get()))
+
+        return@Scene null
+    }
+
     private val DIVING_GEAR = Scene(
         "diving_gear",
         listOf(
@@ -1316,6 +1368,7 @@ object ShowcaseScenes {
         AGRICULTURE,
         HARVESTER,
         EXOSKELETON,
+        MINERS_HELMET,
         DIVING_GEAR,
         BUCKET_ELEVATOR,
         BUGGY,

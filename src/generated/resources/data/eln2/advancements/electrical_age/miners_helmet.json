@@ -1,0 +1,39 @@
+{
+  "parent": "eln2:electrical_age/steel",
+  "criteria": {
+    "has_miners_helmet": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:miners_helmet"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.miners_helmet.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:miners_helmet",
+      "nbt": "{Damage:0}"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.miners_helmet.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_miners_helmet"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

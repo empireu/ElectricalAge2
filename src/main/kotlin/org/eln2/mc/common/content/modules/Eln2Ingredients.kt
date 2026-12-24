@@ -177,6 +177,8 @@ object Eln2Ingredients : ContentModule() {
     val COKE = itemDefault("coke")
         .withItemTagDatagen(Eln2ConventionTags.COAL_EQUIVALENT)
 
+    val CALCIUM_CARBIDE = itemDefault("calcium_carbide")
+
     val COKE_DUST = DUSTS.build("coke_dust", MyColor(127, 127, 127)) {
         fromCrushing(COKE)
     }.withItemTagDatagen(Eln2ConventionTags.COAL_EQUIVALENT)

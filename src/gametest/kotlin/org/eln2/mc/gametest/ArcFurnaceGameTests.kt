@@ -170,6 +170,25 @@ object ArcFurnaceGameTests {
 
     @GameTest(template = ARENA, timeoutTicks = 500)
     @JvmStatic
+    fun arcFurnaceMakesCalciumCarbide(helper: GameTestHelper) {
+        val furnace = helper.placeFurnace()
+
+        helper.connectSource(furnace)
+        furnace.charge(ItemStack(Items.DRIPSTONE_BLOCK, 8), ItemStack(Eln2Ingredients.COKE.get(), 5))
+
+        helper.startSequence()
+            .thenExecuteAfter(360) {
+                furnace.checkOutput(Eln2Ingredients.CALCIUM_CARBIDE.get(), 8)
+
+                checkThat(furnace.inventory.inputs.sumOf { it.count } == 1) {
+                    "The remaining charge is ${furnace.inventory.inputs}"
+                }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 500)
+    @JvmStatic
     fun arcFurnaceGetsMoreOutOfCrushedOres(helper: GameTestHelper) {
         val furnace = helper.placeFurnace()
 
