@@ -2,14 +2,18 @@ package org.eln2.mc.gametest.showcase
 
 import net.minecraft.client.CameraType
 import net.minecraft.client.Minecraft
+import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.EntityType
+import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.GameType
 import net.minecraft.world.level.Level
 import net.minecraft.world.phys.Vec3
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.capability.IFluidHandler
+import org.eln2.mc.client.guns.GunClient
 import org.eln2.mc.client.vehicles.DashboardScreen
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
+import org.eln2.mc.common.content.modules.Eln2Tools
 import org.eln2.mc.common.content.modules.Eln2Vehicles
 import org.eln2.mc.common.content.vehicles.CarEntity
 import org.eln2.mc.common.content.vehicles.CarOptions
@@ -111,5 +115,39 @@ object VehicleScenes {
         }
     }
 
-    val ALL = listOf(VEHICLES)
+    private fun holdRailgun(minecraft: Minecraft) {
+        minecraft.setScreen(null)
+        minecraft.options.cameraType = CameraType.FIRST_PERSON
+        GunClient.pullTrigger(checkNotNull(minecraft.player), Eln2Tools.RAILGUN.get())
+    }
+
+    private val HEADLIGHTS = Scene(
+        "headlights",
+        listOf(
+            Shot("buggy", Vec3(7.6, 1.7, 11.0), Vec3(4.5, 0.7, 7.0), 60),
+            Shot("buggy_front", Vec3(4.0, 1.4, 12.5), Vec3(4.0, 0.7, 7.0), 10),
+            Shot("armored_car", Vec3(17.6, 2.4, 13.0), Vec3(13.4, 0.9, 8.0), 10),
+            Shot("above", Vec3(9.0, 9.0, 2.0), Vec3(9.0, 0.0, 13.0), 10),
+            Shot("railgun_charging", Vec3(5.6, 1.62, 11.0), Vec3(4.0, 1.2, 6.0), 8, ::holdRailgun),
+            Shot("railgun_charged", Vec3(5.6, 1.62, 11.0), Vec3(4.0, 1.2, 6.0), 6)
+        )
+    ) {
+        floor(21, 40)
+        level.dayTime = 18000L
+
+        place(checkNotNull(Eln2Vehicles.BUGGY_ENTITY.get().create(level)), 4.0, 5.0, true)
+        place(checkNotNull(Eln2Vehicles.ARMORED_CAR_ENTITY.get().create(level)), 13.0, 5.0, true)
+
+        val railgun = Eln2Tools.RAILGUN.get()
+
+        player.setGameMode(GameType.CREATIVE)
+        player.setItemInHand(
+            InteractionHand.MAIN_HAND,
+            ItemStack(railgun).also { railgun.setEnergy(it, !railgun.options.storeCapacity) }
+        )
+
+        return@Scene { }
+    }
+
+    val ALL = listOf(VEHICLES, HEADLIGHTS)
 }

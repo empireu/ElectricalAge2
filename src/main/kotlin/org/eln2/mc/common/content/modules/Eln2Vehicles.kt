@@ -68,7 +68,11 @@ object Eln2Vehicles : ContentModule() {
             efficiency = 0.42,
             idlePower = Quantity(4.0, KILO * WATT),
             headlights = VehicleHeadlights(
-                position = Vec3(0.0, 0.6, 1.4), intensity = 1.0f, range = 40.0f, halfAngle = 32.0f, drop = 0.06
+                lamps = listOf(Vec3(0.46, 0.61, 1.42), Vec3(-0.46, 0.61, 1.42)),
+                intensity = 0.65f,
+                range = 40.0f,
+                halfAngle = 32.0f,
+                drop = 0.06
             ),
             exhaust = Vec3(0.45, 0.5, -1.6),
             engine = Vec3(0.0, 0.85, -1.1),
@@ -153,7 +157,11 @@ object Eln2Vehicles : ContentModule() {
             efficiency = 0.4,
             idlePower = Quantity(12.0, KILO * WATT),
             headlights = VehicleHeadlights(
-                position = Vec3(0.0, 1.0, 2.0), intensity = 1.1f, range = 48.0f, halfAngle = 32.0f, drop = 0.08
+                lamps = listOf(Vec3(0.55, 1.01, 1.91), Vec3(-0.55, 1.01, 1.91)),
+                intensity = 0.7f,
+                range = 48.0f,
+                halfAngle = 32.0f,
+                drop = 0.08
             ),
             exhaust = Vec3(-0.97, 1.2, -2.15),
             engine = Vec3(0.0, 1.5, 1.35),

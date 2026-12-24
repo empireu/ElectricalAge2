@@ -44,7 +44,7 @@ import org.lwjgl.opengl.GL14
 import org.lwjgl.opengl.GL30
 
 object DynamicLightManager {
-    private const val MAX_LIGHTS = 4
+    private const val MAX_LIGHTS = 6
 
     private var lightShader: ShaderInstance? = null
     private var compositeShader: ShaderInstance? = null

@@ -12,7 +12,7 @@ import kotlin.math.sin
 data class VehicleSeat(val position: Vec3, val canShoot: Boolean)
 
 data class VehicleHeadlights(
-    val position: Vec3,
+    val lamps: List<Vec3>,
     val intensity: Float,
     val range: Float,
     val halfAngle: Float,

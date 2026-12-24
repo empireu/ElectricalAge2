@@ -135,7 +135,7 @@ abstract class VehicleEntity(
     private var sound: VehicleEngineSound? = null
 
     @ClientOnly
-    private var headlight: DynamicLightSource? = null
+    private val headlights = ArrayList<DynamicLightSource>()
 
     init {
         blocksBuilding = true
@@ -353,15 +353,11 @@ abstract class VehicleEntity(
 
     fun toWorld(point: Vec3): Vec3 = rotateToWorld(point).add(position())
 
-    private fun rotateToWorld(vector: Vec3): Vec3 {
-        val direction = heading
-
-        return Vec3(
-            direction.x * vector.z + direction.z * vector.x,
-            vector.y,
-            direction.z * vector.z - direction.x * vector.x
-        )
-    }
+    private fun rotateToWorld(vector: Vec3, direction: Vec3 = heading) = Vec3(
+        direction.x * vector.z + direction.z * vector.x,
+        vector.y,
+        direction.z * vector.z - direction.x * vector.x
+    )
 
     private fun toLocal(point: Vec3): Vec3 {
         val direction = heading
@@ -802,50 +798,51 @@ abstract class VehicleEntity(
     }
 
     @ClientOnly
-    private fun updateHeadlight() {
+    private fun updateHeadlights() {
         if (!areHeadlightsOn) {
-            removeHeadlight()
+            removeHeadlights()
             return
         }
 
-        if (headlight == null) {
-            headlight = DynamicLightManager.createLightSource(
-                poseUpdater = ::headlightPose,
-                intensity = options.headlights.intensity,
-                range = options.headlights.range,
-                halfAngleDeg = options.headlights.halfAngle,
-                ownerEntity = this
-            )
+        if (headlights.isEmpty()) {
+            options.headlights.lamps.mapTo(headlights) { lamp ->
+                DynamicLightManager.createLightSource(
+                    poseUpdater = { headlightPose(lamp, it) },
+                    intensity = options.headlights.intensity,
+                    range = options.headlights.range,
+                    halfAngleDeg = options.headlights.halfAngle,
+                    ownerEntity = this
+                )
+            }
         }
     }
 
     @ClientOnly
-    private fun headlightPose(partialTick: Float): Pair<Vec3, Vec3> {
+    private fun headlightPose(lamp: Vec3, partialTick: Float): Pair<Vec3, Vec3> {
         val yaw = Math.toRadians(getViewYRot(partialTick).toDouble())
-        val slope = poseAt(partialTick).pitch
+        val pose = poseAt(partialTick)
         val direction = Vec3(-sin(yaw), 0.0, cos(yaw))
-        val lamp = options.headlights.position
 
         return Pair(
-            getPosition(partialTick).add(direction.scale(lamp.z)).add(0.0, lamp.y, 0.0),
-            direction.add(0.0, tan(slope) - options.headlights.drop, 0.0).normalize()
+            getPosition(partialTick).add(rotateToWorld(pose.transform(lamp), direction)),
+            direction.add(0.0, tan(pose.pitch) - options.headlights.drop, 0.0).normalize()
         )
     }
 
     @ClientOnly
-    private fun removeHeadlight() {
-        headlight?.let { DynamicLightManager.removeLightSource(it) }
-        headlight = null
+    private fun removeHeadlights() {
+        headlights.forEach { DynamicLightManager.removeLightSource(it) }
+        headlights.clear()
     }
 
     override fun onClientRemoval() {
         super.onClientRemoval()
-        removeHeadlight()
+        removeHeadlights()
     }
 
     @ClientOnly
     private fun showEffects(controls: VehicleControls?) {
-        updateHeadlight()
+        updateHeadlights()
 
         if (isEngineRunning) {
             if (sound?.isStopped != false) {
