@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:bucket"
+    },
+    "G": {
+      "item": "eln2:iron_gear"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    },
+    "S": {
+      "item": "eln2:iron_shaft"
+    }
+  },
+  "pattern": [
+    "PBP",
+    "PSP",
+    "PGP"
+  ],
+  "result": {
+    "item": "eln2:bucket_elevator"
+  },
+  "show_notification": true
+}

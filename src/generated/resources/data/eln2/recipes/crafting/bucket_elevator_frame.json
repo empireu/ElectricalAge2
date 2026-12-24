@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:iron_bars"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    }
+  },
+  "pattern": [
+    "BPB",
+    "B B",
+    "BPB"
+  ],
+  "result": {
+    "count": 4,
+    "item": "eln2:bucket_elevator_frame"
+  },
+  "show_notification": true
+}

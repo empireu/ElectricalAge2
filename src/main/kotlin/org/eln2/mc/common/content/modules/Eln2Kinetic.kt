@@ -5,6 +5,8 @@ package org.eln2.mc.common.content.modules
 import dev.engine_room.flywheel.api.visualization.VisualizerRegistry
 import dev.engine_room.flywheel.lib.model.baked.PartialModel
 import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer
+import net.minecraft.tags.BlockTags
+import net.minecraft.world.level.block.Block
 import net.minecraft.world.phys.AABB
 import net.minecraftforge.client.event.EntityRenderersEvent
 import net.minecraftforge.registries.RegistryObject
@@ -35,6 +37,7 @@ import org.eln2.mc.common.cells.foundation.ElectricalSize
 import org.eln2.mc.common.cells.foundation.KineticSize
 import org.eln2.mc.common.content.*
 import org.eln2.mc.common.content.modules.ContentManager.withSelfDrop
+import org.eln2.mc.common.content.modules.ContentManager.withTagDatagen
 import org.eln2.mc.common.parts.PartRegistry
 import org.eln2.mc.common.parts.PartRegistry.partImmediateBB
 import org.eln2.mc.common.parts.PartRegistry.partMemoizeBB
@@ -176,6 +179,11 @@ object Eln2Kinetic : ContentModule() {
         )
 
         VisualizerRegistry.setVisualizer(
+            BUCKET_ELEVATOR_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::BucketElevatorVisual) { false }
+        )
+
+        VisualizerRegistry.setVisualizer(
             CONVEYOR_BELT_BLOCK_ENTITY.get(),
             SimpleBlockEntityVisualizer(::ConveyorBeltBlockEntityVisual) { false }
         )
@@ -214,6 +222,7 @@ object Eln2Kinetic : ContentModule() {
         )
 
         event.registerBlockEntityRenderer(HARVESTER_BLOCK_ENTITY.get(), DummyBlockEntityRendererProvider())
+        event.registerBlockEntityRenderer(BUCKET_ELEVATOR_BLOCK_ENTITY.get(), ::BucketElevatorRenderer)
         event.registerBlockEntityRenderer(CONVEYOR_BELT_BLOCK_ENTITY.get(), ::ConveyorBeltRenderer)
         event.registerBlockEntityRenderer(SORTING_BELT_BLOCK_ENTITY.get(), ::SortingBeltRenderer)
     }
@@ -692,6 +701,45 @@ object Eln2Kinetic : ContentModule() {
     val WATER_WHEEL_BLOCK_ITEM = blockItemOnly("water_wheel") {
         WaterWheelItem(WATER_WHEEL_DELEGATE_MAP.value, WATER_WHEEL_BLOCK.get())
     }
+
+    //#endregion
+
+    //#region Bucket Elevator
+
+    val BUCKET_ELEVATOR_OPTIONS = BucketElevatorOptions(
+        node = FrictionNodeDescription(
+            Quantity(2.0, KILOGRAM_METER2),
+            NodeFrictionDescription(
+                0.02,
+                Quantity(4.0, NEWTON_METER),
+                Quantity(6.0, NEWTON_METER)
+            )
+        ),
+        maxTorque = Quantity(3000.0, NEWTON_METER),
+        breakdownAngularVelocity = Quantity(40.0, REVOLUTION_PER_SECOND),
+        travelPerRevolution = Quantity(0.125, METER),
+        itemMass = Quantity(0.2, KILOGRAM),
+        efficiency = 0.8,
+        maxHeight = 32
+    )
+
+    val BUCKET_ELEVATOR_CELL = cellMemoize("bucket_elevator") {
+        val map = directionPoleMapPlanar(Base6Direction3d.Right, Base6Direction3d.Left)
+
+        CellFactory {
+            BucketElevatorCell(it, map, BUCKET_ELEVATOR_OPTIONS)
+        }
+    }
+
+    val BUCKET_ELEVATOR_FRAME_BLOCK = blockAndItem<Block>("bucket_elevator_frame") { BucketElevatorFrameBlock() }
+        .withTagDatagen(BlockTags.MINEABLE_WITH_PICKAXE)
+        .withSelfDrop()
+
+    val BUCKET_ELEVATOR_BLOCK = blockAndItem("bucket_elevator", ::BucketElevatorBlock).withSelfDrop()
+
+    val BUCKET_ELEVATOR_BLOCK_ENTITY = blockEntityOnly(
+        "bucket_elevator", BUCKET_ELEVATOR_BLOCK, ::BucketElevatorBlockEntity
+    )
 
     //#endregion
 

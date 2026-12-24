@@ -24,6 +24,7 @@ import org.eln2.mc.Eln2AdvancementDatagen.Companion.FOLDER as ADVANCEMENT_FOLDER
 import org.eln2.mc.LOG
 import org.eln2.mc.MODID
 import org.eln2.mc.common.content.AlternatorCell
+import org.eln2.mc.common.content.BucketElevatorBlockEntity
 import org.eln2.mc.common.content.ClutchCell
 import org.eln2.mc.common.content.ConveyorBeltBlockEntity
 import org.eln2.mc.common.content.DieselEngineBlockEntity
@@ -800,6 +801,45 @@ object ShowcaseScenes {
         }
     }
 
+    private val BUCKET_ELEVATOR = Scene(
+        "bucket_elevator",
+        listOf(
+            Shot("overview", Vec3(12.4, 4.6, 11.4), Vec3(6.0, 2.4, 6.0), 100),
+            Shot("base", Vec3(8.6, 1.8, 9.2), Vec3(6.4, 0.6, 6.6), 20),
+            Shot("rising", Vec3(8.4, 2.6, 3.2), Vec3(6.4, 2.4, 6.2), 20),
+            Shot("head", Vec3(9.2, 6.2, 3.6), Vec3(6.5, 5.2, 6.0), 20)
+        )
+    ) {
+        floor(12, 12)
+
+        val elevator = cellBlock(6, 6, Eln2Kinetic.BUCKET_ELEVATOR_BLOCK.block.get()) as BucketElevatorBlockEntity
+
+        for (y in 1..5) {
+            level.setBlockAndUpdate(
+                position(6, y, 6), Eln2Kinetic.BUCKET_ELEVATOR_FRAME_BLOCK.block.get().defaultBlockState()
+            )
+        }
+
+        val flywheel = part(5, 6, Eln2Kinetic.IRON_FLYWHEEL_PART, FacingDirection.EAST).cellAs<FlywheelCell>()
+
+        level.setBlockAndUpdate(position(6, 5, 5), Blocks.BARREL.defaultBlockState())
+
+        val items = listOf(
+            Items.RAW_IRON, Items.COBBLESTONE, Items.COAL, Items.OAK_LOG, Items.GOLD_INGOT, Items.REDSTONE,
+            Items.IRON_BLOCK, Items.DIAMOND, Items.COPPER_INGOT, Items.APPLE, Items.IRON_PICKAXE, Items.BRICKS
+        )
+
+        return@Scene {
+            flywheel.graph.runSuspended {
+                flywheel.kinetic.node.angularVelocity = 30.0
+            }
+
+            if (elevator.inventory.getStackInSlot(0).isEmpty) {
+                elevator.inventory.setStackInSlot(0, ItemStack(items.random()))
+            }
+        }
+    }
+
     private val EXOSKELETON = Scene(
         "exoskeleton",
         listOf(
@@ -1024,6 +1064,7 @@ object ShowcaseScenes {
         AGRICULTURE,
         HARVESTER,
         EXOSKELETON,
+        BUCKET_ELEVATOR,
         ADVANCEMENTS,
         DEPOSIT
     )

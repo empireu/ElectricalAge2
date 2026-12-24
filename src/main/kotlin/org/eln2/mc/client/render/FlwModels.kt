@@ -93,6 +93,12 @@ object FlwModels {
     val HARVESTER_TRUSS = partialBlock("harvester/truss")
     val HARVESTER_REEL = partialBlock("harvester/reel")
 
+    val BUCKET_ELEVATOR_BASE = partialBlock("bucket_elevator/base")
+    val BUCKET_ELEVATOR_SHAFT = partialBlock("bucket_elevator/shaft")
+    val BUCKET_ELEVATOR_HEAD = partialBlock("bucket_elevator/head")
+    val BUCKET_ELEVATOR_CHAIN = partialBlock("bucket_elevator/chain")
+    val BUCKET_ELEVATOR_BUCKET = partialBlock("bucket_elevator/bucket")
+
     val ALTERNATOR_BODY = partialBlock("alternator/body")
     val ALTERNATOR_ROTOR = partialBlock("alternator/rotor")
 
