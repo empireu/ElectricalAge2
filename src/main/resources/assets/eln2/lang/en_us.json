@@ -915,7 +915,7 @@
     "waila.eln2.minimum_speed": "Minimum Speed",
     "waila.eln2.pump_flow": "Flow",
     "tooltip.eln2.centrifugal_pump.suction": "Lifts fluids from straight below, up to %s m deep",
-    "tooltip.eln2.centrifugal_pump.speed": "Turned by a shaft. The deeper the fluid, the faster it must turn",
+    "tooltip.eln2.centrifugal_pump.speed": "Turned by a shaft. The deeper the fluid, the faster it must turn. A hand crank needs a gearbox below 1 m",
     "waila.eln2.water_wheel_status": "Status",
     "waila.eln2.water_wheel_status.driven": "Driven by water",
     "waila.eln2.water_wheel_status.still_water": "The water around it does not move",

@@ -385,9 +385,9 @@ object Eln2Kinetic : ContentModule() {
         val options = HandCrankOptions(
             FrictionNodeDescription(
                 Quantity(0.5, KILOGRAM_METER2),
-                0.01,
-                Quantity(0.2, NEWTON_METER),
-                Quantity(0.4, NEWTON_METER)
+                0.05,
+                Quantity(1.5, NEWTON_METER),
+                Quantity(2.5, NEWTON_METER)
             ),
             Quantity(40.0, NEWTON_METER),
             Quantity(18.0, RADIAN_PER_SECOND),
@@ -607,7 +607,7 @@ object Eln2Kinetic : ContentModule() {
             Quantity(0.2, NEWTON_METER),
             Quantity(0.4, NEWTON_METER)
         ),
-        ratedAngularVelocity = Quantity(10.0, REVOLUTION_PER_SECOND),
+        ratedAngularVelocity = Quantity(8.0, REVOLUTION_PER_SECOND),
         ratedHead = Quantity(12.0, METER),
         ratedFlow = 20.0,
         churningTorque = Quantity(5.0, NEWTON_METER),

@@ -4,6 +4,8 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
+import net.minecraft.gametest.framework.GameTestSequence
+import net.minecraft.world.InteractionHand
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.material.Fluids
@@ -17,6 +19,8 @@ import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2Kinetic
 import org.eln2.mc.common.content.processing.PhaseChangeModuleBlockEntity
 import org.eln2.mc.common.parts.foundation.Part
+import org.eln2.mc.common.parts.foundation.PartUseInfo
+import org.eln2.mc.mathematics.FacingDirection
 import kotlin.math.abs
 
 @GameTestHolder(MODID)
@@ -58,6 +62,73 @@ object CentrifugalPumpGameTests {
 
     private fun CentrifugalPumpBlockEntity.spin(flywheel: Part, speed: Double) = cell.graph.runSuspended {
         flywheel.cellAs<FlywheelCell>().kinetic.node.angularVelocity = speed
+    }
+
+    private fun checkCrankedPump(helper: GameTestHelper, crank: Part, pump: CentrifugalPumpBlockEntity, minimumFlow: Double) {
+        val player = helper.makeMockPlayer()
+        var initialAmount = 0.0
+
+        fun GameTestSequence.crankFor(ticks: Int) = thenExecuteFor(ticks) {
+            crank.onUsedBy(PartUseInfo(player, InteractionHand.MAIN_HAND))
+        }
+
+        helper.startSequence()
+            .crankFor(60)
+            .thenExecute {
+                initialAmount = pump.tank.amount
+            }
+            .crankFor(100)
+            .thenExecute {
+                val flow = (pump.tank.amount - initialAmount) / (100.0 * SECONDS_PER_TICK)
+
+                checkThat(pump.status == CentrifugalPumpBlockEntity.Status.Pumping) {
+                    "The status is ${pump.status}"
+                }
+
+                checkThat(flow > minimumFlow) {
+                    "The crank only pumps $flow mB/s"
+                }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    @JvmStatic
+    fun handCrankDrivesThePumpDirectly(helper: GameTestHelper) {
+        helper.placeBasin(1, Blocks.WATER, 0 to 0, 1 to 0, 0 to 1, 1 to 1)
+
+        val pump = helper.placePump()
+        val crank = helper.placePart(
+            POSITION.north(), Eln2Kinetic.HAND_CRANK_PART, facing = FacingDirection.SOUTH
+        )
+
+        checkThat(pump.cell.connections.contains(crank.cell())) {
+            "The crank is not connected to the pump"
+        }
+
+        checkCrankedPump(helper, crank, pump, 1.5)
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    @JvmStatic
+    fun handCrankPumpsDeeperThroughAGearbox(helper: GameTestHelper) {
+        helper.placeBasin(2, Blocks.WATER, 0 to 0, 1 to 0, 0 to 1, 1 to 1)
+
+        val pump = helper.placePump()
+
+        val gearbox = helper.placePart(
+            POSITION.north(), Eln2Kinetic.IRON_GEARBOX_2.partInfo, facing = FacingDirection.SOUTH
+        )
+
+        val crank = helper.placePart(
+            POSITION.north(2), Eln2Kinetic.HAND_CRANK_PART, facing = FacingDirection.SOUTH
+        )
+
+        checkThat(pump.cell.connections.contains(gearbox.cell()) && gearbox.cell().connections.contains(crank.cell())) {
+            "The crank is not connected to the pump"
+        }
+
+        checkCrankedPump(helper, crank, pump, 1.5)
     }
 
     @GameTest(template = ARENA)

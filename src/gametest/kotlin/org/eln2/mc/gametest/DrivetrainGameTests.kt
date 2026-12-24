@@ -351,6 +351,30 @@ object DrivetrainGameTests {
 
     @GameTest(template = ARENA, timeoutTicks = 200)
     @JvmStatic
+    fun releasedCrankStopsWithinSeconds(helper: GameTestHelper) {
+        val crank = helper.placePart(7, 7, Eln2Kinetic.HAND_CRANK_PART)
+        val node = crank.cellAs<HandCrankCell>().kinetic.node
+
+        crank.read {
+            node.angularVelocity = CRANK_FREE_VELOCITY
+        }
+
+        helper.startSequence()
+            .thenExecuteAfter(20) {
+                val speed = crank.read { node.angularVelocity }
+
+                checkThat(speed > 0.5 * CRANK_FREE_VELOCITY) {
+                    "The crank already slowed down to $speed rad/s"
+                }
+            }
+            .thenExecuteAfter(100) {
+                checkClose(0.0, crank.read { node.angularVelocity }, 1e-6, "Speed after six seconds")
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    @JvmStatic
     fun clutchTransmitsRotationOnlyWithASignal(helper: GameTestHelper) {
         val motor = helper.placeMotor(10, 10.0)
         val clutch = helper.placePart(7, 9, Eln2Kinetic.FRICTION_CLUTCH_PART)
