@@ -1019,15 +1019,15 @@ class FluidPipeBlock : Block(eln2StandardBlockProperties().noOcclusion().dynamic
             }
         }
 
-        val CENTER: VoxelShape = box(7.0, 7.0, 7.0, 9.0, 9.0, 9.0)
+        val CENTER: VoxelShape = box(6.0, 6.0, 6.0, 10.0, 10.0, 10.0)
 
         val PIPES: Map<Direction, VoxelShape> = mapOf(
-            Direction.NORTH to box(7.0, 7.0, 0.0, 9.0, 9.0, 7.0),
-            Direction.SOUTH to box(7.0, 7.0, 9.0, 9.0, 9.0, 16.0),
-            Direction.WEST  to box(0.0, 7.0, 7.0, 7.0, 9.0, 9.0),
-            Direction.EAST  to box(9.0, 7.0, 7.0, 16.0, 9.0, 9.0),
-            Direction.DOWN  to box(7.0, 0.0, 7.0, 9.0, 7.0, 9.0),
-            Direction.UP    to box(7.0, 9.0, 7.0, 9.0, 16.0, 9.0)
+            Direction.NORTH to box(6.4, 6.4, 0.0, 9.6, 9.6, 6.0),
+            Direction.SOUTH to box(6.4, 6.4, 10.0, 9.6, 9.6, 16.0),
+            Direction.WEST  to box(0.0, 6.4, 6.4, 6.0, 9.6, 9.6),
+            Direction.EAST  to box(10.0, 6.4, 6.4, 16.0, 9.6, 9.6),
+            Direction.DOWN  to box(6.4, 0.0, 6.4, 9.6, 6.0, 9.6),
+            Direction.UP    to box(6.4, 10.0, 6.4, 9.6, 16.0, 9.6)
         )
 
         val COLLIDERS = Base6Direction3dMask.ALL_MASKS.associateWith { mask ->

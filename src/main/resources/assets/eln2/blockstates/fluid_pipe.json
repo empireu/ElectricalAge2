@@ -1,31 +1,211 @@
 {
     "multipart": [
         {
-            "apply": { "model": "eln2:block/fluid_pipe/core" }
+            "when": {
+                "north": "true"
+            },
+            "apply": {
+                "model": "eln2:block/fluid_pipe/pipe"
+            }
         },
         {
-            "when": { "north": "true" },
-            "apply": { "model": "eln2:block/fluid_pipe/pipe"}
+            "when": {
+                "east": "true"
+            },
+            "apply": {
+                "model": "eln2:block/fluid_pipe/pipe",
+                "y": 90
+            }
         },
         {
-            "when": { "east": "true" },
-            "apply": { "model": "eln2:block/fluid_pipe/pipe", "y": 90}
+            "when": {
+                "south": "true"
+            },
+            "apply": {
+                "model": "eln2:block/fluid_pipe/pipe",
+                "y": 180
+            }
         },
         {
-            "when": { "south": "true" },
-            "apply": { "model": "eln2:block/fluid_pipe/pipe", "y": 180}
+            "when": {
+                "west": "true"
+            },
+            "apply": {
+                "model": "eln2:block/fluid_pipe/pipe",
+                "y": 270
+            }
         },
         {
-            "when": { "west": "true" },
-            "apply": { "model": "eln2:block/fluid_pipe/pipe", "y": 270}
+            "when": {
+                "up": "true"
+            },
+            "apply": {
+                "model": "eln2:block/fluid_pipe/pipe",
+                "x": 270
+            }
         },
         {
-            "when": { "up": "true" },
-            "apply": { "model": "eln2:block/fluid_pipe/pipe", "x": 270}
+            "when": {
+                "down": "true"
+            },
+            "apply": {
+                "model": "eln2:block/fluid_pipe/pipe",
+                "x": 90
+            }
         },
         {
-            "when": { "down": "true" },
-            "apply": { "model": "eln2:block/fluid_pipe/pipe", "x": 90}
+            "when": {
+                "north": "true",
+                "south": "true",
+                "east": "false",
+                "west": "false",
+                "up": "false",
+                "down": "false"
+            },
+            "apply": {
+                "model": "eln2:block/fluid_pipe/straight"
+            }
+        },
+        {
+            "when": {
+                "east": "true",
+                "west": "true",
+                "north": "false",
+                "south": "false",
+                "up": "false",
+                "down": "false"
+            },
+            "apply": {
+                "model": "eln2:block/fluid_pipe/straight",
+                "y": 90
+            }
+        },
+        {
+            "when": {
+                "up": "true",
+                "down": "true",
+                "north": "false",
+                "east": "false",
+                "south": "false",
+                "west": "false"
+            },
+            "apply": {
+                "model": "eln2:block/fluid_pipe/straight",
+                "x": 270
+            }
+        },
+        {
+            "when": {
+                "OR": [
+                    {
+                        "north": "true",
+                        "east": "true"
+                    },
+                    {
+                        "north": "true",
+                        "west": "true"
+                    },
+                    {
+                        "north": "true",
+                        "up": "true"
+                    },
+                    {
+                        "north": "true",
+                        "down": "true"
+                    },
+                    {
+                        "east": "true",
+                        "south": "true"
+                    },
+                    {
+                        "east": "true",
+                        "up": "true"
+                    },
+                    {
+                        "east": "true",
+                        "down": "true"
+                    },
+                    {
+                        "south": "true",
+                        "west": "true"
+                    },
+                    {
+                        "south": "true",
+                        "up": "true"
+                    },
+                    {
+                        "south": "true",
+                        "down": "true"
+                    },
+                    {
+                        "west": "true",
+                        "up": "true"
+                    },
+                    {
+                        "west": "true",
+                        "down": "true"
+                    },
+                    {
+                        "north": "true",
+                        "east": "false",
+                        "south": "false",
+                        "west": "false",
+                        "up": "false",
+                        "down": "false"
+                    },
+                    {
+                        "north": "false",
+                        "east": "true",
+                        "south": "false",
+                        "west": "false",
+                        "up": "false",
+                        "down": "false"
+                    },
+                    {
+                        "north": "false",
+                        "east": "false",
+                        "south": "true",
+                        "west": "false",
+                        "up": "false",
+                        "down": "false"
+                    },
+                    {
+                        "north": "false",
+                        "east": "false",
+                        "south": "false",
+                        "west": "true",
+                        "up": "false",
+                        "down": "false"
+                    },
+                    {
+                        "north": "false",
+                        "east": "false",
+                        "south": "false",
+                        "west": "false",
+                        "up": "true",
+                        "down": "false"
+                    },
+                    {
+                        "north": "false",
+                        "east": "false",
+                        "south": "false",
+                        "west": "false",
+                        "up": "false",
+                        "down": "true"
+                    },
+                    {
+                        "north": "false",
+                        "east": "false",
+                        "south": "false",
+                        "west": "false",
+                        "up": "false",
+                        "down": "false"
+                    }
+                ]
+            },
+            "apply": {
+                "model": "eln2:block/fluid_pipe/core"
+            }
         }
     ]
 }
