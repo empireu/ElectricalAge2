@@ -220,7 +220,6 @@ object Eln2Ingredients : ContentModule() {
 
     val LEAD_DUST = DUSTS.build("lead_dust", MyColor(110, 110, 130)) {
         fromCrushing(LEAD_INGOT, duration = 15.0)
-        fromCrushing(LEAD_PLATE, duration = 12.5)
         fromCrushing(LEAD_WIRE, duration = 8.0)
     }.withItemTagDatagen(Eln2ConventionTags.DUST_LEAD)
 
@@ -241,7 +240,6 @@ object Eln2Ingredients : ContentModule() {
 
     val TIN_DUST = DUSTS.build("tin_dust", MyColor(205, 195, 193)) {
         fromCrushing(TIN_INGOT, duration = 20.0)
-        fromCrushing(TIN_PLATE, duration = 18.0)
         fromCrushing(TIN_WIRE, duration = 15.0)
     }.withItemTagDatagen(Eln2ConventionTags.DUST_TIN)
 
@@ -259,7 +257,6 @@ object Eln2Ingredients : ContentModule() {
 
     val IRON_DUST = DUSTS.build("iron_dust", MyColor(200, 200, 200)) {
         fromCrushing(Items::IRON_INGOT)
-        fromCrushing(IRON_PLATE)
     }.withItemTagDatagen(Eln2ConventionTags.DUST_IRON)
 
     val IRON_WIRE = WIRES.build("iron_wire", MyColor(180, 180, 190)) {
@@ -290,7 +287,6 @@ object Eln2Ingredients : ContentModule() {
 
     val COPPER_DUST = DUSTS.build("copper_dust", COPPER_WIRE.tint) {
         fromCrushing(Items::COPPER_INGOT)
-        fromCrushing(COPPER_PLATE)
         fromCrushing(COPPER_WIRE)
         fromCrushing(ENAMELED_COPPER_WIRE)
     }.withItemTagDatagen(Eln2ConventionTags.DUST_COPPER)

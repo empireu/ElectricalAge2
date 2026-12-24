@@ -182,7 +182,7 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
     private fun taggedIngredient(item: Item): Ingredient {
         val tag = ContentManager.tagForItem(item)
 
-        return if (tag != null) {
+        return if (tag != null && tag.location.namespace != MODID) {
             Ingredient.of(tag)
         }
         else {
@@ -1441,6 +1441,7 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Eln2ForgeFluids.SODIUM_TUNGSTATE_SOLUTION.bucket.get())
             .requires(Eln2Ingredients.SODIUM_TUNGSTENATE_MELT.get())
             .requires(Items.WATER_BUCKET)
+            .requires(Items.BUCKET)
             .unlockedBy("has_sodium_tungstenate_melt", has(Eln2Ingredients.SODIUM_TUNGSTENATE_MELT.get()))
             .save(pWriter, resource("crafting/sodium_tungstate_solution_bucket"))
 
@@ -2581,7 +2582,7 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
         }
 
         AlloyingRecipe.Builder(Eln2Processing.ALLOYING_RECIPE)
-            .withInput(Eln2WeightedItemIngredient(Ingredient.of(Eln2ConventionTags.INGOT_COPPER), 3))
+            .withInput(Eln2WeightedItemIngredient(Ingredient.of(Eln2ConventionTags.INGOT_COPPER)), 3)
             .withInput(Eln2WeightedItemIngredient(Ingredient.of(Eln2ConventionTags.INGOT_TIN), 1))
             .withOutput(ItemStack(Eln2Ingredients.BRONZE_INGOT.get(), 4))
             .withDuration(600)
