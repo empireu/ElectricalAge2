@@ -1,0 +1,32 @@
+{
+  "parent": "eln2:electrical_age/crude_oil",
+  "criteria": {
+    "oil_struck": {
+      "conditions": {
+        "milestone": "oil_struck"
+      },
+      "trigger": "eln2:milestone"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.oil_struck.description"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:pumpjack"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.oil_struck.title"
+    }
+  },
+  "requirements": [
+    [
+      "oil_struck"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

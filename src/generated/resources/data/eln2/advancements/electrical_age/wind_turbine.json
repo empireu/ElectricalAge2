@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/hand_crank",
+  "criteria": {
+    "has_basic_wind_turbine": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:basic_wind_turbine"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.wind_turbine.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:basic_wind_turbine"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.wind_turbine.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_basic_wind_turbine"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

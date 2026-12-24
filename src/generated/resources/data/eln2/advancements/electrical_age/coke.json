@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/burner",
+  "criteria": {
+    "has_coke": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:coke"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.coke.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:coke"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.coke.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_coke"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

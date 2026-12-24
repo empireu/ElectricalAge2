@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/crusher",
+  "criteria": {
+    "has_primitive_kinetic_rolling_machine": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:primitive_kinetic_rolling_machine"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.rolling_machine.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:primitive_kinetic_rolling_machine"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.rolling_machine.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_primitive_kinetic_rolling_machine"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

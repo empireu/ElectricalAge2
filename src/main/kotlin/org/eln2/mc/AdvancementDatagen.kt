@@ -1,0 +1,219 @@
+package org.eln2.mc
+
+import net.minecraft.advancements.Advancement
+import net.minecraft.advancements.AdvancementRewards
+import net.minecraft.advancements.FrameType
+import net.minecraft.advancements.RequirementsStrategy
+import net.minecraft.advancements.critereon.InventoryChangeTrigger
+import net.minecraft.core.HolderLookup
+import net.minecraft.network.chat.Component
+import net.minecraft.resources.ResourceLocation
+import net.minecraft.world.item.Item
+import net.minecraft.world.item.Items
+import net.minecraftforge.common.data.ExistingFileHelper
+import net.minecraftforge.common.data.ForgeAdvancementProvider
+import net.minecraftforge.registries.ForgeRegistries
+import org.eln2.mc.common.content.Milestone
+import java.util.function.Consumer
+
+class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
+    private lateinit var saver: Consumer<Advancement>
+    private lateinit var fileHelper: ExistingFileHelper
+
+    private fun item(name: String): Item {
+        val id = resource(name)
+
+        check(ForgeRegistries.ITEMS.containsKey(id)) {
+            "No item $id for the advancements"
+        }
+
+        return ForgeRegistries.ITEMS.getValue(id)!!
+    }
+
+    private fun advancement(
+        name: String,
+        parent: Advancement?,
+        icon: Item,
+        frame: FrameType,
+        isHidden: Boolean,
+        experience: Int,
+        addCriteria: (Advancement.Builder) -> Unit
+    ): Advancement {
+        val builder = Advancement.Builder.advancement()
+
+        if (parent != null) {
+            builder.parent(parent)
+        }
+
+        builder.display(
+            icon,
+            Component.translatable("advancements.$MODID.$name.title"),
+            Component.translatable("advancements.$MODID.$name.description"),
+            if (parent == null) {
+                BACKGROUND
+            }
+            else {
+                null
+            },
+            frame,
+            parent != null,
+            parent != null,
+            isHidden
+        )
+
+        if (experience > 0) {
+            builder.rewards(AdvancementRewards.Builder.experience(experience))
+        }
+
+        addCriteria(builder)
+
+        return builder.save(saver, resource("$FOLDER/$name"), fileHelper)
+    }
+
+    private fun obtain(
+        name: String,
+        parent: Advancement?,
+        vararg items: Item,
+        icon: Item = items.first(),
+        frame: FrameType = FrameType.TASK,
+        isHidden: Boolean = false,
+        experience: Int = 0
+    ) = advancement(name, parent, icon, frame, isHidden, experience) { builder ->
+        builder.requirements(RequirementsStrategy.OR)
+
+        items.forEach { item ->
+            builder.addCriterion(
+                "has_${ForgeRegistries.ITEMS.getKey(item)!!.path}",
+                InventoryChangeTrigger.TriggerInstance.hasItems(item)
+            )
+        }
+    }
+
+    private fun reach(
+        name: String,
+        parent: Advancement,
+        milestone: Milestone,
+        icon: Item,
+        frame: FrameType = FrameType.TASK,
+        isHidden: Boolean = false,
+        experience: Int = 0
+    ) = advancement(name, parent, icon, frame, isHidden, experience) { builder ->
+        builder.addCriterion(milestone.id, milestone.createCriterion())
+    }
+
+    override fun generate(
+        registries: HolderLookup.Provider,
+        saver: Consumer<Advancement>,
+        existingFileHelper: ExistingFileHelper
+    ) {
+        this.saver = saver
+        this.fileHelper = existingFileHelper
+
+        val root = obtain("root", null, Items.IRON_INGOT, icon = item("brushed_dc_motor"))
+
+        generateMechanics(root)
+        generateChemistry(root)
+        generateOil(root)
+    }
+
+    private fun generateMechanics(root: Advancement) {
+        val crank = reach("hand_crank", root, Milestone.HandCrankTurned, item("hand_crank"))
+
+        reach(
+            "machine_destroyed", crank, Milestone.MachineDestroyed, Items.GUNPOWDER,
+            isHidden = true
+        )
+
+        val crusher = obtain("crusher", crank, item("primitive_kinetic_crusher"))
+
+        obtain("rolling_machine", crusher, item("primitive_kinetic_rolling_machine"))
+        generateElectricity(obtain("copper_wire", crusher, item("copper_wire")))
+
+        val windTurbine = obtain("wind_turbine", crank, item("basic_wind_turbine"))
+        val joint = obtain("joint", windTurbine, item("primitive_standard_iron_straight_joint"))
+
+        obtain("gearbox", joint, item("iron_gearbox_2"), item("iron_gearbox_4"))
+
+        val flywheel = obtain("flywheel", joint, item("iron_flywheel"))
+
+        reach(
+            "flywheel_burst", flywheel, Milestone.FlywheelBurst, Items.TNT,
+            isHidden = true
+        )
+    }
+
+    private fun generateElectricity(copperWire: Advancement) {
+        val generator = obtain("generator", copperWire, item("electrical_heat_engine"))
+        val cable = obtain("grid_cable", generator, item("micro_grid_copper_cable"), item("micro_grid_iron_cable"))
+
+        obtain("power_grid", cable, item("power_grid_copper_cable"), item("power_grid_iron_cable"))
+
+        reach(
+            "cable_melted", cable, Milestone.CableMelted, Items.BLAZE_POWDER,
+            isHidden = true
+        )
+
+        obtain("burnt_fuse", generator, item("burnt_fuse"), icon = item("fuse_panel"))
+        obtain("solar_panel", generator, item("photovoltaic_panel"), item("small_garden_light"))
+        obtain("motor", generator, item("brushed_dc_motor"))
+
+        val electrolysis = obtain("electrolysis", generator, item("electrolysis"))
+        val filament = obtain("tungsten_filament", electrolysis, item("tungsten_filament"))
+
+        reach("lamp_lit", filament, Milestone.LampLit, item("light_bulb_240v_100w"), FrameType.GOAL)
+
+        val circuit = obtain("circuit", filament, item("primitive_circuit"))
+
+        obtain("controller", circuit, item("signal_pid"))
+
+        reach(
+            "steam_turbine", circuit, Milestone.SteamTurbineRunning, item("steam_turbine"), FrameType.GOAL,
+            experience = 50
+        )
+    }
+
+    private fun generateChemistry(root: Advancement) {
+        val burner = obtain("burner", root, item("primitive_burner"))
+
+        obtain("bronze", burner, item("bronze_ingot"))
+
+        val coke = obtain("coke", burner, item("coke"))
+        val distillation = obtain("distillation", coke, item("insulated_distillation_module"))
+
+        obtain("creosote", distillation, item("creosote_bottle"), item("creosote_bucket"))
+
+        val sulfuricAcid = obtain(
+            "sulfuric_acid", coke,
+            item("dilute_sulfuric_acid_bucket"), item("dilute_sulfuric_acid_bottle")
+        )
+
+        obtain("battery", sulfuricAcid, item("lead_acid_battery_12v"), item("micro_grid_lead_acid_battery_12v"))
+
+        val treeTap = obtain("tree_tap", burner, item("raw_latex"), item("raw_resin"), icon = item("tree_tap"))
+        val rubber = obtain("rubber", treeTap, item("rubber"))
+
+        obtain("insulated_wire", rubber, item("standard_insulated_copper_electrical_wire"))
+        obtain("burnt_rubber", rubber, item("burnt_rubber"), isHidden = true)
+    }
+
+    private fun generateOil(root: Advancement) {
+        val crudeOil = obtain("crude_oil", root, item("crude_oil_bucket"), item("crude_oil_bottle"))
+        val oilStruck = reach("oil_struck", crudeOil, Milestone.OilStruck, item("pumpjack"), FrameType.GOAL)
+        val diesel = obtain("diesel", oilStruck, item("diesel_bucket"), item("diesel_bottle"))
+
+        val dieselEngine = reach(
+            "diesel_engine", diesel, Milestone.DieselEngineRunning, item("diesel_engine"), FrameType.GOAL
+        )
+
+        reach(
+            "oil_baron", dieselEngine, Milestone.DieselEngineLoaded, Items.GOLD_BLOCK, FrameType.CHALLENGE,
+            experience = 100
+        )
+    }
+
+    companion object {
+        const val FOLDER = "electrical_age"
+
+        private val BACKGROUND = ResourceLocation("minecraft", "textures/block/cut_copper.png")
+    }
+}

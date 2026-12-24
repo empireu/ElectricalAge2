@@ -1,0 +1,32 @@
+{
+  "parent": "eln2:electrical_age/hand_crank",
+  "criteria": {
+    "machine_destroyed": {
+      "conditions": {
+        "milestone": "machine_destroyed"
+      },
+      "trigger": "eln2:milestone"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.machine_destroyed.description"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "item": "minecraft:gunpowder"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.machine_destroyed.title"
+    }
+  },
+  "requirements": [
+    [
+      "machine_destroyed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

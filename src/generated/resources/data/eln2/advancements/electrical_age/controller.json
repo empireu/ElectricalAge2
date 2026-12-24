@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/circuit",
+  "criteria": {
+    "has_signal_pid": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:signal_pid"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.controller.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:signal_pid"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.controller.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_signal_pid"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

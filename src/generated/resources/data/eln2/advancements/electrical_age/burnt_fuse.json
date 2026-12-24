@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/generator",
+  "criteria": {
+    "has_burnt_fuse": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:burnt_fuse"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.burnt_fuse.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:fuse_panel"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.burnt_fuse.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_burnt_fuse"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

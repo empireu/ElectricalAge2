@@ -3,12 +3,16 @@ package org.eln2.mc.gametest
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.world.InteractionHand
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
+import net.minecraftforge.common.capabilities.ForgeCapabilities
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
 import org.ageseries.libage.data.JOULE
 import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.sim.kinetic.KineticNode
 import org.eln2.mc.MODID
+import org.eln2.mc.common.blocks.foundation.CellBlockEntity
 import org.eln2.mc.common.cells.foundation.CellGraph
 import org.eln2.mc.common.cells.foundation.CellGraphManager
 import org.eln2.mc.common.content.ClutchCell
@@ -18,7 +22,9 @@ import org.eln2.mc.common.content.HandCrankCell
 import org.eln2.mc.common.content.MultiJointCell
 import org.eln2.mc.common.content.SignalReferenceCell
 import org.eln2.mc.common.content.modules.Eln2Kinetic
+import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.modules.Eln2Signal
+import org.eln2.mc.common.content.processing.KineticProcessingCell
 import org.eln2.mc.common.parts.PartRegistry
 import org.eln2.mc.common.parts.foundation.Part
 import org.eln2.mc.common.parts.foundation.PartUseInfo
@@ -249,6 +255,48 @@ object DrivetrainGameTests {
                 }
 
                 checkClose(crankSpeed, abs(jointSpeed), 0.1, "Speed of the joined shaft")
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    @JvmStatic
+    fun crankDrivesACrusherNextToIt(helper: GameTestHelper) {
+        val crusherPosition = arenaPosition(8, 7)
+        val crusherBlock = Eln2Processing.CRUSHER_PRIMITIVE_KINETIC.blockAndItem.block.get()
+
+        helper.setBlock(crusherPosition, crusherBlock)
+
+        val absolute = helper.absolutePos(crusherPosition)
+        val player = helper.makeMockPlayer()
+
+        crusherBlock.setPlacedBy(helper.level, absolute, helper.level.getBlockState(absolute), player, ItemStack.EMPTY)
+
+        val crusher = helper.getBlockEntity(crusherPosition) as? CellBlockEntity<*>
+            ?: gameTestFail("There is no crusher")
+
+        val inventory = crusher.getCapability(ForgeCapabilities.ITEM_HANDLER).resolve().orElse(null)
+            ?: gameTestFail("The crusher has no inventory")
+
+        inventory.insertItem(0, ItemStack(Items.IRON_INGOT), false)
+
+        val crank = helper.placePart(7, 7, Eln2Kinetic.HAND_CRANK_PART, FacingDirection.EAST)
+
+        checkThat(crusher.cell.connections.contains(crank.cell())) {
+            "The crank did not connect to the crusher"
+        }
+
+        helper.startSequence()
+            .thenExecuteFor(100) {
+                crank.onUsedBy(PartUseInfo(player, InteractionHand.MAIN_HAND))
+            }
+            .thenExecute {
+                val cell = crusher.cell as KineticProcessingCell
+                val speed = crank.read { cell.processingSpeed }
+
+                checkThat(speed > 0.3) {
+                    "The crusher runs at ${speed * 100.0} percent of its speed"
+                }
             }
             .thenSucceed()
     }

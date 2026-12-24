@@ -361,6 +361,11 @@ class SteamTurbineCell(ci: CellCreateInfo, val model: SteamTurbineGeneratorModel
         val handler = fluidHandler()
             ?: return
 
+        runningMilestone.update(
+            dt,
+            abs(kinetic.node.angularVelocity) > MILESTONE_SPEED * !model.referenceAngularVelocity
+        )
+
         snapshotInputSteam = handler.inputSteam
         snapshotInputTemp = handler.inputTemperature
         snapshotExhaustTemp = !thermal.thermalBody.temperature
@@ -407,6 +412,13 @@ class SteamTurbineCell(ci: CellCreateInfo, val model: SteamTurbineGeneratorModel
             }
         }
     }
+
+    companion object {
+        private const val MILESTONE_SPEED = 0.9
+        private const val MILESTONE_TIME = 10.0
+    }
+
+    private val runningMilestone = SustainedMilestone(this, Milestone.SteamTurbineRunning, MILESTONE_TIME)
 
     @OnServerThread
     private fun explode(): Boolean {

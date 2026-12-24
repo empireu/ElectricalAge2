@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/burner",
+  "criteria": {
+    "has_bronze_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:bronze_ingot"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.bronze.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:bronze_ingot"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.bronze.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_bronze_ingot"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

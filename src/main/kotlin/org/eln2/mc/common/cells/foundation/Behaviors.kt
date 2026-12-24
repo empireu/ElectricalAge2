@@ -16,6 +16,7 @@ import org.eln2.mc.common.LightVolume
 import org.eln2.mc.common.LightVolumeInstance
 import org.eln2.mc.common.blocks.foundation.CellBlockEntity
 import org.eln2.mc.common.blocks.foundation.MultipartBlockEntity
+import org.eln2.mc.common.content.Milestone
 import org.eln2.mc.common.events.Scheduler
 import org.eln2.mc.common.events.schedulePre
 import org.eln2.mc.common.specs.foundation.CellSpec
@@ -148,6 +149,8 @@ data class TemperatureExplosionBehaviorOptions(
 
 fun defaultNotifier(cell: Cell) : Boolean {
     val container = cell.container ?: return false
+
+    Milestone.MachineDestroyed.reachNear(cell)
 
     fun sound(level: net.minecraft.world.level.Level, x: Double, y: Double, z: Double) {
         level.playSound(

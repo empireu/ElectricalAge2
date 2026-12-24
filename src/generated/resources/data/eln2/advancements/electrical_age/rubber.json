@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/tree_tap",
+  "criteria": {
+    "has_rubber": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:rubber"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.rubber.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:rubber"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.rubber.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_rubber"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/generator",
+  "criteria": {
+    "has_brushed_dc_motor": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:brushed_dc_motor"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.motor.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:brushed_dc_motor"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.motor.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_brushed_dc_motor"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -317,6 +317,10 @@ abstract class PoweredLightPart<T : LightCell>(
         }
 
         instance().checkoutState(event.volume, event.targetState)
+
+        if (event.targetState > 0) {
+            Milestone.LampLit.reachNear(cell)
+        }
     }
 
     @ServerOnly
@@ -824,6 +828,10 @@ class LampPoleBlockEntity(pos: BlockPos, state: BlockState) :
         }
 
         instance().checkoutState(event.volume, event.targetState)
+
+        if (event.targetState > 0) {
+            Milestone.LampLit.reachNear(cell)
+        }
     }
 
     @ServerOnly

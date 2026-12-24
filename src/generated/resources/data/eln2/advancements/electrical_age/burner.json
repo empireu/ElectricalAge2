@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/root",
+  "criteria": {
+    "has_primitive_burner": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:primitive_burner"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.burner.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:primitive_burner"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.burner.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_primitive_burner"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

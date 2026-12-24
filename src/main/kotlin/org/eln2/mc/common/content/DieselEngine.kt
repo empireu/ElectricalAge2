@@ -236,6 +236,8 @@ class DieselEngineCell(
     var fuelConsumption = 0.0
         private set
 
+    private val runningMilestone = SustainedMilestone(this, Milestone.DieselEngineRunning, RUNNING_MILESTONE_TIME)
+    private val loadedMilestone = SustainedMilestone(this, Milestone.DieselEngineLoaded, LOADED_MILESTONE_TIME)
     private var fuelHeatingValue = 0.0
     private var speedBeforeStep = 0.0
 
@@ -322,6 +324,9 @@ class DieselEngineCell(
 
     @OnServerThread
     private fun serverStart(dt: Double, phase: ServerPhase) {
+        runningMilestone.update(dt, status == Status.Running)
+        loadedMilestone.update(dt, !fuelPower * options.combustionEfficiency > LOADED_MILESTONE_POWER)
+
         val tank = (container as? DieselEngineBlockEntity)?.tank
             ?: return
 
@@ -398,6 +403,9 @@ class DieselEngineCell(
         private const val FUEL_ENERGY = "fuelEnergy"
         private const val FUEL_HEATING_VALUE = "fuelHeatingValue"
         private const val THROTTLE_EPSILON = 0.01
+        private const val RUNNING_MILESTONE_TIME = 5.0
+        private const val LOADED_MILESTONE_TIME = 30.0
+        private const val LOADED_MILESTONE_POWER = 20000.0
     }
 }
 

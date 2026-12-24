@@ -11,6 +11,7 @@ import dev.engine_room.flywheel.lib.visual.SimpleDynamicVisual
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.server.level.ServerLevel
+import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.entity.BlockEntity
@@ -319,6 +320,7 @@ class FlywheelCell(
             return false
         }
 
+        Milestone.FlywheelBurst.reachNear(level, center)
         level.explode(null, center.x, center.y, center.z, radius, Level.ExplosionInteraction.BLOCK)
 
         return true
@@ -475,6 +477,10 @@ class HandCrankPart(
         }
 
         cell.push(context.player.isShiftKeyDown)
+
+        (context.player as? ServerPlayer)?.also {
+            Milestone.HandCrankTurned.reach(it)
+        }
 
         return InteractionResult.SUCCESS
     }

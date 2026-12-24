@@ -1,0 +1,35 @@
+{
+  "parent": "eln2:electrical_age/circuit",
+  "criteria": {
+    "steam_turbine_running": {
+      "conditions": {
+        "milestone": "steam_turbine_running"
+      },
+      "trigger": "eln2:milestone"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.steam_turbine.description"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:steam_turbine"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.steam_turbine.title"
+    }
+  },
+  "requirements": [
+    [
+      "steam_turbine_running"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  },
+  "sends_telemetry_event": true
+}

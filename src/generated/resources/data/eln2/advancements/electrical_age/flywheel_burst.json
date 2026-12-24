@@ -1,0 +1,32 @@
+{
+  "parent": "eln2:electrical_age/flywheel",
+  "criteria": {
+    "flywheel_burst": {
+      "conditions": {
+        "milestone": "flywheel_burst"
+      },
+      "trigger": "eln2:milestone"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.flywheel_burst.description"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "item": "minecraft:tnt"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.flywheel_burst.title"
+    }
+  },
+  "requirements": [
+    [
+      "flywheel_burst"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/crusher",
+  "criteria": {
+    "has_copper_wire": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:copper_wire"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.copper_wire.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:copper_wire"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.copper_wire.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_copper_wire"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

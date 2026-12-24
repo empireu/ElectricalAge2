@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/coke",
+  "criteria": {
+    "has_insulated_distillation_module": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:insulated_distillation_module"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.distillation.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:insulated_distillation_module"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.distillation.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_insulated_distillation_module"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

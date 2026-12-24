@@ -1,12 +1,16 @@
 package org.eln2.mc.gametest.showcase
 
+import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.screens.advancements.AdvancementsScreen
 import net.minecraft.core.BlockPos
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.Vec3
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.capability.IFluidHandler
+import org.eln2.mc.Eln2AdvancementDatagen.Companion.FOLDER as ADVANCEMENT_FOLDER
 import org.eln2.mc.LOG
+import org.eln2.mc.MODID
 import org.eln2.mc.common.content.ClutchCell
 import org.eln2.mc.common.content.DieselEngineBlockEntity
 import org.eln2.mc.common.content.FlywheelCell
@@ -23,6 +27,7 @@ import org.eln2.mc.common.content.modules.Eln2Wires
 import org.eln2.mc.gametest.cellAs
 import org.eln2.mc.gametest.graph
 import org.eln2.mc.mathematics.FacingDirection
+import org.eln2.mc.resource
 
 object ShowcaseScenes {
     private val WIRE get() = Eln2Wires.STANDARD_INSULATED_COPPER_ELECTRICAL_WIRE.part
@@ -134,6 +139,54 @@ object ShowcaseScenes {
         return@Scene null
     }
 
+    private fun showAdvancements(minecraft: Minecraft, scrollX: Double, scrollY: Double) {
+        val currentScreen = minecraft.screen
+
+        if (currentScreen is AdvancementsScreen) {
+            repeat(2) {
+                currentScreen.mouseDragged(0.0, 0.0, 0, scrollX, scrollY)
+            }
+
+            return
+        }
+
+        val advancements = minecraft.player!!.connection.advancements
+
+        minecraft.setScreen(AdvancementsScreen(advancements))
+        advancements.setSelectedTab(advancements.advancements.get(resource("$ADVANCEMENT_FOLDER/root")), true)
+    }
+
+    private val ADVANCEMENTS = Scene(
+        "advancements",
+        listOf(
+            Pair("center", 0.0),
+            Pair("top", 5000.0),
+            Pair("second", -50.0),
+            Pair("third", -50.0),
+            Pair("fourth", -50.0),
+            Pair("fifth", -50.0),
+            Pair("sixth", -50.0)
+        ).map { (name, scroll) ->
+            Shot(name, Vec3(2.0, 3.0, 8.0), Vec3(2.0, 0.0, 2.0), 30) {
+                showAdvancements(it, scroll, scroll)
+            }
+        }
+    ) {
+        floor(4, 4)
+
+        val advancements = level.server.advancements.allAdvancements.filter {
+            it.id.namespace == MODID && it.id.path.startsWith("$ADVANCEMENT_FOLDER/")
+        }
+
+        advancements.forEach { advancement ->
+            advancement.criteria.keys.forEach {
+                player.advancements.award(advancement, it)
+            }
+        }
+
+        return@Scene null
+    }
+
     private val DEPOSIT = Scene(
         "deposit",
         listOf(
@@ -185,5 +238,5 @@ object ShowcaseScenes {
 
     private const val SEARCH_RADIUS = 11
 
-    val ALL = listOf(DRIVETRAIN, PUMPJACK, DIESEL_ENGINE, DEPOSIT)
+    val ALL = listOf(DRIVETRAIN, PUMPJACK, DIESEL_ENGINE, ADVANCEMENTS, DEPOSIT)
 }

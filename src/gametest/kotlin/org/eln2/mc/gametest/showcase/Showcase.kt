@@ -89,7 +89,13 @@ class SceneBuilder(val level: ServerLevel, val player: ServerPlayer, var origin:
     }
 }
 
-class Shot(val name: String, val camera: Vec3, val target: Vec3, val delay: Int)
+class Shot(
+    val name: String,
+    val camera: Vec3,
+    val target: Vec3,
+    val delay: Int,
+    val openScreen: ((Minecraft) -> Unit)? = null
+)
 
 class Scene(
     val name: String,
@@ -303,6 +309,13 @@ object Showcase {
 
         server.execute {
             aim(checkNotNull(server.playerList.getPlayer(playerId)), origin, shot)
+        }
+
+        if (shot.openScreen == null) {
+            minecraft.setScreen(null)
+        }
+        else {
+            shot.openScreen.invoke(minecraft)
         }
 
         ticksUntilShot = shot.delay

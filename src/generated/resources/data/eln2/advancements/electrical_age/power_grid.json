@@ -1,0 +1,51 @@
+{
+  "parent": "eln2:electrical_age/grid_cable",
+  "criteria": {
+    "has_power_grid_copper_cable": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:power_grid_copper_cable"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_power_grid_iron_cable": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:power_grid_iron_cable"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.power_grid.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:power_grid_copper_cable"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.power_grid.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_power_grid_copper_cable",
+      "has_power_grid_iron_cable"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

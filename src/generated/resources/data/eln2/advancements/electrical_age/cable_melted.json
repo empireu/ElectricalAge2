@@ -1,0 +1,32 @@
+{
+  "parent": "eln2:electrical_age/grid_cable",
+  "criteria": {
+    "cable_melted": {
+      "conditions": {
+        "milestone": "cable_melted"
+      },
+      "trigger": "eln2:milestone"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.cable_melted.description"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "item": "minecraft:blaze_powder"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.cable_melted.title"
+    }
+  },
+  "requirements": [
+    [
+      "cable_melted"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

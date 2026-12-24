@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/hand_crank",
+  "criteria": {
+    "has_primitive_kinetic_crusher": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:primitive_kinetic_crusher"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.crusher.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:primitive_kinetic_crusher"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.crusher.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_primitive_kinetic_crusher"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

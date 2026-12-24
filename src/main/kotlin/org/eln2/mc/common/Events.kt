@@ -5,6 +5,7 @@ package org.eln2.mc.common
 import it.unimi.dsi.fastutil.ints.Int2IntMap
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap
 import net.minecraft.ChatFormatting
+import net.minecraft.advancements.CriteriaTriggers
 import net.minecraft.core.BlockPos
 import net.minecraft.data.loot.LootTableProvider
 import net.minecraft.network.chat.Component
@@ -20,6 +21,7 @@ import net.minecraftforge.client.event.EntityRenderersEvent
 import net.minecraftforge.event.entity.player.ItemTooltipEvent
 import net.minecraftforge.client.event.RegisterColorHandlersEvent
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions
+import net.minecraftforge.common.data.ForgeAdvancementProvider
 import net.minecraftforge.data.event.GatherDataEvent
 import net.minecraftforge.event.AddReloadListenerEvent
 import net.minecraftforge.event.TickEvent
@@ -34,6 +36,7 @@ import net.minecraftforge.event.server.ServerStoppingEvent
 import net.minecraftforge.eventbus.api.EventPriority
 import net.minecraftforge.eventbus.api.SubscribeEvent
 import net.minecraftforge.fml.common.Mod
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent
 import net.minecraftforge.fml.event.lifecycle.FMLLoadCompleteEvent
 import net.minecraftforge.registries.ForgeRegistries
 import net.minecraftforge.server.ServerLifecycleHooks
@@ -86,6 +89,13 @@ object ModEvents {
      * */
     interface ItemAndTint : Supplier<Item> {
         val tint: MyColor
+    }
+
+    @SubscribeEvent @JvmStatic
+    fun commonSetupEvent(event: FMLCommonSetupEvent) {
+        event.enqueueWork {
+            CriteriaTriggers.register(MilestoneTrigger)
+        }
     }
 
     @SubscribeEvent @JvmStatic
@@ -144,6 +154,11 @@ object ModEvents {
         generator.addProvider(
             event.includeServer(),
             Eln2RecipeProviderDatagen(output)
+        )
+
+        generator.addProvider(
+            event.includeServer(),
+            ForgeAdvancementProvider(output, lookupProvider, existingFileHelper, listOf(Eln2AdvancementDatagen()))
         )
 
         generator.addProvider(

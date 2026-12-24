@@ -18,6 +18,7 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.level.Level
+import net.minecraft.world.phys.Vec3
 import org.ageseries.libage.data.*
 import org.ageseries.libage.mathematics.approxEq
 import org.ageseries.libage.sim.ConnectionParameters
@@ -29,6 +30,7 @@ import org.eln2.mc.DEBUGGER_BREAK
 import org.eln2.mc.client.render.foundation.MyColor
 import org.eln2.mc.common.cells.CellRegistry
 import org.eln2.mc.common.cells.foundation.*
+import org.eln2.mc.common.content.Milestone
 import org.eln2.mc.common.events.schedulePre
 import org.eln2.mc.Locators
 import org.eln2.mc.SortedUUIDPair
@@ -556,6 +558,9 @@ class GridConnectionCell(ci: CellCreateInfo) : Cell(ci), GridConnectionOwner {
             if(!isBeingRemoved) {
                 isRemoving = true
                 CellConnections.destroy(this, this.container!!)
+
+                val (centerX, centerY, centerZ) = cable.spline.evaluate(0.5)
+                Milestone.CableMelted.reachNear(level, Vec3(centerX, centerY, centerZ))
 
                 val numberOfParticles = ceil(cable.arcLength * material.explosionParticlesPerMeter).toInt()
 

@@ -1,0 +1,35 @@
+{
+  "parent": "eln2:electrical_age/diesel_engine",
+  "criteria": {
+    "diesel_engine_loaded": {
+      "conditions": {
+        "milestone": "diesel_engine_loaded"
+      },
+      "trigger": "eln2:milestone"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.oil_baron.description"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:gold_block"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.oil_baron.title"
+    }
+  },
+  "requirements": [
+    [
+      "diesel_engine_loaded"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  },
+  "sends_telemetry_event": true
+}
