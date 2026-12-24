@@ -1,12 +1,15 @@
 package org.eln2.mc.gametest.showcase
 
 import net.minecraft.core.BlockPos
+import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.Vec3
 import org.eln2.mc.LOG
 import org.eln2.mc.common.content.ClutchCell
+import org.eln2.mc.common.content.FlywheelCell
 import org.eln2.mc.common.content.HandCrankCell
 import org.eln2.mc.common.content.OilReservoir
+import org.eln2.mc.common.content.PumpjackBlockEntity
 import org.eln2.mc.common.content.VoltageSourceCell
 import org.eln2.mc.common.content.modules.Eln2BasicComponents
 import org.eln2.mc.common.content.modules.Eln2Kinetic
@@ -63,6 +66,38 @@ object ShowcaseScenes {
         return@Scene { crankCell.push(false) }
     }
 
+    private val PUMPJACK = Scene(
+        "pumpjack",
+        listOf(
+            Shot("overview", Vec3(13.0, 5.0, 10.5), Vec3(6.5, 1.5, 5.0), 120),
+            Shot("down", Vec3(12.0, 2.5, 3.0), Vec3(6.5, 1.8, 5.0), 40),
+            Shot("up", Vec3(12.0, 2.5, 3.0), Vec3(6.5, 1.8, 5.0), 40),
+            Shot("crank", Vec3(10.0, 2.6, 10.5), Vec3(6.5, 1.2, 7.0), 15),
+            Shot("behind", Vec3(1.0, 3.5, 1.0), Vec3(6.5, 1.5, 5.0), 15)
+        )
+    ) {
+        floor(13, 13)
+
+        for (y in 2..5) {
+            level.setBlockAndUpdate(position(6, -y, 4), Eln2Petroleum.OIL_BEARING_ROCK.get().defaultBlockState())
+        }
+
+        bigBlock(6, 7, Eln2Petroleum.PUMPJACK_BLOCK_ITEM.get())
+
+        val pumpjack = level.getBlockEntity(position(6, 0, 7)) as PumpjackBlockEntity
+
+        pumpjack.casings.insertItem(0, ItemStack(Eln2Petroleum.WELL_CASING.item.get(), 32), false)
+
+        val flywheel = part(5, 7, Eln2Kinetic.IRON_FLYWHEEL_PART, FacingDirection.EAST)
+        val flywheelCell = flywheel.cellAs<FlywheelCell>()
+
+        return@Scene {
+            flywheelCell.graph.runSuspended {
+                flywheelCell.kinetic.node.angularVelocity = 45.0
+            }
+        }
+    }
+
     private val DEPOSIT = Scene(
         "deposit",
         listOf(
@@ -114,5 +149,5 @@ object ShowcaseScenes {
 
     private const val SEARCH_RADIUS = 11
 
-    val ALL = listOf(DRIVETRAIN, DEPOSIT)
+    val ALL = listOf(DRIVETRAIN, PUMPJACK, DEPOSIT)
 }

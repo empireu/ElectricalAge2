@@ -62,6 +62,22 @@ class Element:
     faces: dict = field(default_factory=dict)
     omit: tuple = ()
     share: str = None
+    source: tuple = None
+
+    def key(self):
+        return self.source or (self.name, tuple(self.low), tuple(self.high))
+
+    def moved(self, offset):
+        offset = np.array(offset, dtype=float)
+        rotation = self.rotation
+
+        if rotation is not None:
+            rotation = (rotation[0], rotation[1], tuple(np.array(rotation[2], dtype=float) + offset))
+
+        return Element(
+            self.name, self.low + offset, self.high + offset, self.material,
+            rotation, dict(self.faces), self.omit, self.share, self.key()
+        )
 
 
 class Texture:
@@ -73,6 +89,18 @@ class Texture:
         self.shelves = []
         self.next_shelf = 0
         self.shared = {}
+        self.reserved = {}
+
+    def reserve(self, *models):
+        """Places the faces of all models from tall to short, which wastes less room than painting them in order."""
+        sizes = {}
+
+        for model in models:
+            for _, _, surface, key in model.visible_faces():
+                sizes.setdefault(key, (surface.width, surface.height))
+
+        for key, (width, height) in sorted(sizes.items(), key=lambda entry: (-entry[1][1], -entry[1][0], str(entry[0]))):
+            self.reserved[key] = self.allocate(width, height)
 
     def allocate(self, width, height):
         best = None
@@ -104,7 +132,7 @@ class Texture:
         if colors.shape[-1] == 3:
             colors = np.concatenate([colors, np.full(colors.shape[:2] + (1,), 255.0)], axis=-1)
 
-        x, y = self.allocate(surface.width, surface.height)
+        x, y = self.reserved.get(key) or self.allocate(surface.width, surface.height)
         self.image[y:y + surface.height, x:x + surface.width] = colors.astype(np.uint8)
         region = (x, y, surface.width, surface.height)
 
@@ -161,13 +189,11 @@ class Model:
         assert order == count
         return self
 
-    def extend(self, *others):
+    def extend(self, *others, offset=(0, 0, 0)):
+        """Adds the boxes of other models. Save those first, so that their painted faces are reused."""
         for other in others:
             assert other.texture is self.texture
-            self.elements.extend(
-                Element(e.name, e.low, e.high, e.material, e.rotation, dict(e.faces), e.omit, e.share)
-                for e in other.elements
-            )
+            self.elements.extend(element.moved(offset) for element in other.elements)
 
         return self
 
@@ -237,29 +263,35 @@ class Model:
         seed = zlib.crc32(f"{self.texture.path}/{element.share or element.name}/{face}".encode())
         return Surface(face, width, height, column, row, position, element.low, element.high, seed, density)
 
-    def to_json(self, display=None):
-        elements = []
-        scale = 16.0 / self.texture.size
-
+    def visible_faces(self):
         for element in self.elements:
-            faces = {}
-
             for face in FACE_CORNERS:
                 if face in element.omit or self.covered(element, face):
                     continue
 
                 surface = self.surface(element, face)
-                key = (element.name, tuple(element.low), tuple(element.high), face)
+                key = (*element.key(), face)
 
                 if element.share is not None:
                     kind = face if face in ("up", "down") else "side"
                     key = (element.share, kind, surface.width, surface.height)
 
-                x, y, width, height = self.texture.paint(surface, element.material, key)
-                faces[face] = {
-                    "uv": [x * scale, y * scale, (x + width) * scale, (y + height) * scale],
-                    "texture": "#0",
-                }
+                yield element, face, surface, key
+
+    def to_json(self, display=None):
+        elements = []
+        scale = 16.0 / self.texture.size
+        painted = {}
+
+        for element, face, surface, key in self.visible_faces():
+            x, y, width, height = self.texture.paint(surface, element.material, key)
+            painted.setdefault(id(element), {})[face] = {
+                "uv": [x * scale, y * scale, (x + width) * scale, (y + height) * scale],
+                "texture": "#0",
+            }
+
+        for element in self.elements:
+            faces = painted.get(id(element), {})
 
             entry = {
                 "name": element.name,

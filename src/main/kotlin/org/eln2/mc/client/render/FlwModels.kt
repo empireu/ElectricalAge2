@@ -287,6 +287,18 @@ object FlwModels {
 
     val STEAM_TURBINE = partialBlock("steam_turbine/steam_turbine")
 
+    //#region Pumpjack
+
+    val PUMPJACK_BASE = partialBlock("pumpjack/base")
+    val PUMPJACK_INPUT_SHAFT = partialBlock("pumpjack/input_shaft")
+    val PUMPJACK_CRANK = partialBlock("pumpjack/crank")
+    val PUMPJACK_PITMAN = partialBlock("pumpjack/pitman")
+    val PUMPJACK_BEAM = partialBlock("pumpjack/beam")
+    val PUMPJACK_ROD = partialBlock("pumpjack/rod")
+    val PUMPJACK_CABLE = partialBlock("pumpjack/cable")
+
+    //#endregion
+
     val ELECTROLYSIS = partialBlock("electrolysis_main/electrolysis_main")
 
     val PRIMITIVE_DC_TO_DC_CONVERTER = partialBlock("primitive_dc_to_dc_converter/primitive_dc_to_dc_converter")

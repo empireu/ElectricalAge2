@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "eln2:crafting/pumpjack"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_well_casing": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:well_casing"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_well_casing",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "eln2:crafting/pumpjack"
+    ]
+  },
+  "sends_telemetry_event": false
+}

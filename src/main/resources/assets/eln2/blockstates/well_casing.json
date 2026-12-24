@@ -1,0 +1,7 @@
+{
+    "variants": {
+        "axis=y": { "model": "eln2:block/pumpjack/well_casing" },
+        "axis=z": { "model": "eln2:block/pumpjack/well_casing", "x": 90 },
+        "axis=x": { "model": "eln2:block/pumpjack/well_casing", "x": 90, "y": 90 }
+    }
+}

@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "eln2:iron_axle_mount"
+    },
+    "B": {
+      "item": "minecraft:iron_block"
+    },
+    "C": {
+      "item": "eln2:well_casing"
+    },
+    "F": {
+      "item": "eln2:machine_frame"
+    },
+    "G": {
+      "item": "eln2:iron_gearbox_4"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    }
+  },
+  "pattern": [
+    "BPP",
+    "CFA",
+    "CFG"
+  ],
+  "result": {
+    "item": "eln2:pumpjack"
+  },
+  "show_notification": true
+}

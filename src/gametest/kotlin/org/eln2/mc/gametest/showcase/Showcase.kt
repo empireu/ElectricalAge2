@@ -9,6 +9,10 @@ import net.minecraft.core.registries.Registries
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.Difficulty
+import net.minecraft.world.InteractionHand
+import net.minecraft.world.item.Item
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.GameRules
 import net.minecraft.world.level.GameType
 import net.minecraft.world.level.LevelSettings
@@ -17,8 +21,10 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.levelgen.WorldOptions
 import net.minecraft.world.level.levelgen.presets.WorldPresets
+import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.Vec3
 import net.minecraftforge.api.distmarker.Dist
+import net.minecraftforge.common.util.FakePlayerFactory
 import net.minecraftforge.event.TickEvent
 import net.minecraftforge.eventbus.api.SubscribeEvent
 import net.minecraftforge.fml.common.Mod
@@ -42,6 +48,19 @@ class SceneBuilder(val level: ServerLevel, val player: ServerPlayer, var origin:
                 level.setBlockAndUpdate(position(x, -1, z), block.defaultBlockState())
             }
         }
+    }
+
+    fun bigBlock(x: Int, z: Int, item: Item, y: Int = 0, yaw: Float = 180.0f) {
+        val position = position(x, y, z)
+        val floor = position.below()
+        val fakePlayer = FakePlayerFactory.getMinecraft(level)
+
+        fakePlayer.moveTo(position.x + 0.5, position.y + 4.0, position.z + 0.5, yaw, 90.0f)
+        fakePlayer.setItemInHand(InteractionHand.MAIN_HAND, ItemStack(item))
+
+        val hit = BlockHitResult(Vec3.atCenterOf(floor).add(0.0, 0.5, 0.0), Direction.UP, floor, false)
+
+        item.useOn(UseOnContext(fakePlayer, InteractionHand.MAIN_HAND, hit))
     }
 
     fun part(
