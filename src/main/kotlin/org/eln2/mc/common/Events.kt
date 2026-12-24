@@ -20,6 +20,7 @@ import net.minecraftforge.api.distmarker.Dist
 import net.minecraftforge.client.event.EntityRenderersEvent
 import net.minecraftforge.event.entity.player.ItemTooltipEvent
 import net.minecraftforge.client.event.RegisterColorHandlersEvent
+import net.minecraftforge.client.event.ViewportEvent
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions
 import net.minecraftforge.common.data.ForgeAdvancementProvider
 import net.minecraftforge.data.event.GatherDataEvent
@@ -273,6 +274,14 @@ object ClientModEvents {
             Eln2Processing.FRACTIONATING_TRAY_BLOCK.block.get(),
             Eln2Processing.FRACTIONATING_CONDENSER_BLOCK.block.get()
         )
+    }
+}
+
+@Mod.EventBusSubscriber(value = [Dist.CLIENT], bus = Mod.EventBusSubscriber.Bus.FORGE)
+object ClientForgeEvents {
+    @SubscribeEvent @JvmStatic
+    fun onComputeCameraAngles(event: ViewportEvent.ComputeCameraAngles) {
+        BuggyCamera.lean(event)
     }
 }
 

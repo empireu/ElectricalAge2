@@ -20,11 +20,16 @@ import org.eln2.mc.MODID
 import org.eln2.mc.common.content.BuggyControls
 import org.eln2.mc.common.content.BuggyEntity
 import org.eln2.mc.common.content.BuggyItem
+import org.eln2.mc.common.content.BuggyPose
 import org.eln2.mc.common.content.BuggySurface
+import org.eln2.mc.common.content.BuggySuspension
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2Petroleum
 import org.eln2.mc.common.fluids.foundation.FluidFuelManager
+import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.sin
 
 @GameTestHolder(MODID)
 @PrefixGameTestTemplate(false)
@@ -165,6 +170,100 @@ object BuggyGameTests {
                 checkClose(0.0, buggy.speed, 0.5, "Speed at the wall")
             }
             .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun buggyLeansWithTheGroundUnderItsWheels(helper: GameTestHelper) {
+        helper.pave()
+
+        val buggy = helper.placeBuggy(z = 8)
+
+        fun checkPose(name: String, pitch: Double, roll: Double) {
+            val pose = buggy.groundPose()
+                ?: gameTestFail("The buggy is in the air")
+
+            checkClose(pitch, pose.pitch, 0.02, "Pitch $name")
+            checkClose(roll, pose.roll, 0.02, "Roll $name")
+            checkThat(pose.heave <= 0.0) { "The body floats ${pose.heave} m above the ground $name" }
+        }
+
+        fun fill(xs: IntRange, zs: IntRange, block: Block) {
+            for (x in xs) {
+                for (z in zs) {
+                    helper.setBlock(arenaPosition(x, z), block)
+                }
+            }
+        }
+
+        checkPose("on flat ground", 0.0, 0.0)
+
+        fill(6..10, 6..7, Blocks.STONE)
+        checkPose("in front of a step", atan2(1.0, 2.0), 0.0)
+
+        fill(6..10, 6..7, Blocks.AIR)
+        fill(6..10, 9..10, Blocks.SMOOTH_STONE_SLAB)
+        checkPose("with the rear on slabs", -atan2(0.5, 2.0), 0.0)
+
+        fill(6..10, 9..10, Blocks.AIR)
+        fill(6..7, 6..10, Blocks.SMOOTH_STONE_SLAB)
+        checkPose("with the left side on slabs", 0.0, atan2(0.5, 1.5))
+
+        fill(6..7, 6..10, Blocks.AIR)
+        buggy.setPos(buggy.position().add(0.0, 4.0, 0.0))
+
+        checkThat(buggy.groundPose() == null) {
+            "The buggy still touches the ground from 4 m above it"
+        }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun buggySuspensionSwingsAndSettles(helper: GameTestHelper) {
+        val target = BuggyPose(0.4, -0.2, -0.3)
+        val suspension = BuggySuspension()
+        val poses = List(100) {
+            suspension.update(target, SECONDS_PER_TICK)
+            suspension.pose
+        }
+
+        val highest = poses.maxOf { it.pitch }
+
+        checkThat(poses.first().pitch < 0.25 * target.pitch) {
+            "The body jumps to ${poses.first().pitch} rad in one tick"
+        }
+
+        checkThat(highest > 1.05 * target.pitch && highest < 1.5 * target.pitch) {
+            "The body swings to $highest rad"
+        }
+
+        checkClose(target.pitch, poses.last().pitch, 1e-3, "Settled pitch")
+        checkClose(target.roll, poses.last().roll, 1e-3, "Settled roll")
+        checkClose(target.heave, poses.last().heave, 1e-3, "Settled height")
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun riderSeesTheBuggyLean(helper: GameTestHelper) {
+        val climbing = BuggyPose(0.3, 0.0, 0.0)
+        val banked = BuggyPose(0.0, 0.2, 0.0)
+
+        checkClose(-0.3, climbing.viewPitch(0.0), 1e-9, "View forwards while climbing")
+        checkClose(0.3, climbing.viewPitch(PI), 1e-9, "View backwards while climbing")
+        checkClose(0.0, climbing.viewRoll(0.0), 1e-9, "Horizon forwards while climbing")
+        checkClose(0.3, climbing.viewRoll(PI / 2.0), 1e-9, "Horizon to the right while climbing")
+        checkClose(0.2, banked.viewRoll(0.0), 1e-9, "Horizon forwards on a bank")
+        checkClose(0.2, banked.viewPitch(PI / 2.0), 1e-9, "View to the lower side of a bank")
+
+        val nose = climbing.transform(Vec3(0.0, 0.0, 1.0))
+        val rightSide = banked.transform(Vec3(-1.0, 0.0, 0.0))
+
+        checkClose(sin(0.3), nose.y, 1e-9, "Height of the nose while climbing")
+        checkClose(-sin(0.2), rightSide.y, 1e-9, "Height of the right side on a bank")
+        helper.succeed()
     }
 
     @GameTest(template = ARENA)

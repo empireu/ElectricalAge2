@@ -58,6 +58,7 @@ import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.HitResult
 import net.minecraft.world.phys.Vec3
+import net.minecraftforge.client.event.ViewportEvent
 import net.minecraftforge.fluids.FluidUtil
 import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction
 import net.minecraftforge.fluids.capability.templates.FluidTank
@@ -189,6 +190,92 @@ data class BuggyOptions(
 data class BuggyControls(val throttle: Double, val steering: Double)
 
 /**
+ * How the body leans, in radians. Positive pitch raises the nose and positive roll lowers the right side.
+ * */
+data class BuggyPose(val pitch: Double, val roll: Double, val heave: Double) {
+    fun interpolate(target: BuggyPose, fraction: Double) = BuggyPose(
+        Mth.lerp(fraction, pitch, target.pitch),
+        Mth.lerp(fraction, roll, target.roll),
+        Mth.lerp(fraction, heave, target.heave)
+    )
+
+    /**
+     * Moves a point with the body. Its axes point to the left, up and forwards.
+     * */
+    fun transform(point: Vec3): Vec3 {
+        val left = point.x * cos(roll) - point.y * sin(roll)
+        val up = point.y * cos(roll) + point.x * sin(roll)
+
+        return Vec3(
+            left,
+            up * cos(pitch) + point.z * sin(pitch) + heave,
+            point.z * cos(pitch) - up * sin(pitch)
+        )
+    }
+
+    /**
+     * Gets how far the view of a rider tilts down. The rider looks [relativeYaw] to the right of the nose.
+     * */
+    fun viewPitch(relativeYaw: Double) = roll * sin(relativeYaw) - pitch * cos(relativeYaw)
+
+    fun viewRoll(relativeYaw: Double) = roll * cos(relativeYaw) + pitch * sin(relativeYaw)
+
+    companion object {
+        val LEVEL = BuggyPose(0.0, 0.0, 0.0)
+    }
+}
+
+class BuggySuspension {
+    private class DampedSpring {
+        var value = 0.0
+            private set
+
+        var velocity = 0.0
+
+        fun update(target: Double, dt: Double) {
+            val step = dt / SUBSTEPS
+
+            repeat(SUBSTEPS) {
+                val restoring = ANGULAR_FREQUENCY * ANGULAR_FREQUENCY * (target - value)
+                val damping = 2.0 * DAMPING_RATIO * ANGULAR_FREQUENCY * velocity
+
+                velocity += (restoring - damping) * step
+                value += velocity * step
+            }
+        }
+    }
+
+    private val pitch = DampedSpring()
+    private val roll = DampedSpring()
+    private val heave = DampedSpring()
+
+    var pose = BuggyPose.LEVEL
+        private set
+
+    var previousPose = BuggyPose.LEVEL
+        private set
+
+    fun update(target: BuggyPose, dt: Double) {
+        pitch.update(target.pitch, dt)
+        roll.update(target.roll, dt)
+        heave.update(target.heave, dt)
+        previousPose = pose
+        pose = BuggyPose(pitch.value, roll.value, heave.value)
+    }
+
+    fun jolt(pitchVelocity: Double, rollVelocity: Double) {
+        pitch.velocity += pitchVelocity
+        roll.velocity += rollVelocity
+    }
+
+    companion object {
+        private const val ANGULAR_FREQUENCY = 9.0
+        private const val DAMPING_RATIO = 0.4
+        private const val SUBSTEPS = 2
+    }
+}
+
+/**
  * A car for two. Like a boat, it is simulated by the client of the driver, and by the server when it has no driver.
  * The server burns the fuel, based on the inputs of the driver and the distance covered.
  * */
@@ -235,19 +322,12 @@ open class BuggyEntity(type: EntityType<out BuggyEntity>, level: Level) : Entity
         private set
 
     @ClientOnly
-    var pitch = 0.0
-        private set
-
-    @ClientOnly
-    var previousPitch = 0.0
-        private set
-
-    @ClientOnly
     var previousSteeringAngle = 0.0
         private set
 
-    private var smoothRise = 0.0
-    private var smoothRun = 0.0
+    private val suspension = BuggySuspension()
+    private var previousSpeed = 0.0
+    private var viewTilt = 0.0f
 
     @ClientOnly
     private var sound: BuggyEngineSound? = null
@@ -469,7 +549,6 @@ open class BuggyEntity(type: EntityType<out BuggyEntity>, level: Level) : Entity
     @ClientOnly
     private fun animate(movement: Vec3) {
         previousWheelAngle = wheelAngle
-        previousPitch = pitch
         wheelAngle += speed * TICK / WHEEL_RADIUS
 
         if (abs(wheelAngle) > 2.0 * PI) {
@@ -479,17 +558,76 @@ open class BuggyEntity(type: EntityType<out BuggyEntity>, level: Level) : Entity
             previousWheelAngle -= turn
         }
 
-        smoothRise += (movement.y - smoothRise) * PITCH_SMOOTHING
-        smoothRun += (movement.dot(heading) - smoothRun) * PITCH_SMOOTHING
+        val ground = groundPose()
+        val turnRate = Math.toRadians(turnedDegrees.toDouble()) / TICK
+        val acceleration = ((speed - previousSpeed) / TICK).coerceIn(-MAX_FELT_ACCELERATION, MAX_FELT_ACCELERATION)
+        val corneringAcceleration = (speed * turnRate).coerceIn(-MAX_FELT_ACCELERATION, MAX_FELT_ACCELERATION)
 
-        val direction = if (smoothRun < 0.0) {
-            -1.0
-        }
-        else {
-            1.0
+        previousSpeed = speed
+
+        if (ground != null) {
+            val roughness = JOLT * surface.rollingResistance * min(abs(speed) / JOLT_SPEED, 1.0)
+
+            suspension.jolt(roughness * random.nextGaussian(), roughness * random.nextGaussian())
         }
 
-        pitch = (atan2(smoothRise, max(abs(smoothRun), MIN_PITCH_RUN)) * direction).coerceIn(-MAX_PITCH, MAX_PITCH)
+        val rest = ground ?: BuggyPose.LEVEL
+
+        suspension.update(
+            BuggyPose(
+                rest.pitch + LEAN_PER_ACCELERATION * acceleration,
+                rest.roll - LEAN_PER_ACCELERATION * corneringAcceleration,
+                rest.heave
+            ),
+            TICK
+        )
+    }
+
+    fun poseAt(partialTick: Float) = suspension.previousPose.interpolate(suspension.pose, partialTick.toDouble())
+
+    private fun heightUnderWheel(side: Double, depth: Double): Double? {
+        val wheel = toWorld(Vec3(side, 0.0, depth))
+
+        val hit = level().clip(
+            ClipContext(
+                wheel.add(0.0, WHEEL_REACH, 0.0),
+                wheel.add(0.0, -WHEEL_REACH, 0.0),
+                ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE,
+                this
+            )
+        )
+
+        return when {
+            hit.type == HitResult.Type.MISS -> null
+            hit.isInside -> 0.0
+            else -> hit.location.y - y
+        }
+    }
+
+    /**
+     * Gets how the body rests on the blocks under its wheels, or null if no wheel touches the ground.
+     * */
+    fun groundPose(): BuggyPose? {
+        val heights = listOf(
+            heightUnderWheel(WHEEL_SIDE, WHEEL_DEPTH),
+            heightUnderWheel(-WHEEL_SIDE, WHEEL_DEPTH),
+            heightUnderWheel(WHEEL_SIDE, -WHEEL_DEPTH),
+            heightUnderWheel(-WHEEL_SIDE, -WHEEL_DEPTH)
+        )
+
+        if (heights.all { it == null }) {
+            return null
+        }
+
+        val (frontLeft, frontRight, rearLeft, rearRight) = heights.map { it ?: -WHEEL_REACH }
+        val heave = HEAVE_FACTOR * (frontLeft + frontRight + rearLeft + rearRight) / 4.0
+
+        return BuggyPose(
+            atan2(frontLeft + frontRight - rearLeft - rearRight, 4.0 * WHEEL_DEPTH),
+            atan2(frontLeft + rearLeft - frontRight - rearRight, 4.0 * WHEEL_SIDE),
+            min(heave, 0.0)
+        )
     }
 
     @ClientOnly
@@ -529,7 +667,7 @@ open class BuggyEntity(type: EntityType<out BuggyEntity>, level: Level) : Entity
     @ClientOnly
     private fun headlightPose(partialTick: Float): Pair<Vec3, Vec3> {
         val yaw = Math.toRadians(getViewYRot(partialTick).toDouble())
-        val slope = Mth.lerp(partialTick.toDouble(), previousPitch, pitch)
+        val slope = poseAt(partialTick).pitch
         val direction = Vec3(-sin(yaw), 0.0, cos(yaw))
 
         return Pair(
@@ -619,12 +757,35 @@ open class BuggyEntity(type: EntityType<out BuggyEntity>, level: Level) : Entity
             -SEAT_OFFSET
         }
 
-        val seat = toWorld(Vec3(side, SEAT_HEIGHT + pPassenger.myRidingOffset, SEAT_DEPTH))
+        val eyeHeight = pPassenger.eyeHeight.toDouble()
+        val eyes = Vec3(side, SEAT_HEIGHT + pPassenger.myRidingOffset + eyeHeight, SEAT_DEPTH)
+        val seat = toWorld(suspension.pose.transform(eyes).subtract(0.0, eyeHeight, 0.0))
 
         pCallback.accept(pPassenger, seat.x, seat.y, seat.z)
         pPassenger.yRot += turnedDegrees
         pPassenger.yHeadRot += turnedDegrees
         clampRotation(pPassenger)
+
+        if (pPassenger is Player && pPassenger.isLocalPlayer) {
+            tiltView(pPassenger)
+        }
+    }
+
+    @ClientOnly
+    private fun tiltView(player: Player) {
+        val relativeYaw = Math.toRadians((player.yRot - yRot).toDouble())
+        val tilt = Math.toDegrees(suspension.pose.viewPitch(relativeYaw)).toFloat()
+
+        player.xRot = Mth.clamp(player.xRot + tilt - viewTilt, -90.0f, 90.0f)
+        viewTilt = tilt
+    }
+
+    override fun removePassenger(pPassenger: Entity) {
+        super.removePassenger(pPassenger)
+
+        if (pPassenger is Player && pPassenger.isLocalPlayer) {
+            viewTilt = 0.0f
+        }
     }
 
     private fun clampRotation(passenger: Entity) {
@@ -832,9 +993,14 @@ open class BuggyEntity(type: EntityType<out BuggyEntity>, level: Level) : Entity
         private const val DURABILITY = 60.0f
         private const val SUSPENSION_FACTOR = 0.5f
         private const val INTERPOLATION_STEPS = 5
-        private const val PITCH_SMOOTHING = 0.25
-        private const val MIN_PITCH_RUN = 0.15
-        private const val MAX_PITCH = 0.6
+        private const val WHEEL_SIDE = 0.75
+        private const val WHEEL_DEPTH = 1.0
+        private const val WHEEL_REACH = 1.1
+        private const val HEAVE_FACTOR = 0.5
+        private const val MAX_FELT_ACCELERATION = 12.0
+        private const val LEAN_PER_ACCELERATION = 0.008
+        private const val JOLT = 0.25
+        private const val JOLT_SPEED = 15.0
         private const val HINT_TICKS = 60
         private const val HEADLIGHT_ON_BRIGHTNESS = 7.0f
         private const val HEADLIGHT_OFF_BRIGHTNESS = 9.0f
@@ -935,6 +1101,23 @@ class BuggyEngineSound(private val buggy: BuggyEntity) : AbstractTickableSoundIn
 }
 
 @ClientOnly
+object BuggyCamera {
+    fun lean(event: ViewportEvent.ComputeCameraAngles) {
+        val buggy = event.camera.entity.vehicle as? BuggyEntity
+            ?: return
+
+        if (event.camera.isDetached || !Minecraft.getInstance().options.bobView().get()) {
+            return
+        }
+
+        val partialTick = event.partialTick.toFloat()
+        val relativeYaw = Math.toRadians((event.yaw - buggy.getViewYRot(partialTick)).toDouble())
+
+        event.roll += Math.toDegrees(buggy.poseAt(partialTick).viewRoll(relativeYaw)).toFloat()
+    }
+}
+
+@ClientOnly
 class BuggyRenderer(context: EntityRendererProvider.Context) : EntityRenderer<BuggyEntity>(context) {
     init {
         shadowRadius = 1.1f
@@ -947,13 +1130,15 @@ class BuggyRenderer(context: EntityRendererProvider.Context) : EntityRenderer<Bu
         pEntity: BuggyEntity, pEntityYaw: Float, pPartialTick: Float, pPoseStack: PoseStack,
         pBuffer: MultiBufferSource, pPackedLight: Int
     ) {
-        val pitch = Mth.lerp(pPartialTick.toDouble(), pEntity.previousPitch, pEntity.pitch)
+        val pose = pEntity.poseAt(pPartialTick)
         val spin = Mth.lerp(pPartialTick.toDouble(), pEntity.previousWheelAngle, pEntity.wheelAngle)
         val steering = Mth.lerp(pPartialTick.toDouble(), pEntity.previousSteeringAngle, pEntity.steeringAngle)
 
         pPoseStack.pushPose()
         pPoseStack.mulPose(Axis.YP.rotationDegrees(-pEntityYaw))
-        pPoseStack.mulPose(Axis.XP.rotation(-pitch.toFloat()))
+        pPoseStack.translate(0.0, pose.heave, 0.0)
+        pPoseStack.mulPose(Axis.XP.rotation(-pose.pitch.toFloat()))
+        pPoseStack.mulPose(Axis.ZP.rotation(pose.roll.toFloat()))
         pPoseStack.scale(SCALE, SCALE, SCALE)
         pPoseStack.translate(-0.5, 0.0, -0.5)
         draw(FlwModels.BUGGY_BODY, pPoseStack, pBuffer, pPackedLight)
