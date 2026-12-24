@@ -115,52 +115,133 @@ def charging(seed):
     return normalized(seamless(signal, 0.25), 0.55)
 
 
-def railgun_sequence(seed, length):
-    """Capacitors charging: the hum climbs, arcs crackle faster and faster, and everything holds its breath at the end."""
-    random = np.random.default_rng(seed)
-    time = timeline(length)
-    progress = time / length
+def shaped_noise(random, time, curve):
+    """Noise with a level in decibels per third of an octave, given for some frequencies. Its effective value is 1."""
+    frequency = np.maximum(np.fft.rfftfreq(len(time), 1.0 / RATE), 1.0)
+    level = np.interp(np.log(frequency), np.log(list(curve)), list(curve.values()))
+    signal = np.fft.irfft(np.fft.rfft(noise(random, time)) * 10.0 ** (level / 20.0) / np.sqrt(frequency), len(time))
+    return signal / signal.std()
 
-    frequency = 55.0 * 2.0 ** (2.6 * progress ** 1.5)
-    phase = 2.0 * np.pi * np.cumsum(frequency) / RATE
-    hum = sum(np.sin(n * phase + n) / n ** 0.7 for n in (1, 2, 3, 4, 6, 8))
-    whine_phase = 2.0 * np.pi * np.cumsum(420.0 * 2.0 ** (3.1 * progress ** 1.3)) / RATE
-    whine = np.sin(whine_phase + 0.8 * np.sin(2.0 * np.pi * 11.0 * time)) + 0.4 * np.sin(2.01 * whine_phase)
+
+def wander(random, time, speed):
+    """A slow random movement around zero with an effective value of 1."""
+    signal = lowpass(noise(random, time), speed)
+    return signal / signal.std()
+
+
+def flutter(random, time, speed, depth):
+    return np.maximum(1.0 + depth * wander(random, time, speed), 0.05)
+
+
+def electric_tone(random, time, frequency, width):
+    """A tone that trembles around its frequency, like a discharge that sings."""
+    return np.sqrt(2.0) * np.sin(2.0 * np.pi * np.cumsum(frequency + width * wander(random, time, 30.0)) / RATE)
+
+
+SIZZLE = {30: -60, 400: -22, 700: -4, 1200: -2, 3000: 0, 6000: -4, 9000: -1, 13000: -3, 15500: -12, 17000: -50}
+GROWL = {30: -30, 90: -8, 160: 0, 330: -2, 560: -5, 1000: -20, 3000: -60}
+PLASMA = {30: -40, 200: -8, 500: -2, 1000: -1, 3000: 0, 8000: 0, 13000: -4, 16000: -12, 18000: -50}
+SNAP = {30: -60, 500: -16, 1500: -9, 3000: -6, 5000: -3, 8000: 2, 11000: -1, 15000: -8, 18000: -50}
+RUMBLE = {15: -40, 28: -3, 40: 0, 70: -2, 130: -5, 300: -10, 700: -18, 1500: -34, 3000: -60}
+
+
+def railgun_sequence(seed, length):
+    """The rails under voltage: a steady singing tone in dense sizzle, a whistle that climbs out of hearing, and arcs."""
+    random = np.random.default_rng(seed)
+    tail = 0.1
+    time = timeline(length + tail)
+    progress = np.minimum(time / length, 1.0)
+
+    sizzle = shaped_noise(random, time, SIZZLE) * flutter(random, time, 45.0, 0.3)
+    growl = shaped_noise(random, time, GROWL) * flutter(random, time, 14.0, 0.35) * (0.45 + 0.95 * progress ** 1.5)
+    hum = sum(np.sin(2.0 * np.pi * 50.0 * n * time + n) / n ** 0.6 for n in (1, 2, 3, 4, 6)) * (0.35 + 0.5 * progress)
+
+    singing = electric_tone(random, time, 1585.0 + 190.0 * progress, 24.0) * flutter(random, time, 16.0, 0.35)
+    octave = electric_tone(random, time, 3190.0 + 560.0 * progress, 45.0) * flutter(random, time, 12.0, 0.4)
+    whistle = electric_tone(random, time, 11500.0 + 4300.0 * progress, 170.0) * flutter(random, time, 20.0, 0.3)
+    shimmer = electric_tone(random, time, 8650.0 - 1000.0 * progress, 140.0) * flutter(random, time, 25.0, 0.5)
+
+    strands = sum(
+        electric_tone(random, time, low + (high - low) * progress, 35.0)
+        * np.exp(-((progress - middle) / 0.16) ** 2) * flutter(random, time, 14.0, 0.5)
+        for low, high, middle in (
+            (1080.0, 1060.0, 0.12), (2050.0, 3300.0, 0.38), (1500.0, 2900.0, 0.55), (6100.0, 5200.0, 0.72),
+            (2300.0, 3500.0, 0.8), (11900.0, 11300.0, 0.97)
+        )
+    )
 
     arcs = np.zeros(len(time))
-    moment = 0.05
+    moment = 0.12
 
-    while moment < length - 0.12:
+    while moment < length - 0.03:
         share = moment / length
-        burst = filtered(noise(random, time), 900 + 1500 * random.uniform(), 9000) * decay(time, moment, 0.006 + 0.02 * random.uniform())
-        arcs += burst * random.uniform(0.3, 1.0) * (0.35 + 0.65 * share)
-        moment += random.exponential(0.17 * (1.0 - share) + 0.022)
+        center = random.uniform(1700.0, 3600.0)
+        burst = filtered(noise(random, time), 0.7 * center, 1.6 * center)
+        arcs += burst / burst.std() * decay(time, moment, random.uniform(0.012, 0.04), 0.001) * random.uniform(0.5, 1.5)
+        moment += random.exponential(0.2 * (1.0 - share) + 0.035)
 
-    swell = 0.12 + 0.88 * progress ** 2.0
-    throb = 1.0 + 0.35 * np.sin(2.0 * np.pi * np.cumsum(6.0 + 26.0 * progress ** 2) / RATE)
+    ignition = shaped_noise(random, time, SNAP) * decay(time, 0.004, 0.02, 0.0005)
 
-    signal = 0.55 * normalized(hum) * swell * throb + 0.32 * normalized(whine) * swell ** 1.4 + 0.5 * normalized(arcs)
-    signal *= np.where(time > length - 0.05, np.clip((length - time) / 0.05, 0.0, 1.0), 1.0)
-    return normalized(np.tanh(1.3 * signal), 0.85)
+    signal = (
+        sizzle + 1.25 * growl + 1.1 * hum + (0.95 - 0.35 * progress) * singing + (0.15 + 0.3 * progress) * octave
+        + 0.36 * whistle * np.clip((0.95 - progress) / 0.15, 0.0, 1.0) + 0.16 * shimmer + 0.3 * strands
+        + 1.1 * arcs * (0.5 + 0.7 * progress) + 2.2 * ignition
+    )
+
+    signal *= np.clip(time / 0.035, 0.0, 1.0) * (0.55 + 0.45 * progress)
+    signal *= 1.0 - 0.3 * np.clip((time - length + 0.08) / 0.08, 0.0, 1.0)
+    signal *= np.clip((length + tail - time) / tail, 0.0, 1.0)
+    return normalized(np.tanh(0.2 * signal), 0.5)
 
 
 def railgun_shot(seed):
+    """A discharge instead of a bang: two bright snaps over a kick, hissing plasma, tones that sink with the voltage."""
     random = np.random.default_rng(seed)
-    time = timeline(3.2)
-    snap = normalized(filtered(noise(random, time), 2200, 15000) * decay(time, 0.0, 0.007, 0.0002))
-    crack = normalized(filtered(noise(random, time), 500, 6000) * decay(time, 0.001, 0.035))
-    plasma = normalized(filtered(noise(random, time), 180, 1500) * decay(time, 0.004, 0.22, 0.004))
-    boom = sweep(time, 0.002, 190.0, 33.0, 0.045) * decay(time, 0.002, 0.42, 0.002)
-    sub = sweep(time, 0.01, 60.0, 26.0, 0.2) * decay(time, 0.01, 0.7, 0.01)
-    discharge = np.tanh(5.0 * sweep(time, 0.0, 2600.0, 70.0, 0.09)) * decay(time, 0.0, 0.16, 0.001)
+    time = timeline(2.6)
 
-    ringing = sum(
-        strength * np.sin(2.0 * np.pi * tone * time + strength) * decay(time, 0.01, constant)
-        for tone, strength, constant in ((311.0, 1.0, 0.5), (478.0, 0.7, 0.42), (1121.0, 0.4, 0.3), (2203.0, 0.2, 0.2))
+    snaps = sum(
+        strength * shaped_noise(random, time, SNAP) * decay(time, start, constant, 0.0004)
+        for start, strength, constant in ((0.0, 1.0, 0.015), (0.0, 0.5, 0.045), (0.054, 0.8, 0.017))
     )
 
-    dry = 1.1 * snap + 1.0 * crack + 0.65 * plasma + 1.35 * boom + 0.8 * sub + 0.3 * discharge + 0.1 * ringing
-    return master(echo(dry, random, 2.6, 900.0, 0.4), 2.2, 0.88, 0.6)
+    kick = shaped_noise(random, time, GROWL) * decay(time, 0.0, 0.035, 0.001)
+    boom = sweep(time, 0.0, 170.0, 46.0, 0.05) * decay(time, 0.0, 0.3, 0.002)
+
+    burning = np.clip(time / 0.004, 0.0, 1.0)
+    sinking = np.maximum(time - 0.33, 0.0)
+    plasma = shaped_noise(random, time, PLASMA) * flutter(random, time, 30.0, 0.25) * burning
+    plasma *= 0.75 * np.exp(-sinking / 0.04) + 0.25 * np.exp(-sinking / 0.26)
+    embers = shaped_noise(random, time, {30: -40, 250: 0, 1000: -2, 2500: -8, 5000: -16, 12000: -30, 18000: -60})
+    embers *= flutter(random, time, 22.0, 0.3) * burning * np.exp(-sinking / 0.27)
+
+    glide = np.exp(-np.maximum(time - 0.24, 0.0) / 0.11)
+    window = np.clip((time - 0.2) / 0.06, 0.0, 1.0) * np.exp(-np.maximum(time - 0.4, 0.0) / 0.11)
+    falling = 0.8 * electric_tone(random, time, 1470.0 + 930.0 * glide, 75.0) * window
+    falling += 0.6 * electric_tone(random, time, 1420.0 + 860.0 * glide, 45.0) * window
+    falling += 0.45 * electric_tone(random, time, 4300.0 + 3000.0 * glide, 230.0) * window
+    falling += 0.5 * electric_tone(random, time, 560.0 + 380.0 * glide, 22.0) * window
+
+    ringing = sum(
+        strength * electric_tone(random, time, tone * (1.0 - 0.012 * time), 5.0)
+        for tone, strength in ((1125.0, 0.7), (1565.0, 1.0), (2035.0, 0.9), (2727.0, 0.6))
+    ) * np.clip((time - 0.3) / 0.1, 0.0, 1.0) * np.exp(-np.maximum(time - 0.4, 0.0) / 0.3)
+
+    swell = np.clip(time / 0.45, 0.0, 1.0) * np.exp(-np.maximum(time - 0.9, 0.0) / 0.45)
+    rumble = shaped_noise(random, time, RUMBLE) * flutter(random, time, 9.0, 0.3) * swell
+
+    latch = shaped_noise(random, time, {30: -30, 110: -4, 200: 0, 600: -3, 1500: -14, 5000: -30, 18000: -60})
+    latch *= decay(time, 0.66, 0.06, 0.003)
+
+    for start, strength in ((0.73, 1.0), (0.92, 0.5), (1.0, 0.3), (1.2, 0.35)):
+        click = filtered(noise(random, time), 3800, 7200)
+        latch += 0.22 * strength * click / click.std() * decay(time, start, 0.013, 0.0005)
+
+    signal = (
+        6.5 * snaps + 5.0 * kick + 8.0 * boom + 1.5 * plasma + 1.1 * embers + 1.5 * falling + 0.22 * ringing
+        + 4.5 * rumble + 6.5 * latch
+    )
+
+    return master(echo(signal, random, 1.6, 1600.0, 0.12), 2.6, 0.9, 0.7)
 
 
 def sonic_boom(seed):
