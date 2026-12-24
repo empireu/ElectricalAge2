@@ -662,6 +662,19 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_brushed_dc_motor", has(Eln2Ingredients.BRUSHED_DC_MOTOR.get()))
             .save(pWriter, resource("crafting/basic_dc_motor_part"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Kinetic.ALTERNATOR_PART.item.get())
+            .pattern("CDC")
+            .pattern("CRC")
+            .pattern("PFB")
+            .define('C', Eln2Ingredients.COPPER_COIL.get())
+            .define('D', Eln2BasicComponents.DIODE_PART.item.get())
+            .define('R', Eln2Ingredients.ROTOR_COIL_ASSEMBLY.get())
+            .define('P', Eln2Ingredients.PRIMITIVE_CIRCUIT.get())
+            .define('F', Eln2Ingredients.MACHINE_FRAME.get())
+            .define('B', Eln2Ingredients.BEARING_ASSEMBLY.get())
+            .unlockedBy("has_rotor_coil_assembly", has(Eln2Ingredients.ROTOR_COIL_ASSEMBLY.get()))
+            .save(pWriter, resource("crafting/alternator"))
+
         //#endregion
 
         //#region Tools

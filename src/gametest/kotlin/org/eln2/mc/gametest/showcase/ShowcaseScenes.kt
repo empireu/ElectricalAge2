@@ -13,6 +13,7 @@ import net.minecraftforge.fluids.capability.IFluidHandler
 import org.eln2.mc.Eln2AdvancementDatagen.Companion.FOLDER as ADVANCEMENT_FOLDER
 import org.eln2.mc.LOG
 import org.eln2.mc.MODID
+import org.eln2.mc.common.content.AlternatorCell
 import org.eln2.mc.common.content.ClutchCell
 import org.eln2.mc.common.content.DieselEngineBlockEntity
 import org.eln2.mc.common.content.FlywheelCell
@@ -139,6 +140,40 @@ object ShowcaseScenes {
             engine.cell.kinetic.node.angularVelocity = 60.0
             flywheelNode.angularVelocity = -60.0
             flywheelNode.coulombFriction = 350.0
+        }
+
+        return@Scene null
+    }
+
+    private val ALTERNATOR = Scene(
+        "alternator",
+        listOf(
+            Shot("overview", Vec3(9.5, 3.0, 10.5), Vec3(5.5, 0.6, 6.5), 100),
+            Shot("panel", Vec3(6.6, 1.6, 9.6), Vec3(5.4, 0.5, 7.5), 20),
+            Shot("fan", Vec3(3.2, 1.8, 5.6), Vec3(5.5, 0.5, 7.4), 20)
+        )
+    ) {
+        floor(12, 12)
+
+        bigBlock(5, 5, Eln2Petroleum.DIESEL_ENGINE_BLOCK_ITEM.get())
+
+        val engine = level.getBlockEntity(position(5, 0, 5)) as DieselEngineBlockEntity
+
+        engine.tank.fill(FluidStack(Eln2ForgeFluids.DIESEL.get(), 1000), IFluidHandler.FluidAction.EXECUTE)
+        part(5, 6, JOINT)
+
+        val alternator = part(5, 7, Eln2Kinetic.ALTERNATOR_PART)
+
+        part(4, 7, WIRE)
+        part(3, 7, WIRE)
+        part(6, 7, WIRE)
+        part(7, 7, Eln2BasicComponents.GROUND_PART)
+        part(5, 8, Eln2Wires.SIGNAL_WIRE.part)
+        part(5, 9, Eln2Wires.SIGNAL_WIRE.part)
+
+        engine.cell.graph.runSuspended {
+            engine.cell.kinetic.node.angularVelocity = 90.0
+            alternator.cellAs<AlternatorCell>().kinetic.node.angularVelocity = 90.0
         }
 
         return@Scene null
@@ -271,5 +306,5 @@ object ShowcaseScenes {
 
     private const val SEARCH_RADIUS = 11
 
-    val ALL = listOf(DRIVETRAIN, PUMPJACK, DIESEL_ENGINE, FUEL_BURNER, ADVANCEMENTS, DEPOSIT)
+    val ALL = listOf(DRIVETRAIN, PUMPJACK, DIESEL_ENGINE, ALTERNATOR, FUEL_BURNER, ADVANCEMENTS, DEPOSIT)
 }

@@ -443,6 +443,45 @@ object Eln2Kinetic : ContentModule() {
         }
     }
 
+    val ALTERNATOR_OPTIONS = AlternatorOptions(
+        node = FrictionNodeDescription(
+            Quantity(8.0, KILOGRAM_METER2),
+            0.06,
+            Quantity(1.0, NEWTON_METER),
+            Quantity(2.0, NEWTON_METER)
+        ),
+        regulatedAngularVelocity = Quantity(85.0, RADIAN_PER_SECOND),
+        breakdownAngularVelocity = Quantity(40.0, REVOLUTION_PER_SECOND),
+        armatureResistance = Quantity(0.03, OHM),
+        armatureInductance = Quantity(5.0, MILLI * HENRY),
+        rectifierResistance = Quantity(0.002, OHM),
+        fieldTimeConstant = Quantity(0.2, SECOND),
+        maxCurrent = Quantity(250.0, AMPERE),
+        defaultPotential = Quantity(240.0, VOLT),
+        maxPotential = Quantity(400.0, VOLT),
+        breakdownPotential = Quantity(800.0, VOLT),
+        breakdownTemperature = Quantity(155.0, CELSIUS),
+        thermalDefinition = ThermalMassDefinition(
+            ChemicalElement.Iron.asMaterial.copy(thermalConductivity = Quantity(3000.0, WATT_PER_METER_KELVIN)),
+            mass = Quantity(120.0, KILOGRAM)
+        ),
+        leakage = ConnectionParameters(conductance = Quantity(40.0, WATT_PER_KELVIN))
+    )
+
+    val ALTERNATOR_CELL = cellMemoize("alternator") {
+        val kineticMap = monopolarMapPlanar(Base6Direction3d.Front)
+        val electricalMap = directionPoleMapPlanar(Base6Direction3d.Left, Base6Direction3d.Right)
+        val signalMap = monopolarMapPlanar(Base6Direction3d.Back)
+
+        CellFactory {
+            AlternatorCell(it, kineticMap, electricalMap, signalMap, ALTERNATOR_OPTIONS)
+        }
+    }
+
+    val ALTERNATOR_PART = partImmediateBB("alternator", 16.0, 16.0, 16.0) {
+        AlternatorPart(it, ALTERNATOR_CELL, Base6Direction3dMask.ofRelative(Base6Direction3d.Front))
+    }
+
     //#endregion
 
     //#region Wind Turbine

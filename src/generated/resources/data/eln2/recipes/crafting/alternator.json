@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "eln2:bearing_assembly"
+    },
+    "C": {
+      "item": "eln2:copper_coil"
+    },
+    "D": {
+      "item": "eln2:diode"
+    },
+    "F": {
+      "item": "eln2:machine_frame"
+    },
+    "P": {
+      "item": "eln2:primitive_circuit"
+    },
+    "R": {
+      "item": "eln2:rotor_coil_assembly"
+    }
+  },
+  "pattern": [
+    "CDC",
+    "CRC",
+    "PFB"
+  ],
+  "result": {
+    "item": "eln2:alternator"
+  },
+  "show_notification": true
+}

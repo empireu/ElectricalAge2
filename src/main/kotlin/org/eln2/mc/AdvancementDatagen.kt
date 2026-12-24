@@ -165,6 +165,7 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         val circuit = obtain("circuit", filament, item("primitive_circuit"))
 
         obtain("controller", circuit, item("signal_pid"))
+        obtain("alternator", circuit, item("alternator"))
 
         reach(
             "steam_turbine", circuit, Milestone.SteamTurbineRunning, item("steam_turbine"), FrameType.GOAL,
