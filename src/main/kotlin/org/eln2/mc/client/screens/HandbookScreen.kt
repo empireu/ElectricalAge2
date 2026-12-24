@@ -13,7 +13,7 @@ import org.eln2.mc.common.content.HandbookChapter
 
 @ClientOnly
 object HandbookScreen {
-    private const val CONTENTS_PAGE_COUNT = 1
+    private const val CHAPTERS_PER_CONTENTS_PAGE = 12
     private const val COVER_PAGE_COUNT = 1
 
     private class Pages(val pages: List<Component>) : BookViewScreen.BookAccess {
@@ -34,7 +34,7 @@ object HandbookScreen {
                 .append(Component.translatable("handbook.$MODID.introduction"))
         )
 
-        pages.add(createContents())
+        pages.addAll(createContents())
 
         HandbookChapter.entries.forEach { chapter ->
             for (number in 1..chapter.pageCount) {
@@ -54,28 +54,32 @@ object HandbookScreen {
         return pages
     }
 
-    private fun createContents(): Component {
-        val contents = heading(Component.translatable("handbook.$MODID.contents"))
-        var pageNumber = COVER_PAGE_COUNT + CONTENTS_PAGE_COUNT + 1
+    private fun createContents(): List<Component> {
+        val chapterGroups = HandbookChapter.entries.chunked(CHAPTERS_PER_CONTENTS_PAGE)
+        var pageNumber = COVER_PAGE_COUNT + chapterGroups.size + 1
 
-        HandbookChapter.entries.forEachIndexed { index, chapter ->
-            val target = pageNumber.toString()
+        return chapterGroups.map { chapters ->
+            val contents = heading(Component.translatable("handbook.$MODID.contents"))
 
-            if (index > 0) {
-                contents.append("\n")
+            chapters.forEachIndexed { index, chapter ->
+                val target = pageNumber.toString()
+
+                if (index > 0) {
+                    contents.append("\n")
+                }
+
+                contents.append(
+                    titleOf(chapter).withStyle {
+                        it.withColor(ChatFormatting.DARK_BLUE)
+                            .withClickEvent(ClickEvent(ClickEvent.Action.CHANGE_PAGE, target))
+                    }
+                )
+
+                pageNumber += chapter.pageCount
             }
 
-            contents.append(
-                titleOf(chapter).withStyle {
-                    it.withColor(ChatFormatting.DARK_BLUE)
-                        .withClickEvent(ClickEvent(ClickEvent.Action.CHANGE_PAGE, target))
-                }
-            )
-
-            pageNumber += chapter.pageCount
+            contents
         }
-
-        return contents
     }
 
     private fun titleOf(chapter: HandbookChapter) = Component.translatable("handbook.$MODID.${chapter.id}.title")

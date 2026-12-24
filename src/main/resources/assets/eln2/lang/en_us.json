@@ -58,8 +58,13 @@
     "handbook.eln2.oil.1": "Dark, oily patches on the ground show where oil lies below.\n\nPut a pumpjack there, turn its shaft, and feed it well casings until it reaches the rock that holds the oil.",
     "handbook.eln2.oil.2": "Distill crude oil into naphtha and heavy oil, and heavy oil into diesel and bitumen.\n\nMethane comes out on the right side of the wellhead. A fuel burner burns it, and most other fuels.",
     "handbook.eln2.oil.3": "Turn the shaft of a diesel engine to start it. Cool it well.\n\nAn alternator turns its 40 kW into electricity and holds the voltage you set.\n\nBitumen, sand and gravel make asphalt.",
-    "handbook.eln2.oil.5": "A fractionating column distills without a regulator. Stack a base, trays and a condenser.\n\nHeat the base with a fuel burner. From crude oil, naphtha comes out of the condenser, diesel out of the trays and bitumen out of the base. A cooling fan at the condenser makes it faster.",
-    "handbook.eln2.oil.4": "A buggy carries two people and a trunk full of cargo.\n\nFill it with diesel, and build roads. It is much faster on asphalt than on grass, and sand is the slowest.",
+    "handbook.eln2.oil.4": "A fractionating column distills without a regulator. Stack a base, trays and a condenser.\n\nHeat the base with a fuel burner. Naphtha comes out of the condenser, diesel out of the trays and bitumen out of the base. A cooling fan makes it faster.",
+
+    "handbook.eln2.vehicles.title": "Vehicles",
+    "handbook.eln2.vehicles.1": "A buggy carries two people and a trunk full of cargo. An armored car carries four people.\n\nFill the tank with diesel, and build roads. Asphalt is fast, grass is slower, and sand is the slowest.",
+    "handbook.eln2.vehicles.2": "Use a bucket of diesel on any side of a vehicle to fill it up.\n\nIn the driver's seat, the use button opens the dashboard. It starts the engine, switches the lights, and shows the fuel and the condition.",
+    "handbook.eln2.vehicles.3": "Shots damage the part that they hit, and fly through the gaps of a buggy.\n\nEach flat tire makes it slower. Without its engine or its fuel tank, it stays where it is. Repair it with a wrench and steel plates.",
+    "handbook.eln2.vehicles.4": "The passenger of a buggy can shoot.\n\nNobody can shoot out of an armored car, but its steel and glass stop slugs and arrows. The sabot of a railgun comes through, unless it only grazes the steel.",
 
     "handbook.eln2.farming.title": "Farming",
     "handbook.eln2.farming.1": "A sprinkler with a water pipe keeps a field of 11x11 blocks wet.\n\nWith fertilizer in it, plants grow three times as fast. A fertilizer plant makes it from hydrogen and acid.",
@@ -67,11 +72,16 @@
 
     "handbook.eln2.gear.title": "Gear",
     "handbook.eln2.gear.1": "Power cells in your inventory run a drill, a flashlight and an exoskeleton. Fill them in a power cell charger.\n\nThe exoskeleton makes you faster and breaks your falls.",
-    "handbook.eln2.gear.2": "A tesla coil strikes monsters within 10 blocks.\n\nTransporters move you to any other transporter, even in another dimension. A card stores where to go. Each trip takes a lot of energy.",
-    "handbook.eln2.gear.6": "A chainsaw fells a whole tree when you cut one of its logs. Sneak to cut only one.\n\nIt also charges from your power cells while you hold it, and leaves log houses alone.",
-    "handbook.eln2.gear.5": "A coilgun shoots iron nuggets, and goes through up to three monsters in a row.\n\nIt charges from your power cells while you hold it, and keeps six shots.",
+    "handbook.eln2.gear.2": "A tesla coil strikes monsters within 10 blocks, or a lightning rod when there are none.\n\nTransporters move you to any other transporter, even in another dimension. A card stores where to go. Each trip takes a lot of energy.",
+    "handbook.eln2.gear.5": "A chainsaw fells a whole tree when you cut one of its logs. Sneak to cut only one.\n\nIt also charges from your power cells while you hold it, and leaves log houses alone.",
     "handbook.eln2.gear.4": "A miner's helmet lights your way and leaves your hands free.\n\nIts lamp burns calcium carbide. An arc furnace makes it from dripstone or calcite, and coke.",
     "handbook.eln2.gear.3": "Do not waste the oxygen from electrolysis. Pipe it into an iron tank, and use an oxygen tank on the top of it.\n\nWith a diving helmet, you can then stay under water for 16 minutes.",
+
+    "handbook.eln2.guns.title": "Guns",
+    "handbook.eln2.guns.1": "Guns charge from the power cells in your inventory while you hold them.\n\nThe attack button shoots. Hold the use button to aim.",
+    "handbook.eln2.guns.2": "The shot lands somewhere in the circle. It pulses with your heart, and grows when you walk, jump, turn or shoot.\n\nStand still, sneak and aim to make it small.",
+    "handbook.eln2.guns.3": "A coilgun shoots iron nuggets. They fly flat for 40 blocks, then drop, and go through up to three targets.\n\nA railgun shoots tungsten sabots. It charges for two seconds, goes through armor and breaks what it hits.",
+    "handbook.eln2.guns.4": "A gun table installs iron sights, a scope, a flashlight or a laser.\n\nThe key for gun attachments opens a menu that switches them on and off. You can change it in the controls.",
 
     "handbook.eln2.trouble.title": "Trouble",
     "handbook.eln2.trouble.1": "No power? Look for a missing ground or swapped plus and minus.\n\nToo hot? Add radiators.",
