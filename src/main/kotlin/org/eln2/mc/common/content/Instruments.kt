@@ -88,8 +88,11 @@ class SignalOutputObject(cell: SignalOutputCell) : ElectricalObject<SignalOutput
     }
 }
 
-class SignalInputObject(cell: InstrumentCell) : ElectricalObject<InstrumentCell>(cell) {
-    val signalResistor = Resistor().also { it.resistance = SIGNAL_COMPARE_RESISTANCE }
+class SignalInputObject(
+    cell: InstrumentCell,
+    resistance: Double = SIGNAL_COMPARE_RESISTANCE
+) : ElectricalObject<InstrumentCell>(cell) {
+    val signalResistor = Resistor().also { it.resistance = resistance }
 
     override fun offerPolar(remote: ElectricalObject<*>): ElectricalPin? = if (cell.signalMap.evaluates(cell, remote.cell)) {
         signalResistor.positive
@@ -174,15 +177,33 @@ data class InstrumentRange(val low: Double, val high: Double) {
             signal.coerceIn(0.0, MAX_SIGNAL)
         }
     }
+
+    fun getMeasurement(signal: Double) = low + (high - low) * signal / MAX_SIGNAL
+
+    fun toNbt() = CompoundTag().also {
+        it.putDouble(LOW, low)
+        it.putDouble(HIGH, high)
+    }
+
+    companion object {
+        private const val LOW = "low"
+        private const val HIGH = "high"
+
+        fun fromNbt(tag: CompoundTag) = InstrumentRange(tag.getDouble(LOW), tag.getDouble(HIGH))
+    }
+}
+
+interface RangedInstrument {
+    var range: InstrumentRange
 }
 
 abstract class RangedInstrumentCell(
     ci: CellCreateInfo,
     signalMap: MonopoleMap,
     defaultRange: InstrumentRange
-) : SignalOutputCell(ci, signalMap) {
+) : SignalOutputCell(ci, signalMap), RangedInstrument {
     @CrossThreadAccess @Volatile
-    var range = defaultRange
+    override var range = defaultRange
         set(value) {
             field = value
             setChanged()
@@ -193,19 +214,28 @@ abstract class RangedInstrumentCell(
     override val signal: Double
         get() = range.getSignal(measurement)
 
-    override fun saveCellData() = CompoundTag().also {
-        it.putDouble(LOW, range.low)
-        it.putDouble(HIGH, range.high)
-    }
+    override fun saveCellData() = range.toNbt()
 
     override fun loadCellData(tag: CompoundTag) {
-        range = InstrumentRange(tag.getDouble(LOW), tag.getDouble(HIGH))
+        range = InstrumentRange.fromNbt(tag)
+    }
+}
+
+/**
+ * Finds the machine that the [blockEntity] belongs to if it is one of the outer blocks of a multiblock.
+ * */
+internal fun findMultiblockRepresentative(level: ServerLevel, blockEntity: BlockEntity): BlockEntity? {
+    val position = when (blockEntity) {
+        is MultiblockDelegateBlockEntity -> blockEntity.representativePos
+        is MultiblockDelegateCellBlockEntity<*> -> blockEntity.representativePos
+        else -> null
     }
 
-    companion object {
-        private const val LOW = "low"
-        private const val HIGH = "high"
+    if (position == null || !level.isLoaded(position)) {
+        return null
     }
+
+    return level.getBlockEntity(position)
 }
 
 data class InstrumentModels(
@@ -306,26 +336,59 @@ data class InstrumentKnobs(
     val translationKey: String
 )
 
-abstract class RangedInstrumentPart<C : RangedInstrumentCell>(
+abstract class AdjustableInstrumentPart<C : InstrumentCell>(
+    ci: PartCreateInfo,
+    provider: RegistryObject<CellProvider<C>>,
+    pipelikeMask: Base6Direction3dMask = Base6Direction3dMask.EMPTY
+) : InstrumentPart<C>(ci, provider, pipelikeMask), ScrewdriverScrollable, ScrewdriverInteractable {
+    protected fun addInstrumentKnob(
+        model: PartialModel,
+        name: String,
+        x: Double, y: Double, z: Double,
+        lowerLimit: Double, upperLimit: Double,
+        translationKey: String
+    ) = knobMap.addKnobBB(
+        this,
+        model,
+        Vector3d.unitY,
+        name,
+        x, y, z,
+        KNOB_SIZE, KNOB_HEIGHT, KNOB_SIZE
+    ).configure {
+        setLimits(lowerLimit, upperLimit)
+        makeInteractable("waila.eln2.$translationKey")
+    }
+
+    @ServerOnly
+    override fun scrollScrewdriver(player: ServerPlayer, delta: Double) = knobMap.screwdriverInteraction(player, delta)
+
+    @ServerOnly
+    override fun applyScrewdriver(screwdriver: ScrewdriverItem, context: UseOnContext, configValue: OptionalDouble) {
+        knobMap.screwdriverConfigure(context.player as ServerPlayer, configValue)
+    }
+
+    companion object {
+        private const val KNOB_SIZE = 1.5
+        private const val KNOB_HEIGHT = 0.75
+    }
+}
+
+abstract class RangedInstrumentPart<C>(
     ci: PartCreateInfo,
     provider: RegistryObject<CellProvider<C>>,
     knobs: InstrumentKnobs,
     pipelikeMask: Base6Direction3dMask = Base6Direction3dMask.EMPTY
-) : InstrumentPart<C>(ci, provider, pipelikeMask), ScrewdriverScrollable, ScrewdriverInteractable {
+) : AdjustableInstrumentPart<C>(ci, provider, pipelikeMask) where C : InstrumentCell, C : RangedInstrument {
     val knobLow = addKnob(knobs, knobs.lowModel, knobs.lowX, "low")
     val knobHigh = addKnob(knobs, knobs.highModel, knobs.highX, "high")
 
-    private fun addKnob(knobs: InstrumentKnobs, model: PartialModel, x: Double, name: String) = knobMap.addKnobBB(
-        this,
+    private fun addKnob(knobs: InstrumentKnobs, model: PartialModel, x: Double, name: String) = addInstrumentKnob(
         model,
-        Vector3d.unitY,
         "knob_$name",
         x, knobs.y, knobs.z,
-        KNOB_SIZE, KNOB_HEIGHT, KNOB_SIZE
-    ).configure {
-        setLimits(knobs.lowerLimit, knobs.upperLimit)
-        makeInteractable("waila.eln2.${knobs.translationKey}_${name}_knob")
-    }
+        knobs.lowerLimit, knobs.upperLimit,
+        "${knobs.translationKey}_${name}_knob"
+    )
 
     override fun onCellAcquired() {
         knobMap.loadChanges {
@@ -344,19 +407,6 @@ abstract class RangedInstrumentPart<C : RangedInstrumentCell>(
         }
 
         sendBulkPacket(KnobMap.SyncPacket::serialize, knobMap.getSyncPacket())
-    }
-
-    @ServerOnly
-    override fun scrollScrewdriver(player: ServerPlayer, delta: Double) = knobMap.screwdriverInteraction(player, delta)
-
-    @ServerOnly
-    override fun applyScrewdriver(screwdriver: ScrewdriverItem, context: UseOnContext, configValue: OptionalDouble) {
-        knobMap.screwdriverConfigure(context.player as ServerPlayer, configValue)
-    }
-
-    companion object {
-        private const val KNOB_SIZE = 1.5
-        private const val KNOB_HEIGHT = 0.75
     }
 }
 
@@ -451,7 +501,7 @@ object Pyrometry {
     private fun getTemperature(level: ServerLevel, position: BlockPos): Quantity<Temperature>? {
         val blockEntity = level.getBlockEntity(position)
 
-        val temperatures = listOfNotNull(blockEntity, blockEntity?.let { getRepresentative(level, it) })
+        val temperatures = listOfNotNull(blockEntity, blockEntity?.let { findMultiblockRepresentative(level, it) })
             .filterIsInstance<CellContainer>()
             .flatMap { it.getCells() }
             .mapNotNull { getTemperature(it) }
@@ -469,20 +519,6 @@ object Pyrometry {
         }
 
         return Quantity(fluidState.fluidType.getTemperature(fluidState, level, position).toDouble(), KELVIN)
-    }
-
-    private fun getRepresentative(level: ServerLevel, blockEntity: BlockEntity): BlockEntity? {
-        val position = when (blockEntity) {
-            is MultiblockDelegateBlockEntity -> blockEntity.representativePos
-            is MultiblockDelegateCellBlockEntity<*> -> blockEntity.representativePos
-            else -> null
-        }
-
-        if (position == null || !level.isLoaded(position)) {
-            return null
-        }
-
-        return level.getBlockEntity(position)
     }
 
     private fun getTemperature(cell: Cell): Quantity<Temperature>? =

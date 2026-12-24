@@ -202,6 +202,31 @@ object FlwModels {
     val REDSTONE_EMITTER_BODY = partialBlock("instrument/redstone_emitter/body")
     val REDSTONE_EMITTER_NEEDLE = partialBlock("instrument/redstone_emitter/needle")
 
+    val NIXIE_DISPLAY_BODY = partialBlock("instrument/nixie_display/body")
+    val NIXIE_DISPLAY_KNOB_LOW = partialBlock("instrument/nixie_display/knob_low")
+    val NIXIE_DISPLAY_KNOB_HIGH = partialBlock("instrument/nixie_display/knob_high")
+    val NIXIE_DISPLAY_DIGITS = List(10) { partialBlock("instrument/nixie_display/digit_$it") }
+    val NIXIE_DISPLAY_MINUS = partialBlock("instrument/nixie_display/minus")
+    val NIXIE_DISPLAY_POINT = partialBlock("instrument/nixie_display/point")
+
+    val SIREN_BODY = partialBlock("instrument/siren/body")
+    val SIREN_REFLECTOR = partialBlock("instrument/siren/reflector")
+    val SIREN_LAMP = partialBlock("instrument/siren/lamp")
+    val SIREN_BEAM = partialBlock("instrument/siren/beam")
+
+    val LEVEL_SENSOR_BODY = partialBlock("instrument/level_sensor/body")
+    val LEVEL_SENSOR_NEEDLE = partialBlock("instrument/level_sensor/needle")
+    val LEVEL_SENSOR_KNOB_LOW = partialBlock("instrument/level_sensor/knob_low")
+    val LEVEL_SENSOR_KNOB_HIGH = partialBlock("instrument/level_sensor/knob_high")
+
+    val RADIO_TRANSMITTER_BODY = partialBlock("instrument/radio_transmitter/body")
+    val RADIO_TRANSMITTER_NEEDLE = partialBlock("instrument/radio_transmitter/needle")
+    val RADIO_TRANSMITTER_KNOB = partialBlock("instrument/radio_transmitter/knob")
+
+    val RADIO_RECEIVER_BODY = partialBlock("instrument/radio_receiver/body")
+    val RADIO_RECEIVER_NEEDLE = partialBlock("instrument/radio_receiver/needle")
+    val RADIO_RECEIVER_KNOB = partialBlock("instrument/radio_receiver/knob")
+
     val SIGNAL_CLAMPER_BODY = partialBlock("signal_clamper/body")
     val SIGNAL_CLAMPER_MIN_KNOB = partialBlock("signal_clamper/min_knob")
     val SIGNAL_CLAMPER_MAX_KNOB = partialBlock("signal_clamper/max_knob")

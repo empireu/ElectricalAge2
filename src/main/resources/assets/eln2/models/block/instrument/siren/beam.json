@@ -1,0 +1,30 @@
+{
+	"credit": "Made with modelstudio",
+	"texture_size": [64, 64],
+	"textures": {"0": "eln2:block/instrument/siren_beam", "particle": "eln2:block/instrument/siren_beam"},
+	"elements": [
+		{
+			"name": "beam_near",
+			"from": [7.1, 3.45, 9.0],
+			"to": [8.9, 5.05, 32.0],
+			"faces": {
+				"west": {"uv": [0.0, 0.0, 5.75, 0.5], "texture": "#0"},
+				"east": {"uv": [5.75, 0.0, 11.5, 0.5], "texture": "#0"},
+				"up": {"uv": [0.0, 0.5, 0.5, 6.25], "texture": "#0"},
+				"down": {"uv": [0.5, 0.5, 1.0, 6.25], "texture": "#0"}
+			}
+		},
+		{
+			"name": "beam_far",
+			"from": [7.1, 3.45, -16.0],
+			"to": [8.9, 5.05, 7.0],
+			"faces": {
+				"west": {"uv": [0.0, 6.25, 5.75, 6.75], "texture": "#0"},
+				"east": {"uv": [5.75, 6.25, 11.5, 6.75], "texture": "#0"},
+				"up": {"uv": [1.0, 0.5, 1.5, 6.25], "texture": "#0"},
+				"down": {"uv": [1.5, 0.5, 2.0, 6.25], "texture": "#0"}
+			}
+		}
+	],
+	"display": {"thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "thirdperson_lefthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.4, 0.4, 0.4]}, "firstperson_lefthand": {"rotation": [0, 225, 0], "scale": [0.4, 0.4, 0.4]}, "ground": {"translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]}, "gui": {"rotation": [30, 225, 0], "scale": [0.625, 0.625, 0.625]}, "fixed": {"scale": [0.5, 0.5, 0.5]}}
+}

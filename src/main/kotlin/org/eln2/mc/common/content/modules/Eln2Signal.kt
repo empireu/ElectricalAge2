@@ -2,6 +2,7 @@
 
 package org.eln2.mc.common.content.modules
 
+import dev.engine_room.flywheel.lib.model.baked.PartialModel
 import net.minecraft.client.gui.screens.MenuScreens
 import org.ageseries.libage.data.*
 import org.ageseries.libage.mathematics.geometry.Vector3d
@@ -26,6 +27,7 @@ import org.eln2.mc.common.parts.PartRegistry.partImmediateBB
 import org.eln2.mc.common.parts.PartRegistry.partMemoizeBB
 import org.eln2.mc.common.parts.foundation.PartFactory
 import org.eln2.mc.common.parts.foundation.eln2ReadPartGuiData
+import org.eln2.mc.common.sounds.SoundRegistry.soundEventVariableRange
 import org.eln2.mc.directionPoleMapPlanar
 import org.eln2.mc.mathematics.Base6Direction3d
 import org.eln2.mc.mathematics.Base6Direction3dMask
@@ -442,6 +444,137 @@ object Eln2Signal : ContentModule() {
 
     val REDSTONE_EMITTER_PART = partImmediateBB("redstone_emitter", 10.0, 4.0, 16.0) {
         RedstoneEmitterPart(it, REDSTONE_EMITTER_CELL)
+    }
+
+    //#endregion
+
+    //#region Telemetry
+
+    val NIXIE_DISPLAY_KNOBS = InstrumentKnobs(
+        FlwModels.NIXIE_DISPLAY_KNOB_LOW,
+        FlwModels.NIXIE_DISPLAY_KNOB_HIGH,
+        lowX = 2.2,
+        highX = 12.3,
+        y = 3.5,
+        z = 10.0,
+        lowerLimit = NixieFormat.MINIMUM,
+        upperLimit = NixieFormat.MAXIMUM,
+        translationKey = "nixie_display"
+    )
+
+    val NIXIE_DISPLAY_CONNECTIONS = instrumentConnections(
+        Base6Direction3d.Front, Base6Direction3d.Back, Base6Direction3d.Left, Base6Direction3d.Right
+    )
+
+    val NIXIE_DISPLAY_CELL = cellMemoize("nixie_display") {
+        val signalMap = monopolarMapPlanar(Base6Direction3dMask.HORIZONTALS)
+
+        CellFactory {
+            NixieDisplayCell(it, signalMap, InstrumentRange(0.0, 100.0))
+        }
+    }
+
+    val NIXIE_DISPLAY_PART = partImmediateBB("nixie_display", 16.0, 3.5, 8.0) {
+        NixieDisplayPart(it, NIXIE_DISPLAY_CELL)
+    }
+
+    val SIREN_CONNECTIONS = instrumentConnections(
+        Base6Direction3d.Front, Base6Direction3d.Back, Base6Direction3d.Left, Base6Direction3d.Right
+    )
+
+    val SIREN_SOUND = soundEventVariableRange("siren.alarm")
+
+    val SIREN_CELL = cellMemoize("siren") {
+        val signalMap = monopolarMapPlanar(Base6Direction3dMask.HORIZONTALS)
+
+        CellFactory {
+            SirenCell(it, signalMap)
+        }
+    }
+
+    val SIREN_PART = partImmediateBB("siren", 8.0, 8.0, 8.0) {
+        SirenPart(it, SIREN_CELL)
+    }
+
+    val LEVEL_SENSOR_KNOBS = InstrumentKnobs(
+        FlwModels.LEVEL_SENSOR_KNOB_LOW,
+        FlwModels.LEVEL_SENSOR_KNOB_HIGH,
+        lowX = 5.1,
+        highX = 9.4,
+        y = 3.5,
+        z = 11.2,
+        lowerLimit = 0.0,
+        upperLimit = 100.0,
+        translationKey = "level_sensor"
+    )
+
+    val LEVEL_SENSOR_MODELS = InstrumentModels(
+        FlwModels.LEVEL_SENSOR_BODY,
+        FlwModels.LEVEL_SENSOR_NEEDLE,
+        pivotX = 8.0,
+        pivotZ = 8.6,
+        instrumentConnections(Base6Direction3d.Back, Base6Direction3d.Left, Base6Direction3d.Right)
+    )
+
+    val LEVEL_SENSOR_CELL = cellMemoize("level_sensor") {
+        val signalMap = monopolarMapPlanar(Base6Direction3dMask.HORIZONTALS - Base6Direction3d.Front)
+
+        CellFactory {
+            LevelSensorCell(it, signalMap, InstrumentRange(0.0, 100.0))
+        }
+    }
+
+    val LEVEL_SENSOR_PART = partImmediateBB("level_sensor", 10.0, 4.5, 14.0) {
+        LevelSensorPart(it, LEVEL_SENSOR_CELL)
+    }
+
+    private fun radioModels(body: PartialModel, needle: PartialModel, knob: PartialModel) = RadioModels(
+        InstrumentModels(
+            body,
+            needle,
+            pivotX = 8.9,
+            pivotZ = 7.4,
+            instrumentConnections(
+                Base6Direction3d.Front, Base6Direction3d.Back, Base6Direction3d.Left, Base6Direction3d.Right
+            )
+        ),
+        knob
+    )
+
+    val RADIO_TRANSMITTER_MODELS = radioModels(
+        FlwModels.RADIO_TRANSMITTER_BODY,
+        FlwModels.RADIO_TRANSMITTER_NEEDLE,
+        FlwModels.RADIO_TRANSMITTER_KNOB
+    )
+
+    val RADIO_TRANSMITTER_CELL = cellMemoize("radio_transmitter") {
+        val signalMap = monopolarMapPlanar(Base6Direction3dMask.HORIZONTALS)
+
+        CellFactory {
+            RadioTransmitterCell(it, signalMap)
+        }
+    }
+
+    val RADIO_TRANSMITTER_PART = partImmediateBB("radio_transmitter", 10.0, 4.0, 8.0) {
+        RadioTransmitterPart(it, RADIO_TRANSMITTER_CELL)
+    }
+
+    val RADIO_RECEIVER_MODELS = radioModels(
+        FlwModels.RADIO_RECEIVER_BODY,
+        FlwModels.RADIO_RECEIVER_NEEDLE,
+        FlwModels.RADIO_RECEIVER_KNOB
+    )
+
+    val RADIO_RECEIVER_CELL = cellMemoize("radio_receiver") {
+        val signalMap = monopolarMapPlanar(Base6Direction3dMask.HORIZONTALS)
+
+        CellFactory {
+            RadioReceiverCell(it, signalMap)
+        }
+    }
+
+    val RADIO_RECEIVER_PART = partImmediateBB("radio_receiver", 10.0, 4.0, 8.0) {
+        RadioReceiverPart(it, RADIO_RECEIVER_CELL)
     }
 
     //#endregion

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "eln2:probe_body"
+    },
+    "T": {
+      "item": "eln2:vacuum_tube"
+    }
+  },
+  "pattern": [
+    "TTT",
+    " B "
+  ],
+  "result": {
+    "item": "eln2:nixie_display"
+  },
+  "show_notification": true
+}

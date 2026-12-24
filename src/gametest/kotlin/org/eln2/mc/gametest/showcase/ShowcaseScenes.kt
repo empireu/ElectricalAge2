@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.level.material.Fluids
 import net.minecraft.world.phys.Vec3
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.capability.IFluidHandler
@@ -26,7 +27,9 @@ import org.eln2.mc.common.content.DieselEngineBlockEntity
 import org.eln2.mc.common.content.FlywheelCell
 import org.eln2.mc.common.content.FuelBurnerBlockEntity
 import org.eln2.mc.common.content.HandCrankCell
+import org.eln2.mc.common.content.InstrumentRange
 import org.eln2.mc.common.content.MiningRigBlockEntity
+import org.eln2.mc.common.content.NixieDisplayCell
 import org.eln2.mc.common.content.OilReservoir
 import org.eln2.mc.common.content.PumpjackBlockEntity
 import org.eln2.mc.common.content.SignalReferenceCell
@@ -51,6 +54,7 @@ import org.eln2.mc.common.content.processing.ArcFurnaceInventory
 import org.eln2.mc.common.content.processing.AssemblerBlock
 import org.eln2.mc.common.content.processing.AssemblerBlockEntity
 import org.eln2.mc.common.content.processing.AssemblerInventory
+import org.eln2.mc.common.content.processing.PhaseChangeModuleBlockEntity
 import org.eln2.mc.gametest.cellAs
 import org.eln2.mc.gametest.graph
 import org.eln2.mc.mathematics.FacingDirection
@@ -694,6 +698,50 @@ object ShowcaseScenes {
         }
     }
 
+    private val TELEMETRY = Scene(
+        "telemetry",
+        listOf(
+            Shot("overview", Vec3(6.4, 4.6, 11.8), Vec3(6.0, 0.3, 5.6), 120),
+            Shot("displays", Vec3(9.4, 1.6, 7.6), Vec3(9.3, 0.2, 6.3), 20),
+            Shot("siren", Vec3(10.6, 1.6, 6.4), Vec3(9.3, 0.4, 4.4), 9),
+            Shot("transmitter", Vec3(3.6, 2.2, 8.8), Vec3(3.0, 0.4, 5.6), 20)
+        )
+    ) {
+        floor(12, 12)
+
+        val tankPosition = position(2, 0, 5)
+        val tankBlock = Eln2ForgeFluids.IRON_TANK.blockAndItem.block.get()
+
+        level.setBlockAndUpdate(tankPosition, tankBlock.defaultBlockState())
+        tankBlock.setPlacedBy(level, tankPosition, level.getBlockState(tankPosition), null, ItemStack.EMPTY)
+
+        val tank = level.getBlockEntity(tankPosition) as PhaseChangeModuleBlockEntity
+
+        tank.liquidTank.fill(FluidStack(Fluids.WATER, 3000), IFluidHandler.FluidAction.EXECUTE)
+
+        part(2, 6, Eln2Signal.LEVEL_SENSOR_PART)
+        part(3, 6, Eln2Wires.SIGNAL_WIRE.part)
+        part(4, 6, Eln2Signal.RADIO_TRANSMITTER_PART)
+
+        part(7, 6, Eln2Signal.RADIO_RECEIVER_PART)
+        part(8, 6, Eln2Wires.SIGNAL_WIRE.part)
+        part(9, 6, Eln2Signal.NIXIE_DISPLAY_PART)
+        part(8, 5, Eln2Wires.SIGNAL_WIRE.part)
+        part(8, 4, Eln2Wires.SIGNAL_WIRE.part)
+        part(9, 4, Eln2Signal.SIREN_PART)
+
+        val range = InstrumentRange(-50.0, 50.0)
+        val reference = part(7, 8, Eln2Signal.SIGNAL_REFERENCE_PART)
+        val display = part(8, 8, Eln2Signal.NIXIE_DISPLAY_PART).cellAs<NixieDisplayCell>()
+
+        reference.graph().runSuspended {
+            reference.cellAs<SignalReferenceCell>().value = 32.5
+            display.range = range
+        }
+
+        return@Scene null
+    }
+
     private var assemblerPosition = BlockPos.ZERO
 
     private fun openAssembler(minecraft: Minecraft) {
@@ -843,6 +891,7 @@ object ShowcaseScenes {
         CONVEYOR_BELT,
         SORTING_BELT,
         ASSEMBLER,
+        TELEMETRY,
         ADVANCEMENTS,
         DEPOSIT
     )

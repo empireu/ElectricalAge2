@@ -711,6 +711,8 @@ open class GravityBasedMultipleFluidTank(val parent: MultipleFluidTank) : IFluid
  * Re-implementation of [MultipleFluidTank] that uses [FractionalFluidStack]s.
  * */
 open class MultipleFractionalFluidTank(var capacity: Double, val requireThermalFluid: Boolean) : IFractionalFluidHandler {
+    override val reportsFreeSpaceAsCapacity get() = true
+
     var version = 0
         private set
 
@@ -1806,6 +1808,7 @@ interface FractionalFluidHandlerThermalExtension : IThermalFluidHandler {
 
     //#region Redirect
 
+    override val reportsFreeSpaceAsCapacity get() = parent.reportsFreeSpaceAsCapacity
     override fun getFractionalFluidInTank(tank: Int) = parent.getFractionalFluidInTank(tank)
     override fun getFractionalTankCapacity(tank: Int) = parent.getFractionalTankCapacity(tank)
     override fun getTanks() = parent.tanks

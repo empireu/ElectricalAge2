@@ -1,0 +1,34 @@
+{
+	"credit": "Made with modelstudio",
+	"texture_size": [256, 256],
+	"textures": {"0": "eln2:block/instrument/telemetry", "particle": "eln2:block/instrument/telemetry"},
+	"elements": [
+		{
+			"name": "transmitter_needle_pointer",
+			"from": [8.74, 3.62, 5.7],
+			"to": [9.06, 3.8, 7.9],
+			"faces": {
+				"north": {"uv": [6.25, 15.3125, 6.3125, 15.375], "texture": "#0"},
+				"south": {"uv": [6.3125, 15.3125, 6.375, 15.375], "texture": "#0"},
+				"west": {"uv": [6.375, 15.3125, 6.9375, 15.375], "texture": "#0"},
+				"east": {"uv": [6.9375, 15.3125, 7.5, 15.375], "texture": "#0"},
+				"up": {"uv": [7.0, 12.1875, 7.0625, 12.75], "texture": "#0"},
+				"down": {"uv": [7.0625, 12.1875, 7.125, 12.75], "texture": "#0"}
+			}
+		},
+		{
+			"name": "transmitter_needle_hub",
+			"from": [8.5, 3.5, 7.0],
+			"to": [9.3, 3.92, 7.8],
+			"faces": {
+				"north": {"uv": [13.9375, 11.5, 14.125, 11.625], "texture": "#0"},
+				"south": {"uv": [14.125, 11.5, 14.3125, 11.625], "texture": "#0"},
+				"west": {"uv": [14.3125, 11.5, 14.5, 11.625], "texture": "#0"},
+				"east": {"uv": [14.5, 11.5, 14.6875, 11.625], "texture": "#0"},
+				"up": {"uv": [14.6875, 11.5, 14.875, 11.6875], "texture": "#0"},
+				"down": {"uv": [14.875, 11.5, 15.0625, 11.6875], "texture": "#0"}
+			}
+		}
+	],
+	"display": {"thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "thirdperson_lefthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.4, 0.4, 0.4]}, "firstperson_lefthand": {"rotation": [0, 225, 0], "scale": [0.4, 0.4, 0.4]}, "ground": {"translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]}, "gui": {"rotation": [30, 225, 0], "scale": [0.625, 0.625, 0.625]}, "fixed": {"scale": [0.5, 0.5, 0.5]}}
+}

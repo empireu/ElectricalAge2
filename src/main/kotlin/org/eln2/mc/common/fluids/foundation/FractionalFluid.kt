@@ -138,6 +138,11 @@ fun FluidStack.fractional() : FractionalFluidStack {
  * */
 interface IFractionalFluidHandler : IFluidHandler {
     /**
+     * True if [getTankCapacity] and [getFractionalTankCapacity] return the free space instead of the total capacity.
+     * */
+    val reportsFreeSpaceAsCapacity: Boolean get() = false
+
+    /**
      * Fractional variant of [IFluidHandler.getFluidInTank].
      * */
     fun getFractionalFluidInTank(tank: Int): FractionalFluidStack

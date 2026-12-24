@@ -1406,6 +1406,8 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
             }
         }
 
+        override val reportsFreeSpaceAsCapacity get() = currentInputLiquid().reportsFreeSpaceAsCapacity
+
         override fun getTanks() = currentInputLiquid().tanks
 
         override fun getFluidInTank(tank: Int) = currentInputLiquid().getFluidInTank(tank)
@@ -1443,6 +1445,8 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
             }
         }
 
+        override val reportsFreeSpaceAsCapacity get() = currentOutputLiquid().reportsFreeSpaceAsCapacity
+
         override fun getTanks() = currentOutputLiquid().tanks
 
         override fun getFluidInTank(tank: Int) = currentOutputLiquid().getFluidInTank(tank)
@@ -1479,6 +1483,8 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
                 fluidHandler.anode.outputGasPurity
             }
         }
+
+        override val reportsFreeSpaceAsCapacity get() = currentGas().reportsFreeSpaceAsCapacity
 
         override fun getTanks() = currentGas().tanks
 

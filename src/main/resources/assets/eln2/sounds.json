@@ -7,6 +7,15 @@
             }
         ]
     },
+    "siren.alarm": {
+        "sounds": [
+            {
+                "name": "eln2:siren/alarm",
+                "stream": false,
+                "attenuation_distance": 48
+            }
+        ]
+    },
     "engine.diesel": {
         "sounds": [
             {
