@@ -88,6 +88,24 @@ object FluidPipeGameTests {
 
     @GameTest(template = ARENA)
     @JvmStatic
+    fun pipesOnlyHandleFluids(helper: GameTestHelper) {
+        helper.placePipes(3, 3)
+
+        Direction.entries.forEach { side ->
+            checkThat(helper.pipeAt(3).getCapability(ForgeCapabilities.FLUID_HANDLER, side).isPresent) {
+                "The pipe does not handle fluids on $side"
+            }
+
+            checkThat(!helper.pipeAt(3).getCapability(ForgeCapabilities.ITEM_HANDLER, side).isPresent) {
+                "The pipe pretends to handle items on $side"
+            }
+        }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
     fun adjacentPipesShareANetworkAndSplitWhenTheMiddleBreaks(helper: GameTestHelper) {
         helper.placePipes(3, 5)
 

@@ -1400,7 +1400,7 @@ class FluidPipeBlockEntity(pPos: BlockPos, pState: BlockState) : BlockEntity(Eln
     }
 
     override fun <T> getCapability(cap: Capability<T?>, side: Direction?): LazyOptional<T?> {
-        if(side != null) {
+        if(side != null && cap == ForgeCapabilities.FLUID_HANDLER) {
             return handlersLazy[side.get3DDataValue()].cast()
         }
 
