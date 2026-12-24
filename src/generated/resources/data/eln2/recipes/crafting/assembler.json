@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "eln2:primitive_circuit"
+    },
+    "F": {
+      "item": "eln2:machine_frame"
+    },
+    "K": {
+      "item": "eln2:copper_coil"
+    },
+    "M": {
+      "item": "eln2:iron_shaft"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    },
+    "T": {
+      "item": "minecraft:crafting_table"
+    }
+  },
+  "pattern": [
+    "PCP",
+    "MTM",
+    "KFK"
+  ],
+  "result": {
+    "item": "eln2:assembler"
+  },
+  "show_notification": true
+}

@@ -175,6 +175,7 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         obtain("redstone_signals", circuit, item("redstone_receiver"), item("redstone_emitter"))
         obtain("alternator", circuit, item("alternator"))
         obtain("mining_rig", circuit, item("mining_rig"))
+        obtain("assembler", circuit, item("assembler"))
         obtain("tesla_coil", circuit, item("tesla_coil"))
 
         reach(

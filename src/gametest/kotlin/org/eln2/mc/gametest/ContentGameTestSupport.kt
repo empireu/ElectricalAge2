@@ -1,9 +1,16 @@
 package org.eln2.mc.gametest
 
+import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
 import net.minecraft.gametest.framework.GameTestHelper
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.HorizontalDirectionalBlock
+import org.eln2.mc.common.content.ConveyorBeltBlockEntity
 import org.eln2.mc.common.content.PolarLightCell
 import org.eln2.mc.common.content.VoltageSourceCell
 import org.eln2.mc.common.content.modules.Eln2BasicComponents
+import org.eln2.mc.common.content.modules.Eln2Kinetic
 import org.eln2.mc.common.content.modules.Eln2Lights
 import org.eln2.mc.common.content.modules.Eln2Wires
 import org.eln2.mc.common.parts.foundation.Part
@@ -37,6 +44,20 @@ fun Part.installBulb() {
         lightCell.lightBulb = bulb
         lightCell.life = 1.0
     }
+}
+
+fun GameTestHelper.placeBelt(
+    position: BlockPos,
+    facing: Direction = Direction.NORTH,
+    block: Block = Eln2Kinetic.CONVEYOR_BELT_BLOCK.block.get()
+): ConveyorBeltBlockEntity {
+    val absolute = absolutePos(position)
+
+    setBlock(position, block.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing))
+    block.setPlacedBy(level, absolute, level.getBlockState(absolute), makeMockPlayer(), ItemStack.EMPTY)
+
+    return getBlockEntity(position) as? ConveyorBeltBlockEntity
+        ?: gameTestFail("There is no belt at $position")
 }
 
 class LoadCircuit(val load: Part, val loadCell: PolarLightCell)

@@ -4,6 +4,7 @@ package org.eln2.mc.integration
 
 import mezz.jei.api.IModPlugin
 import mezz.jei.api.JeiPlugin
+import mezz.jei.api.constants.RecipeTypes
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder
 import mezz.jei.api.gui.drawable.IDrawable
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView
@@ -15,6 +16,7 @@ import mezz.jei.api.recipe.category.IRecipeCategory
 import mezz.jei.api.registration.IRecipeCatalystRegistration
 import mezz.jei.api.registration.IRecipeCategoryRegistration
 import mezz.jei.api.registration.IRecipeRegistration
+import mezz.jei.api.registration.IRecipeTransferRegistration
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.network.chat.Component
@@ -173,6 +175,19 @@ class Eln2Jei : IModPlugin {
 
         registration.addRecipeCatalyst(ItemStack(Eln2Processing.TREE_TAP_PART.item.get()), treeExtractionCategory.jeiRecipeType)
         registration.addRecipeCatalyst(ItemStack(Eln2Processing.LEAD_CHAMBER_BLOCK.item.get()), leadChamberCategory.jeiRecipeType)
+        registration.addRecipeCatalyst(ItemStack(Eln2Processing.ASSEMBLER_BLOCK_ITEM.get()), RecipeTypes.CRAFTING)
+    }
+
+    override fun registerRecipeTransferHandlers(registration: IRecipeTransferRegistration) {
+        registration.addRecipeTransferHandler(
+            AssemblerMenu::class.java,
+            Eln2Processing.ASSEMBLER_MENU.get(),
+            RecipeTypes.CRAFTING,
+            0,
+            AssemblerInventory.GRID_SIZE,
+            AssemblerMenu.FIRST_PLAYER_SLOT,
+            AssemblerMenu.PLAYER_SLOT_COUNT
+        )
     }
 
     private inline fun <reified T : Recipe<SimpleContainer>> registerCategory(

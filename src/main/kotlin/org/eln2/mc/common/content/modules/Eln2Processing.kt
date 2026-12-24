@@ -255,6 +255,11 @@ object Eln2Processing : ContentModule() {
             ARC_FURNACE_BLOCK_ENTITY.get(),
             SimpleBlockEntityVisualizer(::ArcFurnaceBlockEntityVisual) { true }
         )
+
+        VisualizerRegistry.setVisualizer(
+            ASSEMBLER_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::AssemblerBlockEntityVisual) { false }
+        )
     }
 
     override fun registerBlockEntityRenderers(event: EntityRenderersEvent.RegisterRenderers) {
@@ -297,6 +302,8 @@ object Eln2Processing : ContentModule() {
             ARC_FURNACE_BLOCK_ENTITY.get(),
             DummyBlockEntityRendererProvider()
         )
+
+        event.registerBlockEntityRenderer(ASSEMBLER_BLOCK_ENTITY.get(), ::AssemblerRenderer)
     }
 
     override fun setupScreens() {
@@ -367,6 +374,7 @@ object Eln2Processing : ContentModule() {
         }
 
         MenuScreens.register(ARC_FURNACE_MENU.get(), ::ArcFurnaceScreen)
+        MenuScreens.register(ASSEMBLER_MENU.get(), ::AssemblerScreen)
     }
 
     //#region Coking
@@ -1060,6 +1068,45 @@ object Eln2Processing : ContentModule() {
     val ARC_FURNACE_MENU = menu("arc_furnace", ::ArcFurnaceMenu)
 
     val ARC_FURNACE_SOUND = soundEventVariableRange("arc_furnace.arc")
+
+    //#endregion
+
+    //#region Assembler
+
+    val ASSEMBLER_OPTIONS = AssemblerOptions(
+        load = RemoteControlledLoadOptions(
+            ratedPower = Quantity(2.0, KILO * WATT),
+            inputResistance = Quantity(0.2, OHM),
+            inputCapacitance = Quantity(0.01, FARAD),
+            minEquivalentResistance = Quantity(20.0, OHM),
+            breakdownPotential = Quantity(600.0, VOLT)
+        ),
+        energyPerProduct = Quantity(3.0, KILO * JOULE)
+    )
+
+    val ASSEMBLER_CELL = cellMemoize("assembler") {
+        val electricalMap = directionPoleMapPlanar(Base6Direction3d.Left, Base6Direction3d.Right)
+        val signalMap = monopolarMapPlanar(Base6Direction3d.Back)
+
+        CellFactory {
+            AssemblerCell(it, electricalMap, signalMap, ASSEMBLER_OPTIONS)
+        }
+    }
+
+    val ASSEMBLER_BLOCK = blockOnly("assembler", ::AssemblerBlock).withSelfDrop()
+
+    val ASSEMBLER_BLOCK_ENTITY = blockEntityOnly("assembler", ASSEMBLER_BLOCK, ::AssemblerBlockEntity)
+
+    val ASSEMBLER_DELEGATE_MAP = defineDelegateMap("assembler") {
+        principal(0, 0, -1, Supplier { Eln2Petroleum.MACHINE_PORT_BLOCK.get() })
+        delegate(0, 1, -1, AABB(0.0, 0.0, 0.0, 1.0, 0.9, 1.0))
+    }
+
+    val ASSEMBLER_BLOCK_ITEM = blockItemOnly("assembler") {
+        BigBlockItem(ASSEMBLER_DELEGATE_MAP.value, ASSEMBLER_BLOCK.get())
+    }
+
+    val ASSEMBLER_MENU = menu("assembler", ::AssemblerMenu)
 
     //#endregion
 

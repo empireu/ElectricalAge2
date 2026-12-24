@@ -48,6 +48,9 @@ import org.eln2.mc.common.content.modules.Eln2Wires
 import org.eln2.mc.common.content.processing.ArcFurnaceBlock
 import org.eln2.mc.common.content.processing.ArcFurnaceBlockEntity
 import org.eln2.mc.common.content.processing.ArcFurnaceInventory
+import org.eln2.mc.common.content.processing.AssemblerBlock
+import org.eln2.mc.common.content.processing.AssemblerBlockEntity
+import org.eln2.mc.common.content.processing.AssemblerInventory
 import org.eln2.mc.gametest.cellAs
 import org.eln2.mc.gametest.graph
 import org.eln2.mc.mathematics.FacingDirection
@@ -691,6 +694,82 @@ object ShowcaseScenes {
         }
     }
 
+    private var assemblerPosition = BlockPos.ZERO
+
+    private fun openAssembler(minecraft: Minecraft) {
+        val server = minecraft.singleplayerServer!!
+
+        server.execute {
+            AssemblerBlock.openMenu(server.overworld(), assemblerPosition, server.playerList.players.first())
+        }
+    }
+
+    private val ASSEMBLER = Scene(
+        "assembler",
+        listOf(
+            Shot("overview", Vec3(9.6, 3.6, 10.6), Vec3(5.4, 0.8, 6.0), 120),
+            Shot("tool", Vec3(7.2, 2.4, 8.4), Vec3(5.5, 1.1, 5.6), 13),
+            Shot("behind", Vec3(3.0, 2.6, 2.6), Vec3(5.4, 0.9, 6.0), 17),
+            Shot("menu", Vec3(7.2, 2.4, 9.6), Vec3(5.5, 0.9, 7.0), 30, ::openAssembler)
+        )
+    ) {
+        floor(12, 12)
+        bigBlock(5, 7, Eln2Processing.ASSEMBLER_BLOCK_ITEM.get())
+
+        assemblerPosition = position(5, 0, 7)
+
+        val assembler = level.getBlockEntity(assemblerPosition) as AssemblerBlockEntity
+        val source = part(3, 7, Eln2BasicComponents.VOLTAGE_SOURCE_PART, FacingDirection.EAST)
+
+        part(4, 7, WIRE)
+        part(6, 7, WIRE)
+        part(7, 7, Eln2BasicComponents.GROUND_PART)
+
+        source.graph().runSuspended {
+            source.cellAs<VoltageSourceCell>().voltageSource.source.potential = 240.0
+        }
+
+        val iron = ItemStack(Items.IRON_INGOT)
+        val feed = List(4) { conveyorBelt(1 + it, 6, Direction.EAST) }
+        val drain = List(3) { conveyorBelt(6 + it, 6, Direction.EAST) }
+
+        level.setBlockAndUpdate(position(9, 0, 6), Blocks.BARREL.defaultBlockState())
+        listOf(0, 2, 3, 5, 7).forEach { assembler.inventory.setStackInSlot(it, iron.copy()) }
+        assembler.inventory.setStackInSlot(4, ItemStack(Items.CHEST))
+        assembler.togglePattern()
+
+        val flywheels = listOf(1 to 5, 8 to 5).map { (x, z) ->
+            part(x, z, Eln2Kinetic.IRON_FLYWHEEL_PART, FacingDirection.NORTH).cellAs<FlywheelCell>()
+        }
+
+        var ticks = 0
+
+        return@Scene {
+            flywheels.forEach {
+                it.graph.runSuspended {
+                    it.kinetic.node.angularVelocity = -40.0
+                }
+            }
+
+            ticks++
+
+            if (ticks % 12 == 0 && feed[0].track.hasSpaceAt(0.2)) {
+                val item = if (ticks % 72 == 0) {
+                    ItemStack(Items.CHEST)
+                }
+                else {
+                    iron.copy()
+                }
+
+                feed[0].insert(0.2, 0.0, item, false)
+            }
+
+            if (ticks % 40 == 0 && drain[0].track.items.isEmpty()) {
+                assembler.inventory.setStackInSlot(AssemblerInventory.OUTPUT_SLOTS.first, ItemStack(Items.HOPPER))
+            }
+        }
+    }
+
     private var arcFurnacePosition = BlockPos.ZERO
 
     private fun openArcFurnace(minecraft: Minecraft) {
@@ -763,6 +842,7 @@ object ShowcaseScenes {
         VARIABLE_SPEED_MOTOR,
         CONVEYOR_BELT,
         SORTING_BELT,
+        ASSEMBLER,
         ADVANCEMENTS,
         DEPOSIT
     )

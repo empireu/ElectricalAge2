@@ -9,10 +9,8 @@ import net.minecraft.world.entity.item.ItemEntity
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
-import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.HopperBlock
-import net.minecraft.world.level.block.HorizontalDirectionalBlock
 import net.minecraft.world.level.block.entity.ChestBlockEntity
 import net.minecraft.world.level.block.entity.HopperBlockEntity
 import net.minecraft.world.phys.AABB
@@ -35,20 +33,6 @@ import kotlin.math.abs
 object ConveyorBeltGameTests {
     private const val SPEED = 50.0
     private const val TRAVEL_PER_TICK = SPEED / (2.0 * PI) * 0.125 * SECONDS_PER_TICK
-
-    private fun GameTestHelper.placeBelt(
-        position: BlockPos,
-        facing: Direction = Direction.NORTH,
-        block: Block = Eln2Kinetic.CONVEYOR_BELT_BLOCK.block.get()
-    ): ConveyorBeltBlockEntity {
-        val absolute = absolutePos(position)
-
-        setBlock(position, block.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing))
-        block.setPlacedBy(level, absolute, level.getBlockState(absolute), makeMockPlayer(), ItemStack.EMPTY)
-
-        return getBlockEntity(position) as? ConveyorBeltBlockEntity
-            ?: gameTestFail("There is no belt at $position")
-    }
 
     private fun GameTestHelper.placeLine(length: Int, x: Int = 8, startZ: Int = 12) = List(length) {
         placeBelt(arenaPosition(x, startZ - it))

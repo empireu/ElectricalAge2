@@ -10,10 +10,9 @@ python agent-tools/modelstudio/arc_furnace.py
 import math
 
 import numpy as np
-from PIL import Image, ImageDraw
 
 import materials as m
-from render import ASSETS
+from menu import LIGHT, SLOT, Menu
 from studio import LoweredModel, Model, Texture, item_model
 
 LIFT = 16
@@ -185,53 +184,25 @@ def glow(texture):
 
 
 def draw_menu():
-    """The background of the menu in the style of the vanilla ones, 176x166 with the moving parts to the right."""
-    image = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(image)
-    panel, light, shade, slot = (198, 198, 198, 255), (255, 255, 255, 255), (85, 85, 85, 255), (139, 139, 139, 255)
-    dark = (55, 55, 55, 255)
-
-    draw.rounded_rectangle((0, 0, 175, 165), 3, fill=(0, 0, 0, 255))
-    draw.rounded_rectangle((1, 1, 173, 163), 2, fill=light)
-    draw.rounded_rectangle((3, 3, 174, 164), 2, fill=shade)
-    draw.rectangle((3, 3, 172, 162), fill=panel)
-
-    def recess(x, y, width, height):
-        draw.rectangle((x, y, x + width - 1, y + height - 1), fill=light)
-        draw.rectangle((x, y, x + width - 2, y + height - 2), fill=dark)
-        draw.rectangle((x + 1, y + 1, x + width - 2, y + height - 2), fill=slot)
-
-    for index in range(4):
-        recess(26 + 18 * (index % 2), 16 + 18 * (index // 2), 18, 18)
+    menu = Menu()
+    draw = menu.draw
+    menu.slots(27, 17, 2, 2)
+    menu.slots(73, 17, 3, 1)
 
     for index in range(3):
-        recess(72 + 18 * index, 16, 18, 18)
         x = 72 + 18 * index
         draw.rectangle((x + 7, 19, x + 10, 29), fill=(122, 122, 124, 255))
         draw.rectangle((x + 8, 30, x + 9, 30), fill=(122, 122, 124, 255))
 
-    recess(141, 21, 26, 26)
-    recess(9, 16, 10, 36)
-    recess(72, 35, 54, 4)
-
-    for row in range(3):
-        for column in range(9):
-            recess(7 + 18 * column, 83 + 18 * row, 18, 18)
-
-    for column in range(9):
-        recess(7 + 18 * column, 141, 18, 18)
-
-    def arrow(x, y, color):
-        draw.rectangle((x, y + 4, x + 43, y + 7), fill=color)
-
-        for step in range(10):
-            draw.rectangle((x + 44 + step, y + max(0, step // 2 + 1), x + 44 + step, y + min(11, 10 - step // 2)), fill=color)
-
-    arrow(72, 43, slot)
-    arrow(176, 40, (255, 255, 255, 255))
+    menu.recess(141, 21, 26, 26)
+    menu.recess(9, 16, 10, 36)
+    menu.recess(72, 35, 54, 4)
+    menu.player_slots()
+    menu.arrow(72, 43, SLOT)
+    menu.arrow(176, 40, LIGHT)
 
     # Molten metal along the arrow, and the scale of the thermometer:
-    pixels = image.load()
+    pixels = menu.image.load()
     for x in range(176, 230):
         for y in range(40, 52):
             if pixels[x, y][3]:
@@ -243,9 +214,7 @@ def draw_menu():
         color = (int(110 + 145 * min(1, blend * 1.6)), int(24 + 190 * max(0, blend - 0.25)), int(20 + 80 * max(0, blend - 0.5)), 255)
         draw.rectangle((176, y, 183, y), fill=color)
 
-    target = ASSETS / "eln2/textures/gui/container/arc_furnace.png"
-    target.parent.mkdir(parents=True, exist_ok=True)
-    image.save(target)
+    menu.save("arc_furnace")
 
 
 def main():
