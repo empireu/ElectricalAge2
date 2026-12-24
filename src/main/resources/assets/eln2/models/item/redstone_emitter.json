@@ -1,3 +1,12 @@
 {
-    "parent": "eln2:block/instrument/redstone_emitter/inventory"
+    "parent": "eln2:block/instrument/redstone_emitter/inventory",
+    "display": {
+        "gui": {"rotation": [30.0, 225.0, 0.0], "translation": [-0.19, 6.12, 3.85], "scale": [1.053, 1.053, 1.053]},
+        "ground": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 5.54, 0.84], "scale": [0.421, 0.421, 0.421]},
+        "fixed": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 5.09, 1.68], "scale": [0.842, 0.842, 0.842]},
+        "thirdperson_righthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.11, 3.65, 3.94], "scale": [0.632, 0.632, 0.632]},
+        "thirdperson_lefthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.11, 3.65, 3.94], "scale": [0.632, 0.632, 0.632]},
+        "firstperson_righthand": {"rotation": [0.0, 45.0, 0.0], "translation": [0.1, 5.92, 0.1], "scale": [0.569, 0.569, 0.569]},
+        "firstperson_lefthand": {"rotation": [0.0, 225.0, 0.0], "translation": [-0.1, 5.92, -0.1], "scale": [0.569, 0.569, 0.569]}
+    }
 }

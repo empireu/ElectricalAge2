@@ -1,3 +1,12 @@
 {
-    "parent": "eln2:block/grid/signal_grid_anchor"
+    "parent": "eln2:block/grid/signal_grid_anchor",
+    "display": {
+        "gui": {"rotation": [30.0, 225.0, 0.0], "translation": [0.0, 25.11, 14.5], "scale": [4.0, 4.0, 4.0]},
+        "ground": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 14.6, 0.0], "scale": [1.6, 1.6, 1.6]},
+        "fixed": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 23.2, 0.0], "scale": [3.2, 3.2, 3.2]},
+        "thirdperson_righthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 7.0, 16.81], "scale": [2.4, 2.4, 2.4]},
+        "thirdperson_lefthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 7.0, 16.81], "scale": [2.4, 2.4, 2.4]},
+        "firstperson_righthand": {"rotation": [0.0, 45.0, 0.0], "translation": [0.0, 17.64, 0.0], "scale": [2.16, 2.16, 2.16]},
+        "firstperson_lefthand": {"rotation": [0.0, 225.0, 0.0], "translation": [0.0, 17.64, 0.0], "scale": [2.16, 2.16, 2.16]}
+    }
 }

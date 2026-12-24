@@ -1,3 +1,12 @@
 {
-    "parent": "eln2:block/relay/inventory"
+    "parent": "eln2:block/relay/inventory",
+    "display": {
+        "gui": {"rotation": [30.0, 225.0, 0.0], "translation": [0.0, 8.79, 5.52], "scale": [1.579, 1.579, 1.579]},
+        "ground": {"rotation": [0.0, 0.0, 0.0], "translation": [-0.43, 6.62, 0.0], "scale": [0.632, 0.632, 0.632]},
+        "fixed": {"rotation": [0.0, 0.0, 0.0], "translation": [-0.85, 7.23, 0.0], "scale": [1.263, 1.263, 1.263]},
+        "thirdperson_righthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 4.21, 5.54], "scale": [0.948, 0.948, 0.948]},
+        "thirdperson_lefthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 4.21, 5.54], "scale": [0.948, 0.948, 0.948]},
+        "firstperson_righthand": {"rotation": [0.0, 45.0, 0.0], "translation": [0.0, 6.54, 0.0], "scale": [0.853, 0.853, 0.853]},
+        "firstperson_lefthand": {"rotation": [0.0, 225.0, 0.0], "translation": [0.0, 6.54, 0.0], "scale": [0.853, 0.853, 0.853]}
+    }
 }

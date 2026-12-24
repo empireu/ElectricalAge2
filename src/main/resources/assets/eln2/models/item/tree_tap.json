@@ -1,3 +1,12 @@
 {
-    "parent": "eln2:block/rubber_tap/rubber_tap"
+    "parent": "eln2:block/rubber_tap/rubber_tap",
+    "display": {
+        "gui": {"rotation": [30.0, 45.0, 0.0], "translation": [5.67, 4.11, 8.92], "scale": [1.458, 1.458, 1.458]},
+        "ground": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 6.15, 3.5], "scale": [0.583, 0.583, 0.583]},
+        "fixed": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 6.29, 7.01], "scale": [1.166, 1.166, 1.166]},
+        "thirdperson_righthand": {"rotation": [75.0, 45.0, 0.0], "translation": [3.4, 0.46, 5.53], "scale": [0.875, 0.875, 0.875]},
+        "thirdperson_lefthand": {"rotation": [75.0, 45.0, 0.0], "translation": [3.4, 0.46, 5.53], "scale": [0.875, 0.875, 0.875]},
+        "firstperson_righthand": {"rotation": [0.0, 45.0, 0.0], "translation": [3.06, 5.8, 3.06], "scale": [0.787, 0.787, 0.787]},
+        "firstperson_lefthand": {"rotation": [0.0, 225.0, 0.0], "translation": [-3.06, 5.8, -3.06], "scale": [0.787, 0.787, 0.787]}
+    }
 }

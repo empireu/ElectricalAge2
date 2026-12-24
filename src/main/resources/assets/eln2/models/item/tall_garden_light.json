@@ -1,3 +1,12 @@
 {
-    "parent": "eln2:block/tall_garden_light/full"
+    "parent": "eln2:block/tall_garden_light/full",
+    "display": {
+        "gui": {"rotation": [30.0, 225.0, 0.0], "translation": [0.0, 0.11, -0.02], "scale": [0.872, 0.872, 0.872]},
+        "ground": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 3.09, 0.0], "scale": [0.349, 0.349, 0.349]},
+        "fixed": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 0.17, 0.0], "scale": [0.698, 0.698, 0.698]},
+        "thirdperson_righthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 2.44, 0.1], "scale": [0.523, 0.523, 0.523]},
+        "thirdperson_lefthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 2.44, 0.1], "scale": [0.523, 0.523, 0.523]},
+        "firstperson_righthand": {"rotation": [0.0, 45.0, 0.0], "translation": [0.0, 0.07, 0.0], "scale": [0.471, 0.471, 0.471]},
+        "firstperson_lefthand": {"rotation": [0.0, 225.0, 0.0], "translation": [0.0, 0.07, 0.0], "scale": [0.471, 0.471, 0.471]}
+    }
 }

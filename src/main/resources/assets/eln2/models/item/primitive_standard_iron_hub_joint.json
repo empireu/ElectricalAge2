@@ -1,3 +1,12 @@
 {
-    "parent": "eln2:block/joint/standard_iron_hub_joint/inventory"
+    "parent": "eln2:block/joint/standard_iron_hub_joint/inventory",
+    "display": {
+        "gui": {"rotation": [30.0, 45.0, 0.0], "translation": [0.0, 2.51, 1.8], "scale": [0.852, 0.852, 0.852]},
+        "ground": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 4.02, 0.0], "scale": [0.341, 0.341, 0.341]},
+        "fixed": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 2.04, 0.0], "scale": [0.681, 0.681, 0.681]},
+        "thirdperson_righthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 3.21, 1.57], "scale": [0.511, 0.511, 0.511]},
+        "thirdperson_lefthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 3.21, 1.57], "scale": [0.511, 0.511, 0.511]},
+        "firstperson_righthand": {"rotation": [0.0, 45.0, 0.0], "translation": [0.0, 2.68, 0.0], "scale": [0.46, 0.46, 0.46]},
+        "firstperson_lefthand": {"rotation": [0.0, 225.0, 0.0], "translation": [0.0, 2.68, 0.0], "scale": [0.46, 0.46, 0.46]}
+    }
 }

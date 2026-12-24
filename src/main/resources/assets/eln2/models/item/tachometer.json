@@ -1,3 +1,12 @@
 {
-    "parent": "eln2:block/instrument/tachometer/inventory"
+    "parent": "eln2:block/instrument/tachometer/inventory",
+    "display": {
+        "gui": {"rotation": [30.0, 225.0, 0.0], "translation": [0.0, 1.21, 0.73], "scale": [0.783, 0.783, 0.783]},
+        "ground": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 3.43, 0.0], "scale": [0.313, 0.313, 0.313]},
+        "fixed": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 0.86, 0.0], "scale": [0.626, 0.626, 0.626]},
+        "thirdperson_righthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 2.74, 0.74], "scale": [0.47, 0.47, 0.47]},
+        "thirdperson_lefthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 2.74, 0.74], "scale": [0.47, 0.47, 0.47]},
+        "firstperson_righthand": {"rotation": [0.0, 45.0, 0.0], "translation": [0.0, 1.38, 0.0], "scale": [0.423, 0.423, 0.423]},
+        "firstperson_lefthand": {"rotation": [0.0, 225.0, 0.0], "translation": [0.0, 1.38, 0.0], "scale": [0.423, 0.423, 0.423]}
+    }
 }

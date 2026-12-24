@@ -1,3 +1,12 @@
 {
-    "parent": "eln2:block/small_dc_to_dc_converter/full"
+    "parent": "eln2:block/small_dc_to_dc_converter/full",
+    "display": {
+        "gui": {"rotation": [30.0, 45.0, 0.0], "translation": [0.0, 7.82, 4.72], "scale": [1.321, 1.321, 1.321]},
+        "ground": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 6.53, 0.0], "scale": [0.528, 0.528, 0.528]},
+        "fixed": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 7.07, 0.0], "scale": [1.056, 1.056, 1.056]},
+        "thirdperson_righthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 4.07, 5.17], "scale": [0.792, 0.792, 0.792]},
+        "thirdperson_lefthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 4.07, 5.17], "scale": [0.792, 0.792, 0.792]},
+        "firstperson_righthand": {"rotation": [0.0, 45.0, 0.0], "translation": [0.0, 7.43, 0.0], "scale": [0.713, 0.713, 0.713]},
+        "firstperson_lefthand": {"rotation": [0.0, 225.0, 0.0], "translation": [0.0, 7.43, 0.0], "scale": [0.713, 0.713, 0.713]}
+    }
 }

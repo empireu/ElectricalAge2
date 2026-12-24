@@ -1,3 +1,12 @@
 {
-    "parent": "eln2:block/clutch/inventory"
+    "parent": "eln2:block/clutch/inventory",
+    "display": {
+        "gui": {"rotation": [30.0, 225.0, 0.0], "translation": [0.0, 2.18, 1.95], "scale": [0.758, 0.758, 0.758]},
+        "ground": {"rotation": [0.0, 0.0, 0.0], "translation": [-0.11, 3.45, 0.0], "scale": [0.303, 0.303, 0.303]},
+        "fixed": {"rotation": [0.0, 0.0, 0.0], "translation": [-0.23, 0.91, 0.0], "scale": [0.606, 0.606, 0.606]},
+        "thirdperson_righthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 3.38, 1.03], "scale": [0.455, 0.455, 0.455]},
+        "thirdperson_lefthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 3.38, 1.03], "scale": [0.455, 0.455, 0.455]},
+        "firstperson_righthand": {"rotation": [0.0, 45.0, 0.0], "translation": [0.0, 1.55, 0.0], "scale": [0.409, 0.409, 0.409]},
+        "firstperson_lefthand": {"rotation": [0.0, 225.0, 0.0], "translation": [0.0, 1.55, 0.0], "scale": [0.409, 0.409, 0.409]}
+    }
 }

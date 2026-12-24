@@ -322,7 +322,8 @@ class Model:
             "display": display or DISPLAY,
         }
 
-    def save(self, path, display=None):
+    def save(self, path, display=None, transform=None):
+        """transform is the root transform of Forge, which can enlarge a model past the range that boxes may span."""
         for problem in self.fighting():
             print(f"  z-fighting in {path}: {problem}")
 
@@ -333,6 +334,10 @@ class Model:
         target = ASSETS / "eln2/models/block" / (path + ".json")
         target.parent.mkdir(parents=True, exist_ok=True)
         data = self.to_json(display)
+
+        if transform is not None:
+            data["transform"] = transform
+
         target.write_text(dump(data), encoding="utf-8", newline="\n")
         return f"{path}.json {len(data['elements'])} boxes, {sum(len(e['faces']) for e in data['elements'])} faces"
 
@@ -387,12 +392,16 @@ def dump(data):
         lines.append("\t\t}" + ("," if index + 1 < len(data["elements"]) else ""))
 
     lines.append("\t],")
+
+    if "transform" in data:
+        lines.append(f'\t"transform": {json.dumps(data["transform"])},')
+
     lines.append(f'\t"display": {json.dumps(data["display"])}')
     lines.append("}")
     return "\n".join(lines) + "\n"
 
 
 def item_model(name, parent):
-    """Writes an item model that shows a block model."""
+    """Writes an item model that shows a block model. Run item_display.py afterwards if it lists the item."""
     target = ASSETS / "eln2/models/item" / (name + ".json")
     target.write_text('{\n    "parent": "eln2:block/' + parent + '"\n}\n', encoding="utf-8", newline="\n")

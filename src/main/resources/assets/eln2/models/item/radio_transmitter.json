@@ -1,3 +1,12 @@
 {
-    "parent": "eln2:block/instrument/radio_transmitter/inventory"
+    "parent": "eln2:block/instrument/radio_transmitter/inventory",
+    "display": {
+        "gui": {"rotation": [30.0, 225.0, 0.0], "translation": [0.0, 1.44, 2.11], "scale": [0.812, 0.812, 0.812]},
+        "ground": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 3.13, 0.0], "scale": [0.325, 0.325, 0.325]},
+        "fixed": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 0.26, 0.0], "scale": [0.65, 0.65, 0.65]},
+        "thirdperson_righthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 3.45, 0.55], "scale": [0.487, 0.487, 0.487]},
+        "thirdperson_lefthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 3.45, 0.55], "scale": [0.487, 0.487, 0.487]},
+        "firstperson_righthand": {"rotation": [0.0, 45.0, 0.0], "translation": [0.0, 0.44, 0.0], "scale": [0.438, 0.438, 0.438]},
+        "firstperson_lefthand": {"rotation": [0.0, 225.0, 0.0], "translation": [0.0, 0.44, 0.0], "scale": [0.438, 0.438, 0.438]}
+    }
 }

@@ -1,3 +1,12 @@
 {
-    "parent": "eln2:block/instrument/pyrometer/inventory"
+    "parent": "eln2:block/instrument/pyrometer/inventory",
+    "display": {
+        "gui": {"rotation": [30.0, 225.0, 0.0], "translation": [0.48, 4.97, 3.38], "scale": [0.99, 0.99, 0.99]},
+        "ground": {"rotation": [0.0, 0.0, 0.0], "translation": [-0.05, 5.2, 0.3], "scale": [0.396, 0.396, 0.396]},
+        "fixed": {"rotation": [0.0, 0.0, 0.0], "translation": [-0.1, 4.4, 0.59], "scale": [0.792, 0.792, 0.792]},
+        "thirdperson_righthand": {"rotation": [75.0, 45.0, 0.0], "translation": [-0.29, 3.7, 3.27], "scale": [0.594, 0.594, 0.594]},
+        "thirdperson_lefthand": {"rotation": [75.0, 45.0, 0.0], "translation": [-0.29, 3.7, 3.27], "scale": [0.594, 0.594, 0.594]},
+        "firstperson_righthand": {"rotation": [0.0, 45.0, 0.0], "translation": [-0.26, 5.26, -0.21], "scale": [0.535, 0.535, 0.535]},
+        "firstperson_lefthand": {"rotation": [0.0, 225.0, 0.0], "translation": [0.26, 5.26, 0.21], "scale": [0.535, 0.535, 0.535]}
+    }
 }

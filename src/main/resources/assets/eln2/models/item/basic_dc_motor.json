@@ -1,3 +1,12 @@
 {
-    "parent": "eln2:block/motor/basic_dc_motor"
+    "parent": "eln2:block/motor/basic_dc_motor",
+    "display": {
+        "gui": {"rotation": [30.0, 225.0, 0.0], "translation": [-0.24, 1.31, 0.92], "scale": [0.673, 0.673, 0.673]},
+        "ground": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 3.34, 0.27], "scale": [0.269, 0.269, 0.269]},
+        "fixed": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 0.68, 0.54], "scale": [0.539, 0.539, 0.539]},
+        "thirdperson_righthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.14, 2.92, 0.67], "scale": [0.404, 0.404, 0.404]},
+        "thirdperson_lefthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.14, 2.92, 0.67], "scale": [0.404, 0.404, 0.404]},
+        "firstperson_righthand": {"rotation": [0.0, 45.0, 0.0], "translation": [0.13, 1.6, 0.13], "scale": [0.364, 0.364, 0.364]},
+        "firstperson_lefthand": {"rotation": [0.0, 225.0, 0.0], "translation": [-0.13, 1.6, -0.13], "scale": [0.364, 0.364, 0.364]}
+    }
 }

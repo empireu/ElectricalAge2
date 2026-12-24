@@ -1,3 +1,12 @@
 {
-    "parent": "eln2:block/ground_pin"
+    "parent": "eln2:block/ground_pin",
+    "display": {
+        "gui": {"rotation": [30.0, 225.0, 0.0], "translation": [-2.58, 8.86, 2.16], "scale": [1.458, 1.458, 1.458]},
+        "ground": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 6.5, 1.75], "scale": [0.583, 0.583, 0.583]},
+        "fixed": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 7.0, 3.5], "scale": [1.166, 1.166, 1.166]},
+        "thirdperson_righthand": {"rotation": [75.0, 45.0, 0.0], "translation": [1.55, 2.31, 5.47], "scale": [0.875, 0.875, 0.875]},
+        "thirdperson_lefthand": {"rotation": [75.0, 45.0, 0.0], "translation": [1.55, 2.31, 5.47], "scale": [0.875, 0.875, 0.875]},
+        "firstperson_righthand": {"rotation": [0.0, 45.0, 0.0], "translation": [1.39, 6.75, 1.39], "scale": [0.787, 0.787, 0.787]},
+        "firstperson_lefthand": {"rotation": [0.0, 225.0, 0.0], "translation": [-1.39, 6.75, -1.39], "scale": [0.787, 0.787, 0.787]}
+    }
 }

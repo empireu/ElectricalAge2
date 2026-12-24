@@ -1,3 +1,12 @@
 {
-    "parent": "eln2:block/vulcanizing_autoclave/inventory"
+    "parent": "eln2:block/vulcanizing_autoclave/inventory",
+    "display": {
+        "gui": {"rotation": [30.0, 45.0, 0.0], "translation": [-1.9, 0.59, -1.97], "scale": [0.384, 0.384, 0.384]},
+        "ground": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 2.74, -1.15], "scale": [0.154, 0.154, 0.154]},
+        "fixed": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, -0.52, -2.29], "scale": [0.307, 0.307, 0.307]},
+        "thirdperson_righthand": {"rotation": [75.0, 45.0, 0.0], "translation": [-1.14, 3.5, -0.69], "scale": [0.231, 0.231, 0.231]},
+        "thirdperson_lefthand": {"rotation": [75.0, 45.0, 0.0], "translation": [-1.14, 3.5, -0.69], "scale": [0.231, 0.231, 0.231]},
+        "firstperson_righthand": {"rotation": [0.0, 45.0, 0.0], "translation": [-1.03, 1.23, -1.03], "scale": [0.208, 0.208, 0.208]},
+        "firstperson_lefthand": {"rotation": [0.0, 225.0, 0.0], "translation": [1.03, 1.23, 1.03], "scale": [0.208, 0.208, 0.208]}
+    }
 }

@@ -1,3 +1,12 @@
 {
-    "parent": "eln2:block/stirling_engine/inventory"
+    "parent": "eln2:block/stirling_engine/inventory",
+    "display": {
+        "gui": {"rotation": [30.0, 225.0, 0.0], "translation": [0.05, 2.02, 1.55], "scale": [0.702, 0.702, 0.702]},
+        "ground": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 3.34, 0.18], "scale": [0.281, 0.281, 0.281]},
+        "fixed": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 0.67, 0.35], "scale": [0.561, 0.561, 0.561]},
+        "thirdperson_righthand": {"rotation": [75.0, 45.0, 0.0], "translation": [-0.03, 3.22, 1.1], "scale": [0.421, 0.421, 0.421]},
+        "thirdperson_lefthand": {"rotation": [75.0, 45.0, 0.0], "translation": [-0.03, 3.22, 1.1], "scale": [0.421, 0.421, 0.421]},
+        "firstperson_righthand": {"rotation": [0.0, 45.0, 0.0], "translation": [-0.03, 1.48, -0.03], "scale": [0.379, 0.379, 0.379]},
+        "firstperson_lefthand": {"rotation": [0.0, 225.0, 0.0], "translation": [0.03, 1.48, 0.03], "scale": [0.379, 0.379, 0.379]}
+    }
 }

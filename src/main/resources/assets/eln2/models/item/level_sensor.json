@@ -1,3 +1,12 @@
 {
-    "parent": "eln2:block/instrument/level_sensor/inventory"
+    "parent": "eln2:block/instrument/level_sensor/inventory",
+    "display": {
+        "gui": {"rotation": [30.0, 225.0, 0.0], "translation": [0.99, 5.56, 4.33], "scale": [1.062, 1.062, 1.062]},
+        "ground": {"rotation": [0.0, 0.0, 0.0], "translation": [-0.05, 5.49, 0.32], "scale": [0.425, 0.425, 0.425]},
+        "fixed": {"rotation": [0.0, 0.0, 0.0], "translation": [-0.11, 4.99, 0.64], "scale": [0.849, 0.849, 0.849]},
+        "thirdperson_righthand": {"rotation": [75.0, 45.0, 0.0], "translation": [-0.6, 4.14, 3.66], "scale": [0.637, 0.637, 0.637]},
+        "thirdperson_lefthand": {"rotation": [75.0, 45.0, 0.0], "translation": [-0.6, 4.14, 3.66], "scale": [0.637, 0.637, 0.637]},
+        "firstperson_righthand": {"rotation": [0.0, 45.0, 0.0], "translation": [-0.54, 5.75, -0.46], "scale": [0.573, 0.573, 0.573]},
+        "firstperson_lefthand": {"rotation": [0.0, 225.0, 0.0], "translation": [0.54, 5.75, 0.46], "scale": [0.573, 0.573, 0.573]}
+    }
 }
