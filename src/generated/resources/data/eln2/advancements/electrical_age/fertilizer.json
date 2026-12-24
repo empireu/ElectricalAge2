@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/sulfuric_acid",
+  "criteria": {
+    "has_fertilizer": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:fertilizer"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.fertilizer.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:fertilizer"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.fertilizer.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_fertilizer"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

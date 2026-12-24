@@ -260,6 +260,11 @@ object Eln2Processing : ContentModule() {
             ASSEMBLER_BLOCK_ENTITY.get(),
             SimpleBlockEntityVisualizer(::AssemblerBlockEntityVisual) { false }
         )
+
+        VisualizerRegistry.setVisualizer(
+            FERTILIZER_PLANT_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::FertilizerPlantBlockEntityVisual) { true }
+        )
     }
 
     override fun registerBlockEntityRenderers(event: EntityRenderersEvent.RegisterRenderers) {
@@ -300,6 +305,11 @@ object Eln2Processing : ContentModule() {
 
         event.registerBlockEntityRenderer(
             ARC_FURNACE_BLOCK_ENTITY.get(),
+            DummyBlockEntityRendererProvider()
+        )
+
+        event.registerBlockEntityRenderer(
+            FERTILIZER_PLANT_BLOCK_ENTITY.get(),
             DummyBlockEntityRendererProvider()
         )
 
@@ -1089,7 +1099,10 @@ object Eln2Processing : ContentModule() {
         val signalMap = monopolarMapPlanar(Base6Direction3d.Back)
 
         CellFactory {
-            AssemblerCell(it, electricalMap, signalMap, ASSEMBLER_OPTIONS)
+            BatchLoadCell(
+                it, electricalMap, signalMap,
+                ASSEMBLER_OPTIONS.load, ASSEMBLER_OPTIONS.energyPerProduct
+            )
         }
     }
 
@@ -1107,6 +1120,68 @@ object Eln2Processing : ContentModule() {
     }
 
     val ASSEMBLER_MENU = menu("assembler", ::AssemblerMenu)
+
+    //#endregion
+
+    //#region Agriculture
+
+    val FERTILIZER = item("fertilizer", ::FertilizerItem)
+
+    val FERTILIZER_PLANT_OPTIONS = FertilizerPlantOptions(
+        load = RemoteControlledLoadOptions(
+            ratedPower = Quantity(4.0, KILO * WATT),
+            inputResistance = Quantity(0.1, OHM),
+            inputCapacitance = Quantity(0.01, FARAD),
+            minEquivalentResistance = Quantity(10.0, OHM),
+            breakdownPotential = Quantity(600.0, VOLT)
+        ),
+        energy = Quantity(40.0, KILO * JOULE),
+        hydrogen = 250,
+        acid = 10,
+        fertilizer = 4,
+        hydrogenCapacity = 4000,
+        acidCapacity = 1000
+    )
+
+    val FERTILIZER_PLANT_CELL = cellMemoize("fertilizer_plant") {
+        val electricalMap = directionPoleMapPlanar(Base6Direction3d.Left, Base6Direction3d.Right)
+        val signalMap = monopolarMapPlanar(Base6Direction3d.Back)
+
+        CellFactory {
+            BatchLoadCell(
+                it, electricalMap, signalMap,
+                FERTILIZER_PLANT_OPTIONS.load, FERTILIZER_PLANT_OPTIONS.energy
+            )
+        }
+    }
+
+    val FERTILIZER_PLANT_BLOCK = blockOnly("fertilizer_plant", ::FertilizerPlantBlock).withSelfDrop()
+
+    val FERTILIZER_PLANT_BLOCK_ENTITY =
+        blockEntityOnly("fertilizer_plant", FERTILIZER_PLANT_BLOCK, ::FertilizerPlantBlockEntity)
+
+    val FERTILIZER_PLANT_DELEGATE_MAP = defineDelegateMap("fertilizer_plant") {
+        principal(0, 0, -1, Supplier { Eln2Petroleum.MACHINE_PORT_BLOCK.get() })
+        principal(0, 1, -1, Supplier { Eln2Petroleum.MACHINE_PORT_BLOCK.get() })
+    }
+
+    val FERTILIZER_PLANT_BLOCK_ITEM = blockItemOnly("fertilizer_plant") {
+        BigBlockItem(FERTILIZER_PLANT_DELEGATE_MAP.value, FERTILIZER_PLANT_BLOCK.get())
+    }
+
+    val SPRINKLER_OPTIONS = SprinklerOptions(
+        radius = 5,
+        depth = 3,
+        tankCapacity = 200,
+        waterPerCycle = 2,
+        cycleTicks = 20,
+        growthRate = 2.0,
+        ticksPerFertilizer = 1200
+    )
+
+    val SPRINKLER_BLOCK = blockAndItem("sprinkler", ::SprinklerBlock).withSelfDrop()
+
+    val SPRINKLER_BLOCK_ENTITY = blockEntityOnly("sprinkler", SPRINKLER_BLOCK, ::SprinklerBlockEntity)
 
     //#endregion
 

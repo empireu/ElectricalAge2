@@ -10,6 +10,7 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.CropBlock
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockState
@@ -34,6 +35,7 @@ import org.eln2.mc.common.content.OilReservoir
 import org.eln2.mc.common.content.PumpjackBlockEntity
 import org.eln2.mc.common.content.SignalReferenceCell
 import org.eln2.mc.common.content.SortingBeltBlockEntity
+import org.eln2.mc.common.content.SprinklerBlockEntity
 import org.eln2.mc.common.content.TeslaCoilBlockEntity
 import org.eln2.mc.common.content.TransporterBlockEntity
 import org.eln2.mc.common.content.TransporterDestination
@@ -54,6 +56,7 @@ import org.eln2.mc.common.content.processing.ArcFurnaceInventory
 import org.eln2.mc.common.content.processing.AssemblerBlock
 import org.eln2.mc.common.content.processing.AssemblerBlockEntity
 import org.eln2.mc.common.content.processing.AssemblerInventory
+import org.eln2.mc.common.content.processing.FertilizerPlantBlockEntity
 import org.eln2.mc.common.content.processing.PhaseChangeModuleBlockEntity
 import org.eln2.mc.gametest.cellAs
 import org.eln2.mc.gametest.graph
@@ -709,13 +712,7 @@ object ShowcaseScenes {
     ) {
         floor(12, 12)
 
-        val tankPosition = position(2, 0, 5)
-        val tankBlock = Eln2ForgeFluids.IRON_TANK.blockAndItem.block.get()
-
-        level.setBlockAndUpdate(tankPosition, tankBlock.defaultBlockState())
-        tankBlock.setPlacedBy(level, tankPosition, level.getBlockState(tankPosition), null, ItemStack.EMPTY)
-
-        val tank = level.getBlockEntity(tankPosition) as PhaseChangeModuleBlockEntity
+        val tank = cellBlock(2, 5, Eln2ForgeFluids.IRON_TANK.blockAndItem.block.get()) as PhaseChangeModuleBlockEntity
 
         tank.liquidTank.fill(FluidStack(Fluids.WATER, 3000), IFluidHandler.FluidAction.EXECUTE)
 
@@ -740,6 +737,62 @@ object ShowcaseScenes {
         }
 
         return@Scene null
+    }
+
+    private val AGRICULTURE = Scene(
+        "agriculture",
+        listOf(
+            Shot("overview", Vec3(12.6, 6.2, 14.6), Vec3(6.0, 0.2, 6.0), 120),
+            Shot("sprinkler", Vec3(7.6, 2.2, 11.4), Vec3(5.6, 0.6, 7.6), 17),
+            Shot("plant", Vec3(13.2, 3.0, 6.4), Vec3(10.6, 1.0, 2.6), 20),
+            Shot("reactor", Vec3(8.4, 2.6, 0.2), Vec3(10.6, 1.0, 2.2), 20)
+        )
+    ) {
+        floor(14, 14)
+
+        for (x in 1..9) {
+            for (z in 4..12) {
+                level.setBlockAndUpdate(position(x, -1, z), Blocks.FARMLAND.defaultBlockState())
+
+                level.setBlockAndUpdate(
+                    position(x, 0, z),
+                    Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, (x * 5 + z * 3) % 8)
+                )
+            }
+        }
+
+        level.setBlockAndUpdate(position(5, 0, 8), Eln2Processing.SPRINKLER_BLOCK.block.get().defaultBlockState())
+        level.setBlockAndUpdate(position(5, 0, 7), Eln2ForgeFluids.FLUID_PIPE_BLOCK.block.get().defaultBlockState())
+        level.setBlockAndUpdate(position(5, 0, 6), Eln2ForgeFluids.FLUID_PIPE_BLOCK.block.get().defaultBlockState())
+
+        val sprinkler = level.getBlockEntity(position(5, 0, 8)) as SprinklerBlockEntity
+
+        sprinkler.inventory.setStackInSlot(0, ItemStack(Eln2Processing.FERTILIZER.get(), 16))
+
+        bigBlock(10, 3, Eln2Processing.FERTILIZER_PLANT_BLOCK_ITEM.get())
+
+        val plant = level.getBlockEntity(position(10, 0, 3)) as FertilizerPlantBlockEntity
+        val source = part(8, 3, Eln2BasicComponents.VOLTAGE_SOURCE_PART, FacingDirection.EAST)
+
+        part(9, 3, WIRE)
+        part(11, 3, WIRE)
+        part(12, 3, Eln2BasicComponents.GROUND_PART)
+
+        source.graph().runSuspended {
+            source.cellAs<VoltageSourceCell>().voltageSource.source.potential = 240.0
+        }
+
+        level.setBlockAndUpdate(position(11, 0, 2), Blocks.CHEST.defaultBlockState())
+        plant.hydrogenTank.fill(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 4000), IFluidHandler.FluidAction.EXECUTE)
+
+        plant.acidTank.fill(
+            FluidStack(Eln2ForgeFluids.DILUTE_SULFURIC_ACID.get(), 1000),
+            IFluidHandler.FluidAction.EXECUTE
+        )
+
+        return@Scene {
+            sprinkler.tank.fill(FluidStack(Fluids.WATER, 10), IFluidHandler.FluidAction.EXECUTE)
+        }
     }
 
     private var assemblerPosition = BlockPos.ZERO
@@ -892,6 +945,7 @@ object ShowcaseScenes {
         SORTING_BELT,
         ASSEMBLER,
         TELEMETRY,
+        AGRICULTURE,
         ADVANCEMENTS,
         DEPOSIT
     )

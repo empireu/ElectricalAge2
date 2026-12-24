@@ -394,6 +394,10 @@ object FlwModels {
     val ASSEMBLER_CARRIAGE = partialBlock("assembler/carriage")
     val ASSEMBLER_TOOL = partialBlock("assembler/tool")
 
+    val FERTILIZER_PLANT_COMPRESSOR = partialBlock("fertilizer_plant/compressor")
+    val FERTILIZER_PLANT_REACTOR = partialBlock("fertilizer_plant/reactor")
+    val FERTILIZER_PLANT_PISTON = partialBlock("fertilizer_plant/piston")
+
     fun partialBlock(path: String): PartialModel = PartialModel.of(resource("block/$path"))
     fun polarBlock(path: String): PolarModel = PolarModel(resource("block/$path"))
 

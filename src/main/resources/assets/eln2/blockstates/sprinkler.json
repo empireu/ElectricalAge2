@@ -1,0 +1,52 @@
+{
+    "multipart": [
+        {
+            "apply": {
+                "model": "eln2:block/sprinkler/core"
+            }
+        },
+        {
+            "when": {
+                "north": "true"
+            },
+            "apply": {
+                "model": "eln2:block/sprinkler/side"
+            }
+        },
+        {
+            "when": {
+                "east": "true"
+            },
+            "apply": {
+                "model": "eln2:block/sprinkler/side",
+                "y": 90
+            }
+        },
+        {
+            "when": {
+                "south": "true"
+            },
+            "apply": {
+                "model": "eln2:block/sprinkler/side",
+                "y": 180
+            }
+        },
+        {
+            "when": {
+                "west": "true"
+            },
+            "apply": {
+                "model": "eln2:block/sprinkler/side",
+                "y": 270
+            }
+        },
+        {
+            "when": {
+                "down": "true"
+            },
+            "apply": {
+                "model": "eln2:block/sprinkler/down"
+            }
+        }
+    ]
+}

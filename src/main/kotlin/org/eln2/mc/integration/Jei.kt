@@ -5,6 +5,7 @@ package org.eln2.mc.integration
 import mezz.jei.api.IModPlugin
 import mezz.jei.api.JeiPlugin
 import mezz.jei.api.constants.RecipeTypes
+import mezz.jei.api.constants.VanillaTypes
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder
 import mezz.jei.api.gui.drawable.IDrawable
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView
@@ -143,6 +144,23 @@ class Eln2Jei : IModPlugin {
             Eln2ForgeFluids.DILUTE_SULFURIC_ACID.get()
         )
         registration.addRecipes(leadChamberCategory.jeiRecipeType, listOf(leadChamberRecipe))
+
+        val fertilizer = Eln2Processing.FERTILIZER_PLANT_OPTIONS
+
+        registration.addIngredientInfo(
+            listOf(
+                ItemStack(Eln2Processing.FERTILIZER.get()),
+                ItemStack(Eln2Processing.FERTILIZER_PLANT_BLOCK_ITEM.get())
+            ),
+            VanillaTypes.ITEM_STACK,
+            Component.translatable(
+                "jei.eln2.fertilizer",
+                fertilizer.hydrogen,
+                fertilizer.acid,
+                fertilizer.energy.classify(),
+                fertilizer.fertilizer
+            )
+        )
     }
 
     /**

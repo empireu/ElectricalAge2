@@ -12,7 +12,9 @@ import org.ageseries.libage.sim.electrical.ElectricalComponentSet
 import org.ageseries.libage.sim.electrical.ElectricalConnectivityMap
 import org.ageseries.libage.sim.electrical.PowerConsumer
 import org.ageseries.libage.sim.electrical.Resistor
+import org.eln2.mc.CrossThreadAccess
 import org.eln2.mc.MonopoleMap
+import org.eln2.mc.OnServerThread
 import org.eln2.mc.PoleMap
 import org.eln2.mc.common.cells.foundation.*
 import org.eln2.mc.extensions.loadNbt
@@ -150,6 +152,75 @@ abstract class RemoteControlledLoadCell(
         private const val COMMAND_EPSILON = 0.01
         private const val REVERSED_POTENTIAL = 1.0
         private const val MIN_WORKING_POWER = 1.0
+    }
+}
+
+/**
+ * Implemented by the block entities of a [BatchLoadCell], which updates them after the simulation of every tick.
+ * */
+interface BatchMachine {
+    @OnServerThread
+    fun update()
+}
+
+/**
+ * Collects the energy for one batch at a time while [isReady] is set.
+ * */
+class BatchLoadCell(
+    ci: CellCreateInfo,
+    electricalMap: PoleMap,
+    signalMap: MonopoleMap,
+    loadOptions: RemoteControlledLoadOptions,
+    val energyPerBatch: Quantity<Energy>
+) : RemoteControlledLoadCell(ci, electricalMap, signalMap, loadOptions) {
+    @CrossThreadAccess @Volatile
+    var isReady = false
+
+    @CrossThreadAccess
+    var absorbedEnergy = Quantity<Energy>(0.0)
+        private set
+
+    val isFinished get() = absorbedEnergy >= energyPerBatch
+    val progress get() = (!absorbedEnergy / !energyPerBatch).coerceIn(0.0, 1.0)
+
+    override val demandedPower: Double
+        get() = if (isReady && !isFinished) {
+            !loadOptions.ratedPower * powerCommand
+        }
+        else {
+            0.0
+        }
+
+    override fun consume(energy: Double, dt: Double) {
+        if (isReady) {
+            absorbedEnergy = Quantity(!absorbedEnergy + energy)
+        }
+    }
+
+    @OnServerThread
+    fun startOver() {
+        absorbedEnergy = Quantity(0.0)
+    }
+
+    override fun subscribeServerThread(subscribers: SubscriberCollection<ServerPhase>) {
+        subscribers.addEnd(this::serverEnd)
+    }
+
+    @OnServerThread
+    private fun serverEnd(dt: Double, phase: ServerPhase) {
+        (container as? BatchMachine)?.update()
+    }
+
+    override fun saveCellData() = CompoundTag().also {
+        it.putDouble(ABSORBED_ENERGY, !absorbedEnergy)
+    }
+
+    override fun loadCellData(tag: CompoundTag) {
+        absorbedEnergy = Quantity(tag.getDouble(ABSORBED_ENERGY))
+    }
+
+    companion object {
+        private const val ABSORBED_ENERGY = "absorbedEnergy"
     }
 }
 

@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "eln2:primitive_circuit"
+    },
+    "F": {
+      "item": "eln2:machine_frame"
+    },
+    "K": {
+      "item": "eln2:copper_coil"
+    },
+    "P": {
+      "item": "eln2:fluid_pipe"
+    },
+    "S": {
+      "tag": "forge:plates/steel"
+    },
+    "T": {
+      "item": "eln2:iron_tank"
+    }
+  },
+  "pattern": [
+    "SCS",
+    "KFK",
+    "PTP"
+  ],
+  "result": {
+    "item": "eln2:fertilizer_plant"
+  },
+  "show_notification": true
+}

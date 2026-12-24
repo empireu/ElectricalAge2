@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "tag": "forge:ingots/bronze"
+    },
+    "I": {
+      "tag": "forge:plates/iron"
+    },
+    "P": {
+      "item": "eln2:fluid_pipe"
+    }
+  },
+  "pattern": [
+    "BBB",
+    " P ",
+    " I "
+  ],
+  "result": {
+    "count": 2,
+    "item": "eln2:sprinkler"
+  },
+  "show_notification": true
+}

@@ -214,6 +214,7 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         )
 
         obtain("battery", sulfuricAcid, item("lead_acid_battery_12v"), item("micro_grid_lead_acid_battery_12v"))
+        obtain("fertilizer", sulfuricAcid, item("fertilizer"))
 
         val treeTap = obtain("tree_tap", burner, item("raw_latex"), item("raw_resin"), icon = item("tree_tap"))
         val rubber = obtain("rubber", treeTap, item("rubber"))

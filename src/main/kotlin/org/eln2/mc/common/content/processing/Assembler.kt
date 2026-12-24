@@ -57,9 +57,11 @@ import org.eln2.mc.common.blocks.foundation.*
 import org.eln2.mc.common.cells.foundation.*
 import org.eln2.mc.common.containers.ContainerHelper
 import org.eln2.mc.common.containers.MyAbstractContainerScreen
+import org.eln2.mc.common.content.BatchLoadCell
+import org.eln2.mc.common.content.BatchMachine
 import org.eln2.mc.common.content.LoadFault
-import org.eln2.mc.common.content.RemoteControlledLoadCell
 import org.eln2.mc.common.content.RemoteControlledLoadOptions
+import org.eln2.mc.common.content.deliverItems
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.network.serverToClient.BulkPacketHandlerBlockEntity
 import org.eln2.mc.common.network.serverToClient.ClientSidePacketHandlerBuilder
@@ -112,67 +114,6 @@ class AssemblerState(val isWorking: Boolean, val product: ItemStack) {
         }
 
         fun deserialize(buffer: FriendlyByteBuf) = AssemblerState(buffer.readBoolean(), buffer.readItem())
-    }
-}
-
-//#endregion
-
-//#region Cell
-
-class AssemblerCell(
-    ci: CellCreateInfo,
-    electricalMap: PoleMap,
-    signalMap: MonopoleMap,
-    val options: AssemblerOptions
-) : RemoteControlledLoadCell(ci, electricalMap, signalMap, options.load) {
-    @CrossThreadAccess @Volatile
-    var isReady = false
-
-    @CrossThreadAccess
-    var absorbedEnergy = Quantity<Energy>(0.0)
-        private set
-
-    val isFinished get() = absorbedEnergy >= options.energyPerProduct
-    val progress get() = (!absorbedEnergy / !options.energyPerProduct).coerceIn(0.0, 1.0)
-
-    override val demandedPower: Double
-        get() = if (isReady && !isFinished) {
-            !loadOptions.ratedPower * powerCommand
-        }
-        else {
-            0.0
-        }
-
-    override fun consume(energy: Double, dt: Double) {
-        if (isReady) {
-            absorbedEnergy = Quantity(!absorbedEnergy + energy)
-        }
-    }
-
-    @OnServerThread
-    fun startOver() {
-        absorbedEnergy = Quantity(0.0)
-    }
-
-    override fun subscribeServerThread(subscribers: SubscriberCollection<ServerPhase>) {
-        subscribers.addEnd(this::serverEnd)
-    }
-
-    @OnServerThread
-    private fun serverEnd(dt: Double, phase: ServerPhase) {
-        (container as? AssemblerBlockEntity)?.update()
-    }
-
-    override fun saveCellData() = CompoundTag().also {
-        it.putDouble(ABSORBED_ENERGY, !absorbedEnergy)
-    }
-
-    override fun loadCellData(tag: CompoundTag) {
-        absorbedEnergy = Quantity(tag.getDouble(ABSORBED_ENERGY))
-    }
-
-    companion object {
-        private const val ABSORBED_ENERGY = "absorbedEnergy"
     }
 }
 
@@ -467,7 +408,7 @@ class AssemblerItemHandler(private val inventory: AssemblerInventory, private va
 
 //#region Block
 
-class AssemblerBlock : UprightHorizontalDirectionCellBlock<AssemblerCell>() {
+class AssemblerBlock : UprightHorizontalDirectionCellBlock<BatchLoadCell>() {
     override fun getCellProvider() = Eln2Processing.ASSEMBLER_CELL.get()
 
     override fun newBlockEntity(pPos: BlockPos, pState: BlockState) = AssemblerBlockEntity(pPos, pState)
@@ -527,8 +468,9 @@ class AssemblerBlock : UprightHorizontalDirectionCellBlock<AssemblerCell>() {
 }
 
 class AssemblerBlockEntity(pos: BlockPos, state: BlockState) :
-    CellBlockEntity<AssemblerCell>(pos, state, Eln2Processing.ASSEMBLER_BLOCK_ENTITY.get()),
+    CellBlockEntity<BatchLoadCell>(pos, state, Eln2Processing.ASSEMBLER_BLOCK_ENTITY.get()),
     BigBlockRepresentativeBlockEntity<AssemblerBlockEntity>,
+    BatchMachine,
     BulkPacketHandlerBlockEntity,
     ComponentDisplay
 {
@@ -584,7 +526,7 @@ class AssemblerBlockEntity(pos: BlockPos, state: BlockState) :
     }
 
     @ServerOnly
-    fun update() {
+    override fun update() {
         if (isInventoryChanged) {
             isInventoryChanged = false
             products = inventory.evaluateProducts()
@@ -620,32 +562,12 @@ class AssemblerBlockEntity(pos: BlockPos, state: BlockState) :
             return
         }
 
-        val slots = AssemblerInventory.OUTPUT_SLOTS.filter { !inventory.getStackInSlot(it).isEmpty }
-
-        if (slots.isEmpty()) {
-            return
-        }
-
-        val position = blockPos.relative(representativeFacing).relative(outputSide)
-
-        if (!level!!.isLoaded(position)) {
-            return
-        }
-
-        val receiver = level!!.getBlockEntity(position)
-            ?.getCapability(ForgeCapabilities.ITEM_HANDLER, outputSide.opposite)
-            ?.resolve()
-            ?.orElse(null)
-            ?: return
-
-        slots.forEach { slot ->
-            val stack = inventory.getStackInSlot(slot)
-            val remainder = ItemHandlerHelper.insertItemStacked(receiver, stack.copy(), false)
-
-            if (remainder.count != stack.count) {
-                inventory.setStackInSlot(slot, remainder)
-            }
-        }
+        inventory.deliverItems(
+            level!!,
+            blockPos.relative(representativeFacing).relative(outputSide),
+            outputSide,
+            AssemblerInventory.OUTPUT_SLOTS
+        )
     }
 
     private fun updateStatus() {
