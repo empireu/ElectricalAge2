@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "eln2:probe_body"
+    },
+    "C": {
+      "item": "eln2:copper_coil"
+    },
+    "M": {
+      "item": "eln2:iron_axle_mount"
+    },
+    "S": {
+      "item": "eln2:iron_shaft"
+    }
+  },
+  "pattern": [
+    "BC",
+    "SM"
+  ],
+  "result": {
+    "item": "eln2:tachometer"
+  },
+  "show_notification": true
+}

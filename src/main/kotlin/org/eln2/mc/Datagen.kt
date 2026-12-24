@@ -1717,6 +1717,38 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_primitive_circuit", has(Eln2Ingredients.PRIMITIVE_CIRCUIT.get()))
             .save(pWriter, resource("crafting/relay"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Signal.PYROMETER_PART.item.get())
+            .pattern("G")
+            .pattern("N")
+            .pattern("B")
+            .define('G', Items.GLASS_PANE)
+            .define('N', Items.GOLD_NUGGET)
+            .define('B', Eln2Ingredients.PROBE_BODY.get())
+            .unlockedBy("has_probe_body", has(Eln2Ingredients.PROBE_BODY.get()))
+            .save(pWriter, resource("crafting/pyrometer"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Signal.TACHOMETER_PART.item.get())
+            .pattern("BC")
+            .pattern("SM")
+            .define('B', Eln2Ingredients.PROBE_BODY.get())
+            .define('C', Eln2Ingredients.COPPER_COIL.get())
+            .define('S', Eln2Ingredients.IRON_SHAFT.get())
+            .define('M', Eln2Ingredients.IRON_AXLE_MOUNT.get())
+            .unlockedBy("has_probe_body", has(Eln2Ingredients.PROBE_BODY.get()))
+            .save(pWriter, resource("crafting/tachometer"))
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Eln2Signal.REDSTONE_RECEIVER_PART.item.get())
+            .requires(Eln2Ingredients.PROBE_BODY.get())
+            .requires(Items.REPEATER)
+            .unlockedBy("has_probe_body", has(Eln2Ingredients.PROBE_BODY.get()))
+            .save(pWriter, resource("crafting/redstone_receiver"))
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Eln2Signal.REDSTONE_EMITTER_PART.item.get())
+            .requires(Eln2Ingredients.PROBE_BODY.get())
+            .requires(Items.REDSTONE_TORCH)
+            .unlockedBy("has_probe_body", has(Eln2Ingredients.PROBE_BODY.get()))
+            .save(pWriter, resource("crafting/redstone_emitter"))
+
         //#endregion
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2BasicComponents.GROUND_PART.item.get())

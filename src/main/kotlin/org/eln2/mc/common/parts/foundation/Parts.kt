@@ -4,11 +4,14 @@ import dev.engine_room.flywheel.api.visual.LightUpdatedVisual
 import dev.engine_room.flywheel.api.visual.SectionTrackedVisual
 import dev.engine_room.flywheel.api.visual.Visual
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap
+import net.minecraft.ChatFormatting
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.Vec3i
+import net.minecraft.locale.Language
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.FriendlyByteBuf
+import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
@@ -20,6 +23,7 @@ import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
@@ -37,6 +41,7 @@ import org.ageseries.libage.mathematics.geometry.Vector3d
 import org.eln2.mc.ClientOnly
 import org.eln2.mc.DEBUGGER_BREAK
 import org.eln2.mc.LOG
+import org.eln2.mc.MODID
 import org.eln2.mc.ServerOnly
 import org.eln2.mc.common.blocks.foundation.MultipartVisualizationContext
 import org.eln2.mc.client.render.foundation.FlwVisualizerRegistry
@@ -1211,6 +1216,15 @@ interface TickablePart {
     fun clientTick() { }
 }
 
+interface RedstonePart {
+    fun connectsToRedstone(directionWorld: Direction): Boolean
+
+    fun getRedstoneLevel(directionWorld: Direction) = 0
+
+    @ServerOnly
+    fun onRedstoneChanged() { }
+}
+
 /**
  * Represents a part that receives block animation ticks ([Block.animateTick]).
  * @see MultipartBlockEntity.addAnimated
@@ -1398,6 +1412,21 @@ open class PartItem(val partProvider: Lazy<PartProvider>) : BlockItem(BlockRegis
     }
 
     constructor(supplier: Supplier<PartProvider>) : this(lazy { supplier.get() })
+
+    override fun appendHoverText(
+        pStack: ItemStack,
+        pLevel: Level?,
+        pTooltip: MutableList<Component>,
+        pFlag: TooltipFlag
+    ) {
+        super.appendHoverText(pStack, pLevel, pTooltip, pFlag)
+
+        val key = "tooltip.$MODID.${partProvider.value.id.path}"
+
+        if (Language.getInstance().has(key)) {
+            pTooltip.add(Component.translatable(key).withStyle(ChatFormatting.GRAY))
+        }
+    }
 
     override fun useOn(pContext: UseOnContext): InteractionResult {
         val player = pContext.player

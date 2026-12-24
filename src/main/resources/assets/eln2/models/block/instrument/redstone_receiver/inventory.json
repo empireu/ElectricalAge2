@@ -1,0 +1,95 @@
+{
+	"credit": "Made with modelstudio",
+	"texture_size": [256, 256],
+	"textures": {"0": "eln2:block/instrument/instruments", "particle": "eln2:block/instrument/instruments"},
+	"elements": [
+		{
+			"name": "redstone_receiver_base",
+			"from": [3.25, 0.0, 4.0],
+			"to": [12.75, 1.0, 12.0],
+			"faces": {
+				"north": {"uv": [5.75, 8.8125, 8.125, 9.0625], "texture": "#0"},
+				"south": {"uv": [8.125, 8.8125, 10.5, 9.0625], "texture": "#0"},
+				"west": {"uv": [10.5, 8.8125, 12.5, 9.0625], "texture": "#0"},
+				"east": {"uv": [12.5, 8.8125, 14.5, 9.0625], "texture": "#0"},
+				"up": {"uv": [4.375, 6.1875, 6.75, 8.1875], "texture": "#0"},
+				"down": {"uv": [6.75, 6.1875, 9.125, 8.1875], "texture": "#0"}
+			}
+		},
+		{
+			"name": "redstone_receiver_housing",
+			"from": [4.5, 1.0, 4.5],
+			"to": [11.5, 3.5, 11.5],
+			"faces": {
+				"north": {"uv": [1.5, 3.5, 3.25, 4.125], "texture": "#0"},
+				"south": {"uv": [3.25, 3.5, 5.0, 4.125], "texture": "#0"},
+				"west": {"uv": [5.0, 3.5, 6.75, 4.125], "texture": "#0"},
+				"east": {"uv": [6.75, 3.5, 8.5, 4.125], "texture": "#0"},
+				"up": {"uv": [13.75, 0.25, 15.5, 2.0], "texture": "#0"}
+			}
+		},
+		{
+			"name": "redstone_receiver_contact",
+			"from": [6.75, 0.0, 12.0],
+			"to": [9.25, 0.6, 16.0],
+			"faces": {
+				"south": {"uv": [11.5, 5.5, 12.125, 5.625], "texture": "#0"},
+				"west": {"uv": [12.125, 5.5, 13.125, 5.625], "texture": "#0"},
+				"east": {"uv": [13.125, 5.5, 14.125, 5.625], "texture": "#0"},
+				"up": {"uv": [7.75, 4.3125, 8.375, 5.3125], "texture": "#0"},
+				"down": {"uv": [8.375, 4.3125, 9.0, 5.3125], "texture": "#0"}
+			}
+		},
+		{
+			"name": "redstone_receiver_clamp",
+			"from": [6.25, 0.1, 13.4],
+			"to": [9.75, 1.3, 14.6],
+			"faces": {
+				"north": {"uv": [3.875, 9.4375, 4.75, 9.75], "texture": "#0"},
+				"south": {"uv": [4.75, 9.4375, 5.625, 9.75], "texture": "#0"},
+				"west": {"uv": [15.4375, 9.0625, 15.75, 9.375], "texture": "#0"},
+				"east": {"uv": [5.625, 9.4375, 5.9375, 9.75], "texture": "#0"},
+				"up": {"uv": [5.9375, 9.4375, 6.8125, 9.75], "texture": "#0"},
+				"down": {"uv": [6.8125, 9.4375, 7.6875, 9.75], "texture": "#0"}
+			}
+		},
+		{
+			"name": "output_terminal",
+			"from": [11.75, 1.0, 7.5],
+			"to": [12.75, 2.0, 8.5],
+			"faces": {
+				"north": {"uv": [14.625, 3.125, 14.875, 3.375], "texture": "#0"},
+				"south": {"uv": [14.875, 3.125, 15.125, 3.375], "texture": "#0"},
+				"west": {"uv": [15.125, 3.125, 15.375, 3.375], "texture": "#0"},
+				"east": {"uv": [15.375, 3.125, 15.625, 3.375], "texture": "#0"},
+				"up": {"uv": [15.625, 3.125, 15.875, 3.375], "texture": "#0"}
+			}
+		},
+		{
+			"name": "redstone_receiver_needle_pointer",
+			"from": [7.84, 3.62, 5.8],
+			"to": [8.16, 3.8, 8.5],
+			"faces": {
+				"north": {"uv": [5.625, 5.4375, 5.6875, 5.5], "texture": "#0"},
+				"south": {"uv": [5.6875, 5.4375, 5.75, 5.5], "texture": "#0"},
+				"west": {"uv": [5.75, 5.4375, 6.4375, 5.5], "texture": "#0"},
+				"east": {"uv": [6.4375, 5.4375, 7.125, 5.5], "texture": "#0"},
+				"up": {"uv": [8.5, 3.5, 8.5625, 4.1875], "texture": "#0"},
+				"down": {"uv": [8.5625, 3.5, 8.625, 4.1875], "texture": "#0"}
+			}
+		},
+		{
+			"name": "redstone_receiver_needle_hub",
+			"from": [7.6, 3.5, 7.6],
+			"to": [8.4, 3.92, 8.4],
+			"faces": {
+				"north": {"uv": [14.125, 5.5, 14.3125, 5.625], "texture": "#0"},
+				"south": {"uv": [14.3125, 5.5, 14.5, 5.625], "texture": "#0"},
+				"west": {"uv": [14.5, 5.5, 14.6875, 5.625], "texture": "#0"},
+				"east": {"uv": [14.6875, 5.5, 14.875, 5.625], "texture": "#0"},
+				"up": {"uv": [14.25, 5.625, 14.4375, 5.8125], "texture": "#0"}
+			}
+		}
+	],
+	"display": {"thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "thirdperson_lefthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.4, 0.4, 0.4]}, "firstperson_lefthand": {"rotation": [0, 225, 0], "scale": [0.4, 0.4, 0.4]}, "ground": {"translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]}, "gui": {"rotation": [30, 225, 0], "scale": [0.625, 0.625, 0.625]}, "fixed": {"scale": [0.5, 0.5, 0.5]}}
+}

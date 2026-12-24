@@ -1,0 +1,66 @@
+{
+	"credit": "Made with modelstudio",
+	"texture_size": [256, 256],
+	"textures": {"0": "eln2:block/instrument/instruments", "particle": "eln2:block/instrument/instruments"},
+	"elements": [
+		{
+			"name": "pyrometer_knob_low_0",
+			"from": [5.5393, 4.0, 11.2],
+			"to": [6.1607, 4.6, 12.7],
+			"faces": {
+				"north": {"uv": [0.75, 5.5, 0.875, 5.625], "texture": "#0"},
+				"south": {"uv": [0.875, 5.5, 1.0, 5.625], "texture": "#0"},
+				"up": {"uv": [15.875, 3.125, 16.0, 3.5], "texture": "#0"},
+				"down": {"uv": [0.0, 5.8125, 0.125, 6.1875], "texture": "#0"}
+			}
+		},
+		{
+			"name": "pyrometer_knob_low_1",
+			"from": [5.1, 4.012, 11.6393],
+			"to": [6.6, 4.588, 12.2607],
+			"faces": {
+				"west": {"uv": [1.0, 5.5, 1.125, 5.625], "texture": "#0"},
+				"east": {"uv": [1.125, 5.5, 1.25, 5.625], "texture": "#0"},
+				"up": {"uv": [1.25, 5.5, 1.625, 5.625], "texture": "#0"},
+				"down": {"uv": [1.625, 5.5, 2.0, 5.625], "texture": "#0"}
+			}
+		},
+		{
+			"name": "pyrometer_knob_low_2",
+			"from": [5.5393, 4.024, 11.2],
+			"to": [6.1607, 4.576, 12.7],
+			"rotation": {"angle": 45.0, "axis": "y", "origin": [5.85, 4.0, 11.95]},
+			"faces": {
+				"north": {"uv": [2.0, 5.5, 2.125, 5.625], "texture": "#0"},
+				"south": {"uv": [2.125, 5.5, 2.25, 5.625], "texture": "#0"},
+				"up": {"uv": [0.125, 5.8125, 0.25, 6.1875], "texture": "#0"},
+				"down": {"uv": [0.25, 5.8125, 0.375, 6.1875], "texture": "#0"}
+			}
+		},
+		{
+			"name": "pyrometer_knob_low_3",
+			"from": [5.1, 4.036, 11.6393],
+			"to": [6.6, 4.564, 12.2607],
+			"rotation": {"angle": 45.0, "axis": "y", "origin": [5.85, 4.0, 11.95]},
+			"faces": {
+				"west": {"uv": [2.25, 5.5, 2.375, 5.625], "texture": "#0"},
+				"east": {"uv": [2.375, 5.5, 2.5, 5.625], "texture": "#0"},
+				"up": {"uv": [2.5, 5.5, 2.875, 5.625], "texture": "#0"},
+				"down": {"uv": [2.875, 5.5, 3.25, 5.625], "texture": "#0"}
+			}
+		},
+		{
+			"name": "pyrometer_knob_low_slot",
+			"from": [5.71, 4.6, 11.3],
+			"to": [5.99, 4.75, 12.6],
+			"faces": {
+				"north": {"uv": [1.25, 5.4375, 1.3125, 5.5], "texture": "#0"},
+				"south": {"uv": [1.3125, 5.4375, 1.375, 5.5], "texture": "#0"},
+				"west": {"uv": [1.375, 5.4375, 1.6875, 5.5], "texture": "#0"},
+				"east": {"uv": [1.6875, 5.4375, 2.0, 5.5], "texture": "#0"},
+				"up": {"uv": [0.375, 5.8125, 0.4375, 6.125], "texture": "#0"}
+			}
+		}
+	],
+	"display": {"thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "thirdperson_lefthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.4, 0.4, 0.4]}, "firstperson_lefthand": {"rotation": [0, 225, 0], "scale": [0.4, 0.4, 0.4]}, "ground": {"translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]}, "gui": {"rotation": [30, 225, 0], "scale": [0.625, 0.625, 0.625]}, "fixed": {"scale": [0.5, 0.5, 0.5]}}
+}

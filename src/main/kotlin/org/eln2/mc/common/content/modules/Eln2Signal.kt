@@ -10,6 +10,7 @@ import org.ageseries.libage.sim.ChemicalElement
 import org.ageseries.libage.sim.ConnectionParameters
 import org.ageseries.libage.sim.ThermalMassDefinition
 import org.ageseries.libage.sim.electrical.ElectricalSimulation
+import org.eln2.mc.FrictionNodeDescription
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.BasicPartVisual
 import org.eln2.mc.client.render.foundation.FlwVisualizerRegistry.setPartVisualizer
@@ -313,6 +314,134 @@ object Eln2Signal : ContentModule() {
         PartFactory {
             OscilloscopePart(it, BASIC_SINGLE_CHANNEL_OSCILLOSCOPE_SPECIFICATION, generators, BASIC_SINGLE_CHANNEL_OSCILLOSCOPE_CELL.get())
         }
+    }
+
+    //#endregion
+
+    //#region Instruments
+
+    private fun instrumentConnections(vararg directions: Base6Direction3d) =
+        directions.associateWith { FlwModels.SIGNAL_WIRE_CONNECTION.hub }
+
+    val PYROMETER_KNOBS = InstrumentKnobs(
+        FlwModels.PYROMETER_KNOB_LOW,
+        FlwModels.PYROMETER_KNOB_HIGH,
+        lowX = 5.1,
+        highX = 9.4,
+        y = 4.0,
+        z = 11.2,
+        lowerLimit = -273.15,
+        upperLimit = 3000.0,
+        translationKey = "pyrometer"
+    )
+
+    val PYROMETER_MODELS = InstrumentModels(
+        FlwModels.PYROMETER_BODY,
+        FlwModels.PYROMETER_NEEDLE,
+        pivotX = 8.0,
+        pivotZ = 8.6,
+        instrumentConnections(Base6Direction3d.Back, Base6Direction3d.Left, Base6Direction3d.Right)
+    )
+
+    val PYROMETER_CELL = cellMemoize("pyrometer") {
+        val signalMap = monopolarMapPlanar(Base6Direction3dMask.HORIZONTALS - Base6Direction3d.Front)
+        val options = PyrometerOptions(reach = 4, InstrumentRange(0.0, 1000.0))
+
+        CellFactory {
+            PyrometerCell(it, signalMap, options)
+        }
+    }
+
+    val PYROMETER_PART = partImmediateBB("pyrometer", 10.0, 5.0, 14.0) {
+        PyrometerPart(it, PYROMETER_CELL)
+    }
+
+    val TACHOMETER_KNOBS = InstrumentKnobs(
+        FlwModels.TACHOMETER_KNOB_LOW,
+        FlwModels.TACHOMETER_KNOB_HIGH,
+        lowX = 4.6,
+        highX = 9.9,
+        y = 12.5,
+        z = 10.0,
+        lowerLimit = 0.0,
+        upperLimit = 200.0,
+        translationKey = "tachometer"
+    )
+
+    val TACHOMETER_MODELS = InstrumentModels(
+        FlwModels.TACHOMETER_BODY,
+        FlwModels.TACHOMETER_NEEDLE,
+        pivotX = 8.0,
+        pivotZ = 7.0,
+        instrumentConnections(Base6Direction3d.Left, Base6Direction3d.Right)
+    )
+
+    val TACHOMETER_CELL = cellMemoize("tachometer") {
+        val signalMap = monopolarMapPlanar(Base6Direction3d.Left + Base6Direction3d.Right)
+
+        val options = TachometerOptions(
+            FrictionNodeDescription(
+                Quantity(0.5, KILOGRAM_METER2),
+                0.01,
+                Quantity(0.1, NEWTON_METER),
+                Quantity(0.2, NEWTON_METER)
+            ),
+            Quantity(6000.0, NEWTON_METER),
+            Quantity(100.0, REVOLUTION_PER_SECOND),
+            InstrumentRange(0.0, 50.0)
+        )
+
+        CellFactory {
+            TachometerCell(it, Eln2Kinetic.INLINE_SHAFT_MAP, signalMap, options)
+        }
+    }
+
+    val TACHOMETER_PART = partImmediateBB("tachometer", 10.0, 13.5, 16.0) {
+        TachometerPart(it, TACHOMETER_CELL, Eln2Kinetic.INLINE_SHAFT_MASK)
+    }
+
+    val REDSTONE_RECEIVER_SIDE = Base6Direction3d.Back
+
+    val REDSTONE_RECEIVER_MODELS = InstrumentModels(
+        FlwModels.REDSTONE_RECEIVER_BODY,
+        FlwModels.REDSTONE_RECEIVER_NEEDLE,
+        pivotX = 8.0,
+        pivotZ = 8.0,
+        instrumentConnections(Base6Direction3d.Front, Base6Direction3d.Left, Base6Direction3d.Right)
+    )
+
+    val REDSTONE_RECEIVER_CELL = cellMemoize("redstone_receiver") {
+        val signalMap = monopolarMapPlanar(Base6Direction3dMask.HORIZONTALS - REDSTONE_RECEIVER_SIDE)
+
+        CellFactory {
+            RedstoneReceiverCell(it, signalMap)
+        }
+    }
+
+    val REDSTONE_RECEIVER_PART = partImmediateBB("redstone_receiver", 10.0, 4.0, 16.0) {
+        RedstoneReceiverPart(it, REDSTONE_RECEIVER_CELL)
+    }
+
+    val REDSTONE_EMITTER_SIDE = Base6Direction3d.Front
+
+    val REDSTONE_EMITTER_MODELS = InstrumentModels(
+        FlwModels.REDSTONE_EMITTER_BODY,
+        FlwModels.REDSTONE_EMITTER_NEEDLE,
+        pivotX = 8.0,
+        pivotZ = 8.0,
+        instrumentConnections(Base6Direction3d.Back, Base6Direction3d.Left, Base6Direction3d.Right)
+    )
+
+    val REDSTONE_EMITTER_CELL = cellMemoize("redstone_emitter") {
+        val signalMap = monopolarMapPlanar(Base6Direction3dMask.HORIZONTALS - REDSTONE_EMITTER_SIDE)
+
+        CellFactory {
+            RedstoneEmitterCell(it, signalMap)
+        }
+    }
+
+    val REDSTONE_EMITTER_PART = partImmediateBB("redstone_emitter", 10.0, 4.0, 16.0) {
+        RedstoneEmitterPart(it, REDSTONE_EMITTER_CELL)
     }
 
     //#endregion

@@ -166,6 +166,7 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         val circuit = obtain("circuit", filament, item("primitive_circuit"))
 
         obtain("controller", circuit, item("signal_pid"))
+        obtain("redstone_signals", circuit, item("redstone_receiver"), item("redstone_emitter"))
         obtain("alternator", circuit, item("alternator"))
         obtain("mining_rig", circuit, item("mining_rig"))
 

@@ -1,0 +1,66 @@
+{
+	"credit": "Made with modelstudio",
+	"texture_size": [256, 256],
+	"textures": {"0": "eln2:block/instrument/instruments", "particle": "eln2:block/instrument/instruments"},
+	"elements": [
+		{
+			"name": "tachometer_knob_low_0",
+			"from": [5.0393, 12.5, 10.0],
+			"to": [5.6607, 13.1, 11.5],
+			"faces": {
+				"north": {"uv": [6.5, 5.5, 6.625, 5.625], "texture": "#0"},
+				"south": {"uv": [6.625, 5.5, 6.75, 5.625], "texture": "#0"},
+				"up": {"uv": [15.875, 5.8125, 16.0, 6.1875], "texture": "#0"},
+				"down": {"uv": [14.4375, 9.0625, 14.5625, 9.4375], "texture": "#0"}
+			}
+		},
+		{
+			"name": "tachometer_knob_low_1",
+			"from": [4.6, 12.512, 10.4393],
+			"to": [6.1, 13.088, 11.0607],
+			"faces": {
+				"west": {"uv": [6.75, 5.5, 6.875, 5.625], "texture": "#0"},
+				"east": {"uv": [6.875, 5.5, 7.0, 5.625], "texture": "#0"},
+				"up": {"uv": [7.0, 5.5, 7.375, 5.625], "texture": "#0"},
+				"down": {"uv": [7.375, 5.5, 7.75, 5.625], "texture": "#0"}
+			}
+		},
+		{
+			"name": "tachometer_knob_low_2",
+			"from": [5.0393, 12.524, 10.0],
+			"to": [5.6607, 13.076, 11.5],
+			"rotation": {"angle": 45.0, "axis": "y", "origin": [5.35, 12.5, 10.75]},
+			"faces": {
+				"north": {"uv": [7.75, 5.5, 7.875, 5.625], "texture": "#0"},
+				"south": {"uv": [7.875, 5.5, 8.0, 5.625], "texture": "#0"},
+				"up": {"uv": [14.5625, 9.0625, 14.6875, 9.4375], "texture": "#0"},
+				"down": {"uv": [14.6875, 9.0625, 14.8125, 9.4375], "texture": "#0"}
+			}
+		},
+		{
+			"name": "tachometer_knob_low_3",
+			"from": [4.6, 12.536, 10.4393],
+			"to": [6.1, 13.064, 11.0607],
+			"rotation": {"angle": 45.0, "axis": "y", "origin": [5.35, 12.5, 10.75]},
+			"faces": {
+				"west": {"uv": [8.0, 5.5, 8.125, 5.625], "texture": "#0"},
+				"east": {"uv": [8.125, 5.5, 8.25, 5.625], "texture": "#0"},
+				"up": {"uv": [8.25, 5.5, 8.625, 5.625], "texture": "#0"},
+				"down": {"uv": [8.625, 5.5, 9.0, 5.625], "texture": "#0"}
+			}
+		},
+		{
+			"name": "tachometer_knob_low_slot",
+			"from": [5.21, 13.1, 10.1],
+			"to": [5.49, 13.25, 11.4],
+			"faces": {
+				"north": {"uv": [4.125, 5.4375, 4.1875, 5.5], "texture": "#0"},
+				"south": {"uv": [4.1875, 5.4375, 4.25, 5.5], "texture": "#0"},
+				"west": {"uv": [4.25, 5.4375, 4.5625, 5.5], "texture": "#0"},
+				"east": {"uv": [4.5625, 5.4375, 4.875, 5.5], "texture": "#0"},
+				"up": {"uv": [14.8125, 9.0625, 14.875, 9.375], "texture": "#0"}
+			}
+		}
+	],
+	"display": {"thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "thirdperson_lefthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.4, 0.4, 0.4]}, "firstperson_lefthand": {"rotation": [0, 225, 0], "scale": [0.4, 0.4, 0.4]}, "ground": {"translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]}, "gui": {"rotation": [30, 225, 0], "scale": [0.625, 0.625, 0.625]}, "fixed": {"scale": [0.5, 0.5, 0.5]}}
+}

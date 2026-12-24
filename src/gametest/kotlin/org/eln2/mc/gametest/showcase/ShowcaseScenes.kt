@@ -53,6 +53,22 @@ object ShowcaseScenes {
         }
     }
 
+    private fun SceneBuilder.cellBlock(x: Int, z: Int, block: Block): BlockEntity {
+        val position = position(x, 0, z)
+        val state = block.defaultBlockState()
+
+        level.setBlockAndUpdate(position, state)
+        block.setPlacedBy(level, position, state, null, ItemStack.EMPTY)
+
+        return level.getBlockEntity(position)!!
+    }
+
+    private fun SceneBuilder.fueledBurner(x: Int, z: Int) {
+        val burner = cellBlock(x, z, Eln2HeatGenerators.FUEL_BURNER_BLOCK.block.get()) as FuelBurnerBlockEntity
+
+        burner.tank.fill(FluidStack(Eln2ForgeFluids.HEAVY_OIL.get(), 4000), IFluidHandler.FluidAction.EXECUTE)
+    }
+
     private val DRIVETRAIN = Scene(
         "drivetrain",
         listOf(
@@ -259,22 +275,43 @@ object ShowcaseScenes {
         )
     ) {
         floor(12, 12)
-
-        fun cellBlock(x: Int, z: Int, block: Block): BlockEntity {
-            val position = position(x, 0, z)
-            val state = block.defaultBlockState()
-
-            level.setBlockAndUpdate(position, state)
-            block.setPlacedBy(level, position, state, null, ItemStack.EMPTY)
-
-            return level.getBlockEntity(position)!!
-        }
-
-        val burner = cellBlock(5, 5, Eln2HeatGenerators.FUEL_BURNER_BLOCK.block.get()) as FuelBurnerBlockEntity
-
-        burner.tank.fill(FluidStack(Eln2ForgeFluids.HEAVY_OIL.get(), 4000), IFluidHandler.FluidAction.EXECUTE)
+        fueledBurner(5, 5)
         cellBlock(3, 5, Eln2HeatGenerators.FUEL_BURNER_BLOCK.block.get())
         cellBlock(6, 5, Eln2Processing.INSULATED_DISTILLATION_MODULE_BLOCK.block.get())
+
+        return@Scene null
+    }
+
+    private val INSTRUMENTS = Scene(
+        "instruments",
+        listOf(
+            Shot("overview", Vec3(5.5, 4.2, 11.8), Vec3(5.2, 0.2, 6.0), 120),
+            Shot("pyrometer", Vec3(4.6, 1.8, 7.4), Vec3(3.6, 0.2, 5.2), 20),
+            Shot("tachometer", Vec3(9.9, 2.3, 8.2), Vec3(8.5, 0.6, 6.0), 20),
+            Shot("receiver", Vec3(6.3, 1.9, 11.4), Vec3(6.0, 0.1, 9.3), 20)
+        )
+    ) {
+        floor(12, 12)
+
+        fueledBurner(3, 3)
+        part(3, 5, Eln2Signal.PYROMETER_PART)
+        part(3, 6, Eln2Wires.SIGNAL_WIRE.part)
+        part(4, 6, Eln2Signal.REDSTONE_EMITTER_PART, FacingDirection.EAST)
+        level.setBlockAndUpdate(position(5, 0, 6), Blocks.REDSTONE_LAMP.defaultBlockState())
+
+        poweredMotor(8, 7, 20.0)
+        part(8, 6, Eln2Signal.TACHOMETER_PART)
+        part(8, 5, JOINT)
+
+        for (x in 7..9) {
+            level.setBlockAndUpdate(position(x, 0, 9), Blocks.REDSTONE_WIRE.defaultBlockState())
+        }
+
+        level.setBlockAndUpdate(position(10, 0, 9), Blocks.REDSTONE_BLOCK.defaultBlockState())
+        part(6, 9, Eln2Signal.REDSTONE_RECEIVER_PART, FacingDirection.WEST)
+        part(5, 9, Eln2Wires.SIGNAL_WIRE.part)
+        part(4, 9, Eln2Signal.REDSTONE_EMITTER_PART, FacingDirection.WEST)
+        level.setBlockAndUpdate(position(3, 0, 9), Blocks.REDSTONE_LAMP.defaultBlockState())
 
         return@Scene null
     }
@@ -386,6 +423,7 @@ object ShowcaseScenes {
         MINING_RIG,
         CENTRIFUGAL_PUMP,
         FUEL_BURNER,
+        INSTRUMENTS,
         ADVANCEMENTS,
         DEPOSIT
     )

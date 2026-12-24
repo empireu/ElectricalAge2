@@ -312,6 +312,10 @@ class MultipartBlock : BaseEntityBlock(
             if(!pLevel.isClientSide) {
                 pLevel as ServerLevel
 
+                multipart.redstoneParts.forEach { part ->
+                    part.onRedstoneChanged()
+                }
+
                 if(MultipartBlockEntity.isValidPartSubstrateBlock(pLevel, pFromPos)) {
                     // Replaced substrate (e.g. dirt -> grass)
                     return
@@ -347,6 +351,46 @@ class MultipartBlock : BaseEntityBlock(
             ?: return InteractionResult.FAIL
 
         return multipart.use(pPlayer, pHand)
+    }
+
+    override fun canConnectRedstone(
+        state: BlockState,
+        level: BlockGetter,
+        pos: BlockPos,
+        direction: Direction?,
+    ): Boolean {
+        if (direction == null) {
+            return false
+        }
+
+        val multipart = level.getBlockEntity(pos) as? MultipartBlockEntity
+            ?: return false
+
+        return multipart.redstoneParts.any { it.connectsToRedstone(direction.opposite) }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun getSignal(
+        pState: BlockState,
+        pLevel: BlockGetter,
+        pPos: BlockPos,
+        pDirection: Direction,
+    ): Int {
+        val multipart = pLevel.getBlockEntity(pPos) as? MultipartBlockEntity
+            ?: return 0
+
+        return multipart.redstoneParts.maxOfOrNull { it.getRedstoneLevel(pDirection.opposite) } ?: 0
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun getDirectSignal(
+        pState: BlockState,
+        pLevel: BlockGetter,
+        pPos: BlockPos,
+        pDirection: Direction,
+    ): Int {
+        @Suppress("DEPRECATION")
+        return getSignal(pState, pLevel, pPos, pDirection)
     }
 
     //#endregion
@@ -514,6 +558,8 @@ class MultipartBlockEntity(var pos: BlockPos, state: BlockState) :
     private val partsInternal = ConcurrentHashMap<Direction, Part>()
 
     val parts: Map<Direction, Part> get() = partsInternal
+
+    val redstoneParts get() = partsInternal.values.filterIsInstance<RedstonePart>()
 
     // Used for part sync:
     private val dirtyParts = HashSet<Direction>()

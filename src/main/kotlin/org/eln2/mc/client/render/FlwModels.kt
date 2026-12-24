@@ -172,6 +172,23 @@ object FlwModels {
     val SIGNAL_REFERENCE_BODY = partialBlock("signal_reference/body")
     val SIGNAL_REFERENCE_VALUE_KNOB = partialBlock("signal_reference/value_knob")
 
+    val PYROMETER_BODY = partialBlock("instrument/pyrometer/body")
+    val PYROMETER_NEEDLE = partialBlock("instrument/pyrometer/needle")
+    val PYROMETER_KNOB_LOW = partialBlock("instrument/pyrometer/knob_low")
+    val PYROMETER_KNOB_HIGH = partialBlock("instrument/pyrometer/knob_high")
+
+    val TACHOMETER_BODY = partialBlock("instrument/tachometer/body")
+    val TACHOMETER_SHAFT = partialBlock("instrument/tachometer/shaft")
+    val TACHOMETER_NEEDLE = partialBlock("instrument/tachometer/needle")
+    val TACHOMETER_KNOB_LOW = partialBlock("instrument/tachometer/knob_low")
+    val TACHOMETER_KNOB_HIGH = partialBlock("instrument/tachometer/knob_high")
+
+    val REDSTONE_RECEIVER_BODY = partialBlock("instrument/redstone_receiver/body")
+    val REDSTONE_RECEIVER_NEEDLE = partialBlock("instrument/redstone_receiver/needle")
+
+    val REDSTONE_EMITTER_BODY = partialBlock("instrument/redstone_emitter/body")
+    val REDSTONE_EMITTER_NEEDLE = partialBlock("instrument/redstone_emitter/needle")
+
     val SIGNAL_CLAMPER_BODY = partialBlock("signal_clamper/body")
     val SIGNAL_CLAMPER_MIN_KNOB = partialBlock("signal_clamper/min_knob")
     val SIGNAL_CLAMPER_MAX_KNOB = partialBlock("signal_clamper/max_knob")
