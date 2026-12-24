@@ -6,6 +6,8 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.world.Difficulty
 import net.minecraft.world.entity.EntityType
+import net.minecraft.world.entity.EquipmentSlot
+import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.Block
@@ -49,6 +51,7 @@ import org.eln2.mc.common.content.modules.Eln2Petroleum
 import org.eln2.mc.common.content.modules.Eln2PowerDevices
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.modules.Eln2Signal
+import org.eln2.mc.common.content.modules.Eln2Tools
 import org.eln2.mc.common.content.modules.Eln2Wires
 import org.eln2.mc.common.content.processing.ArcFurnaceBlock
 import org.eln2.mc.common.content.processing.ArcFurnaceBlockEntity
@@ -797,6 +800,27 @@ object ShowcaseScenes {
         }
     }
 
+    private val EXOSKELETON = Scene(
+        "exoskeleton",
+        listOf(
+            Shot("front", Vec3(4.5, 1.6, 7.4), Vec3(4.5, 0.8, 4.5), 40),
+            Shot("behind", Vec3(6.4, 1.7, 2.4), Vec3(4.5, 0.8, 4.5), 20)
+        )
+    ) {
+        floor(9, 9)
+
+        for ((index, yaw) in listOf(-30.0f, 0.0f, 30.0f).withIndex()) {
+            val stand = ArmorStand(EntityType.ARMOR_STAND, level)
+            val position = position(3 + index, 0, 4)
+
+            stand.moveTo(position.x + 0.5, position.y.toDouble(), position.z + 0.5, yaw, 0.0f)
+            stand.setItemSlot(EquipmentSlot.LEGS, ItemStack(Eln2Tools.EXOSKELETON.get()))
+            level.addFreshEntity(stand)
+        }
+
+        return@Scene null
+    }
+
     private val HARVESTER = Scene(
         "harvester",
         listOf(
@@ -999,6 +1023,7 @@ object ShowcaseScenes {
         TELEMETRY,
         AGRICULTURE,
         HARVESTER,
+        EXOSKELETON,
         ADVANCEMENTS,
         DEPOSIT
     )

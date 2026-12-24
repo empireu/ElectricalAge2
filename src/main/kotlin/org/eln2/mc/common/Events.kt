@@ -25,6 +25,8 @@ import net.minecraftforge.common.data.ForgeAdvancementProvider
 import net.minecraftforge.data.event.GatherDataEvent
 import net.minecraftforge.event.AddReloadListenerEvent
 import net.minecraftforge.event.TickEvent
+import net.minecraftforge.event.entity.living.LivingEvent
+import net.minecraftforge.event.entity.living.LivingFallEvent
 import net.minecraftforge.event.entity.player.PlayerEvent
 import net.minecraftforge.event.entity.player.PlayerInteractEvent
 import net.minecraftforge.event.level.BlockEvent
@@ -463,6 +465,7 @@ object ForgeEvents {
         FluidPipeNetworkManager.clear()
         DrillItem.clearAll()
         FlashlightItem.clearAll()
+        ExoskeletonItem.clearAll()
     }
 
     private fun scheduleWorldTrackingEventServer(event: BlockEvent, handler: (ServerLevel, BlockPos) -> Unit) {
@@ -519,7 +522,18 @@ object ForgeEvents {
 
             DrillItem.onPlayerTickEnd(player)
             FlashlightItem.onPlayerTickEnd(player)
+            ExoskeletonItem.onPlayerTickEnd(player)
         }
+    }
+
+    @SubscribeEvent @JvmStatic
+    fun onLivingJump(event: LivingEvent.LivingJumpEvent) {
+        ExoskeletonItem.onLivingJump(event)
+    }
+
+    @SubscribeEvent @JvmStatic
+    fun onLivingFall(event: LivingFallEvent) {
+        ExoskeletonItem.onLivingFall(event)
     }
 
     @SubscribeEvent @JvmStatic
@@ -548,6 +562,7 @@ object ForgeEvents {
             PlayerPowerManager.clear(player)
             DrillItem.clearPlayer(player.uuid)
             FlashlightItem.clearPlayer(player.uuid)
+            ExoskeletonItem.clearPlayer(player.uuid)
         }
     }
 
@@ -558,6 +573,7 @@ object ForgeEvents {
             PlayerPowerManager.clear(player)
             DrillItem.clearPlayer(player.uuid)
             FlashlightItem.clearPlayer(player.uuid)
+            ExoskeletonItem.clearPlayer(player.uuid)
         }
     }
 
@@ -568,6 +584,7 @@ object ForgeEvents {
             PlayerPowerManager.clear(player)
             DrillItem.clearPlayer(player.uuid)
             FlashlightItem.clearPlayer(player.uuid)
+            ExoskeletonItem.clearPlayer(player.uuid)
             Networking.send(DrillPowerMessage(0.0f), player)
         }
     }
@@ -579,6 +596,7 @@ object ForgeEvents {
             PlayerPowerManager.clear(player)
             DrillItem.clearPlayer(player.uuid)
             FlashlightItem.clearPlayer(player.uuid)
+            ExoskeletonItem.clearPlayer(player.uuid)
             Networking.send(DrillPowerMessage(0.0f), player)
         }
     }
@@ -590,6 +608,7 @@ object ForgeEvents {
             PlayerPowerManager.clear(player)
             DrillItem.clearPlayer(player.uuid)
             FlashlightItem.clearPlayer(player.uuid)
+            ExoskeletonItem.clearPlayer(player.uuid)
             Networking.send(DrillPowerMessage(0.0f), player)
         }
     }

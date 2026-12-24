@@ -1,0 +1,39 @@
+{
+  "parent": "eln2:electrical_age/steel",
+  "criteria": {
+    "has_exoskeleton": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:exoskeleton"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.exoskeleton.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:exoskeleton",
+      "nbt": "{Damage:0}"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.exoskeleton.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_exoskeleton"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -2,10 +2,11 @@
 
 package org.eln2.mc.common.content.modules
 
-import org.ageseries.libage.data.Quantity
-import org.ageseries.libage.data.WATT
+import org.ageseries.libage.data.*
 import org.eln2.mc.common.content.DrillItem
 import org.eln2.mc.common.content.DrillModel
+import org.eln2.mc.common.content.ExoskeletonItem
+import org.eln2.mc.common.content.ExoskeletonOptions
 import org.eln2.mc.common.content.FlashlightItem
 import org.eln2.mc.common.content.FlashlightModel
 import org.eln2.mc.common.content.ScrewdriverItem
@@ -38,5 +39,22 @@ object Eln2Tools : ContentModule() {
 
     val FLASHLIGHT = item("flashlight") {
         FlashlightItem(FLASHLIGHT_MODEL)
+    }
+
+    val EXOSKELETON_OPTIONS = ExoskeletonOptions(
+        storeCapacity = Quantity(20.0, KILO * JOULE),
+        restartEnergy = Quantity(2.0, KILO * JOULE),
+        chargingPower = Quantity(400.0, WATT),
+        walkingPower = Quantity(100.0, WATT),
+        sprintingPower = Quantity(250.0, WATT),
+        jumpEnergy = Quantity(800.0, JOULE),
+        fallEnergyPerMeter = Quantity(800.0, JOULE),
+        speedBonus = 0.3,
+        stepHeightBonus = 0.5,
+        jumpVelocityBonus = 0.14
+    )
+
+    val EXOSKELETON = item("exoskeleton") {
+        ExoskeletonItem(EXOSKELETON_OPTIONS)
     }
 }
