@@ -3,7 +3,9 @@
 package org.eln2.mc.common.content
 
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.network.FriendlyByteBuf
 import org.ageseries.libage.data.*
+import org.ageseries.libage.mathematics.approxEq
 import org.ageseries.libage.sim.Pole
 import org.ageseries.libage.sim.electrical.Capacitor
 import org.ageseries.libage.sim.electrical.ElectricalComponentSet
@@ -17,6 +19,7 @@ import org.eln2.mc.extensions.loadNbt
 import org.eln2.mc.extensions.saveNbt
 import org.eln2.mc.mathematics.Base6Direction3d
 import kotlin.math.max
+import kotlin.math.min
 
 data class RemoteControlledLoadOptions(
     val ratedPower: Quantity<Power>,
@@ -106,13 +109,16 @@ abstract class RemoteControlledLoadCell(
     var inputPower = Quantity<Power>(0.0)
         private set
 
+    protected open val powerCommand: Double
+        get() = electrical.command
+
     protected abstract val demandedPower: Double
 
     protected abstract fun consume(energy: Double, dt: Double)
 
     val fault: LoadFault?
         get() = when {
-            electrical.command < COMMAND_EPSILON -> LoadFault.SwitchedOff
+            powerCommand < COMMAND_EPSILON -> LoadFault.SwitchedOff
             electrical.inputCapacitor.potential < -REVERSED_POTENTIAL -> LoadFault.ReversedPolarity
             demandedPower > MIN_WORKING_POWER && !inputPower < MIN_WORKING_POWER -> LoadFault.NoPower
             else -> null
@@ -144,5 +150,99 @@ abstract class RemoteControlledLoadCell(
         private const val COMMAND_EPSILON = 0.01
         private const val REVERSED_POTENTIAL = 1.0
         private const val MIN_WORKING_POWER = 1.0
+    }
+}
+
+data class ChargeableLoadOptions(
+    val load: RemoteControlledLoadOptions,
+    val capacity: Quantity<Energy>,
+    val leakage: Quantity<Power>
+)
+
+data class ChargeLevel(val fraction: Double) {
+    fun isCloseTo(other: ChargeLevel) = fraction.approxEq(other.fraction, TOLERANCE)
+
+    companion object {
+        private const val TOLERANCE = 0.02
+
+        val EMPTY = ChargeLevel(0.0)
+
+        fun serialize(level: ChargeLevel, buffer: FriendlyByteBuf) {
+            buffer.writeFloat(level.fraction.toFloat())
+        }
+
+        fun deserialize(buffer: FriendlyByteBuf) = ChargeLevel(buffer.readFloat().toDouble())
+    }
+}
+
+interface ChargeLevelConsumer {
+    fun sendChargeLevel(level: ChargeLevel)
+}
+
+abstract class ChargeableLoadCell(
+    ci: CellCreateInfo,
+    electricalMap: PoleMap,
+    signalMap: MonopoleMap,
+    val chargeOptions: ChargeableLoadOptions
+) : RemoteControlledLoadCell(ci, electricalMap, signalMap, chargeOptions.load) {
+    var storedEnergy = Quantity<Energy>(0.0)
+        private set
+
+    val chargeLevel get() = ChargeLevel(!storedEnergy / !chargeOptions.capacity)
+
+    override val demandedPower: Double
+        get() {
+            val replenishment = (!chargeOptions.capacity - !storedEnergy) / TOP_UP_TIME + leakage
+
+            return min(!loadOptions.ratedPower, replenishment) * powerCommand
+        }
+
+    private val leakage get() = !chargeOptions.leakage * chargeLevel.fraction
+
+    @Replicator
+    fun chargeReplicator(target: ChargeLevelConsumer) = ChargeLevelReplicator(this, target)
+
+    override fun consume(energy: Double, dt: Double) {
+        store(energy - leakage * dt)
+    }
+
+    fun store(energy: Double) {
+        storedEnergy = Quantity((!storedEnergy + energy).coerceIn(0.0, !chargeOptions.capacity))
+    }
+
+    override fun saveCellData() = CompoundTag().also {
+        it.putDouble(STORED_ENERGY, !storedEnergy)
+    }
+
+    override fun loadCellData(tag: CompoundTag) {
+        storedEnergy = Quantity(tag.getDouble(STORED_ENERGY))
+    }
+
+    class ChargeLevelReplicator(
+        private val cell: ChargeableLoadCell,
+        private val consumer: ChargeLevelConsumer
+    ) : ReplicatorBehavior {
+        private var replicatedLevel = ChargeLevel.EMPTY
+
+        override fun subscribeServerThread(subscribers: SubscriberCollection<ServerPhase>) {
+            subscribers.addSubscriber(SubscriberOptions(REPLICATION_INTERVAL, ServerPhase.End), this::replicateLevel)
+        }
+
+        private fun replicateLevel(dt: Double, phase: ServerPhase) {
+            val level = cell.chargeLevel
+
+            if (level.isCloseTo(replicatedLevel)) {
+                return
+            }
+
+            replicatedLevel = level
+            consumer.sendChargeLevel(level)
+        }
+    }
+
+    companion object {
+        private const val STORED_ENERGY = "storedEnergy"
+        private const val TOP_UP_TIME = 1.0
+        private const val REPLICATION_INTERVAL = 4
     }
 }

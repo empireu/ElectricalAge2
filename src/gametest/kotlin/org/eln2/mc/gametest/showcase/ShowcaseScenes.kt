@@ -26,6 +26,8 @@ import org.eln2.mc.common.content.MiningRigBlockEntity
 import org.eln2.mc.common.content.OilReservoir
 import org.eln2.mc.common.content.PumpjackBlockEntity
 import org.eln2.mc.common.content.TeslaCoilBlockEntity
+import org.eln2.mc.common.content.TransporterBlockEntity
+import org.eln2.mc.common.content.TransporterDestination
 import org.eln2.mc.common.content.VoltageSourceCell
 import org.eln2.mc.common.content.modules.Eln2BasicComponents
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
@@ -365,6 +367,48 @@ object ShowcaseScenes {
         }
     }
 
+    private val TRANSPORTER = Scene(
+        "transporter",
+        listOf(
+            Shot("ready", Vec3(8.6, 3.6, 11.6), Vec3(5.5, 1.2, 5.0), 100),
+            Shot("console", Vec3(6.6, 2.2, 8.9), Vec3(5.4, 0.8, 7.0), 15),
+            Shot("energizing", Vec3(9.6, 3.0, 9.6), Vec3(5.5, 1.3, 5.2), 75),
+            Shot("inside", Vec3(5.5, 2.2, 5.5), Vec3(5.5, 1.8, 9.0), 10),
+            Shot("release", Vec3(9.6, 3.0, 9.6), Vec3(5.5, 1.3, 5.2), 14)
+        )
+    ) {
+        floor(12, 12)
+        level.server.setDifficulty(Difficulty.NORMAL, true)
+
+        bigBlock(5, 7, Eln2PowerDevices.TRANSPORTER_BLOCK_ITEM.get())
+        bigBlock(20, 7, Eln2PowerDevices.TRANSPORTER_BLOCK_ITEM.get())
+
+        val origin = level.getBlockEntity(position(5, 0, 7)) as TransporterBlockEntity
+        val receiver = level.getBlockEntity(position(20, 0, 7)) as TransporterBlockEntity
+        val villager = EntityType.VILLAGER.create(level)!!
+        val pad = origin.padCenter
+
+        villager.moveTo(pad.x + 0.4, pad.y + 0.5, pad.z, 0.0f, 0.0f)
+        villager.isNoAi = true
+        level.addFreshEntity(villager)
+        origin.selectDestination(TransporterDestination(receiver.address, null))
+        part(5, 8, Eln2Wires.SIGNAL_WIRE.part)
+        part(4, 7, WIRE)
+        part(6, 7, WIRE)
+
+        var ticks = 0
+
+        return@Scene {
+            listOf(origin, receiver).forEach {
+                it.cell.graph.runSuspended { it.cell.store(1e9) }
+            }
+
+            if (ticks++ == 185) {
+                origin.activate()
+            }
+        }
+    }
+
     private fun showAdvancements(minecraft: Minecraft, scrollX: Double, scrollY: Double) {
         val currentScreen = minecraft.screen
 
@@ -474,6 +518,7 @@ object ShowcaseScenes {
         FUEL_BURNER,
         INSTRUMENTS,
         TESLA_COIL,
+        TRANSPORTER,
         ADVANCEMENTS,
         DEPOSIT
     )

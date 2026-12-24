@@ -10,6 +10,7 @@ import org.ageseries.libage.data.FARAD
 import org.ageseries.libage.data.JOULE
 import org.ageseries.libage.data.KILO
 import org.ageseries.libage.data.KILOGRAM
+import org.ageseries.libage.data.MEGA
 import org.ageseries.libage.data.OHM
 import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.data.VOLT
@@ -34,6 +35,7 @@ import org.eln2.mc.common.blocks.BlockRegistry.defineDelegateMap
 import org.eln2.mc.common.blocks.foundation.BigBlockItem
 import org.eln2.mc.common.cells.CellRegistry.cellMemoize
 import org.eln2.mc.common.cells.foundation.CellFactory
+import org.eln2.mc.common.content.ChargeableLoadOptions
 import org.eln2.mc.common.content.DcToDcConverterModel
 import org.eln2.mc.common.content.DcToDcConverterSpec
 import org.eln2.mc.common.content.PrimitivePowerConverterBlock
@@ -45,7 +47,14 @@ import org.eln2.mc.common.content.TeslaCoilBlockEntity
 import org.eln2.mc.common.content.TeslaCoilBlockEntityVisual
 import org.eln2.mc.common.content.TeslaCoilCell
 import org.eln2.mc.common.content.TeslaCoilOptions
+import org.eln2.mc.common.content.TransporterBlock
+import org.eln2.mc.common.content.TransporterBlockEntity
+import org.eln2.mc.common.content.TransporterBlockEntityVisual
+import org.eln2.mc.common.content.TransporterCardItem
+import org.eln2.mc.common.content.TransporterCell
+import org.eln2.mc.common.content.TransporterOptions
 import org.eln2.mc.common.content.modules.ContentManager.withSelfDrop
+import org.eln2.mc.common.items.ItemRegistry.item
 import org.eln2.mc.common.sounds.SoundRegistry.soundEventVariableRange
 import org.eln2.mc.extensions.transformFacingBlock
 import org.eln2.mc.common.specs.SpecRegistry.specImmediateBB
@@ -74,6 +83,11 @@ object Eln2PowerDevices : ContentModule() {
             TESLA_COIL_BLOCK_ENTITY.get(),
             SimpleBlockEntityVisualizer(::TeslaCoilBlockEntityVisual) { true }
         )
+
+        VisualizerRegistry.setVisualizer(
+            TRANSPORTER_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::TransporterBlockEntityVisual) { true }
+        )
     }
 
     override fun registerBlockEntityRenderers(event: EntityRenderersEvent.RegisterRenderers) {
@@ -84,6 +98,11 @@ object Eln2PowerDevices : ContentModule() {
 
         event.registerBlockEntityRenderer(
             TESLA_COIL_BLOCK_ENTITY.get(),
+            DummyBlockEntityRendererProvider()
+        )
+
+        event.registerBlockEntityRenderer(
+            TRANSPORTER_BLOCK_ENTITY.get(),
             DummyBlockEntityRendererProvider()
         )
     }
@@ -165,16 +184,18 @@ object Eln2PowerDevices : ContentModule() {
     //#region Tesla Coil
 
     val TESLA_COIL_OPTIONS = TeslaCoilOptions(
-        load = RemoteControlledLoadOptions(
-            ratedPower = Quantity(5.0, KILO * WATT),
-            inputResistance = Quantity(0.1, OHM),
-            inputCapacitance = Quantity(0.01, FARAD),
-            minEquivalentResistance = Quantity(8.0, OHM),
-            breakdownPotential = Quantity(600.0, VOLT)
+        charge = ChargeableLoadOptions(
+            load = RemoteControlledLoadOptions(
+                ratedPower = Quantity(5.0, KILO * WATT),
+                inputResistance = Quantity(0.1, OHM),
+                inputCapacitance = Quantity(0.01, FARAD),
+                minEquivalentResistance = Quantity(8.0, OHM),
+                breakdownPotential = Quantity(600.0, VOLT)
+            ),
+            capacity = Quantity(60.0, KILO * JOULE),
+            leakage = Quantity(100.0, WATT)
         ),
-        capacity = Quantity(60.0, KILO * JOULE),
         strikeEnergy = Quantity(10.0, KILO * JOULE),
-        leakage = Quantity(100.0, WATT),
         reach = 10.0,
         strikeInterval = 20,
         damage = 12.0,
@@ -206,6 +227,70 @@ object Eln2PowerDevices : ContentModule() {
     }
 
     val TESLA_COIL_STRIKE_SOUND = soundEventVariableRange("tesla_coil.strike")
+
+    //#endregion
+
+    //#region Transporter
+
+    val TRANSPORTER_OPTIONS = TransporterOptions(
+        charge = ChargeableLoadOptions(
+            load = RemoteControlledLoadOptions(
+                ratedPower = Quantity(10.0, KILO * WATT),
+                inputResistance = Quantity(0.05, OHM),
+                inputCapacitance = Quantity(0.01, FARAD),
+                minEquivalentResistance = Quantity(4.0, OHM),
+                breakdownPotential = Quantity(600.0, VOLT)
+            ),
+            capacity = Quantity(3.0, MEGA * JOULE),
+            leakage = Quantity(200.0, WATT)
+        ),
+        baseEnergy = Quantity(100.0, KILO * JOULE),
+        energyPerCubicMeter = Quantity(300.0, KILO * JOULE),
+        energyPerMeter = Quantity(50.0, JOULE),
+        dimensionDistance = 10000.0,
+        receptionEnergy = Quantity(50.0, KILO * JOULE),
+        duration = 60
+    )
+
+    val TRANSPORTER_CELL = cellMemoize("transporter") {
+        val electricalMap = directionPoleMapPlanar(Base6Direction3d.Left, Base6Direction3d.Right)
+        val signalMap = monopolarMapPlanar(Base6Direction3d.Back)
+
+        CellFactory {
+            TransporterCell(it, electricalMap, signalMap, TRANSPORTER_OPTIONS)
+        }
+    }
+
+    val TRANSPORTER_BLOCK = blockOnly("transporter", ::TransporterBlock).withSelfDrop()
+
+    val TRANSPORTER_BLOCK_ENTITY = blockEntityOnly("transporter", TRANSPORTER_BLOCK, ::TransporterBlockEntity)
+
+    val TRANSPORTER_DELEGATE_MAP = defineDelegateMap("transporter") {
+        for (x in -1..1) {
+            for (z in -3..-1) {
+                delegate(x, 0, z, AABB(0.0, 0.0, 0.0, 1.0, TransporterBlockEntity.DECK_HEIGHT, 1.0))
+            }
+        }
+
+        for (x in listOf(-1, 1)) {
+            for (z in listOf(-3, -1)) {
+                val lowX = if (x < 0) 0.0 else 0.62
+                val lowZ = if (z == -3) 0.0 else 0.62
+
+                delegate(x, 1, z, AABB(lowX, 0.0, lowZ, lowX + 0.38, 1.0, lowZ + 0.38))
+                delegate(x, 2, z, AABB(lowX, 0.0, lowZ, lowX + 0.38, 0.95, lowZ + 0.38))
+            }
+        }
+    }
+
+    val TRANSPORTER_BLOCK_ITEM = blockItemOnly("transporter") {
+        BigBlockItem(TRANSPORTER_DELEGATE_MAP.value, TRANSPORTER_BLOCK.get())
+    }
+
+    val TRANSPORTER_CARD = item("transporter_card", ::TransporterCardItem)
+
+    val TRANSPORTER_START_SOUND = soundEventVariableRange("transporter.start")
+    val TRANSPORTER_RELEASE_SOUND = soundEventVariableRange("transporter.release")
 
     //#endregion
 }

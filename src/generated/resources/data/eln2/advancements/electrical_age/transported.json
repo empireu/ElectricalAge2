@@ -1,0 +1,35 @@
+{
+  "parent": "eln2:electrical_age/circuit",
+  "criteria": {
+    "transported": {
+      "conditions": {
+        "milestone": "transported"
+      },
+      "trigger": "eln2:milestone"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.transported.description"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:transporter"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.transported.title"
+    }
+  },
+  "requirements": [
+    [
+      "transported"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  },
+  "sends_telemetry_event": true
+}

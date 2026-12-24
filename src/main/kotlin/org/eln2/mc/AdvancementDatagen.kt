@@ -172,6 +172,11 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         obtain("tesla_coil", circuit, item("tesla_coil"))
 
         reach(
+            "transported", circuit, Milestone.Transported, item("transporter"), FrameType.CHALLENGE,
+            experience = 100
+        )
+
+        reach(
             "steam_turbine", circuit, Milestone.SteamTurbineRunning, item("steam_turbine"), FrameType.GOAL,
             experience = 50
         )

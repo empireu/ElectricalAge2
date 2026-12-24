@@ -1,14 +1,20 @@
 package org.eln2.mc.gametest
 
+import com.mojang.authlib.GameProfile
+import io.netty.channel.embedded.EmbeddedChannel
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.gametest.framework.GameTestAssertException
 import net.minecraft.gametest.framework.GameTestHelper
+import net.minecraft.network.Connection
+import net.minecraft.network.protocol.PacketFlow
+import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.context.UseOnContext
+import net.minecraft.world.level.GameType
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.Vec3
@@ -22,6 +28,7 @@ import org.eln2.mc.common.parts.foundation.Part
 import org.eln2.mc.common.parts.foundation.PartWithCell
 import org.eln2.mc.extensions.destroyPart
 import org.eln2.mc.mathematics.FacingDirection
+import java.util.UUID
 import kotlin.math.abs
 
 const val ARENA = "arena"
@@ -114,6 +121,23 @@ fun GameTestHelper.placeBigBlockFacingNorth(position: BlockPos, item: Item) {
     val hit = BlockHitResult(Vec3.atCenterOf(floor).add(0.0, 0.5, 0.0), Direction.UP, floor, false)
 
     item.useOn(UseOnContext(player, InteractionHand.MAIN_HAND, hit))
+}
+
+fun GameTestHelper.placeServerPlayer(position: BlockPos): ServerPlayer {
+    val absolute = absoluteVec(Vec3.atBottomCenterOf(position))
+    val connection = Connection(PacketFlow.SERVERBOUND)
+    val player = ServerPlayer(level.server, level, GameProfile(UUID.randomUUID(), "test-player"))
+
+    EmbeddedChannel(connection)
+    level.server.playerList.placeNewPlayer(connection, player)
+    player.setGameMode(GameType.CREATIVE)
+    player.moveTo(absolute.x, absolute.y, absolute.z, 0.0f, 0.0f)
+
+    return player
+}
+
+fun ServerPlayer.leave() {
+    server.playerList.remove(this)
 }
 
 fun GameTestHelper.multipartAt(position: BlockPos): MultipartBlockEntity =

@@ -63,20 +63,22 @@ class Element:
     omit: tuple = ()
     share: str = None
     source: tuple = None
+    scale: float = 1.0
 
     def key(self):
         return self.source or (self.name, tuple(self.low), tuple(self.high))
 
-    def moved(self, offset):
+    def moved(self, offset, scale=1.0):
+        """A copy that shows the same painted faces, scaled about the origin and then moved."""
         offset = np.array(offset, dtype=float)
         rotation = self.rotation
 
         if rotation is not None:
-            rotation = (rotation[0], rotation[1], tuple(np.array(rotation[2], dtype=float) + offset))
+            rotation = (rotation[0], rotation[1], tuple(np.array(rotation[2], dtype=float) * scale + offset))
 
         return Element(
-            self.name, self.low + offset, self.high + offset, self.material,
-            rotation, dict(self.faces), self.omit, self.share, self.key()
+            self.name, self.low * scale + offset, self.high * scale + offset, self.material,
+            rotation, dict(self.faces), self.omit, self.share, self.key(), self.scale * scale
         )
 
 
@@ -189,11 +191,11 @@ class Model:
         assert order == count
         return self
 
-    def extend(self, *others, offset=(0, 0, 0)):
+    def extend(self, *others, offset=(0, 0, 0), scale=1.0):
         """Adds the boxes of other models. Save those first, so that their painted faces are reused."""
         for other in others:
             assert other.texture is self.texture
-            self.elements.extend(element.moved(offset) for element in other.elements)
+            self.elements.extend(element.moved(offset, scale) for element in other.elements)
 
         return self
 
@@ -247,8 +249,8 @@ class Model:
         density = self.texture.density
         size = element.high - element.low
         extent = {"north": (0, 1), "south": (0, 1), "west": (2, 1), "east": (2, 1), "up": (0, 2), "down": (0, 2)}[face]
-        width = max(1, int(round(size[extent[0]] * density)))
-        height = max(1, int(round(size[extent[1]] * density)))
+        width = max(1, int(round(size[extent[0]] / element.scale * density)))
+        height = max(1, int(round(size[extent[1]] / element.scale * density)))
         row, column = np.mgrid[0:height, 0:width]
         corners = np.array([element.low + size * np.array(corner) for corner in FACE_CORNERS[face]], dtype=float)
         u = ((column + 0.5) / width)[..., None]
@@ -332,21 +334,28 @@ class Model:
         return f"{path}.json {len(data['elements'])} boxes, {sum(len(e['faces']) for e in data['elements'])} faces"
 
 
-class LoweredModel(Model):
-    """Subtracts lift from every height."""
+class ShiftedModel(Model):
+    """Adds shift to every coordinate, for machines that are larger than the range a model may span."""
 
-    def __init__(self, texture, lift):
+    def __init__(self, texture, shift):
         super().__init__(texture)
-        self.lift = lift
+        self.shift = shift
 
-    def lowered(self, point):
-        return point[0], point[1] - self.lift, point[2]
+    def shifted(self, point):
+        return tuple(value + offset for value, offset in zip(point, self.shift))
 
     def box(self, name, low, high, material, rotate=None, omit=(), share=None):
         if rotate is not None:
-            rotate = (rotate[0], rotate[1], self.lowered(rotate[2]))
+            rotate = (rotate[0], rotate[1], self.shifted(rotate[2]))
 
-        return super().box(name, self.lowered(low), self.lowered(high), material, rotate, omit, share)
+        return super().box(name, self.shifted(low), self.shifted(high), material, rotate, omit, share)
+
+
+class LoweredModel(ShiftedModel):
+    """Subtracts lift from every height."""
+
+    def __init__(self, texture, lift):
+        super().__init__(texture, (0, -lift, 0))
 
 
 def dump(data):

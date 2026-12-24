@@ -35,4 +35,13 @@ object FlwMaterials {
         .useLight(false)
         .cardinalLightingMode(CardinalLightingMode.OFF)
         .build()
+
+    val LIGHT_BEAM: SimpleMaterial = SimpleMaterial.builderOf(ELECTRIC_ARC)
+        .backfaceCulling(false)
+        .build()
+
+    val GLOWING: SimpleMaterial = SimpleMaterial.builder()
+        .useLight(false)
+        .cardinalLightingMode(CardinalLightingMode.OFF)
+        .build()
 }

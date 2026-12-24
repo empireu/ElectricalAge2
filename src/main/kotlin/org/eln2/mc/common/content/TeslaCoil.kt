@@ -28,7 +28,6 @@ import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.HitResult
 import net.minecraft.world.phys.Vec3
 import org.ageseries.libage.data.*
-import org.ageseries.libage.mathematics.approxEq
 import org.eln2.mc.*
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.AnimatedBigBlockEntityVisual
@@ -51,16 +50,13 @@ import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.integration.ComponentDisplayList
 import kotlin.math.PI
 import kotlin.math.cos
-import kotlin.math.min
 import kotlin.math.sin
 
 //#region Model
 
 data class TeslaCoilOptions(
-    val load: RemoteControlledLoadOptions,
-    val capacity: Quantity<Energy>,
+    val charge: ChargeableLoadOptions,
     val strikeEnergy: Quantity<Energy>,
-    val leakage: Quantity<Power>,
     val reach: Double,
     val strikeInterval: Int,
     val damage: Double,
@@ -68,20 +64,6 @@ data class TeslaCoilOptions(
     val maxJumps: Int,
     val jumpDamageFactor: Double
 )
-
-data class TeslaCharge(val fraction: Double) {
-    fun isCloseTo(other: TeslaCharge) = fraction.approxEq(other.fraction, TOLERANCE)
-
-    companion object {
-        private const val TOLERANCE = 0.02
-
-        fun serialize(charge: TeslaCharge, buffer: FriendlyByteBuf) {
-            buffer.writeFloat(charge.fraction.toFloat())
-        }
-
-        fun deserialize(buffer: FriendlyByteBuf) = TeslaCharge(buffer.readFloat().toDouble())
-    }
-}
 
 data class TeslaStrike(val points: List<Vec3>) {
     companion object {
@@ -106,77 +88,16 @@ class TeslaCoilCell(
     electricalMap: PoleMap,
     signalMap: MonopoleMap,
     val options: TeslaCoilOptions
-) : RemoteControlledLoadCell(ci, electricalMap, signalMap, options.load) {
-    var storedEnergy = Quantity<Energy>(0.0)
-        private set
-
-    val chargeFraction get() = !storedEnergy / !options.capacity
-
+) : ChargeableLoadCell(ci, electricalMap, signalMap, options.charge) {
     val canStrike get() = storedEnergy >= options.strikeEnergy && fault != LoadFault.SwitchedOff
-
-    override val demandedPower: Double
-        get() {
-            val replenishment = (!options.capacity - !storedEnergy) / TOP_UP_TIME + leakage
-
-            return min(!loadOptions.ratedPower, replenishment) * electrical.command
-        }
-
-    private val leakage get() = !options.leakage * chargeFraction
-
-    @Replicator
-    fun replicator(target: TeslaCoilBlockEntity) = TeslaChargeReplicator(this, target)
 
     override fun subscribeServerThread(subscribers: SubscriberCollection<ServerPhase>) {
         subscribers.addEnd(this::serverEnd)
     }
 
-    override fun consume(energy: Double, dt: Double) {
-        store(energy - leakage * dt)
-    }
-
-    fun store(energy: Double) {
-        storedEnergy = Quantity((!storedEnergy + energy).coerceIn(0.0, !options.capacity))
-    }
-
     @OnServerThread
     private fun serverEnd(dt: Double, phase: ServerPhase) {
         (container as? TeslaCoilBlockEntity)?.defend()
-    }
-
-    override fun saveCellData() = CompoundTag().also {
-        it.putDouble(STORED_ENERGY, !storedEnergy)
-    }
-
-    override fun loadCellData(tag: CompoundTag) {
-        storedEnergy = Quantity(tag.getDouble(STORED_ENERGY))
-    }
-
-    class TeslaChargeReplicator(
-        private val cell: TeslaCoilCell,
-        private val blockEntity: TeslaCoilBlockEntity
-    ) : ReplicatorBehavior {
-        private var replicatedCharge = TeslaCharge(0.0)
-
-        override fun subscribeServerThread(subscribers: SubscriberCollection<ServerPhase>) {
-            subscribers.addSubscriber(SubscriberOptions(CHARGE_INTERVAL, ServerPhase.End), this::replicateCharge)
-        }
-
-        private fun replicateCharge(dt: Double, phase: ServerPhase) {
-            val charge = TeslaCharge(cell.chargeFraction)
-
-            if (charge.isCloseTo(replicatedCharge)) {
-                return
-            }
-
-            replicatedCharge = charge
-            blockEntity.sendCharge(charge)
-        }
-    }
-
-    companion object {
-        private const val STORED_ENERGY = "storedEnergy"
-        private const val TOP_UP_TIME = 1.0
-        private const val CHARGE_INTERVAL = 4
     }
 }
 
@@ -244,6 +165,7 @@ class TeslaCoilBlockEntity(pos: BlockPos, state: BlockState) :
     CellBlockEntity<TeslaCoilCell>(pos, state, Eln2PowerDevices.TESLA_COIL_BLOCK_ENTITY.get()),
     BigBlockRepresentativeBlockEntity<TeslaCoilBlockEntity>,
     BulkPacketHandlerBlockEntity,
+    ChargeLevelConsumer,
     ComponentDisplay
 {
     override val delegateMap: MultiblockDelegateMap
@@ -259,7 +181,7 @@ class TeslaCoilBlockEntity(pos: BlockPos, state: BlockState) :
     val arcs = ElectricArcs()
 
     @ClientOnly
-    private var charge = TeslaCharge(0.0)
+    private var charge = ChargeLevel.EMPTY
 
     @ClientOnly
     private var sound: SimpleLoopingBlockEntitySoundInstance<TeslaCoilBlockEntity>? = null
@@ -370,7 +292,7 @@ class TeslaCoilBlockEntity(pos: BlockPos, state: BlockState) :
 
     @ClientOnly
     override fun setupPacketsOnClient(handler: ClientSidePacketHandlerBuilder) {
-        handler.withHandler<TeslaCharge>(TeslaCharge::deserialize) {
+        handler.withHandler<ChargeLevel>(ChargeLevel::deserialize) {
             charge = it
         }
 
@@ -380,14 +302,14 @@ class TeslaCoilBlockEntity(pos: BlockPos, state: BlockState) :
     }
 
     @ServerOnly
-    fun sendCharge(charge: TeslaCharge) {
-        sendBulkPacket(TeslaCharge::serialize, charge)
+    override fun sendChargeLevel(level: ChargeLevel) {
+        sendBulkPacket(ChargeLevel::serialize, level)
     }
 
     @ServerOnly
     override fun getUpdateTag(): CompoundTag {
         if (hasCell) {
-            sendCharge(TeslaCharge(cell.chargeFraction))
+            sendChargeLevel(cell.chargeLevel)
         }
 
         return super.getUpdateTag()
@@ -444,7 +366,7 @@ class TeslaCoilBlockEntity(pos: BlockPos, state: BlockState) :
     }
 
     override fun submitDisplay(builder: ComponentDisplayList) {
-        builder.translatePercent("charge", cell.chargeFraction)
+        builder.charge(cell.chargeLevel.fraction)
         builder.quantityInput(cell.inputPower)
 
         cell.fault?.also {

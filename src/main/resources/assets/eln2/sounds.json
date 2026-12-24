@@ -23,6 +23,22 @@
             }
         ]
     },
+    "transporter.start": {
+        "sounds": [
+            {
+                "name": "eln2:transporter/start",
+                "stream": false
+            }
+        ]
+    },
+    "transporter.release": {
+        "sounds": [
+            {
+                "name": "eln2:transporter/release",
+                "stream": false
+            }
+        ]
+    },
     "crusher.rock": {
         "sounds": [
             {

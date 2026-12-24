@@ -341,6 +341,11 @@ object FlwModels {
     val TESLA_COIL = partialBlock("tesla_coil/tesla_coil")
     val ELECTRIC_ARC_SEGMENT = partialBlock("electric_arc/segment")
 
+    val TRANSPORTER_CONSOLE = partialBlock("transporter/console")
+    val TRANSPORTER_CONSOLE_LIGHT = partialBlock("transporter/console_light")
+    val TRANSPORTER_PAD = partialBlock("transporter/pad")
+    val TRANSPORTER_PAD_LIGHT = partialBlock("transporter/pad_light")
+
     fun partialBlock(path: String): PartialModel = PartialModel.of(resource("block/$path"))
     fun polarBlock(path: String): PolarModel = PolarModel(resource("block/$path"))
 

@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "eln2:primitive_circuit"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "E": {
+      "item": "minecraft:ender_pearl"
+    },
+    "F": {
+      "item": "eln2:machine_frame"
+    },
+    "K": {
+      "item": "eln2:capacitor"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    }
+  },
+  "pattern": [
+    "KEK",
+    "CFC",
+    "PDP"
+  ],
+  "result": {
+    "item": "eln2:transporter"
+  },
+  "show_notification": true
+}

@@ -35,7 +35,7 @@ object TeslaCoilGameTests {
             ?: gameTestFail("Could not place a tesla coil at $POSITION")
 
         coil.cell.graph.runSuspended {
-            coil.cell.store(!OPTIONS.capacity * charge)
+            coil.cell.store(!OPTIONS.charge.capacity * charge)
         }
 
         return coil
@@ -77,7 +77,7 @@ object TeslaCoilGameTests {
                     "The husk only lost ${husk.lostHealth()} health"
                 }
 
-                val spent = (1.0 - coil.cell.chargeFraction) * !OPTIONS.capacity
+                val spent = (1.0 - coil.cell.chargeLevel.fraction) * !OPTIONS.charge.capacity
 
                 checkClose(!OPTIONS.strikeEnergy, spent, 100.0, "Energy of a strike")
             }
@@ -111,8 +111,8 @@ object TeslaCoilGameTests {
                     }
                 }
 
-                checkThat(coil.cell.chargeFraction > 0.99) {
-                    "The coil discharged to ${coil.cell.chargeFraction}"
+                checkThat(coil.cell.chargeLevel.fraction > 0.99) {
+                    "The coil discharged to ${coil.cell.chargeLevel.fraction}"
                 }
 
                 spared[2].target = spared[0]
@@ -176,8 +176,8 @@ object TeslaCoilGameTests {
                     "The arc jumped more than ${OPTIONS.maxJumps} times, $damages"
                 }
 
-                checkThat(coil.cell.chargeFraction > 0.8) {
-                    "Jumps cost extra energy, the charge is ${coil.cell.chargeFraction}"
+                checkThat(coil.cell.chargeLevel.fraction > 0.8) {
+                    "Jumps cost extra energy, the charge is ${coil.cell.chargeLevel.fraction}"
                 }
             }
             .thenSucceed()
@@ -194,7 +194,7 @@ object TeslaCoilGameTests {
 
         helper.startSequence()
             .thenExecuteAfter(20) {
-                checkClose(!OPTIONS.load.ratedPower, !coil.cell.inputPower, 50.0, "Power while charging")
+                checkClose(!OPTIONS.charge.load.ratedPower, !coil.cell.inputPower, 50.0, "Power while charging")
 
                 checkThat(husk.lostHealth() == 0.0f) {
                     "The coil strikes before it has enough energy"
@@ -208,11 +208,11 @@ object TeslaCoilGameTests {
                 husk.discard()
             }
             .thenExecuteAfter(340) {
-                checkThat(coil.cell.chargeFraction > 0.99) {
-                    "The coil is only charged to ${coil.cell.chargeFraction}"
+                checkThat(coil.cell.chargeLevel.fraction > 0.99) {
+                    "The coil is only charged to ${coil.cell.chargeLevel.fraction}"
                 }
 
-                checkClose(!OPTIONS.leakage, !coil.cell.inputPower, 20.0, "Power when charged")
+                checkClose(!OPTIONS.charge.leakage, !coil.cell.inputPower, 20.0, "Power when charged")
             }
             .thenSucceed()
     }
@@ -256,7 +256,7 @@ object TeslaCoilGameTests {
         val restored = CellGraph.fromNbt(tag, CellGraphManager(helper.level), helper.level)
         val cell = restored.getCellByLocator(coil.cell.locator) as TeslaCoilCell
 
-        checkClose(0.5, cell.chargeFraction, 0.01, "Restored charge")
+        checkClose(0.5, cell.chargeLevel.fraction, 0.01, "Restored charge")
         helper.succeed()
     }
 }

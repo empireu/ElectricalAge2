@@ -1,22 +1,16 @@
 package org.eln2.mc.gametest
 
-import com.mojang.authlib.GameProfile
-import io.netty.channel.embedded.EmbeddedChannel
 import net.minecraft.advancements.Advancement
 import net.minecraft.core.BlockPos
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.locale.Language
-import net.minecraft.network.Connection
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.contents.TranslatableContents
-import net.minecraft.network.protocol.PacketFlow
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
-import net.minecraft.world.level.GameType
-import net.minecraft.world.phys.Vec3
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.capability.IFluidHandler
 import net.minecraftforge.gametest.GameTestHolder
@@ -32,7 +26,6 @@ import org.eln2.mc.common.content.modules.Eln2Kinetic
 import org.eln2.mc.common.content.modules.Eln2Petroleum
 import org.eln2.mc.common.parts.foundation.PartUseInfo
 import org.eln2.mc.resource
-import java.util.UUID
 import kotlin.math.PI
 
 @GameTestHolder(MODID)
@@ -40,23 +33,6 @@ import kotlin.math.PI
 object MilestoneGameTests {
     private val CENTER = BlockPos(8, 2, 8)
     private val CORNER = BlockPos(2, 2, 2)
-
-    private fun GameTestHelper.placeServerPlayer(position: BlockPos): ServerPlayer {
-        val absolute = absoluteVec(Vec3.atBottomCenterOf(position))
-        val connection = Connection(PacketFlow.SERVERBOUND)
-        val player = ServerPlayer(level.server, level, GameProfile(UUID.randomUUID(), "milestone-player"))
-
-        EmbeddedChannel(connection)
-        level.server.playerList.placeNewPlayer(connection, player)
-        player.setGameMode(GameType.CREATIVE)
-        player.moveTo(absolute.x, absolute.y, absolute.z, 0.0f, 0.0f)
-
-        return player
-    }
-
-    private fun ServerPlayer.leave() {
-        server.playerList.remove(this)
-    }
 
     private fun GameTestHelper.advancement(name: String): Advancement =
         level.server.advancements.getAdvancement(resource("${Eln2AdvancementDatagen.FOLDER}/$name"))
@@ -185,7 +161,7 @@ object MilestoneGameTests {
         }
     }
 
-    @GameTest(template = ARENA, timeoutTicks = 300)
+    @GameTest(template = ARENA, timeoutTicks = 300, batch = "diesel_engine_milestone")
     @JvmStatic
     fun runningTheDieselEngineIsAMilestone(helper: GameTestHelper) {
         val player = helper.placeServerPlayer(CORNER)
