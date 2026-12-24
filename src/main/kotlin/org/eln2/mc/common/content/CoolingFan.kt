@@ -39,7 +39,9 @@ import net.minecraft.world.phys.Vec3
 import org.ageseries.libage.data.*
 import org.ageseries.libage.mathematics.FramerateIndependentSmoother1d
 import org.ageseries.libage.mathematics.approxEq
+import org.ageseries.libage.sim.ConnectionParameters
 import org.ageseries.libage.sim.EnvironmentConnection
+import org.ageseries.libage.sim.ThermalMass
 import org.eln2.mc.*
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.AnimatedMachineVisual
@@ -121,13 +123,25 @@ object AirStream {
      * @param cooling The additional heat loss relative to the natural one.
      * @return The removed energy.
      * */
-    fun cool(cell: Cell, cooling: Double, dt: Double): Double {
-        val thermal = cell.objects.getObjectOrNull(SimulationObjectType.Thermal) as? ThermalWireObject
-            ?: return 0.0
+    fun cool(cell: Cell, cooling: Double, dt: Double) =
+        when (val thermal = cell.objects.getObjectOrNull(SimulationObjectType.Thermal)) {
+            is ThermalWireObject -> cool(cell, thermal.thermalBody, thermal.environmentLeakageParameters, cooling, dt)
 
-        val body = thermal.thermalBody
+            is ThermalBipoleObject<*> -> cool(cell, thermal.b1, thermal.b1Leakage, cooling, dt) +
+                cool(cell, thermal.b2, thermal.b2Leakage, cooling, dt)
+
+            else -> 0.0
+        }
+
+    private fun cool(
+        cell: Cell,
+        body: ThermalMass,
+        parameters: ConnectionParameters,
+        cooling: Double,
+        dt: Double
+    ): Double {
         val ambientTemperature = cell.environmentData.ambientTemperature
-        val leakage = EnvironmentConnection(body, ambientTemperature, thermal.environmentLeakageParameters)
+        val leakage = EnvironmentConnection(body, ambientTemperature, parameters)
         val difference = !body.temperature - !ambientTemperature
         val capacity = !body.mass * !body.material.specificHeat
         val energy = sign(difference) * abs(difference) * min(leakage.conductance * cooling * dt, 0.5 * capacity)

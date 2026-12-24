@@ -363,6 +363,17 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_shaft", has(Eln2Ingredients.IRON_SHAFT.get()))
             .save(pWriter, resource("crafting/iron_flywheel"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Kinetic.STIRLING_ENGINE_BLOCK.item.get())
+            .pattern("CGC")
+            .pattern("CSC")
+            .pattern("PPP")
+            .define('C', taggedIngredient(Eln2Ingredients.COPPER_PLATE.get()))
+            .define('G', Eln2Ingredients.IRON_GEAR.get())
+            .define('S', Eln2Ingredients.IRON_SHAFT.get())
+            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .unlockedBy("has_shaft", has(Eln2Ingredients.IRON_SHAFT.get()))
+            .save(pWriter, resource("crafting/stirling_engine"))
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Kinetic.STEEL_FLYWHEEL_PART.item.get())
             .pattern("SPS")
             .pattern("SFS")

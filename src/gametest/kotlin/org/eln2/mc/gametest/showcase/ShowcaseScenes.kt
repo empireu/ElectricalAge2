@@ -62,6 +62,7 @@ import org.eln2.mc.common.content.ScrewdriverItem
 import org.eln2.mc.common.content.SignalReferenceCell
 import org.eln2.mc.common.content.SortingBeltBlockEntity
 import org.eln2.mc.common.content.SprinklerBlockEntity
+import org.eln2.mc.common.content.StirlingEngineBlockEntity
 import org.eln2.mc.common.content.TeslaCoilBlockEntity
 import org.eln2.mc.common.content.ThermalWireCell
 import org.eln2.mc.common.content.TransporterBlockEntity
@@ -1209,6 +1210,26 @@ object ShowcaseScenes {
         minecraft.options.hideGui = hidesGui
     }
 
+    private val STIRLING_ENGINE = Scene(
+        "stirling_engine",
+        listOf(
+            Shot("front", Vec3(5.4, 1.9, 7.2), Vec3(4.5, 0.5, 4.5), 60),
+            Shot("hot_side", Vec3(3.0, 1.6, 6.3), Vec3(4.5, 0.5, 4.5), 23),
+            Shot("behind", Vec3(6.6, 2.0, 2.2), Vec3(4.5, 0.5, 4.3), 17)
+        )
+    ) {
+        floor(9, 9)
+
+        val engine = cellBlock(4, 4, Eln2Kinetic.STIRLING_ENGINE_BLOCK.block.get()) as StirlingEngineBlockEntity
+
+        return@Scene {
+            engine.cell.graph.runSuspended {
+                engine.cell.thermal.b1.temperature = Quantity(1150.0, KELVIN)
+                engine.cell.thermal.b2.temperature = Quantity(1050.0, KELVIN)
+            }
+        }
+    }
+
     private val COOLING_FAN = Scene(
         "cooling_fan",
         listOf(
@@ -1817,6 +1838,7 @@ object ShowcaseScenes {
         AGRICULTURE,
         HARVESTER,
         EXOSKELETON,
+        STIRLING_ENGINE,
         COOLING_FAN,
         COOLING_FAN_LIFT,
         SUCTION_COLLECTOR,

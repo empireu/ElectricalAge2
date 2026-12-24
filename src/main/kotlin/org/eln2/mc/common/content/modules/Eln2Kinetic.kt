@@ -169,6 +169,11 @@ object Eln2Kinetic : ContentModule() {
         )
 
         VisualizerRegistry.setVisualizer(
+            STIRLING_ENGINE_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::StirlingEngineBlockEntityVisual) { true }
+        )
+
+        VisualizerRegistry.setVisualizer(
             WATER_WHEEL_BLOCK_ENTITY.get(),
             SimpleBlockEntityVisualizer(::WaterWheelBlockEntityVisual) { true }
         )
@@ -213,6 +218,11 @@ object Eln2Kinetic : ContentModule() {
 
         event.registerBlockEntityRenderer(
             CENTRIFUGAL_PUMP_BLOCK_ENTITY.get(),
+            DummyBlockEntityRendererProvider()
+        )
+
+        event.registerBlockEntityRenderer(
+            STIRLING_ENGINE_BLOCK_ENTITY.get(),
             DummyBlockEntityRendererProvider()
         )
 
@@ -621,6 +631,51 @@ object Eln2Kinetic : ContentModule() {
     val CENTRIFUGAL_PUMP_BLOCK_ENTITY = blockEntityOnly(
         "centrifugal_pump", CENTRIFUGAL_PUMP_BLOCK, ::CentrifugalPumpBlockEntity
     )
+
+    //#endregion
+
+    //#region Stirling Engine
+
+    val STIRLING_ENGINE_OPTIONS = StirlingEngineOptions(
+        node = FrictionNodeDescription(
+            Quantity(4.0, KILOGRAM_METER2),
+            0.01,
+            Quantity(1.0, NEWTON_METER),
+            Quantity(2.0, NEWTON_METER)
+        ),
+        maxTorque = Quantity(1500.0, NEWTON_METER),
+        breakdownAngularVelocity = Quantity(30.0, REVOLUTION_PER_SECOND),
+        breakdownTemperature = Quantity(1400.0, KELVIN),
+        hotDefinition = ThermalMassDefinition(
+            ChemicalElement.Iron.asMaterial,
+            mass = Quantity(10.0, KILOGRAM)
+        ),
+        coldDefinition = ThermalMassDefinition(
+            ChemicalElement.Copper.asMaterial,
+            mass = Quantity(20.0, KILOGRAM)
+        ),
+        hotLeakage = ConnectionParameters(conductance = Quantity(1.0, WATT_PER_KELVIN)),
+        coldLeakage = ConnectionParameters(conductance = Quantity(20.0, WATT_PER_KELVIN)),
+        conduction = Quantity(1.0, WATT_PER_KELVIN),
+        torquePerKelvin = 0.25,
+        speedPerKelvin = 0.14,
+        minDifference = 40.0,
+        relativeEfficiency = 0.5
+    )
+
+    val STIRLING_ENGINE_CELL = cellMemoize("stirling_engine") {
+        val thermalMap = directionPoleMapPlanar(Base6Direction3d.Left, Base6Direction3d.Right)
+        val kineticMap = monopolarMapPlanar(Base6Direction3d.Front)
+
+        CellFactory {
+            StirlingEngineCell(it, thermalMap, kineticMap, STIRLING_ENGINE_OPTIONS)
+        }
+    }
+
+    val STIRLING_ENGINE_BLOCK = blockAndItem("stirling_engine", ::StirlingEngineBlock).withSelfDrop()
+
+    val STIRLING_ENGINE_BLOCK_ENTITY =
+        blockEntityOnly("stirling_engine", STIRLING_ENGINE_BLOCK, ::StirlingEngineBlockEntity)
 
     //#endregion
 

@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/hand_crank",
+  "criteria": {
+    "has_stirling_engine": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:stirling_engine"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.stirling_engine.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:stirling_engine"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.stirling_engine.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_stirling_engine"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
