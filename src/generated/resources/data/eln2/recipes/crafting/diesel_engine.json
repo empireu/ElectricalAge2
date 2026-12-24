@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "eln2:bearing_assembly"
+    },
+    "B": {
+      "item": "minecraft:iron_block"
+    },
+    "F": {
+      "item": "eln2:machine_frame"
+    },
+    "G": {
+      "item": "eln2:iron_gear"
+    },
+    "H": {
+      "item": "eln2:pipe_heat_exchange_assembly"
+    },
+    "S": {
+      "item": "eln2:iron_shaft"
+    },
+    "W": {
+      "item": "eln2:iron_flywheel"
+    }
+  },
+  "pattern": [
+    "BBB",
+    "HFG",
+    "SAW"
+  ],
+  "result": {
+    "item": "eln2:diesel_engine"
+  },
+  "show_notification": true
+}

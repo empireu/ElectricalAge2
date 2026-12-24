@@ -13,6 +13,9 @@ import net.minecraft.world.phys.AABB
 import net.minecraftforge.client.event.EntityRenderersEvent
 import net.minecraftforge.registries.RegistryObject
 import org.ageseries.libage.data.*
+import org.ageseries.libage.sim.ChemicalElement
+import org.ageseries.libage.sim.ConnectionParameters
+import org.ageseries.libage.sim.ThermalMassDefinition
 import org.eln2.mc.FrictionNodeDescription
 import org.eln2.mc.NodeFrictionDescription
 import org.eln2.mc.client.render.foundation.DummyBlockEntityRendererProvider
@@ -29,9 +32,11 @@ import org.eln2.mc.common.cells.foundation.CellFactory
 import org.eln2.mc.common.content.*
 import org.eln2.mc.common.content.modules.ContentManager.withSelfDrop
 import org.eln2.mc.common.content.modules.ContentManager.withTagDatagen
+import org.eln2.mc.common.sounds.SoundRegistry.soundEventVariableRange
 import org.eln2.mc.common.worldgen.FeatureRegistry.feature
 import org.eln2.mc.directionPoleMapPlanar
 import org.eln2.mc.mathematics.Base6Direction3d
+import org.eln2.mc.monopolarMapPlanar
 
 object Eln2Petroleum : ContentModule() {
     //#region Deposits
@@ -122,14 +127,83 @@ object Eln2Petroleum : ContentModule() {
 
     //#endregion
 
+    //#region Diesel Engine
+
+    val DIESEL_ENGINE_SOUND = soundEventVariableRange("engine.diesel")
+
+    val DIESEL_ENGINE_OPTIONS = DieselEngineOptions(
+        node = FrictionNodeDescription(
+            Quantity(6.0, KILOGRAM_METER2),
+            NodeFrictionDescription(
+                0.15,
+                Quantity(25.0, NEWTON_METER),
+                Quantity(40.0, NEWTON_METER)
+            )
+        ),
+        maxShaftTorque = Quantity(6000.0, NEWTON_METER),
+        breakdownAngularVelocity = Quantity(40.0, REVOLUTION_PER_SECOND),
+        peakTorque = Quantity(460.0, NEWTON_METER),
+        peakTorqueAngularVelocity = Quantity(68.0, RADIAN_PER_SECOND),
+        torqueFalloff = 0.6,
+        ignitionAngularVelocity = Quantity(12.0, RADIAN_PER_SECOND),
+        ignitionQuality = 0.25,
+        idleAngularVelocity = Quantity(50.0, RADIAN_PER_SECOND),
+        governedAngularVelocity = Quantity(104.72, RADIAN_PER_SECOND),
+        cutoffAngularVelocity = Quantity(113.0, RADIAN_PER_SECOND),
+        combustionEfficiency = 0.42,
+        coolantHeatFraction = 0.2,
+        regulatorOpenTemperature = Quantity(110.0, CELSIUS),
+        regulatorClosedTemperature = Quantity(130.0, CELSIUS),
+        breakdownTemperature = Quantity(400.0, CELSIUS),
+        thermalDefinition = ThermalMassDefinition(
+            ChemicalElement.Iron.asMaterial.copy(thermalConductivity = Quantity(3000.0, WATT_PER_METER_KELVIN)),
+            mass = Quantity(150.0, KILOGRAM)
+        ),
+        leakage = ConnectionParameters(conductance = Quantity(20.0, WATT_PER_KELVIN)),
+        tankCapacity = 1000
+    )
+
+    val DIESEL_ENGINE_CELL = cellMemoize("diesel_engine") {
+        val shaftMap = monopolarMapPlanar(Base6Direction3d.Back)
+        val coolantMap = monopolarMapPlanar(Base6Direction3d.Left)
+        val throttleMap = monopolarMapPlanar(Base6Direction3d.Right)
+
+        CellFactory {
+            DieselEngineCell(it, shaftMap, coolantMap, throttleMap, DIESEL_ENGINE_OPTIONS)
+        }
+    }
+
+    val DIESEL_ENGINE_BLOCK = blockOnly("diesel_engine", ::DieselEngineBlock).withSelfDrop()
+
+    val DIESEL_ENGINE_BLOCK_ENTITY = blockEntityOnly("diesel_engine", DIESEL_ENGINE_BLOCK, ::DieselEngineBlockEntity)
+
+    val DIESEL_ENGINE_DELEGATE_MAP = defineDelegateMap("diesel_engine") {
+        delegate(0, 0, -1, AABB(0.1, 0.0, 0.0, 0.9, 1.0, 1.0))
+        delegate(0, 1, -1, AABB(0.1, 0.0, 0.0, 0.9, 0.5, 1.0))
+        principal(0, 0, -2, MACHINE_PORT_BLOCK)
+        delegate(0, 1, -2, AABB(0.1, 0.0, 0.6, 0.75, 0.9, 1.0))
+    }
+
+    val DIESEL_ENGINE_BLOCK_ITEM = blockItemOnly("diesel_engine") {
+        BigBlockItem(DIESEL_ENGINE_DELEGATE_MAP.value, DIESEL_ENGINE_BLOCK.get())
+    }
+
+    //#endregion
+
     override fun registerBlockEntityVisualizers() {
         VisualizerRegistry.setVisualizer(
             PUMPJACK_BLOCK_ENTITY.get(),
             SimpleBlockEntityVisualizer(::PumpjackBlockEntityVisual) { true }
         )
+
+        VisualizerRegistry.setVisualizer(
+            DIESEL_ENGINE_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::DieselEngineBlockEntityVisual) { true }
+        )
     }
 
     override fun registerBlockEntityRenderers(event: EntityRenderersEvent.RegisterRenderers) {
         event.registerBlockEntityRenderer(PUMPJACK_BLOCK_ENTITY.get(), DummyBlockEntityRendererProvider())
+        event.registerBlockEntityRenderer(DIESEL_ENGINE_BLOCK_ENTITY.get(), DummyBlockEntityRendererProvider())
     }
 }

@@ -84,7 +84,17 @@ We use different naming conventions for liquids at STP and gases at STP:
     * Gas Form - simply the usual name:
       * *Example:* Hydrogen (`eln2:hydrogen`)
 
-### 5. Game-Energy Scaling
+### 5. Fuels (`data/eln2/fluid_fuel/`)
+* **Heating Value (`heatingValue`):**
+    * Defined as **Joules per Liquid-Equivalent mB**, using the lower heating value.
+    * **Formula:**
+      $$HeatingValue_{eln2} = HeatingValue_{real\_gravimetric} \times Density_{liquid\_anchor}$$
+    * *Example (Diesel):* $42.6\ MJ/kg \times 0.82 = 34.9\ MJ/mB$ -> `34900000.0`.
+    * **Gases:** use the liquid density, just like the other properties. The code divides by the expansion factor.
+    * It is a fuel energy density, so it is not scaled (see below).
+* **Compression Ignition (`compressionIgnition`):** whether diesel engines can burn the fuel.
+
+### 6. Game-Energy Scaling
 Real-world fluid energy values are enormous compared to the thermal mass of in-game machines. A single distillation module is 50 kg of copper (19,250 J/K), while water's enthalpy of vaporization is 2.26 MJ/kg. At real-world values, condensing a small amount of steam would spike a module's temperature beyond playability.
 
 To bring the ratio of fluid energy to machine thermal mass into a playable range, all fluid-specific energy properties are scaled by a constant `PROPERTY_SCALAR` ($1/10$) at load time:

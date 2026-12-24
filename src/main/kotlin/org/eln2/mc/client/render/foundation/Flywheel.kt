@@ -1590,3 +1590,64 @@ class SimpleBigBlockEntityVisual<TBlockEntity>(
         body.delete()
     }
 }
+
+class InterpolatedRotation(private val state: BasicKineticPart.RenderState) {
+    private val interpolator = KineticInterpolatorClient()
+    private var version = -1
+
+    fun update(): Double {
+        if (version != state.version) {
+            version = state.version
+            interpolator.applyServerState(state.angle, state.angularVelocity)
+        }
+
+        interpolator.update()
+
+        return interpolator.clientRotation.ln()
+    }
+}
+
+abstract class AnimatedBigBlockEntityVisual<TBlockEntity>(
+    ctx: VisualizationContext,
+    blockEntity: TBlockEntity,
+    partialTick: Float
+) : AbstractBlockEntityVisual<TBlockEntity>(ctx, blockEntity, partialTick), ShaderLightVisual, SimpleDynamicVisual
+    where TBlockEntity : BigBlockRepresentativeBlockEntity<TBlockEntity>, TBlockEntity : BlockEntity
+{
+    private val instances = ArrayList<TransformedInstance>()
+
+    protected abstract fun pose()
+
+    protected fun createInstance(model: PartialModel): TransformedInstance = visualizationContext.instancerProvider()
+        .instancer(InstanceTypes.TRANSFORMED, PartialModelHelper.applyMaterial(model, FlwMaterials.SMOOTH_LIT))
+        .createInstance()
+        .also { instances.add(it) }
+
+    protected fun TransformedInstance.toMachineFrame(): TransformedInstance = this.setIdentityTransform()
+        .translate(visualPosition)
+        .center()
+        .rotateToFace(blockEntity.representativeFacing)
+        .uncenter()
+
+    override fun beginFrame(context: DynamicVisual.Context?) {
+        pose()
+    }
+
+    override fun updateLight(partialTick: Float) { }
+
+    override fun setSectionCollector(sectionCollector: SectionTrackedVisual.SectionCollector) {
+        this.lightSections = sectionCollector
+
+        sectionCollector.sections(
+            blockEntity.delegateMap.getTotalSpannedSectionsFat(blockEntity.representativeFacing, pos)
+        )
+    }
+
+    override fun collectCrumblingInstances(consumer: Consumer<Instance?>) {
+        instances.forEach { consumer.accept(it) }
+    }
+
+    override fun _delete() {
+        instances.forEach { it.delete() }
+    }
+}

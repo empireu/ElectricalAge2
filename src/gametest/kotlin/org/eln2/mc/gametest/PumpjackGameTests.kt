@@ -4,16 +4,10 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
-import net.minecraft.world.InteractionHand
-import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
-import net.minecraft.world.phys.BlockHitResult
-import net.minecraft.world.phys.Vec3
 import net.minecraftforge.common.capabilities.ForgeCapabilities
-import net.minecraftforge.common.util.FakePlayerFactory
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.capability.IFluidHandler
 import net.minecraftforge.gametest.GameTestHolder
@@ -33,23 +27,6 @@ import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
-
-fun GameTestHelper.placeBigBlockFacingNorth(position: BlockPos, item: Item) {
-    val absolute = absolutePos(position)
-    val floor = absolute.below()
-    val player = FakePlayerFactory.getMinecraft(level)
-
-    if (getBlockState(position.below()).isAir) {
-        setBlock(position.below(), Blocks.STONE)
-    }
-
-    player.moveTo(absolute.x + 0.5, absolute.y + 4.0, absolute.z + 0.5, 180.0f, 90.0f)
-    player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack(item))
-
-    val hit = BlockHitResult(Vec3.atCenterOf(floor).add(0.0, 0.5, 0.0), Direction.UP, floor, false)
-
-    item.useOn(UseOnContext(player, InteractionHand.MAIN_HAND, hit))
-}
 
 @GameTestHolder(MODID)
 @PrefixGameTestTemplate(false)

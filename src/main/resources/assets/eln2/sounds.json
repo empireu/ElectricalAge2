@@ -1,4 +1,12 @@
 {
+    "engine.diesel": {
+        "sounds": [
+            {
+                "name": "eln2:diesel_engine/diesel_engine",
+                "stream": false
+            }
+        ]
+    },
     "crusher.rock": {
         "sounds": [
             {

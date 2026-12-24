@@ -278,6 +278,43 @@ object FluidTransformationManager : SimpleJsonResourceReloadListener(GsonBuilder
     fun getTransformations(fluid: Fluid) = transformationsByFluid[fluid]
 }
 
+class FluidFuel(
+    val fluid: Fluid,
+    val liquidHeatingValue: Quantity<ForgeFluidEnergyDensity>,
+    val isCompressionIgnited: Boolean
+) {
+    val heatingValue: Quantity<ForgeFluidEnergyDensity>
+        get() = liquidHeatingValue / PhysicalFluidManager.requireProperties(fluid).gasExpansionFactor
+}
+
+object FluidFuelManager : SimpleJsonResourceReloadListener(GsonBuilder().create(), "fluid_fuel") {
+    private var fuels = HashMap<Fluid, FluidFuel>()
+
+    override fun apply(pObject: Map<ResourceLocation, JsonElement>, pResourceManager: ResourceManager, pProfiler: ProfilerFiller) {
+        val fuels = HashMap<Fluid, FluidFuel>()
+
+        pObject.forEach { (file, json) ->
+            json as JsonObject
+
+            val fluid = resolveForgeFluid(json.getResourceLocation("fluid"))
+
+            val fuel = FluidFuel(
+                fluid,
+                Quantity(json.getDouble("heatingValue"), JOULE_PER_MILLIBUCKET),
+                json.getBool("compressionIgnition")
+            )
+
+            fuels.putUnique(fluid, fuel) {
+                DEBUGGER_BREAK("Duplicate fluid fuel entry $file")
+            }
+        }
+
+        this.fuels = fuels
+    }
+
+    fun getFuel(fluid: Fluid) = fuels[fluid]
+}
+
 /**
  * Appends thermal fluid properties and phase-change information to [tooltips] for the given [fluid].
  * Shows specific heat capacity, density, state (gas/liquid), and boiling/condensation points with enthalpies.
@@ -310,6 +347,15 @@ fun appendThermalFluidTooltip(fluid: Fluid, tooltips: MutableList<Component>) {
             .append(Component.literal(properties.density.classify()).withStyle(gray))
             .withStyle(yellow)
     )
+
+    FluidFuelManager.getFuel(fluid)?.let { fuel ->
+        tooltips.add(
+            Component.translatable("tooltip.eln2.fluid.heating_value")
+                .append(": ")
+                .append(Component.literal(fuel.heatingValue.classify()).withStyle(gray))
+                .withStyle(yellow)
+        )
+    }
 
     val transformation = FluidTransformationManager.getTransformations(fluid)
 

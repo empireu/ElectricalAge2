@@ -4,8 +4,15 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.gametest.framework.GameTestAssertException
 import net.minecraft.gametest.framework.GameTestHelper
+import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.player.Player
+import net.minecraft.world.item.Item
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.phys.BlockHitResult
+import net.minecraft.world.phys.Vec3
+import net.minecraftforge.common.util.FakePlayerFactory
 import org.eln2.mc.common.blocks.BlockRegistry
 import org.eln2.mc.common.blocks.foundation.MultipartBlockEntity
 import org.eln2.mc.common.cells.foundation.Cell
@@ -91,6 +98,23 @@ fun GameTestHelper.placePart(
     partItem: PartRegistry.PartRegistryItem,
     facing: FacingDirection = FacingDirection.NORTH
 ) = placePart(arenaPosition(x, z), partItem, Direction.UP, facing)
+
+fun GameTestHelper.placeBigBlockFacingNorth(position: BlockPos, item: Item) {
+    val absolute = absolutePos(position)
+    val floor = absolute.below()
+    val player = FakePlayerFactory.getMinecraft(level)
+
+    if (getBlockState(position.below()).isAir) {
+        setBlock(position.below(), Blocks.STONE)
+    }
+
+    player.moveTo(absolute.x + 0.5, absolute.y + 4.0, absolute.z + 0.5, 180.0f, 90.0f)
+    player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack(item))
+
+    val hit = BlockHitResult(Vec3.atCenterOf(floor).add(0.0, 0.5, 0.0), Direction.UP, floor, false)
+
+    item.useOn(UseOnContext(player, InteractionHand.MAIN_HAND, hit))
+}
 
 fun GameTestHelper.multipartAt(position: BlockPos): MultipartBlockEntity =
     getBlockEntity(position) as? MultipartBlockEntity

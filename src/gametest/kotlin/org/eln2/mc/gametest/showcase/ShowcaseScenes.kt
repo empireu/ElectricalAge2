@@ -4,14 +4,18 @@ import net.minecraft.core.BlockPos
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.Vec3
+import net.minecraftforge.fluids.FluidStack
+import net.minecraftforge.fluids.capability.IFluidHandler
 import org.eln2.mc.LOG
 import org.eln2.mc.common.content.ClutchCell
+import org.eln2.mc.common.content.DieselEngineBlockEntity
 import org.eln2.mc.common.content.FlywheelCell
 import org.eln2.mc.common.content.HandCrankCell
 import org.eln2.mc.common.content.OilReservoir
 import org.eln2.mc.common.content.PumpjackBlockEntity
 import org.eln2.mc.common.content.VoltageSourceCell
 import org.eln2.mc.common.content.modules.Eln2BasicComponents
+import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2Kinetic
 import org.eln2.mc.common.content.modules.Eln2Petroleum
 import org.eln2.mc.common.content.modules.Eln2Signal
@@ -98,6 +102,38 @@ object ShowcaseScenes {
         }
     }
 
+    private val DIESEL_ENGINE = Scene(
+        "diesel_engine",
+        listOf(
+            Shot("overview", Vec3(10.0, 3.2, 9.5), Vec3(5.5, 0.8, 5.0), 120),
+            Shot("exhaust", Vec3(2.0, 2.8, 3.0), Vec3(5.5, 1.2, 4.8), 20),
+            Shot("shaft", Vec3(3.0, 2.2, 9.5), Vec3(5.5, 0.6, 6.5), 20),
+            Shot("behind", Vec3(8.5, 2.6, 0.5), Vec3(5.5, 0.8, 4.5), 20)
+        )
+    ) {
+        floor(12, 12)
+
+        bigBlock(5, 6, Eln2Petroleum.DIESEL_ENGINE_BLOCK_ITEM.get())
+
+        val engine = level.getBlockEntity(position(5, 0, 6)) as DieselEngineBlockEntity
+
+        engine.tank.fill(FluidStack(Eln2ForgeFluids.DIESEL.get(), 1000), IFluidHandler.FluidAction.EXECUTE)
+
+        part(4, 6, Eln2Wires.THERMAL_RADIATOR_PART)
+        part(5, 7, JOINT)
+
+        val flywheel = part(5, 8, Eln2Kinetic.IRON_FLYWHEEL_PART)
+        val flywheelNode = flywheel.cellAs<FlywheelCell>().kinetic.node
+
+        engine.cell.graph.runSuspended {
+            engine.cell.kinetic.node.angularVelocity = 60.0
+            flywheelNode.angularVelocity = -60.0
+            flywheelNode.coulombFriction = 350.0
+        }
+
+        return@Scene null
+    }
+
     private val DEPOSIT = Scene(
         "deposit",
         listOf(
@@ -149,5 +185,5 @@ object ShowcaseScenes {
 
     private const val SEARCH_RADIUS = 11
 
-    val ALL = listOf(DRIVETRAIN, PUMPJACK, DEPOSIT)
+    val ALL = listOf(DRIVETRAIN, PUMPJACK, DIESEL_ENGINE, DEPOSIT)
 }

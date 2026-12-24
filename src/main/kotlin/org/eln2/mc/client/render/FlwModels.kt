@@ -297,6 +297,11 @@ object FlwModels {
     val PUMPJACK_ROD = partialBlock("pumpjack/rod")
     val PUMPJACK_CABLE = partialBlock("pumpjack/cable")
 
+    val DIESEL_ENGINE_FRAME = partialBlock("diesel_engine/frame")
+    val DIESEL_ENGINE_ENGINE = partialBlock("diesel_engine/engine")
+    val DIESEL_ENGINE_FLYWHEEL = partialBlock("diesel_engine/flywheel")
+    val DIESEL_ENGINE_FLAP = partialBlock("diesel_engine/flap")
+
     //#endregion
 
     val ELECTROLYSIS = partialBlock("electrolysis_main/electrolysis_main")

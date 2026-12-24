@@ -2,16 +2,8 @@
 
 package org.eln2.mc.common.content
 
-import dev.engine_room.flywheel.api.instance.Instance
-import dev.engine_room.flywheel.api.visual.DynamicVisual
-import dev.engine_room.flywheel.api.visual.SectionTrackedVisual
-import dev.engine_room.flywheel.api.visual.ShaderLightVisual
 import dev.engine_room.flywheel.api.visualization.VisualizationContext
-import dev.engine_room.flywheel.lib.instance.InstanceTypes
 import dev.engine_room.flywheel.lib.instance.TransformedInstance
-import dev.engine_room.flywheel.lib.model.baked.PartialModel
-import dev.engine_room.flywheel.lib.visual.AbstractBlockEntityVisual
-import dev.engine_room.flywheel.lib.visual.SimpleDynamicVisual
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.nbt.CompoundTag
@@ -48,10 +40,10 @@ import org.ageseries.libage.sim.kinetic.KineticDouble
 import org.ageseries.libage.sim.kinetic.KineticExtension
 import org.ageseries.libage.sim.kinetic.KineticNodeSet
 import org.eln2.mc.*
-import org.eln2.mc.client.render.FlwMaterials
 import org.eln2.mc.client.render.FlwModels
+import org.eln2.mc.client.render.foundation.AnimatedBigBlockEntityVisual
 import org.eln2.mc.client.render.foundation.BasicKineticPart
-import org.eln2.mc.client.render.foundation.PartialModelHelper
+import org.eln2.mc.client.render.foundation.InterpolatedRotation
 import org.eln2.mc.common.blocks.foundation.*
 import org.eln2.mc.common.cells.foundation.*
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
@@ -824,11 +816,9 @@ class PumpjackBlockEntityVisual(
     ctx: VisualizationContext,
     blockEntity: PumpjackBlockEntity,
     partialTick: Float
-) : AbstractBlockEntityVisual<PumpjackBlockEntity>(ctx, blockEntity, partialTick), ShaderLightVisual, SimpleDynamicVisual {
-    private val shaftInterpolator = KineticInterpolatorClient()
-    private val crankInterpolator = KineticInterpolatorClient()
-    private var shaftVersion = -1
-    private var crankVersion = -1
+) : AnimatedBigBlockEntityVisual<PumpjackBlockEntity>(ctx, blockEntity, partialTick) {
+    private val shaftRotation = InterpolatedRotation(blockEntity.rotations[PumpjackBlockEntity.SHAFT])
+    private val crankRotation = InterpolatedRotation(blockEntity.rotations[PumpjackBlockEntity.CRANK])
 
     private val base = createInstance(FlwModels.PUMPJACK_BASE)
     private val inputShaft = createInstance(FlwModels.PUMPJACK_INPUT_SHAFT)
@@ -843,16 +833,6 @@ class PumpjackBlockEntityVisual(
         pose()
     }
 
-    private fun createInstance(model: PartialModel): TransformedInstance = visualizationContext.instancerProvider()
-        .instancer(InstanceTypes.TRANSFORMED, PartialModelHelper.applyMaterial(model, FlwMaterials.SMOOTH_LIT))
-        .createInstance()
-
-    private fun TransformedInstance.toMachineFrame() = this.setIdentityTransform()
-        .translate(visualPosition)
-        .center()
-        .rotateToFace(blockEntity.representativeFacing)
-        .uncenter()
-
     private fun TransformedInstance.toModelFrame() = this
         .translate(0.0, 0.0, MODEL_OFFSET)
         .scale(MODEL_SCALE)
@@ -862,27 +842,11 @@ class PumpjackBlockEntityVisual(
         .rotateX(angle.toFloat())
         .translate(0.0, -y, -z)
 
-    private fun pose() {
-        val shaftState = blockEntity.rotations[PumpjackBlockEntity.SHAFT]
-        val crankState = blockEntity.rotations[PumpjackBlockEntity.CRANK]
-
-        if (shaftVersion != shaftState.version) {
-            shaftVersion = shaftState.version
-            shaftInterpolator.applyServerState(shaftState.angle, shaftState.angularVelocity)
-        }
-
-        if (crankVersion != crankState.version) {
-            crankVersion = crankState.version
-            crankInterpolator.applyServerState(crankState.angle, crankState.angularVelocity)
-        }
-
-        shaftInterpolator.update()
-        crankInterpolator.update()
-
-        val crankAngle = crankInterpolator.clientRotation.ln()
+    override fun pose() {
+        val crankAngle = crankRotation.update()
 
         inputShaft.toMachineFrame()
-            .turnAround(INPUT_Y, INPUT_Z, shaftInterpolator.clientRotation.ln())
+            .turnAround(INPUT_Y, INPUT_Z, shaftRotation.update())
             .toModelFrame()
             .setChanged()
 
@@ -919,28 +883,6 @@ class PumpjackBlockEntityVisual(
             .scale(1.0f, (PumpjackLinkage.PIVOT_Y - carrierY).toFloat(), 1.0f)
             .toModelFrame()
             .setChanged()
-    }
-
-    override fun beginFrame(context: DynamicVisual.Context?) {
-        pose()
-    }
-
-    override fun updateLight(partialTick: Float) { }
-
-    override fun setSectionCollector(sectionCollector: SectionTrackedVisual.SectionCollector) {
-        this.lightSections = sectionCollector
-
-        sectionCollector.sections(
-            blockEntity.delegateMap.getTotalSpannedSectionsFat(blockEntity.representativeFacing, pos)
-        )
-    }
-
-    override fun collectCrumblingInstances(consumer: java.util.function.Consumer<Instance?>) {
-        consumer.accept(base)
-    }
-
-    override fun _delete() {
-        listOf(base, inputShaft, crank, pitman, beam, rod, cable).forEach { it.delete() }
     }
 
     companion object {

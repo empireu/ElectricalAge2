@@ -61,6 +61,7 @@ import org.eln2.mc.common.content.processing.LeadChamberExecutionManager
 import org.eln2.mc.common.content.processing.TreeExtractionManager
 import org.eln2.mc.common.events.Scheduler
 import org.eln2.mc.common.events.schedulePost
+import org.eln2.mc.common.fluids.foundation.FluidFuelManager
 import org.eln2.mc.common.fluids.foundation.FluidTransformationManager
 import org.eln2.mc.common.fluids.ForgeFluidRegistry
 import org.eln2.mc.common.fluids.foundation.PhysicalFluidManager
@@ -272,6 +273,7 @@ object ForgeEvents {
     fun onAddReloadListeners(event: AddReloadListenerEvent) {
         event.addListener(PhysicalFluidManager)
         event.addListener(FluidTransformationManager)
+        event.addListener(FluidFuelManager)
         event.addListener(TreeExtractionManager)
     }
 
