@@ -121,32 +121,12 @@ def graphite_electrode():
     return electrode(GRAPHITE, BRASS, COPPER)
 
 
-@icon("carbon_putty")
-def carbon_putty():
-    lump = merged(
-        shifted(ball((5.8, 3.0, 4)), (-0.4, -2.8, 0)), shifted(ball((3.2, 3.4, 3)), (-2.0, 0.4, 0.6)),
-        shifted(ball((3.4, 2.4, 3)), (2.8, -1.2, 1.0))
-    )
-    thumb = Solid(ball((2.0, 1.2, 1.6)), GRAPHITE, center=(2.4, 0.6, 3.6))
-    return render(Solid(lump, GRAPHITE, gloss=1.1, level=0.02).cut(thumb))
-
-
 def brush(body):
     return render(
         Solid(box((2.3, 3.4, 2.3), 0.3), body, frame=ISO, center=(-1.8, -2.0, 0), gloss=0.3, level=0.06),
         tube([(-1.6, 2.0, 1), (0.6, 5.0, 1), (4.0, 4.4, 1), (5.4, 1.0, 1), (5.4, -1.0, 1)], 0.8, COPPER, gloss=0.4, level=0.1),
         Solid(ring(1.0, 0.6), BRASS, center=(5.4, -2.4, 1.2), level=0.1)
     )
-
-
-@icon("raw_carbon_brush")
-def raw_carbon_brush():
-    return brush(CLAY)
-
-
-@icon("carbon_brush")
-def carbon_brush():
-    return brush(GRAPHITE)
 
 
 # Circuits
@@ -329,19 +309,6 @@ def drum(start, end, radius, body, teeth_ramp, rows=4, count=7, size=0.95):
     return pieces
 
 
-@icon("crusher_drum")
-def crusher_drum():
-    return render(shaft_piece(0, 1, 1.0, IRON, gloss=0.5), *drum(*on_shaft(0.2, 0.8), 3.2, DARK, IRON))
-
-
-@icon("crusher_assembly")
-def crusher_assembly():
-    upper = drum(np.array((-5.4, 3.3, 0.0)), np.array((5.4, 3.3, 0.0)), 2.1, DARK, IRON, rows=4, count=5, size=1.0)
-    lower = drum(np.array((-5.4, -3.3, 0.0)), np.array((5.4, -3.3, 0.0)), 2.1, DARK, IRON, rows=4, count=5, size=1.0)
-    sides = [Solid(box((1.0, 6.6, 2.4), 0.2), YELLOW, center=(x, 0, 0), gloss=0.2, level=-0.1) for x in (-6.4, 6.4)]
-    return render(*upper, *lower, *sides)
-
-
 @icon("machine_frame")
 def machine_frame():
     outer = 4.6
@@ -437,71 +404,7 @@ def raw_resin():
     return render(Solid(lump, AMBER, gloss=0.8, shade=shade, level=-0.06))
 
 
-@icon("rubber_compound")
-def rubber_compound():
-    dough = ramp("4d4738", "857c66", "aaa088", "c9c0a6", "e2dbc3", "f8f4e2")
-    lump = merged(
-        shifted(ball((5.8, 3.0, 4)), (-0.2, -2.6, 0)), shifted(ball((4.4, 2.8, 3)), (1.0, 0.2, 0.4)),
-        shifted(ball((2.8, 2.0, 2)), (-0.8, 2.6, 0.6))
-    )
-    flecks = speckle(9, 1.0, 1.2)
-    return render(Solid(lump, dough, YELLOW, marks=lambda p: (flecks(p) > 0.84).astype(int), gloss=0.1, level=-0.1))
-
-
-@icon("rubber")
-def rubber():
-    def shade(points):
-        top = points[..., 1] > 0.9
-        ribs = (points[..., 0] / 2.4) % 1.0 < 0.4
-        return np.where(top & ribs, 0.14, np.where(top, -0.1, 0.12))
-
-    lower = Solid(box((5.4, 1.1, 5.4), 0.2), RUBBER, frame=rotation(x=38, y=45), center=(0, -2.0, 0), shade=shade, gloss=0.0)
-    upper = Solid(box((4.4, 1.1, 4.4), 0.2), RUBBER, frame=rotation(x=38, y=32), center=(0.2, 1.2, 1.2), shade=shade, gloss=0.0, level=0.1)
-    return render(lower, upper)
-
-
-@icon("burnt_rubber")
-def burnt_rubber():
-    lumps = merged(
-        shifted(ball((4.8, 3.0, 3)), (-1.2, -3.0, 0)), shifted(ball((3.2, 2.8, 2.4)), (3.0, -1.6, 0.4)),
-        shifted(ball((2.6, 2.4, 2)), (-1.6, 0.8, 0.6))
-    )
-    embers = speckle(5, 1.0, 1.1)
-    return render(Solid(
-        lumps, RUBBER, ORANGE, marks=lambda p: (embers(p) > 0.86).astype(int), shade=speckle(8, 0.22, 1.2), gloss=0.15, level=0.06
-    ))
-
-
 # Wind turbine
-
-@icon("wind_turbine_core")
-def wind_turbine_core():
-    directions = [np.array((np.sin(a), np.cos(a), 0.0)) for a in np.radians((0, 120, 240))]
-    hub = np.array((0.0, -0.8, 3.0))
-    return render(
-        Solid(disc(4.3, 1.6, 0.3), STEEL, center=hub - (0, 0, 1.4), gloss=0.25),
-        *(rod(hub + 2.4 * v, hub + 7.2 * v, 1.9, IRON, gloss=0.4) for v in directions),
-        *(rod(hub + 5.8 * v, hub + 7.4 * v, 2.4, BRASS, gloss=0.3, level=-0.06) for v in directions),
-        Solid(ball((2.5, 2.5, 2.2)), RED, center=hub + (0, 0, 0.8), gloss=0.4)
-    )
-
-
-@icon("wind_turbine_blade")
-def wind_turbine_blade():
-    def blade(points):
-        fraction = np.clip((points[..., 2] + 7.6) / 15.2, 0, 1)
-        half_width = 2.6 - 1.5 * fraction
-        q = np.stack([np.abs(points[..., 0]) - half_width, np.abs(points[..., 1]) - 0.55, np.abs(points[..., 2]) - 7.4], -1)
-        return (np.linalg.norm(np.maximum(q, 0), axis=-1) + np.minimum(q.max(-1), 0)) * 0.85
-
-    def shade(points):
-        return np.where(np.abs(points[..., 0] - 0.3) < 0.6, -0.2, 0.0)
-
-    return render(
-        Solid(blade, WOOD, frame=along((1, 1, 0.1), up=(-1, 1, 1.6)), shade=shade, center=(0.6, 0.6, 0)),
-        rod((-7.0, -7.0, 0.4), (-4.2, -4.2, 0.6), 1.7, IRON, gloss=0.5)
-    )
-
 
 # Batteries
 
@@ -633,49 +536,7 @@ def die(hole):
     return render(Solid(disc(6.7, 1.8, 0.3), STEEL, GRAPHITE, frame=frame, gloss=0.2, marks=marks, shade=shade))
 
 
-@icon("extruder_rod_die")
-def extruder_rod_die():
-    return die(disc(2.0, 9.0))
-
-
-@icon("extruder_wire_die")
-def extruder_wire_die():
-    return die(merged(*(shifted(box((0.95, 0.95, 9.0)), (x, y, 0)) for x in (-1.8, 1.8) for y in (-1.8, 1.8))))
-
-
-@icon("extruder_shaft_die")
-def extruder_shaft_die():
-    return die(disc(3.5, 9.0))
-
-
 # Turbine
-
-@icon("turbine_rotor")
-def turbine_rotor():
-    frame = along((0.24, 0.18, 1.0))
-
-    def blades(points):
-        radial = np.hypot(points[..., 0], points[..., 1])
-        turn = np.arctan2(points[..., 1], points[..., 0]) * 10 / (2 * np.pi) + radial * 0.05
-        side = np.abs((turn % 1.0) - 0.5) * 2 * np.pi * np.maximum(radial, 1.0) / 10
-        return np.maximum(np.maximum(radial - 7.2, 2.6 - radial), np.maximum(side - 1.15, np.abs(points[..., 2]) - 0.8)) * 0.6
-
-    return render(
-        Solid(blades, BRONZE, frame=frame, gloss=0.35), Solid(disc(3.2, 1.8, 0.3), STEEL, frame=frame, gloss=0.3),
-        Solid(disc(1.4, 3.0, 0.3), IRON, frame=frame, gloss=0.4)
-    )
-
-
-@icon("steam_injector")
-def steam_injector():
-    return render(
-        shaft_piece(0.02, 0.3, 2.3, STEEL, round_=0.3, gloss=0.3),
-        shaft_piece(0.28, 0.4, 3.4, BRASS, gloss=0.4),
-        shaft_piece(0.38, 0.72, 2.4, STEEL, taper=-0.6, gloss=0.4),
-        shaft_piece(0.7, 0.95, 1.5, BRASS, taper=-0.6, gloss=0.6),
-        tube([(-1.4, -0.4, 3), (-4.4, 2.6, 3), (-4.4, 5.4, 3)], 1.1, COPPER, gloss=0.5)
-    )
-
 
 @icon("condenser_unit")
 def condenser_unit():
@@ -696,26 +557,6 @@ def bearing_assembly():
         Solid(disc(3.1, 1.8, 0.2), STEEL, frame=frame, gloss=0.25).cut(Solid(disc(1.9, 9.0), STEEL, frame=frame)),
         Solid(balls, BRASS, frame=frame, gloss=0.8),
         Solid(disc(5.2, 0.4), DARK, frame=frame, level=-0.2).cut(Solid(disc(1.9, 9), DARK, frame=frame))
-    )
-
-
-@icon("turbine_casing")
-def turbine_casing():
-    frame = along((0.62, 0.3, 1.0))
-    bore = Solid(disc(3.6, 20.0), STEEL, frame=frame)
-
-    def seam(points):
-        return np.where(np.abs(points[..., 1]) < 0.6, -0.3, 0.0)
-
-    bolts = [
-        Solid(disc(0.75, 0.6), BRASS, frame=frame, center=at_frame(frame, (4.7 * np.cos(a), 4.7 * np.sin(a), 4.4)))
-        for a in np.radians((30, 90, 150, 210, 270, 330))
-    ]
-    return render(
-        Solid(disc(4.9, 4.6), STEEL, frame=frame, shade=seam, gloss=0.25).cut(bore),
-        Solid(disc(5.9, 0.9), IRON, frame=frame, center=at_frame(frame, (0, 0, 3.6)), gloss=0.2, level=-0.08).cut(bore),
-        Solid(disc(5.9, 0.9), IRON, frame=frame, center=at_frame(frame, (0, 0, -3.6)), gloss=0.2, level=-0.08),
-        Solid(disc(3.7, 0.5), GRAPHITE, frame=frame, center=at_frame(frame, (0, 0, -1.0)), level=-0.3), *bolts
     )
 
 
@@ -745,40 +586,6 @@ def autoclave_radiator():
 
 
 # Fuel and stones
-
-@icon("coke")
-def coke():
-    lumps = merged(
-        shifted(ball((4.2, 3.4, 3.4)), (-1.6, -2.4, 0)), shifted(ball((3.2, 3.0, 3)), (3.0, -2.0, 0.8)),
-        shifted(ball((3.4, 3.0, 3)), (0.2, 2.4, -0.6))
-    )
-    ash = ramp("1c1c1f", "37383c", "515357", "6e7175", "8f9296", "b9bcbf")
-    return render(Solid(lumps, ash, shade=speckle(11, 0.3, 1.15), gloss=0.2, level=-0.04))
-
-
-@icon("asbestos_fiber")
-def asbestos_fiber():
-    strands = []
-
-    for bend, colors in ((-3.6, GLASS), (-1.8, WHITE), (0.0, GLASS), (1.8, WHITE), (3.6, GLASS)):
-        z = 2.0 - abs(bend) * 0.6
-        knots = [(-6.4, bend * 1.35, z), (-2.6, bend * 0.62, z), (2.6, bend * 0.62, z), (6.4, bend * 1.35, z)]
-        strands.append(tube(knots, 1.05, colors, gloss=0.2, level=-0.08))
-
-    return render(*strands, rod((-1.2, -2.6, 3.6), (-1.2, 2.6, 3.6), 1.0, WOOD, gloss=0.1))
-
-
-@icon("asbestos_separator")
-def asbestos_separator():
-    def marks(points):
-        return ((np.abs(points[..., 0]) > 4.2) | (np.abs(points[..., 1]) > 5.4)).astype(int)
-
-    def weave(points):
-        check = (np.floor(points[..., 0] / 1.05 + 0.5) + np.floor(points[..., 1] / 1.05)) % 2 == 0
-        return np.where(marks(points) == 1, 0.0, np.where(check, -0.06, -0.3))
-
-    return render(Solid(box((5.4, 6.7, 1.0), 0.1), GLASS, STEEL, frame=rotation(x=10, y=-22), marks=marks, shade=weave, gloss=0.0))
-
 
 # Tools
 
@@ -950,16 +757,6 @@ def zigzag(metal):
     return render(tube([*knots, (6.0, 1.6, 0), (6.6, -5.6, 0)], 0.72, metal, gloss=0.6, level=0.06))
 
 
-@icon("tungsten_filament")
-def tungsten_filament():
-    return zigzag(STEEL)
-
-
-@icon("filament_shaped_tungsten_trioxide_paste")
-def filament_shaped_tungsten_trioxide_paste():
-    return zigzag(YELLOW)
-
-
 def glass_bulb(*tips):
     """A glass bulb that is open towards the viewer, so its inside shows."""
     shape = merged(shifted(ball((5.0, 5.2, 5.0)), (0, 1.0, 0)), shifted(box((3.6, 3.4, 3.6), 1.0), (0, -3.4, 0)), *tips)
@@ -977,27 +774,12 @@ def glass_neck():
     return rod((0, 5.4, 0), (0, 8.4, 0), 1.9, GLASS, gloss=0.3, level=0.1)
 
 
-@icon("glass_envelope")
-def glass_envelope():
-    return render(glass_bulb(), glass_neck())
-
-
 def tube_with(*neck, tips=()):
     pins = [rod((x, -6.0, 1), (x, -7.8, 1), 0.65, BRASS) for x in (-2.4, 0.0, 2.4)]
     return render(
         glass_bulb(*tips), *neck, Solid(box((2.0, 3.0, 1.0), 0.2), STEEL, center=(0, 0.6, 0.5), gloss=0.2),
         rod((0, -2.0, 2.0), (0, 3.2, 2.0), 0.8, GLOW, level=0.3), Solid(box((4.2, 1.5, 4.2), 0.3), DARK, center=(0, -5.4, 0)), *pins
     )
-
-
-@icon("vacuum_tube")
-def vacuum_tube():
-    return tube_with(tips=(shifted(ball((1.2, 1.2, 1.2)), (0, 6.2, 0)),))
-
-
-@icon("unsealed_vacuum_tube")
-def unsealed_vacuum_tube():
-    return tube_with(glass_neck())
 
 
 # Crushed ores
@@ -1054,11 +836,6 @@ def valve(arrow, points_away):
     )
 
 
-@icon("fluid_pipe_extraction_valve")
-def fluid_pipe_extraction_valve():
-    return valve(RED, True)
-
-
 @icon("fluid_pipe_insertion_valve")
 def fluid_pipe_insertion_valve():
     return valve(BLUE, False)
@@ -1076,25 +853,207 @@ def work_box(accent):
     )
 
 
+# Placed pixel by pixel, because these shapes turn to mush when a solid is scaled down
+
+def pixels(rows, **colors):
+    assert len(rows) == 16 and all(len(row) == 16 for row in rows), [len(row) for row in rows]
+    image = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+
+    for y, row in enumerate(rows):
+        for x, character in enumerate(row):
+            if character != ".":
+                value = colors[character]
+                image.putpixel((x, y), tuple(int(value[i:i + 2], 16) for i in (0, 2, 4)) + (255,))
+
+    return image
+
+
+METAL = dict(k="23262d", D="4e545f", M="7b828d", L="a9b0b9", H="dfe4e8")
+
+
+@icon("carbon_putty")
+def carbon_putty():
+    return pixels([
+        "................",
+        "................",
+        "................",
+        ".....kkkkk......",
+        "...kkccbbbkk....",
+        "..kccddccbbbk...",
+        ".kccddccbbkkbk..",
+        ".kbcccbbbkaabbk.",
+        "kbbcbbbbbkabbcbk",
+        "kbbbbbbbbbbbcbak",
+        "kabbbbbbbbbbbbak",
+        ".kabbbbbbbbbbak.",
+        "..kaaabbbbaaak..",
+        "...kkkaaaakkk...",
+        "......kkkk......",
+        "................",
+    ], k="0e0e12", a="1e1f25", b="30323a", c="4a4d58", d="7d818f")
+
+
+@icon("wind_turbine_core")
+def wind_turbine_core():
+    return pixels([
+        "......oooo......",
+        "......oxwo......",
+        "......owvo......",
+        "......owvo......",
+        "......owvo......",
+        "......oxvo......",
+        "......owvo......",
+        "......owvo......",
+        "..kkkkowvokkkk..",
+        ".kHHHHowvoHHHHk.",
+        ".kHLLLowvoLLLLk.",
+        "kkkkkkkkkkkkkkkk",
+        "kLLMMMMMMMMMMMDk",
+        "kLDMMMMMMMMMMDDk",
+        "kMMMMMMMMMMMMMDk",
+        ".kkkkkkkkkkkkkk.",
+    ], o="3a2212", w="a8743f", v="7c5029", x="c99657", **METAL)
+
+
+@icon("crusher_drum")
+def crusher_drum():
+    colors = dict(c="4a78b8", b="2f5690", a="1c3763", **METAL)
+    rows = [["."] * 16 for _ in range(16)]
+
+    for y in range(16):
+        for x in range(16):
+            across, along_axis = x + y - 15, x - y
+
+            if abs(along_axis) <= 8 and abs(across) <= 5:
+                is_edge = abs(across) == 5 or abs(along_axis) >= 7
+                rows[y][x] = "k" if is_edge else "c" if across < -1 else "b" if across < 2 else "a"
+            elif abs(along_axis) <= 13 and abs(across) <= 2:
+                rows[y][x] = "k" if abs(across) == 2 or abs(along_axis) >= 12 else "H" if across < 0 else "M"
+
+    for along_axis, across in ((-5, -2), (0, -3), (5, -2), (-3, 2), (3, 2)):
+        x = (along_axis + across + 15) // 2
+        y = across + 15 - x
+        rows[y][x] = "H"
+        rows[y][x + 1] = "k"
+
+    return pixels(["".join(row) for row in rows], **colors)
+
+
+@icon("crusher_assembly")
+def crusher_assembly():
+    return pixels([
+        "...kk......kk...",
+        "..kHMk....kHMk..",
+        "kkkkkkkkkkkkkkkk",
+        "kHHLLLLLLLLLLMMk",
+        "kkkkkkkkkkkkkkkk",
+        ".kcbbak..kcbbak.",
+        "HkcbbakHHkcbbakH",
+        ".kcHbak..kcHbak.",
+        ".kcbbakHHkcbbak.",
+        "HkcbbakHHkcbbakH",
+        ".kcHbak..kcHbak.",
+        "kkkkkkkkkkkkkkkk",
+        "kHHLLLLLLLLLLMMk",
+        "kkkkkkkkkkkkkkkk",
+        "..kMDk....kMDk..",
+        "...kk......kk...",
+    ], c="4a78b8", b="2f5690", a="1c3763", **METAL)
+
+
+def carbon_block(k, a, b, c, d):
+    return pixels([
+        "....kkk.........",
+        "...kdcck........",
+        "..kdcccbk.......",
+        ".kdcccbbbk......",
+        "kdcccbbbbak.....",
+        "kccccbbbbaak....",
+        ".kbccbbbbaaak...",
+        "..kbbbbbbaaaak..",
+        "...kbbbbbaaaak..",
+        "....kbbbbaaak...",
+        ".....kbbbaakoo..",
+        "......kbbakopqo.",
+        ".......kkkoqpoo.",
+        "..........oopqo.",
+        "............oqpo",
+        ".............oo.",
+    ], o="5a2410", p="c4683a", q="f0a267", k=k, a=a, b=b, c=c, d=d)
+
+
+@icon("raw_carbon_brush")
+def raw_carbon_brush():
+    return carbon_block("29211f", "4d413d", "6b5b55", "897770", "a99790")
+
+
+@icon("carbon_brush")
+def carbon_brush():
+    return carbon_block("0c0c10", "1c1d22", "2b2d34", "3f424b", "686c78")
+
+
+@icon("fluid_pipe_extraction_valve")
+def fluid_pipe_extraction_valve():
+    insertion = ICONS["fluid_pipe_insertion_valve"][0]()
+    image = insertion.copy()
+    arrow = insertion.crop((0, 0, 16, 8)).transpose(Image.FLIP_TOP_BOTTOM)
+    rows = [y for y in range(8) if any(arrow.getpixel((x, y))[3] for x in range(16))]
+    top = [y for y in range(8) if any(insertion.getpixel((x, y))[3] for x in range(16))][0]
+    image.paste((0, 0, 0, 0), (0, 0, 16, 8))
+
+    for y in rows:
+        for x in range(16):
+            red, green, blue, alpha = arrow.getpixel((x, y))
+
+            if alpha:
+                image.putpixel((x, top + y - rows[0]), (min(255, blue + 20), green // 2, red // 2, 255))
+
+    return image
+
+
+BOX = [
+    ".kkkkkkkkkkkkkk.",
+    "kHLLLLLLLLLLLLMk",
+    "kLMMMMMMMMMMMMDk",
+    "kbbbbbbbbbbbbbak",
+    "kbbbbbbbbbbbbbak",
+    "kLMMMMMMMMMMMMDk",
+    "kMDDDDDDDDDDDDDk",
+    ".kkkkkkkkkkkkkk.",
+]
+
+
 @icon("primitive_kinetic_work_box")
 def primitive_kinetic_work_box():
-    face = along(BOX_FRAME @ np.array((0, 1.0, 0)))
-    top = at_frame(BOX_FRAME, (0, 3.2, 0), (0, -3.0, 0))
-    up = BOX_FRAME @ np.array((0, 1.0, 0))
-    return render(
-        work_box(BRASS), rod(top, top + up * 1.4, 2.6, DARK), rod(top, top + up * 6.0, 1.2, IRON, gloss=0.5),
-        Solid(gear(3.2, 0.9, 8, 1.3), BRASS, frame=face, center=top + up * 3.0, gloss=0.2)
-    )
+    return pixels([
+        "......kkkk......",
+        "......kHMk......",
+        "......kLDk......",
+        ".oooooooooooooo.",
+        "oyzoyzoyzoyzoyzo",
+        "oxyoxyoxyoxyoxyo",
+        ".oooooooooooooo.",
+        "......kLDk......",
+        *BOX
+    ], o="4a3010", x="9a7124", y="c79b38", z="f4d878", b="c79b38", a="8a651f", **METAL)
 
 
 @icon("brushed_dc_motor_work_box")
 def brushed_dc_motor_work_box():
-    top = at_frame(BOX_FRAME, (0, 3.2, 0), (0, -3.0, 0))
-    up = BOX_FRAME @ np.array((0, 1.0, 0))
-    return render(
-        work_box(BLUE), rod(top, top + up * 4.6, 3.2, IRON, round_=0.3, gloss=0.35), rod(top + up * 4.4, top + up * 6.0, 3.2, DARK, round_=0.4),
-        tube([(3.0, 3.6, 5), (6.2, 3.0, 5), (6.4, -1.6, 5)], 0.8, RED, level=0.1)
-    )
+    return pixels([
+        "................",
+        "..kkkkkkkkkk....",
+        ".kHkHLkLLkLMk...",
+        ".kLkLLkLMkMMkkkk",
+        ".kLkLMkMMkMDkHMk",
+        ".kMkMMkMDkDDkkkk",
+        ".kDkDDkDDkDDk...",
+        "..kkkkkkkkkkrr..",
+        *BOX[:3],
+        "kbbbbbbyybbbbbak",
+        "kbbbbbyybbbbbbak",
+        *BOX[5:]
+    ], r="b93a30", b="3576b5", a="215089", y="f8e15c", **METAL)
 
 
 def draw(name):
