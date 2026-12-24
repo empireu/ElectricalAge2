@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "org.eln2.mc.gametest.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "MixinWindow"
+  ],
+  "minVersion": "0.8"
+}

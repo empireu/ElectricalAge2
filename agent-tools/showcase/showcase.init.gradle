@@ -1,6 +1,7 @@
 // Runs the client with the showcase in its own game directory, needs a JDK 17 in JAVA_HOME:
 // gradlew runClient -I agent-tools/showcase/showcase.init.gradle -Pshowcase=drivetrain -PshowcaseDirectory=C:/somewhere
-// Add -PshowcaseTerrain=1 for the scenes that need a normal world:
+// Add -PshowcaseTerrain=1 for the scenes that need a normal world.
+// The game starts minimized, add -PshowcaseWindow=1 to see it:
 allprojects {
     afterEvaluate { project ->
         if (!project.hasProperty('showcase')) {
@@ -19,6 +20,12 @@ allprojects {
         }
 
         client.args '--width', '1280', '--height', '720'
+
+        def isMinimized = !project.hasProperty('showcaseWindow')
+
+        if (isMinimized) {
+            client.args '--mixin.config', 'eln2.showcase.mixins.json'
+        }
 
         project.gradle.taskGraph.beforeTask { task ->
             if (task.name != 'runClient') {
@@ -52,6 +59,13 @@ allprojects {
                 'enableVsync:false',
                 ''
             ].join('\n')
+
+            // The loading window of Forge is always visible and takes the focus:
+            def loaderOptions = new File(directory, 'config/fml.toml')
+            def loaderText = loaderOptions.exists() ? loaderOptions.text : 'earlyWindowControl = true\n'
+
+            loaderOptions.parentFile.mkdirs()
+            loaderOptions.text = loaderText.replaceAll(/(?m)^earlyWindowControl = \w+/, "earlyWindowControl = ${!isMinimized}")
         }
     }
 }

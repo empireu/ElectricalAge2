@@ -2,9 +2,11 @@ package org.eln2.mc.gametest.showcase
 
 import net.minecraft.client.CameraType
 import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen
 import net.minecraft.client.gui.screens.inventory.BookViewScreen
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.registries.Registries
@@ -17,6 +19,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.decoration.ArmorStand
+import net.minecraft.world.item.CreativeModeTab
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.entity.item.ItemEntity
 import net.minecraft.world.item.Items
@@ -46,6 +49,7 @@ import org.eln2.mc.common.content.HandbookChapter
 import org.eln2.mc.common.content.AlternatorCell
 import org.eln2.mc.common.content.BucketElevatorBlockEntity
 import org.eln2.mc.common.content.BuggyEntity
+import org.eln2.mc.common.content.BuggyPose
 import org.eln2.mc.common.content.ClutchCell
 import org.eln2.mc.common.content.ConveyorBeltBlockEntity
 import org.eln2.mc.common.content.CoolingFanBlockEntity
@@ -95,6 +99,8 @@ import org.eln2.mc.common.content.processing.PhaseChangeModuleBlockEntity
 import org.eln2.mc.gametest.cellAs
 import org.eln2.mc.gametest.graph
 import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
+import org.eln2.mc.common.items.CreativeTabRegistry
+import org.eln2.mc.common.items.ItemCategory
 import org.eln2.mc.mathematics.FacingDirection
 import org.eln2.mc.resource
 import java.util.Locale
@@ -579,6 +585,71 @@ object ShowcaseScenes {
         buildRoad()
     }
 
+    private fun checkView(minecraft: Minecraft, check: (BuggyPose, Float) -> Boolean) {
+        val player = minecraft.player!!
+        val pose = (player.vehicle as BuggyEntity).poseAt(1.0f)
+
+        LOG.info("SHOWCASE BUGGY at ${player.position()} leans $pose, the driver looks ${player.xRot} degrees down")
+
+        check(check(pose, player.xRot)) {
+            "The view of the driver does not follow the buggy"
+        }
+    }
+
+    private val BUGGY_HILL = Scene(
+        "buggy_hill",
+        listOf(
+            Shot("cockpit", Vec3(4.0, 3.0, -4.0), Vec3(4.0, 3.0, 4.0), 60) {
+                drive(it, CameraType.FIRST_PERSON)
+            },
+            Shot("climbing", Vec3(4.0, 4.6, -4.0), Vec3(4.0, 3.0, 4.0), 20) {
+                checkView(it) { pose, view -> pose.pitch > 0.2 && view < -10.0f }
+                drive(it, CameraType.THIRD_PERSON_BACK)
+            },
+            Shot("parked", Vec3(11.0, 2.0, 8.0), Vec3(7.5, 0.8, 5.0), 30, ::stopDriving)
+        )
+    ) {
+        val update = buildRoad()
+
+        for (z in 11..90) {
+            val steps = z - 10
+
+            for (x in 0..11) {
+                for (y in 0 until steps / 2) {
+                    level.setBlockAndUpdate(position(x, y, z), Blocks.STONE.defaultBlockState())
+                }
+
+                if (steps % 2 == 1) {
+                    level.setBlockAndUpdate(position(x, steps / 2, z), Blocks.SMOOTH_STONE_SLAB.defaultBlockState())
+                }
+            }
+        }
+
+        update
+    }
+
+    private val BUGGY_BANK = Scene(
+        "buggy_bank",
+        listOf(
+            Shot("cockpit", Vec3(4.0, 3.0, -4.0), Vec3(4.0, 3.0, 4.0), 60) {
+                drive(it, CameraType.FIRST_PERSON)
+            },
+            Shot("driving", Vec3(4.0, 4.6, -4.0), Vec3(4.0, 3.0, 4.0), 20) {
+                checkView(it) { pose, _ -> pose.roll > 0.15 }
+                drive(it, CameraType.THIRD_PERSON_BACK)
+            },
+            Shot("parked", Vec3(11.0, 2.0, 8.0), Vec3(7.5, 0.8, 5.0), 30, ::stopDriving)
+        )
+    ) {
+        val update = buildRoad()
+
+        for (z in 9..160) {
+            level.setBlockAndUpdate(position(4, 0, z), Blocks.SMOOTH_STONE_SLAB.defaultBlockState())
+        }
+
+        update
+    }
+
     @Volatile
     private var isTravelling = false
 
@@ -619,6 +690,56 @@ object ShowcaseScenes {
                 }
             }
         }
+    }
+
+    @Volatile
+    private var heldTool = 0
+
+    private fun toolShot(name: String, tool: Int, camera: CameraType) =
+        Shot(name, Vec3(4.5, 1.62, 6.0), Vec3(4.5, 1.3, 2.0), 25) {
+            showShooter(it, camera, camera != CameraType.FIRST_PERSON)
+            heldTool = tool
+        }
+
+    private val HAND_TOOLS = Scene(
+        "hand_tools",
+        listOf(
+            toolShot("drill_first_person", 0, CameraType.FIRST_PERSON),
+            toolShot("drill_third_person", 0, CameraType.THIRD_PERSON_FRONT),
+            toolShot("flashlight_first_person", 1, CameraType.FIRST_PERSON),
+            toolShot("flashlight_third_person", 1, CameraType.THIRD_PERSON_FRONT),
+            toolShot("relay_first_person", 2, CameraType.FIRST_PERSON),
+            toolShot("relay_third_person", 2, CameraType.THIRD_PERSON_FRONT),
+            toolShot("anchor_first_person", 3, CameraType.FIRST_PERSON),
+            toolShot("coke_oven_first_person", 4, CameraType.FIRST_PERSON)
+        )
+    ) {
+        floor(9, 9)
+        player.setGameMode(GameType.CREATIVE)
+
+        return@Scene {
+            val name = listOf("drill", "flashlight", "relay", "micro_grid_anchor", "coke_oven")[heldTool]
+            val item = checkNotNull(ForgeRegistries.ITEMS.getValue(resource(name)))
+
+            if (!player.mainHandItem.`is`(item)) {
+                player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack(item))
+            }
+        }
+    }
+
+    private val GRID_POLE = Scene(
+        "grid_pole",
+        listOf(
+            Shot("whole", Vec3(6.6, 3.2, 8.2), Vec3(3.5, 1.4, 3.5), 40) {
+                showShooter(it, CameraType.FIRST_PERSON, true)
+            },
+            Shot("clamp", Vec3(4.9, 3.3, 5.3), Vec3(3.5, 2.5, 3.5), 20)
+        )
+    ) {
+        floor(8, 8)
+        bigBlock(3, 3, checkNotNull(ForgeRegistries.ITEMS.getValue(resource("grid_pass_pole"))))
+
+        return@Scene null
     }
 
     private fun SceneBuilder.buildRoad(): () -> Unit {
@@ -732,6 +853,52 @@ object ShowcaseScenes {
 
     private fun screenShot(name: String, openScreen: (Minecraft) -> Unit) =
         Shot(name, Vec3(2.0, 3.0, 8.0), Vec3(2.0, 0.0, 2.0), 20, openScreen)
+
+    private const val ITEM_SHEETS = 3
+
+    private val ITEMS = Scene(
+        "items",
+        List(ITEM_SHEETS) { page ->
+            screenShot("$page") { minecraft ->
+                val pages = CreativeTabRegistry.createEntries()
+                    .sortedBy { it.category }
+                    .flatMap { it.stacks }
+                    .chunked(ItemSheetScreen.COLUMNS * ItemSheetScreen.ROWS)
+
+                check(pages.size <= ITEM_SHEETS) {
+                    "There are ${pages.size} pages of items"
+                }
+
+                minecraft.setScreen(ItemSheetScreen(pages.getOrNull(page).orEmpty()))
+            }
+        }
+    ) {
+        floor(4, 4)
+        return@Scene null
+    }
+
+    private val CREATIVE_TABS = Scene(
+        "creative_tabs",
+        ItemCategory.entries.map { category ->
+            screenShot(category.id) { minecraft ->
+                val player = minecraft.player!!
+                val screen = CreativeModeInventoryScreen(player, player.connection.enabledFeatures(), false)
+
+                minecraft.setScreen(screen)
+
+                screen.children().filterIsInstance<Button>().firstOrNull { it.message.string == ">" }?.onPress()
+
+                CreativeModeInventoryScreen::class.java
+                    .getDeclaredMethod("selectTab", CreativeModeTab::class.java)
+                    .also { it.isAccessible = true }
+                    .invoke(screen, checkNotNull(CreativeTabRegistry.CATEGORY_TABS[category]).get())
+            }
+        }
+    ) {
+        floor(4, 4)
+        player.setGameMode(GameType.CREATIVE)
+        return@Scene null
+    }
 
     private val TOOLTIPS = Scene(
         "tooltips",
@@ -1859,6 +2026,7 @@ object ShowcaseScenes {
     }
 
     val ALL = listOf(
+        RotationAudit.SCENE,
         DRIVETRAIN,
         WATER_WHEEL,
         PUMPJACK,
@@ -1892,8 +2060,14 @@ object ShowcaseScenes {
         BUCKET_ELEVATOR,
         BUGGY,
         BUGGY_NIGHT,
+        BUGGY_HILL,
+        BUGGY_BANK,
         FLASHLIGHT,
+        HAND_TOOLS,
+        GRID_POLE,
         HANDBOOK,
+        ITEMS,
+        CREATIVE_TABS,
         TOOLTIPS,
         SCREWDRIVER_BOX,
         RECIPE_PAGES,

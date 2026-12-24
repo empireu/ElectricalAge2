@@ -45,6 +45,50 @@ class ShowcaseJeiPlugin : IModPlugin {
 }
 
 /**
+ * Shows a page of [stacks] in a grid, with their ids. The sizes are in pixels of the window.
+ * */
+class ItemSheetScreen(private val stacks: List<ItemStack>) : Screen(Component.empty()) {
+    override fun render(pGuiGraphics: GuiGraphics, pMouseX: Int, pMouseY: Int, pPartialTick: Float) {
+        val pixel = 1.0f / checkNotNull(minecraft).window.guiScale.toFloat()
+        val pose = pGuiGraphics.pose()
+
+        pGuiGraphics.fill(0, 0, width, height, BACKGROUND)
+
+        stacks.forEachIndexed { index, stack ->
+            val left = index % COLUMNS * CELL_WIDTH
+            val top = index / COLUMNS * CELL_HEIGHT
+
+            pose.pushPose()
+            pose.scale(pixel, pixel, pixel)
+            pose.translate(left + (CELL_WIDTH - 16.0f * ITEM_SCALE) / 2.0f, top + 4.0f, 0.0f)
+            pose.scale(ITEM_SCALE, ITEM_SCALE, ITEM_SCALE)
+            pGuiGraphics.renderItem(stack, 0, 0)
+            pose.popPose()
+
+            pose.pushPose()
+            pose.scale(pixel, pixel, pixel)
+
+            val name = checkNotNull(ForgeRegistries.ITEMS.getKey(stack.item)).path
+
+            font.split(Component.literal(name.replace('_', ' ')), CELL_WIDTH - 2).take(2).forEachIndexed { line, text ->
+                pGuiGraphics.drawString(font, text, left + 1, top + 8 + (16 * ITEM_SCALE).toInt() + line * 9, 0xFFFFFF, false)
+            }
+
+            pose.popPose()
+        }
+    }
+
+    companion object {
+        const val COLUMNS = 16
+        const val ROWS = 9
+        private const val CELL_WIDTH = 80
+        private const val CELL_HEIGHT = 80
+        private const val ITEM_SCALE = 3.0f
+        private const val BACKGROUND = 0xFF6B6B6B.toInt()
+    }
+}
+
+/**
  * Shows the tooltips of [stacks] below each other.
  * */
 class TooltipScreen(private val stacks: List<ItemStack>) : Screen(Component.empty()) {
