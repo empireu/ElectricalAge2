@@ -32,7 +32,7 @@
 
     "handbook.eln2.metals.title": "Metals",
     "handbook.eln2.metals.1": "Crushed ore gives more metal.\n\nThree parts of copper and one part of tin make bronze in an alloying smelter.",
-    "handbook.eln2.metals.2": "An electric arc furnace makes 8 steel from 8 iron and 1 coke. It also gets 12 ingots out of 8 raw ores.\n\nIt takes 30 kW and needs 3 graphite electrodes, which slowly burn away.",
+    "handbook.eln2.metals.2": "An electric arc furnace makes 8 steel from 8 iron and 1 coke. It also gets 12 ingots out of 8 raw or crushed ores.\n\nIt takes 30 kW and needs 3 graphite electrodes, which slowly burn away.",
 
     "handbook.eln2.signals.title": "Signals",
     "handbook.eln2.signals.1": "A signal is a voltage from 0 to 100 V on a signal cable. It carries information instead of power.\n\nMany machines have a signal input. Left open, they run at full power.",

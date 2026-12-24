@@ -168,6 +168,25 @@ object ArcFurnaceGameTests {
             .thenSucceed()
     }
 
+    @GameTest(template = ARENA, timeoutTicks = 500)
+    @JvmStatic
+    fun arcFurnaceGetsMoreOutOfCrushedOres(helper: GameTestHelper) {
+        val furnace = helper.placeFurnace()
+
+        helper.connectSource(furnace)
+        furnace.charge(ItemStack(Eln2Ingredients.CRUSHED_COPPER_ORE.get(), 8))
+
+        helper.startSequence()
+            .thenExecuteAfter(300) {
+                furnace.checkOutput(Items.COPPER_INGOT, 12)
+
+                checkThat(furnace.inventory.inputs.all { it.isEmpty }) {
+                    "The remaining ore is ${furnace.inventory.inputs}"
+                }
+            }
+            .thenSucceed()
+    }
+
     @GameTest(template = ARENA, timeoutTicks = 200)
     @JvmStatic
     fun arcFurnaceNeedsElectrodesAndUsesThemUp(helper: GameTestHelper) {

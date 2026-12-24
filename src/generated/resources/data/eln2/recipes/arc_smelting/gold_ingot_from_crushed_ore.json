@@ -1,0 +1,21 @@
+{
+  "type": "eln2:arc_smelting",
+  "duration": 240,
+  "inputItems": [
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:crushed_gold_ore"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 8
+    }
+  ],
+  "result": {
+    "count": 12,
+    "item": "minecraft:gold_ingot"
+  }
+}

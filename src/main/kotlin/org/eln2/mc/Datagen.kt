@@ -2225,6 +2225,16 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             arcSmelting("${ingot.itemID.path}_from_raw_material", 240, ItemStack(ingot, 12), Ingredient.of(ore) to 8)
         }
 
+        listOf(
+            Eln2Ingredients.CRUSHED_IRON_ORE to Items.IRON_INGOT,
+            Eln2Ingredients.CRUSHED_COPPER_ORE to Items.COPPER_INGOT,
+            Eln2Ingredients.CRUSHED_GOLD_ORE to Items.GOLD_INGOT
+        ).forEach { (crushedOre, ingot) ->
+            arcSmelting(
+                "${ingot.itemID.path}_from_crushed_ore", 240, ItemStack(ingot, 12), Ingredient.of(crushedOre.get()) to 8
+            )
+        }
+
         Eln2Ores.ORE_SMELTING_FOR_DATAGEN.forEach { (ore, ingot) ->
             val rawOreItem = ore.rawOreItem.get()
 
