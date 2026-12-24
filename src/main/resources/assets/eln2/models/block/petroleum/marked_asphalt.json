@@ -1,0 +1,8 @@
+{
+    "parent": "minecraft:block/cube_bottom_top",
+    "textures": {
+        "side": "eln2:block/petroleum/asphalt",
+        "bottom": "eln2:block/petroleum/asphalt",
+        "top": "eln2:block/petroleum/marked_asphalt"
+    }
+}

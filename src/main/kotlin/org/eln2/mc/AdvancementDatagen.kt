@@ -203,6 +203,8 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         val oilStruck = reach("oil_struck", crudeOil, Milestone.OilStruck, item("pumpjack"), FrameType.GOAL)
         val diesel = obtain("diesel", oilStruck, item("diesel_bucket"), item("diesel_bottle"))
 
+        obtain("asphalt", diesel, item("asphalt"))
+
         val dieselEngine = reach(
             "diesel_engine", diesel, Milestone.DieselEngineRunning, item("diesel_engine"), FrameType.GOAL
         )

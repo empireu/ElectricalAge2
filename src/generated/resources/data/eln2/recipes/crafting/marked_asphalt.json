@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "A": {
+      "item": "eln2:asphalt"
+    },
+    "W": {
+      "item": "minecraft:white_dye"
+    }
+  },
+  "pattern": [
+    "AAA",
+    "AWA",
+    "AAA"
+  ],
+  "result": {
+    "count": 8,
+    "item": "eln2:marked_asphalt"
+  },
+  "show_notification": true
+}

@@ -1,0 +1,22 @@
+{
+    "variants": {
+        "": [
+            {
+                "model": "eln2:block/petroleum/asphalt",
+                "y": 0
+            },
+            {
+                "model": "eln2:block/petroleum/asphalt",
+                "y": 90
+            },
+            {
+                "model": "eln2:block/petroleum/asphalt",
+                "y": 180
+            },
+            {
+                "model": "eln2:block/petroleum/asphalt",
+                "y": 270
+            }
+        ]
+    }
+}

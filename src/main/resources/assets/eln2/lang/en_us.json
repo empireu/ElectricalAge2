@@ -81,6 +81,8 @@
     "advancements.eln2.diesel.description": "Distill crude oil into naphtha and heavy oil, then heavy oil into diesel and bitumen",
     "advancements.eln2.diesel_engine.title": "Internal Combustion",
     "advancements.eln2.diesel_engine.description": "Fill a diesel engine and turn its shaft until it runs by itself. It needs cooling",
+    "advancements.eln2.asphalt.title": "Road Trip",
+    "advancements.eln2.asphalt.description": "Mix bitumen with sand and gravel. Walking on asphalt is faster",
     "advancements.eln2.alternator.title": "Heavy Current",
     "advancements.eln2.alternator.description": "Build an alternator, which holds its voltage by itself and carries the full power of a diesel engine or steam turbine",
     "advancements.eln2.oil_baron.title": "Oil Baron",
@@ -212,6 +214,8 @@
     "block.eln2.oil_bearing_rock": "Oil-Bearing Rock",
     "block.eln2.oil_seep": "Oil Seep",
     "block.eln2.well_casing": "Well Casing",
+    "block.eln2.asphalt": "Asphalt",
+    "block.eln2.marked_asphalt": "Marked Asphalt",
     "block.eln2.pumpjack": "Pumpjack",
     "block.eln2.diesel_engine": "Diesel Engine",
 

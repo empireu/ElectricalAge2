@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/diesel",
+  "criteria": {
+    "has_asphalt": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:asphalt"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.asphalt.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:asphalt"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.asphalt.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_asphalt"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

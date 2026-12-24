@@ -12,14 +12,18 @@ import net.minecraft.core.particles.DustParticleOptions
 import net.minecraft.tags.BlockTags
 import net.minecraft.util.RandomSource
 import net.minecraft.util.valueproviders.IntProvider
+import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.WorldGenLevel
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.Rotation
 import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.StateDefinition
+import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.world.level.block.state.properties.IntegerProperty
+import net.minecraft.world.level.material.MapColor
 import net.minecraft.world.level.levelgen.Heightmap
 import net.minecraft.world.level.levelgen.feature.Feature
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext
@@ -86,6 +90,36 @@ class OilSeepBlock : Block(
         .strength(0.8f)
         .speedFactor(0.6f)
 )
+
+private fun asphaltProperties() = BlockBehaviour.Properties.copy(Blocks.STONE)
+    .mapColor(MapColor.COLOR_GRAY)
+    .strength(1.5f, 6.0f)
+    .speedFactor(1.25f)
+
+class AsphaltBlock : Block(asphaltProperties())
+
+class MarkedAsphaltBlock : Block(asphaltProperties()) {
+    init {
+        registerDefaultState(defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.Z))
+    }
+
+    override fun createBlockStateDefinition(pBuilder: StateDefinition.Builder<Block, BlockState>) {
+        super.createBlockStateDefinition(pBuilder)
+        pBuilder.add(BlockStateProperties.HORIZONTAL_AXIS)
+    }
+
+    override fun getStateForPlacement(pContext: BlockPlaceContext): BlockState = defaultBlockState()
+        .setValue(BlockStateProperties.HORIZONTAL_AXIS, pContext.horizontalDirection.axis)
+
+    @Suppress("OVERRIDE_DEPRECATION")
+    override fun rotate(pState: BlockState, pRotation: Rotation): BlockState {
+        if (pRotation == Rotation.NONE || pRotation == Rotation.CLOCKWISE_180) {
+            return pState
+        }
+
+        return pState.cycle(BlockStateProperties.HORIZONTAL_AXIS)
+    }
+}
 
 //#endregion
 

@@ -1,0 +1,11 @@
+{
+    "variants": {
+        "axis=z": {
+            "model": "eln2:block/petroleum/marked_asphalt"
+        },
+        "axis=x": {
+            "model": "eln2:block/petroleum/marked_asphalt",
+            "y": 90
+        }
+    }
+}

@@ -52,6 +52,18 @@ object Eln2Petroleum : ContentModule() {
 
     //#endregion
 
+    //#region Asphalt
+
+    val ASPHALT = blockAndItem<Block>("asphalt") { AsphaltBlock() }
+        .withTagDatagen(BlockTags.MINEABLE_WITH_PICKAXE)
+        .withSelfDrop()
+
+    val MARKED_ASPHALT = blockAndItem<Block>("marked_asphalt") { MarkedAsphaltBlock() }
+        .withTagDatagen(BlockTags.MINEABLE_WITH_PICKAXE)
+        .withSelfDrop()
+
+    //#endregion
+
     val MACHINE_PORT_BLOCK: RegistryObject<ForwardingDelegateBlock> = blockOnly("petroleum_machine_port") {
         ForwardingDelegateBlock { MACHINE_PORT_BLOCK_ENTITY }
     }

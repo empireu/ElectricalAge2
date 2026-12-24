@@ -1,16 +1,23 @@
 package org.eln2.mc.gametest
 
 import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
 import net.minecraft.core.registries.Registries
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.resources.ResourceKey
 import net.minecraft.util.RandomSource
 import net.minecraft.util.valueproviders.ConstantInt
+import net.minecraft.world.InteractionHand
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.world.level.levelgen.placement.PlacedFeature
 import net.minecraft.world.level.storage.loot.LootTable
+import net.minecraft.world.phys.BlockHitResult
+import net.minecraft.world.phys.Vec3
 import net.minecraftforge.common.world.ForgeBiomeModifiers
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
@@ -166,8 +173,35 @@ object OilDepositGameTests {
 
     @GameTest(template = ARENA)
     @JvmStatic
+    fun roadMarkingsFollowTheDirectionOfThePlayer(helper: GameTestHelper) {
+        val player = helper.makeMockPlayer()
+
+        mapOf(0.0f to Direction.Axis.Z, 90.0f to Direction.Axis.X).entries.forEachIndexed { index, (yaw, axis) ->
+            val floor = BlockPos(3 + 3 * index, 1, 3)
+
+            player.yRot = yaw
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack(Eln2Petroleum.MARKED_ASPHALT.item.get()))
+            helper.setBlock(floor, Blocks.STONE)
+
+            val absolute = helper.absolutePos(floor)
+            val hit = BlockHitResult(Vec3.atCenterOf(absolute).add(0.0, 0.5, 0.0), Direction.UP, absolute, false)
+
+            player.mainHandItem.useOn(UseOnContext(player, InteractionHand.MAIN_HAND, hit))
+            helper.assertBlockProperty(floor.above(), BlockStateProperties.HORIZONTAL_AXIS, axis)
+        }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
     fun oilBlocksHaveLootTables(helper: GameTestHelper) {
-        listOf(Eln2Petroleum.OIL_BEARING_ROCK, Eln2Petroleum.OIL_SEEP).forEach { block ->
+        listOf(
+            Eln2Petroleum.OIL_BEARING_ROCK,
+            Eln2Petroleum.OIL_SEEP,
+            Eln2Petroleum.ASPHALT,
+            Eln2Petroleum.MARKED_ASPHALT
+        ).forEach { block ->
             checkThat(helper.level.server.lootData.getLootTable(block.get().lootTable) !== LootTable.EMPTY) {
                 "${block.name} has no loot table"
             }

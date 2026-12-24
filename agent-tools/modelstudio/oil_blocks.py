@@ -62,6 +62,50 @@ def seep(seed=5):
     return colors
 
 
+def asphalt(marked, seed=23):
+    random = np.random.default_rng(seed)
+    base = 1.0 + 0.07 * noise(random, 4) + random.uniform(-0.09, 0.09, (SIZE, SIZE))
+    colors = tinted((56, 56, 60), base, levels=0.05)
+    stones = random.uniform(0, 1, (SIZE, SIZE))
+    colors[stones < 0.09] = np.array((92, 91, 92), dtype=float)
+    colors[stones > 0.93] = np.array((38, 38, 42), dtype=float)
+
+    if marked:
+        worn = random.uniform(0, 1, (SIZE, SIZE)) < 0.1
+        stripe = np.zeros((SIZE, SIZE), dtype=bool)
+        stripe[2:14, 7:9] = True
+        colors[stripe] = tinted((222, 214, 190), 1.0 + random.uniform(-0.08, 0.05, (SIZE, SIZE)))[stripe]
+        colors[stripe & worn] = np.array((120, 117, 110), dtype=float)
+
+    return colors
+
+
+def write_json(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=4) + "\n", encoding="utf-8", newline="\n")
+
+
+def save_marked_model():
+    textures = {
+        "side": "eln2:block/petroleum/asphalt",
+        "bottom": "eln2:block/petroleum/asphalt",
+        "top": "eln2:block/petroleum/marked_asphalt",
+    }
+    write_json(
+        ASSETS / "eln2/models/block/petroleum/marked_asphalt.json",
+        {"parent": "minecraft:block/cube_bottom_top", "textures": textures},
+    )
+    model = "eln2:block/petroleum/marked_asphalt"
+    write_json(
+        ASSETS / "eln2/blockstates/marked_asphalt.json",
+        {"variants": {"axis=z": {"model": model}, "axis=x": {"model": model, "y": 90}}},
+    )
+    write_json(
+        ASSETS / "eln2/blockstates/asphalt.json",
+        {"variants": {"": [{"model": "eln2:block/petroleum/asphalt", "y": angle} for angle in (0, 90, 180, 270)]}},
+    )
+
+
 def save(name, colors):
     target = ASSETS / "eln2/textures/block/petroleum" / (name + ".png")
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -84,8 +128,13 @@ if __name__ == "__main__":
     save("oil_seep", seep())
     item("oil_bearing_rock", "oil_bearing_rock")
     item("oil_seep", "oil_seep")
+    save("asphalt", asphalt(False))
+    save("marked_asphalt", asphalt(True))
+    save_marked_model()
+    item("asphalt", "asphalt")
+    item("marked_asphalt", "marked_asphalt")
 
-    names = ["oil_bearing_rock", "oil_bearing_rock_low", "oil_bearing_rock_dry", "oil_seep"]
+    names = ["oil_bearing_rock", "oil_bearing_rock_low", "oil_bearing_rock_dry", "oil_seep", "asphalt", "marked_asphalt"]
     sheet = Image.new("RGB", (len(names) * 200, 200))
 
     for index, name in enumerate(names):
