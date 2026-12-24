@@ -338,7 +338,7 @@
     "block.eln2.diamond_press": "Diamond Press",
     "tooltip.eln2.diamond_press.purpose": "Turns coke into diamonds with enormous pressure and heat",
     "tooltip.eln2.diamond_press.drive": "A shaft at the back builds up the pressure, and electricity heats the coke",
-    "tooltip.eln2.diamond_press.sides": "The diamonds come out on its right side, or into an empty hand",
+    "tooltip.eln2.diamond_press.sides": "The diamonds come out at the top of its right side, or into an empty hand",
     "waila.eln2.diamond_press_status.no_coke": "Needs more coke",
     "waila.eln2.diamond_press_status.output_full": "Output is full",
     "waila.eln2.diamond_press_status.switched_off": "Switched off",

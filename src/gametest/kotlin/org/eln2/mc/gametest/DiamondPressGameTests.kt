@@ -5,6 +5,8 @@ import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
+import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.entity.ChestBlockEntity
 import net.minecraftforge.common.capabilities.ForgeCapabilities
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
@@ -133,6 +135,9 @@ object DiamondPressGameTests {
         helper.placePart(6, 8, GROUND_ITEM)
         source.setSourcePotential(240.0)
         checkConnected(motor, shaft)
+        helper.setBlock(POSITION.east().above(), Blocks.CHEST)
+
+        val chest = helper.getBlockEntity(POSITION.east().above()) as ChestBlockEntity
 
         checkThat(press.cell.connections.contains(shaft.cell())) {
             "The shaft is not connected to the press"
@@ -160,8 +165,8 @@ object DiamondPressGameTests {
                 )
             }
             .thenWaitUntil {
-                checkThat(press.diamonds().count == 1) {
-                    "The progress is ${press.cell.progress}, the status is ${press.status}"
+                checkThat(chest.countItem(Items.DIAMOND) == 1) {
+                    "The progress is ${press.cell.progress}, the status is ${press.status} with ${press.diamonds()}"
                 }
             }
             .thenExecute {

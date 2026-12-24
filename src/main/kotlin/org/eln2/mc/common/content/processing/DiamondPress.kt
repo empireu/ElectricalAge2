@@ -475,7 +475,7 @@ class DiamondPressBlockEntity(pos: BlockPos, state: BlockState) :
         if (level!!.gameTime % DELIVERY_INTERVAL == 0L) {
             inventory.deliverItems(
                 level!!,
-                blockPos.relative(outputSide),
+                blockPos.above().relative(outputSide),
                 outputSide,
                 listOf(DiamondPressInventory.OUTPUT_SLOT)
             )
