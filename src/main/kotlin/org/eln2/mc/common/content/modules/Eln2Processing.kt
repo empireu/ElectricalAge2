@@ -245,6 +245,11 @@ object Eln2Processing : ContentModule() {
                 SimpleBigBlockEntityVisual(ctx, be, pt, FlwModels.ELECTROLYSIS)}
             ) { true }
         )
+
+        VisualizerRegistry.setVisualizer(
+            MINING_RIG_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::MiningRigBlockEntityVisual) { true }
+        )
     }
 
     override fun registerBlockEntityRenderers(event: EntityRenderersEvent.RegisterRenderers) {
@@ -275,6 +280,11 @@ object Eln2Processing : ContentModule() {
 
         event.registerBlockEntityRenderer(
             ELECTROLYSIS_MAIN_BLOCK_ENTITY.get(),
+            DummyBlockEntityRendererProvider()
+        )
+
+        event.registerBlockEntityRenderer(
+            MINING_RIG_BLOCK_ENTITY.get(),
             DummyBlockEntityRendererProvider()
         )
     }
@@ -974,6 +984,46 @@ object Eln2Processing : ContentModule() {
     )
 
     val VACUUM_SEALING_MENU = menu("vacuum_sealing", ::VacuumSealingMenu)
+
+    //#endregion
+
+    //#region Mining Rig
+
+    val MINING_RIG_OPTIONS = MiningRigOptions(
+        ratedPower = Quantity(5.0, KILO * WATT),
+        inputResistance = Quantity(0.1, OHM),
+        inputCapacitance = Quantity(0.01, FARAD),
+        minEquivalentResistance = Quantity(8.0, OHM),
+        breakdownPotential = Quantity(600.0, VOLT),
+        baseEnergy = Quantity(10.0, KILO * JOULE),
+        energyPerHardness = Quantity(5.0, KILO * JOULE),
+        energyPerMeter = Quantity(1.0, KILO * JOULE),
+        retractionEnergy = Quantity(2.0, KILO * JOULE),
+        radius = 5,
+        ratedAngularVelocity = Quantity(12.0, RADIAN_PER_SECOND)
+    )
+
+    val MINING_RIG_CELL = cellMemoize("mining_rig") {
+        val electricalMap = directionPoleMapPlanar(Base6Direction3d.Left, Base6Direction3d.Right)
+        val signalMap = monopolarMapPlanar(Base6Direction3d.Back)
+
+        CellFactory {
+            MiningRigCell(it, electricalMap, signalMap, MINING_RIG_OPTIONS)
+        }
+    }
+
+    val MINING_RIG_BLOCK = blockOnly("mining_rig", ::MiningRigBlock).withSelfDrop()
+
+    val MINING_RIG_BLOCK_ENTITY = blockEntityOnly("mining_rig", MINING_RIG_BLOCK, ::MiningRigBlockEntity)
+
+    val MINING_RIG_DELEGATE_MAP = defineDelegateMap("mining_rig") {
+        delegate(0, 1, 0, AABB(0.05, 0.0, 0.05, 0.95, 1.0, 0.95))
+        delegate(0, 2, 0, AABB(0.05, 0.0, 0.05, 0.95, 1.0, 0.95))
+    }
+
+    val MINING_RIG_BLOCK_ITEM = blockItemOnly("mining_rig") {
+        BigBlockItem(MINING_RIG_DELEGATE_MAP.value, MINING_RIG_BLOCK.get())
+    }
 
     //#endregion
 }

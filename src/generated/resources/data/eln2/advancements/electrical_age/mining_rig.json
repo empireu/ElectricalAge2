@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/circuit",
+  "criteria": {
+    "has_mining_rig": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:mining_rig"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.mining_rig.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:mining_rig"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.mining_rig.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_mining_rig"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -334,6 +334,36 @@ class WellCasingBlock : RotatedPillarBlock(
     }
 }
 
+class WellCasingHandler(private val changed: () -> Unit) : ItemStackHandler(1) {
+    override fun isItemValid(slot: Int, stack: ItemStack) = stack.`is`(Eln2Petroleum.WELL_CASING.item.get())
+
+    override fun onContentsChanged(slot: Int) = changed()
+
+    fun insertFrom(player: Player, hand: InteractionHand): InteractionResult {
+        val stack = player.getItemInHand(hand)
+
+        if (!isItemValid(0, stack)) {
+            return InteractionResult.PASS
+        }
+
+        if (player.level().isClientSide) {
+            return InteractionResult.SUCCESS
+        }
+
+        val remaining = insertItem(0, stack.copy(), false)
+
+        if (remaining.count == stack.count) {
+            return InteractionResult.CONSUME
+        }
+
+        if (!player.abilities.instabuild) {
+            player.setItemInHand(hand, remaining)
+        }
+
+        return InteractionResult.SUCCESS
+    }
+}
+
 object WellBore {
     fun findBottom(level: Level, top: BlockPos): BlockPos {
         val position = top.mutable()
@@ -604,7 +634,7 @@ class PumpjackBlock : UprightHorizontalDirectionCellBlock<PumpjackCell>() {
         val blockEntity = pLevel.getBlockEntity(pPos) as? PumpjackBlockEntity
             ?: return InteractionResult.PASS
 
-        return blockEntity.insertCasings(pPlayer, pHand)
+        return blockEntity.casings.insertFrom(pPlayer, pHand)
     }
 
     @Suppress("OVERRIDE_DEPRECATION")
@@ -645,13 +675,9 @@ class PumpjackBlockEntity(pos: BlockPos, state: BlockState) :
 
     val tank = MultipleFractionalFluidTank(Eln2Petroleum.PUMPJACK_OPTIONS.tankCapacity, true)
 
-    val casings = object : ItemStackHandler(1) {
-        override fun isItemValid(slot: Int, stack: ItemStack) = stack.`is`(Eln2Petroleum.WELL_CASING.item.get())
-
-        override fun onContentsChanged(slot: Int) {
-            setChanged()
-            well.requestScan()
-        }
+    val casings = WellCasingHandler {
+        setChanged()
+        well.requestScan()
     }
 
     val well = PumpjackWell(this)
@@ -682,31 +708,7 @@ class PumpjackBlockEntity(pos: BlockPos, state: BlockState) :
         pPlayer: Player,
         pHand: InteractionHand,
         pHit: BlockHitResult
-    ) = insertCasings(pPlayer, pHand)
-
-    fun insertCasings(player: Player, hand: InteractionHand): InteractionResult {
-        val stack = player.getItemInHand(hand)
-
-        if (!casings.isItemValid(0, stack)) {
-            return InteractionResult.PASS
-        }
-
-        if (level!!.isClientSide) {
-            return InteractionResult.SUCCESS
-        }
-
-        val remaining = casings.insertItem(0, stack.copy(), false)
-
-        if (remaining.count == stack.count) {
-            return InteractionResult.CONSUME
-        }
-
-        if (!player.abilities.instabuild) {
-            player.setItemInHand(hand, remaining)
-        }
-
-        return InteractionResult.SUCCESS
-    }
+    ) = casings.insertFrom(pPlayer, pHand)
 
     @ClientOnly
     override val clientSidePacketHandlerLazy = createClientSideHandler()

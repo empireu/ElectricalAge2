@@ -307,6 +307,11 @@ object FlwModels {
 
     //#endregion
 
+    val MINING_RIG_TOWER = partialBlock("mining_rig/tower")
+    val MINING_RIG_HEAD = partialBlock("mining_rig/head")
+    val MINING_RIG_STRING = partialBlock("mining_rig/string")
+    val MINING_RIG_CABLE = partialBlock("mining_rig/cable")
+
     val ELECTROLYSIS = partialBlock("electrolysis_main/electrolysis_main")
 
     val PRIMITIVE_DC_TO_DC_CONVERTER = partialBlock("primitive_dc_to_dc_converter/primitive_dc_to_dc_converter")

@@ -9,6 +9,7 @@ import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.state.BlockBehaviour
+import net.minecraftforge.common.Tags
 import net.minecraftforge.registries.RegistryObject
 import org.ageseries.libage.utils.addUnique
 import org.eln2.mc.DEBUGGER_BREAK
@@ -137,6 +138,7 @@ object Eln2Ores : ContentModule() {
         }
 
         return BasicOreRegistryItem(rawOreItem, oreBlock, oreBlockItem, deepslateOreBlock, deepslateOreBlockItem)
+            .withMiningTagDatagen(Tags.Blocks.ORES)
     }
 
     //#endregion

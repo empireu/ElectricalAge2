@@ -166,6 +166,7 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
 
         obtain("controller", circuit, item("signal_pid"))
         obtain("alternator", circuit, item("alternator"))
+        obtain("mining_rig", circuit, item("mining_rig"))
 
         reach(
             "steam_turbine", circuit, Milestone.SteamTurbineRunning, item("steam_turbine"), FrameType.GOAL,

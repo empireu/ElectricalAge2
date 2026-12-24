@@ -5,6 +5,7 @@ import net.minecraft.client.gui.screens.advancements.AdvancementsScreen
 import net.minecraft.core.BlockPos
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.Vec3
@@ -19,6 +20,7 @@ import org.eln2.mc.common.content.DieselEngineBlockEntity
 import org.eln2.mc.common.content.FlywheelCell
 import org.eln2.mc.common.content.FuelBurnerBlockEntity
 import org.eln2.mc.common.content.HandCrankCell
+import org.eln2.mc.common.content.MiningRigBlockEntity
 import org.eln2.mc.common.content.OilReservoir
 import org.eln2.mc.common.content.PumpjackBlockEntity
 import org.eln2.mc.common.content.VoltageSourceCell
@@ -179,6 +181,37 @@ object ShowcaseScenes {
         return@Scene null
     }
 
+    private val MINING_RIG = Scene(
+        "mining_rig",
+        listOf(
+            Shot("overview", Vec3(8.6, 2.6, 9.6), Vec3(5.5, 1.3, 5.5), 60),
+            Shot("behind", Vec3(3.4, 2.4, 2.2), Vec3(5.5, 1.3, 5.5), 30),
+            Shot("raised", Vec3(7.8, 2.0, 8.0), Vec3(5.5, 1.5, 5.5), 30)
+        )
+    ) {
+        floor(12, 12)
+
+        level.setBlockAndUpdate(position(5, -1, 5), Blocks.DEEPSLATE.defaultBlockState())
+        level.setBlockAndUpdate(position(5, 0, 4), Blocks.CHEST.defaultBlockState())
+        bigBlock(5, 5, Eln2Processing.MINING_RIG_BLOCK_ITEM.get())
+
+        val rig = level.getBlockEntity(position(5, 0, 5)) as MiningRigBlockEntity
+
+        rig.casings.insertItem(0, ItemStack(Eln2Petroleum.WELL_CASING.item.get(), 32), false)
+
+        val source = part(3, 5, Eln2BasicComponents.VOLTAGE_SOURCE_PART, FacingDirection.EAST)
+
+        part(4, 5, WIRE)
+        part(6, 5, WIRE)
+        part(7, 5, Eln2BasicComponents.GROUND_PART)
+
+        source.graph().runSuspended {
+            source.cellAs<VoltageSourceCell>().voltageSource.source.potential = 240.0
+        }
+
+        return@Scene null
+    }
+
     private val FUEL_BURNER = Scene(
         "fuel_burner",
         listOf(
@@ -306,5 +339,5 @@ object ShowcaseScenes {
 
     private const val SEARCH_RADIUS = 11
 
-    val ALL = listOf(DRIVETRAIN, PUMPJACK, DIESEL_ENGINE, ALTERNATOR, FUEL_BURNER, ADVANCEMENTS, DEPOSIT)
+    val ALL = listOf(DRIVETRAIN, PUMPJACK, DIESEL_ENGINE, ALTERNATOR, MINING_RIG, FUEL_BURNER, ADVANCEMENTS, DEPOSIT)
 }
