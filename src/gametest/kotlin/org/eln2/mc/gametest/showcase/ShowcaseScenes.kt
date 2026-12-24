@@ -7,12 +7,14 @@ import net.minecraft.client.gui.screens.inventory.BookViewScreen
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.world.Difficulty
+import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.GameType
+import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.CropBlock
@@ -53,6 +55,7 @@ import org.eln2.mc.common.content.modules.Eln2BasicComponents
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2HeatGenerators
 import org.eln2.mc.common.content.modules.Eln2Ingredients
+import org.eln2.mc.common.content.modules.Eln2InventoryPower
 import org.eln2.mc.common.content.modules.Eln2Kinetic
 import org.eln2.mc.common.content.modules.Eln2Petroleum
 import org.eln2.mc.common.content.modules.Eln2PowerDevices
@@ -495,9 +498,14 @@ object ShowcaseScenes {
             "The buggy only drove to ${vehicle.position()}"
         }
 
+        check(!minecraft.options.keyLeft.isDown || vehicle.yRot < -10.0f) {
+            "The buggy did not turn left, it faces ${vehicle.yRot} degrees"
+        }
+
         isDriving = false
         minecraft.options.cameraType = CameraType.FIRST_PERSON
         minecraft.options.keyUp.isDown = false
+        minecraft.options.keyLeft.isDown = false
     }
 
     private const val BUGGY_MIN_DISTANCE = 25.0
@@ -513,9 +521,81 @@ object ShowcaseScenes {
             Shot("cockpit", Vec3(4.0, 3.0, -4.0), Vec3(4.0, 2.6, 4.0), 40) {
                 drive(it, CameraType.FIRST_PERSON)
             },
+            Shot("turning", Vec3(4.0, 4.6, -4.0), Vec3(4.0, 3.0, 4.0), 18) {
+                drive(it, CameraType.THIRD_PERSON_BACK)
+                it.options.keyLeft.isDown = true
+            },
             Shot("parked", Vec3(11.0, 2.0, 8.0), Vec3(7.5, 0.8, 5.0), 30, ::stopDriving)
         )
     ) {
+        buildRoad()
+    }
+
+    private val BUGGY_NIGHT = Scene(
+        "buggy_night",
+        listOf(
+            Shot("driving", Vec3(4.0, 4.6, -4.0), Vec3(4.0, 3.0, 4.0), 50) {
+                drive(it, CameraType.THIRD_PERSON_BACK)
+            },
+            Shot("cockpit", Vec3(4.0, 3.0, -4.0), Vec3(4.0, 2.6, 4.0), 40) {
+                drive(it, CameraType.FIRST_PERSON)
+            },
+            Shot("parked", Vec3(11.0, 2.0, 8.0), Vec3(7.5, 0.8, 5.0), 30, ::stopDriving)
+        )
+    ) {
+        level.dayTime = 18000L
+
+        for (z in 10..150 step 10) {
+            level.setBlockAndUpdate(position(-1, 0, z), Blocks.OAK_FENCE.defaultBlockState())
+            level.setBlockAndUpdate(position(12, 0, z), Blocks.OAK_FENCE.defaultBlockState())
+        }
+
+        buildRoad()
+    }
+
+    @Volatile
+    private var isTravelling = false
+
+    private val FLASHLIGHT = Scene(
+        "flashlight",
+        listOf(
+            Shot("before", Vec3(6.0, 1.62, 11.0), Vec3(6.0, 1.0, 2.0), 80),
+            Shot("after", Vec3(6.0, 1.62, 11.0), Vec3(6.0, 1.0, 2.0), 260) {
+                isTravelling = true
+            }
+        )
+    ) {
+        floor(12, 12)
+
+        for (x in 2..10 step 4) {
+            level.setBlockAndUpdate(position(x, 0, 2), Blocks.STONE_BRICKS.defaultBlockState())
+            level.setBlockAndUpdate(position(x, 1, 2), Blocks.CHISELED_STONE_BRICKS.defaultBlockState())
+        }
+
+        level.dayTime = 18000L
+        player.setGameMode(GameType.CREATIVE)
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack(Eln2Tools.FLASHLIGHT.get()))
+        player.inventory.setItem(10, Eln2InventoryPower.LEAD_ACID_POWER_CELL.get().createStack())
+
+        val start = Vec3.atLowerCornerOf(position(0, 0, 0)).add(6.0, 0.0, 11.0)
+        var travelTicks = 0
+
+        return@Scene {
+            if (isTravelling) {
+                travelTicks++
+
+                if (travelTicks == 5) {
+                    player.teleportTo(checkNotNull(level.server.getLevel(Level.NETHER)), 0.5, 100.0, 0.5, 0.0f, 0.0f)
+                }
+
+                if (travelTicks == 100) {
+                    player.teleportTo(level, start.x, start.y, start.z, 180.0f, 5.0f)
+                }
+            }
+        }
+    }
+
+    private fun SceneBuilder.buildRoad(): () -> Unit {
         for (x in 0..11) {
             for (z in -6..160) {
                 val block = if (x == 6) {
@@ -564,7 +644,7 @@ object ShowcaseScenes {
 
         var ticks = 0
 
-        return@Scene {
+        return {
             if (isDriving && player.vehicle == null) {
                 player.setGameMode(GameType.CREATIVE)
                 player.startRiding(driven, true)
@@ -1216,6 +1296,8 @@ object ShowcaseScenes {
         EXOSKELETON,
         BUCKET_ELEVATOR,
         BUGGY,
+        BUGGY_NIGHT,
+        FLASHLIGHT,
         HANDBOOK,
         ADVANCEMENTS,
         DEPOSIT

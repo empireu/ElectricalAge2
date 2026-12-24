@@ -5,6 +5,7 @@ import com.mojang.math.Axis
 import dev.engine_room.flywheel.lib.model.baked.PartialModel
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
+import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.RenderType
 import net.minecraft.client.renderer.entity.EntityRenderer
@@ -49,6 +50,7 @@ import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.level.ClipContext
 import net.minecraft.world.level.GameRules
 import net.minecraft.world.level.Level
+import net.minecraft.world.level.LightLayer
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.gameevent.GameEvent
@@ -62,6 +64,8 @@ import net.minecraftforge.fluids.capability.templates.FluidTank
 import org.ageseries.libage.data.*
 import org.eln2.mc.ClientOnly
 import org.eln2.mc.OnServerThread
+import org.eln2.mc.client.dynamicLight.DynamicLightManager
+import org.eln2.mc.client.dynamicLight.DynamicLightSource
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.common.content.modules.Eln2Petroleum
 import org.eln2.mc.common.fluids.foundation.FluidFuelManager
@@ -248,6 +252,9 @@ open class BuggyEntity(type: EntityType<out BuggyEntity>, level: Level) : Entity
     @ClientOnly
     private var sound: BuggyEngineSound? = null
 
+    @ClientOnly
+    private var headlight: DynamicLightSource? = null
+
     init {
         blocksBuilding = true
         setMaxUpStep(1.0f)
@@ -379,7 +386,6 @@ open class BuggyEntity(type: EntityType<out BuggyEntity>, level: Level) : Entity
             turnedDegrees = yawChange.toFloat()
             yRot += turnedDegrees
             setPos(position().lerp(interpolationTarget, fraction))
-            setRot(yRot, xRot)
             interpolationSteps--
         }
     }
@@ -487,7 +493,66 @@ open class BuggyEntity(type: EntityType<out BuggyEntity>, level: Level) : Entity
     }
 
     @ClientOnly
+    private fun updateHeadlight() {
+        val level = level() as ClientLevel
+        val position = BlockPos.containing(x, y + 1.0, z)
+
+        val brightness = max(
+            level.getBrightness(LightLayer.BLOCK, position).toFloat(),
+            level.getBrightness(LightLayer.SKY, position) * level.getSkyDarken(1.0f)
+        )
+
+        val threshold = if (headlight == null) {
+            HEADLIGHT_ON_BRIGHTNESS
+        }
+        else {
+            HEADLIGHT_OFF_BRIGHTNESS
+        }
+
+        val isNeeded = isEngineRunning && brightness < threshold
+
+        if (isNeeded && headlight == null) {
+            headlight = DynamicLightManager.createLightSource(
+                poseUpdater = ::headlightPose,
+                intensity = HEADLIGHT_INTENSITY,
+                range = HEADLIGHT_RANGE,
+                halfAngleDeg = HEADLIGHT_ANGLE,
+                ownerEntity = this
+            )
+        }
+
+        if (!isNeeded) {
+            removeHeadlight()
+        }
+    }
+
+    @ClientOnly
+    private fun headlightPose(partialTick: Float): Pair<Vec3, Vec3> {
+        val yaw = Math.toRadians(getViewYRot(partialTick).toDouble())
+        val slope = Mth.lerp(partialTick.toDouble(), previousPitch, pitch)
+        val direction = Vec3(-sin(yaw), 0.0, cos(yaw))
+
+        return Pair(
+            getPosition(partialTick).add(direction.scale(HEADLIGHT_DEPTH)).add(0.0, HEADLIGHT_HEIGHT, 0.0),
+            direction.add(0.0, tan(slope) - HEADLIGHT_DROP, 0.0).normalize()
+        )
+    }
+
+    @ClientOnly
+    private fun removeHeadlight() {
+        headlight?.let { DynamicLightManager.removeLightSource(it) }
+        headlight = null
+    }
+
+    override fun onClientRemoval() {
+        super.onClientRemoval()
+        removeHeadlight()
+    }
+
+    @ClientOnly
     private fun clientEffects(controls: BuggyControls?) {
+        updateHeadlight()
+
         if (isEngineRunning) {
             if (sound?.isStopped != false) {
                 sound = BuggyEngineSound(this).also { Minecraft.getInstance().soundManager.queueTickingSound(it) }
@@ -771,6 +836,14 @@ open class BuggyEntity(type: EntityType<out BuggyEntity>, level: Level) : Entity
         private const val MIN_PITCH_RUN = 0.15
         private const val MAX_PITCH = 0.6
         private const val HINT_TICKS = 60
+        private const val HEADLIGHT_ON_BRIGHTNESS = 7.0f
+        private const val HEADLIGHT_OFF_BRIGHTNESS = 9.0f
+        private const val HEADLIGHT_INTENSITY = 1.0f
+        private const val HEADLIGHT_RANGE = 40.0f
+        private const val HEADLIGHT_ANGLE = 32.0f
+        private const val HEADLIGHT_DEPTH = 1.4
+        private const val HEADLIGHT_HEIGHT = 0.6
+        private const val HEADLIGHT_DROP = 0.06
         private const val TRUNK = "trunk"
         private const val FUEL_ENERGY = "fuelEnergy"
         private val EXHAUST_POSITION = Vec3(0.45, 0.5, -1.6)
