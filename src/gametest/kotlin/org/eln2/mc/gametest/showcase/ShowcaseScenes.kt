@@ -607,9 +607,11 @@ object ShowcaseScenes {
         listOf(
             Shot("cockpit", Vec3(4.0, 3.0, -4.0), Vec3(4.0, 3.0, 4.0), 60) {
                 drive(it, CameraType.FIRST_PERSON)
+                DrivingViewRecorder.start()
             },
             Shot("climbing", Vec3(4.0, 4.6, -4.0), Vec3(4.0, 3.0, 4.0), 20) {
                 checkView(it) { pose, view -> pose.pitch > 0.2 && view < -10.0f }
+                DrivingViewRecorder.finish("buggy_hill")
                 drive(it, CameraType.THIRD_PERSON_BACK)
             },
             Shot("parked", Vec3(11.0, 2.0, 8.0), Vec3(7.5, 0.8, 5.0), 30, ::stopDriving)
@@ -639,9 +641,11 @@ object ShowcaseScenes {
         listOf(
             Shot("cockpit", Vec3(4.0, 3.0, -4.0), Vec3(4.0, 3.0, 4.0), 60) {
                 drive(it, CameraType.FIRST_PERSON)
+                DrivingViewRecorder.start()
             },
             Shot("driving", Vec3(4.0, 4.6, -4.0), Vec3(4.0, 3.0, 4.0), 20) {
                 checkView(it) { pose, _ -> pose.roll > 0.15 }
+                DrivingViewRecorder.finish("buggy_bank")
                 drive(it, CameraType.THIRD_PERSON_BACK)
             },
             Shot("parked", Vec3(11.0, 2.0, 8.0), Vec3(7.5, 0.8, 5.0), 30, ::stopDriving)

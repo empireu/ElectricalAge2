@@ -13,7 +13,8 @@
   "client": [
     "MixinDebugRenderer",
     "client.MixinItemInHandRenderer",
-    "client.MixinLevelRenderer"
+    "client.MixinLevelRenderer",
+    "client.MixinLocalPlayer"
   ],
   "minVersion": "0.8"
 }
