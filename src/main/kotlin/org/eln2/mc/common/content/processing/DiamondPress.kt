@@ -621,9 +621,7 @@ class DiamondPressBlockEntityVisual(
             .setChanged()
 
         rotor.toMachineFrame()
-            .translate(0.5, 0.5, 0.0)
-            .rotateZ(-rotation.update().toFloat())
-            .translate(-0.5, -0.5, 0.0)
+            .turnWithShaft(Direction.NORTH, rotation.update())
             .setChanged()
 
         needle.toMachineFrame()

@@ -573,9 +573,7 @@ class HarvesterBlockEntityVisual(
         val boomAngle = boomRotation.update()
 
         shaft.toMachineFrame()
-            .translate(0.5, 0.5, 0.0)
-            .rotateZ(shaftRotation.update().toFloat())
-            .translate(-0.5, -0.5, 0.0)
+            .turnWithShaft(Direction.NORTH, shaftRotation.update())
             .setChanged()
 
         head.toBoomFrame(boomAngle).setChanged()

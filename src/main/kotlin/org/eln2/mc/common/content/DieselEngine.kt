@@ -694,9 +694,7 @@ class DieselEngineBlockEntityVisual(
             .setChanged()
 
         flywheel.toMachineFrame()
-            .translate(0.5, 0.5, 0.0)
-            .rotateZ(-angle.toFloat())
-            .translate(-0.5, -0.5, 0.0)
+            .turnWithShaft(Direction.SOUTH, angle)
             .toModelFrame()
             .setChanged()
 

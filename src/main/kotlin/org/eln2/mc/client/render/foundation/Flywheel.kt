@@ -1632,6 +1632,15 @@ abstract class AnimatedMachineVisual<TBlockEntity : BlockEntity>(
         .rotateToFace(facing)
         .uncenter()
 
+    protected fun TransformedInstance.turnWithShaft(shaftEnd: Direction, angle: Double): TransformedInstance {
+        val inwards = shaftEnd.opposite.step()
+
+        return this
+            .center()
+            .rotate(Quaternionf().rotationAxis(angle.toFloat(), inwards))
+            .uncenter()
+    }
+
     override fun beginFrame(context: DynamicVisual.Context?) {
         pose()
     }
