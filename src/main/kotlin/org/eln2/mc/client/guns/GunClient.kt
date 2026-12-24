@@ -48,7 +48,6 @@ object GunClient {
     private const val NANOSECOND = 1e-9
     private const val MAXIMUM_FRAME_TIME = 0.1
     private const val SCOPE_THRESHOLD = 0.85
-    private const val SEQUENCE_SHAKE = 0.35
     private const val NO_SEQUENCE = -1
 
     val MENU = KeyMapping(
@@ -159,7 +158,6 @@ object GunClient {
 
         if (sequenceTicks != NO_SEQUENCE) {
             sequenceTicks++
-            recoil.shake(SEQUENCE_SHAKE * sequenceTicks / gun.options.sequenceTicks)
 
             if (sequenceTicks >= gun.options.sequenceTicks) {
                 sequenceTicks = NO_SEQUENCE
