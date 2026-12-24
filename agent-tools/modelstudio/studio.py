@@ -233,6 +233,9 @@ class Model:
                     continue
 
                 for face, (axis, side) in SIDES.items():
+                    if face in first.omit or face in second.omit:
+                        continue
+
                     a = first.high[axis] if side else first.low[axis]
                     b = second.high[axis] if side else second.low[axis]
                     across = [i for i in range(3) if i != axis]
@@ -405,3 +408,26 @@ def item_model(name, parent):
     """Writes an item model that shows a block model. Run item_display.py afterwards if it lists the item."""
     target = ASSETS / "eln2/models/item" / (name + ".json")
     target.write_text('{\n    "parent": "eln2:block/' + parent + '"\n}\n', encoding="utf-8", newline="\n")
+
+
+def facing_blockstate(name, model, lit_model=None, faces_player=True):
+    """Writes the block states of a machine whose model has its front in the south, with an optional model for lit=true.
+
+    The facing of vanilla machines is their front. Cell blocks store the view of the player instead, which is their back.
+    """
+    variants = {}
+    first = 180 if faces_player else 0
+
+    for index, facing in enumerate(("north", "east", "south", "west")):
+        angle = (first + 90 * index) % 360
+        turn = {"y": angle} if angle else {}
+
+        if lit_model is None:
+            variants[f"facing={facing}"] = {"model": f"eln2:block/{model}", **turn}
+            continue
+
+        for lit, path in (("false", model), ("true", lit_model)):
+            variants[f"facing={facing},lit={lit}"] = {"model": f"eln2:block/{path}", **turn}
+
+    target = ASSETS / "eln2/blockstates" / (name + ".json")
+    target.write_text(json.dumps({"variants": variants}, indent=4) + "\n", encoding="utf-8", newline="\n")
