@@ -453,10 +453,23 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .define('E', Items.ENDER_PEARL)
             .define('C', Eln2Ingredients.PRIMITIVE_CIRCUIT.get())
             .define('F', Eln2Ingredients.MACHINE_FRAME.get())
-            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .define('P', taggedIngredient(Eln2Ingredients.STEEL_PLATE.get()))
             .define('D', Items.DIAMOND)
             .unlockedBy("has_ender_pearl", has(Items.ENDER_PEARL))
             .save(pWriter, resource("crafting/transporter"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.ARC_FURNACE_BLOCK_ITEM.get())
+            .pattern("PCP")
+            .pattern("KFK")
+            .pattern("IBI")
+            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .define('C', Eln2Ingredients.PRIMITIVE_CIRCUIT.get())
+            .define('K', Eln2Ingredients.COPPER_COIL.get())
+            .define('F', Eln2Ingredients.MACHINE_FRAME.get())
+            .define('I', Items.IRON_BLOCK)
+            .define('B', Items.BLAST_FURNACE)
+            .unlockedBy("has_graphite_electrode", has(Eln2Processing.GRAPHITE_ELECTRODE.get()))
+            .save(pWriter, resource("crafting/arc_furnace"))
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Eln2PowerDevices.TRANSPORTER_CARD.get())
             .requires(Items.PAPER)
@@ -2001,6 +2014,59 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
         LOG.info("Generated manual recipes.")
     }
 
+    private fun buildArcSmeltingRecipes(pWriter: Consumer<FinishedRecipe?>) {
+        fun arcSmelting(name: String, duration: Int, output: ItemStack, vararg inputs: Pair<Ingredient, Int>) {
+            val builder = AlloyingRecipe.Builder(Eln2Processing.ARC_SMELTING_RECIPE)
+                .withOutput(output)
+                .withDuration(duration)
+                .unlockedBy("has_arc_furnace", has(Eln2Processing.ARC_FURNACE_BLOCK_ITEM.get()))
+
+            inputs.forEach { (ingredient, count) ->
+                builder.withInput(Eln2WeightedItemIngredient(ingredient), count)
+            }
+
+            builder.save(pWriter, resource("arc_smelting/$name"))
+        }
+
+        arcSmelting(
+            "steel_ingot", 300, ItemStack(Eln2Ingredients.STEEL_INGOT.get(), 8),
+            Ingredient.of(Eln2ConventionTags.INGOT_IRON) to 8,
+            Ingredient.of(Eln2Ingredients.COKE.get(), Eln2Ingredients.COKE_DUST.get()) to 1
+        )
+
+        arcSmelting(
+            "bronze_ingot", 240, ItemStack(Eln2Ingredients.BRONZE_INGOT.get(), 8),
+            Ingredient.of(Eln2ConventionTags.INGOT_COPPER) to 6,
+            Ingredient.of(Eln2ConventionTags.INGOT_TIN) to 2
+        )
+
+        listOf(
+            Tags.Items.RAW_MATERIALS_IRON to Items.IRON_INGOT,
+            Tags.Items.RAW_MATERIALS_COPPER to Items.COPPER_INGOT,
+            Tags.Items.RAW_MATERIALS_GOLD to Items.GOLD_INGOT
+        ).forEach { (ore, ingot) ->
+            arcSmelting("${ingot.itemID.path}_from_raw_material", 240, ItemStack(ingot, 12), Ingredient.of(ore) to 8)
+        }
+
+        Eln2Ores.ORE_SMELTING_FOR_DATAGEN.forEach { (ore, ingot) ->
+            val rawOreItem = ore.rawOreItem.get()
+
+            arcSmelting(
+                "${ingot.get().itemID.path}_from_${rawOreItem.itemID.path}", 240, ItemStack(ingot.get(), 12),
+                Ingredient.of(rawOreItem) to 8
+            )
+        }
+
+        listOf(
+            Eln2ConventionTags.DUST_IRON to Items.IRON_INGOT,
+            Eln2ConventionTags.DUST_COPPER to Items.COPPER_INGOT,
+            Eln2ConventionTags.DUST_TIN to Eln2Ingredients.TIN_INGOT.get(),
+            Eln2ConventionTags.DUST_LEAD to Eln2Ingredients.LEAD_INGOT.get()
+        ).forEach { (dust, ingot) ->
+            arcSmelting("${ingot.itemID.path}_from_dust", 200, ItemStack(ingot, 8), Ingredient.of(dust) to 8)
+        }
+    }
+
     override fun buildRecipes(pWriter: Consumer<FinishedRecipe?>) {
         Eln2Ores.ORE_SMELTING_FOR_DATAGEN.forEach { (obj, resultSupplier) ->
             val rawOreItem = obj.rawOreItem.get()
@@ -2190,6 +2256,8 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_copper", has(Eln2ConventionTags.INGOT_COPPER))
             .unlockedBy("has_tin", has(Eln2ConventionTags.INGOT_TIN))
             .save(pWriter, resource("alloying/copper_tin_to_bronze"))
+
+        buildArcSmeltingRecipes(pWriter)
 
         BurningRecipe.Builder(Eln2Processing.BURNING_RECIPE)
             .withInput(Eln2WeightedItemIngredient(Ingredient.of(Eln2ConventionTags.DUST_SULFUR), 1))

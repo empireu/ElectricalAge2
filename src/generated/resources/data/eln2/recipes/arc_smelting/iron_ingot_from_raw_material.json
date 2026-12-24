@@ -1,0 +1,21 @@
+{
+  "type": "eln2:arc_smelting",
+  "duration": 240,
+  "inputItems": [
+    {
+      "options": [
+        {
+          "ingredient": {
+            "tag": "forge:raw_materials/iron"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 8
+    }
+  ],
+  "result": {
+    "count": 12,
+    "item": "minecraft:iron_ingot"
+  }
+}

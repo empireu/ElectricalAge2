@@ -1,0 +1,32 @@
+{
+  "type": "eln2:arc_smelting",
+  "duration": 240,
+  "inputItems": [
+    {
+      "options": [
+        {
+          "ingredient": {
+            "tag": "forge:ingots/copper"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 6
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "tag": "forge:ingots/tin"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 2
+    }
+  ],
+  "result": {
+    "count": 8,
+    "item": "eln2:bronze_ingot"
+  }
+}

@@ -1,4 +1,12 @@
 {
+    "arc_furnace.arc": {
+        "sounds": [
+            {
+                "name": "eln2:arc_furnace/arc",
+                "stream": false
+            }
+        ]
+    },
     "engine.diesel": {
         "sounds": [
             {

@@ -22,7 +22,7 @@ data class Eln2WeightedItemIngredient(val ingredient: Ingredient, val value: Int
 
     companion object {
         fun fromJson(json: JsonObject) : Eln2WeightedItemIngredient {
-            val ingredient = Ingredient.fromJson(json.getAsJsonObject("ingredient"))
+            val ingredient = Ingredient.fromJson(json.get("ingredient"))
             val value = GsonHelper.getAsInt(json, "value")
 
             return Eln2WeightedItemIngredient(ingredient, value)

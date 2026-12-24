@@ -1,0 +1,37 @@
+{
+  "type": "eln2:arc_smelting",
+  "duration": 300,
+  "inputItems": [
+    {
+      "options": [
+        {
+          "ingredient": {
+            "tag": "forge:ingots/iron"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 8
+    },
+    {
+      "options": [
+        {
+          "ingredient": [
+            {
+              "item": "eln2:coke"
+            },
+            {
+              "item": "eln2:coke_dust"
+            }
+          ],
+          "value": 1
+        }
+      ],
+      "requiredValue": 1
+    }
+  ],
+  "result": {
+    "count": 8,
+    "item": "eln2:steel_ingot"
+  }
+}

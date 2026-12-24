@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.world.Difficulty
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.entity.BlockEntity
@@ -32,12 +33,16 @@ import org.eln2.mc.common.content.VoltageSourceCell
 import org.eln2.mc.common.content.modules.Eln2BasicComponents
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2HeatGenerators
+import org.eln2.mc.common.content.modules.Eln2Ingredients
 import org.eln2.mc.common.content.modules.Eln2Kinetic
 import org.eln2.mc.common.content.modules.Eln2Petroleum
 import org.eln2.mc.common.content.modules.Eln2PowerDevices
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.modules.Eln2Signal
 import org.eln2.mc.common.content.modules.Eln2Wires
+import org.eln2.mc.common.content.processing.ArcFurnaceBlock
+import org.eln2.mc.common.content.processing.ArcFurnaceBlockEntity
+import org.eln2.mc.common.content.processing.ArcFurnaceInventory
 import org.eln2.mc.gametest.cellAs
 import org.eln2.mc.gametest.graph
 import org.eln2.mc.mathematics.FacingDirection
@@ -556,6 +561,62 @@ object ShowcaseScenes {
         return@Scene null
     }
 
+    private var arcFurnacePosition = BlockPos.ZERO
+
+    private fun openArcFurnace(minecraft: Minecraft) {
+        val server = minecraft.singleplayerServer!!
+
+        server.execute {
+            ArcFurnaceBlock.openMenu(server.overworld(), arcFurnacePosition, server.playerList.players.first())
+        }
+    }
+
+    private val ARC_FURNACE = Scene(
+        "arc_furnace",
+        listOf(
+            Shot("cold", Vec3(10.6, 4.4, 11.6), Vec3(5.6, 1.2, 5.0), 100),
+            Shot("melting", Vec3(10.6, 4.4, 11.6), Vec3(5.6, 1.2, 5.0), 60),
+            Shot("panel", Vec3(6.8, 2.4, 9.6), Vec3(5.4, 1.1, 7.0), 20),
+            Shot("roof", Vec3(3.0, 4.6, 2.2), Vec3(5.6, 2.0, 5.6), 20),
+            Shot("door", Vec3(1.6, 1.8, 6.4), Vec3(5.0, 1.0, 5.0), 20),
+            Shot("menu", Vec3(6.8, 2.4, 9.6), Vec3(5.4, 1.1, 7.0), 30, ::openArcFurnace)
+        )
+    ) {
+        floor(12, 12)
+        bigBlock(5, 7, Eln2Processing.ARC_FURNACE_BLOCK_ITEM.get())
+
+        arcFurnacePosition = position(5, 0, 7)
+
+        val furnace = level.getBlockEntity(arcFurnacePosition) as ArcFurnaceBlockEntity
+        val source = part(3, 7, Eln2BasicComponents.VOLTAGE_SOURCE_PART, FacingDirection.EAST)
+
+        part(4, 7, WIRE)
+        part(6, 7, WIRE)
+        part(7, 7, Eln2BasicComponents.GROUND_PART)
+
+        source.graph().runSuspended {
+            source.cellAs<VoltageSourceCell>().voltageSource.source.potential = 240.0
+        }
+
+        for (slot in ArcFurnaceInventory.ELECTRODE_SLOTS) {
+            furnace.inventory.setStackInSlot(slot, ItemStack(Eln2Processing.GRAPHITE_ELECTRODE.get()))
+        }
+
+        var ticks = 0
+
+        return@Scene {
+            if (ticks++ == 110) {
+                furnace.inventory.setStackInSlot(0, ItemStack(Items.IRON_INGOT, 24))
+                furnace.inventory.setStackInSlot(1, ItemStack(Eln2Ingredients.COKE.get(), 5))
+                furnace.inventory.setStackInSlot(ArcFurnaceInventory.OUTPUT_SLOT, ItemStack(Eln2Ingredients.STEEL_INGOT.get(), 16))
+
+                furnace.cell.graph.runSuspended {
+                    furnace.cell.hearth.temperature = Eln2Processing.ARC_FURNACE_OPTIONS.workingTemperature
+                }
+            }
+        }
+    }
+
     val ALL = listOf(
         DRIVETRAIN,
         WATER_WHEEL,
@@ -568,6 +629,7 @@ object ShowcaseScenes {
         INSTRUMENTS,
         TESLA_COIL,
         TRANSPORTER,
+        ARC_FURNACE,
         ADVANCEMENTS,
         DEPOSIT
     )

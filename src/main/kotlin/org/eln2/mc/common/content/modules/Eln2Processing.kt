@@ -250,6 +250,11 @@ object Eln2Processing : ContentModule() {
             MINING_RIG_BLOCK_ENTITY.get(),
             SimpleBlockEntityVisualizer(::MiningRigBlockEntityVisual) { true }
         )
+
+        VisualizerRegistry.setVisualizer(
+            ARC_FURNACE_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::ArcFurnaceBlockEntityVisual) { true }
+        )
     }
 
     override fun registerBlockEntityRenderers(event: EntityRenderersEvent.RegisterRenderers) {
@@ -285,6 +290,11 @@ object Eln2Processing : ContentModule() {
 
         event.registerBlockEntityRenderer(
             MINING_RIG_BLOCK_ENTITY.get(),
+            DummyBlockEntityRendererProvider()
+        )
+
+        event.registerBlockEntityRenderer(
+            ARC_FURNACE_BLOCK_ENTITY.get(),
             DummyBlockEntityRendererProvider()
         )
     }
@@ -355,6 +365,8 @@ object Eln2Processing : ContentModule() {
                 125.0f
             )
         }
+
+        MenuScreens.register(ARC_FURNACE_MENU.get(), ::ArcFurnaceScreen)
     }
 
     //#region Coking
@@ -984,6 +996,70 @@ object Eln2Processing : ContentModule() {
     )
 
     val VACUUM_SEALING_MENU = menu("vacuum_sealing", ::VacuumSealingMenu)
+
+    //#endregion
+
+    //#region Arc Furnace
+
+    val ARC_SMELTING_RECIPE = RecipeRegistry.register<AlloyingRecipe>("arc_smelting") {
+        AlloyingRecipe.Serializer(it)
+    }
+
+    val ARC_FURNACE_OPTIONS = ArcFurnaceOptions(
+        load = RemoteControlledLoadOptions(
+            ratedPower = Quantity(30.0, KILO * WATT),
+            inputResistance = Quantity(0.02, OHM),
+            inputCapacitance = Quantity(0.01, FARAD),
+            minEquivalentResistance = Quantity(1.4, OHM),
+            breakdownPotential = Quantity(600.0, VOLT)
+        ),
+        hearth = ThermalMassDefinition(
+            ChemicalElement.Iron.asMaterial,
+            mass = Quantity(3.0, KILOGRAM)
+        ),
+        insulation = ConnectionParameters(
+            conductance = Quantity(2.0, WATT_PER_KELVIN)
+        ),
+        workingTemperature = Quantity(1800.0, KELVIN),
+        electrodeLife = Quantity(20.0, MEGA * JOULE)
+    )
+
+    val ARC_FURNACE_CELL = cellMemoize("arc_furnace") {
+        val electricalMap = directionPoleMapPlanar(Base6Direction3d.Left, Base6Direction3d.Right)
+        val signalMap = monopolarMapPlanar(Base6Direction3d.Back)
+
+        CellFactory {
+            ArcFurnaceCell(it, electricalMap, signalMap, ARC_FURNACE_OPTIONS)
+        }
+    }
+
+    val ARC_FURNACE_BLOCK = blockOnly("arc_furnace", ::ArcFurnaceBlock).withSelfDrop()
+
+    val ARC_FURNACE_BLOCK_ENTITY = blockEntityOnly("arc_furnace", ARC_FURNACE_BLOCK, ::ArcFurnaceBlockEntity)
+
+    val ARC_FURNACE_DELEGATE_MAP = defineDelegateMap("arc_furnace") {
+        delegate(0, 1, 0, AABB(0.05, 0.0, 0.0, 0.95, 0.95, 0.95))
+
+        val port = Supplier { Eln2Petroleum.MACHINE_PORT_BLOCK.get() }
+
+        for (x in -1..1) {
+            for (z in -3..-1) {
+                principal(x, 0, z, port)
+                principal(x, 1, z, port)
+            }
+        }
+
+        delegate(0, 2, -2, AABB(0.0, 0.0, 0.0, 1.0, 1.0, 1.0))
+        delegate(0, 2, -1, AABB(0.1, 0.0, 0.0, 0.9, 1.0, 1.0))
+    }
+
+    val ARC_FURNACE_BLOCK_ITEM = blockItemOnly("arc_furnace") {
+        BigBlockItem(ARC_FURNACE_DELEGATE_MAP.value, ARC_FURNACE_BLOCK.get())
+    }
+
+    val ARC_FURNACE_MENU = menu("arc_furnace", ::ArcFurnaceMenu)
+
+    val ARC_FURNACE_SOUND = soundEventVariableRange("arc_furnace.arc")
 
     //#endregion
 

@@ -1,0 +1,21 @@
+{
+  "type": "eln2:arc_smelting",
+  "duration": 240,
+  "inputItems": [
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:raw_tin"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 8
+    }
+  ],
+  "result": {
+    "count": 12,
+    "item": "eln2:tin_ingot"
+  }
+}

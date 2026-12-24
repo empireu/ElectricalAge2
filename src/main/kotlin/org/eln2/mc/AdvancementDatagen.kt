@@ -192,6 +192,8 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         val coke = obtain("coke", burner, item("coke"))
         val distillation = obtain("distillation", coke, item("insulated_distillation_module"))
 
+        obtain("steel", coke, item("steel_ingot"), icon = item("arc_furnace"))
+
         obtain("creosote", distillation, item("creosote_bottle"), item("creosote_bucket"))
         obtain("fuel_burner", distillation, item("fuel_burner"))
 

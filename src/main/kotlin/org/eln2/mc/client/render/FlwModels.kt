@@ -348,6 +348,11 @@ object FlwModels {
     val TRANSPORTER_PAD = partialBlock("transporter/pad")
     val TRANSPORTER_PAD_LIGHT = partialBlock("transporter/pad_light")
 
+    val ARC_FURNACE_TRANSFORMER = partialBlock("arc_furnace/transformer")
+    val ARC_FURNACE_VESSEL = partialBlock("arc_furnace/vessel")
+    val ARC_FURNACE_ELECTRODES = partialBlock("arc_furnace/electrodes")
+    val ARC_FURNACE_GLOW = partialBlock("arc_furnace/glow")
+
     fun partialBlock(path: String): PartialModel = PartialModel.of(resource("block/$path"))
     fun polarBlock(path: String): PolarModel = PolarModel(resource("block/$path"))
 

@@ -241,9 +241,10 @@ class SlotItemHandlerWithPlacePredicateAndSkipPickupCheck(itemHandler: IItemHand
 class ProgressContainerData : SimpleContainerData(1) {
     companion object {
         private const val PROGRESS = 0
+        private const val RESOLUTION = 16384
     }
 
     var progress: Float
-        get() = Float.fromBits(this.get(PROGRESS))
-        set(value) { this.set(PROGRESS, value.toBits()) }
+        get() = this.get(PROGRESS).toFloat() / RESOLUTION
+        set(value) { this.set(PROGRESS, (value.coerceIn(0.0f, 1.0f) * RESOLUTION).toInt()) }
 }

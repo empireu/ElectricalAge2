@@ -308,6 +308,21 @@ object Eln2Ingredients : ContentModule() {
     }.withItemTagDatagen(Eln2ConventionTags.PLATE_BRONZE)
 
     //#endregion
+
+    //#region Steel
+
+    val STEEL_INGOT = INGOTS.register("steel_ingot", MyColor(112, 124, 142))
+        .withItemTagDatagen(Eln2ConventionTags.INGOT_STEEL)
+
+    val HOT_STEEL_INGOT = HOT_INGOTS.build("hot_steel_ingot", MyColor(255, 214, 120)) {
+        sourceItemForVanillaHeating = STEEL_INGOT
+    }
+
+    val STEEL_PLATE = PLATES.build("steel_plate", MyColor(136, 148, 166)) {
+        allRecipes(HOT_STEEL_INGOT)
+    }.withItemTagDatagen(Eln2ConventionTags.PLATE_STEEL)
+
+    //#endregion
     val SULFUR_DUST = DUSTS.build("sulfur_dust", MyColor(200, 180, 50)) {
         fromCrushing(Eln2Ores.SULFUR_ORE.rawOreItem, duration = 15.0)
     }.withItemTagDatagen(Eln2ConventionTags.DUST_SULFUR)

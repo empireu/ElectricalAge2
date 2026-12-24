@@ -1,0 +1,21 @@
+{
+  "type": "eln2:arc_smelting",
+  "duration": 200,
+  "inputItems": [
+    {
+      "options": [
+        {
+          "ingredient": {
+            "tag": "forge:dusts/tin"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 8
+    }
+  ],
+  "result": {
+    "count": 8,
+    "item": "eln2:tin_ingot"
+  }
+}

@@ -54,6 +54,7 @@ class Eln2Jei : IModPlugin {
     private lateinit var extrudingCategory: ExtrudingCategory
     private lateinit var cokingCategory: CokingCategory
     private lateinit var alloyingCategory: AlloyingCategory
+    private lateinit var arcSmeltingCategory: ArcSmeltingCategory
     private lateinit var vulcanizingCategory: VulcanizingCategory
     private lateinit var burningCategory: BurningCategory
     private lateinit var hydrogenReductionCategory: HydrogenReductionCategory
@@ -74,6 +75,7 @@ class Eln2Jei : IModPlugin {
         extrudingCategory = ExtrudingCategory(registration.jeiHelpers.guiHelper)
         cokingCategory = CokingCategory(registration.jeiHelpers.guiHelper)
         alloyingCategory = AlloyingCategory(registration.jeiHelpers.guiHelper)
+        arcSmeltingCategory = ArcSmeltingCategory(registration.jeiHelpers.guiHelper)
         vulcanizingCategory = VulcanizingCategory(registration.jeiHelpers.guiHelper)
         burningCategory = BurningCategory(registration.jeiHelpers.guiHelper)
         hydrogenReductionCategory = HydrogenReductionCategory(registration.jeiHelpers.guiHelper)
@@ -88,6 +90,7 @@ class Eln2Jei : IModPlugin {
             extrudingCategory,
             cokingCategory,
             alloyingCategory,
+            arcSmeltingCategory,
             vulcanizingCategory,
             burningCategory,
             hydrogenReductionCategory,
@@ -113,6 +116,7 @@ class Eln2Jei : IModPlugin {
         registerCategory(registration, extrudingCategory, recipeManager, Eln2Processing.EXTRUDING_RECIPE)
         registerCategory(registration, cokingCategory, recipeManager, Eln2Processing.COKING_RECIPE)
         registerCategory(registration, alloyingCategory, recipeManager, Eln2Processing.ALLOYING_RECIPE)
+        registerCategory(registration, arcSmeltingCategory, recipeManager, Eln2Processing.ARC_SMELTING_RECIPE)
         registerCategory(registration, vulcanizingCategory, recipeManager, Eln2Processing.VULCANIZING_RECIPE)
         registerCategory(registration, burningCategory, recipeManager, Eln2Processing.BURNING_RECIPE)
         registerCategory(registration, electrolysisCategory, recipeManager, Eln2Processing.ELECTROLYSIS_RECIPE)
@@ -151,6 +155,7 @@ class Eln2Jei : IModPlugin {
             extrudingCategory,
             cokingCategory,
             alloyingCategory,
+            arcSmeltingCategory,
             vulcanizingCategory,
             burningCategory,
             hydrogenReductionCategory,
@@ -334,6 +339,52 @@ class AlloyingCategory(guiHelper: IGuiHelper) : Eln2RecipeCategory<AlloyingRecip
         mouseY: Double
     ) {
         noteArrow(graphics, 62, 38)
+    }
+}
+
+class ArcSmeltingCategory(guiHelper: IGuiHelper) : Eln2RecipeCategory<AlloyingRecipe>(
+    jeiRecipeType = RecipeType(resource("arc_smelting"), AlloyingRecipe::class.java),
+    categoryTitle = Component.translatable("recipe.eln2.arc_smelting"),
+    categoryWidth = 177,
+    categoryHeight = 70,
+    categoryIcon = ItemIcon(ItemStack(Eln2Processing.ARC_FURNACE_BLOCK_ITEM.get())),
+    categoryCatalysts = listOf(
+        Supplier { ItemStack(Eln2Processing.ARC_FURNACE_BLOCK_ITEM.get()) }
+    ),
+    guiHelper
+) {
+    private val slot = SlotBackground()
+
+    override fun setRecipe(builder: IRecipeLayoutBuilder, recipe: AlloyingRecipe, focuses: IFocusGroup) {
+        recipe.inputItems.requirements.forEachIndexed { index, requirement ->
+            val stacks = requirement.options.flatMap { option ->
+                option.ingredient.items.map { it.copyWithCount(requirement.requiredValue / option.value) }
+            }
+
+            builder.addSlot(RecipeIngredientRole.INPUT, 27 + 21 * index, 22)
+                .setBackground(slot, -1, -1)
+                .addItemStacks(stacks)
+        }
+
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 132, 22)
+            .setBackground(slot, -1, -1)
+            .addItemStack(recipe.output)
+    }
+
+    override fun draw(
+        recipe: AlloyingRecipe,
+        recipeSlotsView: IRecipeSlotsView,
+        graphics: GuiGraphics,
+        mouseX: Double,
+        mouseY: Double
+    ) {
+        noteArrow(graphics, 88, 23)
+
+        graphics.drawString(
+            Minecraft.getInstance().font,
+            Eln2Processing.ARC_FURNACE_OPTIONS.meltEnergy(recipe).classify(),
+            27, 50, 0x404040, false
+        )
     }
 }
 
