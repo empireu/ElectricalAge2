@@ -87,6 +87,12 @@ object FlwModels {
 
     val WATER_WHEEL = partialBlock("water_wheel/wheel")
 
+    val HARVESTER_BASE = partialBlock("harvester/base")
+    val HARVESTER_SHAFT = partialBlock("harvester/shaft")
+    val HARVESTER_HEAD = partialBlock("harvester/head")
+    val HARVESTER_TRUSS = partialBlock("harvester/truss")
+    val HARVESTER_REEL = partialBlock("harvester/reel")
+
     val ALTERNATOR_BODY = partialBlock("alternator/body")
     val ALTERNATOR_ROTOR = partialBlock("alternator/rotor")
 

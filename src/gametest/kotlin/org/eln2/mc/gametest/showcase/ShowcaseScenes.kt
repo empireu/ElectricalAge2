@@ -795,6 +795,56 @@ object ShowcaseScenes {
         }
     }
 
+    private val HARVESTER = Scene(
+        "harvester",
+        listOf(
+            Shot("overview", Vec3(15.6, 8.0, 17.4), Vec3(8.2, 0.4, 8.0), 90),
+            Shot("machine", Vec3(10.4, 2.7, 11.6), Vec3(8.5, 1.0, 8.5), 24),
+            Shot("boom", Vec3(12.6, 2.4, 12.6), Vec3(9.6, 0.9, 8.6), 31),
+            Shot("above", Vec3(8.6, 12.0, 12.6), Vec3(8.5, 0.0, 8.4), 20)
+        )
+    ) {
+        floor(16, 16)
+
+        for (x in 3..13) {
+            for (z in 3..13) {
+                val isShaft = x == 8 && z <= 8 || x == 11 && z == 9
+                val isBelt = z == 8 && x >= 8
+
+                if (!isShaft && !isBelt) {
+                    level.setBlockAndUpdate(position(x, -1, z), Blocks.FARMLAND.defaultBlockState())
+
+                    level.setBlockAndUpdate(
+                        position(x, 0, z),
+                        Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, 7)
+                    )
+                }
+            }
+        }
+
+        bigBlock(8, 8, Eln2Kinetic.HARVESTER_BLOCK_ITEM.get())
+
+        val flywheelCell = part(8, 7, Eln2Kinetic.IRON_FLYWHEEL_PART).cellAs<FlywheelCell>()
+
+        for (x in 9..13) {
+            conveyorBelt(x, 8, Direction.EAST)
+        }
+
+        val beltFlywheel = part(11, 9, Eln2Kinetic.IRON_FLYWHEEL_PART).cellAs<FlywheelCell>()
+
+        level.setBlockAndUpdate(position(14, 0, 8), Blocks.BARREL.defaultBlockState())
+
+        return@Scene {
+            flywheelCell.graph.runSuspended {
+                flywheelCell.kinetic.node.angularVelocity = 40.0
+            }
+
+            beltFlywheel.graph.runSuspended {
+                beltFlywheel.kinetic.node.angularVelocity = -40.0
+            }
+        }
+    }
+
     private var assemblerPosition = BlockPos.ZERO
 
     private fun openAssembler(minecraft: Minecraft) {
@@ -946,6 +996,7 @@ object ShowcaseScenes {
         ASSEMBLER,
         TELEMETRY,
         AGRICULTURE,
+        HARVESTER,
         ADVANCEMENTS,
         DEPOSIT
     )

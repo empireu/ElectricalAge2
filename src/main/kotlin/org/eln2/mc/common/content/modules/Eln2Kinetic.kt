@@ -5,6 +5,7 @@ package org.eln2.mc.common.content.modules
 import dev.engine_room.flywheel.api.visualization.VisualizerRegistry
 import dev.engine_room.flywheel.lib.model.baked.PartialModel
 import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer
+import net.minecraft.world.phys.AABB
 import net.minecraftforge.client.event.EntityRenderersEvent
 import net.minecraftforge.registries.RegistryObject
 import org.ageseries.libage.data.*
@@ -170,6 +171,11 @@ object Eln2Kinetic : ContentModule() {
         )
 
         VisualizerRegistry.setVisualizer(
+            HARVESTER_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::HarvesterBlockEntityVisual) { true }
+        )
+
+        VisualizerRegistry.setVisualizer(
             CONVEYOR_BELT_BLOCK_ENTITY.get(),
             SimpleBlockEntityVisualizer(::ConveyorBeltBlockEntityVisual) { false }
         )
@@ -207,6 +213,7 @@ object Eln2Kinetic : ContentModule() {
             DummyBlockEntityRendererProvider()
         )
 
+        event.registerBlockEntityRenderer(HARVESTER_BLOCK_ENTITY.get(), DummyBlockEntityRendererProvider())
         event.registerBlockEntityRenderer(CONVEYOR_BELT_BLOCK_ENTITY.get(), ::ConveyorBeltRenderer)
         event.registerBlockEntityRenderer(SORTING_BELT_BLOCK_ENTITY.get(), ::SortingBeltRenderer)
     }
@@ -684,6 +691,43 @@ object Eln2Kinetic : ContentModule() {
 
     val WATER_WHEEL_BLOCK_ITEM = blockItemOnly("water_wheel") {
         WaterWheelItem(WATER_WHEEL_DELEGATE_MAP.value, WATER_WHEEL_BLOCK.get())
+    }
+
+    //#endregion
+
+    //#region Harvester
+
+    val HARVESTER_OPTIONS = HarvesterOptions(
+        node = FrictionNodeDescription(
+            Quantity(3.0, KILOGRAM_METER2),
+            NodeFrictionDescription(
+                0.05,
+                Quantity(15.0, NEWTON_METER),
+                Quantity(20.0, NEWTON_METER)
+            )
+        ),
+        maxTorque = Quantity(3000.0, NEWTON_METER),
+        breakdownAngularVelocity = Quantity(30.0, REVOLUTION_PER_SECOND),
+        shaftTurnsPerBoomTurn = 64.0,
+        radius = 5.5
+    )
+
+    val HARVESTER_CELL = cellMemoize("harvester") {
+        CellFactory {
+            HarvesterCell(it, INLINE_SHAFT_MAP, HARVESTER_OPTIONS)
+        }
+    }
+
+    val HARVESTER_BLOCK = blockOnly("harvester", ::HarvesterBlock).withSelfDrop()
+
+    val HARVESTER_BLOCK_ENTITY = blockEntityOnly("harvester", HARVESTER_BLOCK, ::HarvesterBlockEntity)
+
+    val HARVESTER_DELEGATE_MAP = defineDelegateMap("harvester") {
+        delegate(0, 1, 0, AABB(0.25, 0.0, 0.25, 0.75, 0.95, 0.75))
+    }
+
+    val HARVESTER_BLOCK_ITEM = blockItemOnly("harvester") {
+        BigBlockItem(HARVESTER_DELEGATE_MAP.value, HARVESTER_BLOCK.get())
     }
 
     //#endregion

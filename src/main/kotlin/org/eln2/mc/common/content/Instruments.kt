@@ -633,25 +633,6 @@ data class TachometerOptions(
     val defaultRange: InstrumentRange
 )
 
-class TachometerKineticObject(cell: TachometerCell) : KineticObject<TachometerCell>(cell), PersistentObject {
-    val node = KineticDouble(false)
-
-    init {
-        cell.options.node.applyTo(node)
-        node.setSafeTorque(cell.options.maxTorque)
-    }
-
-    override fun addNodes(builder: KineticNodeSet) {
-        builder.add(node)
-    }
-
-    override fun offerExtension(remote: KineticObject<*>): KineticExtension? = node.chooseExtension(cell.kineticMap, remote)
-
-    override fun saveObjectNbt() = node.saveNbt()
-
-    override fun loadObjectNbt(tag: CompoundTag) = node.loadNbt(tag)
-}
-
 class TachometerCell(
     ci: CellCreateInfo,
     override val kineticMap: PoleMap,
@@ -662,7 +643,7 @@ class TachometerCell(
         get() = KineticSize.Standard
 
     @SimObject
-    val kinetic = TachometerKineticObject(this)
+    val kinetic = ThroughShaftObject(this, kineticMap, options.node, options.maxTorque)
 
     @Behavior
     val breakdown = KineticBreakdownBehavior.create(options.breakdownAngularVelocity, this) {

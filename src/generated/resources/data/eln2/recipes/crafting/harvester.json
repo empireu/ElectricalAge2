@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": {
+      "item": "eln2:machine_frame"
+    },
+    "G": {
+      "item": "eln2:iron_gear"
+    },
+    "H": {
+      "item": "minecraft:iron_hoe"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    },
+    "S": {
+      "item": "eln2:iron_shaft"
+    }
+  },
+  "pattern": [
+    "HSH",
+    "PGP",
+    "PFP"
+  ],
+  "result": {
+    "item": "eln2:harvester"
+  },
+  "show_notification": true
+}

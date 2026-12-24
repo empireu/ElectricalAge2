@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/joint",
+  "criteria": {
+    "has_harvester": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:harvester"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.harvester.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:harvester"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.harvester.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_harvester"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

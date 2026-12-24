@@ -151,25 +151,6 @@ object PumpjackLinkage {
 
 //#region Cell
 
-class PumpjackKineticObject(cell: PumpjackCell) : KineticObject<PumpjackCell>(cell), PersistentObject {
-    val node = KineticDouble(false)
-
-    init {
-        cell.options.node.applyTo(node)
-        node.setSafeTorque(cell.options.maxTorque)
-    }
-
-    override fun addNodes(builder: KineticNodeSet) {
-        builder.add(node)
-    }
-
-    override fun offerExtension(remote: KineticObject<*>): KineticExtension? = node.chooseExtension(cell.kineticMap, remote)
-
-    override fun saveObjectNbt() = node.saveNbt()
-
-    override fun loadObjectNbt(tag: CompoundTag) = node.loadNbt(tag)
-}
-
 class PumpjackCell(
     ci: CellCreateInfo,
     override val kineticMap: PoleMap,
@@ -179,7 +160,7 @@ class PumpjackCell(
         get() = KineticSize.Standard
 
     @SimObject
-    val kinetic = PumpjackKineticObject(this)
+    val kinetic = ThroughShaftObject(this, kineticMap, options.node, options.maxTorque)
 
     @Behavior
     val breakdown = KineticBreakdownBehavior.create(options.breakdownAngularVelocity, this) {
@@ -206,7 +187,22 @@ class PumpjackCell(
         get() = RotatingKineticState(crankAngle, kinetic.node.angularVelocity / options.shaftTurnsPerStroke)
 
     @Replicator
-    fun replicator(target: PumpjackBlockEntity) = PumpjackReplicator(this, target)
+    fun replicator(target: PumpjackBlockEntity) = MultiRotationReplicator(
+        listOf(
+            InternalKineticReplicatorBehavior(
+                RotatingKineticState.accessor(kinetic.node),
+                { target.sendRotation(PumpjackBlockEntity.SHAFT, it) },
+                this,
+                kinetic.node::simulation
+            ),
+            InternalKineticReplicatorBehavior(
+                { crankState },
+                { target.sendRotation(PumpjackBlockEntity.CRANK, it) },
+                this,
+                null
+            )
+        )
+    )
 
     override fun subscribe(subscribers: SubscriberCollection<SimulationPhase>) {
         subscribers.addPre(this::simulationPre)
@@ -274,32 +270,6 @@ class PumpjackCell(
 
     override fun loadCellData(tag: CompoundTag) {
         crankAngle = tag.getDouble(CRANK_ANGLE)
-    }
-
-    class PumpjackReplicator(cell: PumpjackCell, blockEntity: PumpjackBlockEntity) : ReplicatorBehavior {
-        private val shaft = InternalKineticReplicatorBehavior(
-            RotatingKineticState.accessor(cell.kinetic.node),
-            { blockEntity.sendRotation(PumpjackBlockEntity.SHAFT, it) },
-            cell,
-            cell.kinetic.node::simulation
-        )
-
-        private val crank = InternalKineticReplicatorBehavior(
-            { cell.crankState },
-            { blockEntity.sendRotation(PumpjackBlockEntity.CRANK, it) },
-            cell,
-            null
-        )
-
-        override fun subscribe(subscribers: SubscriberCollection<SimulationPhase>) {
-            shaft.subscribe(subscribers)
-            crank.subscribe(subscribers)
-        }
-
-        override fun subscribeServerThread(subscribers: SubscriberCollection<ServerPhase>) {
-            shaft.subscribeServerThread(subscribers)
-            crank.subscribeServerThread(subscribers)
-        }
     }
 
     companion object {
@@ -721,14 +691,14 @@ class PumpjackBlockEntity(pos: BlockPos, state: BlockState) :
 
     @ClientOnly
     override fun setupPacketsOnClient(handler: ClientSidePacketHandlerBuilder) {
-        handler.withHandler<RotationPacket>(RotationPacket::deserialize) {
+        handler.withHandler<IndexedRotation>(IndexedRotation::deserialize) {
             rotations[it.index].load(it.state)
         }
     }
 
     @ServerOnly
     fun sendRotation(index: Int, state: RotatingKineticState) {
-        sendBulkPacket(RotationPacket::serialize, RotationPacket(index, state))
+        sendBulkPacket(IndexedRotation::serialize, IndexedRotation(index, state))
     }
 
     @ServerOnly
@@ -810,20 +780,6 @@ class PumpjackBlockEntity(pos: BlockPos, state: BlockState) :
     override fun setDestroyed() {
         destroyDelegates()
         super.setDestroyed()
-    }
-
-    private data class RotationPacket(val index: Int, val state: RotatingKineticState) {
-        companion object {
-            fun serialize(packet: RotationPacket, buffer: FriendlyByteBuf) {
-                buffer.writeByte(packet.index)
-                RotatingKineticState.serialize(packet.state, buffer)
-            }
-
-            fun deserialize(buffer: FriendlyByteBuf) = RotationPacket(
-                buffer.readByte().toInt(),
-                RotatingKineticState.deserialize(buffer)
-            )
-        }
     }
 
     companion object {

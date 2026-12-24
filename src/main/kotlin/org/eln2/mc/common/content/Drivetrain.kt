@@ -114,6 +114,60 @@ class ShaftEndObject<C : Cell>(
     override fun loadObjectNbt(tag: CompoundTag) = node.loadNbt(tag)
 }
 
+/**
+ * A shaft that passes through the machine and connects on both ends of the [map].
+ * */
+class ThroughShaftObject<C : Cell>(
+    cell: C,
+    private val map: PoleMap,
+    description: FrictionNodeDescription,
+    maxTorque: Quantity<Torque>
+) : KineticObject<C>(cell), PersistentObject {
+    val node = KineticDouble(false)
+
+    init {
+        description.applyTo(node)
+        node.setSafeTorque(maxTorque)
+    }
+
+    override fun addNodes(builder: KineticNodeSet) {
+        builder.add(node)
+    }
+
+    override fun offerExtension(remote: KineticObject<*>): KineticExtension? = node.chooseExtension(map, remote)
+
+    override fun saveObjectNbt() = node.saveNbt()
+
+    override fun loadObjectNbt(tag: CompoundTag) = node.loadNbt(tag)
+}
+
+data class IndexedRotation(val index: Int, val state: RotatingKineticState) {
+    companion object {
+        fun serialize(rotation: IndexedRotation, buffer: FriendlyByteBuf) {
+            buffer.writeByte(rotation.index)
+            RotatingKineticState.serialize(rotation.state, buffer)
+        }
+
+        fun deserialize(buffer: FriendlyByteBuf) = IndexedRotation(
+            buffer.readByte().toInt(),
+            RotatingKineticState.deserialize(buffer)
+        )
+    }
+}
+
+/**
+ * Replicates several rotations of one machine.
+ * */
+class MultiRotationReplicator(private val behaviors: List<InternalKineticReplicatorBehavior>) : ReplicatorBehavior {
+    override fun subscribe(subscribers: SubscriberCollection<SimulationPhase>) {
+        behaviors.forEach { it.subscribe(subscribers) }
+    }
+
+    override fun subscribeServerThread(subscribers: SubscriberCollection<ServerPhase>) {
+        behaviors.forEach { it.subscribeServerThread(subscribers) }
+    }
+}
+
 class RotorInstance(
     private val visualizationContext: MultipartVisualizationContext,
     private val part: Part,

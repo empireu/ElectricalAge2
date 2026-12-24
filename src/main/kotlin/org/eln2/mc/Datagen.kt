@@ -316,6 +316,18 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_shaft", has(Eln2Ingredients.IRON_SHAFT.get()))
             .save(pWriter, resource("crafting/water_wheel"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Kinetic.HARVESTER_BLOCK_ITEM.get())
+            .pattern("HSH")
+            .pattern("PGP")
+            .pattern("PFP")
+            .define('H', Items.IRON_HOE)
+            .define('S', Eln2Ingredients.IRON_SHAFT.get())
+            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .define('G', Eln2Ingredients.IRON_GEAR.get())
+            .define('F', Eln2Ingredients.MACHINE_FRAME.get())
+            .unlockedBy("has_gear", has(Eln2Ingredients.IRON_GEAR.get()))
+            .save(pWriter, resource("crafting/harvester"))
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Kinetic.IRON_GEARBOX_2.partInfo.item.get())
             .pattern("PLP")
             .pattern("SGG")

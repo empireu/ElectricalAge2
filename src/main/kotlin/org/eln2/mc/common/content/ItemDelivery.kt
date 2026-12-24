@@ -4,8 +4,8 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.world.level.Level
 import net.minecraftforge.common.capabilities.ForgeCapabilities
+import net.minecraftforge.items.IItemHandlerModifiable
 import net.minecraftforge.items.ItemHandlerHelper
-import net.minecraftforge.items.ItemStackHandler
 import org.eln2.mc.ServerOnly
 
 /**
@@ -13,7 +13,7 @@ import org.eln2.mc.ServerOnly
  * @param side The direction from the machine to the container.
  * */
 @ServerOnly
-fun ItemStackHandler.deliverItems(level: Level, position: BlockPos, side: Direction, slots: Iterable<Int>) {
+fun IItemHandlerModifiable.deliverItems(level: Level, position: BlockPos, side: Direction, slots: Iterable<Int>) {
     val filledSlots = slots.filter { !getStackInSlot(it).isEmpty }
 
     if (filledSlots.isEmpty() || !level.isLoaded(position)) {
