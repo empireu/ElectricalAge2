@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/joint",
+  "criteria": {
+    "has_centrifugal_pump": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:centrifugal_pump"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.centrifugal_pump.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:centrifugal_pump"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.centrifugal_pump.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_centrifugal_pump"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

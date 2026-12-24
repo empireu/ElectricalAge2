@@ -20,6 +20,7 @@ import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.BasicPartVisual
 import org.eln2.mc.client.render.foundation.DummyBlockEntityRendererProvider
 import org.eln2.mc.client.render.foundation.FlwVisualizerRegistry.setPartVisualizer
+import org.eln2.mc.common.blocks.BlockRegistry.blockAndItem
 import org.eln2.mc.common.blocks.BlockRegistry.blockEntityOnly
 import org.eln2.mc.common.blocks.BlockRegistry.blockItemOnly
 import org.eln2.mc.common.blocks.BlockRegistry.blockOnly
@@ -157,6 +158,11 @@ object Eln2Kinetic : ContentModule() {
             WIND_TURBINE_BLOCK_ENTITY.get(),
             SimpleBlockEntityVisualizer(::WindTurbineBlockEntityVisual) { true }
         )
+
+        VisualizerRegistry.setVisualizer(
+            CENTRIFUGAL_PUMP_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::CentrifugalPumpBlockEntityVisual) { true }
+        )
     }
 
     override fun registerPartVisualizers() {
@@ -173,6 +179,11 @@ object Eln2Kinetic : ContentModule() {
     override fun registerBlockEntityRenderers(event: EntityRenderersEvent.RegisterRenderers) {
         event.registerBlockEntityRenderer(
             WIND_TURBINE_BLOCK_ENTITY.get(),
+            DummyBlockEntityRendererProvider()
+        )
+
+        event.registerBlockEntityRenderer(
+            CENTRIFUGAL_PUMP_BLOCK_ENTITY.get(),
             DummyBlockEntityRendererProvider()
         )
     }
@@ -481,6 +492,42 @@ object Eln2Kinetic : ContentModule() {
     val ALTERNATOR_PART = partImmediateBB("alternator", 16.0, 16.0, 16.0) {
         AlternatorPart(it, ALTERNATOR_CELL, Base6Direction3dMask.ofRelative(Base6Direction3d.Front))
     }
+
+    //#endregion
+
+    //#region Centrifugal Pump
+
+    val CENTRIFUGAL_PUMP_OPTIONS = CentrifugalPumpOptions(
+        node = FrictionNodeDescription(
+            Quantity(1.0, KILOGRAM_METER2),
+            0.01,
+            Quantity(0.2, NEWTON_METER),
+            Quantity(0.4, NEWTON_METER)
+        ),
+        ratedAngularVelocity = Quantity(10.0, REVOLUTION_PER_SECOND),
+        ratedHead = Quantity(12.0, METER),
+        ratedFlow = 20.0,
+        churningTorque = Quantity(5.0, NEWTON_METER),
+        efficiency = 0.7,
+        maxSuctionLift = 8,
+        maxTorque = Quantity(1500.0, NEWTON_METER),
+        breakdownAngularVelocity = Quantity(30.0, REVOLUTION_PER_SECOND),
+        tankCapacity = 4000.0
+    )
+
+    val CENTRIFUGAL_PUMP_CELL = cellMemoize("centrifugal_pump") {
+        val kineticMap = monopolarMapPlanar(Base6Direction3d.Front)
+
+        CellFactory {
+            CentrifugalPumpCell(it, kineticMap, CENTRIFUGAL_PUMP_OPTIONS)
+        }
+    }
+
+    val CENTRIFUGAL_PUMP_BLOCK = blockAndItem("centrifugal_pump", ::CentrifugalPumpBlock).withSelfDrop()
+
+    val CENTRIFUGAL_PUMP_BLOCK_ENTITY = blockEntityOnly(
+        "centrifugal_pump", CENTRIFUGAL_PUMP_BLOCK, ::CentrifugalPumpBlockEntity
+    )
 
     //#endregion
 

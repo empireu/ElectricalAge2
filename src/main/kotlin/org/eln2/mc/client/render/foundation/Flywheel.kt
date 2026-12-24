@@ -27,6 +27,7 @@ import dev.engine_room.flywheel.lib.visual.SimpleDynamicVisual
 import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap
 import it.unimi.dsi.fastutil.ints.IntArrayList
+import it.unimi.dsi.fastutil.longs.LongSet
 import net.minecraft.client.renderer.block.model.BakedQuad
 import net.minecraft.client.resources.model.BakedModel
 import net.minecraft.core.Direction
@@ -1607,14 +1608,16 @@ class InterpolatedRotation(private val state: BasicKineticPart.RenderState) {
     }
 }
 
-abstract class AnimatedBigBlockEntityVisual<TBlockEntity>(
+abstract class AnimatedMachineVisual<TBlockEntity : BlockEntity>(
     ctx: VisualizationContext,
     blockEntity: TBlockEntity,
     partialTick: Float
-) : AbstractBlockEntityVisual<TBlockEntity>(ctx, blockEntity, partialTick), ShaderLightVisual, SimpleDynamicVisual
-    where TBlockEntity : BigBlockRepresentativeBlockEntity<TBlockEntity>, TBlockEntity : BlockEntity
-{
+) : AbstractBlockEntityVisual<TBlockEntity>(ctx, blockEntity, partialTick), ShaderLightVisual, SimpleDynamicVisual {
     private val instances = ArrayList<TransformedInstance>()
+
+    protected abstract val facing: Direction
+
+    protected abstract fun spannedSections(): LongSet
 
     protected abstract fun pose()
 
@@ -1626,7 +1629,7 @@ abstract class AnimatedBigBlockEntityVisual<TBlockEntity>(
     protected fun TransformedInstance.toMachineFrame(): TransformedInstance = this.setIdentityTransform()
         .translate(visualPosition)
         .center()
-        .rotateToFace(blockEntity.representativeFacing)
+        .rotateToFace(facing)
         .uncenter()
 
     override fun beginFrame(context: DynamicVisual.Context?) {
@@ -1637,10 +1640,7 @@ abstract class AnimatedBigBlockEntityVisual<TBlockEntity>(
 
     override fun setSectionCollector(sectionCollector: SectionTrackedVisual.SectionCollector) {
         this.lightSections = sectionCollector
-
-        sectionCollector.sections(
-            blockEntity.delegateMap.getTotalSpannedSectionsFat(blockEntity.representativeFacing, pos)
-        )
+        sectionCollector.sections(spannedSections())
     }
 
     override fun collectCrumblingInstances(consumer: Consumer<Instance?>) {
@@ -1650,4 +1650,17 @@ abstract class AnimatedBigBlockEntityVisual<TBlockEntity>(
     override fun _delete() {
         instances.forEach { it.delete() }
     }
+}
+
+abstract class AnimatedBigBlockEntityVisual<TBlockEntity>(
+    ctx: VisualizationContext,
+    blockEntity: TBlockEntity,
+    partialTick: Float
+) : AnimatedMachineVisual<TBlockEntity>(ctx, blockEntity, partialTick)
+    where TBlockEntity : BigBlockRepresentativeBlockEntity<TBlockEntity>, TBlockEntity : BlockEntity
+{
+    override val facing: Direction
+        get() = blockEntity.representativeFacing
+
+    override fun spannedSections(): LongSet = blockEntity.delegateMap.getTotalSpannedSectionsFat(facing, pos)
 }

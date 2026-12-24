@@ -326,6 +326,16 @@ data class MiningRigStroke(val extension: Double) {
 
 //#region Excavator
 
+object BlockProtection {
+    fun allowsBreaking(level: ServerLevel, position: BlockPos): Boolean {
+        val event = BlockEvent.BreakEvent(
+            level, position, level.getBlockState(position), FakePlayerFactory.getMinecraft(level)
+        )
+
+        return !MinecraftForge.EVENT_BUS.post(event)
+    }
+}
+
 class MiningRigExcavator(private val blockEntity: MiningRigBlockEntity) {
     var task = MiningRigTask.Mine
         private set
@@ -550,16 +560,13 @@ class MiningRigExcavator(private val blockEntity: MiningRigBlockEntity) {
     }
 
     private fun isBreakingAllowed(): Boolean {
-        val event = BlockEvent.BreakEvent(
-            level, target, level.getBlockState(target), FakePlayerFactory.getMinecraft(level)
-        )
-
-        if (MinecraftForge.EVENT_BUS.post(event)) {
-            protectedPositions.add(target)
-            return false
+        if (BlockProtection.allowsBreaking(level, target)) {
+            return true
         }
 
-        return true
+        protectedPositions.add(target)
+
+        return false
     }
 
     private fun backfill(): BlockState = when {

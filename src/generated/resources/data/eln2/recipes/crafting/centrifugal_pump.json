@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": {
+      "item": "eln2:fluid_pipe"
+    },
+    "M": {
+      "item": "eln2:iron_axle_mount"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    },
+    "S": {
+      "item": "eln2:iron_shaft"
+    }
+  },
+  "pattern": [
+    "PFP",
+    "SMF",
+    "PFP"
+  ],
+  "result": {
+    "item": "eln2:centrifugal_pump"
+  },
+  "show_notification": true
+}

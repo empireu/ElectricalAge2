@@ -133,6 +133,7 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         val joint = obtain("joint", windTurbine, item("primitive_standard_iron_straight_joint"))
 
         obtain("gearbox", joint, item("iron_gearbox_2"), item("iron_gearbox_4"))
+        obtain("centrifugal_pump", joint, item("centrifugal_pump"))
 
         val flywheel = obtain("flywheel", joint, item("iron_flywheel"))
 

@@ -212,6 +212,45 @@ object ShowcaseScenes {
         return@Scene null
     }
 
+    private val CENTRIFUGAL_PUMP = Scene(
+        "centrifugal_pump",
+        listOf(
+            Shot("overview", Vec3(9.6, 3.2, 9.4), Vec3(5.5, 0.8, 5.5), 60),
+            Shot("shaft", Vec3(2.6, 3.4, 2.6), Vec3(5.5, 1.6, 5.2), 20)
+        )
+    ) {
+        floor(12, 12)
+
+        for (x in 4..7) {
+            for (z in 4..7) {
+                level.setBlockAndUpdate(position(x, -1, z), Blocks.WATER.defaultBlockState())
+            }
+        }
+
+        val pumpPosition = position(5, 2, 5)
+        val state = Eln2Kinetic.CENTRIFUGAL_PUMP_BLOCK.block.get().defaultBlockState()
+
+        level.setBlockAndUpdate(pumpPosition, state)
+        state.block.setPlacedBy(level, pumpPosition, state, null, ItemStack.EMPTY)
+
+        level.setBlockAndUpdate(position(5, 1, 4), Blocks.OAK_PLANKS.defaultBlockState())
+        level.setBlockAndUpdate(position(5, 1, 3), Blocks.OAK_PLANKS.defaultBlockState())
+
+        val flywheel = part(5, 4, Eln2Kinetic.IRON_FLYWHEEL_PART, y = 2)
+
+        for (z in 6..8) {
+            level.setBlockAndUpdate(position(5, 2, z), Eln2ForgeFluids.FLUID_PIPE_BLOCK.block.get().defaultBlockState())
+        }
+
+        val flywheelCell = flywheel.cellAs<FlywheelCell>()
+
+        return@Scene {
+            flywheelCell.graph.runSuspended {
+                flywheelCell.kinetic.node.angularVelocity = 45.0
+            }
+        }
+    }
+
     private val FUEL_BURNER = Scene(
         "fuel_burner",
         listOf(
@@ -339,5 +378,15 @@ object ShowcaseScenes {
 
     private const val SEARCH_RADIUS = 11
 
-    val ALL = listOf(DRIVETRAIN, PUMPJACK, DIESEL_ENGINE, ALTERNATOR, MINING_RIG, FUEL_BURNER, ADVANCEMENTS, DEPOSIT)
+    val ALL = listOf(
+        DRIVETRAIN,
+        PUMPJACK,
+        DIESEL_ENGINE,
+        ALTERNATOR,
+        MINING_RIG,
+        CENTRIFUGAL_PUMP,
+        FUEL_BURNER,
+        ADVANCEMENTS,
+        DEPOSIT
+    )
 }

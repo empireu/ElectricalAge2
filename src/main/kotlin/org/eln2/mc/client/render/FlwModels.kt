@@ -312,6 +312,11 @@ object FlwModels {
     val MINING_RIG_STRING = partialBlock("mining_rig/string")
     val MINING_RIG_CABLE = partialBlock("mining_rig/cable")
 
+    val CENTRIFUGAL_PUMP_BODY = partialBlock("centrifugal_pump/body")
+    val CENTRIFUGAL_PUMP_ROTOR = partialBlock("centrifugal_pump/rotor")
+    val CENTRIFUGAL_PUMP_HOSE = partialBlock("centrifugal_pump/hose")
+    val CENTRIFUGAL_PUMP_STRAINER = partialBlock("centrifugal_pump/strainer")
+
     val ELECTROLYSIS = partialBlock("electrolysis_main/electrolysis_main")
 
     val PRIMITIVE_DC_TO_DC_CONVERTER = partialBlock("primitive_dc_to_dc_converter/primitive_dc_to_dc_converter")
