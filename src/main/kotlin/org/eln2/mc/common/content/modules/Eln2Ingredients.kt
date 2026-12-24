@@ -11,6 +11,7 @@ import org.eln2.mc.client.render.foundation.MyColor
 import org.eln2.mc.common.ModEvents
 import org.eln2.mc.common.content.modules.ContentManager.withItemTagDatagen
 import org.eln2.mc.common.content.modules.world.Eln2Ores
+import org.eln2.mc.common.items.ItemCategory
 import org.eln2.mc.common.items.ItemRegistry.item
 import org.eln2.mc.common.items.ItemRegistry.itemDefault
 import org.eln2.mc.common.content.fluid.BrushItem
@@ -465,4 +466,13 @@ object Eln2Ingredients : ContentModule() {
     val ENAMEL_BRUSH = item("enamel_brush") { BrushItem(32) }
 
     //#endregion
+
+    init {
+        assignCategory(
+            ItemCategory.Chemicals,
+            CALCIUM_CARBIDE, SULFUR_DUST.item, POTASSIUM_NITRATE_DUST.item, SODIUM_CARBONATE_DUST.item,
+            SCHEELITE_DUST.item, SCHEELITE_FUSION_MIX.item, SODIUM_TUNGSTENATE_MELT.item, TUNGSTIC_ACID.item,
+            TUNGSTEN_TRIOXIDE_DUST.item
+        )
+    }
 }

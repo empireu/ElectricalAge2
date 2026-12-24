@@ -27,6 +27,7 @@ import org.eln2.mc.common.content.ElectricalHeatEngineCell
 import org.eln2.mc.common.content.ElectricalHeatEnginePart
 import org.eln2.mc.common.content.ElectricalHeatEnginePartVisual
 import org.eln2.mc.common.content.ThermalElectricGeneratorModel
+import org.eln2.mc.common.items.ItemCategory
 import org.eln2.mc.common.parts.PartRegistry.partImmediateBB
 import org.eln2.mc.common.parts.foundation.transformPartWorld
 import org.eln2.mc.directionMonopolarMapPlanar
@@ -123,4 +124,8 @@ object Eln2Thermal : ContentModule() {
     }
 
     val ELECTRICAL_HEAT_ENGINE_PART = partImmediateBB("electrical_heat_engine", 4.0, 10.0, 14.0, ::ElectricalHeatEnginePart)
+
+    init {
+        assignCategory(ItemCategory.Machines, ELECTRICAL_HEAT_ENGINE_PART.item)
+    }
 }

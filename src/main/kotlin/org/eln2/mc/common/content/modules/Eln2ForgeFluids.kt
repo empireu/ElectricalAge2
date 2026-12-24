@@ -40,6 +40,7 @@ import org.eln2.mc.common.content.processing.PhaseChangeModuleCell
 import org.eln2.mc.common.content.processing.PhaseChangeModuleModel
 import org.eln2.mc.common.fluids.ForgeFluidRegistry
 import org.eln2.mc.common.fluids.ForgeFluidRegistry.basicForgeFluid
+import org.eln2.mc.common.items.ItemCategory
 import org.eln2.mc.common.items.ItemRegistry
 import org.eln2.mc.common.items.ItemRegistry.item
 import org.eln2.mc.common.sounds.SoundRegistry.soundEventVariableRange
@@ -89,6 +90,8 @@ object Eln2ForgeFluids : ContentModule() {
             val bottle = ItemRegistry.item("${it.id}_bottle") {
                 ChemicalBottleItem(it)
             }
+
+            assignCategory(ItemCategory.Chemicals, bottle)
 
             CHEMICAL_BOTTLES_FOR_RESOLVE_AND_DATAGEN.putUnique(it, ChemicalBottleRegistryItem(it, tint, bottle)) {
                 DEBUGGER_BREAK("Duplicate chemical bottle for $this")
@@ -208,6 +211,10 @@ object Eln2ForgeFluids : ContentModule() {
 
     val FLUID_PIPE_EXTRACTION_VALVE = item("fluid_pipe_extraction_valve", ::FluidPipeModuleItem)
     val FLUID_PIPE_INSERTION_VALVE = item("fluid_pipe_insertion_valve", ::FluidPipeModuleItem)
+
+    init {
+        assignCategory(ItemCategory.Machines, FLUID_PIPE_EXTRACTION_VALVE, FLUID_PIPE_INSERTION_VALVE)
+    }
 
     //#endregion
 

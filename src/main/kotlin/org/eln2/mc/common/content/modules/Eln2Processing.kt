@@ -48,6 +48,7 @@ import org.eln2.mc.common.content.modules.Eln2Processing.registerBlockEntityVisu
 import org.eln2.mc.common.content.modules.Eln2Processing.registerMachine
 import org.eln2.mc.common.content.modules.Eln2Processing.registerMachineHull
 import org.eln2.mc.common.content.processing.*
+import org.eln2.mc.common.items.ItemCategory
 import org.eln2.mc.common.items.ItemRegistry.item
 import org.eln2.mc.common.items.ItemRegistry.itemNoStack
 import org.eln2.mc.common.parts.PartRegistry.partAndItemWithProvider
@@ -1358,4 +1359,14 @@ object Eln2Processing : ContentModule() {
     }
 
     //#endregion
+
+    init {
+        assignCategory(ItemCategory.Chemicals, FERTILIZER)
+
+        assignCategory(
+            ItemCategory.Machines,
+            TREE_TAP_PART.item, EXTRUDER_ROD_DIE, EXTRUDER_WIRE_DIE, EXTRUDER_SHAFT_DIE,
+            GRAPHITE_ELECTRODE, ASBESTOS_SEPARATOR
+        )
+    }
 }

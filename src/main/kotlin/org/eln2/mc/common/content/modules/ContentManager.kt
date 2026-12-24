@@ -12,6 +12,8 @@ import org.eln2.mc.LOG
 import org.eln2.mc.client.render.foundation.MyColor
 import org.eln2.mc.common.ModEvents
 import org.eln2.mc.common.content.modules.world.Eln2Ores
+import org.eln2.mc.common.items.CreativeTabRegistry
+import org.eln2.mc.common.items.ItemCategory
 import org.eln2.mc.requireIsOnRenderThread
 import java.util.function.Supplier
 
@@ -149,6 +151,11 @@ abstract class ContentModule {
     fun initialize() {
         initScope.validate()
         LOG.info("Initialized content module ${this.javaClass}.")
+    }
+
+    protected fun assignCategory(category: ItemCategory, vararg items: Supplier<out Item>) {
+        initScope.validate()
+        CreativeTabRegistry.assignCategory(category, items.asIterable())
     }
 
     fun setupScreensModule() {

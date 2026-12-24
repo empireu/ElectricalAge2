@@ -65,6 +65,7 @@ import org.eln2.mc.common.content.TransporterCardItem
 import org.eln2.mc.common.content.TransporterCell
 import org.eln2.mc.common.content.TransporterOptions
 import org.eln2.mc.common.content.modules.ContentManager.withSelfDrop
+import org.eln2.mc.common.items.ItemCategory
 import org.eln2.mc.common.items.ItemRegistry.item
 import org.eln2.mc.common.sounds.SoundRegistry.soundEventVariableRange
 import org.eln2.mc.extensions.transformFacingBlock
@@ -387,4 +388,8 @@ object Eln2PowerDevices : ContentModule() {
     val TRANSPORTER_RELEASE_SOUND = soundEventVariableRange("transporter.release")
 
     //#endregion
+
+    init {
+        assignCategory(ItemCategory.Machines, TRANSPORTER_CARD)
+    }
 }

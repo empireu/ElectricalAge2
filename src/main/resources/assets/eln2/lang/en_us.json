@@ -1,5 +1,10 @@
 {
     "item_group.eln2.all": "Electrical Age",
+    "item_group.eln2.machines": "Electrical Age: Machines",
+    "item_group.eln2.electrical": "Electrical Age: Electrical",
+    "item_group.eln2.gear": "Electrical Age: Gear",
+    "item_group.eln2.materials": "Electrical Age: Materials",
+    "item_group.eln2.chemicals": "Electrical Age: Chemicals",
 
     "advancements.eln2.root.title": "Electrical Age",
     "advancements.eln2.root.description": "Put heat, shafts, wires and oil to work",

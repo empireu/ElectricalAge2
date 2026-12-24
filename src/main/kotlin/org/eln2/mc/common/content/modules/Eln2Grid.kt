@@ -40,6 +40,7 @@ import org.eln2.mc.common.grids.GridCablePliersItem
 import org.eln2.mc.common.grids.GridMaterial
 import org.eln2.mc.common.grids.GridMaterialCategory
 import org.eln2.mc.common.grids.GridMaterials
+import org.eln2.mc.common.items.ItemCategory
 import org.eln2.mc.common.items.ItemRegistry.item
 import org.eln2.mc.common.parts.PartRegistry.partMemoizeBB
 import org.eln2.mc.common.parts.foundation.PartFactory
@@ -361,12 +362,14 @@ object Eln2Grid : ContentModule() {
             )
         }
 
-        blockItemOnly(name) {
+        val blockItem = blockItemOnly(name) {
             BigBlockItem(
                 delegateMap.value,
                 block.get()
             )
         }
+
+        assignCategory(ItemCategory.Electrical, blockItem)
 
         return blockEntity
     }
@@ -379,4 +382,15 @@ object Eln2Grid : ContentModule() {
     )
 
     //#endregion
+
+    init {
+        assignCategory(ItemCategory.Gear, GRID_CABLE_PLIERS)
+
+        assignCategory(
+            ItemCategory.Electrical,
+            POWER_GRID_CONNECT_COPPER.item, POWER_GRID_CONNECT_IRON.item,
+            MICRO_GRID_CONNECT_COPPER.item, MICRO_GRID_CONNECT_IRON.item,
+            SIGNAL_GRID_CONNECT.item
+        )
+    }
 }

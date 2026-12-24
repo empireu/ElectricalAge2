@@ -18,6 +18,7 @@ import org.eln2.mc.common.cells.CellRegistry.cellMemoize
 import org.eln2.mc.common.cells.foundation.CellFactory
 import org.eln2.mc.common.cells.foundation.ElectricalSize
 import org.eln2.mc.common.content.*
+import org.eln2.mc.common.items.ItemCategory
 import org.eln2.mc.common.items.ItemRegistry.item
 import org.eln2.mc.common.parts.PartRegistry.partImmediateBB
 import org.eln2.mc.common.sounds.SoundRegistry.soundEventVariableRange
@@ -267,5 +268,13 @@ object Eln2BasicComponents : ContentModule() {
 
     val FUSE_PANEL_PART = partImmediateBB("fuse_panel", 8.0, 4.0, 16.0) {
         FusePanelPart(it)
+    }
+
+    init {
+        assignCategory(
+            ItemCategory.Electrical,
+            BURNT_FUSE_ITEM, TIN_FUSE_1A, TIN_FUSE_5A, LEAD_FUSE_10A, LEAD_FUSE_25A,
+            BRONZE_FUSE_50A, COPPER_FUSE_100A, COPPER_FUSE_150A
+        )
     }
 }

@@ -35,6 +35,7 @@ import org.eln2.mc.common.content.*
 import org.eln2.mc.common.content.modules.ContentManager.withSelfDrop
 import org.eln2.mc.common.content.modules.ContentManager.withTagDatagen
 import org.eln2.mc.common.entities.EntityRegistry
+import org.eln2.mc.common.items.ItemCategory
 import org.eln2.mc.common.items.ItemRegistry.item
 import org.eln2.mc.common.sounds.SoundRegistry.soundEventVariableRange
 import org.eln2.mc.common.worldgen.FeatureRegistry.feature
@@ -89,6 +90,11 @@ object Eln2Petroleum : ContentModule() {
     }
 
     val BUGGY_ITEM = item("buggy") { BuggyItem() }
+
+    init {
+        assignCategory(ItemCategory.Gear, BUGGY_ITEM)
+        assignCategory(ItemCategory.Materials, OIL_BEARING_ROCK.item, OIL_SEEP.item, ASPHALT.item, MARKED_ASPHALT.item)
+    }
 
     //#endregion
 

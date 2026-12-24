@@ -21,6 +21,7 @@ import org.eln2.mc.common.content.OxygenTankItem
 import org.eln2.mc.common.content.OxygenTankOptions
 import org.eln2.mc.common.content.ScrewdriverItem
 import org.eln2.mc.common.content.WrenchItem
+import org.eln2.mc.common.items.ItemCategory
 import org.eln2.mc.common.items.ItemRegistry.item
 import org.eln2.mc.common.sounds.SoundRegistry.soundEventVariableRange
 import org.joml.Vector3f
@@ -115,5 +116,13 @@ object Eln2Tools : ContentModule() {
 
     val EXOSKELETON = item("exoskeleton") {
         ExoskeletonItem(EXOSKELETON_OPTIONS)
+    }
+
+    init {
+        assignCategory(
+            ItemCategory.Gear,
+            HANDBOOK, WRENCH, SCREWDRIVER, DRILL, CHAINSAW, FLASHLIGHT, COILGUN,
+            EXOSKELETON, DIVING_HELMET, OXYGEN_TANK, MINERS_HELMET
+        )
     }
 }

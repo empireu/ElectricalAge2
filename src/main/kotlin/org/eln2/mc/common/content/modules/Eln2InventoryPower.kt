@@ -17,6 +17,7 @@ import org.eln2.mc.common.content.PowerCellChargerMenu
 import org.eln2.mc.common.content.PowerCellItem
 import org.eln2.mc.common.items.ItemRegistry.item
 import org.eln2.mc.common.items.CreativeTabRegistry
+import org.eln2.mc.common.items.ItemCategory
 import org.eln2.mc.common.blocks.BlockRegistry.blockAndItem
 import org.eln2.mc.common.blocks.BlockRegistry.blockEntityOnly
 import org.eln2.mc.common.content.modules.ContentManager.withSelfDrop
@@ -64,6 +65,8 @@ object Eln2InventoryPower : ContentModule() {
         CreativeTabRegistry.creativeTabVariant {
             LEAD_ACID_POWER_CELL.get().createStack(count = 1)
         }
+
+        assignCategory(ItemCategory.Gear, LEAD_ACID_POWER_CELL)
     }
 
     override fun setupScreens() {

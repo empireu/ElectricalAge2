@@ -8,6 +8,7 @@ import org.ageseries.libage.data.MILLI
 import org.ageseries.libage.data.Quantity
 import org.eln2.mc.common.content.HeatingElementBuilder
 import org.eln2.mc.common.content.BurntHeatingElementItem
+import org.eln2.mc.common.items.ItemCategory
 import org.eln2.mc.common.items.ItemRegistry.item
 
 object Eln2HeatingElements : ContentModule() {
@@ -38,4 +39,8 @@ object Eln2HeatingElements : ContentModule() {
             withPoint(1873.15, 1.38e-6)
         }
         .register()
+
+    init {
+        assignCategory(ItemCategory.Electrical, BURNT_HEATING_ELEMENT, LOW_VOLTAGE_IRON_HEATING_ELEMENT)
+    }
 }

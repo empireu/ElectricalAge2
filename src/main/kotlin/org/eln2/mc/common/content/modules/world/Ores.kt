@@ -22,6 +22,7 @@ import org.eln2.mc.common.content.modules.ContentManager.withTagDatagen
 import org.eln2.mc.common.content.modules.ContentModule
 import org.eln2.mc.common.content.modules.Eln2ConventionTags
 import org.eln2.mc.common.content.modules.Eln2Ingredients
+import org.eln2.mc.common.items.ItemCategory
 import org.eln2.mc.common.items.ItemRegistry
 import java.util.function.Supplier
 
@@ -136,6 +137,8 @@ object Eln2Ores : ContentModule() {
         val deepslateOreBlockItem = BlockRegistry.blockItemOnly("deepslate_${oreName}_ore") {
             BlockItem(deepslateOreBlock.get(), Item.Properties())
         }
+
+        assignCategory(ItemCategory.Materials, oreBlockItem, deepslateOreBlockItem)
 
         return BasicOreRegistryItem(rawOreItem, oreBlock, oreBlockItem, deepslateOreBlock, deepslateOreBlockItem)
             .withMiningTagDatagen(Tags.Blocks.ORES)

@@ -38,6 +38,7 @@ import org.eln2.mc.common.cells.foundation.KineticSize
 import org.eln2.mc.common.content.*
 import org.eln2.mc.common.content.modules.ContentManager.withSelfDrop
 import org.eln2.mc.common.content.modules.ContentManager.withTagDatagen
+import org.eln2.mc.common.items.ItemCategory
 import org.eln2.mc.common.parts.PartRegistry
 import org.eln2.mc.common.parts.PartRegistry.partImmediateBB
 import org.eln2.mc.common.parts.PartRegistry.partMemoizeBB
@@ -143,6 +144,7 @@ object Eln2Kinetic : ContentModule() {
 
         val obj = JointInfo(id, cell, part, data.modelSupplier)
         JOINTS_FOR_VISUALIZER_REGISTRY.addUnique(obj)
+        assignCategory(ItemCategory.Machines, part.item)
 
         return obj
     }
@@ -598,6 +600,14 @@ object Eln2Kinetic : ContentModule() {
 
     //#endregion
 
+    init {
+        assignCategory(
+            ItemCategory.Machines,
+            IRON_FLYWHEEL_PART.item, STEEL_FLYWHEEL_PART.item, HAND_CRANK_PART.item, FRICTION_CLUTCH_PART.item,
+            BASIC_DC_MOTOR_PART.item, ALTERNATOR_PART.item, VARIABLE_SPEED_MOTOR_PART.item
+        )
+    }
+
     //#region Centrifugal Pump
 
     val CENTRIFUGAL_PUMP_OPTIONS = CentrifugalPumpOptions(
@@ -636,6 +646,8 @@ object Eln2Kinetic : ContentModule() {
 
     //#region Stirling Engine
 
+    val STIRLING_ENGINE_SOUND = soundEventVariableRange("engine.stirling")
+
     val STIRLING_ENGINE_OPTIONS = StirlingEngineOptions(
         node = FrictionNodeDescription(
             Quantity(4.0, KILOGRAM_METER2),
@@ -646,8 +658,6 @@ object Eln2Kinetic : ContentModule() {
         maxTorque = Quantity(1500.0, NEWTON_METER),
         breakdownAngularVelocity = Quantity(30.0, REVOLUTION_PER_SECOND),
         breakdownTemperature = Quantity(1400.0, KELVIN),
-    val STIRLING_ENGINE_SOUND = soundEventVariableRange("engine.stirling")
-
         hotDefinition = ThermalMassDefinition(
             ChemicalElement.Iron.asMaterial,
             mass = Quantity(10.0, KILOGRAM)

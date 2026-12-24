@@ -44,6 +44,7 @@ import org.eln2.mc.common.content.TerminalPoweredLightPart
 import org.eln2.mc.common.content.modules.ContentManager.withSelfDrop
 import org.eln2.mc.common.content.solarScan
 import org.eln2.mc.common.items.CreativeTabRegistry
+import org.eln2.mc.common.items.ItemCategory
 import org.eln2.mc.common.items.ItemRegistry.item
 import org.eln2.mc.common.parts.PartRegistry.partAndItemWithProvider
 import org.eln2.mc.common.parts.PartRegistry.partImmediateBB
@@ -273,5 +274,9 @@ object Eln2Lights : ContentModule() {
             LAMP_POLE_BLOCK_DELEGATE_MAP.value,
             LAMP_POLE_BLOCK.get()
         )
+    }
+
+    init {
+        assignCategory(ItemCategory.Electrical, LIGHT_BULB_240V_100W, LAMP_POLE_BLOCK_ITEM)
     }
 }
