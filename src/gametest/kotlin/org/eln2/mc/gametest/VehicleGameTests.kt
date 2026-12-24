@@ -1,0 +1,461 @@
+package org.eln2.mc.gametest
+
+import net.minecraft.gametest.framework.GameTest
+import net.minecraft.gametest.framework.GameTestHelper
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.InteractionHand
+import net.minecraft.world.entity.EntityType
+import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.entity.projectile.Arrow
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.GameType
+import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.phys.Vec3
+import net.minecraftforge.fluids.FluidStack
+import net.minecraftforge.fluids.capability.IFluidHandler
+import net.minecraftforge.gametest.GameTestHolder
+import net.minecraftforge.gametest.PrefixGameTestTemplate
+import org.eln2.mc.MODID
+import org.eln2.mc.common.content.ChargedItem
+import org.eln2.mc.common.content.PlayerPowerManager
+import org.eln2.mc.common.content.guns.GunItem
+import org.eln2.mc.common.content.guns.GunRules
+import org.eln2.mc.common.content.guns.GunShooters
+import org.eln2.mc.common.content.guns.ShotResult
+import org.eln2.mc.common.content.modules.Eln2ForgeFluids
+import org.eln2.mc.common.content.modules.Eln2Ingredients
+import org.eln2.mc.common.content.modules.Eln2Tools
+import org.eln2.mc.common.content.modules.Eln2Vehicles
+import org.eln2.mc.common.content.vehicles.CarEntity
+import org.eln2.mc.common.content.vehicles.CarOptions
+import org.eln2.mc.common.content.vehicles.RoadSurface
+import org.eln2.mc.common.content.vehicles.VehicleColliders
+import org.eln2.mc.common.content.vehicles.VehicleEntity
+import org.eln2.mc.common.content.vehicles.VehicleItem
+import org.eln2.mc.common.content.vehicles.VehiclePartOptions
+import org.eln2.mc.common.content.vehicles.VehicleSwitch
+import org.eln2.mc.common.content.vehicles.VehicleSwitchMessage
+import java.util.function.Supplier
+
+@GameTestHolder(MODID)
+@PrefixGameTestTemplate(false)
+object VehicleGameTests {
+    private const val NORTH_YAW = 180.0f
+    private const val EAST_YAW = -90.0f
+    private const val BACKSTOP_HEIGHT = 6
+    private val BUGGY get() = Eln2Vehicles.BUGGY_ENTITY.get()
+    private val ARMORED_CAR get() = Eln2Vehicles.ARMORED_CAR_ENTITY.get()
+
+    private fun GameTestHelper.prepare() {
+        for (x in 0..15) {
+            for (z in 0..15) {
+                setBlock(arenaPosition(x, z).below(), Blocks.STONE)
+            }
+
+            for (y in 0..BACKSTOP_HEIGHT) {
+                setBlock(arenaPosition(x, 0).above(y), Blocks.BARRIER)
+            }
+        }
+    }
+
+    private fun GameTestHelper.placeVehicle(
+        type: EntityType<CarEntity>, yaw: Float = NORTH_YAW, z: Int = 6
+    ): CarEntity {
+        prepare()
+
+        val vehicle = checkNotNull(type.create(level))
+        val position = absoluteVec(Vec3.atBottomCenterOf(arenaPosition(8, z)))
+
+        vehicle.moveTo(position.x, position.y, position.z, yaw, 0.0f)
+        vehicle.tank.fill(FluidStack(Eln2ForgeFluids.DIESEL.get(), 1000), IFluidHandler.FluidAction.EXECUTE)
+        level.addFreshEntity(vehicle)
+
+        return vehicle
+    }
+
+    private fun GameTestHelper.placeRider(vehicle: VehicleEntity): LivingEntity {
+        val rider = spawnWithNoFreeWill(EntityType.HUSK, arenaPosition(8, 6))
+
+        checkThat(rider.startRiding(vehicle, true)) {
+            "The husk does not get in"
+        }
+
+        return rider
+    }
+
+    private fun GameTestHelper.placeShooter(gun: Supplier<out GunItem>): ServerPlayer {
+        val player = placeServerPlayer(arenaPosition(8, 14))
+        val stack = ItemStack(gun.get())
+
+        gun.get().setEnergy(stack, 1e6)
+        player.setGameMode(GameType.SURVIVAL)
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack)
+        player.inventory.setItem(9, ItemStack(gun.get().options.ammunition.get(), 8))
+        player.setOnGround(true)
+
+        return player
+    }
+
+    private fun ServerPlayer.prepareShot() {
+        PlayerPowerManager.tick(this)
+        ChargedItem.onPlayerTickEnd(this)
+        GunShooters.onPlayerTickEnd(this)
+    }
+
+    private fun ServerPlayer.shootAt(target: Vec3) =
+        GunShooters.fire(this, target.subtract(eyePosition).normalize(), 0.0)
+
+    private fun partsBetween(vehicle: VehicleEntity, start: Vec3, end: Vec3): List<String> {
+        val struck = ArrayList<String>()
+        val before = vehicle.options.parts.associate { Pair(it.id, vehicle.partHealth.fraction(it.id)) }
+
+        vehicle.findSurfaces(vehicle.toWorld(start), vehicle.toWorld(end)).forEach { surface ->
+            surface.strike(1.0, true)
+
+            vehicle.options.parts
+                .filter { vehicle.partHealth.fraction(it.id) < before.getValue(it.id) && it.id !in struck }
+                .forEach { struck.add(it.id) }
+        }
+
+        return struck
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun everyPartOfAVehicleCanBeHit(helper: GameTestHelper) {
+        listOf(Eln2Vehicles.BUGGY_OPTIONS, Eln2Vehicles.ARMORED_CAR_OPTIONS).forEach { options ->
+            val colliders = VehicleColliders.of(options.vehicle.id)
+
+            options.vehicle.parts.forEach { part ->
+                checkThat(colliders.any { it.part == part.id }) {
+                    "${options.vehicle.id} has no collider for ${part.id}"
+                }
+            }
+
+            colliders.forEach { collider ->
+                checkThat(options.vehicle.parts.any { it.id == collider.part }) {
+                    "${options.vehicle.id} does not have the part ${collider.part} of ${collider.name}"
+                }
+            }
+        }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun shotsFlyThroughTheGapsOfTheBuggy(helper: GameTestHelper) {
+        for (yaw in listOf(NORTH_YAW, EAST_YAW, 30.0f)) {
+            val buggy = helper.placeVehicle(BUGGY, yaw)
+
+            val throughTheCabin = partsBetween(buggy, Vec3(-3.0, 1.65, -0.3), Vec3(3.0, 1.65, -0.3))
+
+            checkThat(throughTheCabin.isEmpty()) {
+                "A shot through the open cabin hits $throughTheCabin"
+            }
+
+            val fromBehind = partsBetween(buggy, Vec3(0.0, 0.6, -3.0), Vec3(0.0, 0.6, -0.7))
+
+            checkThat(fromBehind == listOf(VehiclePartOptions.ENGINE, VehiclePartOptions.FUEL_TANK)) {
+                "A shot from behind hits $fromBehind"
+            }
+
+            val wheel = partsBetween(buggy, Vec3(3.0, 0.4, 1.05), Vec3(0.9, 0.4, 1.05))
+
+            checkThat(wheel == listOf(VehiclePartOptions.WHEEL_FRONT_LEFT)) {
+                "A shot at the front left wheel hits $wheel"
+            }
+
+            buggy.discard()
+        }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    @JvmStatic
+    fun railgunBreaksTheEngineOfTheBuggy(helper: GameTestHelper) {
+        val buggy = helper.placeVehicle(BUGGY)
+        val shooter = helper.placeShooter(Eln2Tools.RAILGUN)
+
+        buggy.setIgnition(true)
+
+        helper.startSequence()
+            .thenExecuteAfter(5) {
+                shooter.mainHandItem.use(helper.level, shooter, InteractionHand.MAIN_HAND)
+
+                checkThat(buggy.isEngineRunning && GunShooters.beginSequence(shooter)) {
+                    "The buggy or the railgun does not start"
+                }
+            }
+            .thenExecuteFor(41) { shooter.prepareShot() }
+            .thenExecute {
+                val result = shooter.shootAt(buggy.toWorld(Vec3(0.0, 0.6, -1.1)))
+
+                checkThat(result == ShotResult.Fired) {
+                    "The railgun does not shoot, $result"
+                }
+            }
+            .thenExecuteAfter(3) {
+                checkThat(buggy.isBroken && !buggy.isEngineRunning && !buggy.isIgnitionOn) {
+                    "The buggy still works, its condition is ${buggy.partHealth.condition}"
+                }
+
+                buggy.setIgnition(true)
+
+                checkThat(!buggy.isIgnitionOn) {
+                    "A broken buggy can be started"
+                }
+
+                shooter.leave()
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun armorStopsSlugsAndLetsSabotsThrough(helper: GameTestHelper) {
+        val car = helper.placeVehicle(ARMORED_CAR, EAST_YAW)
+        val rider = helper.placeRider(car)
+        val shooter = helper.placeShooter(Eln2Tools.COILGUN)
+
+        helper.startSequence()
+            .thenExecuteAfter(5) {
+                val result = shooter.shootAt(rider.boundingBox.center)
+
+                checkThat(result == ShotResult.Fired) {
+                    "The coilgun does not shoot, $result"
+                }
+            }
+            .thenExecuteAfter(5) {
+                checkClose(rider.maxHealth.toDouble(), rider.health.toDouble(), 0.0, "Health of the rider")
+
+                checkThat(car.partHealth.isDamaged && car.partHealth.condition > 0.95) {
+                    "The slug leaves the armored car at ${car.partHealth.condition}"
+                }
+
+                val center = rider.boundingBox.center
+                val fromTheSide = car.findSurfaces(center.add(0.0, 0.0, 5.0), center)
+
+                val thickness = fromTheSide.sumOf {
+                    !it.plate.effectiveThickness(Vec3(0.0, 0.0, -1.0))
+                }
+
+                checkThat(
+                    thickness > 2.0 * !Eln2Tools.COILGUN_OPTIONS.ballistics.penetration &&
+                        thickness < !Eln2Tools.RAILGUN_OPTIONS.ballistics.penetration
+                ) {
+                    "The side of the armored car is $thickness m thick"
+                }
+
+                shooter.leave()
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun arrowsHitTheRiderOfTheBuggyButNotOfTheArmoredCar(helper: GameTestHelper) {
+        fun shootArrow(vehicle: VehicleEntity, rider: LivingEntity) {
+            val target = rider.eyePosition
+            val side = target.add(0.0, 0.0, 5.0)
+            val arrow = Arrow(helper.level, side.x, side.y, side.z)
+
+            arrow.isNoGravity = true
+            arrow.shoot(0.0, 0.0, -1.0, 3.0f, 0.0f)
+            helper.level.addFreshEntity(arrow)
+
+            checkThat(vehicle.hasPassenger(rider)) {
+                "The rider got out"
+            }
+        }
+
+        val buggy = helper.placeVehicle(BUGGY, EAST_YAW)
+        val rider = helper.placeRider(buggy)
+        var armoredCar: CarEntity? = null
+        var protectedRider: LivingEntity? = null
+
+        helper.startSequence()
+            .thenExecuteAfter(5) { shootArrow(buggy, rider) }
+            .thenExecuteAfter(6) {
+                checkThat(rider.health < rider.maxHealth) {
+                    "The arrow does not hit the rider of the buggy"
+                }
+
+                rider.discard()
+                buggy.discard()
+                armoredCar = helper.placeVehicle(ARMORED_CAR, EAST_YAW)
+                protectedRider = helper.placeRider(armoredCar!!)
+            }
+            .thenExecuteAfter(5) { shootArrow(armoredCar!!, protectedRider!!) }
+            .thenExecuteAfter(6) {
+                checkClose(
+                    protectedRider!!.maxHealth.toDouble(), protectedRider!!.health.toDouble(), 0.0,
+                    "Health of the rider of the armored car"
+                )
+
+                checkThat(armoredCar!!.partHealth.isDamaged && armoredCar!!.partHealth.condition > 0.98) {
+                    "The arrow leaves the armored car at ${armoredCar!!.partHealth.condition}"
+                }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun onlyThePassengerOfTheBuggyShoots(helper: GameTestHelper) {
+        val driver = helper.placeServerPlayer(arenaPosition(5, 10))
+        val passenger = helper.placeServerPlayer(arenaPosition(11, 10))
+        val buggy = helper.placeVehicle(BUGGY)
+
+        driver.startRiding(buggy)
+        passenger.startRiding(buggy)
+
+        checkThat(!GunRules.canShoot(driver) && GunRules.canShoot(passenger)) {
+            "The driver can shoot or the passenger can't"
+        }
+
+        VehicleSwitchMessage(VehicleSwitch.Engine, true).apply(passenger)
+
+        checkThat(!buggy.isIgnitionOn) {
+            "The passenger starts the engine"
+        }
+
+        driver.stopRiding()
+
+        checkThat(buggy.controllingPassenger == null && GunRules.canShoot(passenger)) {
+            "The passenger moved to the seat of the driver"
+        }
+
+        driver.startRiding(buggy, true)
+
+        checkThat(buggy.controllingPassenger === driver) {
+            "The driver did not get the free seat back"
+        }
+
+        driver.stopRiding()
+        passenger.stopRiding()
+
+        val car = helper.placeVehicle(ARMORED_CAR)
+
+        driver.startRiding(car, true)
+        passenger.startRiding(car, true)
+
+        checkThat(!GunRules.canShoot(driver) && !GunRules.canShoot(passenger)) {
+            "Somebody shoots through the armor"
+        }
+
+        driver.leave()
+        passenger.leave()
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun wrenchAndPlatesRepairAVehicle(helper: GameTestHelper) {
+        val buggy = helper.placeVehicle(BUGGY)
+        val player = helper.makeMockSurvivalPlayer()
+        val engine = Eln2Vehicles.BUGGY_OPTIONS.vehicle.parts.first { it.id == VehiclePartOptions.ENGINE }
+
+        buggy.damagePart(VehiclePartOptions.ENGINE, 1000.0)
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack(Eln2Tools.WRENCH.get()))
+        buggy.interact(player, InteractionHand.MAIN_HAND)
+
+        checkThat(buggy.isBroken) {
+            "The buggy was repaired without material"
+        }
+
+        player.inventory.setItem(9, ItemStack(Eln2Ingredients.STEEL_PLATE.get(), 5))
+        buggy.interact(player, InteractionHand.MAIN_HAND)
+
+        checkThat(!buggy.isBroken && player.inventory.countItem(Eln2Ingredients.STEEL_PLATE.get()) == 4) {
+            "The repair did not work"
+        }
+
+        checkClose(
+            VehicleEntity.REPAIR_HEALTH / engine.health, buggy.partHealth.condition, 1e-3, "Condition after one plate"
+        )
+
+        repeat(4) {
+            buggy.interact(player, InteractionHand.MAIN_HAND)
+        }
+
+        checkThat(!buggy.partHealth.isDamaged && player.inventory.countItem(Eln2Ingredients.STEEL_PLATE.get()) == 3) {
+            "The buggy is at ${buggy.partHealth.condition}, or the repair used up too many plates"
+        }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun damageIsSavedAndLeaksFuel(helper: GameTestHelper) {
+        val buggy = helper.placeVehicle(BUGGY)
+
+        buggy.damagePart(VehiclePartOptions.FUEL_TANK, 30.0)
+        buggy.damagePart(VehiclePartOptions.WHEEL_FRONT_LEFT, 100.0)
+        buggy.setIgnition(true)
+        buggy.setHeadlights(true)
+
+        val restored = checkNotNull(BUGGY.create(helper.level))
+
+        restored.load(buggy.saveWithoutId(CompoundTag()))
+
+        checkClose(0.25, restored.partHealth.fraction(VehiclePartOptions.FUEL_TANK), 1e-3, "Restored fuel tank")
+
+        checkThat(restored.isIgnitionOn && restored.areHeadlightsOn && restored.flatTires == 1) {
+            "The restored buggy lost a switch or a flat tire"
+        }
+
+        checkThat(VehicleItem.PARTS in checkNotNull(buggy.createItem().tag)) {
+            "The item has lost the damage"
+        }
+
+        val old = checkNotNull(BUGGY.create(helper.level))
+
+        old.load(CompoundTag().also { it.put(VehicleItem.FUEL, buggy.saveFuel()) })
+
+        checkThat(!old.partHealth.isDamaged && !old.isIgnitionOn && old.tank.fluidAmount == 1000) {
+            "A buggy from before the damage system does not load"
+        }
+
+        buggy.setIgnition(false)
+
+        helper.startSequence()
+            .thenExecuteAfter(45) {
+                checkThat(buggy.tank.fluidAmount in 950..985) {
+                    "The leaking tank has ${buggy.tank.fluidAmount} mB left"
+                }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun flatTiresAndWeightSlowACarDown(helper: GameTestHelper) {
+        fun topSpeed(options: CarOptions, flatTires: Int): Double {
+            var speed = 0.0
+
+            repeat(6000) {
+                speed = options.nextSpeed(RoadSurface.Hard, speed, 1.0, true, 0.05, flatTires)
+            }
+
+            return speed
+        }
+
+        val buggy = topSpeed(Eln2Vehicles.BUGGY_OPTIONS, 0)
+        val limping = topSpeed(Eln2Vehicles.BUGGY_OPTIONS, 2)
+        val armoredCar = topSpeed(Eln2Vehicles.ARMORED_CAR_OPTIONS, 0)
+
+        checkThat(limping < 0.8 * buggy && limping > 5.0) {
+            "The buggy drives $limping m/s with two flat tires and $buggy m/s without"
+        }
+
+        checkThat(armoredCar < buggy && armoredCar > 10.0) {
+            "The armored car drives $armoredCar m/s, the buggy $buggy m/s"
+        }
+
+        helper.succeed()
+    }
+}

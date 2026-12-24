@@ -41,6 +41,7 @@ import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Logger
 import org.eln2.mc.client.guns.GunClient
 import org.eln2.mc.client.guns.GunEffects
+import org.eln2.mc.client.vehicles.VehicleClient
 import org.eln2.mc.client.input.KeyMappingRegistry
 import org.eln2.mc.client.overlays.OverlayRegistry
 import org.eln2.mc.client.render.FlwModels
@@ -156,6 +157,7 @@ class Eln2 {
         forgeEventBus.addListener(GunClient::onClientTick)
         forgeEventBus.addListener(GunClient::onRenderTick)
         forgeEventBus.addListener(GunClient::onClick)
+        forgeEventBus.addListener(VehicleClient::onClick)
         forgeEventBus.addListener(GunClient::onMovementInput)
         forgeEventBus.addListener(EventPriority.LOWEST, GunClient::onComputeFieldOfView)
         forgeEventBus.addListener(GunClient::onComputeCameraAngles)

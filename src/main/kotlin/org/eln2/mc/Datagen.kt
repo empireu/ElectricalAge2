@@ -451,7 +451,7 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_iron_flywheel", has(Eln2Kinetic.IRON_FLYWHEEL_PART.item.get()))
             .save(pWriter, resource("crafting/diesel_engine"))
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, Eln2Petroleum.BUGGY_ITEM.get())
+        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, Eln2Vehicles.BUGGY_ITEM.get())
             .pattern("RPR")
             .pattern("LEL")
             .pattern("RPR")
@@ -461,6 +461,17 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .define('E', Eln2Petroleum.DIESEL_ENGINE_BLOCK_ITEM.get())
             .unlockedBy("has_diesel_engine", has(Eln2Petroleum.DIESEL_ENGINE_BLOCK_ITEM.get()))
             .save(pWriter, resource("crafting/buggy"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, Eln2Vehicles.ARMORED_CAR_ITEM.get())
+            .pattern("PPP")
+            .pattern("GBG")
+            .pattern("PEP")
+            .define('P', taggedIngredient(Eln2Ingredients.STEEL_PLATE.get()))
+            .define('G', Items.TINTED_GLASS)
+            .define('B', Eln2Vehicles.BUGGY_ITEM.get())
+            .define('E', Eln2Petroleum.DIESEL_ENGINE_BLOCK_ITEM.get())
+            .unlockedBy("has_buggy", has(Eln2Vehicles.BUGGY_ITEM.get()))
+            .save(pWriter, resource("crafting/armored_car"))
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.MINING_RIG_BLOCK_ITEM.get())
             .pattern("PMP")

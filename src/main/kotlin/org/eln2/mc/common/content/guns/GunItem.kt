@@ -25,6 +25,7 @@ import org.ageseries.libage.data.*
 import org.eln2.mc.MODID
 import org.eln2.mc.client.guns.GunItemExtensions
 import org.eln2.mc.common.content.ChargedItem
+import org.eln2.mc.common.content.vehicles.VehicleEntity
 import org.eln2.mc.common.network.Networking
 import java.util.function.Consumer
 import java.util.function.Supplier
@@ -209,7 +210,16 @@ class GunItem(val options: GunOptions) :
 }
 
 object GunRules {
-    fun canShoot(player: Player) = player.vehicle?.controllingPassenger !== player
+    fun canShoot(player: Player): Boolean {
+        val vehicle = player.vehicle
+
+        return if (vehicle is VehicleEntity) {
+            vehicle.canShoot(player)
+        }
+        else {
+            vehicle?.controllingPassenger !== player
+        }
+    }
 }
 
 fun ServerPlayer.sendGunMessage(message: Any) = Networking.sendToTrackingAndSelf(message, this)

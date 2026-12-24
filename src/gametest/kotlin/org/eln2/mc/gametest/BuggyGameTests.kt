@@ -17,14 +17,18 @@ import net.minecraftforge.fluids.capability.IFluidHandler
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
 import org.eln2.mc.MODID
-import org.eln2.mc.common.content.BuggyControls
-import org.eln2.mc.common.content.BuggyEntity
-import org.eln2.mc.common.content.BuggyItem
-import org.eln2.mc.common.content.BuggyPose
-import org.eln2.mc.common.content.BuggySurface
-import org.eln2.mc.common.content.BuggySuspension
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2Petroleum
+import org.eln2.mc.common.content.modules.Eln2Tools
+import org.eln2.mc.common.content.modules.Eln2Vehicles
+import org.eln2.mc.common.content.vehicles.CarEntity
+import org.eln2.mc.common.content.vehicles.CarSuspension
+import org.eln2.mc.common.content.vehicles.RoadSurface
+import org.eln2.mc.common.content.vehicles.VehicleControls
+import org.eln2.mc.common.content.vehicles.VehicleItem
+import org.eln2.mc.common.content.vehicles.VehiclePose
+import org.eln2.mc.common.content.vehicles.VehicleSwitch
+import org.eln2.mc.common.content.vehicles.VehicleSwitchMessage
 import org.eln2.mc.common.fluids.foundation.FluidFuelManager
 import kotlin.math.PI
 import kotlin.math.abs
@@ -34,16 +38,20 @@ import kotlin.math.sin
 @GameTestHolder(MODID)
 @PrefixGameTestTemplate(false)
 object BuggyGameTests {
-    private val OPTIONS get() = Eln2Petroleum.BUGGY_OPTIONS
+    private val OPTIONS get() = Eln2Vehicles.BUGGY_OPTIONS
     private val DIESEL get() = Eln2ForgeFluids.DIESEL.get()
     private val FUEL_ENERGY get() = !FluidFuelManager.getFuel(DIESEL)!!.heatingValue
     private const val NORTH_YAW = 180.0f
 
-    private class RemoteControlledBuggy(level: Level) : BuggyEntity(Eln2Petroleum.BUGGY_ENTITY.get(), level) {
-        var controls: BuggyControls? = null
+    private class RemoteControlledBuggy(level: Level) : CarEntity(
+        Eln2Vehicles.BUGGY_ENTITY.get(), level, OPTIONS, { Eln2Vehicles.BUGGY_ITEM.get() }
+    ) {
+        var controls: VehicleControls? = null
 
         override fun readControls() = controls
     }
+
+    private fun createBuggy(level: Level) = checkNotNull(Eln2Vehicles.BUGGY_ENTITY.get().create(level))
 
     private fun GameTestHelper.pave(block: Block = Blocks.STONE) {
         for (x in 0 until 16) {
@@ -63,6 +71,7 @@ object BuggyGameTests {
             buggy.tank.fill(FluidStack(DIESEL, fuel), IFluidHandler.FluidAction.EXECUTE)
         }
 
+        buggy.setIgnition(true)
         level.addFreshEntity(buggy)
 
         return buggy
@@ -71,7 +80,7 @@ object BuggyGameTests {
     @GameTest(template = ARENA)
     @JvmStatic
     fun betterGroundMakesTheBuggyFaster(helper: GameTestHelper) {
-        fun topSpeed(surface: BuggySurface): Double {
+        fun topSpeed(surface: RoadSurface): Double {
             var speed = 0.0
 
             repeat(4000) {
@@ -81,24 +90,24 @@ object BuggyGameTests {
             return speed
         }
 
-        checkClose(20.9, topSpeed(BuggySurface.Road), 0.2, "Top speed on asphalt")
-        checkClose(18.5, topSpeed(BuggySurface.Hard), 0.2, "Top speed on stone")
-        checkClose(14.3, topSpeed(BuggySurface.Soft), 0.2, "Top speed on grass")
-        checkClose(9.3, topSpeed(BuggySurface.Loose), 0.2, "Top speed on sand")
+        checkClose(20.9, topSpeed(RoadSurface.Road), 0.2, "Top speed on asphalt")
+        checkClose(18.5, topSpeed(RoadSurface.Hard), 0.2, "Top speed on stone")
+        checkClose(14.3, topSpeed(RoadSurface.Soft), 0.2, "Top speed on grass")
+        checkClose(9.3, topSpeed(RoadSurface.Loose), 0.2, "Top speed on sand")
 
-        checkThat(BuggySurface.of(Eln2Petroleum.ASPHALT.block.get().defaultBlockState()) == BuggySurface.Road) {
+        checkThat(RoadSurface.of(Eln2Petroleum.ASPHALT.block.get().defaultBlockState()) == RoadSurface.Road) {
             "Asphalt is not a road"
         }
 
-        checkThat(BuggySurface.of(Blocks.GRASS_BLOCK.defaultBlockState()) == BuggySurface.Soft) {
+        checkThat(RoadSurface.of(Blocks.GRASS_BLOCK.defaultBlockState()) == RoadSurface.Soft) {
             "Grass is not soft"
         }
 
-        checkThat(BuggySurface.of(Blocks.SAND.defaultBlockState()) == BuggySurface.Loose) {
+        checkThat(RoadSurface.of(Blocks.SAND.defaultBlockState()) == RoadSurface.Loose) {
             "Sand is not loose"
         }
 
-        checkThat(BuggySurface.of(Blocks.PACKED_ICE.defaultBlockState()) == BuggySurface.Ice) {
+        checkThat(RoadSurface.of(Blocks.PACKED_ICE.defaultBlockState()) == RoadSurface.Ice) {
             "Ice is not slippery"
         }
 
@@ -116,7 +125,7 @@ object BuggyGameTests {
         helper.startSequence()
             .thenExecuteAfter(5) {
                 start = buggy.position()
-                buggy.controls = BuggyControls(1.0, 0.0)
+                buggy.controls = VehicleControls(1.0, 0.0)
             }
             .thenExecuteAfter(21) {
                 val movement = buggy.position().subtract(start)
@@ -129,11 +138,11 @@ object BuggyGameTests {
                 val motionEnergy = 0.5 * !OPTIONS.mass * buggy.speed * buggy.speed
                 val burned = FUEL_ENERGY - !buggy.fuelEnergy
 
-                checkThat(burned > motionEnergy / OPTIONS.efficiency && burned < motionEnergy / OPTIONS.efficiency * 1.5) {
+                checkThat(burned > motionEnergy / OPTIONS.vehicle.efficiency && burned < motionEnergy / OPTIONS.vehicle.efficiency * 1.5) {
                     "The buggy burned $burned J to get $motionEnergy J"
                 }
 
-                buggy.controls = BuggyControls(-1.0, 0.0)
+                buggy.controls = VehicleControls(-1.0, 0.0)
             }
             .thenExecuteAfter(24) {
                 checkThat(buggy.speed < 0.0 && buggy.speed >= -!OPTIONS.reverseSpeed - 0.5) {
@@ -159,14 +168,14 @@ object BuggyGameTests {
 
         val buggy = helper.placeBuggy()
 
-        buggy.controls = BuggyControls(1.0, 0.0)
+        buggy.controls = VehicleControls(1.0, 0.0)
 
         helper.startSequence()
             .thenExecuteAfter(60) {
                 val position = helper.relativeVec(buggy.position())
 
                 checkClose(PART_LAYER + 1.0, position.y, 1e-3, "Height")
-                checkClose(4.0 + BuggyEntity.WIDTH / 2.0, position.z, 0.05, "Position at the wall")
+                checkClose(4.0 + buggy.bbWidth / 2.0, position.z, 0.05, "Position at the wall")
                 checkClose(0.0, buggy.speed, 0.5, "Speed at the wall")
             }
             .thenSucceed()
@@ -222,8 +231,8 @@ object BuggyGameTests {
     @GameTest(template = ARENA)
     @JvmStatic
     fun buggySuspensionSwingsAndSettles(helper: GameTestHelper) {
-        val target = BuggyPose(0.4, -0.2, -0.3)
-        val suspension = BuggySuspension()
+        val target = VehiclePose(0.4, -0.2, -0.3)
+        val suspension = CarSuspension()
         val poses = List(100) {
             suspension.update(target, SECONDS_PER_TICK)
             suspension.pose
@@ -248,8 +257,8 @@ object BuggyGameTests {
     @GameTest(template = ARENA)
     @JvmStatic
     fun riderSeesTheBuggyLean(helper: GameTestHelper) {
-        val climbing = BuggyPose(0.3, 0.0, 0.0)
-        val banked = BuggyPose(0.0, 0.2, 0.0)
+        val climbing = VehiclePose(0.3, 0.0, 0.0)
+        val banked = VehiclePose(0.0, 0.2, 0.0)
 
         checkClose(-0.3, climbing.viewPitch(0.0), 1e-9, "View forwards while climbing")
         checkClose(0.3, climbing.viewPitch(PI), 1e-9, "View backwards while climbing")
@@ -275,7 +284,7 @@ object BuggyGameTests {
 
         helper.startSequence()
             .thenExecuteAfter(5) {
-                buggy.controls = BuggyControls(0.6, 1.0)
+                buggy.controls = VehicleControls(0.6, 1.0)
             }
             .thenExecuteAfter(20) {
                 val start = helper.relativeVec(buggy.position())
@@ -303,7 +312,7 @@ object BuggyGameTests {
             "The buggy accepts naphtha"
         }
 
-        buggy.controls = BuggyControls(1.0, 0.0)
+        buggy.controls = VehicleControls(1.0, 0.0)
 
         helper.startSequence()
             .thenExecuteAfter(15) {
@@ -343,7 +352,7 @@ object BuggyGameTests {
 
         buggy.trunk.setItem(20, ItemStack(Items.DIAMOND, 7))
 
-        val restored = BuggyEntity(Eln2Petroleum.BUGGY_ENTITY.get(), helper.level)
+        val restored = createBuggy(helper.level)
 
         restored.load(buggy.saveWithoutId(CompoundTag()))
 
@@ -351,24 +360,31 @@ object BuggyGameTests {
             "The restored buggy has ${restored.tank.fluidAmount} mB and ${restored.trunk.getItem(20)}"
         }
 
-        checkThat(BuggyItem.FUEL in checkNotNull(buggy.createItem().tag)) {
+        checkThat(VehicleItem.FUEL in checkNotNull(buggy.createItem().tag)) {
             "The item has lost the fuel"
         }
 
         val player = helper.makeMockSurvivalPlayer()
 
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack(Eln2Tools.WRENCH.get()))
+
         helper.startSequence()
             .thenExecuteAfter(2) {
-                repeat(20) {
-                    buggy.hurt(helper.level.damageSources().playerAttack(player), 4.0f)
+                buggy.interact(player, InteractionHand.MAIN_HAND)
+
+                checkThat(!buggy.isRemoved) {
+                    "The wrench picks up the buggy without sneaking"
                 }
 
+                player.isShiftKeyDown = true
+                buggy.interact(player, InteractionHand.MAIN_HAND)
+
                 checkThat(buggy.isRemoved) {
-                    "The buggy survived"
+                    "The wrench does not pick up the buggy"
                 }
 
                 helper.assertItemEntityCountIs(Items.DIAMOND, arenaPosition(8, 13), 4.0, 7)
-                helper.assertItemEntityCountIs(Eln2Petroleum.BUGGY_ITEM.get(), arenaPosition(8, 13), 4.0, 1)
+                helper.assertItemEntityCountIs(Eln2Vehicles.BUGGY_ITEM.get(), arenaPosition(8, 13), 4.0, 1)
             }
             .thenSucceed()
     }
@@ -378,7 +394,7 @@ object BuggyGameTests {
     fun playerFuelsLoadsAndEntersTheBuggy(helper: GameTestHelper) {
         helper.pave()
 
-        val buggy = BuggyEntity(Eln2Petroleum.BUGGY_ENTITY.get(), helper.level)
+        val buggy = createBuggy(helper.level)
         val position = helper.absoluteVec(Vec3.atBottomCenterOf(arenaPosition(8, 8)))
         val player = helper.placeServerPlayer(arenaPosition(8, 11))
 
@@ -411,8 +427,16 @@ object BuggyGameTests {
 
         helper.startSequence()
             .thenExecuteAfter(5) {
-                checkThat(buggy.isEngineRunning) {
-                    "The engine is off"
+                checkThat(!buggy.isEngineRunning) {
+                    "The engine starts without the ignition"
+                }
+
+                VehicleSwitchMessage(VehicleSwitch.Engine, true).apply(player)
+                VehicleSwitchMessage(VehicleSwitch.Headlights, true).apply(player)
+            }
+            .thenExecuteAfter(2) {
+                checkThat(buggy.isEngineRunning && buggy.areHeadlightsOn) {
+                    "The dashboard does not work"
                 }
 
                 checkThat(abs(player.y - buggy.y) < 0.2 && player.distanceTo(buggy) < 0.6f) {
@@ -440,7 +464,7 @@ object BuggyGameTests {
 
         helper.startSequence()
             .thenExecuteAfter(5) {
-                buggy.controls = BuggyControls(1.0, 0.0)
+                buggy.controls = VehicleControls(1.0, 0.0)
             }
             .thenExecuteAfter(30) {
                 checkThat(zombie.health < zombie.maxHealth) {

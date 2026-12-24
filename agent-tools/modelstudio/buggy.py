@@ -1,9 +1,10 @@
-"""Models of the buggy: the body, which looks toward positive z, and one wheel, which is centered on its block.
+"""Models of the buggy: the body, which looks toward positive z, a wheel and the steering.
 
 python agent-tools/modelstudio/buggy.py
 """
 
 import materials as m
+from steering import knuckle, tie_rod
 from studio import Model, Texture, item_model
 
 BODY_COLOR = (196, 92, 24)
@@ -19,14 +20,16 @@ TAIL_LAMP = m.metal((176, 34, 28), grime=0.06, edges=False, settle=0.0)
 WHEEL_CENTER = (8, 8, 8)
 WHEEL_HEIGHT = 5.5
 WHEEL_POSITIONS = [(-5, 22), (21, 22), (-5, -5), (21, -5)]
+PIVOT = 9.6
+WHEEL_OFFSET = 3.4
 
 
 def body(texture):
     model = Model(texture)
-    model.box("pan", (-1, 4, -10), (17, 5.6, 24), FRAME)
-
-    for name, z in (("front", 22), ("rear", -5)):
-        model.box(f"axle_{name}", (-3.2, 4.9, z - 0.6), (19.2, 6.1, z + 0.6), STEEL, share="axle")
+    model.box("pan", (-1, 4, -10), (17, 5.6, 15.55), FRAME)
+    model.box("pan_front", (1, 4.5, 15.55), (15, 5.6, 24), FRAME)
+    model.box("axle_front", (8 - PIVOT, 4.9, 21.4), (8 + PIVOT, 6.1, 22.6), STEEL)
+    model.box("axle_rear", (-3.2, 4.9, -5.6), (19.2, 6.1, -4.4), STEEL)
 
     model.box("hood", (0.4, 5.6, 14.6), (15.6, 9.6, 25), BODY)
     model.box("hood_top", (2, 9.6, 15.4), (14, 10.6, 23.4), m.painted(BODY_COLOR, grime=0.12, chips=0.015))
@@ -74,6 +77,8 @@ def body(texture):
 
     model.box("engine", (3, 5.6, -10.4), (13, 10.6, -3.6), ENGINE)
     model.box("engine_heads", (4, 10.6, -9.4), (12, 12, -4.4), m.fins(m.IRON, 2))
+    model.box("fuel_tank", (0.6, 6.0, -2.6), (15.4, 10.6, -0.9), m.painted((150, 44, 36), grime=0.18))
+    model.box("fuel_cap", (13.2, 10.6, -2.3), (14.6, 11.3, -1.2), m.metal(m.BRASS, grime=0.1))
     model.box("trunk", (0, 12, -11.4), (16, 17, -3.5), m.metal(m.STEEL, grime=0.24, rivets=5))
     model.box("trunk_lid", (-0.3, 17, -11.7), (16.3, 17.8, -3.45), FRAME)
     model.box("trunk_latch", (7, 15.4, -12), (9, 17.2, -11.4), m.metal(m.BRASS, grime=0.1))
@@ -100,7 +105,13 @@ def wheel(texture):
 
 def main():
     texture = Texture("block/buggy/buggy", size=256, density=2)
-    parts = {"body": body(texture), "wheel": wheel(texture)}
+    parts = {
+        "body": body(texture),
+        "wheel": wheel(texture),
+        "knuckle_left": knuckle(texture, 1, WHEEL_OFFSET),
+        "knuckle_right": knuckle(texture, -1, WHEEL_OFFSET),
+        "tie_rod": tie_rod(texture, WHEEL_HEIGHT, WHEEL_POSITIONS[0][1], PIVOT),
+    }
 
     texture.reserve(*parts.values())
 

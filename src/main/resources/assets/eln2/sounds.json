@@ -134,6 +134,50 @@
             }
         ]
     },
+    "vehicle.starter": {
+        "sounds": [
+            {
+                "name": "eln2:vehicle/starter",
+                "stream": false
+            }
+        ]
+    },
+    "vehicle.starter_failure": {
+        "sounds": [
+            {
+                "name": "eln2:vehicle/starter_failure",
+                "stream": false
+            }
+        ]
+    },
+    "vehicle.breakdown": {
+        "sounds": [
+            {
+                "name": "eln2:vehicle/breakdown",
+                "stream": false
+            }
+        ]
+    },
+    "vehicle.refuel": {
+        "sounds": [
+            {
+                "name": "eln2:vehicle/refuel",
+                "stream": false
+            }
+        ]
+    },
+    "vehicle.plate": {
+        "sounds": [
+            {
+                "name": "eln2:vehicle/plate0",
+                "stream": false
+            },
+            {
+                "name": "eln2:vehicle/plate1",
+                "stream": false
+            }
+        ]
+    },
     "tesla_coil.strike": {
         "sounds": [
             {

@@ -250,7 +250,9 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
             "diesel_engine", diesel, Milestone.DieselEngineRunning, item("diesel_engine"), FrameType.GOAL
         )
 
-        obtain("buggy", dieselEngine, item("buggy"))
+        val buggy = obtain("buggy", dieselEngine, item("buggy"))
+
+        obtain("armored_car", buggy, item("armored_car"))
 
         reach(
             "oil_baron", dieselEngine, Milestone.DieselEngineLoaded, Items.GOLD_BLOCK, FrameType.CHALLENGE,

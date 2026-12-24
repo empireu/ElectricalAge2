@@ -10,7 +10,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent
 import net.minecraftforge.fml.common.Mod
 import org.eln2.mc.LOG
 import org.eln2.mc.MODID
-import org.eln2.mc.common.content.BuggyEntity
+import org.eln2.mc.common.content.vehicles.CarEntity
 import kotlin.math.abs
 
 @Mod.EventBusSubscriber(modid = MODID, value = [Dist.CLIENT], bus = Mod.EventBusSubscriber.Bus.FORGE)
@@ -48,7 +48,7 @@ object DrivingViewRecorder {
         isRecording = true
     }
 
-    private fun drivenBuggy() = Minecraft.getInstance().player?.vehicle as? BuggyEntity
+    private fun drivenBuggy() = Minecraft.getInstance().player?.vehicle as? CarEntity
 
     @SubscribeEvent
     @JvmStatic

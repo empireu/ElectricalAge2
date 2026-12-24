@@ -1,0 +1,278 @@
+@file:Suppress("unused")
+
+package org.eln2.mc.common.content.modules
+
+import net.minecraft.world.entity.EntityType
+import net.minecraft.world.entity.MobCategory
+import net.minecraft.world.phys.Vec3
+import net.minecraftforge.client.event.EntityRenderersEvent
+import net.minecraftforge.registries.RegistryObject
+import org.ageseries.libage.data.*
+import org.eln2.mc.client.render.FlwModels
+import org.eln2.mc.client.vehicles.CarModel
+import org.eln2.mc.client.vehicles.CarRenderer
+import org.eln2.mc.client.vehicles.CarWheel
+import org.eln2.mc.common.content.guns.ArmorMaterial
+import org.eln2.mc.common.content.vehicles.CarEntity
+import org.eln2.mc.common.content.vehicles.CarOptions
+import org.eln2.mc.common.content.vehicles.VehicleBox
+import org.eln2.mc.common.content.vehicles.VehicleColliderSource
+import org.eln2.mc.common.content.vehicles.VehicleHeadlights
+import org.eln2.mc.common.content.vehicles.VehicleItem
+import org.eln2.mc.common.content.vehicles.VehicleOptions
+import org.eln2.mc.common.content.vehicles.VehiclePartOptions
+import org.eln2.mc.common.content.vehicles.VehiclePartOptions.Companion.BODY
+import org.eln2.mc.common.content.vehicles.VehiclePartOptions.Companion.ENGINE
+import org.eln2.mc.common.content.vehicles.VehiclePartOptions.Companion.FUEL_TANK
+import org.eln2.mc.common.content.vehicles.VehiclePartOptions.Companion.WHEELS
+import org.eln2.mc.common.content.vehicles.VehiclePartOptions.Companion.WHEEL_FRONT_LEFT
+import org.eln2.mc.common.content.vehicles.VehiclePartOptions.Companion.WHEEL_FRONT_RIGHT
+import org.eln2.mc.common.content.vehicles.VehiclePartOptions.Companion.WHEEL_REAR_LEFT
+import org.eln2.mc.common.content.vehicles.VehiclePartOptions.Companion.WHEEL_REAR_RIGHT
+import org.eln2.mc.common.content.vehicles.VehiclePartOptions.Companion.WINDOWS
+import org.eln2.mc.common.content.vehicles.VehicleSeat
+import org.eln2.mc.common.entities.EntityRegistry
+import org.eln2.mc.common.items.ItemCategory
+import org.eln2.mc.common.items.ItemRegistry.item
+import org.eln2.mc.common.sounds.SoundRegistry.soundEventVariableRange
+import org.eln2.mc.resource
+
+object Eln2Vehicles : ContentModule() {
+    val STARTER_SOUND = soundEventVariableRange("vehicle.starter")
+    val STARTER_FAILURE_SOUND = soundEventVariableRange("vehicle.starter_failure")
+    val BREAKDOWN_SOUND = soundEventVariableRange("vehicle.breakdown")
+    val REFUEL_SOUND = soundEventVariableRange("vehicle.refuel")
+    val PLATE_SOUND = soundEventVariableRange("vehicle.plate")
+
+    //#region Buggy
+
+    const val BUGGY_SCALE = 1.2f
+
+    val BUGGY_OPTIONS = CarOptions(
+        vehicle = VehicleOptions(
+            id = resource("buggy"),
+            seats = listOf(
+                VehicleSeat(Vec3(0.3, 0.34, -0.2), canShoot = false),
+                VehicleSeat(Vec3(-0.3, 0.34, -0.2), canShoot = true)
+            ),
+            boxes = listOf(
+                VehicleBox(offset = 1.05, width = 1.4f, height = 1.0f),
+                VehicleBox(offset = -1.05, width = 1.6f, height = 1.5f)
+            ),
+            parts = listOf(
+                VehiclePartOptions(BODY, health = 200.0, isCritical = true, damageFactor = 0.3),
+                VehiclePartOptions(ENGINE, health = 60.0, isCritical = true),
+                VehiclePartOptions(FUEL_TANK, health = 40.0, isCritical = true)
+            ) + WHEELS.map { VehiclePartOptions(it, health = 30.0, isCritical = false) },
+            tankCapacity = 2000,
+            efficiency = 0.42,
+            idlePower = Quantity(4.0, KILO * WATT),
+            headlights = VehicleHeadlights(
+                position = Vec3(0.0, 0.6, 1.4), intensity = 1.0f, range = 40.0f, halfAngle = 32.0f, drop = 0.06
+            ),
+            exhaust = Vec3(0.45, 0.5, -1.6),
+            engine = Vec3(0.0, 0.85, -1.1),
+            dismountDistance = 1.7,
+            maxHeadAngle = 120.0f,
+            blastFactor = 1.0,
+            meleeFactor = 1.0,
+            engineSound = { Eln2Petroleum.DIESEL_ENGINE_SOUND.get() },
+            enginePitch = 1.0
+        ),
+        mass = Quantity(800.0, KILOGRAM),
+        enginePower = Quantity(40.0, KILO * WATT),
+        dragFactor = 4.0,
+        rollingFactor = 1.0,
+        reverseSpeed = Quantity(5.0, METER_PER_SECOND),
+        wheelbase = Quantity(2.0, METER),
+        track = Quantity(1.5, METER),
+        wheelRadius = Quantity(0.41, METER),
+        maxSteeringAngle = 0.55,
+        steeringRate = 2.5
+    )
+
+    val BUGGY_ENTITY: RegistryObject<EntityType<CarEntity>> = EntityRegistry.entity(
+        "buggy", MobCategory.MISC, { type, level -> CarEntity(type, level, BUGGY_OPTIONS) { BUGGY_ITEM.get() } }
+    ) {
+        it.sized(1.7f, 1.95f).clientTrackingRange(10).updateInterval(2)
+    }
+
+    val BUGGY_ITEM: RegistryObject<VehicleItem> = item("buggy") {
+        VehicleItem(BUGGY_ENTITY, listOf("buggy.purpose", "vehicle.use", "vehicle.fuel", "vehicle.wrench"))
+    }
+
+    val BUGGY_COLLIDERS = VehicleColliderSource(resource("buggy"), "block/buggy/body", BUGGY_SCALE.toDouble()) {
+        plate("engine", ENGINE, ArmorMaterial.Steel, 1.0)
+        plate("fuel_tank", FUEL_TANK, ArmorMaterial.SheetMetal, 1.0)
+        plate("axle", BODY, ArmorMaterial.Steel, 8.0)
+        plate("pan", BODY, ArmorMaterial.SheetMetal, 2.0)
+        plate("bumper", BODY, ArmorMaterial.Steel, 3.0)
+        plate("post", BODY, ArmorMaterial.Steel, 2.0)
+        plate("rail", BODY, ArmorMaterial.Steel, 2.0)
+        plate("bar", BODY, ArmorMaterial.Steel, 2.0)
+        plate("seat", BODY, ArmorMaterial.SheetMetal, 1.0)
+        plate("dashboard", BODY, ArmorMaterial.SheetMetal, 1.0)
+        plate("hood", BODY, ArmorMaterial.SheetMetal, 1.2)
+        plate("side", BODY, ArmorMaterial.SheetMetal, 1.2)
+        plate("step", BODY, ArmorMaterial.SheetMetal, 1.2)
+        plate("roof", BODY, ArmorMaterial.SheetMetal, 1.0)
+        plate("trunk", BODY, ArmorMaterial.SheetMetal, 1.0)
+        skip("scoop", "grille", "lamp", "gauge_panel", "steering", "fuel_cap", "tail_lamp", "exhaust")
+        wheel("wheel_front_right", WHEEL_FRONT_RIGHT, Vec3(-5.0, 5.5, 22.0), radius = 5.0, width = 4.4)
+        wheel("wheel_front_left", WHEEL_FRONT_LEFT, Vec3(21.0, 5.5, 22.0), radius = 5.0, width = 4.4)
+        wheel("wheel_rear_right", WHEEL_REAR_RIGHT, Vec3(-5.0, 5.5, -5.0), radius = 5.0, width = 4.4)
+        wheel("wheel_rear_left", WHEEL_REAR_LEFT, Vec3(21.0, 5.5, -5.0), radius = 5.0, width = 4.4)
+    }
+
+    //#endregion
+
+    //#region Armored Car
+
+    const val ARMORED_CAR_SCALE = 1.5f
+
+    val ARMORED_CAR_OPTIONS = CarOptions(
+        vehicle = VehicleOptions(
+            id = resource("armored_car"),
+            seats = listOf(
+                VehicleSeat(Vec3(0.2625, 0.67, 0.05), canShoot = false),
+                VehicleSeat(Vec3(-0.2625, 0.67, 0.05), canShoot = false),
+                VehicleSeat(Vec3(0.2625, 0.67, -1.17), canShoot = false),
+                VehicleSeat(Vec3(-0.2625, 0.67, -1.17), canShoot = false)
+            ),
+            boxes = listOf(
+                VehicleBox(offset = 1.3, width = 2.0f, height = 1.6f),
+                VehicleBox(offset = -1.2, width = 2.1f, height = 2.2f)
+            ),
+            parts = listOf(
+                VehiclePartOptions(BODY, health = 900.0, isCritical = true, damageFactor = 0.3),
+                VehiclePartOptions(ENGINE, health = 100.0, isCritical = true),
+                VehiclePartOptions(FUEL_TANK, health = 90.0, isCritical = true),
+                VehiclePartOptions(WINDOWS, health = 120.0, isCritical = false)
+            ) + WHEELS.map { VehiclePartOptions(it, health = 60.0, isCritical = false) },
+            tankCapacity = 4000,
+            efficiency = 0.4,
+            idlePower = Quantity(12.0, KILO * WATT),
+            headlights = VehicleHeadlights(
+                position = Vec3(0.0, 1.0, 2.0), intensity = 1.1f, range = 48.0f, halfAngle = 32.0f, drop = 0.08
+            ),
+            exhaust = Vec3(-0.97, 1.2, -2.15),
+            engine = Vec3(0.0, 1.5, 1.35),
+            dismountDistance = 2.0,
+            maxHeadAngle = 150.0f,
+            blastFactor = 0.25,
+            meleeFactor = 0.1,
+            engineSound = { Eln2Petroleum.DIESEL_ENGINE_SOUND.get() },
+            enginePitch = 0.72
+        ),
+        mass = Quantity(4500.0, KILOGRAM),
+        enginePower = Quantity(110.0, KILO * WATT),
+        dragFactor = 14.0,
+        rollingFactor = 0.5,
+        reverseSpeed = Quantity(4.0, METER_PER_SECOND),
+        wheelbase = Quantity(2.7, METER),
+        track = Quantity(1.725, METER),
+        wheelRadius = Quantity(0.506, METER),
+        maxSteeringAngle = 0.5,
+        steeringRate = 1.6
+    )
+
+    val ARMORED_CAR_ENTITY: RegistryObject<EntityType<CarEntity>> = EntityRegistry.entity(
+        "armored_car", MobCategory.MISC,
+        { type, level -> CarEntity(type, level, ARMORED_CAR_OPTIONS) { ARMORED_CAR_ITEM.get() } }
+    ) {
+        it.sized(2.1f, 2.2f).clientTrackingRange(10).updateInterval(2)
+    }
+
+    val ARMORED_CAR_ITEM: RegistryObject<VehicleItem> = item("armored_car") {
+        VehicleItem(
+            ARMORED_CAR_ENTITY, listOf("armored_car.purpose", "vehicle.use", "vehicle.fuel", "vehicle.wrench")
+        )
+    }
+
+    private const val PLATE = 12.0
+    private const val TINTED_GLASS = 40.0
+
+    val ARMORED_CAR_COLLIDERS = VehicleColliderSource(
+        resource("armored_car"), "block/armored_car/hull", ARMORED_CAR_SCALE.toDouble()
+    ) {
+        plate("engine_grille", BODY, ArmorMaterial.Steel, 4.0)
+        plate("engine", ENGINE, ArmorMaterial.Steel, 1.0)
+        plate("fuel_tank", FUEL_TANK, ArmorMaterial.Steel, 1.0)
+
+        listOf(
+            "floor", "belly", "sponson", "side", "fender", "window", "door_right", "door_left", "roof", "hatch_ring",
+            "screen", "glacis", "nose", "bumper", "rear_low", "rear_middle", "rear_high", "rear_door_top",
+            "rear_door_post"
+        ).forEach {
+            plate(it, BODY, ArmorMaterial.Steel, PLATE)
+        }
+
+        plate("axle", BODY, ArmorMaterial.Steel, 20.0)
+        plate("differential", BODY, ArmorMaterial.Steel, 20.0)
+        plate("firewall", BODY, ArmorMaterial.Steel, 4.0)
+        plate("seat", BODY, ArmorMaterial.SheetMetal, 1.0)
+        plate("dashboard", BODY, ArmorMaterial.SheetMetal, 1.0)
+
+        skip(
+            "cabin", "step", "door_handle", "stowage", "mirror", "hatch", "periscope", "vent", "antenna", "lamp",
+            "tow_hook", "winch", "rear_door", "rear_step", "tail_lamp", "can", "exhaust", "gauge_panel", "steering"
+        )
+
+        glass("block/armored_car/glass", WINDOWS, TINTED_GLASS)
+        wheel("wheel_front_right", WHEEL_FRONT_RIGHT, Vec3(-1.2, 5.4, 21.2), radius = 4.9, width = 4.0)
+        wheel("wheel_front_left", WHEEL_FRONT_LEFT, Vec3(17.2, 5.4, 21.2), radius = 4.9, width = 4.0)
+        wheel("wheel_middle_right", BODY, Vec3(-1.2, 5.4, 4.2), radius = 4.9, width = 4.0)
+        wheel("wheel_middle_left", BODY, Vec3(17.2, 5.4, 4.2), radius = 4.9, width = 4.0)
+        wheel("wheel_rear_right", WHEEL_REAR_RIGHT, Vec3(-1.2, 5.4, -7.6), radius = 4.9, width = 4.0)
+        wheel("wheel_rear_left", WHEEL_REAR_LEFT, Vec3(17.2, 5.4, -7.6), radius = 4.9, width = 4.0)
+    }
+
+    //#endregion
+
+    val COLLIDER_SOURCES = listOf(BUGGY_COLLIDERS, ARMORED_CAR_COLLIDERS)
+
+    init {
+        assignCategory(ItemCategory.Gear, BUGGY_ITEM, ARMORED_CAR_ITEM)
+    }
+
+    private fun createBuggyModel() = CarModel(
+        body = FlwModels.BUGGY_BODY,
+        glass = null,
+        brokenGlass = null,
+        wheel = FlwModels.BUGGY_WHEEL,
+        tieRod = FlwModels.BUGGY_TIE_ROD,
+        steeringArm = 3.1,
+        wheels = listOf(
+            CarWheel(WHEEL_FRONT_RIGHT, Vec3(-1.6, 5.5, 22.0), -3.4, FlwModels.BUGGY_KNUCKLE_RIGHT),
+            CarWheel(WHEEL_FRONT_LEFT, Vec3(17.6, 5.5, 22.0), 3.4, FlwModels.BUGGY_KNUCKLE_LEFT),
+            CarWheel(WHEEL_REAR_RIGHT, Vec3(-5.0, 5.5, -5.0), 0.0, null),
+            CarWheel(WHEEL_REAR_LEFT, Vec3(21.0, 5.5, -5.0), 0.0, null)
+        ),
+        scale = BUGGY_SCALE,
+        shadow = 1.1f
+    )
+
+    private fun createArmoredCarModel() = CarModel(
+        body = FlwModels.ARMORED_CAR_HULL,
+        glass = FlwModels.ARMORED_CAR_GLASS,
+        brokenGlass = FlwModels.ARMORED_CAR_BROKEN_GLASS,
+        wheel = FlwModels.ARMORED_CAR_WHEEL,
+        tieRod = FlwModels.ARMORED_CAR_TIE_ROD,
+        steeringArm = 3.1,
+        wheels = listOf(
+            CarWheel(WHEEL_FRONT_RIGHT, Vec3(2.2, 5.4, 21.2), -3.4, FlwModels.ARMORED_CAR_KNUCKLE_RIGHT),
+            CarWheel(WHEEL_FRONT_LEFT, Vec3(13.8, 5.4, 21.2), 3.4, FlwModels.ARMORED_CAR_KNUCKLE_LEFT),
+            CarWheel(null, Vec3(-1.2, 5.4, 4.2), 0.0, null),
+            CarWheel(null, Vec3(17.2, 5.4, 4.2), 0.0, null),
+            CarWheel(WHEEL_REAR_RIGHT, Vec3(-1.2, 5.4, -7.6), 0.0, null),
+            CarWheel(WHEEL_REAR_LEFT, Vec3(17.2, 5.4, -7.6), 0.0, null)
+        ),
+        scale = ARMORED_CAR_SCALE,
+        shadow = 1.6f
+    )
+
+    override fun registerBlockEntityRenderers(event: EntityRenderersEvent.RegisterRenderers) {
+        event.registerEntityRenderer(BUGGY_ENTITY.get()) { CarRenderer(it, createBuggyModel()) }
+        event.registerEntityRenderer(ARMORED_CAR_ENTITY.get()) { CarRenderer(it, createArmoredCarModel()) }
+    }
+}

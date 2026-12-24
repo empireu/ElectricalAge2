@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/buggy",
+  "criteria": {
+    "has_armored_car": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:armored_car"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.armored_car.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:armored_car"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.armored_car.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_armored_car"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

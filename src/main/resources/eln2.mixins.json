@@ -5,6 +5,7 @@
   "refmap": "eln2.refmap.json",
   "mixins": [
     "AccessorServerGamePacketListener",
+    "InvokerProjectile",
     "MixinBlockPlaceContext",
     "MixinLightEngine",
     "MixinRebuildTask",

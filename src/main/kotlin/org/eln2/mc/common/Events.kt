@@ -52,6 +52,7 @@ import org.ageseries.libage.utils.putUnique
 import org.eln2.mc.*
 import org.eln2.mc.client.guns.GunClient
 import org.eln2.mc.client.guns.GunEffects
+import org.eln2.mc.client.vehicles.VehicleClient
 import org.eln2.mc.client.render.DebugVisualizer
 import org.eln2.mc.client.dynamicLight.DynamicLightManager
 import org.eln2.mc.client.render.foundation.MyColor
@@ -69,9 +70,12 @@ import org.eln2.mc.common.content.modules.ContentManager
 import org.eln2.mc.common.content.modules.Eln2Ingredients
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2Processing
+import org.eln2.mc.common.content.modules.Eln2Vehicles
 import org.eln2.mc.common.content.processing.LeadChamberExecutionManager
 import org.eln2.mc.common.content.processing.FractionatorSightGlass
 import org.eln2.mc.common.content.processing.TreeExtractionManager
+import org.eln2.mc.common.content.vehicles.VehicleColliderProvider
+import org.eln2.mc.common.content.vehicles.VehicleColliders
 import org.eln2.mc.common.events.Scheduler
 import org.eln2.mc.common.events.schedulePost
 import org.eln2.mc.common.fluids.foundation.FluidFuelManager
@@ -183,6 +187,11 @@ object ModEvents {
         generator.addProvider(
             event.includeClient(),
             Eln2ItemModelProviderDatagen(output, existingFileHelper)
+        )
+
+        generator.addProvider(
+            event.includeServer(),
+            VehicleColliderProvider(output, existingFileHelper, Eln2Vehicles.COLLIDER_SOURCES)
         )
     }
 }
@@ -324,7 +333,7 @@ object ClientModEvents {
 object ClientForgeEvents {
     @SubscribeEvent @JvmStatic
     fun onComputeCameraAngles(event: ViewportEvent.ComputeCameraAngles) {
-        BuggyCamera.lean(event)
+        VehicleClient.leanCamera(event)
     }
 }
 
@@ -353,6 +362,7 @@ object ForgeEvents {
         event.addListener(FluidTransformationManager)
         event.addListener(FluidFuelManager)
         event.addListener(TreeExtractionManager)
+        event.addListener(VehicleColliders)
     }
 
     @SubscribeEvent @JvmStatic

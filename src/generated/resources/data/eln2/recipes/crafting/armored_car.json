@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "eln2:buggy"
+    },
+    "E": {
+      "item": "eln2:diesel_engine"
+    },
+    "G": {
+      "item": "minecraft:tinted_glass"
+    },
+    "P": {
+      "tag": "forge:plates/steel"
+    }
+  },
+  "pattern": [
+    "PPP",
+    "GBG",
+    "PEP"
+  ],
+  "result": {
+    "item": "eln2:armored_car"
+  },
+  "show_notification": true
+}

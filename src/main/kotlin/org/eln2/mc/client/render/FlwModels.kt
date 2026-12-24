@@ -101,6 +101,17 @@ object FlwModels {
 
     val BUGGY_BODY = partialBlock("buggy/body")
     val BUGGY_WHEEL = partialBlock("buggy/wheel")
+    val BUGGY_KNUCKLE_LEFT = partialBlock("buggy/knuckle_left")
+    val BUGGY_KNUCKLE_RIGHT = partialBlock("buggy/knuckle_right")
+    val BUGGY_TIE_ROD = partialBlock("buggy/tie_rod")
+
+    val ARMORED_CAR_HULL = partialBlock("armored_car/hull")
+    val ARMORED_CAR_GLASS = partialBlock("armored_car/glass")
+    val ARMORED_CAR_BROKEN_GLASS = partialBlock("armored_car/broken_glass")
+    val ARMORED_CAR_WHEEL = partialBlock("armored_car/wheel")
+    val ARMORED_CAR_KNUCKLE_LEFT = partialBlock("armored_car/knuckle_left")
+    val ARMORED_CAR_KNUCKLE_RIGHT = partialBlock("armored_car/knuckle_right")
+    val ARMORED_CAR_TIE_ROD = partialBlock("armored_car/tie_rod")
 
     val ALTERNATOR_BODY = partialBlock("alternator/body")
     val ALTERNATOR_ROTOR = partialBlock("alternator/rotor")

@@ -18,6 +18,7 @@ import org.eln2.mc.common.content.guns.GunSequenceMessage
 import org.eln2.mc.common.content.guns.GunShotMessage
 import org.eln2.mc.common.content.guns.GunSwitchMessage
 import org.eln2.mc.common.content.guns.GunTriggerMessage
+import org.eln2.mc.common.content.vehicles.VehicleSwitchMessage
 import org.eln2.mc.common.grids.GridConnectionCreateMessage
 import org.eln2.mc.common.grids.GridConnectionDeleteMessage
 import org.eln2.mc.common.grids.GridConnectionUpdateRenderMessage
@@ -200,6 +201,15 @@ object Networking {
             GunImpactMessage::decode,
             GunImpactMessage::handle,
             Optional.of(NetworkDirection.PLAY_TO_CLIENT)
+        )
+
+        channel.registerMessage(
+            id(),
+            VehicleSwitchMessage::class.java,
+            VehicleSwitchMessage::encode,
+            VehicleSwitchMessage::decode,
+            VehicleSwitchMessage::handle,
+            Optional.of(NetworkDirection.PLAY_TO_SERVER)
         )
 
         LOG.info("Network packets registered")

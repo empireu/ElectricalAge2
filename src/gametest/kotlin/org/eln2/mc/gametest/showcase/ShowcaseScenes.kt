@@ -48,8 +48,6 @@ import org.eln2.mc.client.screens.ScrewdriverConfigScreen
 import org.eln2.mc.common.content.HandbookChapter
 import org.eln2.mc.common.content.AlternatorCell
 import org.eln2.mc.common.content.BucketElevatorBlockEntity
-import org.eln2.mc.common.content.BuggyEntity
-import org.eln2.mc.common.content.BuggyPose
 import org.eln2.mc.common.content.ClutchCell
 import org.eln2.mc.common.content.ConveyorBeltBlockEntity
 import org.eln2.mc.common.content.CoolingFanBlockEntity
@@ -83,6 +81,7 @@ import org.eln2.mc.common.content.modules.Eln2PowerDevices
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.modules.Eln2Signal
 import org.eln2.mc.common.content.modules.Eln2Tools
+import org.eln2.mc.common.content.modules.Eln2Vehicles
 import net.minecraftforge.registries.ForgeRegistries
 import org.eln2.mc.common.content.modules.Eln2Wires
 import org.eln2.mc.common.content.processing.ArcFurnaceBlock
@@ -96,6 +95,8 @@ import org.eln2.mc.common.content.processing.AssemblerInventory
 import org.eln2.mc.common.content.processing.FertilizerPlantBlockEntity
 import org.eln2.mc.common.content.processing.FractionatorDraw
 import org.eln2.mc.common.content.processing.PhaseChangeModuleBlockEntity
+import org.eln2.mc.common.content.vehicles.CarEntity
+import org.eln2.mc.common.content.vehicles.VehiclePose
 import org.eln2.mc.gametest.cellAs
 import org.eln2.mc.gametest.graph
 import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
@@ -530,7 +531,7 @@ object ShowcaseScenes {
             "The player is not driving"
         }
 
-        LOG.info("SHOWCASE BUGGY client at ${vehicle.position()}, speed ${(vehicle as BuggyEntity).speed}")
+        LOG.info("SHOWCASE BUGGY client at ${vehicle.position()}, speed ${(vehicle as CarEntity).speed}")
 
         check(vehicle.z > BUGGY_MIN_DISTANCE) {
             "The buggy only drove to ${vehicle.position()}"
@@ -591,9 +592,9 @@ object ShowcaseScenes {
         buildRoad()
     }
 
-    private fun checkView(minecraft: Minecraft, check: (BuggyPose, Float) -> Boolean) {
+    private fun checkView(minecraft: Minecraft, check: (VehiclePose, Float) -> Boolean) {
         val player = minecraft.player!!
-        val pose = (player.vehicle as BuggyEntity).poseAt(1.0f)
+        val pose = (player.vehicle as CarEntity).poseAt(1.0f)
 
         LOG.info("SHOWCASE BUGGY at ${player.position()} leans $pose, the driver looks ${player.xRot} degrees down")
 
@@ -773,12 +774,14 @@ object ShowcaseScenes {
             }
         }
 
-        fun buggy(x: Double, z: Double): BuggyEntity {
-            val buggy = BuggyEntity(Eln2Petroleum.BUGGY_ENTITY.get(), level)
+        fun buggy(x: Double, z: Double): CarEntity {
+            val buggy = checkNotNull(Eln2Vehicles.BUGGY_ENTITY.get().create(level))
             val position = Vec3.atLowerCornerOf(position(0, 0, 0)).add(x, 0.0, z)
 
             buggy.moveTo(position.x, position.y, position.z, 0.0f, 0.0f)
             buggy.tank.fill(FluidStack(Eln2ForgeFluids.DIESEL.get(), 1500), IFluidHandler.FluidAction.EXECUTE)
+            buggy.setIgnition(true)
+            buggy.setHeadlights(true)
             level.addFreshEntity(buggy)
 
             return buggy
@@ -2119,5 +2122,5 @@ object ShowcaseScenes {
         RECIPE_TRANSFER,
         ADVANCEMENTS,
         DEPOSIT
-    ) + GunScenes.ALL
+    ) + GunScenes.ALL + VehicleScenes.ALL
 }
