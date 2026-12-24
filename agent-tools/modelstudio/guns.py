@@ -155,19 +155,24 @@ def railgun_lamp(texture, index):
     return model
 
 
-def iron_sights(texture):
+def iron_sights(texture, rear=11.0, front=-10.0):
     model = Model(texture)
-    model.box("rear_base", (6.9, 8.0, 10.4), (9.1, 8.35, 11.6), FRAME)
-    model.box("rear_left", (7.0, 8.35, 10.6), (7.72, 9.35, 11.4), FRAME)
-    model.box("rear_right", (8.28, 8.35, 10.6), (9.0, 9.35, 11.4), FRAME)
-    model.box("rear_bridge", (7.72, 8.35, 10.7), (8.28, 8.75, 11.3), FRAME)
+    model.box("rear_base", (6.9, 8.0, rear - 0.6), (9.1, 8.35, rear + 0.6), FRAME)
+    model.box("rear_left", (7.0, 8.35, rear - 0.4), (7.72, 9.35, rear + 0.4), FRAME)
+    model.box("rear_right", (8.28, 8.35, rear - 0.4), (9.0, 9.35, rear + 0.4), FRAME)
+    model.box("rear_bridge", (7.72, 8.35, rear - 0.3), (8.28, 8.75, rear + 0.3), FRAME)
 
-    model.box("front_base", (7.4, 7.8, -10.6), (8.6, 8.3, -9.4), FRAME)
-    model.box("front_post", (7.87, 8.3, -10.2), (8.13, 9.2, -9.9), lamp((236, 240, 242)))
-    model.box("front_left", (7.05, 7.9, -10.5), (7.35, 9.5, -9.5), FRAME)
-    model.box("front_right", (8.65, 7.9, -10.5), (8.95, 9.5, -9.5), FRAME)
+    model.box("front_base", (7.4, 7.8, front - 0.6), (8.6, 8.3, front + 0.6), FRAME)
+    model.box("front_post", (7.87, 8.3, front - 0.2), (8.13, 9.2, front + 0.1), lamp((236, 240, 242)))
+    model.box("front_left", (7.05, 7.9, front - 0.5), (7.35, 9.5, front + 0.5), FRAME)
+    model.box("front_right", (8.65, 7.9, front - 0.5), (8.95, 9.5, front + 0.5), FRAME)
 
     return model
+
+
+def iron_sights_item(texture):
+    """Both sights next to each other, because on the gun they are too far apart for an icon."""
+    return iron_sights(texture, rear=9.5, front=6.5)
 
 
 def scope(texture):
@@ -306,6 +311,7 @@ def main():
         ("scope", scope, attachment_display(1.05, (0, -2.4, 0))),
         ("flashlight", flashlight, attachment_display(1.3, (1.5, 0, 0))),
         ("laser_sight", laser_sight, attachment_display(1.6, (1.5, 0, 0))),
+        ("iron_sights_item", iron_sights_item, attachment_display(2.9, (0, -1.7, 0))),
     ):
         print(build(texture).save(f"gun/{name}", display))
 
@@ -316,7 +322,7 @@ def main():
     print(texture.save())
 
     for item, parent in (
-        ("iron_sights", "iron_sights"), ("scope", "scope"), ("gun_flashlight", "flashlight"),
+        ("iron_sights", "iron_sights_item"), ("scope", "scope"), ("gun_flashlight", "flashlight"),
         ("laser_sight", "laser_sight"), ("tungsten_sabot", "tungsten_sabot")
     ):
         target = ASSETS / "eln2/models/item" / (item + ".json")
