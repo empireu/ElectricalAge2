@@ -18,6 +18,7 @@ CASTING = m.metal(m.IRON, grime=0.2, rivets=5)
 SHELL = m.painted(PAINT, grime=0.18, rivets=6)
 PIPE = m.metal(m.BRASS, edges=False, settle=0.0)
 COPPER = m.metal(m.COPPER, grime=0.2)
+SOCKET = m.metal(m.COPPER, grime=0.3, rivets=4)
 GLASS = (44, 48, 56)
 FLAME = (255, 176, 58)
 
@@ -35,10 +36,18 @@ def burner(texture, is_lit):
     model.drum("band_back", CENTER, 5.9, 2.6, 3.8, m.radial(CENTER, "z", [(6.4, 0.8)], m.DARK_IRON, rim=FRAME), sides=8)
     model.drum("front_plate", CENTER, 6.2, 12, 13, m.radial(CENTER, "z", [(5.2, 1.0), (6.6, 0.75)], m.IRON, rim=CASTING), sides=8)
 
-    # Heat outlets:
-    model.box("outlet_back", (5.5, 5.5, 0), (10.5, 10.5, 1.4), COPPER)
-    model.box("outlet_left", (0, 5.5, 5.5), (2.4, 10.5, 10.5), COPPER)
-    model.box("outlet_right", (13.6, 5.5, 5.5), (16, 10.5, 10.5), COPPER)
+    # Heat outlets, which lead down to the conduits on the floor:
+    model.box("outlet_back", (6, 2.6, 0.4), (10, 10.5, 1.8), COPPER)
+    model.box("outlet_left", (0.4, 2.6, 6), (2.6, 10.5, 10), COPPER, share="outlet_side")
+    model.box("outlet_right", (13.4, 2.6, 6), (15.6, 10.5, 10), COPPER, share="outlet_side")
+    model.box("socket_back", (5.6, 0, 0), (10.4, 2.6, 2), SOCKET)
+    model.box("socket_left", (0, 0, 5.6), (2.4, 2.6, 10.4), SOCKET, share="socket_side")
+    model.box("socket_right", (13.6, 0, 5.6), (16, 2.6, 10.4), SOCKET, share="socket_side")
+
+    for name, y in (("low", 4.4), ("high", 8.4)):
+        model.box(f"strap_back_{name}", (5.7, y, 0.2), (10.3, y + 0.8, 1.9), FRAME, share="strap_back")
+        model.box(f"strap_left_{name}", (0.2, y, 5.7), (2.5, y + 0.8, 10.3), FRAME, share="strap_side")
+        model.box(f"strap_right_{name}", (13.5, y, 5.7), (15.8, y + 0.8, 10.3), FRAME, share="strap_side")
 
     if is_lit:
         glass = m.radial(PORT, "z", [(0.7, 1.0), (1.4, 0.86), (2.0, 0.62)], FLAME, grime=0.02)
@@ -55,7 +64,9 @@ def burner(texture, is_lit):
     model.box("valve", (4.2, 3.9, 15), (5.8, 5.7, 15.8), m.metal((176, 44, 34), edges=False, settle=0.0))
     model.box("fuel_line", (4.6, 6.2, 13.4), (5.4, 13.8, 14.2), PIPE)
     model.box("fuel_line_top", (4.6, 13, 6), (5.4, 13.8, 13.4), PIPE)
-    model.box("terminal", (7.1, 1.6, 13.4), (8.9, 3.4, 16), m.metal(m.BLUE, edges=False, settle=0.0))
+    model.box("terminal", (7.1, 0, 13.6), (8.9, 2.2, 16), m.metal(m.BLUE, edges=False, settle=0.0))
+    model.box("terminal_cable", (7.6, 2.2, 14), (8.4, 5.6, 14.8), m.metal((38, 40, 44), edges=False, settle=0.0))
+    model.box("terminal_cable_end", (7.6, 4.8, 13), (8.4, 5.6, 14), m.metal((38, 40, 44), edges=False, settle=0.0))
 
     model.box("flue_base", (5.8, 13, 2.8), (10.2, 14, 7.2), FRAME)
     soot = m.radial(FLUE, "y", [(1.1, 0.12), (1.9, 0.9)], m.DARK_IRON, rim=m.metal((86, 66, 56), grime=0.3, edges=False, settle=0.3))
