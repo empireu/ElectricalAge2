@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/conveyor_belt",
+  "criteria": {
+    "has_suction_collector": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:suction_collector"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.suction_collector.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:suction_collector"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.suction_collector.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_suction_collector"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -13,6 +13,7 @@ import org.ageseries.libage.data.KILOGRAM
 import org.ageseries.libage.data.MEGA
 import org.ageseries.libage.data.OHM
 import org.ageseries.libage.data.Quantity
+import org.ageseries.libage.data.SECOND
 import org.ageseries.libage.data.VOLT
 import org.ageseries.libage.data.WATT
 import org.ageseries.libage.sim.ChemicalElement
@@ -41,6 +42,11 @@ import org.eln2.mc.common.content.DcToDcConverterSpec
 import org.eln2.mc.common.content.PrimitivePowerConverterBlock
 import org.eln2.mc.common.content.PrimitivePowerConverterBlockEntity
 import org.eln2.mc.common.content.RemoteControlledLoadOptions
+import org.eln2.mc.common.content.SuctionCollectorBlock
+import org.eln2.mc.common.content.SuctionCollectorBlockEntity
+import org.eln2.mc.common.content.SuctionCollectorBlockEntityVisual
+import org.eln2.mc.common.content.SuctionCollectorCell
+import org.eln2.mc.common.content.SuctionCollectorOptions
 import org.eln2.mc.common.content.TerminalDcToDcConverterCell
 import org.eln2.mc.common.content.TeslaCoilBlock
 import org.eln2.mc.common.content.TeslaCoilBlockEntity
@@ -85,6 +91,11 @@ object Eln2PowerDevices : ContentModule() {
         )
 
         VisualizerRegistry.setVisualizer(
+            SUCTION_COLLECTOR_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::SuctionCollectorBlockEntityVisual) { true }
+        )
+
+        VisualizerRegistry.setVisualizer(
             TRANSPORTER_BLOCK_ENTITY.get(),
             SimpleBlockEntityVisualizer(::TransporterBlockEntityVisual) { true }
         )
@@ -98,6 +109,11 @@ object Eln2PowerDevices : ContentModule() {
 
         event.registerBlockEntityRenderer(
             TESLA_COIL_BLOCK_ENTITY.get(),
+            DummyBlockEntityRendererProvider()
+        )
+
+        event.registerBlockEntityRenderer(
+            SUCTION_COLLECTOR_BLOCK_ENTITY.get(),
             DummyBlockEntityRendererProvider()
         )
 
@@ -227,6 +243,37 @@ object Eln2PowerDevices : ContentModule() {
     }
 
     val TESLA_COIL_STRIKE_SOUND = soundEventVariableRange("tesla_coil.strike")
+
+    //#endregion
+
+    //#region Suction Collector
+
+    val SUCTION_COLLECTOR_OPTIONS = SuctionCollectorOptions(
+        load = RemoteControlledLoadOptions(
+            ratedPower = Quantity(1.0, KILO * WATT),
+            inputResistance = Quantity(0.2, OHM),
+            inputCapacitance = Quantity(0.01, FARAD),
+            minEquivalentResistance = Quantity(40.0, OHM),
+            breakdownPotential = Quantity(600.0, VOLT)
+        ),
+        reach = 8.0,
+        pullSpeed = 0.35,
+        spinUpTime = Quantity(1.0, SECOND)
+    )
+
+    val SUCTION_COLLECTOR_CELL = cellMemoize("suction_collector") {
+        val electricalMap = directionPoleMapPlanar(Base6Direction3d.Left, Base6Direction3d.Right)
+        val signalMap = monopolarMapPlanar(Base6Direction3d.Back)
+
+        CellFactory {
+            SuctionCollectorCell(it, electricalMap, signalMap, SUCTION_COLLECTOR_OPTIONS)
+        }
+    }
+
+    val SUCTION_COLLECTOR_BLOCK = blockAndItem("suction_collector", ::SuctionCollectorBlock).withSelfDrop()
+
+    val SUCTION_COLLECTOR_BLOCK_ENTITY =
+        blockEntityOnly("suction_collector", SUCTION_COLLECTOR_BLOCK, ::SuctionCollectorBlockEntity)
 
     //#endregion
 

@@ -409,6 +409,9 @@ object FlwModels {
     val ASSEMBLER_CARRIAGE = partialBlock("assembler/carriage")
     val ASSEMBLER_TOOL = partialBlock("assembler/tool")
 
+    val SUCTION_COLLECTOR_BODY = partialBlock("suction_collector/body")
+    val SUCTION_COLLECTOR_FAN = partialBlock("suction_collector/fan")
+
     val DIAMOND_PRESS_BODY = partialBlock("diamond_press/body")
     val DIAMOND_PRESS_RAM = partialBlock("diamond_press/ram")
     val DIAMOND_PRESS_CAPSULE = partialBlock("diamond_press/capsule")

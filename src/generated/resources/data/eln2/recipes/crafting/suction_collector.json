@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:iron_bars"
+    },
+    "H": {
+      "item": "minecraft:hopper"
+    },
+    "M": {
+      "item": "eln2:brushed_dc_motor"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    }
+  },
+  "pattern": [
+    "BBB",
+    "PMP",
+    "PHP"
+  ],
+  "result": {
+    "item": "eln2:suction_collector"
+  },
+  "show_notification": true
+}

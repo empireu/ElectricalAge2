@@ -18,6 +18,7 @@ import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.entity.item.ItemEntity
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.GameType
 import net.minecraft.world.level.Level
@@ -93,6 +94,9 @@ import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
 import org.eln2.mc.mathematics.FacingDirection
 import org.eln2.mc.resource
 import java.util.Locale
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.random.Random
 
 object ShowcaseScenes {
@@ -1203,6 +1207,45 @@ object ShowcaseScenes {
         minecraft.options.hideGui = hidesGui
     }
 
+    private val SUCTION_COLLECTOR = Scene(
+        "suction_collector",
+        listOf(
+            Shot("pulling", Vec3(9.5, 4.0, 11.0), Vec3(5.5, 0.6, 5.5), 60),
+            Shot("inlet", Vec3(6.9, 2.6, 7.4), Vec3(5.5, 0.7, 5.5), 20),
+            Shot("outlet", Vec3(8.0, 2.4, 2.4), Vec3(5.5, 0.5, 5.0), 20)
+        )
+    ) {
+        floor(11, 11)
+        cellBlock(5, 5, Eln2PowerDevices.SUCTION_COLLECTOR_BLOCK.block.get())
+
+        val source = part(3, 5, Eln2BasicComponents.VOLTAGE_SOURCE_PART, FacingDirection.EAST)
+        val items = listOf(Items.OAK_LOG, Items.APPLE, Items.WHEAT, Items.IRON_NUGGET, Items.OAK_SAPLING)
+        val random = Random(1)
+        var tick = 0
+
+        part(4, 5, WIRE)
+        part(6, 5, WIRE)
+        part(7, 5, Eln2BasicComponents.GROUND_PART)
+        level.setBlockAndUpdate(position(5, 0, 4), Blocks.BARREL.defaultBlockState())
+
+        source.graph().runSuspended {
+            source.cellAs<VoltageSourceCell>().voltageSource.source.potential = 240.0
+        }
+
+        return@Scene {
+            if (tick++ % 3 == 0) {
+                val angle = random.nextDouble(2.0 * PI)
+                val position = position(5, 0, 5).center.add(5.0 * cos(angle), 0.0, 5.0 * sin(angle))
+
+                level.addFreshEntity(
+                    ItemEntity(
+                        level, position.x, position.y, position.z, ItemStack(items.random(random)), 0.0, 0.0, 0.0
+                    )
+                )
+            }
+        }
+    }
+
     private val DIAMOND_PRESS = Scene(
         "diamond_press",
         listOf(
@@ -1681,6 +1724,7 @@ object ShowcaseScenes {
         AGRICULTURE,
         HARVESTER,
         EXOSKELETON,
+        SUCTION_COLLECTOR,
         DIAMOND_PRESS,
         CHAINSAW,
         COILGUN,
