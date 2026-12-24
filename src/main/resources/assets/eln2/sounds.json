@@ -24,6 +24,14 @@
             }
         ]
     },
+    "engine.stirling": {
+        "sounds": [
+            {
+                "name": "eln2:stirling_engine/stirling_engine",
+                "stream": false
+            }
+        ]
+    },
     "chainsaw.cut": {
         "sounds": [
             {

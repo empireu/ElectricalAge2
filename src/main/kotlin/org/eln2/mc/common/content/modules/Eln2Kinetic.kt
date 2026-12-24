@@ -646,6 +646,8 @@ object Eln2Kinetic : ContentModule() {
         maxTorque = Quantity(1500.0, NEWTON_METER),
         breakdownAngularVelocity = Quantity(30.0, REVOLUTION_PER_SECOND),
         breakdownTemperature = Quantity(1400.0, KELVIN),
+    val STIRLING_ENGINE_SOUND = soundEventVariableRange("engine.stirling")
+
         hotDefinition = ThermalMassDefinition(
             ChemicalElement.Iron.asMaterial,
             mass = Quantity(10.0, KILOGRAM)

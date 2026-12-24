@@ -366,7 +366,7 @@
     "block.eln2.conveyor_belt": "Conveyor Belt",
     "block.eln2.sorting_belt": "Sorting Belt",
     "block.eln2.stirling_engine": "Stirling Engine",
-    "tooltip.eln2.stirling_engine.sides": "Heat its left side and cool its right side, and it turns the shaft at the back",
+    "tooltip.eln2.stirling_engine.sides": "Heat one side and cool the other, and it turns the shaft at the back. The right side has cooling fins, and heating it makes the engine run backwards and waste heat",
     "tooltip.eln2.stirling_engine.cooling": "The larger the difference, the stronger it is. A cooling fan or radiators help",
     "waila.eln2.stirling_hot": "Hot Side",
     "waila.eln2.stirling_cold": "Cold Side",

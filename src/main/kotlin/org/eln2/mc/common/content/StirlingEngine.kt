@@ -16,7 +16,11 @@ import net.minecraft.network.chat.Component
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.level.BlockGetter
+import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
+import net.minecraft.world.level.block.entity.BlockEntity
+import net.minecraft.world.level.block.entity.BlockEntityTicker
+import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
 import org.ageseries.libage.data.*
 import org.ageseries.libage.mathematics.approxEq
@@ -38,8 +42,12 @@ import org.eln2.mc.common.content.processing.HeatGlow
 import org.eln2.mc.common.network.serverToClient.BulkPacketHandlerBlockEntity
 import org.eln2.mc.common.network.serverToClient.ClientSidePacketHandlerBuilder
 import org.eln2.mc.common.network.serverToClient.sendBulkPacket
+import org.eln2.mc.common.sounds.foundation.SimpleLoopingBlockEntitySoundInstance
+import org.eln2.mc.common.sounds.foundation.SoundInfo
+import org.eln2.mc.common.sounds.foundation.SoundInstanceTickEvent
 import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.integration.ComponentDisplayList
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.max
 
@@ -66,7 +74,7 @@ data class StirlingEngineOptions(
     val relativeEfficiency: Double
 ) {
     fun torque(difference: Double, angularVelocity: Double): Double {
-        if (difference < minDifference) {
+        if (abs(difference) < minDifference) {
             return 0.0
         }
 
@@ -145,19 +153,26 @@ class StirlingEngineCell(
         val torque = options.torque(difference, angularVelocity)
         val power = torque * angularVelocity
 
+        val (hotBody, coldBody) = if (difference >= 0.0) {
+            Pair(thermal.b1, thermal.b2)
+        }
+        else {
+            Pair(thermal.b2, thermal.b1)
+        }
+
         val workingHeat = if (power > 0.0) {
-            power / options.efficiency(!thermal.b1.temperature, !thermal.b2.temperature)
+            power / options.efficiency(!hotBody.temperature, !coldBody.temperature)
         }
         else {
             0.0
         }
 
-        val absorbedHeat = workingHeat + !options.conduction * difference
+        val absorbedHeat = workingHeat + !options.conduction * abs(difference)
         val rejectedHeat = absorbedHeat - power
 
         kinetic.node.externalTorque = torque
-        thermal.b1.energy = Quantity(!thermal.b1.energy - absorbedHeat * dt)
-        thermal.b2.energy = Quantity(!thermal.b2.energy + rejectedHeat * dt + kinetic.node.deltaHeatFromFriction)
+        hotBody.energy = Quantity(!hotBody.energy - absorbedHeat * dt)
+        coldBody.energy = Quantity(!coldBody.energy + rejectedHeat * dt + kinetic.node.deltaHeatFromFriction)
         shaftPower = Quantity(power)
         heatFlow = Quantity(absorbedHeat)
 
@@ -200,6 +215,20 @@ class StirlingEngineBlock : UprightHorizontalDirectionCellBlock<StirlingEngineCe
     @Deprecated("Deprecated in Java")
     override fun skipRendering(pState: BlockState, pAdjacentState: BlockState, pDirection: Direction) = true
 
+    override fun <T : BlockEntity> getTicker(
+        pLevel: Level,
+        pState: BlockState,
+        pBlockEntityType: BlockEntityType<T>
+    ): BlockEntityTicker<T>? {
+        if (!pLevel.isClientSide) {
+            return null
+        }
+
+        return BlockEntityTicker { _, _, _, blockEntity ->
+            (blockEntity as? StirlingEngineBlockEntity)?.clientTick()
+        }
+    }
+
     override fun appendHoverText(
         pStack: ItemStack,
         pLevel: BlockGetter?,
@@ -229,6 +258,29 @@ class StirlingEngineBlockEntity(pos: BlockPos, state: BlockState) :
     @ClientOnly
     var heaterTemperature = !STANDARD_TEMPERATURE
         private set
+
+    @ClientOnly
+    private var sound: SimpleLoopingBlockEntitySoundInstance<StirlingEngineBlockEntity>? = null
+
+    @ClientOnly
+    fun clientTick() {
+        if (sound != null) {
+            return
+        }
+
+        sound = SimpleLoopingBlockEntitySoundInstance(this, Eln2Kinetic.STIRLING_ENGINE_SOUND.get()).also { sound ->
+            sound.events.registerHandler<SoundInstanceTickEvent> {
+                val relativeSpeed = abs(rotation.angularVelocity) / SOUND_ANGULAR_VELOCITY
+
+                sound.soundInfo = SoundInfo(
+                    pitch = relativeSpeed.coerceIn(0.5, 2.0),
+                    volume = 0.7 * relativeSpeed.coerceIn(0.0, 1.0)
+                )
+            }
+
+            sound.registerOnAudioManager()
+        }
+    }
 
     @ServerOnly
     override fun onKineticStateChanged(state: RotatingKineticState) {
@@ -281,6 +333,10 @@ class StirlingEngineBlockEntity(pos: BlockPos, state: BlockState) :
             fun deserialize(buffer: FriendlyByteBuf) = HeaterPacket(buffer.readFloat().toDouble())
         }
     }
+
+    companion object {
+        private const val SOUND_ANGULAR_VELOCITY = 31.4
+    }
 }
 
 class StirlingEngineBlockEntityVisual(
@@ -318,12 +374,10 @@ class StirlingEngineBlockEntityVisual(
     }
 
     override fun pose() {
-        val angle = -rotation.update()
+        val angle = rotation.update()
 
         rotor.toMachineFrame()
-            .translate(0.5, 0.5, 0.0)
-            .rotateZ(angle.toFloat())
-            .translate(-0.5, -0.5, 0.0)
+            .turnWithShaft(Direction.NORTH, angle)
             .setChanged()
 
         yoke.toMachineFrame()

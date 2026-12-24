@@ -7,6 +7,8 @@ import net.minecraftforge.fluids.capability.IFluidHandler
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
 import org.ageseries.libage.data.*
+import org.ageseries.libage.sim.ConnectionParameters
+import org.ageseries.libage.sim.EnvironmentConnection
 import org.ageseries.libage.sim.ThermalMass
 import org.eln2.mc.LOG
 import org.eln2.mc.MODID
@@ -70,42 +72,81 @@ object StirlingEngineGameTests {
 
         checkClose(2190.0, power, 20.0, "Highest power with a difference of 500 K")
         checkClose(0.0, OPTIONS.torque(30.0, 0.0), 1e-9, "Torque with a small difference")
-        checkClose(0.0, OPTIONS.torque(-500.0, 0.0), 1e-9, "Torque with a reversed difference")
         checkClose(0.0, OPTIONS.torque(500.0, 80.0), 1e-9, "Torque above the free speed")
+
+        for (speed in 0..100 step 10) {
+            checkClose(
+                OPTIONS.torque(500.0, speed.toDouble()),
+                -OPTIONS.torque(-500.0, -speed.toDouble()),
+                1e-9,
+                "Torque with a reversed difference at $speed rad/s"
+            )
+        }
+
         helper.succeed()
     }
 
     @GameTest(template = ARENA, timeoutTicks = 500)
     @JvmStatic
     fun stirlingEngineTurnsHeatIntoMotionAndConservesEnergy(helper: GameTestHelper) {
+        checkEnergyConservation(helper, 900.0, 300.0, 1.0)
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 500)
+    @JvmStatic
+    fun stirlingEngineRunsBackwardsWithTheHeatOnTheOtherSide(helper: GameTestHelper) {
+        checkEnergyConservation(helper, 300.0, 900.0, -1.0)
+    }
+
+    private fun checkEnergyConservation(helper: GameTestHelper, left: Double, right: Double, direction: Double) {
         val engine = helper.placeEngine()
         val flywheel = helper.placeFlywheel(engine)
 
-        engine.setTemperatures(900.0, 300.0)
+        engine.setTemperatures(left, right)
 
-        val initialEnergy = engine.cell.graph.runSuspended {
-            heatContent(engine.cell.thermal.b1) + heatContent(engine.cell.thermal.b2)
-        }
+        val samples = ArrayList<EnergySample>()
 
         helper.startSequence()
-            .thenExecuteAfter(200) {
-                val (heat, kineticEnergy) = engine.cell.graph.runSuspended {
-                    Pair(
-                        heatContent(engine.cell.thermal.b1) + heatContent(engine.cell.thermal.b2),
-                        flywheel.cellAs<FlywheelCell>().kinetic.node.kineticEnergy +
-                            engine.cell.kinetic.node.kineticEnergy
-                    )
-                }
+            .thenExecuteFor(200) {
+                samples.add(engine.sampleEnergy(flywheel))
+            }
+            .thenExecute {
+                val leakedHeat = samples.zipWithNext { first, second ->
+                    0.5 * (first.leakage + second.leakage) * SECONDS_PER_TICK
+                }.sum()
 
-                val removedHeat = initialEnergy - heat
+                val convertedHeat = samples.first().heat - samples.last().heat - leakedHeat
+                val kineticEnergy = samples.last().kineticEnergy - samples.first().kineticEnergy
 
+                LOG.info(
+                    "The Stirling engine leaked $leakedHeat J and turned $convertedHeat J of heat " +
+                        "into $kineticEnergy J of motion"
+                )
+
+                checkThat(engine.speed() * direction > 5.0) { "The engine turns at ${engine.speed()} rad/s" }
                 checkThat(kineticEnergy > 2000.0) { "The flywheel only has $kineticEnergy J" }
 
-                checkThat(removedHeat in 0.95 * kineticEnergy..kineticEnergy + 15000.0) {
-                    "$removedHeat J of heat became $kineticEnergy J of motion"
+                checkThat(convertedHeat in 0.98 * kineticEnergy..1.15 * kineticEnergy) {
+                    "$convertedHeat J of heat became $kineticEnergy J of motion"
                 }
             }
             .thenSucceed()
+    }
+
+    private class EnergySample(val heat: Double, val leakage: Double, val kineticEnergy: Double)
+
+    private fun StirlingEngineBlockEntity.sampleEnergy(flywheel: Part) = cell.graph.runSuspended {
+        val ambientTemperature = cell.environmentData.ambientTemperature
+
+        fun leakage(body: ThermalMass, parameters: ConnectionParameters) =
+            EnvironmentConnection(body, ambientTemperature, parameters).conductance *
+                (!body.temperature - !ambientTemperature)
+
+        EnergySample(
+            heatContent(cell.thermal.b1) + heatContent(cell.thermal.b2),
+            leakage(cell.thermal.b1, OPTIONS.hotLeakage) + leakage(cell.thermal.b2, OPTIONS.coldLeakage),
+            flywheel.cellAs<FlywheelCell>().kinetic.node.kineticEnergy + cell.kinetic.node.kineticEnergy
+        )
     }
 
     @GameTest(template = ARENA, timeoutTicks = 200)
@@ -118,10 +159,6 @@ object StirlingEngineGameTests {
         helper.startSequence()
             .thenExecuteAfter(60) {
                 checkClose(0.0, engine.speed(), 1e-6, "Speed with two hot sides")
-                engine.setTemperatures(300.0, 900.0)
-            }
-            .thenExecuteAfter(60) {
-                checkClose(0.0, engine.speed(), 1e-6, "Speed with the wrong side heated")
                 engine.setTemperatures(700.0, 300.0)
             }
             .thenExecuteAfter(60) {
@@ -130,7 +167,7 @@ object StirlingEngineGameTests {
             .thenSucceed()
     }
 
-    @GameTest(template = ARENA, timeoutTicks = 4100)
+    @GameTest(template = ARENA, timeoutTicks = 4100, batch = LONG_BATCH)
     @JvmStatic
     fun stirlingEngineRunsOnAFuelBurner(helper: GameTestHelper) {
         val burner = helper.placeCellBlock(
