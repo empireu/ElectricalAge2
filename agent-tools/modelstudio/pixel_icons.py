@@ -1,0 +1,918 @@
+"""Item icons placed pixel by pixel, for shapes whose lines break when a solid is scaled down to 16 pixels.
+
+Drawn by icons.py together with the rendered icons.
+"""
+
+from PIL import Image
+
+PIXEL_ICONS = {}
+
+METAL = dict(k="23262d", D="5a606b", M="8b929c", L="b3bac2", H="e3e8ec")
+DARK_METAL = dict(k="121318", D="2a2c34", M="3e414b", L="565a66", H="7f8492")
+GRAY = dict(k="4a4a4a", D="8e8e8e", M="b4b4b4", L="d6d6d6", H="ffffff")
+COPPER = dict(k="3d160c", d="8e3c20", c="c4673a", h="ee9c64", w="ffcf9e")
+BRASS = dict(o="5a3d10", x="9a7124", y="cf9f3c", z="f7dd86")
+BLUE = dict(c="4a78b8", b="2f5690", a="1c3763")
+
+
+def pixel_icon(name, texture=None, base=False):
+    def register(function):
+        PIXEL_ICONS[name] = (function, texture, base)
+        return function
+
+    return register
+
+
+def parse(color):
+    return tuple(int(color[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
+
+
+def pixels(rows, bevel=None, **colors):
+    """The bevel gives a fill a light color below and right of an outline, and a dark one above and left of it."""
+    assert len(rows) == 16 and all(len(row) == 16 for row in rows), [(i, len(row)) for i, row in enumerate(rows)]
+    image = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+
+    def is_edge(x, y):
+        return not (0 <= x < 16 and 0 <= y < 16) or rows[y][x] in "k."
+
+    for y, row in enumerate(rows):
+        for x, character in enumerate(row):
+            if character == ".":
+                continue
+
+            if bevel and character in bevel:
+                light, dark = bevel[character]
+
+                if is_edge(x - 1, y) or is_edge(x, y - 1):
+                    character = light
+                elif is_edge(x + 1, y) or is_edge(x, y + 1):
+                    character = dark
+
+            image.putpixel((x, y), parse(colors[character]))
+
+    return image
+
+
+def mirrored(top):
+    return top + top[::-1]
+
+
+def diagonal(*parts, outline):
+    """Parts are (start, end, half width, colors from the lit to the dark side, optional pattern) along the diagonal."""
+    image = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    filled = set()
+
+    for start, end, half, colors, *pattern in parts:
+        for y in range(16):
+            for x in range(16):
+                along, across = x - y, x + y - 15
+
+                if start <= along <= end and abs(across) <= half:
+                    chosen = pattern[0](along, across) if pattern else None
+                    ramp = chosen or colors
+                    index = min(len(ramp) - 1, (across + half) * len(ramp) // (2 * half + 1))
+                    image.putpixel((x, y), parse(ramp[index]))
+                    filled.add((x, y))
+
+    for x, y in list(filled):
+        for neighbor in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+            if neighbor not in filled and 0 <= neighbor[0] < 16 and 0 <= neighbor[1] < 16:
+                image.putpixel(neighbor, parse(outline))
+
+    return image
+
+
+METAL_BEVEL = {"M": ("H", "D")}
+SHAFT = ("e3e8ec", "b3bac2", "6d747f")
+
+
+# Tinted bases
+
+@pixel_icon("dust_base", base=True)
+def dust_base():
+    return pixels([
+        "................",
+        "................",
+        "................",
+        ".......kk.......",
+        "......kHHk......",
+        ".....kHHLLk.....",
+        "....kHHLLMLk....",
+        "....kHLLLLMk....",
+        "...kHLMLLLLMk...",
+        "..kHLLLLLMLLMk..",
+        ".kHLLLMLLLLLMMk.",
+        ".kHLLLLLLMLLMDk.",
+        "kHLMLLLMLLLMLMDk",
+        "kLLLLLMLLLMLMDDk",
+        ".kkkkkkkkkkkkkk.",
+        "................",
+    ], **GRAY)
+
+
+def sheet(k, top, light, side):
+    return pixels([
+        "................",
+        "................",
+        "................",
+        ".......kk.......",
+        ".....kkHHkk.....",
+        "...kkHHLLLLkk...",
+        ".kkHHLLLLLLLLkk.",
+        "kHHLLLLLLLLLLLLk",
+        "kkkLLLLLLLLLLkkk",
+        "kDDkkLLLLLLkkDDk",
+        ".kkDDkkLLkkDDkk.",
+        "...kkDDkkDDkk...",
+        ".....kkDDkk.....",
+        ".......kk.......",
+        "................",
+        "................",
+    ], k=k, L=top, H=light, D=side)
+
+
+@pixel_icon("plate_base", base=True)
+def plate_base():
+    return sheet("4a4a4a", "d6d6d6", "ffffff", "8e8e8e")
+
+
+@pixel_icon("hot_plate_base", base=True)
+def hot_plate_base():
+    return sheet("6e6e6e", "f0f0f0", "ffffff", "b4b4b4")
+
+
+@pixel_icon("capacitor_separator")
+def capacitor_separator():
+    return sheet("17151a", "38353d", "5c5863", "cbb992")
+
+
+@pixel_icon("rubber_wood_panel")
+def rubber_wood_panel():
+    return sheet("17151a", "38383d", "5e5e66", "b98550")
+
+
+@pixel_icon("wire_base", base=True)
+def wire_base():
+    return pixels([
+        "................",
+        ".....kkkkkk.....",
+        "...kkHHHHHHkk...",
+        "..kHHkkkkkkLLk..",
+        ".kHkkHHHHHHkkLk.",
+        ".kHkHkkkkkkLkLk.",
+        "kHkHk......kLkLk",
+        "kHkHk......kMkMk",
+        "kLkLk......kMkMk",
+        "kLkLk......kMkDk",
+        ".kLkLkkkkkkMkDk.",
+        ".kLkkLLMMMMkkDk.",
+        "..kLLkkkkkkMDkk.",
+        "...kkLLMMMMkkMDk",
+        ".....kkkkkk..kMk",
+        "..............k.",
+    ], **GRAY)
+
+
+# Round metal parts
+
+@pixel_icon("iron_gear")
+def iron_gear():
+    return pixels(mirrored([
+        "......kkkk......",
+        "..kkk.kMMk.kkk..",
+        ".kMMMkkMMkkMMMk.",
+        ".kMMMMMMMMMMMMk.",
+        ".kMMMMMMMMMMMMk.",
+        "..kMMMMkkMMMMk..",
+        "kkkMMMk..kMMMkkk",
+        "kMMMMk....kMMMMk",
+    ]), bevel=METAL_BEVEL, **METAL)
+
+
+@pixel_icon("iron_axle_mount")
+def iron_axle_mount():
+    return pixels([
+        "................",
+        ".....kkkkkk.....",
+        "...kkMMMMMMkk...",
+        "..kMMMkkkkMMMk..",
+        "..kMMkzzyykMMk..",
+        ".kMMkzk..kykMMk.",
+        ".kMMkz....xkMMk.",
+        ".kMMky....xkMMk.",
+        ".kMMkyk..kxkMMk.",
+        ".kMMMkyyxxkMMMk.",
+        ".kMMMMkkkkMMMMk.",
+        "kkkMMMMMMMMMMkkk",
+        "kLLLLLLLLLLLLLMk",
+        "kMyxMMMMMMMMyxDk",
+        "kDDDDDDDDDDDDDDk",
+        "kkkkkkkkkkkkkkkk",
+    ], bevel=METAL_BEVEL, **METAL, **BRASS)
+
+
+@pixel_icon("bearing_assembly")
+def bearing_assembly():
+    return pixels(mirrored([
+        ".....kkkkkk.....",
+        "...kkMMMMMMkk...",
+        "..kMMMMMMMMMMk..",
+        ".kMMMkkzykkMMMk.",
+        ".kMMzykyxkzyMMk.",
+        "kMMkyxMMMMyxkMMk",
+        "kMMkkMMkkMMkkMMk",
+        "kMMzyMk..kMzyMMk",
+    ]), bevel=METAL_BEVEL, **METAL, **BRASS)
+
+
+@pixel_icon("extruding_port")
+def extruding_port():
+    return pixels(mirrored([
+        ".....kkkkkk.....",
+        "...kkMMMMMMkk...",
+        "..kMMMMMMMMMMk..",
+        ".kMMyxMMMMyxMMk.",
+        ".kMMMkkkkkkMMMk.",
+        "kMMMkDDDDDDkMMMk",
+        "kMMMkDkkkkDkMMMk",
+        "kMMMkDk..kDkMMMk",
+    ]), bevel=METAL_BEVEL, **METAL, **BRASS)
+
+
+@pixel_icon("crude_motor_stator")
+def crude_motor_stator():
+    return pixels(mirrored([
+        ".....kkkkkk.....",
+        "...kkMMMMMMkk...",
+        "..kMMMMMMMMMMk..",
+        ".kMMMkkkkkkMMMk.",
+        ".kMkk......kkMk.",
+        "kMMrk......kbMMk",
+        "kMrrrk....kbbbMk",
+        "kMrRrk....kbBbMk",
+    ]), bevel=METAL_BEVEL, r="b8352e", R="ea6a55", b="2f6cad", B="69aee6", **METAL)
+
+
+@pixel_icon("crude_magnet")
+def crude_magnet():
+    return pixels([
+        "................",
+        "...kkkkkkkkkk...",
+        "..kMMMMMMMMMMk..",
+        ".kMMMMMMMMMMMMk.",
+        ".kMMMMkkkkMMMMk.",
+        ".kMMMk....kMMMk.",
+        ".kMMMk....kMMMk.",
+        ".kMMMk....kMMMk.",
+        ".kMMMk....kMMMk.",
+        ".kMMMk....kMMMk.",
+        ".kkkkk....kkkkk.",
+        ".kwwsk....kwwsk.",
+        ".kwwsk....kwwsk.",
+        ".kwssk....kwssk.",
+        ".kkkkk....kkkkk.",
+        "................",
+    ], bevel={"M": ("H", "D")}, w="dfe4e8", s="a9b0b9", **DARK_METAL)
+
+
+# Coils and motors
+
+@pixel_icon("copper_coil")
+def copper_coil():
+    return pixels([
+        "................",
+        "..kkkkkkkkkkkk..",
+        ".kwhcwhcwhcwhck.",
+        ".khcdhcdhcdhcdk.",
+        ".khcdhcdhcdhcdk.",
+        ".khcdhcdhcdhcdk.",
+        ".khcdhcdhcdhcdk.",
+        ".khcdhcdhcdhcdk.",
+        ".kcddcddcddcddk.",
+        "..kkkkkkkkkkkk..",
+        "..kck......kck..",
+        "..kck......kck..",
+        "..kck......kck..",
+        "..kdk......kdk..",
+        "...k........k...",
+        "................",
+    ], **COPPER)
+
+
+@pixel_icon("inductor", texture="inductor_1")
+def inductor():
+    return pixels([
+        "................",
+        "................",
+        "...kkkkkkkkkk...",
+        "kkkwhcwhcwhcwkkk",
+        "kGghcdhcdhcdhGgk",
+        "kGghcdhcdhcdhGgk",
+        "kGghcdhcdhcdhGgk",
+        "kgghcdhcdhcdhggk",
+        "kkkcddcddcddckkk",
+        "...kkkkkkkkkk...",
+        "....kck..kck....",
+        "....kck..kck....",
+        "....kck..kck....",
+        "....kdk..kdk....",
+        ".....k....k.....",
+        "................",
+    ], G="6b6f7a", g="434650", **COPPER)
+
+
+COPPER_RAMP = ("ffcf9e", "ee9c64", "c4673a", "8e3c20")
+BRASS_RAMP = ("f7dd86", "cf9f3c", "9a7124", "6b4a16")
+CORE_RAMP = ("9aa1ab", "737984", "555b66", "3c414a")
+
+
+def windings(along, across):
+    return CORE_RAMP if across in (-2, -1, 2, 3) else None
+
+
+@pixel_icon("rotor_coil_assembly")
+def rotor_coil_assembly():
+    return diagonal((-13, 13, 1, SHAFT), (-8, 8, 5, COPPER_RAMP, windings), outline="23262d")
+
+
+@pixel_icon("copper_rotor")
+def copper_rotor():
+    return diagonal(
+        (-13, 13, 1, SHAFT), (-10, 3, 5, COPPER_RAMP, windings), (5, 9, 3, BRASS_RAMP), outline="23262d"
+    )
+
+
+@pixel_icon("rotor_commutator")
+def rotor_commutator():
+    segments = ("6b4a16", "55390f", "3f2a0a", "2e1e07")
+    return diagonal(
+        (-13, 13, 1, SHAFT),
+        (-6, 4, 5, BRASS_RAMP, lambda along, across: segments if across in (-2, 2) else None),
+        (5, 7, 3, CORE_RAMP),
+        outline="23262d"
+    )
+
+
+@pixel_icon("brushed_dc_motor", texture="engine_brushed")
+def brushed_dc_motor():
+    return pixels([
+        "................",
+        "................",
+        ".kkkkkkkkkkkk...",
+        "kHHkHHHHHHkHLk..",
+        "kLLkLLLLLLkLMk..",
+        "kLLkLLLLLLkLMkkk",
+        "kMMkMMMMMMkMMkHM",
+        "kMMkMMMMMMkMMkMD",
+        "kMMkMMMMMMkMMkkk",
+        "kDDkDDDDDDkDDk..",
+        ".kkkkkkkkkkkk...",
+        "...kr....kb.....",
+        "...kr....kb.....",
+        "...krr...kbb....",
+        "....kr....kb....",
+        "................",
+    ], r="d2443a", b="3f86cc", **METAL)
+
+
+# Diagonal tools and rods
+
+@pixel_icon("graphite_electrode")
+def graphite_electrode():
+    return diagonal(
+        (-12, 6, 4, ("7c808c", "4d505a", "35373f", "202127")), (7, 13, 1, COPPER_RAMP[1:]), outline="0c0c10"
+    )
+
+
+@pixel_icon("raw_graphite_electrode")
+def raw_graphite_electrode():
+    return diagonal(
+        (-12, 6, 4, ("dccabf", "bba397", "9c8176", "7a625a")), (7, 13, 1, COPPER_RAMP[1:]), outline="2e2523"
+    )
+
+
+@pixel_icon("screwdriver")
+def screwdriver():
+    return diagonal(
+        (-1, 13, 1, SHAFT), (-4, -1, 2, BRASS_RAMP), (-13, -5, 3, ("f08a72", "d2443a", "a52a28", "731a1c")),
+        outline="2a1416"
+    )
+
+
+def heating_element(ceramic, coil, cap, outline):
+    return diagonal(
+        (-8, 8, 3, ceramic, lambda along, across: coil if (along + 9) // 2 % 3 == 0 else None),
+        (-13, -8, 4, cap), (8, 13, 4, cap),
+        outline=outline
+    )
+
+
+@pixel_icon("low_voltage_iron_heating_element")
+def low_voltage_iron_heating_element():
+    return heating_element(("fffdf0", "efe8cc", "cdc29c"), ("8b929c", "6d747f", "4b515c"), CORE_RAMP, "23262d")
+
+
+@pixel_icon("burnt_heating_element")
+def burnt_heating_element():
+    return heating_element(("77695f", "5b4f48", "403733"), ("2b2624", "211d1b", "171413"), CORE_RAMP[1:], "121110")
+
+
+@pixel_icon("wrench")
+def wrench():
+    return pixels([
+        "..........kkk...",
+        ".........kHLk...",
+        "........kHLk....",
+        "........kLLk..k.",
+        "........kLLkkkLk",
+        "........kLLLLLMk",
+        ".......kHLLLMMk.",
+        "......kHLMkkkk..",
+        ".....kHLMk......",
+        "....kHLMk.......",
+        ".kkkHLMk........",
+        "kHLLLMk.........",
+        "kLkkLMk.........",
+        "kLkkMMk.........",
+        "kMMMMDk.........",
+        ".kkkkk..........",
+    ], **METAL)
+
+
+# Piles
+
+def drop(k, d, m, l, h):
+    return pixels([
+        "................",
+        ".......kk.......",
+        "......kllk......",
+        "......kllk......",
+        ".....khllmk.....",
+        ".....khllmk.....",
+        "....khhllmmk....",
+        "...khhlllmmmk...",
+        "...khlllllmmk...",
+        "..khhlllllmmdk..",
+        "..khlllllmmmdk..",
+        "..kllllllmmmdk..",
+        "..klllllmmmddk..",
+        "...kmmmmmmddk...",
+        "....kkddddkk....",
+        "......kkkk......",
+    ], k=k, d=d, m=m, l=l, h=h)
+
+
+@pixel_icon("raw_resin")
+def raw_resin():
+    return drop("4a2205", "bf7212", "e79d24", "fbc74e", "fff2a8")
+
+
+@pixel_icon("raw_latex")
+def raw_latex():
+    return drop("5e5a4c", "b5af9b", "d6d1be", "f1eee2", "ffffff")
+
+
+# Boards, frames and boxes
+
+@pixel_icon("raw_circuit_board")
+def raw_circuit_board():
+    return pixels([
+        "................",
+        ".kkkkkkkkkkkkkk.",
+        "kBBBBBBBBBBBBBbk",
+        "kBwhhhhhBBBwBBbk",
+        "kBhBBBBhBBBhBBbk",
+        "kBhBBBBhBBBhBBbk",
+        "kBwBwBBhhhhwBBbk",
+        "kBBBhBBBBBBBBBbk",
+        "kBBBhBBBBwhhwBbk",
+        "kBwhhBBBBhBBBBbk",
+        "kBBBBBBBBhBBBBbk",
+        "kBwhhhhhhhBBwBbk",
+        "kBBBBBBBBBBBBBbk",
+        "kbbbbbbbbbbbbbbk",
+        ".kkkkkkkkkkkkkk.",
+        "................",
+    ], k="17233d", b="35548c", B="4c74b8", h="d97f4c", w="ffc394")
+
+
+@pixel_icon("machine_frame")
+def machine_frame():
+    return pixels([
+        "kkkkkkkkkkkkkkkk",
+        "kHHHHHHHHHHHHHLk",
+        "kHkLLLLLLLLLLkMk",
+        "kHLMMMkkkkMMMMDk",
+        "kHLMMk....kMMMDk",
+        "kHLMk......kMMDk",
+        "kHLk........kMDk",
+        "kHLk........kMDk",
+        "kHLk........kMDk",
+        "kHLk........kMDk",
+        "kHLMk......kMMDk",
+        "kHLMMk....kMMMDk",
+        "kHLMMMkkkkMMMMDk",
+        "kLkMMMMMMMMMMkDk",
+        "kMDDDDDDDDDDDDDk",
+        "kkkkkkkkkkkkkkkk",
+    ], **METAL)
+
+
+CASE = [
+    "kHHHHHHHHHHHHHLk",
+    "kLMMLMMLMMLMMMDk",
+    "kLMMLMMLMMLMMMDk",
+    "kLMMLMMLMMLMMMDk",
+    "kLMMLMMLMMLMMMDk",
+    "kMDDDDDDDDDDDDDk",
+    ".kkkkkkkkkkkkkk.",
+]
+
+
+@pixel_icon("lead_acid_battery_chassis")
+def lead_acid_battery_chassis():
+    return pixels([
+        "................",
+        "................",
+        "................",
+        ".kkkkkkkkkkkkkk.",
+        "kHLLLLLLLLLLLLMk",
+        "kLkkkLkkkkLkkkMk",
+        "kLkkkLkkkkLkkkMk",
+        "kLkkkLkkkkLkkkMk",
+        "kMMMMMMMMMMMMMMk",
+        *CASE
+    ], **DARK_METAL)
+
+
+@pixel_icon("lead_acid_battery_base_12v")
+def lead_acid_battery_base_12v():
+    return pixels([
+        "................",
+        "..kkkk....kkkk..",
+        "..krRk....kbBk..",
+        ".kkrrkkkkkkbbkk.",
+        "kHLLLLLLLLLLLLMk",
+        "kLlplLplplLlplMk",
+        "kLlplLplplLlplMk",
+        "kLlplLplplLlplMk",
+        "kMMMMMMMMMMMMMMk",
+        *CASE
+    ], r="b8352e", R="ea6a55", b="2f6cad", B="69aee6", l="b9bec6", p="7a5b50", **DARK_METAL)
+
+
+@pixel_icon("lead_acid_power_cell", texture="12v_battery")
+def lead_acid_power_cell():
+    return pixels([
+        "................",
+        "..kkkk....kkkk..",
+        "..krRk....kLHk..",
+        ".kkrrkkkkkkMMkk.",
+        "kHHHHHHHHHHHHHLk",
+        "kLMMMMMMMMMMMMDk",
+        "kkkkkkkkkkkkkkkk",
+        "kccccccyycccccbk",
+        "kcccccyyccccccbk",
+        "kccccyyyyyccccbk",
+        "kcccccccyyccccbk",
+        "kccccccyycccccbk",
+        "kccccccyccccccbk",
+        "kbbbbbbbbbbbbbak",
+        "kLMMMMMMMMMMMMDk",
+        ".kkkkkkkkkkkkkk.",
+    ], r="b8352e", R="ea6a55", y="ffe45c", **BLUE, **METAL)
+
+
+@pixel_icon("lead_acid_battery_cell")
+def lead_acid_battery_cell():
+    return pixels([
+        "................",
+        "...kkk....kkk...",
+        "...kHk....kHk...",
+        "...kMk....kMk...",
+        "..kkkkkkkkkkkk..",
+        "..kHLwPpwHLwPk..",
+        "..kHLwPpwHLwPk..",
+        "..kHLwPpwHLwPk..",
+        "..kHLwPpwHLwPk..",
+        "..kHLwPpwHLwPk..",
+        "..kHLwPpwHLwPk..",
+        "..kHLwPpwHLwPk..",
+        "..kHLwPpwHLwPk..",
+        "..kMMwppwMMwpk..",
+        "..kkkkkkkkkkkk..",
+        "................",
+    ], w="f3efe0", P="94705f", p="6e4f43", **METAL)
+
+
+@pixel_icon("burner_fuel_hopper")
+def burner_fuel_hopper():
+    return pixels([
+        "................",
+        "...kk..kkk..kk..",
+        "..kggkkgGgkkGgk.",
+        "kkkkkkkkkkkkkkkk",
+        "kHHHHHHHHHHHHHLk",
+        "kLMMMMMMMMMMMMDk",
+        "kkkkkkkkkkkkkkkk",
+        ".kHLMMMMMMMMMDk.",
+        "..kHLMMMMMMMDk..",
+        "...kHLMMMMMDk...",
+        "....kHLMMMDk....",
+        ".....kHLMDk.....",
+        "....kkkkkkkk....",
+        "....kHLMMMDk....",
+        "....kkkkkkkk....",
+        "................",
+    ], g="3b3d46", G="5a5d69", **METAL)
+
+
+# Pipes and machine parts
+
+@pixel_icon("condenser_unit")
+def condenser_unit():
+    fin = ".kHLLLLLLLLLLMk."
+    pipes = "..khdkkhdkkhdk.."
+    return pixels([
+        ".kkkkkkkkkkkkkk.",
+        "kHHHHHHHHHHHHHLk",
+        "kMMMMMMMMMMMMMDk",
+        ".kkkkkkkkkkkkkk.",
+        pipes, pipes, fin, pipes, pipes, fin, pipes, pipes,
+        ".kkkkkkkkkkkkkk.",
+        "kHHHHHHHHHHHHHLk",
+        "kMMMMMMMMMMMMMDk",
+        ".kkkkkkkkkkkkkk.",
+    ], h="ee9c64", d="a34a28", **METAL)
+
+
+@pixel_icon("autoclave_radiator")
+def autoclave_radiator():
+    pipes = "khdkhdkhdkhdkhdk"
+    return pixels([
+        "................",
+        ".kkkkkkkkkkkkkk.",
+        "kHHHHHHHHHHHHHLk",
+        "kMMMMMMMMMMMMMDk",
+        "kkkkkkkkkkkkkkkk",
+        pipes, pipes, pipes, pipes, pipes, pipes,
+        "kkkkkkkkkkkkkkkk",
+        "kHHHHHHHHHHHHHLk",
+        "kMMMMMMMMMMMMMDk",
+        ".kkkkkkkkkkkkkk.",
+        "................",
+    ], h="ee9c64", d="a34a28", **METAL)
+
+
+@pixel_icon("pipe_heat_exchange_assembly")
+def pipe_heat_exchange_assembly():
+    return pixels([
+        "kkkkkkkkkkkkkkk.",
+        "whhhhhhhhhhhhhhk",
+        "cccccccccccccchk",
+        "kkkkkkkkkkkkkhck",
+        "............khck",
+        "............khck",
+        ".kkkkkkkkkkkkhck",
+        "kwhhhhhhhhhhhhck",
+        "khcccccccccccck.",
+        "khckkkkkkkkkkk..",
+        "khck............",
+        "khck............",
+        "khckkkkkkkkkkkkk",
+        "khhhhhhhhhhhhhhh",
+        ".kcccccccccccccc",
+        "..kkkkkkkkkkkkkk",
+    ], **COPPER)
+
+
+@pixel_icon("extruding_assembly")
+def extruding_assembly():
+    return pixels([
+        "................",
+        ".kkkkkkkk.......",
+        ".kzyyyyxk.......",
+        "..kzyyxk........",
+        "...kzxk.........",
+        "kkkkkkkkkkkkk...",
+        "kHHrHHrHHrHLkkk.",
+        "kLLrLLrLLrLMkzyk",
+        "kMMrMMrMMrMMkyxk",
+        "kDDRDDRDDRDDkkk.",
+        "kkkkkkkkkkkkk...",
+        "..kMDk..kMDk....",
+        ".kkkkkkkkkkkk...",
+        ".kLMMMMMMMMDk...",
+        ".kkkkkkkkkkkk...",
+        "................",
+    ], r="ee8a35", R="a3500f", **METAL, **BRASS)
+
+
+@pixel_icon("turbine_controller")
+def turbine_controller():
+    return pixels([
+        "..........kkkk..",
+        "..........kRrk..",
+        ".kkkkkkkkkkrrkk.",
+        "kGGGGGGGGGGGGGgk",
+        "kGgkkkkggggggggk",
+        "kGkwwwwkgkkkkkgk",
+        "kGkwwwrkgktttkgk",
+        "kGkwwrwkgktttkgk",
+        "kGkwwwwkgkkkkkgk",
+        "kGgkkkkggggggggk",
+        "kGgggggggggggggk",
+        "kGgyygrrgbbggggk",
+        "kGgyygrrgbbggggk",
+        "kGgggggggggggggk",
+        "kddddddddddddddk",
+        ".kkkkkkkkkkkkkk.",
+    ], k="14251b", d="2d5a3a", g="4c8a5c", G="86c08f", w="f6f1dc", t="7fe0c0", r="c93a30", R="f08a72", y="f3cf3f", b="4f93d2")
+
+
+@pixel_icon("tungsten_trioxide_paste")
+def tungsten_trioxide_paste():
+    return pixels([
+        "................",
+        "................",
+        "................",
+        ".....kkkkkk.....",
+        "...kkhyyyyykk...",
+        "..khhyyyyyyyok..",
+        ".kkkkkkkkkkkkkk.",
+        "kHHHHHHHHHHHHHLk",
+        ".kLLLLLLLLLLLMk.",
+        ".kLLLLLLLLLLMMk.",
+        "..kLLLLLLLLMMk..",
+        "...kLLLLLMMMk...",
+        "....kkkkkkkk....",
+        "....kLLLMMDk....",
+        "....kkkkkkkk....",
+        "................",
+    ], k="3b2f33", H="fffaf2", L="e4d8d0", M="bda9a2", D="93807b", h="fff08a", y="f0cd2e", o="bf9717")
+
+
+@pixel_icon("carbon_putty")
+def carbon_putty():
+    return pixels([
+        "................",
+        "................",
+        "................",
+        ".....kkkkk......",
+        "...kkccbbbkk....",
+        "..kccddccbbbk...",
+        ".kccddccbbkkbk..",
+        ".kbcccbbbkaabbk.",
+        "kbbcbbbbbkabbcbk",
+        "kbbbbbbbbbbbcbak",
+        "kabbbbbbbbbbbbak",
+        ".kabbbbbbbbbbak.",
+        "..kaaabbbbaaak..",
+        "...kkkaaaakkk...",
+        "......kkkk......",
+        "................",
+    ], k="0e0e12", a="1e1f25", b="30323a", c="4a4d58", d="7d818f")
+
+
+@pixel_icon("wind_turbine_core")
+def wind_turbine_core():
+    return pixels([
+        "......oooo......",
+        "......oxwo......",
+        "......owvo......",
+        "......owvo......",
+        "......owvo......",
+        "......oxvo......",
+        "......owvo......",
+        "......owvo......",
+        "..kkkkowvokkkk..",
+        ".kHHHHowvoHHHHk.",
+        ".kHLLLowvoLLLLk.",
+        "kkkkkkkkkkkkkkkk",
+        "kLLMMMMMMMMMMMDk",
+        "kLDMMMMMMMMMMDDk",
+        "kMMMMMMMMMMMMMDk",
+        ".kkkkkkkkkkkkkk.",
+    ], o="3a2212", w="a8743f", v="7c5029", x="c99657", **METAL)
+
+
+@pixel_icon("crusher_drum")
+def crusher_drum():
+    colors = dict(**BLUE, **METAL)
+    rows = [["."] * 16 for _ in range(16)]
+
+    for y in range(16):
+        for x in range(16):
+            across, along_axis = x + y - 15, x - y
+
+            if abs(along_axis) <= 8 and abs(across) <= 5:
+                is_edge = abs(across) == 5 or abs(along_axis) >= 7
+                rows[y][x] = "k" if is_edge else "c" if across < -1 else "b" if across < 2 else "a"
+            elif abs(along_axis) <= 13 and abs(across) <= 2:
+                rows[y][x] = "k" if abs(across) == 2 or abs(along_axis) >= 12 else "H" if across < 0 else "M"
+
+    for along_axis, across in ((-5, -2), (0, -3), (5, -2), (-3, 2), (3, 2)):
+        x = (along_axis + across + 15) // 2
+        y = across + 15 - x
+        rows[y][x] = "H"
+        rows[y][x + 1] = "k"
+
+    return pixels(["".join(row) for row in rows], **colors)
+
+
+@pixel_icon("crusher_assembly")
+def crusher_assembly():
+    return pixels([
+        "...kk......kk...",
+        "..kHMk....kHMk..",
+        "kkkkkkkkkkkkkkkk",
+        "kHHLLLLLLLLLLMMk",
+        "kkkkkkkkkkkkkkkk",
+        ".kcbbak..kcbbak.",
+        "HkcbbakHHkcbbakH",
+        ".kcHbak..kcHbak.",
+        ".kcbbakHHkcbbak.",
+        "HkcbbakHHkcbbakH",
+        ".kcHbak..kcHbak.",
+        "kkkkkkkkkkkkkkkk",
+        "kHHLLLLLLLLLLMMk",
+        "kkkkkkkkkkkkkkkk",
+        "..kMDk....kMDk..",
+        "...kk......kk...",
+    ], **BLUE, **METAL)
+
+
+def carbon_block(k, a, b, c, d):
+    return pixels([
+        "....kkk.........",
+        "...kdcck........",
+        "..kdcccbk.......",
+        ".kdcccbbbk......",
+        "kdcccbbbbak.....",
+        "kccccbbbbaak....",
+        ".kbccbbbbaaak...",
+        "..kbbbbbbaaaak..",
+        "...kbbbbbaaaak..",
+        "....kbbbbaaak...",
+        ".....kbbbaakoo..",
+        "......kbbakopqo.",
+        ".......kkkoqpoo.",
+        "..........oopqo.",
+        "............oqpo",
+        ".............oo.",
+    ], o="5a2410", p="c4683a", q="f0a267", k=k, a=a, b=b, c=c, d=d)
+
+
+@pixel_icon("raw_carbon_brush")
+def raw_carbon_brush():
+    return carbon_block("29211f", "4d413d", "6b5b55", "897770", "a99790")
+
+
+@pixel_icon("carbon_brush")
+def carbon_brush():
+    return carbon_block("0c0c10", "1c1d22", "2b2d34", "3f424b", "686c78")
+
+
+BOX = [
+    ".kkkkkkkkkkkkkk.",
+    "kHLLLLLLLLLLLLMk",
+    "kLMMMMMMMMMMMMDk",
+    "kbbbbbbbbbbbbbak",
+    "kbbbbbbbbbbbbbak",
+    "kLMMMMMMMMMMMMDk",
+    "kMDDDDDDDDDDDDDk",
+    ".kkkkkkkkkkkkkk.",
+]
+
+
+@pixel_icon("primitive_kinetic_work_box")
+def primitive_kinetic_work_box():
+    return pixels([
+        "......kkkk......",
+        "......kHMk......",
+        "......kLDk......",
+        ".oooooooooooooo.",
+        "oyzoyzoyzoyzoyzo",
+        "oxyoxyoxyoxyoxyo",
+        ".oooooooooooooo.",
+        "......kLDk......",
+        *BOX
+    ], o="4a3010", x="9a7124", y="c79b38", z="f4d878", b="c79b38", a="8a651f", **METAL)
+
+
+@pixel_icon("brushed_dc_motor_work_box")
+def brushed_dc_motor_work_box():
+    return pixels([
+        "................",
+        "..kkkkkkkkkk....",
+        ".kHkHLkLLkLMk...",
+        ".kLkLLkLMkMMkkkk",
+        ".kLkLMkMMkMDkHMk",
+        ".kMkMMkMDkDDkkkk",
+        ".kDkDDkDDkDDk...",
+        "..kkkkkkkkkkrr..",
+        *BOX[:3],
+        "kbbbbbbyybbbbbak",
+        "kbbbbbyybbbbbbak",
+        *BOX[5:]
+    ], r="b93a30", b="3576b5", a="215089", y="f8e15c", **METAL)
