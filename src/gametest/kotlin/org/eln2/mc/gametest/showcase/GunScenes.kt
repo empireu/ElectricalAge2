@@ -25,7 +25,8 @@ object GunScenes {
     private enum class Setup {
         IronSights,
         ScopeAndLight,
-        Laser
+        Laser,
+        ScopeAndLaser
     }
 
     @Volatile
@@ -69,7 +70,32 @@ object GunScenes {
             level.addFreshEntity(target)
         }
 
-        setup = Setup.IronSights
+        return equip(gun, Setup.IronSights)
+    }
+
+    private fun SceneBuilder.buildLaserCourse(): () -> Unit {
+        floor(9, 50)
+
+        for (z in 30..44) {
+            for (y in 0..3) {
+                level.setBlockAndUpdate(position(6, y, z), Blocks.STONE_BRICKS.defaultBlockState())
+            }
+        }
+
+        for (step in 0..3) {
+            for (x in 0..3) {
+                for (y in 0..step) {
+                    level.setBlockAndUpdate(position(x, y, 38 - 2 * step), Blocks.GRASS_BLOCK.defaultBlockState())
+                    level.setBlockAndUpdate(position(x, y, 37 - 2 * step), Blocks.GRASS_BLOCK.defaultBlockState())
+                }
+            }
+        }
+
+        return equip(Eln2Tools.COILGUN.get(), Setup.Laser)
+    }
+
+    private fun SceneBuilder.equip(gun: GunItem, initialSetup: Setup): () -> Unit {
+        setup = initialSetup
         player.setGameMode(GameType.CREATIVE)
         player.setItemInHand(InteractionHand.MAIN_HAND, createGun(gun))
 
@@ -93,6 +119,10 @@ object GunScenes {
                 GunAttachments.set(it, AttachmentSlot.Side, ItemStack(Eln2Tools.GUN_FLASHLIGHT.get()))
             }
             Setup.Laser -> GunAttachments.set(it, AttachmentSlot.Side, ItemStack(Eln2Tools.LASER_SIGHT.get()))
+            Setup.ScopeAndLaser -> {
+                GunAttachments.set(it, AttachmentSlot.Sight, ItemStack(Eln2Tools.SCOPE.get()))
+                GunAttachments.set(it, AttachmentSlot.Side, ItemStack(Eln2Tools.LASER_SIGHT.get()))
+            }
         }
     }
 
@@ -153,5 +183,24 @@ object GunScenes {
         buildRange(Eln2Tools.RAILGUN.get())
     }
 
-    val ALL = listOf(COILGUN, RAILGUN)
+    private val LASER = Scene(
+        "laser",
+        listOf(
+            Shot("wall", SHOOTER, Vec3(6.0, 1.3, 40.0), 60) { look(it) },
+            Shot("wall_edge", SHOOTER, Vec3(6.0, 1.3, 44.99), 20) { look(it) },
+            Shot("step_top", SHOOTER, Vec3(2.0, 1.0, 38.6), 20) { look(it) },
+            Shot("step_edge", SHOOTER, Vec3(2.0, 0.98, 39.0), 20) { look(it) },
+            Shot("step_foot", SHOOTER, Vec3(2.0, 1.02, 37.0), 20) { look(it) },
+            Shot("ground", SHOOTER, Vec3(4.5, 0.0, 20.0), 20) { look(it) },
+            Shot("behind", SHOOTER, Vec3(2.0, 1.02, 37.0), 20) { look(it, CameraType.THIRD_PERSON_BACK) },
+            Shot("scope_step_edge", SHOOTER, Vec3(2.0, 0.98, 39.0), 40) {
+                look(it, isAiming = true)
+                setup = Setup.ScopeAndLaser
+            },
+            Shot("scope_step_foot", SHOOTER, Vec3(2.0, 1.02, 37.0), 30) { look(it, isAiming = true) },
+            Shot("scope_wall", SHOOTER, Vec3(6.0, 1.3, 40.0), 30) { look(it, isAiming = true) }
+        )
+    ) { buildLaserCourse() }
+
+    val ALL = listOf(COILGUN, RAILGUN, LASER)
 }

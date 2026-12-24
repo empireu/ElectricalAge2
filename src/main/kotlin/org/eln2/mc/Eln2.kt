@@ -47,6 +47,7 @@ import org.eln2.mc.client.overlays.OverlayRegistry
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.FlwInstanceTypes
 import org.eln2.mc.client.render.foundation.FlwVisualizerRegistry
+import org.eln2.mc.client.render.foundation.SurfaceGlowRenderer
 import org.eln2.mc.common.blocks.BlockRegistry
 import org.eln2.mc.common.cells.CellRegistry
 import org.eln2.mc.common.containers.ContainerRegistry
@@ -152,6 +153,7 @@ class Eln2 {
         modEventBus.addListener(KeyMappingRegistry::register)
         modEventBus.addListener(OscilloscopeShader::register)
         modEventBus.addListener(DynamicLightManager::register)
+        modEventBus.addListener(SurfaceGlowRenderer::register)
 
         forgeEventBus.addListener(DynamicLightManager::render)
         forgeEventBus.addListener(GunClient::onClientTick)

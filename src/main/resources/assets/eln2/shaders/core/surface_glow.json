@@ -1,0 +1,56 @@
+{
+    "blend": {
+        "func": "add",
+        "srcrgb": "one",
+        "dstrgb": "one",
+        "srcalpha": "one",
+        "dstalpha": "one"
+    },
+    "vertex": "eln2:surface_glow",
+    "fragment": "eln2:surface_glow",
+    "attributes": [ "Position" ],
+    "samplers": [
+        { "name": "DepthSampler" }
+    ],
+    "uniforms": [
+        {
+            "name": "ModelViewMat",
+            "type": "matrix4x4",
+            "count": 16,
+            "values": [
+                1.0, 0.0, 0.0, 0.0,
+                0.0, 1.0, 0.0, 0.0,
+                0.0, 0.0, 1.0, 0.0,
+                0.0, 0.0, 0.0, 1.0
+            ]
+        },
+        {
+            "name": "ProjMat",
+            "type": "matrix4x4",
+            "count": 16,
+            "values": [
+                1.0, 0.0, 0.0, 0.0,
+                0.0, 1.0, 0.0, 0.0,
+                0.0, 0.0, 1.0, 0.0,
+                0.0, 0.0, 0.0, 1.0
+            ]
+        },
+        {
+            "name": "InverseViewProjectionMatrix",
+            "type": "matrix4x4",
+            "count": 16,
+            "values": [
+                1.0, 0.0, 0.0, 0.0,
+                0.0, 1.0, 0.0, 0.0,
+                0.0, 0.0, 1.0, 0.0,
+                0.0, 0.0, 0.0, 1.0
+            ]
+        },
+        { "name": "Center", "type": "float", "count": 3, "values": [ 0.0, 0.0, -1.0 ] },
+        { "name": "GlowColor", "type": "float", "count": 3, "values": [ 1.0, 1.0, 1.0 ] },
+        { "name": "CoreRadius", "type": "float", "count": 1, "values": [ 0.1 ] },
+        { "name": "CoreStrength", "type": "float", "count": 1, "values": [ 1.0 ] },
+        { "name": "HaloRadius", "type": "float", "count": 1, "values": [ 0.1 ] },
+        { "name": "HaloStrength", "type": "float", "count": 1, "values": [ 1.0 ] }
+    ]
+}

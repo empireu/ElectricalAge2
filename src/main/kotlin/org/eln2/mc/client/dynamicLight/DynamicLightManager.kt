@@ -441,7 +441,7 @@ object DynamicLightManager {
         LightSceneRenderer.resetForeignRenderState()
     }
 
-    private fun ensureScreenTarget(
+    fun ensureScreenTarget(
         current: TextureTarget?,
         mainTarget: RenderTarget,
         useDepth: Boolean,

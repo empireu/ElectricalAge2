@@ -30,6 +30,8 @@ import org.eln2.mc.client.render.foundation.GlowPainter
 import org.eln2.mc.client.render.foundation.GlowRenderTypes
 import org.eln2.mc.client.render.foundation.HandAnchor
 import org.eln2.mc.client.render.foundation.HandAnchors
+import org.eln2.mc.client.render.foundation.SurfaceGlow
+import org.eln2.mc.client.render.foundation.SurfaceGlowRenderer
 import org.eln2.mc.common.content.guns.BallisticFlight
 import org.eln2.mc.common.content.guns.GunAttachmentItem
 import org.eln2.mc.common.content.guns.GunAttachments
@@ -548,13 +550,18 @@ object GunEffects {
         tracers.values.forEach { drawTracer(painter, it, camera, ::view) }
         sparks.draw(painter, event.partialTick.toDouble(), ::view)
 
-        for ((start, end, color) in lasers) {
-            drawLaser(painter, start, end, color, camera, ::view)
+        for (laser in lasers) {
+            painter.beam(view(laser.start), view(laser.end), 0.008f, 0.012f, laser.color, 0.16f, 0.05f)
         }
 
         heldGlows.forEach { drawGlow(painter, it) }
         heldGlows.clear()
         buffers.endBatch(GlowRenderTypes.GLOW)
+
+        SurfaceGlowRenderer.draw(
+            lasers.filter { it.hasHit }.map { createLaserDot(it, camera, ::view) } +
+                tracers.values.mapNotNull { createImpactGlow(it, camera, ::view) }
+        )
     }
 
     private fun drawSlug(
@@ -574,10 +581,26 @@ object GunEffects {
         painter.glow(view(position), width * 1.1f, GlowColor.WHITE, 1.0f)
     }
 
+    private fun progressOf(tracer: Tracer) = (secondsSince(tracer.startTime) / TRACER_TIME).coerceIn(0.0, 1.0)
+
+    private fun coreFadeAt(progress: Double) = (1.0 - progress * 3.5).coerceIn(0.0, 1.0).toFloat()
+
+    private fun createImpactGlow(tracer: Tracer, camera: Vec3, view: (Vec3) -> Vector3f): SurfaceGlow? {
+        val strength = coreFadeAt(progressOf(tracer))
+
+        if (strength == 0.0f) {
+            return null
+        }
+
+        val size = max(0.5, tracer.end.distanceTo(camera) * 0.03).toFloat()
+
+        return SurfaceGlow(view(tracer.end), tracer.style.slugColor, size, strength, size * 2.2f, 0.7f * strength)
+    }
+
     private fun drawTracer(painter: GlowPainter, tracer: Tracer, camera: Vec3, view: (Vec3) -> Vector3f) {
-        val progress = (secondsSince(tracer.startTime) / TRACER_TIME).coerceIn(0.0, 1.0)
+        val progress = progressOf(tracer)
         val fade = (1.0 - progress).pow(2.2).toFloat()
-        val coreFade = (1.0 - progress * 3.5).coerceIn(0.0, 1.0).toFloat()
+        val coreFade = coreFadeAt(progress)
         val spreading = (0.55 + 1.4 * progress).toFloat()
         val path = tracer.end.subtract(tracer.start)
         val length = path.length()
@@ -615,16 +638,9 @@ object GunEffects {
                 )
             }
         }
-
-        if (coreFade > 0.0f) {
-            val size = max(0.5, tracer.end.distanceTo(camera) * 0.03).toFloat()
-
-            painter.glow(view(tracer.end), size * 2.2f, tracer.style.slugColor, 0.7f * coreFade)
-            painter.glow(view(tracer.end), size, GlowColor.WHITE, coreFade)
-        }
     }
 
-    private data class LaserBeam(val start: Vec3, val end: Vec3, val color: GlowColor)
+    private class LaserBeam(val start: Vec3, val end: Vec3, val color: GlowColor, val hasHit: Boolean)
 
     private fun findLasers(partialTick: Float): List<LaserBeam> {
         val level = level ?: return emptyList()
@@ -651,7 +667,12 @@ object GunEffects {
                 (laser.color and 0xFF) / 255.0f
             )
 
-            LaserBeam(findLaserSource(player, gun, stack, partialTick), hit.location, color)
+            LaserBeam(
+                findLaserSource(player, gun, stack, partialTick),
+                hit.location,
+                color,
+                hit.type != HitResult.Type.MISS
+            )
         }
     }
 
@@ -671,16 +692,10 @@ object GunEffects {
         return muzzle.subtract(player.getViewVector(partialTick).scale(distance.toDouble()))
     }
 
-    private fun drawLaser(
-        painter: GlowPainter, start: Vec3, end: Vec3, color: GlowColor, camera: Vec3, view: (Vec3) -> Vector3f
-    ) {
-        val distance = end.distanceTo(camera)
-        val dot = max(0.02, distance * 0.0035).toFloat()
-        val towardsViewer = camera.subtract(end).normalize().scale(0.02)
+    private fun createLaserDot(laser: LaserBeam, camera: Vec3, view: (Vec3) -> Vector3f): SurfaceGlow {
+        val size = max(0.02, laser.end.distanceTo(camera) * 0.0035).toFloat()
 
-        painter.beam(view(start), view(end), 0.008f, 0.012f, color, 0.16f, 0.05f)
-        painter.glow(view(end.add(towardsViewer)), dot * 3.0f, color, 0.65f)
-        painter.glow(view(end.add(towardsViewer)), dot, GlowColor.WHITE, 0.8f)
+        return SurfaceGlow(view(laser.end), laser.color, size * 3.0f, 1.0f, size * 5.0f, 0.6f)
     }
 
     fun drawHeld(
