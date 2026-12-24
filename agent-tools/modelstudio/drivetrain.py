@@ -141,6 +141,11 @@ def clutch():
     body.box("solenoid_coil", (10.75, 2.75, 9.25), (12.75, 5.25, 12.75), m.fins(m.COPPER, 2))
     body.box("terminal", (13, 2.5, 10.5), (13.75, 3.5, 11.5), m.metal(m.ORANGE, edges=False))
 
+    cable = m.metal(m.RUBBER, edges=False, settle=0.0)
+    body.box("cable_down", (13, 0.6, 10.6), (13.6, 2.5, 11.4), cable)
+    body.box("cable_along", (13, 0, 8.4), (13.8, 0.6, 11.4), cable)
+    body.box("cable_out", (13, 0, 7.6), (16, 0.6, 8.4), cable)
+
     lining = m.radial(AXIS, "z", [(1.3, 1.1), (2.6, 0.7), (4.6, 1.0), (4.9, 0.7), (6, 1.05)], m.IRON,
                       rim=m.metal(m.STEEL, edges=False, settle=0.0))
     friction = m.radial(AXIS, "z", [(1.3, 0.8), (2.6, 0.6), (6, 1.0)], (108, 74, 52),

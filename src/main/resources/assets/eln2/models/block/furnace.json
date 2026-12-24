@@ -4,9 +4,32 @@
 	"texture_size": [64, 64],
 	"textures": {
 		"0": "eln2:block/fireboxes",
+		"1": "eln2:block/wire/electrical/standard/insulated/standard_insulated_copper_electrical_wire",
 		"particle": "minecraft:block/iron_block"
 	},
 	"elements": [
+		{
+			"name": "terminal_right",
+			"from": [0, 0, 7],
+			"to": [3, 1.5, 9],
+			"faces": {
+				"north": {"uv": [4, 0, 5.5, 3], "rotation": 90, "texture": "#1"},
+				"south": {"uv": [4, 0, 5.5, 3], "rotation": 90, "texture": "#1"},
+				"up": {"uv": [2, 3, 0, 0], "rotation": 90, "texture": "#1"},
+				"down": {"uv": [4, 0, 2, 3], "rotation": 90, "texture": "#1"}
+			}
+		},
+		{
+			"name": "terminal_left",
+			"from": [13, 0, 7],
+			"to": [16, 1.5, 9],
+			"faces": {
+				"north": {"uv": [4, 0, 5.5, 3], "rotation": 90, "texture": "#1"},
+				"south": {"uv": [4, 0, 5.5, 3], "rotation": 90, "texture": "#1"},
+				"up": {"uv": [2, 3, 0, 0], "rotation": 90, "texture": "#1"},
+				"down": {"uv": [4, 0, 2, 3], "rotation": 90, "texture": "#1"}
+			}
+		},
 		{
 			"from": [3, 1, 0],
 			"to": [13, 9, 16],

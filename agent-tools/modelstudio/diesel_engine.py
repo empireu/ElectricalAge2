@@ -50,6 +50,7 @@ def frame(texture):
 
     model.box("terminal_box", (11.5, 2, 21.8), (15, 6.6, 26.2), m.metal(m.IRON, grime=0.12, rivets=5))
     model.box("terminal", (15, 2.6, 23.25), (16, 4.1, 24.75), m.metal(m.BLUE, edges=False, settle=0.0))
+    model.box("terminal_cable", (15.2, 0, 23.6), (16, 2.6, 24.4), m.metal(m.RUBBER, edges=False, settle=0.0))
 
     # Fuel unit with a flange on each open side of the back block:
     model.box("fuel_unit", (2, 1.6, -15), (14, 13, -10.6), m.painted((150, 48, 36), grime=0.16, rivets=10))

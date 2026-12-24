@@ -101,6 +101,40 @@
 				"up": {"uv": [1.0, 6.25, 1.25, 6.5], "texture": "#0"},
 				"down": {"uv": [1.25, 6.25, 1.5, 6.5], "texture": "#0"}
 			}
+		},
+		{
+			"name": "cable_down",
+			"from": [13.0, 0.6, 10.6],
+			"to": [13.6, 2.5, 11.4],
+			"faces": {
+				"north": {"uv": [7.75, 6.625, 7.875, 7.125], "texture": "#0"},
+				"south": {"uv": [7.875, 6.625, 8.0, 7.125], "texture": "#0"},
+				"west": {"uv": [8.0, 6.625, 8.25, 7.125], "texture": "#0"},
+				"east": {"uv": [8.25, 6.625, 8.5, 7.125], "texture": "#0"}
+			}
+		},
+		{
+			"name": "cable_along",
+			"from": [13.0, 0.0, 8.4],
+			"to": [13.8, 0.6, 11.4],
+			"faces": {
+				"south": {"uv": [1.5, 6.25, 1.75, 6.375], "texture": "#0"},
+				"east": {"uv": [1.75, 6.25, 2.5, 6.375], "texture": "#0"},
+				"up": {"uv": [8.5, 6.625, 8.75, 7.375], "texture": "#0"},
+				"down": {"uv": [8.75, 6.625, 9.0, 7.375], "texture": "#0"}
+			}
+		},
+		{
+			"name": "cable_out",
+			"from": [13.0, 0.0, 7.6],
+			"to": [16.0, 0.6, 8.4],
+			"faces": {
+				"north": {"uv": [2.5, 6.25, 3.25, 6.375], "texture": "#0"},
+				"south": {"uv": [3.25, 6.25, 4.0, 6.375], "texture": "#0"},
+				"east": {"uv": [4.0, 6.25, 4.25, 6.375], "texture": "#0"},
+				"up": {"uv": [4.25, 6.25, 5.0, 6.5], "texture": "#0"},
+				"down": {"uv": [5.0, 6.25, 5.75, 6.5], "texture": "#0"}
+			}
 		}
 	],
 	"display": {"thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "thirdperson_lefthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.4, 0.4, 0.4]}, "firstperson_lefthand": {"rotation": [0, 225, 0], "scale": [0.4, 0.4, 0.4]}, "ground": {"translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]}, "gui": {"rotation": [30, 225, 0], "scale": [0.625, 0.625, 0.625]}, "fixed": {"scale": [0.5, 0.5, 0.5]}}

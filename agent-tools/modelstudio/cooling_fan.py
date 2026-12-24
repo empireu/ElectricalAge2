@@ -24,6 +24,8 @@ def stand(texture):
     model.box("post_right", (14.5, 1.3, 6.8), (15.4, 10.2, 9.2), FRAME, share="post")
     model.box("port_left", (0.0, 1.4, 6.2), (0.6, 4.4, 9.8), m.metal(m.COPPER, grime=0.14), share="port")
     model.box("port_right", (15.4, 1.4, 6.2), (16.0, 4.4, 9.8), m.metal(m.COPPER, grime=0.14), share="port")
+    model.box("signal_cable", (7.5, 0, 9.4), (8.5, 0.6, 14.4), m.metal(m.RUBBER, edges=False, settle=0.0))
+    model.box("signal_terminal", (7.0, 0, 14.4), (9.0, 1.6, 16.0), m.metal(m.ORANGE, edges=False, settle=0.0))
     return model
 
 
