@@ -17,11 +17,14 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate
 import org.ageseries.libage.data.JOULE
 import org.ageseries.libage.data.KELVIN
 import org.ageseries.libage.data.Quantity
+import org.ageseries.libage.data.classify
 import org.ageseries.libage.sim.ThermalMass
+import org.eln2.mc.LOG
 import org.eln2.mc.MODID
 import org.eln2.mc.common.content.FuelBurnerBlockEntity
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2HeatGenerators
+import org.eln2.mc.common.content.modules.Eln2PowerDevices
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.modules.Eln2Wires
 import org.eln2.mc.common.content.processing.FractionatingColumn
@@ -31,6 +34,7 @@ import org.eln2.mc.common.content.processing.FractionatorCondenserBlockEntity
 import org.eln2.mc.common.content.processing.FractionatorSightGlass
 import org.eln2.mc.common.content.processing.FractionatorTrayBlockEntity
 import org.eln2.mc.common.content.processing.SingleFluidTank
+import org.eln2.mc.mathematics.FacingDirection
 
 @GameTestHolder(MODID)
 @PrefixGameTestTemplate(false)
@@ -387,6 +391,59 @@ object FractionationGameTests {
         }
 
         helper.succeed()
+    }
+
+    private fun GameTestHelper.measureSteadyRate(hasFan: Boolean, check: (Double) -> Unit) {
+        val burner = placeCellBlock(
+            BASE.west(), Eln2HeatGenerators.FUEL_BURNER_BLOCK.block.get()
+        ) as FuelBurnerBlockEntity
+
+        val tower = placeTower(1)
+
+        if (hasFan) {
+            val position = BASE.above(2).south()
+
+            placeCellBlock(position, Eln2PowerDevices.COOLING_FAN_BLOCK.block.get())
+
+            val source = placePart(position.west(2), VOLTAGE_SOURCE_ITEM, Direction.UP, FacingDirection.EAST)
+
+            placePart(position.west(), ELECTRICAL_WIRE_ITEM)
+            placePart(position.east(), ELECTRICAL_WIRE_ITEM)
+            placePart(position.east(2), GROUND_ITEM)
+            source.setSourcePotential(240.0)
+        }
+
+        burner.tank.fill(FluidStack(HEAVY_OIL, 200), IFluidHandler.FluidAction.EXECUTE)
+        tower.feed(200.0)
+
+        var initialAmount = 0.0
+
+        startSequence()
+            .thenExecuteAfter(4000) { tower.feed(200.0) }
+            .thenExecuteAfter(1000) { initialAmount = tower.base.feedTank.amount }
+            .thenExecuteAfter(2000) {
+                val rate = (initialAmount - tower.base.feedTank.amount) / (2000 * SECONDS_PER_TICK)
+
+                LOG.info(
+                    "The column processes $rate mB/s with a fan: $hasFan, the condenser has " +
+                        tower.condenser!!.cell.thermal.thermalBody.temperature.classify()
+                )
+
+                check(rate)
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 7100)
+    @JvmStatic
+    fun coolingFanKeepsTheColumnAtFullSpeed(helper: GameTestHelper) = helper.measureSteadyRate(hasFan = true) {
+        checkThat(it > 1.3) { "The column only processes $it mB/s with a fan" }
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 7100)
+    @JvmStatic
+    fun warmCondenserSlowsTheColumnDown(helper: GameTestHelper) = helper.measureSteadyRate(hasFan = false) {
+        checkThat(it in 0.2..1.0) { "The column processes $it mB/s without a fan" }
     }
 
     @GameTest(template = ARENA, timeoutTicks = 4100)

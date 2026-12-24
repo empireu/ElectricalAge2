@@ -53,7 +53,7 @@
     "handbook.eln2.oil.1": "Dark, oily patches on the ground show where oil lies below.\n\nPut a pumpjack there, turn its shaft, and feed it well casings until it reaches the rock that holds the oil.",
     "handbook.eln2.oil.2": "Distill crude oil into naphtha and heavy oil, and heavy oil into diesel and bitumen.\n\nMethane comes out on the right side of the wellhead. A fuel burner burns it, and most other fuels.",
     "handbook.eln2.oil.3": "Turn the shaft of a diesel engine to start it. Cool it well.\n\nAn alternator turns its 40 kW into electricity and holds the voltage you set.\n\nBitumen, sand and gravel make asphalt.",
-    "handbook.eln2.oil.5": "A fractionating column distills without a regulator. Stack a base, trays and a condenser.\n\nHeat the base with a fuel burner, and take the products from the trays. Radiators on the condenser make it faster.",
+    "handbook.eln2.oil.5": "A fractionating column distills without a regulator. Stack a base, trays and a condenser.\n\nHeat the base with a fuel burner, and take the products from the trays. Blow a cooling fan at the condenser to make it faster.",
     "handbook.eln2.oil.4": "A buggy carries two people and a trunk full of cargo.\n\nFill it with diesel, and build roads. It is much faster on asphalt than on grass, and sand is the slowest.",
 
     "handbook.eln2.farming.title": "Farming",
