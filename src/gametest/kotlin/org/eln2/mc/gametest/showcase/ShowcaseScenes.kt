@@ -456,6 +456,30 @@ object ShowcaseScenes {
         }
     }
 
+    private val TESLA_COIL_ROD = Scene(
+        "tesla_coil_rod",
+        listOf(
+            Shot("overview", Vec3(10.6, 3.2, 11.4), Vec3(7.4, 1.8, 5.0), 100),
+            Shot("tip", Vec3(9.4, 3.4, 8.6), Vec3(8.6, 2.6, 5.4), 13)
+        )
+    ) {
+        floor(14, 12)
+
+        bigBlock(5, 5, Eln2PowerDevices.TESLA_COIL_BLOCK_ITEM.get())
+        level.setBlockAndUpdate(position(9, 0, 5), Blocks.CUT_COPPER.defaultBlockState())
+        level.setBlockAndUpdate(position(9, 1, 5), Blocks.REDSTONE_LAMP.defaultBlockState())
+        level.setBlockAndUpdate(position(9, 2, 5), Blocks.LIGHTNING_ROD.defaultBlockState())
+
+        val coil = level.getBlockEntity(position(5, 0, 5)) as TeslaCoilBlockEntity
+        var ticks = 0
+
+        return@Scene {
+            if (ticks++ % 6 == 0) {
+                coil.strike(position(9, 2, 5))
+            }
+        }
+    }
+
     private val TRANSPORTER = Scene(
         "transporter",
         listOf(
@@ -853,7 +877,7 @@ object ShowcaseScenes {
 
     private val HANDBOOK = Scene(
         "handbook",
-        listOf(0, 2, 4, 7, 11, 20, 23, 1).map { page ->
+        listOf(0, 2, 3, 27, 28, 29, 30, 31, 35, 39, 40, 41, 42, 1).map { page ->
             Shot("page_$page", Vec3(2.0, 3.0, 8.0), Vec3(2.0, 0.0, 2.0), 20) {
                 showHandbook(it, page)
             }
@@ -2084,6 +2108,7 @@ object ShowcaseScenes {
         FUEL_BURNER,
         INSTRUMENTS,
         TESLA_COIL,
+        TESLA_COIL_ROD,
         TRANSPORTER,
         ARC_FURNACE,
         VARIABLE_SPEED_MOTOR,
@@ -2122,5 +2147,5 @@ object ShowcaseScenes {
         RECIPE_TRANSFER,
         ADVANCEMENTS,
         DEPOSIT
-    ) + GunScenes.ALL + VehicleScenes.ALL
+    ) + GunScenes.ALL + VehicleScenes.ALL + MachineScenes.ALL
 }

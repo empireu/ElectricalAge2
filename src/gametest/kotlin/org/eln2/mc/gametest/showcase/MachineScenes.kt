@@ -1,0 +1,184 @@
+package org.eln2.mc.gametest.showcase
+
+import net.minecraft.core.Direction
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.HorizontalDirectionalBlock
+import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.phys.Vec3
+import org.ageseries.libage.data.KELVIN
+import org.ageseries.libage.data.Quantity
+import org.eln2.mc.LOG
+import org.eln2.mc.common.content.FlywheelCell
+import org.eln2.mc.common.content.ThermalWireCell
+import org.eln2.mc.common.content.fluid.FluidPipeBlockEntity
+import org.eln2.mc.common.content.fluid.FluidPipeBlockEntity.ModuleType
+import org.eln2.mc.common.content.modules.Eln2ForgeFluids
+import org.eln2.mc.common.content.modules.Eln2InventoryPower
+import org.eln2.mc.common.content.modules.Eln2Kinetic
+import org.eln2.mc.common.content.modules.Eln2Processing
+import org.eln2.mc.common.content.modules.Eln2Wires
+import org.eln2.mc.common.content.processing.AlloyingSmelterBlock
+import org.eln2.mc.common.content.processing.BurnerBlock
+import org.eln2.mc.gametest.MachinePorts
+import org.eln2.mc.gametest.cellAs
+import org.eln2.mc.gametest.graph
+import org.eln2.mc.mathematics.FacingDirection
+
+object MachineScenes {
+    private const val PLOT_SIZE = 14
+    private const val PLOTS_PER_ROW = 4
+    private const val PLOTS_PER_SCENE = PLOTS_PER_ROW * PLOTS_PER_ROW
+    private const val PLOT_CENTER = 7
+
+    private val JOINT get() = Eln2Kinetic.PRIMITIVE_STANDARD_IRON_STRAIGHT_JOINT.partInfo
+    private val PIPE get() = Eln2ForgeFluids.FLUID_PIPE_BLOCK.block.get()
+
+    private val PORTS = MachinePorts.MACHINES.chunked(PLOTS_PER_SCENE).mapIndexed { sceneIndex, machines ->
+        fun centerX(index: Int) = index % PLOTS_PER_ROW * PLOT_SIZE + PLOT_CENTER
+        fun centerZ(index: Int) = index / PLOTS_PER_ROW * PLOT_SIZE + PLOT_CENTER
+
+        val shots = machines.flatMapIndexed { index, machine ->
+            val target = Vec3(centerX(index) + 0.5, 0.45, centerZ(index) + 0.5)
+            val offset = Vec3(machine.cameraDistance, 0.5 + machine.cameraDistance * 0.25, machine.cameraDistance * 0.8)
+            val delay = if (index == 0) 80 else 8
+
+            listOf(
+                Shot("${machine.name}_front", target.add(offset), target, delay),
+                Shot("${machine.name}_back", target.add(-offset.x, offset.y, -offset.z), target, 8)
+            )
+        }
+
+        Scene("ports_${sceneIndex + 1}", shots) {
+            floor(PLOTS_PER_ROW * PLOT_SIZE, PLOTS_PER_ROW * PLOT_SIZE)
+
+            machines.forEachIndexed { index, machine ->
+                val center = position(centerX(index), 0, centerZ(index))
+
+                machine.place(level, center)
+
+                MachinePorts.survey(level, center).forEach { port ->
+                    LOG.info("PORT ${machine.name} $port")
+                }
+            }
+
+            return@Scene null
+        }
+    }
+
+    private fun SceneBuilder.cellBlock(x: Int, y: Int, z: Int, state: BlockState) {
+        MachinePorts.placeCellBlock(level, position(x, y, z), state)
+    }
+
+    private fun SceneBuilder.pipes(vararg positions: Triple<Int, Int, Int>) {
+        positions.forEach { (x, y, z) ->
+            level.setBlockAndUpdate(position(x, y, z), PIPE.defaultBlockState())
+        }
+    }
+
+    private fun SceneBuilder.valve(x: Int, z: Int, side: Direction, module: ModuleType) {
+        val pipe = level.getBlockEntity(position(x, 0, z)) as FluidPipeBlockEntity
+
+        pipe.modules[side.get3DDataValue()] = module
+        pipe.setChanged()
+        level.sendBlockUpdated(pipe.blockPos, pipe.blockState, pipe.blockState, Block.UPDATE_ALL)
+    }
+
+    private val REMADE = Scene(
+        "remade_machines",
+        listOf(
+            Shot("left", Vec3(1.4, 1.6, 7.6), Vec3(4.0, 0.5, 4.5), 80),
+            Shot("right", Vec3(15.6, 1.6, 7.6), Vec3(12.5, 0.5, 4.5), 10),
+            Shot("tower", Vec3(18.6, 2.4, 8.4), Vec3(16.5, 1.4, 4.5), 10),
+            Shot("tanks", Vec3(24.4, 2.6, 8.0), Vec3(21.6, 0.8, 4.4), 10)
+        )
+    ) {
+        floor(26, 12)
+
+        val burner = Eln2Processing.BURNER_BLOCK.block.get().defaultBlockState()
+            .setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH)
+
+        val smelter = Eln2Processing.ALLOYING_SMELTER_BLOCK.block.get().defaultBlockState()
+            .setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH)
+
+        cellBlock(2, 0, 4, burner)
+        cellBlock(4, 0, 4, burner.setValue(BurnerBlock.LIT, true))
+        cellBlock(6, 0, 4, smelter)
+        cellBlock(8, 0, 4, smelter.setValue(AlloyingSmelterBlock.LIT, true))
+        cellBlock(10, 0, 4, Eln2Processing.HYDROGEN_REDUCTION_FURNACE_BLOCK.block.get().defaultBlockState())
+        cellBlock(13, 0, 4, Eln2InventoryPower.POWER_CELL_CHARGER_BLOCK.block.get().defaultBlockState())
+
+        part(11, 4, Eln2Wires.STANDARD_INSULATED_COPPER_ELECTRICAL_WIRE.part)
+        part(12, 4, Eln2Wires.STANDARD_INSULATED_COPPER_ELECTRICAL_WIRE.part)
+        part(14, 4, Eln2Wires.STANDARD_INSULATED_COPPER_ELECTRICAL_WIRE.part)
+        pipes(Triple(2, 0, 3), Triple(3, 0, 3), Triple(4, 0, 3), Triple(10, 0, 3))
+
+        cellBlock(16, 0, 4, Eln2Processing.INSULATED_DISTILLATION_MODULE_BLOCK.block.get().defaultBlockState())
+        cellBlock(16, 1, 4, Eln2Processing.DISTILLATION_COLUMN_BLOCK.block.get().defaultBlockState())
+        cellBlock(16, 2, 4, Eln2Processing.CONDENSER_DISTILLATION_MODULE_BLOCK.block.get().defaultBlockState())
+        part(16, 5, Eln2Wires.STANDARD_INSULATED_COPPER_THERMAL_WIRE.part)
+        part(16, 6, Eln2Wires.STANDARD_INSULATED_COPPER_THERMAL_WIRE.part)
+        pipes(Triple(17, 0, 4), Triple(17, 2, 4), Triple(18, 2, 4))
+
+        for (x in 20..21) {
+            for (y in 0..1) {
+                cellBlock(x, y, 4, Eln2Processing.LEAD_CHAMBER_BLOCK.block.get().defaultBlockState())
+            }
+        }
+
+        cellBlock(23, 0, 4, Eln2ForgeFluids.IRON_TANK.blockAndItem.block.get().defaultBlockState())
+        pipes(Triple(22, 0, 4), Triple(24, 0, 4))
+
+        return@Scene null
+    }
+
+    private val FITTINGS = Scene(
+        "fittings",
+        listOf(
+            Shot("pipes", Vec3(7.6, 2.4, 8.6), Vec3(4.0, 0.5, 4.5), 80),
+            Shot("valves", Vec3(1.2, 1.4, 7.4), Vec3(2.6, 0.5, 4.5), 10),
+            Shot("joints", Vec3(14.4, 2.0, 7.6), Vec3(11.5, 0.4, 4.5), 23),
+            Shot("hub", Vec3(10.2, 1.5, 6.4), Vec3(11.5, 0.4, 4.5), 7),
+            Shot("radiators", Vec3(19.8, 1.9, 7.8), Vec3(17.5, 0.2, 4.5), 10)
+        )
+    ) {
+        floor(22, 12)
+
+        cellBlock(1, 0, 4, Eln2Processing.INSULATED_DISTILLATION_MODULE_BLOCK.block.get().defaultBlockState())
+        cellBlock(6, 0, 4, Eln2Processing.INSULATED_DISTILLATION_MODULE_BLOCK.block.get().defaultBlockState())
+        pipes(Triple(2, 0, 4), Triple(3, 0, 4), Triple(4, 0, 4), Triple(5, 0, 4))
+        pipes(Triple(4, 0, 5), Triple(4, 0, 6), Triple(5, 0, 6), Triple(3, 1, 4), Triple(3, 2, 4), Triple(2, 2, 4))
+        valve(2, 4, Direction.WEST, ModuleType.ExtractionValve)
+        valve(5, 4, Direction.EAST, ModuleType.InsertionValve)
+
+        part(11, 4, Eln2Kinetic.PRIMITIVE_STANDARD_IRON_HUB_JOINT.partInfo)
+        part(11, 3, JOINT)
+        part(11, 5, JOINT)
+        part(10, 4, JOINT, FacingDirection.EAST)
+        part(12, 4, JOINT, FacingDirection.EAST)
+
+        val flywheel = part(11, 2, Eln2Kinetic.IRON_FLYWHEEL_PART)
+        val flywheelCell = flywheel.cellAs<FlywheelCell>()
+
+        val radiators = (16..18).map { part(it, 4, Eln2Wires.THERMAL_RADIATOR_PART) }
+
+        part(16, 5, Eln2Wires.STANDARD_INSULATED_COPPER_THERMAL_WIRE.part)
+        part(17, 5, Eln2Wires.STANDARD_UNINSULATED_COPPER_THERMAL_WIRE.part)
+        part(15, 4, Eln2Wires.STANDARD_INSULATED_COPPER_THERMAL_WIRE.part)
+
+        val hotRadiators = listOf(radiators.last(), part(18, 6, Eln2Wires.THERMAL_RADIATOR_PART))
+
+        return@Scene {
+            flywheelCell.graph.runSuspended {
+                flywheelCell.kinetic.node.angularVelocity = 6.0
+            }
+
+            hotRadiators.forEach { radiator ->
+                radiator.graph().runSuspended {
+                    radiator.cellAs<ThermalWireCell>().thermalWire.thermalBody.temperature = Quantity(1000.0, KELVIN)
+                }
+            }
+        }
+    }
+
+    val ALL = PORTS + REMADE + FITTINGS
+}
