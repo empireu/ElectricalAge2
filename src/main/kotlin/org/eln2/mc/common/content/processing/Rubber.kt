@@ -203,7 +203,7 @@ class VulcanizingAutoclaveThermalPortBlock : MultiblockDelegateUprightHorizontal
         planarCellScan(
             level,
             cell,
-            cell.locator.requireLocator(Locators.CONVENTIONAL_FACING).direction.opposite,
+            cell.locator.requireLocator(Locators.CONVENTIONAL_FACING).direction,
             results::add
         )
 

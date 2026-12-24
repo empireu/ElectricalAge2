@@ -1069,12 +1069,10 @@ class SteamTurbineKineticDelegateBlock(val portLabel: String) : MultiblockDelega
             blockEntity, blockEntity.representativePos
         )
 
-        planarCellScan(
-            level,
-            cell,
-            cell.locator.requireLocator(Locators.CONVENTIONAL_FACING).direction.opposite,
-            results::add
-        )
+        val facing = cell.locator.requireLocator(Locators.CONVENTIONAL_FACING).direction
+
+        planarCellScan(level, cell, facing.clockWise, results::add)
+        planarCellScan(level, cell, facing.counterClockWise, results::add)
 
         results.add(CellAndContainerHandle.captureInScope(representative.cell))
     }
@@ -1135,7 +1133,7 @@ class SteamTurbineThermalDelegateBlock(val portLabel: String) :
         planarCellScan(
             level,
             cell,
-            cell.locator.requireLocator(Locators.CONVENTIONAL_FACING).direction.opposite,
+            cell.locator.requireLocator(Locators.CONVENTIONAL_FACING).direction,
             results::add
         )
 

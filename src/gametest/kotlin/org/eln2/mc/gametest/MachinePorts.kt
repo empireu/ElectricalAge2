@@ -1,0 +1,234 @@
+package org.eln2.mc.gametest
+
+import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.InteractionHand
+import net.minecraft.world.item.Item
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.context.UseOnContext
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.phys.BlockHitResult
+import net.minecraft.world.phys.Vec3
+import net.minecraftforge.common.capabilities.ForgeCapabilities
+import net.minecraftforge.common.util.FakePlayerFactory
+import org.eln2.mc.common.blocks.BlockRegistry
+import org.eln2.mc.common.blocks.foundation.MultipartBlockEntity
+import org.eln2.mc.common.cells.foundation.Cell
+import org.eln2.mc.common.content.modules.Eln2BasicComponents
+import org.eln2.mc.common.content.modules.Eln2Batteries
+import org.eln2.mc.common.content.modules.Eln2ForgeFluids
+import org.eln2.mc.common.content.modules.Eln2HeatGenerators
+import org.eln2.mc.common.content.modules.Eln2InventoryPower
+import org.eln2.mc.common.content.modules.Eln2Kinetic
+import org.eln2.mc.common.content.modules.Eln2Petroleum
+import org.eln2.mc.common.content.modules.Eln2PowerDevices
+import org.eln2.mc.common.content.modules.Eln2Processing
+import org.eln2.mc.common.content.modules.Eln2Signal
+import org.eln2.mc.common.content.modules.Eln2SteamTurbine
+import org.eln2.mc.common.content.modules.Eln2Thermal
+import org.eln2.mc.common.content.modules.Eln2Wires
+import org.eln2.mc.common.parts.PartRegistry
+import org.eln2.mc.common.parts.foundation.Part
+import org.eln2.mc.extensions.destroyPart
+import org.eln2.mc.mathematics.FacingDirection
+
+class Machine(val name: String, val cameraDistance: Double, val place: (level: ServerLevel, position: BlockPos) -> Unit)
+
+class MachinePort(val kind: String, val side: Direction, val offset: BlockPos, val position: BlockPos, val part: Part?) {
+    override fun toString() = "$kind on the $side of the block at ${offset.x} ${offset.z}"
+}
+
+object MachinePorts {
+    private const val SURVEY_RADIUS = 5
+    private const val SINGLE_BLOCK_CAMERA = 1.7
+
+    private val WIRES get() = listOf(
+        "thermal" to Eln2Wires.STANDARD_INSULATED_COPPER_THERMAL_WIRE.part,
+        "electrical" to ELECTRICAL_WIRE_ITEM,
+        "signal" to SIGNAL_WIRE_ITEM,
+        "kinetic" to Eln2Kinetic.PRIMITIVE_STANDARD_IRON_STRAIGHT_JOINT.partInfo
+    )
+
+    private fun single(name: String, block: () -> Block) = Machine(name, SINGLE_BLOCK_CAMERA) { level, position ->
+        placeCellBlock(level, position, block().defaultBlockState())
+    }
+
+    private fun big(name: String, cameraDistance: Double, item: () -> Item) =
+        Machine(name, cameraDistance) { level, position ->
+            placeBigBlock(level, position, item())
+        }
+
+    private fun small(name: String, item: () -> PartRegistry.PartRegistryItem) =
+        Machine(name, SINGLE_BLOCK_CAMERA) { level, position ->
+            placePart(level, position, item(), FacingDirection.NORTH)
+        }
+
+    val MACHINES = listOf(
+        single("primitive_burner") { Eln2HeatGenerators.PRIMITIVE_BURNER_BLOCK.block.get() },
+        single("fuel_burner") { Eln2HeatGenerators.FUEL_BURNER_BLOCK.block.get() },
+        single("power_cell_charger") { Eln2InventoryPower.POWER_CELL_CHARGER_BLOCK.block.get() },
+        single("centrifugal_pump") { Eln2Kinetic.CENTRIFUGAL_PUMP_BLOCK.block.get() },
+        single("stirling_engine") { Eln2Kinetic.STIRLING_ENGINE_BLOCK.block.get() },
+        single("bucket_elevator") { Eln2Kinetic.BUCKET_ELEVATOR_BLOCK.block.get() },
+        single("conveyor_belt") { Eln2Kinetic.CONVEYOR_BELT_BLOCK.block.get() },
+        single("sorting_belt") { Eln2Kinetic.SORTING_BELT_BLOCK.block.get() },
+        single("dc_to_dc_converter") { Eln2PowerDevices.PRIMITIVE_DC_TO_DC_CONVERTER_BLOCK.block.get() },
+        single("cooling_fan") { Eln2PowerDevices.COOLING_FAN_BLOCK.block.get() },
+        single("suction_collector") { Eln2PowerDevices.SUCTION_COLLECTOR_BLOCK.block.get() },
+        single("insulated_module") { Eln2Processing.INSULATED_DISTILLATION_MODULE_BLOCK.block.get() },
+        single("condenser_module") { Eln2Processing.CONDENSER_DISTILLATION_MODULE_BLOCK.block.get() },
+        single("fractionating_base") { Eln2Processing.FRACTIONATING_BASE_BLOCK.block.get() },
+        single("fractionating_tray") { Eln2Processing.FRACTIONATING_TRAY_BLOCK.block.get() },
+        single("fractionating_condenser") { Eln2Processing.FRACTIONATING_CONDENSER_BLOCK.block.get() },
+        single("furnace") { Eln2Processing.FURNACE_BLOCK.block.get() },
+        single("burner_reactor") { Eln2Processing.BURNER_BLOCK.block.get() },
+        single("lead_chamber") { Eln2Processing.LEAD_CHAMBER_BLOCK.block.get() },
+        single("hydrogen_furnace") { Eln2Processing.HYDROGEN_REDUCTION_FURNACE_BLOCK.block.get() },
+        single("iron_tank") { Eln2ForgeFluids.IRON_TANK.blockAndItem.block.get() },
+        single("sprinkler") { Eln2Processing.SPRINKLER_BLOCK.block.get() },
+        big("advanced_coal_burner", 3.4) { Eln2HeatGenerators.ADVANCED_COAL_BURNER_BLOCK_ITEM.get() },
+        big("harvester", 3.4) { Eln2Kinetic.HARVESTER_BLOCK_ITEM.get() },
+        big("pumpjack", 4.6) { Eln2Petroleum.PUMPJACK_BLOCK_ITEM.get() },
+        big("diesel_engine", 3.4) { Eln2Petroleum.DIESEL_ENGINE_BLOCK_ITEM.get() },
+        big("tesla_coil", 3.4) { Eln2PowerDevices.TESLA_COIL_BLOCK_ITEM.get() },
+        big("transporter", 3.8) { Eln2PowerDevices.TRANSPORTER_BLOCK_ITEM.get() },
+        big("coke_oven", 3.8) { Eln2Processing.COKE_OVEN_BLOCK_ITEM.get() },
+        big("vulcanizing_autoclave", 3.4) { Eln2Processing.VULCANIZING_AUTOCLAVE_BLOCK_ITEM.get() },
+        big("electrolysis", 3.4) { Eln2Processing.ELECTROLYSIS_BLOCK_ITEM.get() },
+        big("arc_furnace", 4.2) { Eln2Processing.ARC_FURNACE_BLOCK_ITEM.get() },
+        big("assembler", 3.8) { Eln2Processing.ASSEMBLER_BLOCK_ITEM.get() },
+        big("fertilizer_plant", 3.8) { Eln2Processing.FERTILIZER_PLANT_BLOCK_ITEM.get() },
+        big("diamond_press", 3.8) { Eln2Processing.DIAMOND_PRESS_BLOCK_ITEM.get() },
+        big("mining_rig", 4.2) { Eln2Processing.MINING_RIG_BLOCK_ITEM.get() },
+        big("steam_turbine", 4.6) { Eln2SteamTurbine.STEAM_TURBINE_BLOCK_ITEM.get() },
+        small("dc_motor") { Eln2Kinetic.BASIC_DC_MOTOR_PART },
+        small("alternator") { Eln2Kinetic.ALTERNATOR_PART },
+        small("variable_speed_motor") { Eln2Kinetic.VARIABLE_SPEED_MOTOR_PART },
+        small("friction_clutch") { Eln2Kinetic.FRICTION_CLUTCH_PART },
+        small("tachometer") { Eln2Signal.TACHOMETER_PART },
+        small("pyrometer") { Eln2Signal.PYROMETER_PART },
+        small("heat_engine") { Eln2Thermal.ELECTRICAL_HEAT_ENGINE_PART },
+        small("radiator") { Eln2Wires.THERMAL_RADIATOR_PART },
+        small("battery") { Eln2Batteries.BATTERY_PART_12V },
+        small("fuse_panel") { Eln2BasicComponents.FUSE_PANEL_PART }
+    )
+
+    fun placeCellBlock(level: ServerLevel, position: BlockPos, state: BlockState) {
+        level.setBlockAndUpdate(position, state)
+        state.block.setPlacedBy(level, position, state, null, ItemStack.EMPTY)
+    }
+
+    private fun placeBigBlock(level: ServerLevel, position: BlockPos, item: Item) {
+        val floor = position.below()
+        val player = FakePlayerFactory.getMinecraft(level)
+
+        player.moveTo(position.x + 0.5, position.y + 4.0, position.z + 0.5, 180.0f, 90.0f)
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack(item))
+
+        val hit = BlockHitResult(Vec3.atCenterOf(floor).add(0.0, 0.5, 0.0), Direction.UP, floor, false)
+
+        item.useOn(UseOnContext(player, InteractionHand.MAIN_HAND, hit))
+    }
+
+    private fun placePart(
+        level: ServerLevel,
+        position: BlockPos,
+        item: PartRegistry.PartRegistryItem,
+        facing: FacingDirection
+    ): Part {
+        if (level.getBlockEntity(position) == null) {
+            level.setBlockAndUpdate(position, BlockRegistry.MULTIPART_BLOCK.get().defaultBlockState())
+        }
+
+        val multipart = level.getBlockEntity(position) as MultipartBlockEntity
+        val player = FakePlayerFactory.getMinecraft(level)
+
+        check(multipart.place(player, position, Direction.UP, item.part.get(), null, facing)) {
+            "Could not place ${item.name} at $position on ${level.getBlockState(position.below())}"
+        }
+
+        return checkNotNull(multipart.getPart(Direction.UP)) {
+            "Part ${item.name} is missing after placement"
+        }
+    }
+
+    fun remove(level: ServerLevel, position: BlockPos) {
+        val multipart = level.getBlockEntity(position) as? MultipartBlockEntity
+        val part = multipart?.getPart(Direction.UP)
+
+        if (part != null) {
+            level.destroyPart(part, false)
+        }
+        else {
+            level.destroyBlock(position, false)
+        }
+    }
+
+    private fun facingOf(direction: Direction) = when (direction) {
+        Direction.SOUTH -> FacingDirection.SOUTH
+        Direction.WEST -> FacingDirection.WEST
+        Direction.EAST -> FacingDirection.EAST
+        else -> FacingDirection.NORTH
+    }
+
+    fun isConnectedToMachine(part: Part, probeCells: Set<Cell>) = part.cell().connections.any { it !in probeCells }
+
+    fun occupiedPositions(level: ServerLevel, center: BlockPos): List<BlockPos> = BlockPos.betweenClosed(
+        center.offset(-SURVEY_RADIUS, 0, -SURVEY_RADIUS),
+        center.offset(SURVEY_RADIUS, 0, SURVEY_RADIUS)
+    )
+        .map { it.immutable() }
+        .filter { !level.getBlockState(it).isAir }
+
+    fun survey(level: ServerLevel, center: BlockPos): List<MachinePort> {
+        val ports = ArrayList<MachinePort>()
+        val probeCells = HashSet<Cell>()
+
+        occupiedPositions(level, center).forEach { block ->
+            Direction.Plane.HORIZONTAL.forEach { side ->
+                val outside = block.relative(side)
+
+                if (level.getBlockState(outside).isAir) {
+                    probe(level, block, side, probeCells)?.let { (kind, part) ->
+                        ports.add(MachinePort(kind, side, block.subtract(center), outside, part))
+                    }
+                }
+            }
+        }
+
+        return ports
+    }
+
+    private fun probe(
+        level: ServerLevel,
+        block: BlockPos,
+        side: Direction,
+        probeCells: HashSet<Cell>
+    ): Pair<String, Part?>? {
+        val outside = block.relative(side)
+
+        WIRES.forEach { (kind, item) ->
+            val part = placePart(level, outside, item, facingOf(side))
+
+            if (isConnectedToMachine(part, probeCells)) {
+                probeCells.add(part.cell())
+
+                return kind to part
+            }
+
+            level.destroyPart(part, false)
+        }
+
+        val handler = level.getBlockEntity(block)?.getCapability(ForgeCapabilities.FLUID_HANDLER, side)
+
+        if (handler == null || !handler.isPresent) {
+            return null
+        }
+
+        level.setBlockAndUpdate(outside, Eln2ForgeFluids.FLUID_PIPE_BLOCK.block.get().defaultBlockState())
+
+        return "fluid" to null
+    }
+}
