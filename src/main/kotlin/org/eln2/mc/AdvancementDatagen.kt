@@ -111,6 +111,7 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
 
         val root = obtain("root", null, Items.IRON_INGOT, icon = item("brushed_dc_motor"))
 
+        obtain("handbook", root, item("handbook"))
         generateMechanics(root)
         generateChemistry(root)
         generateOil(root)

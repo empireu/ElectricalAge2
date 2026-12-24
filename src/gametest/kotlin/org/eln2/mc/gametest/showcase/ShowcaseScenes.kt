@@ -2,6 +2,7 @@ package org.eln2.mc.gametest.showcase
 
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen
+import net.minecraft.client.gui.screens.inventory.BookViewScreen
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.world.Difficulty
@@ -23,6 +24,7 @@ import net.minecraftforge.fluids.capability.IFluidHandler
 import org.eln2.mc.Eln2AdvancementDatagen.Companion.FOLDER as ADVANCEMENT_FOLDER
 import org.eln2.mc.LOG
 import org.eln2.mc.MODID
+import org.eln2.mc.client.screens.HandbookScreen
 import org.eln2.mc.common.content.AlternatorCell
 import org.eln2.mc.common.content.BucketElevatorBlockEntity
 import org.eln2.mc.common.content.ClutchCell
@@ -465,6 +467,39 @@ object ShowcaseScenes {
 
         minecraft.setScreen(AdvancementsScreen(advancements))
         advancements.setSelectedTab(advancements.advancements.get(resource("$ADVANCEMENT_FOLDER/root")), true)
+    }
+
+    private const val BOOK_TEXT_WIDTH = 114
+    private const val BOOK_LINE_COUNT = 14
+
+    private fun showHandbook(minecraft: Minecraft, page: Int) {
+        HandbookScreen.createPages().forEachIndexed { index, text ->
+            val lineCount = minecraft.font.split(text, BOOK_TEXT_WIDTH).size
+
+            check(lineCount <= BOOK_LINE_COUNT) {
+                "Page ${index + 1} of the handbook has $lineCount lines: ${text.string}"
+            }
+
+            check(!text.string.contains("handbook.$MODID")) {
+                "Page ${index + 1} of the handbook has no text: ${text.string}"
+            }
+        }
+
+        HandbookScreen.open()
+        (minecraft.screen as BookViewScreen).setPage(page)
+    }
+
+    private val HANDBOOK = Scene(
+        "handbook",
+        listOf(0, 1, 2, 4, 7, 11, 20, 23).map { page ->
+            Shot("page_$page", Vec3(2.0, 3.0, 8.0), Vec3(2.0, 0.0, 2.0), 20) {
+                showHandbook(it, page)
+            }
+        }
+    ) {
+        floor(4, 4)
+
+        return@Scene null
     }
 
     private val ADVANCEMENTS = Scene(
@@ -1065,6 +1100,7 @@ object ShowcaseScenes {
         HARVESTER,
         EXOSKELETON,
         BUCKET_ELEVATOR,
+        HANDBOOK,
         ADVANCEMENTS,
         DEPOSIT
     )

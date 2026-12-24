@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/root",
+  "criteria": {
+    "has_handbook": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:handbook"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.handbook.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:handbook"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.handbook.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_handbook"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

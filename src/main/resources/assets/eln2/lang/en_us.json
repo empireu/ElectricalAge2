@@ -5,6 +5,66 @@
     "advancements.eln2.root.description": "Put heat, shafts, wires and oil to work",
     "advancements.eln2.hand_crank.title": "Elbow Grease",
     "advancements.eln2.hand_crank.description": "Place a hand crank next to a machine and turn it. It is slow, but it works anywhere",
+    "advancements.eln2.handbook.title": "Read the Manual",
+    "advancements.eln2.handbook.description": "Make a handbook from a book and a copper ingot. It explains how to get started",
+
+    "handbook.eln2.title": "Engineer's Handbook",
+    "handbook.eln2.introduction": "Everything here follows physics. Heat flows, shafts have weight, and current takes every path it finds.\n\nThat also means that things break when you ask too much of them.",
+    "handbook.eln2.contents": "Contents",
+
+    "handbook.eln2.first_steps.title": "First Steps",
+    "handbook.eln2.first_steps.1": "The Electrical Age tab of the advancements shows the way. JEI knows all recipes.\n\nLook at a machine to see what it does and what it is missing.",
+    "handbook.eln2.first_steps.2": "1. Build a crusher and turn it with a hand crank\n\n2. Heat ingots in a furnace and roll the hot ones into plates\n\n3. Push hot copper through the wire die of an extruder\n\n4. Build your first generator",
+
+    "handbook.eln2.rotation.title": "Shafts",
+    "handbook.eln2.rotation.1": "A shaft carries torque and speed. Multiplied, they are the power.\n\nIron joints carry a shaft further. A gearbox trades speed for torque.",
+    "handbook.eln2.rotation.2": "Hand crank: 180 W at best\n\nWater wheel: up to 2 kW, strong but very slow\n\nWind turbine: more in a storm\n\nMotors: from electricity\n\nDiesel engine: 40 kW",
+    "handbook.eln2.rotation.3": "A flywheel stores energy and smooths out jerky loads. It bursts when it turns too fast, so keep some distance.\n\nA clutch connects two shafts when it gets a signal.",
+
+    "handbook.eln2.electricity.title": "Electricity",
+    "handbook.eln2.electricity.1": "Current needs a way back. Connect both sides of a machine, either to both sides of the source, or one of them to a ground.\n\nVolts times amperes is the power.",
+    "handbook.eln2.electricity.2": "Large machines run on 240 V. Most of them break above 600 V.\n\nCables can also hang freely between interfaces. Micro-grid cables suit a workshop, power grid cables cross the land.",
+    "handbook.eln2.electricity.3": "Every cable turns some power into heat. If it carries too much current, it glows, smokes and melts.\n\nA fuse panel burns through first. Double the voltage needs only half the current.",
+
+    "handbook.eln2.heat.title": "Heat",
+    "handbook.eln2.heat.1": "Burners make heat, and thermal conduits carry it.\n\nA thermoelectric generator needs a hot side and a cool side. The larger the difference, the more it makes.",
+    "handbook.eln2.heat.2": "Engines, motors and generators have to get rid of heat. Give them radiators, or they lose power and break.\n\nA steam turbine turns the heat of a boiler into motion.",
+
+    "handbook.eln2.metals.title": "Metals",
+    "handbook.eln2.metals.1": "Crushed ore gives more metal.\n\nThree parts of copper and one part of tin make bronze in an alloying smelter.",
+    "handbook.eln2.metals.2": "An electric arc furnace makes 8 steel from 8 iron and 1 coke. It also gets 12 ingots out of 8 raw ores.\n\nIt takes 30 kW and needs 3 graphite electrodes, which slowly burn away.",
+
+    "handbook.eln2.signals.title": "Signals",
+    "handbook.eln2.signals.1": "A signal is a voltage from 0 to 100 V on a signal cable. It carries information instead of power.\n\nMany machines have a signal input. Left open, they run at full power.",
+    "handbook.eln2.signals.2": "Pyrometers read heat, tachometers read speed, and level sensors read tanks.\n\nA redstone receiver turns redstone into a signal, and an emitter does the opposite.",
+    "handbook.eln2.signals.3": "A PID controller holds a value steady. Nixie displays show it, sirens warn you, and radios send it up to 512 blocks far.\n\nUse a screwdriver to set knobs.",
+
+    "handbook.eln2.factory.title": "Factory",
+    "handbook.eln2.factory.1": "Conveyor belts move when a shaft turns any one of them. They load machines and chests at their end.\n\nA sorting belt picks out one kind of item.",
+    "handbook.eln2.factory.2": "A bucket elevator lifts items up to 32 blocks. Use frames on it to make it higher.\n\nA variable-speed motor drives a whole hall at a steady speed.",
+    "handbook.eln2.factory.3": "Lay out a recipe in an assembler and press Set. From then on it crafts as long as parts arrive.\n\nA mining rig drills down and digs out the ores around it.",
+
+    "handbook.eln2.chemistry.title": "Chemistry",
+    "handbook.eln2.chemistry.1": "A coke oven bakes coal into coke and gas. Cool the gas, and coal tar condenses.\n\nElectrolysis splits water into hydrogen and oxygen.",
+    "handbook.eln2.chemistry.2": "A lead chamber makes dilute sulfuric acid for batteries and fertilizer.\n\nPipes move fluids. Extraction and insertion valves set the direction. A centrifugal pump lifts water from below.",
+
+    "handbook.eln2.oil.title": "Oil",
+    "handbook.eln2.oil.1": "Dark, oily patches on the ground show where oil lies below.\n\nPut a pumpjack there, turn its shaft, and feed it well casings until it reaches the rock that holds the oil.",
+    "handbook.eln2.oil.2": "Distill crude oil into naphtha and heavy oil, and heavy oil into diesel and bitumen.\n\nMethane comes out on the right side of the wellhead. A fuel burner burns it, and most other fuels.",
+    "handbook.eln2.oil.3": "Turn the shaft of a diesel engine to start it. Cool it well.\n\nAn alternator turns its 40 kW into electricity and holds the voltage you set.\n\nBitumen, sand and gravel make asphalt.",
+
+    "handbook.eln2.farming.title": "Farming",
+    "handbook.eln2.farming.1": "A sprinkler with a water pipe keeps a field of 11x11 blocks wet.\n\nWith fertilizer in it, plants grow three times as fast. A fertilizer plant makes it from hydrogen and acid.",
+    "handbook.eln2.farming.2": "A harvester cuts ripe crops in a circle and plants them again. The harvest comes out on its right side, ready for a belt.\n\nKeep the space above the crops free.",
+
+    "handbook.eln2.gear.title": "Gear",
+    "handbook.eln2.gear.1": "Power cells in your inventory run a drill, a flashlight and an exoskeleton. Fill them in a power cell charger.\n\nThe exoskeleton makes you faster and breaks your falls.",
+    "handbook.eln2.gear.2": "A tesla coil strikes monsters within 10 blocks.\n\nTransporters move you to any other transporter, even in another dimension. A card stores where to go. Each trip takes a lot of energy.",
+
+    "handbook.eln2.trouble.title": "Trouble",
+    "handbook.eln2.trouble.1": "No power? Look for a missing ground or swapped plus and minus.\n\nToo hot? Add radiators.",
+    "handbook.eln2.trouble.2": "Shaft too slow? Use a gearbox, or a stronger source.\n\nIt exploded? It ran too fast, too hot, or on too many volts.",
+
     "advancements.eln2.machine_destroyed.title": "Learning Experience",
     "advancements.eln2.machine_destroyed.description": "Push a machine past its limits and watch it break",
     "advancements.eln2.crusher.title": "The Daily Grind",
@@ -293,6 +353,7 @@
     "item.eln2.wrench": "Dragon Wrench",
     "item.eln2.grid_cable_pliers": "Grid Cable Pliers",
     "item.eln2.screwdriver": "Screwdriver",
+    "item.eln2.handbook": "Engineer's Handbook",
     "item.eln2.exoskeleton": "Exoskeleton",
     "message.eln2.exoskeleton.running": "Exoskeleton powered",
     "message.eln2.exoskeleton.empty": "Exoskeleton out of power",

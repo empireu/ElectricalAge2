@@ -890,6 +890,12 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
 
         //#region Tools
 
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Eln2Tools.HANDBOOK.get())
+            .requires(Items.BOOK)
+            .requires(Items.COPPER_INGOT)
+            .unlockedBy("has_book", has(Items.BOOK))
+            .save(pWriter, resource("crafting/handbook"))
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Tools.WRENCH.get())
             .pattern("I I")
             .pattern(" I ")

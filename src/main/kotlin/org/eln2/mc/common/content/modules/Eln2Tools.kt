@@ -9,12 +9,15 @@ import org.eln2.mc.common.content.ExoskeletonItem
 import org.eln2.mc.common.content.ExoskeletonOptions
 import org.eln2.mc.common.content.FlashlightItem
 import org.eln2.mc.common.content.FlashlightModel
+import org.eln2.mc.common.content.HandbookItem
 import org.eln2.mc.common.content.ScrewdriverItem
 import org.eln2.mc.common.content.WrenchItem
 import org.eln2.mc.common.items.ItemRegistry.item
 import org.joml.Vector3f
 
 object Eln2Tools : ContentModule() {
+    val HANDBOOK = item("handbook") { HandbookItem() }
+
     val WRENCH = item("wrench") { WrenchItem() }
 
     val SCREWDRIVER = item("screwdriver") { ScrewdriverItem() }
