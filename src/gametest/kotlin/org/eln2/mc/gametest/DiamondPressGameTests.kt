@@ -10,10 +10,12 @@ import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
 import org.ageseries.libage.data.*
 import org.ageseries.libage.sim.STANDARD_TEMPERATURE
+import org.eln2.mc.LOG
 import org.eln2.mc.MODID
 import org.eln2.mc.common.cells.foundation.CellGraph
 import org.eln2.mc.common.cells.foundation.CellGraphManager
 import org.eln2.mc.common.content.FlywheelCell
+import org.eln2.mc.common.content.VariableSpeedMotorCell
 import org.eln2.mc.common.content.modules.Eln2Ingredients
 import org.eln2.mc.common.content.modules.Eln2Kinetic
 import org.eln2.mc.common.content.modules.Eln2Processing
@@ -111,6 +113,64 @@ object DiamondPressGameTests {
 
                 checkThat(handler.extractItem(DiamondPressInventory.OUTPUT_SLOT, 1, true).`is`(Items.DIAMOND)) {
                     "Pipes can't take the diamond out"
+                }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 8000)
+    @JvmStatic
+    fun diamondPressMakesADiamondFromAColdStart(helper: GameTestHelper) {
+        val press = helper.placePress()
+        val shaft = helper.placePart(8, 9, Eln2Kinetic.PRIMITIVE_STANDARD_IRON_STRAIGHT_JOINT.partInfo)
+        val motor = helper.placePart(8, 8, Eln2Kinetic.VARIABLE_SPEED_MOTOR_PART, FacingDirection.SOUTH)
+        val source = helper.placePart(10, 8, VOLTAGE_SOURCE_ITEM, FacingDirection.WEST)
+        var startTick = 0L
+        var maxMotorPower = 0.0
+
+        helper.placePart(9, 8, ELECTRICAL_WIRE_ITEM)
+        helper.placePart(7, 8, ELECTRICAL_WIRE_ITEM)
+        helper.placePart(6, 8, GROUND_ITEM)
+        source.setSourcePotential(240.0)
+        checkConnected(motor, shaft)
+
+        checkThat(press.cell.connections.contains(shaft.cell())) {
+            "The shaft is not connected to the press"
+        }
+
+        motor.graph().runSuspended {
+            motor.cellAs<VariableSpeedMotorCell>().changeSetpoint(Quantity(4.0, REVOLUTION_PER_SECOND))
+        }
+
+        helper.startSequence()
+            .thenWaitUntil {
+                maxMotorPower = maxOf(maxMotorPower, !motor.cellAs<VariableSpeedMotorCell>().inputPower)
+
+                checkThat(press.status == DiamondPressStatus.Pressing) {
+                    "The status is ${press.status} at ${press.cell.pressure.classify()}, " +
+                        press.cell.capsule.temperature.classify()
+                }
+            }
+            .thenExecute {
+                startTick = helper.tick
+
+                LOG.info(
+                    "The diamond press started after ${startTick * SECONDS_PER_TICK} s, " +
+                        "the motor took at most $maxMotorPower W"
+                )
+            }
+            .thenWaitUntil {
+                checkThat(press.diamonds().count == 1) {
+                    "The progress is ${press.cell.progress}, the status is ${press.status}"
+                }
+            }
+            .thenExecute {
+                val duration = (helper.tick - startTick) * SECONDS_PER_TICK
+
+                checkClose(!OPTIONS.pressingTime, duration, 5.0, "Time for one diamond")
+
+                checkThat(!motor.cellAs<VariableSpeedMotorCell>().thermal.thermalBody.temperature < 380.0) {
+                    "The motor overheats"
                 }
             }
             .thenSucceed()
