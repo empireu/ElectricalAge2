@@ -75,6 +75,7 @@ import org.eln2.mc.integration.ComponentDisplayList
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.pow
+import kotlin.random.Random
 
 //#region Model
 
@@ -872,7 +873,7 @@ class CrucibleFurnaceBlockEntityVisual(
             .setChanged()
 
         val state = blockEntity.state
-        val flicker = 1.0 - FLICKER * state.airflow * level.random.nextDouble()
+        val flicker = 1.0 - FLICKER * state.airflow * Random.nextDouble()
 
         fire.glow(!state.temperature, flicker)
         melt.glow(!state.temperature, 1.0)

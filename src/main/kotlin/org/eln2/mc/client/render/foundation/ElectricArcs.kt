@@ -18,20 +18,18 @@ class ElectricArc(val points: List<Vec3>, val thickness: Double, val startTime: 
 }
 
 class ElectricArcs {
-    private val arcs = ArrayList<ElectricArc>()
-
-    val active: List<ElectricArc> get() = arcs
+    @Volatile
+    var active = emptyList<ElectricArc>()
+        private set
 
     fun add(arc: ElectricArc) {
-        if (arcs.size >= MAX_ARCS) {
-            arcs.removeAt(0)
-        }
-
-        arcs.add(arc)
+        active = active.takeLast(MAX_ARCS - 1) + arc
     }
 
     fun removeExpired(gameTime: Long) {
-        arcs.removeIf { it.strength(gameTime) <= 0.0 }
+        if (active.any { it.strength(gameTime) <= 0.0 }) {
+            active = active.filter { it.strength(gameTime) > 0.0 }
+        }
     }
 
     companion object {

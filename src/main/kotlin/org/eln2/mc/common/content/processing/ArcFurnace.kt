@@ -83,6 +83,7 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
+import kotlin.random.Random
 
 //#region Model
 
@@ -1004,7 +1005,7 @@ class ArcFurnaceBlockEntityVisual(
         )
 
         val height = if (state.isArcing) {
-            lift.value + level.random.nextDouble() * SHAKE_HEIGHT
+            lift.value + Random.nextDouble() * SHAKE_HEIGHT
         }
         else {
             lift.value
@@ -1017,7 +1018,7 @@ class ArcFurnaceBlockEntityVisual(
 
     private fun poseGlow(state: ArcFurnaceState) {
         val flicker = if (state.isArcing) {
-            0.8 + 0.2 * level.random.nextDouble()
+            0.8 + 0.2 * Random.nextDouble()
         }
         else {
             1.0
