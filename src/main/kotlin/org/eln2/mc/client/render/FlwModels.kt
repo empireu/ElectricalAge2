@@ -145,8 +145,6 @@ object FlwModels {
 
     val STANDARD_CONNECTION = patchPartial("standard_connection")
 
-    val POLE_TEMPORARY = partialBlock("pole")
-
     val SPEC_PART_FRAME = partialBlock("spec_part_frame")
 
     //#region Grid Anchors and Interfaces
