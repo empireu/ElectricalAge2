@@ -1023,6 +1023,7 @@ object ShowcaseScenes {
             "crushing",
             "rolling",
             "extruding",
+            "turning",
             "coking",
             "alloying",
             "arc_smelting",
@@ -1073,6 +1074,7 @@ object ShowcaseScenes {
 
     private var crusherPosition = BlockPos.ZERO
     private var extruderPosition = BlockPos.ZERO
+    private var lathePosition = BlockPos.ZERO
 
     private fun useBlock(minecraft: Minecraft, position: BlockPos) {
         val server = minecraft.singleplayerServer!!
@@ -1089,15 +1091,20 @@ object ShowcaseScenes {
         "machine_menus",
         listOf(
             Shot("machines", Vec3(6.5, 3.0, 10.0), Vec3(6.5, 0.5, 6.0), 60),
+            Shot("lathe_front", Vec3(2.9, 1.9, 8.2), Vec3(2.5, 0.6, 6.5), 60),
+            Shot("lathe_top", Vec3(1.7, 2.3, 7.4), Vec3(2.5, 0.7, 6.5), 10),
             Shot("crusher", Vec3(6.5, 3.0, 10.0), Vec3(6.5, 0.5, 6.0), 60) { useBlock(it, crusherPosition) },
-            Shot("extruder", Vec3(6.5, 3.0, 10.0), Vec3(6.5, 0.5, 6.0), 20) { useBlock(it, extruderPosition) }
+            Shot("extruder", Vec3(6.5, 3.0, 10.0), Vec3(6.5, 0.5, 6.0), 20) { useBlock(it, extruderPosition) },
+            Shot("lathe", Vec3(6.5, 3.0, 10.0), Vec3(6.5, 0.5, 6.0), 20) { useBlock(it, lathePosition) }
         )
     ) {
         floor(12, 12)
 
         crusherPosition = position(5, 0, 6)
         extruderPosition = position(9, 0, 6)
+        lathePosition = position(2, 0, 6)
 
+        bigBlock(2, 6, Eln2Processing.LATHE_PRIMITIVE_KINETIC.blockAndItem.item.get())
         bigBlock(5, 6, Eln2Processing.CRUSHER_PRIMITIVE_KINETIC.blockAndItem.item.get())
         bigBlock(9, 6, Eln2Processing.EXTRUDER_PRIMITIVE_KINETIC.blockAndItem.item.get())
 
@@ -1112,8 +1119,10 @@ object ShowcaseScenes {
         insert(crusherPosition, INPUT_SLOT, ItemStack(Items.IRON_INGOT, 16))
         insert(extruderPosition, CATALYST_SLOT, ItemStack(Eln2Processing.EXTRUDER_WIRE_DIE.get()))
         insert(extruderPosition, INPUT_SLOT, ItemStack(Eln2Ingredients.HOT_COPPER_INGOT.get(), 16))
+        insert(lathePosition, CATALYST_SLOT, ItemStack(Eln2Processing.STEEL_CUTTING_TOOL.get()))
+        insert(lathePosition, INPUT_SLOT, ItemStack(Eln2Ingredients.STEEL_INGOT.get(), 16))
 
-        val cranks = listOf(4, 8).map {
+        val cranks = listOf(1, 4, 8).map {
             part(it, 6, Eln2Kinetic.HAND_CRANK_PART, FacingDirection.EAST).cellAs<HandCrankCell>()
         }
 

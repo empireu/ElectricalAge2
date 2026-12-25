@@ -64,8 +64,8 @@ class SingleItemPage(name: String, guiHelper: IGuiHelper, machines: List<ItemLik
     }
 }
 
-class ExtrudingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<CatalyzedSimpleProcessingRecipe>(
-    "extruding", CatalyzedSimpleProcessingRecipe::class.java, guiHelper, machines, hasCatalysts = true
+class CatalyzedPage(name: String, guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<CatalyzedSimpleProcessingRecipe>(
+    name, CatalyzedSimpleProcessingRecipe::class.java, guiHelper, machines, hasCatalysts = true
 ) {
     override fun describe(recipe: CatalyzedSimpleProcessingRecipe, page: PageContent) {
         page.input(recipe.input)

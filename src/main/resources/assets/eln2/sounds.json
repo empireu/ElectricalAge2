@@ -218,6 +218,14 @@
             }
         ]
     },
+    "lathe": {
+        "sounds": [
+            {
+                "name": "eln2:lathe/lathe",
+                "stream": false
+            }
+        ]
+    },
     "extruder": {
         "sounds": [
             {

@@ -8,14 +8,9 @@ import net.minecraft.core.BlockPos
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.sounds.SoundEvent
-import net.minecraft.world.SimpleContainer
 import net.minecraft.world.entity.player.Inventory
-import net.minecraft.world.entity.player.Player
-import net.minecraft.world.inventory.AbstractContainerMenu
-import net.minecraft.world.inventory.ContainerLevelAccess
 import net.minecraft.world.item.crafting.RecipeType
 import net.minecraft.world.level.BlockGetter
-import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.StateDefinition
@@ -23,8 +18,6 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.Shapes
 import net.minecraft.world.phys.shapes.VoxelShape
-import net.minecraftforge.items.ItemStackHandler
-import net.minecraftforge.items.SlotItemHandler
 import net.minecraftforge.registries.RegistryObject
 import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.data.WATT
@@ -34,16 +27,11 @@ import org.eln2.mc.MODID
 import org.eln2.mc.ServerOnly
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.PartialModelHelper
-import org.eln2.mc.client.screens.ProgressSupplierMenu
 import org.eln2.mc.common.cells.foundation.CellProvider
-import org.eln2.mc.common.containers.*
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.recipes.foundation.CATALYST_SLOT
 import org.eln2.mc.common.recipes.foundation.CatalyzedSimpleProcessingRecipe
 import org.eln2.mc.common.recipes.foundation.INPUT_SLOT
-import org.eln2.mc.common.recipes.foundation.OUTPUT_SLOT
-import org.eln2.mc.extensions.eln2StillValid
-import org.eln2.mc.extensions.recipeExists
 import org.eln2.mc.extensions.transformFacingBlock
 
 class ExtruderBlock<C : ProcessingCell>(cell: RegistryObject<CellProvider<C>>) : ProcessingMachineBlock<C, ExtruderBlockEntity<C>>(cell) {
@@ -142,67 +130,18 @@ class ExtruderBlockEntityVisual<C : ProcessingCell, BE : ExtruderBlockEntity<C>>
     }
 }
 
-class ExtruderMenu(
-    pContainerId: Int,
-    playerInventory: Inventory,
-    handler: ItemStackHandler,
-    val containerData: ProgressContainerData,
-    val access: ContainerLevelAccess,
-    val level: Level,
-    val block: ExtruderBlock<*>?
-) : AbstractContainerMenu(Eln2Processing.EXTRUDER_MENU.get(), pContainerId), ProgressSupplierMenu {
+class ExtruderMenu : CatalyzedProcessingMenu {
     @ServerOnly
-    constructor(entity: ExtruderBlockEntity<*>, id: Int, inventory: Inventory): this(
-        id,
-        inventory,
-        entity.inventoryHandler,
-        entity.data,
-        ContainerLevelAccess.create(entity.level!!, entity.blockPos),
-        entity.level!!,
-        entity.blockState.block as ExtruderBlock<*>
+    constructor(entity: ExtruderBlockEntity<*>, id: Int, inventory: Inventory) : super(
+        Eln2Processing.EXTRUDER_MENU.get(), Eln2Processing.EXTRUDING_RECIPE, entity, id, inventory, DIE_X, ROW_Y
     )
 
     @ClientOnly
-    constructor(pContainerId: Int, playerInventory: Inventory) : this(
-        pContainerId,
-        playerInventory,
-        ItemStackHandler(3),
-        ProgressContainerData(),
-        ContainerLevelAccess.NULL,
-        playerInventory.player.level(),
-        null
-
+    constructor(id: Int, inventory: Inventory) : super(
+        Eln2Processing.EXTRUDER_MENU.get(), Eln2Processing.EXTRUDING_RECIPE, id, inventory, DIE_X, ROW_Y
     )
 
-    init {
-        addSlot(
-            SlotItemHandlerWithPlacePredicateAndSkipPickupCheck(handler, INPUT_SLOT, 33, 35) {
-                val container = SimpleContainer(3)
-
-                container.setItem(INPUT_SLOT, it)
-                container.setItem(CATALYST_SLOT, handler.getStackInSlot(CATALYST_SLOT))
-
-                level.recipeExists(Eln2Processing.EXTRUDING_RECIPE, container)
-            }
-        )
-
-        addSlot(
-            SlotItemHandlerWithPlacePredicate(handler, OUTPUT_SLOT, 131, 35) {
-                false
-            }
-        )
-
-        addSlot(
-            SlotItemHandler(handler, CATALYST_SLOT, 85, 35)
-        )
-
-        addDataSlots(containerData)
-
-        ContainerHelper.addPlayerGrid(playerInventory, this::addSlot)
+    companion object {
+        private const val DIE_X = 85
     }
-
-    override fun getProgressForRender() = containerData.progress
-
-    override fun stillValid(pPlayer: Player) = this.eln2StillValid<ExtruderBlock<*>>(access, pPlayer)
-    override fun quickMoveStack(pPlayer: Player, pIndex: Int) = ContainerHelper.quickMove(slots, pPlayer, pIndex)
 }

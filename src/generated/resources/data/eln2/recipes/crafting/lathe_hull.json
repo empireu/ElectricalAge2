@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "tag": "forge:glue"
+    },
+    "M": {
+      "item": "eln2:machine_frame"
+    },
+    "P": {
+      "tag": "forge:plates/steel"
+    },
+    "S": {
+      "item": "eln2:steel_shaft"
+    }
+  },
+  "pattern": [
+    "MSB",
+    "P P"
+  ],
+  "result": {
+    "item": "eln2:lathe"
+  },
+  "show_notification": true
+}

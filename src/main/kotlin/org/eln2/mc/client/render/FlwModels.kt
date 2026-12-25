@@ -286,6 +286,16 @@ object FlwModels {
 
     //#endregion
 
+    //#region Lathe
+
+    val LATHE_BODY = partialBlock("lathe/body")
+    val LATHE_CHUCK = partialBlock("lathe/chuck")
+    val LATHE_WORKPIECE = partialBlock("lathe/workpiece")
+    val LATHE_CARRIAGE = partialBlock("lathe/carriage")
+    val LATHE_TOOL = partialBlock("lathe/tool")
+
+    //#endregion
+
     //#region Rolling Machine
 
     val ROLLING_MACHINE_BODY = partialBlock("rolling_machine/body")

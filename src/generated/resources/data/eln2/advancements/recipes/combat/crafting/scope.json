@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_steel_plate": {
+    "has_lens": {
       "conditions": {
         "items": [
           {
             "items": [
-              "eln2:steel_plate"
+              "eln2:lens"
             ]
           }
         ]
@@ -22,7 +22,7 @@
   },
   "requirements": [
     [
-      "has_steel_plate",
+      "has_lens",
       "has_the_recipe"
     ]
   ],

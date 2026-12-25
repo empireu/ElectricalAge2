@@ -179,6 +179,33 @@ object RecipeLoopGameTests {
 
     @GameTest(template = ARENA)
     @JvmStatic
+    fun noMachineHasTwoRecipesForTheSameItemAndTool(helper: GameTestHelper) {
+        fun overlap(first: Ingredient, second: Ingredient) = first.items.any { second.test(it) }
+
+        fun <T : Recipe<*>> clashes(recipes: List<T>, clash: (T, T) -> Boolean) =
+            recipes.flatMapIndexed { index, first ->
+                recipes.drop(index + 1)
+                    .filter { second -> first.type == second.type && clash(first, second) }
+                    .map { second -> "${first.id} and ${second.id}" }
+            }
+
+        val recipes = helper.level.recipeManager.recipes
+        val direct = recipes.filterIsInstance<DirectSimpleProcessingRecipe>()
+        val catalyzed = recipes.filterIsInstance<CatalyzedSimpleProcessingRecipe>()
+
+        val clashes = clashes(direct) { first, second ->
+            overlap(first.input, second.input)
+        } + clashes(catalyzed) { first, second ->
+            overlap(first.input, second.input) && overlap(first.catalyst, second.catalyst)
+        }
+
+        helper.assertTrue(catalyzed.size >= 10, "Only ${catalyzed.size} recipes with a tool were checked")
+        helper.assertTrue(clashes.isEmpty(), "A machine can't tell these recipes apart: $clashes")
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
     fun cokeAndItsDustOnlyComeFromTheCokeOven(helper: GameTestHelper) {
         val coke = setOf(Eln2Ingredients.COKE.get(), Eln2Ingredients.COKE_DUST.get())
         val registryAccess = helper.level.registryAccess()

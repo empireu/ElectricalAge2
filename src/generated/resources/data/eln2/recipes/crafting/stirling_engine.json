@@ -2,23 +2,26 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
+    "B": {
+      "item": "eln2:ball_bearing"
+    },
     "C": {
       "tag": "forge:plates/copper"
     },
-    "G": {
-      "item": "eln2:iron_gear"
+    "E": {
+      "item": "eln2:engine_cylinder"
+    },
+    "K": {
+      "item": "eln2:crankshaft"
     },
     "P": {
       "tag": "forge:plates/iron"
-    },
-    "S": {
-      "item": "eln2:iron_shaft"
     }
   },
   "pattern": [
-    "CGC",
-    "CSC",
-    "PPP"
+    "CBC",
+    "EKE",
+    "CPC"
   ],
   "result": {
     "item": "eln2:stirling_engine"

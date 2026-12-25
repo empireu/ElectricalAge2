@@ -11,6 +11,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from iconstudio import *
+from part_icons import PART_ICONS
 from pixel_icons import PIXEL_ICONS
 
 ICONS = {}
@@ -228,6 +229,7 @@ def fluid_pipe_extraction_valve():
 
 
 ICONS.update(PIXEL_ICONS)
+ICONS.update(PART_ICONS)
 
 
 def draw(name):

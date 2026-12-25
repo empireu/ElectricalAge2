@@ -2,26 +2,26 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
+    "B": {
+      "item": "eln2:steel_blade"
+    },
     "F": {
       "item": "eln2:machine_frame"
     },
     "G": {
-      "item": "eln2:iron_gear"
-    },
-    "H": {
-      "item": "minecraft:iron_hoe"
+      "item": "eln2:steel_gear"
     },
     "P": {
       "tag": "forge:plates/iron"
     },
     "S": {
-      "item": "eln2:iron_shaft"
+      "item": "eln2:steel_shaft"
     }
   },
   "pattern": [
-    "HSH",
+    "BBB",
     "PGP",
-    "PFP"
+    "SFP"
   ],
   "result": {
     "item": "eln2:harvester"

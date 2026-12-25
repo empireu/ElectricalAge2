@@ -41,6 +41,7 @@ import org.eln2.mc.common.cells.foundation.ElectricalSize
 import org.eln2.mc.common.cells.foundation.ThermalSize
 import org.eln2.mc.common.containers.ContainerRegistry.menu
 import org.eln2.mc.common.content.*
+import org.eln2.mc.common.content.modules.ContentManager.withItemTagDatagen
 import org.eln2.mc.common.content.modules.ContentManager.withSelfDrop
 import org.eln2.mc.common.content.modules.Eln2Processing.PROCESSING_MACHINES_FOR_VISUAL_REGISTRATION_AND_DATAGEN
 import org.eln2.mc.common.content.modules.Eln2Processing.registerBlockEntityRenderers
@@ -358,6 +359,16 @@ object Eln2Processing : ContentModule() {
                 resource("textures/gui/container/extruder_progress.png"),
                 54.0f,
                 129.0f
+            )
+        }
+
+        MenuScreens.register(LATHE_MENU.get()) { menu, inventory, title ->
+            BasicProgressScreen(
+                menu, inventory, title,
+                resource("textures/gui/container/lathe_base.png"),
+                resource("textures/gui/container/lathe_progress.png"),
+                54.0f,
+                128.0f
             )
         }
 
@@ -808,6 +819,44 @@ object Eln2Processing : ContentModule() {
     val EXTRUDER_ROD_DIE = itemNoStack("extruder_rod_die")
     val EXTRUDER_WIRE_DIE = itemNoStack("extruder_wire_die")
     val EXTRUDER_SHAFT_DIE = itemNoStack("extruder_shaft_die")
+    val EXTRUDER_TUBE_DIE = itemNoStack("extruder_tube_die")
+
+    //#endregion
+
+    //#region Lathe
+
+    val TURNING_RECIPE = registerCatalyzedRecipe("turning")
+
+    val LATHE_SOUND = soundEventVariableRange("lathe")
+
+    val LATHE_MODEL = lazy {
+        ProcessingMachineCompositeModel(FlwModels.LATHE_BODY) {
+            withElement(FlwModels.LATHE_CHUCK, LatheBlockEntityVisual.CHUCK_SPEED)
+        }
+    }
+
+    val LATHE_HULL = registerMachineHull("lathe")
+
+    val LATHE_PRIMITIVE_KINETIC = registerMachine(
+        LATHE_HULL, PRIMITIVE_KINETIC_WORK_BOX,
+        ::LatheBlock,
+        ::LatheBlockEntity,
+        LATHE_MODEL,
+        ::LatheBlockEntityVisual
+    )
+
+    val LATHE_BRUSHED_DC_MOTOR = registerMachine(
+        LATHE_HULL, BRUSHED_DC_MOTOR_WORK_BOX,
+        ::LatheBlock,
+        ::LatheBlockEntity,
+        LATHE_MODEL,
+        ::LatheBlockEntityVisual
+    )
+
+    val LATHE_MENU = menu("lathe", ::LatheMenu)
+
+    val STEEL_CUTTING_TOOL = itemNoStack("steel_cutting_tool")
+        .withItemTagDatagen(Eln2ConventionTags.CUTTING_TOOLS)
 
     //#endregion
 
@@ -1384,7 +1433,7 @@ object Eln2Processing : ContentModule() {
         assignCategory(
             ItemCategory.Machines,
             TREE_TAP_PART.item, EXTRUDER_ROD_DIE, EXTRUDER_WIRE_DIE, EXTRUDER_SHAFT_DIE,
-            GRAPHITE_ELECTRODE, ASBESTOS_SEPARATOR
+            EXTRUDER_TUBE_DIE, STEEL_CUTTING_TOOL, GRAPHITE_ELECTRODE, ASBESTOS_SEPARATOR
         )
     }
 }

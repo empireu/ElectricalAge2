@@ -1,0 +1,14 @@
+{
+  "type": "eln2:turning",
+  "catalyst": {
+    "tag": "eln2:cutting_tools"
+  },
+  "duration": 12.0,
+  "ingredient": {
+    "item": "eln2:steel_tube"
+  },
+  "result": {
+    "count": 2,
+    "item": "eln2:bearing_race"
+  }
+}

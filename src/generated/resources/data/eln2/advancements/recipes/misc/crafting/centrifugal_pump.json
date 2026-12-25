@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_shaft": {
+    "has_impeller": {
       "conditions": {
         "items": [
           {
             "items": [
-              "eln2:iron_shaft"
+              "eln2:impeller"
             ]
           }
         ]
@@ -22,7 +22,7 @@
   },
   "requirements": [
     [
-      "has_shaft",
+      "has_impeller",
       "has_the_recipe"
     ]
   ],

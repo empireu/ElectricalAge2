@@ -2,20 +2,20 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
+    "B": {
+      "item": "eln2:ball_bearing"
+    },
     "F": {
       "item": "eln2:iron_flywheel"
-    },
-    "P": {
-      "tag": "forge:plates/steel"
     },
     "S": {
       "tag": "forge:ingots/steel"
     }
   },
   "pattern": [
-    "SPS",
-    "SFS",
-    "SPS"
+    "SSS",
+    "BFB",
+    "SSS"
   ],
   "result": {
     "item": "eln2:steel_flywheel"

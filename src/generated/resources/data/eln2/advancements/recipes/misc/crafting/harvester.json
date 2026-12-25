@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_gear": {
+    "has_steel_blade": {
       "conditions": {
         "items": [
           {
             "items": [
-              "eln2:iron_gear"
+              "eln2:steel_blade"
             ]
           }
         ]
@@ -22,7 +22,7 @@
   },
   "requirements": [
     [
-      "has_gear",
+      "has_steel_blade",
       "has_the_recipe"
     ]
   ],

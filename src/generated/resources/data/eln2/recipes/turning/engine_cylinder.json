@@ -1,0 +1,14 @@
+{
+  "type": "eln2:turning",
+  "catalyst": {
+    "tag": "eln2:cutting_tools"
+  },
+  "duration": 25.0,
+  "ingredient": {
+    "tag": "forge:ingots/iron"
+  },
+  "result": {
+    "count": 1,
+    "item": "eln2:engine_cylinder"
+  }
+}

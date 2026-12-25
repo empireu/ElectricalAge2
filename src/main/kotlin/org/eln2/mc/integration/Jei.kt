@@ -56,14 +56,23 @@ class Eln2Jei : IModPlugin {
             )
         ) { it.getAllRecipesFor(Eln2Processing.ROLLING_RECIPE) },
         Entry(
-            ExtrudingPage(
-                guiHelper,
+            CatalyzedPage(
+                "extruding", guiHelper,
                 listOf(
                     Eln2Processing.EXTRUDER_PRIMITIVE_KINETIC.blockAndItem.item.get(),
                     Eln2Processing.EXTRUDER_BRUSHED_DC_MOTOR.blockAndItem.item.get()
                 )
             )
         ) { it.getAllRecipesFor(Eln2Processing.EXTRUDING_RECIPE) },
+        Entry(
+            CatalyzedPage(
+                "turning", guiHelper,
+                listOf(
+                    Eln2Processing.LATHE_PRIMITIVE_KINETIC.blockAndItem.item.get(),
+                    Eln2Processing.LATHE_BRUSHED_DC_MOTOR.blockAndItem.item.get()
+                )
+            )
+        ) { it.getAllRecipesFor(Eln2Processing.TURNING_RECIPE) },
         Entry(
             CokingPage(guiHelper, listOf(Eln2Processing.COKE_OVEN_BLOCK_ITEM.get()))
         ) { it.getAllRecipesFor(Eln2Processing.COKING_RECIPE) },

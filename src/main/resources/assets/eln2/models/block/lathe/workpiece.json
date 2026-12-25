@@ -1,0 +1,99 @@
+{
+	"credit": "Made with modelstudio",
+	"texture_size": [128, 128],
+	"textures": {"0": "eln2:block/lathe/lathe", "particle": "eln2:block/lathe/lathe"},
+	"elements": [
+		{
+			"name": "raw_0",
+			"from": [6.9, 11.6065, 7.05],
+			"to": [9.6, 12.3935, 8.95],
+			"faces": {
+				"north": {"uv": [12.5, 8.5, 13.125, 8.75], "texture": "#0"},
+				"south": {"uv": [13.125, 8.5, 13.75, 8.75], "texture": "#0"},
+				"west": {"uv": [3.625, 8.75, 4.125, 9.0], "texture": "#0"},
+				"east": {"uv": [3.125, 8.75, 3.625, 9.0], "texture": "#0"}
+			}
+		},
+		{
+			"name": "raw_1",
+			"from": [6.912, 11.05, 7.6065],
+			"to": [9.588, 12.95, 8.3935],
+			"faces": {
+				"west": {"uv": [9.375, 7.125, 9.625, 7.625], "texture": "#0"},
+				"east": {"uv": [9.125, 7.125, 9.375, 7.625], "texture": "#0"},
+				"up": {"uv": [14.375, 8.5, 15.0, 8.75], "texture": "#0"},
+				"down": {"uv": [13.75, 8.5, 14.375, 8.75], "texture": "#0"}
+			}
+		},
+		{
+			"name": "raw_2",
+			"from": [6.924, 11.6065, 7.05],
+			"to": [9.576, 12.3935, 8.95],
+			"rotation": {"angle": 45.0, "axis": "x", "origin": [0.0, 12.0, 8.0]},
+			"faces": {
+				"north": {"uv": [15.0, 8.5, 15.625, 8.75], "texture": "#0"},
+				"south": {"uv": [0.0, 8.75, 0.625, 9.0], "texture": "#0"},
+				"west": {"uv": [4.625, 8.75, 5.125, 9.0], "texture": "#0"},
+				"east": {"uv": [4.125, 8.75, 4.625, 9.0], "texture": "#0"}
+			}
+		},
+		{
+			"name": "raw_3",
+			"from": [6.936, 11.05, 7.6065],
+			"to": [9.564, 12.95, 8.3935],
+			"rotation": {"angle": 45.0, "axis": "x", "origin": [0.0, 12.0, 8.0]},
+			"faces": {
+				"west": {"uv": [9.875, 7.125, 10.125, 7.625], "texture": "#0"},
+				"east": {"uv": [9.625, 7.125, 9.875, 7.625], "texture": "#0"},
+				"up": {"uv": [1.25, 8.75, 1.875, 9.0], "texture": "#0"},
+				"down": {"uv": [0.625, 8.75, 1.25, 9.0], "texture": "#0"}
+			}
+		},
+		{
+			"name": "turned_0",
+			"from": [9.6, 11.7101, 7.3],
+			"to": [12.0, 12.2899, 8.7],
+			"faces": {
+				"north": {"uv": [3.125, 9.375, 3.75, 9.5], "texture": "#0"},
+				"south": {"uv": [3.75, 9.375, 4.375, 9.5], "texture": "#0"},
+				"east": {"uv": [11.25, 9.375, 11.625, 9.5], "texture": "#0"}
+			}
+		},
+		{
+			"name": "turned_1",
+			"from": [9.612, 11.3, 7.7101],
+			"to": [11.988, 12.7, 8.2899],
+			"faces": {
+				"west": {"uv": [1.625, 7.875, 1.75, 8.25], "texture": "#0"},
+				"east": {"uv": [1.5, 7.875, 1.625, 8.25], "texture": "#0"},
+				"up": {"uv": [5.0, 9.375, 5.625, 9.5], "texture": "#0"},
+				"down": {"uv": [4.375, 9.375, 5.0, 9.5], "texture": "#0"}
+			}
+		},
+		{
+			"name": "turned_2",
+			"from": [9.624, 11.7101, 7.3],
+			"to": [11.976, 12.2899, 8.7],
+			"rotation": {"angle": 45.0, "axis": "x", "origin": [0.0, 12.0, 8.0]},
+			"faces": {
+				"north": {"uv": [5.625, 9.375, 6.25, 9.5], "texture": "#0"},
+				"south": {"uv": [6.25, 9.375, 6.875, 9.5], "texture": "#0"},
+				"west": {"uv": [12.0, 9.375, 12.375, 9.5], "texture": "#0"},
+				"east": {"uv": [11.625, 9.375, 12.0, 9.5], "texture": "#0"}
+			}
+		},
+		{
+			"name": "turned_3",
+			"from": [9.636, 11.3, 7.7101],
+			"to": [11.964, 12.7, 8.2899],
+			"rotation": {"angle": 45.0, "axis": "x", "origin": [0.0, 12.0, 8.0]},
+			"faces": {
+				"west": {"uv": [1.875, 7.875, 2.0, 8.25], "texture": "#0"},
+				"east": {"uv": [1.75, 7.875, 1.875, 8.25], "texture": "#0"},
+				"up": {"uv": [7.5, 9.375, 8.125, 9.5], "texture": "#0"},
+				"down": {"uv": [6.875, 9.375, 7.5, 9.5], "texture": "#0"}
+			}
+		}
+	],
+	"display": {"thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "thirdperson_lefthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "firstperson_righthand": {"rotation": [0, 45, 0], "translation": [0, 0, 0], "scale": [0.4, 0.4, 0.4]}, "firstperson_lefthand": {"rotation": [0, 225, 0], "translation": [0, 0, 0], "scale": [0.4, 0.4, 0.4]}, "ground": {"rotation": [0, 0, 0], "translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]}, "gui": {"rotation": [30, 45, 0], "translation": [0, 0, 0], "scale": [0.625, 0.625, 0.625]}, "head": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]}, "fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [0.5, 0.5, 0.5]}}
+}

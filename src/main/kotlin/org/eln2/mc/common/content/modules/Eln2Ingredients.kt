@@ -138,6 +138,7 @@ object Eln2Ingredients : ContentModule() {
          * */
         var sourceItemForExtruding: Supplier<Item>? = null
         var extrudingDuration = 10.0
+        var extrudingCount = 1
     }
 
     //#endregion
@@ -320,6 +321,22 @@ object Eln2Ingredients : ContentModule() {
     val STEEL_PLATE = PLATES.build("steel_plate", MyColor(136, 148, 166)) {
         allRecipes(HOT_STEEL_INGOT)
     }.withItemTagDatagen(Eln2ConventionTags.PLATE_STEEL)
+
+    val STEEL_WIRE = WIRES.build("steel_wire", MyColor(136, 148, 166)) {
+        sourceItemForExtruding = HOT_STEEL_INGOT
+        extrudingCount = 2
+    }
+
+    val STEEL_SHAFT = itemDefault("steel_shaft")
+    val STEEL_TUBE = itemDefault("steel_tube")
+    val STEEL_GEAR = itemDefault("steel_gear")
+    val STEEL_BLADE = itemDefault("steel_blade")
+    val BEARING_RACE = itemDefault("bearing_race")
+    val BALL_BEARING = itemDefault("ball_bearing")
+    val CRANKSHAFT = itemDefault("crankshaft")
+    val ENGINE_CYLINDER = itemDefault("engine_cylinder")
+    val IMPELLER = itemDefault("impeller")
+    val LENS = itemDefault("lens")
 
     //#endregion
     val SULFUR_DUST = DUSTS.build("sulfur_dust", MyColor(200, 180, 50)) {

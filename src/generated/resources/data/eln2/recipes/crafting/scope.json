@@ -5,17 +5,19 @@
     "A": {
       "item": "minecraft:amethyst_shard"
     },
-    "G": {
-      "item": "minecraft:glass_pane"
+    "L": {
+      "item": "eln2:lens"
     },
     "P": {
       "tag": "forge:plates/steel"
+    },
+    "T": {
+      "item": "eln2:steel_tube"
     }
   },
   "pattern": [
-    "PPP",
-    "GAG",
-    " P "
+    "TAT",
+    "LPL"
   ],
   "result": {
     "item": "eln2:scope"
