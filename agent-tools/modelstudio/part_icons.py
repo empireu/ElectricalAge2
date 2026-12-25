@@ -3,10 +3,6 @@
 Drawn by icons.py together with the other icons.
 """
 
-import numpy as np
-from PIL import Image
-
-from iconstudio import ASSETS
 from pixel_icons import BRASS as BRASS_PIXELS
 from pixel_icons import diagonal, mirrored, pixels
 
@@ -935,24 +931,6 @@ def steel_cutting_tool():
     ], **STEEL_PIXELS, a="dcb27b", b="9a6a3d", c="754b29", o="2a180b")
 
 
-@part_icon("extruder_tube_die")
-def extruder_tube_die():
-    plate = Image.open(ASSETS / "textures/item/extruder_wire_die.png").convert("RGBA")
-    image = Image.open(ASSETS / "textures/item/extruder_rod_die.png").convert("RGBA")
-    center = (image.width - 1) / 2
-
-    for y in range(image.height):
-        for x in range(image.width):
-            distance = np.hypot(x - center, y - center)
-            is_bridge = min(abs(x - center), abs(y - center)) < 1.0 and distance < 14.0
-
-            if distance < 8.5 or is_bridge:
-                source = plate.getpixel((x, y))
-                image.putpixel((x, y), source if source[3] else plate.getpixel((5, 5)))
-
-    return image
-
-
 SILICON_PIXELS = dict(k="14161d", D="2f3441", M="4d5566", L="778296", H="bcc8d8")
 BLACK_PLASTIC = dict(g="33353c", G="686b75", d="202126", w="b9bcc4")
 
@@ -1304,7 +1282,7 @@ def transistor():
         "....M..M..M.....",
         "....M..M..M.....",
         "................",
-    ], k="121318", **BLACK_PLASTIC, M="8b929c", L="b3bac2", H="e3e8ec")
+    ], k="121318", **BLACK_PLASTIC, M="5a606b", L="b3bac2", H="e3e8ec")
 
 
 @part_icon("solid_state_circuit")

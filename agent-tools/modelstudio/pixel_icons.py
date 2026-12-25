@@ -1008,10 +1008,10 @@ def capacitor():
         "....kcbbbkak....",
         "....kcbbbwak....",
         "....kkkkkkkk....",
-        ".....LM..LM.....",
-        ".....LM..LM.....",
-        ".....LM..LM.....",
-        ".....LM.........",
+        "....kHDkkHDk....",
+        "....kHDkkHDk....",
+        "....kHDk.kk.....",
+        ".....kk.........",
     ], **METAL, **BLUE, w="e3e8ec")
 
 
@@ -1055,3 +1055,323 @@ def fluid_pipe_extraction_valve():
         "......kkkk......",
         *VALVE_PIPE,
     ], **METAL, y="9a7124", z="f7dd86", c="ff8a64", b="dc3c26", a="96200f")
+
+
+# Raw materials
+
+@pixel_icon("rubber_compound")
+def rubber_compound():
+    return pixels([
+        "................",
+        "........kkkk....",
+        ".....kkkHHLLk...",
+        "...kkHHkHLLLMk..",
+        "..kHHLLLkLLMMMk.",
+        ".kHHLLLLLkMMMDk.",
+        ".kHLLLLLLLkkDDk.",
+        "kHLLLMLLLLLMkkk.",
+        "kLLLLLLLLLMMMDkk",
+        "kLLMLLLLLMMkHLDk",
+        "kMLLLLLMMMkHLLMk",
+        ".kMMLLMMMDkLLMDk",
+        ".kDMMMMMDDDkMDk.",
+        "..kkDDDDDkkkkk..",
+        "....kkkkk.......",
+        "................",
+    ], k="5a4a1e", D="a48e4c", M="c9b56e", L="e9d99c", H="fdf6d2")
+
+
+RUBBER_BLOCK = [
+    "................",
+    "................",
+    ".........kkkk...",
+    ".......kkHHLLk..",
+    ".....kkHHLLLLLk.",
+    "...kkHHLLLLLMMDk",
+    ".kkHHLLLLLMMkkDk",
+    "kHHLLLLLMMkkDDDk",
+    "kMLLLLMMkkDDDDDk",
+    "kMMLMMkkDDDDDkk.",
+    "kMMMkkDDDDDkk...",
+    ".kMMkDDDDkk.....",
+    "..kMkDDkk.......",
+    "...kkkk.........",
+    "................",
+    "................",
+]
+
+
+@pixel_icon("rubber")
+def rubber():
+    return pixels(RUBBER_BLOCK, k="08080a", D="1a1a1e", M="26262b", L="393940", H="686873")
+
+
+@pixel_icon("burnt_rubber")
+def burnt_rubber():
+    return pixels([
+        "................",
+        "................",
+        "......kkk.......",
+        ".....kHLLk.kk...",
+        "...kkkLMMkkHLk..",
+        "..kHLkMDMLLLMDk.",
+        ".kHLLMkkeMMkMDk.",
+        ".kLMMDeekMkkDDk.",
+        ".kLMkMDkMLLkkDk.",
+        "kHLMDkkMLMMDekk.",
+        "kLMMDDkLMMDkeDk.",
+        "kMDkeekMMDDDkDDk",
+        ".kDDkDkkDDkDDDDk",
+        "..kkDDDkkDDDkkk.",
+        "....kkk..kkk....",
+        "................",
+    ], k="0b0908", D="1f1a17", M="342c26", L="51473d", H="85776a", e="b8501c")
+
+
+@pixel_icon("coke")
+def coke():
+    return pixels([
+        "................",
+        ".......kkkk.....",
+        ".....kkHHLLk....",
+        "....kHHLLMLMk...",
+        "..kkHLLkMLLMDkk.",
+        ".kHHLMLLLkMMDDDk",
+        ".kHLLLLLMMMkDDDk",
+        "kHLLkMLLMMMDDDk.",
+        "kLLMLLMMkMDDkDk.",
+        "kLMMLMMMMDDDDDDk",
+        ".kMMMkMDDDkDDDDk",
+        ".kMDMMDDDDDDDDk.",
+        "..kDDDDkDDDkkk..",
+        "...kkkDDDDk.....",
+        "......kkkk......",
+        "................",
+    ], k="0f1013", D="2d2f36", M="444750", L="666a75", H="a4a9b4")
+
+
+@pixel_icon("calcium_carbide")
+def calcium_carbide():
+    return pixels([
+        "................",
+        "......kkkk......",
+        "....kkHHLLk.....",
+        "...kHHLLLMMk....",
+        "...kHLLMMMDk....",
+        "...kLLMMMDDk....",
+        "...kMMMDDDkkk...",
+        ".kkkkDDDkkHHLk..",
+        "kHHLLkkkHHLLLMk.",
+        "kHLLLMkHHLLMMMDk",
+        "kLLLMMkHLLMMMDDk",
+        "kLLMMDkLLMMMDDDk",
+        "kMMMDDkLMMMDDDDk",
+        ".kDDDkkkMDDDDkk.",
+        "..kkk...kkkkk...",
+        "................",
+    ], k="2c2a30", D="6a6670", M="928e96", L="bcb8bc", H="ece8e6")
+
+
+@pixel_icon("asbestos_fiber")
+def asbestos_fiber():
+    return pixels(mirrored([
+        ".k..kk.kk..kk.k.",
+        "kHkkHLkHLkkHLkHk",
+        "kLHkHLkLHkHLkkLk",
+        ".kLHLHLLHLHLkLk.",
+        ".kMLHMHLMHMLHMk.",
+        "..kMHLMHLMHLMk..",
+        "..kkkkkkkkkkkk..",
+        "..kxxxyyyyyyzk..",
+    ]), k="2e4160", M="8fa6cc", L="bccbe6", H="f2f6fe", x="d8a868", y="a8743f", z="7c5029")
+
+
+# Filaments
+
+FILAMENT = [
+    "................",
+    "................",
+    "..kk.kk.kk.kk...",
+    ".kHLkHLkHLkHLkk.",
+    ".kHkLkHLkHLkHLLk",
+    ".kLkLkLLkLLkLkMk",
+    ".kLkMkLMkLMkMkMk",
+    ".kLkMkMMkMMkMkMk",
+    ".kMMkMMkMMkMMkDk",
+    ".kMkkkkkkkkkkkDk",
+    ".kMk.........kDk",
+    ".kMk.........kDk",
+    ".kMk.........kDk",
+    ".kDk.........kDk",
+    "..k...........k.",
+    "................",
+]
+
+
+@pixel_icon("tungsten_filament")
+def tungsten_filament():
+    return pixels(FILAMENT, k="151a28", D="5b6782", M="7f8dab", L="b2bed6", H="eaf0fc")
+
+
+@pixel_icon("filament_shaped_tungsten_trioxide_paste")
+def filament_shaped_tungsten_trioxide_paste():
+    return pixels(FILAMENT, k="6a4a26", D="c09a60", M="d9b87c", L="f0d8a4", H="fff4d2")
+
+
+# Turbines and machine parts
+
+@pixel_icon("turbine_casing")
+def turbine_casing():
+    return pixels([
+        "................",
+        "....kkkkkkkk....",
+        "..kkHHHHHHHHkk..",
+        ".kHHLLLLLLLLLMk.",
+        ".kHkkkkkkkkkkMk.",
+        "kHLkaaaaaaaakLMk",
+        "kHLkabbbbbbakLMk",
+        "kkkkkkkkkkkkkkkk",
+        "kHwLkHwLLwLkLwDk",
+        "kkkkkkkkkkkkkkkk",
+        "kLMkcbbbbbbckMDk",
+        "kLMkccccccccMMDk",
+        ".kMMkkkkkkkkMDk.",
+        ".kMDMMMMMMMDDDk.",
+        "..kkDDDDDDDDkk..",
+        "....kkkkkkkk....",
+    ], **METAL, w="ffffff", a="2e3138", b="434752", c="383c45")
+
+
+@pixel_icon("wind_turbine_blade")
+def wind_turbine_blade():
+    return pixels([
+        "...oo...........",
+        "...ovooooooooo..",
+        "...ovoxwwowwvo..",
+        "...ovoxwwowwvo..",
+        "..occccccccccco.",
+        "..oCCCCCCCCCCCo.",
+        "...ovoxwwowwvo..",
+        "...ovoxwwowwvo..",
+        "...ovowwwowvvo..",
+        "...ovowwwowvvo..",
+        "..occccccccccco.",
+        "..oCCCCCCCCCCCo.",
+        "...ovowwwovvvo..",
+        "...ovowwvovvvo..",
+        "...ovooooooooo..",
+        "...oo...........",
+    ], o="2e1a0c", v="8a5a30", w="b98046", x="e0b476", c="d8dde2", C="7f8792")
+
+
+@pixel_icon("insulated_combustion_chamber")
+def insulated_combustion_chamber():
+    return pixels([
+        "................",
+        ".kkkkkkkkkkkkkk.",
+        "kHHLLLLLLLLLLLMk",
+        "kHkkkkkkkkkkkkMk",
+        "kLkwwvwwwvwwvkMk",
+        "kLkwvvwvvvwvukMk",
+        "kLkwkkkkkkkkukMk",
+        "kLkwkrrssrrkukMk",
+        "kLkwkrsyysrkukMk",
+        "kMkvksyzzyskukDk",
+        "kMkwksyzzyskukDk",
+        "kMkwkkkkkkkkukDk",
+        "kMkvuvuuvuuvukDk",
+        "kDkkkkkkkkkkkkDk",
+        "kDDDDDDDDDDDDDDk",
+        ".kkkkkkkkkkkkkk.",
+    ], **METAL, w="f2e6c8", v="d8c69c", u="b09c70", r="8e2c12", s="e0641c", y="ffb638", z="fff0a0")
+
+
+DIE = [
+    ".kkkkkkkkkkkkkk.",
+    "kHHHHHHHHHHHHHMk",
+    "kHkLMMMMMMMMkLDk",
+    "kHLMMMMMMMMMLMDk",
+    "kHMMMMMMMMMMMMDk",
+    "kHMMMMMMMMMMMMDk",
+    "kHMMMMMMMMMMMMDk",
+    "kHMMMMMMMMMMMMDk",
+    "kHMMMMMMMMMMMMDk",
+    "kHMMMMMMMMMMMMDk",
+    "kHMMMMMMMMMMMMDk",
+    "kHMMMMMMMMMMMMDk",
+    "kHMMMMMMMMMMMMDk",
+    "kHkLMMMMMMMMkLDk",
+    "kMDDDDDDDDDDDDDk",
+    ".kkkkkkkkkkkkkk.",
+]
+
+
+def die(opening):
+    """The opening is a square of characters in the center of the plate, in which a space keeps the plate."""
+    rows = [list(row) for row in DIE]
+    start = (16 - len(opening)) // 2
+
+    for y, line in enumerate(opening):
+        for x, character in enumerate(line):
+            if character != " ":
+                rows[start + y][start + x] = character
+
+    return pixels(["".join(row) for row in rows], k="17181d", D="4a4f5a", M="6e7581", L="99a1ad", H="ccd2da", o="050507")
+
+
+@pixel_icon("extruder_wire_die")
+def extruder_wire_die():
+    return die([
+        "  DDDD  ",
+        " DDDDDD ",
+        "DDDDDDDD",
+        "DDDooDDL",
+        "DDDooDLL",
+        "DDDDDLLL",
+        " DDLLLL ",
+        "  LLLL  ",
+    ])
+
+
+@pixel_icon("extruder_rod_die")
+def extruder_rod_die():
+    return die([
+        "  DDDD  ",
+        " DooooD ",
+        "DooooooL",
+        "DooooooL",
+        "DooooooL",
+        "DooooooL",
+        " DooooL ",
+        "  LLLL  ",
+    ])
+
+
+@pixel_icon("extruder_shaft_die")
+def extruder_shaft_die():
+    return die([
+        "DDDDDDDD",
+        "DooooooL",
+        "DooooooL",
+        "DooooooL",
+        "DooooooL",
+        "DooooooL",
+        "DooooooL",
+        "LLLLLLLL",
+    ])
+
+
+@pixel_icon("extruder_tube_die")
+def extruder_tube_die():
+    return die([
+        "   DDDD   ",
+        "  DooooD  ",
+        " DooooooL ",
+        "DooHLLMooL",
+        "DooLMMDooL",
+        "DooLMMDooL",
+        "DooMDDDooL",
+        " DooooooL ",
+        "  DooooL  ",
+        "   LLLL   ",
+    ])
