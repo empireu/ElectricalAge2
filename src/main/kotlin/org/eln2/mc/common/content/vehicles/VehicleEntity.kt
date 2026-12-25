@@ -51,6 +51,7 @@ import org.eln2.mc.MODID
 import org.eln2.mc.OnServerThread
 import org.eln2.mc.client.dynamicLight.DynamicLightManager
 import org.eln2.mc.client.dynamicLight.DynamicLightSource
+import org.eln2.mc.client.vehicles.FuelLeak
 import org.eln2.mc.client.vehicles.VehicleEngineSound
 import org.eln2.mc.common.content.WrenchItem
 import org.eln2.mc.common.content.guns.ArmorPlate
@@ -838,6 +839,7 @@ abstract class VehicleEntity(
     override fun onClientRemoval() {
         super.onClientRemoval()
         removeHeadlights()
+        fuelLeak?.clear()
     }
 
     @ClientOnly
@@ -859,6 +861,9 @@ abstract class VehicleEntity(
     }
 
     @ClientOnly
+    private var fuelLeak: FuelLeak? = null
+
+    @ClientOnly
     private fun showDamage() {
         val condition = partHealth.condition
 
@@ -875,10 +880,12 @@ abstract class VehicleEntity(
         val isLeaking = fuelLevel > 0.0 && partHealth.fraction(VehiclePartOptions.FUEL_TANK) < LEAK_CONDITION
 
         if (isLeaking && random.nextInt(4) == 0) {
-            val leak = toWorld(options.exhaust)
+            val leak = fuelLeak ?: FuelLeak().also { fuelLeak = it }
 
-            level().addParticle(ParticleTypes.DRIPPING_HONEY, leak.x, leak.y, leak.z, 0.0, 0.0, 0.0)
+            leak.drip(toWorld(options.exhaust))
         }
+
+        fuelLeak?.tick()
     }
 
     @ClientOnly
