@@ -20,7 +20,6 @@ import org.ageseries.libage.utils.addUnique
 import org.eln2.mc.FrictionNodeDescription
 import org.eln2.mc.NodeFrictionDescription
 import org.eln2.mc.client.render.FlwModels
-import org.eln2.mc.client.render.foundation.BasicPartVisual
 import org.eln2.mc.client.render.foundation.DummyBlockEntityRendererProvider
 import org.eln2.mc.client.render.foundation.FlwVisualizerRegistry.setPartVisualizer
 import org.eln2.mc.common.blocks.BlockRegistry.blockAndItem
@@ -203,13 +202,6 @@ object Eln2Kinetic : ContentModule() {
 
     override fun registerPartVisualizers() {
         registerJointVisualizers()
-
-        setPartVisualizer<DcMotorPart>(BASIC_DC_MOTOR_PART.part.get()) { ctx, part ->
-            BasicPartVisual(
-                ctx, part,
-                FlwModels.BASIC_DC_MOTOR
-            )
-        }
     }
 
     override fun registerBlockEntityRenderers(event: EntityRenderersEvent.RegisterRenderers) {
@@ -497,7 +489,7 @@ object Eln2Kinetic : ContentModule() {
         }
     }
 
-    val BASIC_DC_MOTOR_PART = partMemoizeBB("basic_dc_motor", 16.0, 13.0, 14.3) {
+    val BASIC_DC_MOTOR_PART = partMemoizeBB("basic_dc_motor", 16.0, 13.4, 16.0) {
         val soundOptions = DcMotorSoundOptions(
             Quantity(10.0, REVOLUTION_PER_SECOND),
             Quantity(12.0, KILO * WATT)

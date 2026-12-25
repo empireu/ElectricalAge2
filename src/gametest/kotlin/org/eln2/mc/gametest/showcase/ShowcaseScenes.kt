@@ -102,6 +102,7 @@ import org.eln2.mc.common.content.processing.FertilizerPlantBlockEntity
 import org.eln2.mc.common.content.processing.FractionatorDraw
 import org.eln2.mc.common.content.processing.PhaseChangeModuleBlockEntity
 import org.eln2.mc.common.content.vehicles.CarEntity
+import org.eln2.mc.common.content.vehicles.VehiclePartOptions
 import org.eln2.mc.common.content.vehicles.VehiclePose
 import org.eln2.mc.gametest.SECONDS_PER_TICK
 import org.eln2.mc.gametest.cellAs
@@ -1272,6 +1273,55 @@ object ShowcaseScenes {
         return@Scene null
     }
 
+    private val BASIC_DC_MOTOR = Scene(
+        "basic_dc_motor",
+        listOf(
+            Shot("back", Vec3(7.3, 1.7, 9.9), Vec3(5.5, 0.4, 8.4), 60),
+            Shot("front", Vec3(6.9, 1.4, 6.9), Vec3(5.5, 0.4, 8.3), 20),
+            Shot("joints", Vec3(6.4, 1.0, 6.2), Vec3(5.5, 0.45, 6.2), 20),
+            Shot("pipes", Vec3(3.3, 1.0, 6.2), Vec3(2.5, 0.45, 6.0), 20)
+        )
+    ) {
+        floor(12, 12)
+        poweredMotor(5, 8, 20.0)
+
+        for (z in 5..7) {
+            part(5, z, JOINT)
+        }
+
+        for (z in 4..8) {
+            level.setBlockAndUpdate(position(2, 0, z), Eln2ForgeFluids.FLUID_PIPE_BLOCK.block.get().defaultBlockState())
+        }
+
+        return@Scene null
+    }
+
+    private val FUEL_LEAK = Scene(
+        "fuel_leak",
+        listOf(
+            Shot("leaking", Vec3(6.6, 1.2, 0.8), Vec3(4.4, 0.2, 3.4), 160),
+            Shot("removed", Vec3(6.6, 1.2, 0.8), Vec3(4.4, 0.2, 3.4), 10) { minecraft ->
+                val vehicle = minecraft.level!!.entitiesForRendering().filterIsInstance<CarEntity>().single()
+
+                minecraft.singleplayerServer!!.execute {
+                    minecraft.singleplayerServer!!.allLevels.forEach { it.getEntity(vehicle.id)?.discard() }
+                }
+            }
+        )
+    ) {
+        floor(12, 12)
+
+        val buggy = checkNotNull(Eln2Vehicles.BUGGY_ENTITY.get().create(level))
+        val position = Vec3.atLowerCornerOf(position(0, 0, 0)).add(4.5, 0.0, 5.0)
+
+        buggy.moveTo(position.x, position.y, position.z, 0.0f, 0.0f)
+        buggy.tank.fill(FluidStack(Eln2ForgeFluids.DIESEL.get(), 1500), IFluidHandler.FluidAction.EXECUTE)
+        level.addFreshEntity(buggy)
+        buggy.damagePart(VehiclePartOptions.FUEL_TANK, 30.0)
+
+        return@Scene null
+    }
+
     private val VARIABLE_SPEED_MOTOR = Scene(
         "variable_speed_motor",
         listOf(
@@ -2362,6 +2412,8 @@ object ShowcaseScenes {
         STIRRED_REACTOR,
         STEAM_CRACKER,
         ARC_FURNACE,
+        BASIC_DC_MOTOR,
+        FUEL_LEAK,
         VARIABLE_SPEED_MOTOR,
         CONVEYOR_BELT,
         SORTING_BELT,

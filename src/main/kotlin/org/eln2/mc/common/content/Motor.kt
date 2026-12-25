@@ -2,11 +2,8 @@ package org.eln2.mc.common.content
 
 import kotlinx.serialization.Serializable
 import net.minecraft.nbt.CompoundTag
-import net.minecraft.network.FriendlyByteBuf
 import net.minecraftforge.registries.RegistryObject
 import org.ageseries.libage.data.*
-import org.ageseries.libage.mathematics.FramerateIndependentSmoother1d
-import org.ageseries.libage.mathematics.approxEq
 import org.ageseries.libage.sim.ConnectionParameters
 import org.ageseries.libage.sim.Pole
 import org.ageseries.libage.sim.ThermalMassDefinition
@@ -14,17 +11,11 @@ import org.ageseries.libage.sim.electrical.*
 import org.ageseries.libage.sim.kinetic.KineticMono
 import org.ageseries.libage.sim.kinetic.KineticNodeSet
 import org.eln2.mc.*
+import org.eln2.mc.client.render.FlwModels
+import org.eln2.mc.common.blocks.foundation.MultipartVisualizationContext
 import org.eln2.mc.common.cells.foundation.*
 import org.eln2.mc.common.content.modules.Eln2Kinetic
-import org.eln2.mc.common.network.serverToClient.ClientSidePacketHandlerBuilder
-import org.eln2.mc.common.parts.foundation.CellPart
 import org.eln2.mc.common.parts.foundation.PartCreateInfo
-import org.eln2.mc.common.parts.foundation.TickablePart
-import org.eln2.mc.common.sounds.foundation.SimpleLoopingMachineSoundInstance
-import org.eln2.mc.common.sounds.foundation.SimpleLoopingPartSoundInstance
-import org.eln2.mc.common.sounds.foundation.SoundInfo
-import org.eln2.mc.common.sounds.foundation.SoundInstanceTickEvent
-import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.integration.ComponentDisplayList
 import org.eln2.mc.mathematics.Base6Direction3dMask
 import kotlin.math.abs
@@ -217,8 +208,19 @@ class DcMotorCell(
         thermal.thermalBody.temperature
     }
 
+    val convertedPower: Quantity<Power>
+        get() = Quantity(abs(electrical.voltageSource.power))
+
     @Replicator
-    fun replicator(target: DcMotorPart) = MotorReplicator(5, target, kinetic, electrical)
+    fun kineticReplicator(target: InternalKineticStateConsumer) = InternalKineticReplicatorBehavior(
+        RotatingKineticState.accessor(kinetic.node),
+        target,
+        this,
+        kinetic.node::simulation
+    )
+
+    @Replicator
+    fun powerReplicator(target: PowerLoadConsumer) = PowerLoadReplicator(target) { !convertedPower }
 
     /**
      * Last applied torque, used for relaxation.
@@ -279,36 +281,6 @@ class DcMotorCell(
         lastAppliedTorque = tag.getDouble(LAST_APPLIED_TORQUE)
     }
 
-    class MotorReplicator(
-        val interval: Int,
-        val part: DcMotorPart,
-        val kinetic: DcMotorKineticObject,
-        val electrical: DcMotorElectricalObject
-    ) : ReplicatorBehavior {
-        var omegaEps = 1e-4
-        var powerEps = 0.1
-        private var replicatedAngularVelocity = 0.0
-        private var replicatedPower = 0.0
-
-        override fun subscribe(subscribers: SubscriberCollection<SimulationPhase>) {
-            subscribers.addSubscriber(
-                SubscriberOptions(interval, SimulationPhase.Post),
-                this::scan
-            )
-        }
-
-        private fun scan(dt: Double, subscriberPhase: SimulationPhase) {
-            val targetAngularVelocity = kinetic.node.angularVelocity
-            val targetPower = electrical.voltageSource.power
-
-            if(!targetAngularVelocity.approxEq(replicatedAngularVelocity, omegaEps) || !targetPower.approxEq(replicatedPower, powerEps)) {
-                replicatedAngularVelocity = targetAngularVelocity
-                replicatedPower = targetPower
-                part.replicate(targetAngularVelocity, targetPower)
-            }
-        }
-    }
-
     companion object {
         private const val LAST_APPLIED_TORQUE = "lastApplied"
     }
@@ -321,102 +293,21 @@ data class DcMotorSoundOptions(
 
 class DcMotorPart(
     ci: PartCreateInfo,
-    val soundOptions: DcMotorSoundOptions,
+    private val soundOptions: DcMotorSoundOptions,
     cellProvider: RegistryObject<CellProvider<DcMotorCell>>,
     pipelikeMask: Base6Direction3dMask
-) :
-    CellPart<DcMotorCell>(ci, cellProvider.get(), pipelikeMask),
-    TickablePart,
-    ComponentDisplay
-{
-    private val renderState = if(placement.level.isClientSide) RenderState() else null
+) : HummingRotorPart<DcMotorCell>(ci, cellProvider.get(), pipelikeMask, soundOptions.nominalPower) {
+    override val rotorState: RotatingKineticState
+        get() = RotatingKineticState.accessor(cell.kinetic.node).get()
 
-    private class RenderState {
-        var targetAngularVelocity = 0.0
-        var targetPower = 0.0
-
-        val angularVelocityInterpolator = FramerateIndependentSmoother1d(0.2)
-        val powerInterpolator = FramerateIndependentSmoother1d(0.25)
-
-        var kineticSound: SimpleLoopingPartSoundInstance<DcMotorPart>? = null
-        var electromagneticSound: SimpleLoopingMachineSoundInstance<DcMotorPart>? = null
-    }
-
-    override fun onAdded() {
-        if(placement.level.isClientSide) {
-            placement.multipart.addTicker(this)
-        }
-    }
+    override val electricalLoad get() = cell.convertedPower
 
     @ClientOnly
-    override fun setupPacketsOnClient(builder: ClientSidePacketHandlerBuilder) {
-        builder.withHandler<SyncPacket>(SyncPacket::deserialize) {
-            val state = renderState!!
-            state.targetAngularVelocity = abs(it.angularVelocity)
-            state.targetPower = abs(it.power)
-        }
-    }
+    override fun createShaftSound(angularVelocity: () -> Double) =
+        ShaftSound<RotorPart<DcMotorCell>>(this, soundOptions.nominalSpeed, Eln2Kinetic.MOTOR_KINETIC_SOUND, angularVelocity)
 
-    @ClientOnly
-    override fun clientTick() {
-        val state = renderState!!
-
-        if(state.kineticSound == null) {
-            state.kineticSound = SimpleLoopingPartSoundInstance(this, Eln2Kinetic.MOTOR_KINETIC_SOUND.get()).also {
-                it.events.registerHandler<SoundInstanceTickEvent> { e ->
-                    // Treat as the standard processing speed for machines, using a nominal speed as a baseline:
-                    state.angularVelocityInterpolator.update(state.targetAngularVelocity)
-                    it.soundInfo = SoundInfo.standardWithKineticScraping(
-                        state.angularVelocityInterpolator.value,
-                        !soundOptions.nominalSpeed
-                    )
-                }
-
-                it.registerOnAudioManager()
-            }
-        }
-
-        if(state.electromagneticSound == null) {
-            state.electromagneticSound = SimpleLoopingPartSoundInstance(this, Eln2Kinetic.MOTOR_ELECTROMAGNETIC_SOUND.get()).also {
-                it.events.registerHandler<SoundInstanceTickEvent> { e ->
-                    // Treat as the standard processing speed for machines, using a nominal speed as a baseline:
-                    state.powerInterpolator.update(state.targetPower)
-                    it.soundInfo = SoundInfo.electromagnetic(
-                        state.powerInterpolator.value,
-                        !soundOptions.nominalPower
-                    )
-                }
-
-                it.registerOnAudioManager()
-            }
-        }
-    }
-
-    @ServerOnly @OnSimulationThread
-    fun replicate(angularVelocity: Double, power: Double) {
-        sendBulkPacket(SyncPacket::serialize, SyncPacket(angularVelocity, power))
-    }
-
-    @ServerOnly
-    override fun onSyncSuggested() {
-        if(hasCell) {
-            replicate(cell.kinetic.node.angularVelocity, cell.electrical.voltageSource.power)
-        }
-    }
-
-    private data class SyncPacket(val angularVelocity: Double, val power: Double) {
-        companion object {
-            fun serialize(packet: SyncPacket, buffer: FriendlyByteBuf) {
-                buffer.writeDouble(packet.angularVelocity)
-                buffer.writeDouble(packet.power)
-            }
-
-            fun deserialize(buffer: FriendlyByteBuf) = SyncPacket(
-                buffer.readDouble(),
-                buffer.readDouble()
-            )
-        }
-    }
+    override fun createVisual(ctx: MultipartVisualizationContext) =
+        RotorPartVisual(ctx, this, FlwModels.BASIC_DC_MOTOR_BODY, FlwModels.BASIC_DC_MOTOR_ROTOR)
 
     override fun submitDisplay(builder: ComponentDisplayList) {
         builder.debugInIDE { "Back-EMF: ${cell.electrical.voltageSource.readouts.potential}" }

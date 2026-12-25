@@ -304,7 +304,8 @@ object FlwModels {
 
     //#region Motors and Generators
 
-    val BASIC_DC_MOTOR = partialBlock("motor/basic_dc_motor")
+    val BASIC_DC_MOTOR_BODY = partialBlock("basic_dc_motor/body")
+    val BASIC_DC_MOTOR_ROTOR = partialBlock("basic_dc_motor/rotor")
 
     //#endregion
 

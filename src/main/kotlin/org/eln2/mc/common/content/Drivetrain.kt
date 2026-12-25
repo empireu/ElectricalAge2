@@ -12,6 +12,7 @@ import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.sounds.SoundEvent
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.entity.BlockEntity
@@ -63,6 +64,7 @@ import kotlin.math.min
 class ShaftSound<P : Part>(
     private val part: P,
     private val nominalAngularVelocity: Quantity<AngularVelocity>,
+    private val event: RegistryObject<SoundEvent> = Eln2Kinetic.JOINT_SOUND,
     private val angularVelocity: () -> Double
 ) {
     private val smoother = FramerateIndependentSmoother1d(0.2)
@@ -73,7 +75,7 @@ class ShaftSound<P : Part>(
             return
         }
 
-        instance = SimpleLoopingPartSoundInstance(part, Eln2Kinetic.JOINT_SOUND.get()).also { sound ->
+        instance = SimpleLoopingPartSoundInstance(part, event.get()).also { sound ->
             sound.events.registerHandler<SoundInstanceTickEvent> {
                 smoother.update(abs(angularVelocity()))
                 sound.soundInfo = SoundInfo.standardWithKineticScraping(smoother.value, !nominalAngularVelocity)
@@ -244,14 +246,14 @@ abstract class RotorPart<C : Cell>(
     override val renderState: BasicKineticPart.RenderState?
         get() = renderStateImplementation
 
-    private val sound = if (placement.level.isClientSide) {
-        ShaftSound(this, ShaftSound.NOMINAL_ANGULAR_VELOCITY) { renderStateImplementation!!.angularVelocity }
-    }
-    else {
-        null
-    }
+    @ClientOnly
+    private val sound by lazy { createShaftSound { renderStateImplementation!!.angularVelocity } }
 
     abstract val rotorState: RotatingKineticState
+
+    @ClientOnly
+    protected open fun createShaftSound(angularVelocity: () -> Double) =
+        ShaftSound(this, ShaftSound.NOMINAL_ANGULAR_VELOCITY, angularVelocity = angularVelocity)
 
     override fun onAdded() {
         if (placement.level.isClientSide) {
@@ -261,7 +263,7 @@ abstract class RotorPart<C : Cell>(
 
     @ClientOnly
     override fun clientTick() {
-        sound!!.tick()
+        sound.tick()
     }
 
     @ClientOnly
