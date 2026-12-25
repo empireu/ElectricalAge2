@@ -71,15 +71,18 @@ import org.eln2.mc.common.content.TransporterBlockEntity
 import org.eln2.mc.common.content.TransporterDestination
 import org.eln2.mc.common.content.VoltageSourceCell
 import org.eln2.mc.common.content.modules.Eln2BasicComponents
+import org.eln2.mc.common.content.modules.Eln2Batteries
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2HeatGenerators
 import org.eln2.mc.common.content.modules.Eln2Ingredients
 import org.eln2.mc.common.content.modules.Eln2InventoryPower
 import org.eln2.mc.common.content.modules.Eln2Kinetic
+import org.eln2.mc.common.content.modules.Eln2Lights
 import org.eln2.mc.common.content.modules.Eln2Petroleum
 import org.eln2.mc.common.content.modules.Eln2PowerDevices
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.modules.Eln2Signal
+import org.eln2.mc.common.content.modules.Eln2Thermal
 import org.eln2.mc.common.content.modules.Eln2Tools
 import org.eln2.mc.common.content.modules.Eln2Vehicles
 import net.minecraftforge.registries.ForgeRegistries
@@ -786,6 +789,40 @@ object ShowcaseScenes {
     ) {
         floor(8, 8)
         bigBlock(3, 3, checkNotNull(ForgeRegistries.ITEMS.getValue(resource("grid_pass_pole"))))
+
+        return@Scene null
+    }
+
+    private val SMALL_DEVICES = Scene(
+        "small_devices",
+        listOf(
+            Shot("engine", Vec3(3.4, 0.8, 5.3), Vec3(2.5, 0.25, 4.5), 40),
+            Shot("engine_back", Vec3(1.6, 0.8, 3.7), Vec3(2.5, 0.25, 4.5), 10),
+            Shot("wiring", Vec3(7.0, 1.9, 7.2), Vec3(7.0, 0.1, 4.6), 10),
+            Shot("lights", Vec3(12.0, 1.7, 7.2), Vec3(12.0, 0.3, 4.6), 10),
+            Shot("poles", Vec3(6.0, 3.0, 16.0), Vec3(6.0, 1.7, 9.5), 10),
+            Shot("machines", Vec3(12.0, 2.6, 13.0), Vec3(12.0, 0.5, 9.5), 10)
+        )
+    ) {
+        floor(16, 14)
+        part(2, 4, Eln2Thermal.ELECTRICAL_HEAT_ENGINE_PART)
+
+        part(5, 4, Eln2Batteries.BATTERY_PART_12V)
+        part(6, 4, Eln2Signal.CURRENT_PROBE_PART)
+        part(7, 4, Eln2Signal.RELAY_PART)
+        part(8, 4, Eln2BasicComponents.SWITCH_PART)
+        part(9, 4, Eln2BasicComponents.VOLTAGE_SOURCE_PART)
+
+        part(11, 4, Eln2Lights.LIGHT_PART)
+        part(12, 4, Eln2Lights.SMALL_GARDEN_LIGHT)
+        part(13, 4, Eln2Lights.TALL_GARDEN_LIGHT)
+
+        bigBlock(4, 9, Eln2Kinetic.BASIC_WIND_TURBINE_BLOCK_ITEM.get())
+        bigBlock(7, 9, Eln2Lights.LAMP_POLE_BLOCK_ITEM.get())
+
+        bigBlock(10, 9, Eln2Processing.FURNACE_BLOCK.item.get())
+        bigBlock(12, 9, Eln2Processing.EXTRUDER_PRIMITIVE_KINETIC.blockAndItem.item.get())
+        bigBlock(14, 9, Eln2Processing.ROLLING_MACHINE_PRIMITIVE_KINETIC.blockAndItem.item.get())
 
         return@Scene null
     }
@@ -2537,6 +2574,7 @@ object ShowcaseScenes {
         FLASHLIGHT,
         HAND_TOOLS,
         GRID_POLE,
+        SMALL_DEVICES,
         ITEMS,
         CREATIVE_TABS,
         TOOLTIPS,
