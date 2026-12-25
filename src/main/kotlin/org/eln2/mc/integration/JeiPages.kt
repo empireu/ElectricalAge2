@@ -7,6 +7,7 @@ import net.minecraft.world.item.Items
 import net.minecraft.world.level.ItemLike
 import net.minecraft.world.level.material.Fluid
 import net.minecraftforge.fluids.FluidStack
+import org.ageseries.libage.data.Energy
 import org.ageseries.libage.data.JOULE
 import org.ageseries.libage.data.KELVIN
 import org.ageseries.libage.data.NEWTON_METER
@@ -17,6 +18,7 @@ import org.ageseries.libage.data.classify
 import org.eln2.mc.Eln2Config
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2Ingredients
+import org.eln2.mc.common.content.modules.Eln2Petroleum
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.processing.*
 import org.eln2.mc.common.fluids.foundation.FluidTransformationManager
@@ -491,6 +493,46 @@ class TreeExtractionPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : Reci
         page.fact(FactIcon.Time, "${formatDuration(shortest)} - ${formatDuration(longest)}", "time")
     }
 }
+
+object OilPumping
+
+class PumpingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<OilPumping>(
+    "pumping", OilPumping::class.java, guiHelper, machines, hasCatalysts = true, factRows = 2
+) {
+    override fun describe(recipe: OilPumping, page: PageContent) {
+        val options = Eln2Petroleum.PUMPJACK_OPTIONS
+
+        page.input(listOf(ItemStack(Eln2Petroleum.OIL_BEARING_ROCK.get())), note("oil_below"))
+        page.catalyst(ItemStack(Eln2Petroleum.WELL_CASING.item.get()), note("well_casing"))
+        page.output(Eln2ForgeFluids.CRUDE_OIL.get(), options.strokeVolume, note("wellhead"))
+        page.output(Eln2ForgeFluids.METHANE.get(), options.strokeVolume * options.gasPerOil, note("wellhead_side"))
+        page.fact(FactIcon.Shaft, options.shaftTurnsPerStroke.toString(), "turns_per_stroke")
+        page.fact(FactIcon.Torque, options.drillingTorque.classify(), "drilling_torque")
+        page.drillingEnergy(options.drillingEnergy(STONE_HARDNESS))
+    }
+}
+
+object GasExtraction
+
+class GasExtractionPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<GasExtraction>(
+    "gas_extraction", GasExtraction::class.java, guiHelper, machines, hasCatalysts = true, factRows = 2
+) {
+    override fun describe(recipe: GasExtraction, page: PageContent) {
+        val options = Eln2Petroleum.GAS_WELLHEAD_OPTIONS
+
+        page.input(listOf(ItemStack(Eln2Petroleum.GAS_BEARING_ROCK.get())), note("gas_below"))
+        page.catalyst(ItemStack(Eln2Petroleum.WELL_CASING.item.get()), note("well_casing"))
+        page.output(Eln2ForgeFluids.METHANE.get(), options.maxFlowRate)
+        page.fact(FactIcon.Rate, "%.0f mB/s".format(options.maxFlowRate), "gas_flow")
+        page.fact(FactIcon.Torque, options.drillingTorque.classify(), "drilling_torque")
+        page.drillingEnergy(options.drillingEnergy(STONE_HARDNESS))
+    }
+}
+
+private const val STONE_HARDNESS = 1.5
+
+private fun PageContent.drillingEnergy(joules: Double) =
+    fact(FactIcon.Energy, Quantity<Energy>(joules).classify(), "drilling_energy")
 
 object FertilizerProduction
 

@@ -12,6 +12,7 @@ import net.minecraft.client.Minecraft
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.RecipeManager
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
+import org.eln2.mc.common.content.modules.Eln2Petroleum
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.processing.AssemblerInventory
 import org.eln2.mc.common.content.processing.AssemblerMenu
@@ -144,6 +145,12 @@ class Eln2Jei : IModPlugin {
         Entry(
             LeadChamberPage(guiHelper, listOf(Eln2Processing.LEAD_CHAMBER_BLOCK.item.get()))
         ) { listOf(LeadChamberProcess) },
+        Entry(
+            PumpingPage(guiHelper, listOf(Eln2Petroleum.PUMPJACK_BLOCK_ITEM.get()))
+        ) { listOf(OilPumping) },
+        Entry(
+            GasExtractionPage(guiHelper, listOf(Eln2Petroleum.GAS_WELLHEAD_BLOCK_ITEM.get()))
+        ) { listOf(GasExtraction) },
         Entry(
             FertilizerPage(guiHelper, listOf(Eln2Processing.FERTILIZER_PLANT_BLOCK_ITEM.get()))
         ) { listOf(FertilizerProduction) },

@@ -1043,6 +1043,8 @@ object ShowcaseScenes {
             "cracking",
             "gas_treating",
             "crystal_pulling",
+            "pumping",
+            "gas_extraction",
             "arc_smelting",
             "vulcanizing",
             "burning",
