@@ -1008,27 +1008,25 @@ class SteamTurbineBlockEntity(pos: BlockPos, state: BlockState) :
     }
 
     class SteamTurbineOutputFluidHandler(val parent: SteamTurbineFluidHandler) : IThermalFluidHandler {
-        companion object {
-            private const val WATER_TANK = 0
-            private const val STEAM_TANK = 1
-        }
+        // Pipes choose their pump rate by the fluid in the first tank, so the fuller tank comes first:
+        private val isSteamFirst get() =
+            parent.outputSteam / SteamTurbineFluidHandler.OUTPUT_STEAM_CAPACITY >
+                parent.outputWater / SteamTurbineFluidHandler.OUTPUT_WATER_CAPACITY
 
         override fun getTanks() = 2
 
-        override fun getFractionalFluidInTank(tank: Int): FractionalFluidStack {
-            return when (tank) {
-                WATER_TANK -> FractionalFluidStack(parent.waterFluid, parent.outputWater)
-                STEAM_TANK -> FractionalFluidStack(parent.steamFluid, parent.outputSteam)
-                else -> FractionalFluidStack.EMPTY
-            }
+        private fun isSteamTank(tank: Int) = (tank == 0) == isSteamFirst
+
+        override fun getFractionalFluidInTank(tank: Int): FractionalFluidStack = when {
+            tank !in 0 until tanks -> FractionalFluidStack.EMPTY
+            isSteamTank(tank) -> FractionalFluidStack(parent.steamFluid, parent.outputSteam)
+            else -> FractionalFluidStack(parent.waterFluid, parent.outputWater)
         }
 
-        override fun getFractionalTankCapacity(tank: Int): Double {
-            return when (tank) {
-                WATER_TANK -> SteamTurbineFluidHandler.OUTPUT_WATER_CAPACITY
-                STEAM_TANK -> SteamTurbineFluidHandler.OUTPUT_STEAM_CAPACITY
-                else -> 0.0
-            }
+        override fun getFractionalTankCapacity(tank: Int): Double = when {
+            tank !in 0 until tanks -> 0.0
+            isSteamTank(tank) -> SteamTurbineFluidHandler.OUTPUT_STEAM_CAPACITY
+            else -> SteamTurbineFluidHandler.OUTPUT_WATER_CAPACITY
         }
 
         override fun getFluidInTank(tank: Int): FluidStack = getFractionalFluidInTank(tank).quantized()
@@ -1061,13 +1059,12 @@ class SteamTurbineBlockEntity(pos: BlockPos, state: BlockState) :
                 return null
             }
 
-            val fromWater = drainWaterThermal(maxDrain, action)
-
-            if (fromWater != null) {
-                return fromWater
+            return if (isSteamFirst) {
+                drainSteamThermal(maxDrain, action)
             }
-
-            return drainSteamThermal(maxDrain, action)
+            else {
+                drainWaterThermal(maxDrain, action) ?: drainSteamThermal(maxDrain, action)
+            }
         }
 
         private fun drainWaterThermal(amount: Double, action: IFluidHandler.FluidAction): ThermalFluidStack? {
@@ -1129,8 +1126,12 @@ class SteamTurbineBlockEntity(pos: BlockPos, state: BlockState) :
         }
     }
 
-    class SteamTurbineCoolingFluidHandler(val parent: SteamTurbineFluidHandler) : IFluidHandler {
+    class SteamTurbineCoolingFluidHandler(val parent: SteamTurbineFluidHandler) : IFractionalFluidHandler {
         override fun getTanks() = 1
+
+        override fun getFractionalFluidInTank(tank: Int) = FractionalFluidStack(Fluids.WATER, parent.coolingWater)
+
+        override fun getFractionalTankCapacity(tank: Int) = SteamTurbineFluidHandler.COOLING_WATER_CAPACITY
 
         override fun getFluidInTank(tank: Int) = FluidStack(Fluids.WATER, parent.coolingWater.toInt())
 
@@ -1152,6 +1153,32 @@ class SteamTurbineBlockEntity(pos: BlockPos, state: BlockState) :
 
             return accepted
         }
+
+        override fun fillFractional(resource: FractionalFluidStack, action: IFluidHandler.FluidAction): Double {
+            if (resource.fluid != Fluids.WATER) {
+                return 0.0
+            }
+
+            val accepted = min(
+                resource.amount,
+                SteamTurbineFluidHandler.COOLING_WATER_CAPACITY - parent.coolingWater
+            )
+
+            if (accepted < FractionalFluidStack.EPSILON) {
+                return 0.0
+            }
+
+            if (action == IFluidHandler.FluidAction.EXECUTE) {
+                parent.coolingWater += accepted
+            }
+
+            return accepted
+        }
+
+        override fun drainFractional(resource: FractionalFluidStack, action: IFluidHandler.FluidAction) =
+            FractionalFluidStack.EMPTY
+
+        override fun drainFractional(maxDrain: Double, action: IFluidHandler.FluidAction) = FractionalFluidStack.EMPTY
 
         override fun drain(resource: FluidStack, action: IFluidHandler.FluidAction): FluidStack = FluidStack.EMPTY
 

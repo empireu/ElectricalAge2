@@ -59,6 +59,27 @@ def shell(model, name, start, end, radius):
     model.box(f"{name}_rib", (start + 0.05, y + radius - wall - 0.06, z + half - 0.7), (end - 0.05, y + radius + 0.27, z + half + 0.1), FLANGE)
 
 
+def step(model, name, start, inner, outer):
+    """A ring that closes the casing where it gets wider, open towards the front like the shell."""
+    y, z = AXIS[1], AXIS[2]
+    half = outer * 0.4142
+    end = start + 0.4
+    sides = {
+        "top": ((y + inner, z - half), (y + outer, z + half)),
+        "bottom": ((y - outer, z - half), (y - inner, z + half)),
+        "back": ((y - half, z - outer), (y + half, z - inner)),
+        "front": ((y - half, z + inner), (y + half, z + outer)),
+    }
+
+    for order, (side, (low, high)) in enumerate(sides.items()):
+        inset = 0.012 * order
+        model.box(f"{name}_{side}", (start + inset, *low), (end - inset, *high), FLANGE)
+
+        if side != "top":
+            inset += 0.048
+            model.box(f"{name}_{side}_corner", (start + inset, *low), (end - inset, *high), FLANGE, ("x", 45, (0, y, z)))
+
+
 def body(texture):
     model = Model(texture)
     model.box("bed", (1, 0, 1.5), (31, 1.2, 22.5), FRAME)
@@ -70,17 +91,13 @@ def body(texture):
     for index, (start, end, radius) in enumerate(SECTIONS):
         shell(model, f"section_{index}", start, end, radius)
 
-    for name, x, radius in (("inlet_wall", 7.6, 5.7), ("step_low", 13.0, 7.2), ("step_high", 17.0, 9.6), ("exhaust_wall", 24.2, 9.6)):
+    step(model, "step_low", 13.0, 4.6, 7.2)
+    step(model, "step_high", 17.0, 6.2, 9.6)
+
+    for name, x, radius in (("inlet_wall", 7.6, 5.7), ("exhaust_wall", 24.2, 9.6)):
         rings = [(1.6, 0.35), (2.2, 1.1), (radius - 0.9, 0.9), (radius, 1.1)]
         face = m.radial(AXIS, "x", rings, (84, 104, 114), rim=FLANGE)
-
-        if name.startswith("step"):
-            back = radius * 0.4142
-            model.box(f"{name}_top", (x, AXIS[1] + radius - 2, AXIS[2] - back), (x + 0.4, AXIS[1] + radius, AXIS[2] + back), FLANGE)
-            model.box(f"{name}_back", (x, AXIS[1] - back, AXIS[2] - radius), (x + 0.4, AXIS[1] + back, AXIS[2] - radius + 2), FLANGE)
-            model.box(f"{name}_front", (x, AXIS[1] - back, AXIS[2] + radius - 2), (x + 0.4, AXIS[1] + back, AXIS[2] + radius), FLANGE)
-        else:
-            model.drum(name, AXIS, radius, x, x + 0.6, face, axis="x", sides=8)
+        model.drum(name, AXIS, radius, x, x + 0.6, face, axis="x", sides=8)
 
     for name, x in (("west", 2.2), ("east", 26.4)):
         model.box(f"pedestal_{name}", (x, 1.2, 8.2), (x + 3.6, 11, 15.8), FRAME, share="pedestal")

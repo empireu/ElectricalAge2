@@ -564,6 +564,18 @@ object SteamTurbineGameTests {
             "The cooling water port took $coolingWater mB"
         }
 
+        handler.coolingWater = 199.5
+
+        checkClose(
+            0.5,
+            handler.coolingHandler.fillFractional(
+                FractionalFluidStack(Fluids.WATER, 0.8),
+                IFluidHandler.FluidAction.EXECUTE
+            ),
+            1e-9,
+            "Fraction of cooling water accepted"
+        )
+
         checkClose(FULL_INPUT, handler.inputSteam, 1e-9, "Input is limited by its capacity")
 
         handler.outputWater = 10.0
@@ -575,6 +587,18 @@ object SteamTurbineGameTests {
         checkClose(4.0, drained.packet.amount, 1e-9, "Water drained")
         checkClose(320.0, drained.temperature, 1e-9, "Temperature of the drained water")
         checkClose(6.0, handler.outputWater, 1e-9, "Water left")
+
+        handler.addExhaust(0.0, 12000.0, 380.0)
+
+        checkThat(handler.outputHandler.getFluidInTank(0).fluid == STEAM) {
+            "The fuller tank does not come first"
+        }
+
+        val exhaust = handler.outputHandler.drainThermal(100.0, IFluidHandler.FluidAction.EXECUTE)
+            ?: gameTestFail("No exhaust steam drained from the output")
+
+        checkThat(exhaust.packet.fluid == STEAM) { "The output gave ${exhaust.packet.fluid} first" }
+        checkClose(100.0, exhaust.packet.amount, 1e-9, "Exhaust steam drained")
         helper.succeed()
     }
 

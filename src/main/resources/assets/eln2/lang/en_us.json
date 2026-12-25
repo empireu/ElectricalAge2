@@ -37,7 +37,7 @@
 
     "handbook.eln2.steam.title": "Steam Power",
     "handbook.eln2.steam.1": "A pressure boiler makes high-pressure steam, which does far more work than plain steam.\n\nPut fuel burners along its two long sides. Water goes in at the back, steam comes out on top.",
-    "handbook.eln2.steam.2": "A steam turbine makes up to 200 kW at 1000 turns per minute. That takes 8 fuel burners at 830 C.\n\nPipe its water back into the boiler, and give it cooling water at the front.\n\nPut an alternator on each end of its shaft.",
+    "handbook.eln2.steam.2": "A steam turbine makes up to 200 kW at 1000 turns per minute. That takes 8 fuel burners at 830 C.\n\nPipe its water back into the boiler. Cooling water goes in at the front, through its own pipe.\n\nPut an alternator on each end of its shaft.",
     "handbook.eln2.steam.3": "Never let a hot boiler run dry. Its tubes glow, and cold water makes them burst. Let them cool down first.\n\nThe fuller the boiler, the larger the explosion.\n\nA comparator at its front reads the water level.",
 
     "handbook.eln2.metals.title": "Metals",

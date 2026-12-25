@@ -32,10 +32,10 @@ import org.eln2.mc.common.fluids.foundation.IThermalFluidHandler
 object PressureBoilerGameTests {
     private val POSITION = arenaPosition(4, 10)
     private val TURBINE_POSITION = arenaPosition(10, 8)
+    private val COOLING_TANK_POSITION = arenaPosition(11, 10)
     private val EXECUTE = IFluidHandler.FluidAction.EXECUTE
     private const val BOILING_POINT = 523.15
     private const val GLOWING = 1000.0
-    private const val INLET_CAPACITY = SteamTurbineBlockEntity.SteamTurbineFluidHandler.INPUT_STEAM_CAPACITY
 
     private fun GameTestHelper.placeBoiler(): PressureBoilerBlockEntity {
         placeBigBlockFacingNorth(POSITION, Eln2SteamTurbine.PRESSURE_BOILER_BLOCK_ITEM.get())
@@ -52,6 +52,26 @@ object PressureBoilerGameTests {
 
     private fun GameTestHelper.feedPort() = portAt(POSITION.north(4), Direction.NORTH) as? IThermalFluidHandler
         ?: gameTestFail("There is no feed port at the back")
+
+    private fun GameTestHelper.placePipes(vararg positions: BlockPos) = positions.forEach {
+        setBlock(it, Eln2ForgeFluids.FLUID_PIPE_BLOCK.block.get())
+    }
+
+    private fun GameTestHelper.pipeThePlant() {
+        placePipes(*(4..8).map { arenaPosition(it, 8).above(3) }.toTypedArray())
+        placePipes(*(0..3).map { arenaPosition(8, 7).above(it) }.toTypedArray())
+
+        placePipes(arenaPosition(13, 7), arenaPosition(13, 6))
+        placePipes(*(4..13).map { arenaPosition(it, 5) }.toTypedArray())
+
+        setBlock(COOLING_TANK_POSITION.below(), Blocks.STONE)
+        placeCellBlock(COOLING_TANK_POSITION, Eln2ForgeFluids.IRON_TANK.blockAndItem.block.get())
+        placePipes(COOLING_TANK_POSITION.north())
+
+        val tank = portAt(COOLING_TANK_POSITION, Direction.UP) ?: gameTestFail("There is no cooling water tank")
+
+        tank.fill(FluidStack(Fluids.WATER, 2000), EXECUTE)
+    }
 
     private fun GameTestHelper.steamPort() = portAt(POSITION.north(2).above(2), Direction.UP) as? IThermalFluidHandler
         ?: gameTestFail("There is no steam port on top")
@@ -191,10 +211,8 @@ object PressureBoilerGameTests {
 
     @GameTest(template = ARENA, timeoutTicks = 1500, batch = LONG_BATCH)
     @JvmStatic
-    fun eightBurnersRunTheTurbineAtFullPower(helper: GameTestHelper) {
+    fun eightBurnersRunTheTurbineAtFullPowerThroughPipes(helper: GameTestHelper) {
         val boiler = helper.placeBoiler()
-        val feed = helper.feedPort()
-        val steam = helper.steamPort()
 
         val burners = listOf(POSITION.east(2), POSITION.west(2)).flatMap { side ->
             (0..3).map { distance ->
@@ -225,8 +243,9 @@ object PressureBoilerGameTests {
             }
         }
 
-        feed.fillWater(1000.0, BOILING_POINT)
+        helper.feedPort().fillWater(1000.0, BOILING_POINT)
         boiler.heatTo(700.0)
+        helper.pipeThePlant()
 
         helper.startSequence()
             .thenExecuteFor(1200) {
@@ -235,17 +254,6 @@ object PressureBoilerGameTests {
                 }
 
                 turbine.cell.graph.runSuspended {
-                    val fluids = turbine.fluidHandler
-
-                    steam.drainThermal(INLET_CAPACITY - fluids.inputSteam, EXECUTE)?.also {
-                        fluids.inputHandler.fillThermal(it.packet, OptionalDouble.wrap(it.temperature), EXECUTE)
-                    }
-
-                    fluids.outputHandler.drainThermal(100.0, EXECUTE)?.also {
-                        feed.fillThermal(it.packet, OptionalDouble.wrap(it.temperature), EXECUTE)
-                    }
-
-                    fluids.coolingHandler.fill(FluidStack(Fluids.WATER, 200), EXECUTE)
                     turbine.cell.kinetic.node.angularVelocity =
                         !Eln2SteamTurbine.STEAM_TURBINE_MODEL.ratedAngularVelocity
                 }
@@ -255,14 +263,18 @@ object PressureBoilerGameTests {
                 val heat = burners.sumOf { !it.cell.heatOutput }
 
                 LOG.info(
-                    "STEAM PLANT {} W from {} W of heat, {} mB/s of steam at {} K, tubes {}, water {} mB, {}",
+                    "STEAM PLANT {} W from {} W of heat, {} mB/s of steam at {} K, tubes {}, water {} mB, {}, " +
+                        "inlet {} mB, outlet {} mB, cooling water {} mB",
                     power, heat, turbine.cell.steamFlow, turbine.fluidHandler.inputTemperature,
-                    boiler.cell.temperature, boiler.drum.water, boiler.status
+                    boiler.cell.temperature, boiler.drum.water, boiler.status, turbine.fluidHandler.inputSteam,
+                    turbine.fluidHandler.outputWater, turbine.fluidHandler.coolingWater
                 )
 
                 checkClose(200e3, power, 25e3, "Shaft power")
                 checkThat(power < heat * 0.33) { "$power W from $heat W is too good" }
                 checkThat(boiler.drum.water > 900.0) { "The water does not come back, ${boiler.drum.water} mB left" }
+                checkThat(turbine.fluidHandler.outputWater < 10.0) { "Water backs up in the turbine" }
+                checkThat(turbine.fluidHandler.coolingWater > 150.0) { "The cooling water does not arrive" }
                 checkThat(boiler.status in listOf(PressureBoilerStatus.Boiling, PressureBoilerStatus.Venting)) {
                     "The status is ${boiler.status}"
                 }
