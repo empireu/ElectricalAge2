@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "eln2:ball_bearing"
+    },
+    "H": {
+      "item": "eln2:pipe_heat_exchange_assembly"
+    },
+    "I": {
+      "item": "eln2:impeller"
+    },
+    "L": {
+      "tag": "forge:plates/lead"
+    },
+    "P": {
+      "tag": "forge:plates/steel"
+    },
+    "S": {
+      "item": "eln2:steel_shaft"
+    },
+    "T": {
+      "item": "eln2:iron_tank"
+    }
+  },
+  "pattern": [
+    "BSH",
+    "PTP",
+    "LIL"
+  ],
+  "result": {
+    "item": "eln2:stirred_reactor"
+  },
+  "show_notification": true
+}

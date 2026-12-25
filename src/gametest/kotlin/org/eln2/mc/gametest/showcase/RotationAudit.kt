@@ -69,6 +69,7 @@ object RotationAudit {
         block("pumpjack") { Eln2Petroleum.PUMPJACK_BLOCK_ITEM.get() },
         block("diesel_engine") { Eln2Petroleum.DIESEL_ENGINE_BLOCK_ITEM.get() },
         block("crucible_furnace") { Eln2Processing.CRUCIBLE_FURNACE_BLOCK.item.get() },
+        block("stirred_reactor") { Eln2Processing.STIRRED_REACTOR_BLOCK.item.get() },
         block("diamond_press") { Eln2Processing.DIAMOND_PRESS_BLOCK_ITEM.get() },
         block("crusher") { Eln2Processing.CRUSHER_PRIMITIVE_KINETIC.blockAndItem.item.get() }
     )

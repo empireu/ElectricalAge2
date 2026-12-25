@@ -339,6 +339,8 @@ object Eln2Ingredients : ContentModule() {
     val LENS = itemDefault("lens")
     val BLOWER = itemDefault("blower")
     val CARBIDE_LAMP = itemDefault("carbide_lamp")
+    val PHENOLIC_RESIN = itemDefault("phenolic_resin")
+    val BAKELITE = itemDefault("bakelite")
     val STEEL_FRAME = itemDefault("steel_frame")
     val PRESSURE_VESSEL = itemDefault("pressure_vessel")
     val LAMINATED_CORE = itemDefault("laminated_core")

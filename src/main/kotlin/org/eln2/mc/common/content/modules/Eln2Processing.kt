@@ -266,6 +266,11 @@ object Eln2Processing : ContentModule() {
         )
 
         VisualizerRegistry.setVisualizer(
+            STIRRED_REACTOR_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::StirredReactorBlockEntityVisual) { true }
+        )
+
+        VisualizerRegistry.setVisualizer(
             HEAVY_ASSEMBLY_STATION_BLOCK_ENTITY.get(),
             SimpleBlockEntityVisualizer(::HeavyAssemblyStationBlockEntityVisual) { true }
         )
@@ -324,6 +329,11 @@ object Eln2Processing : ContentModule() {
 
         event.registerBlockEntityRenderer(
             CRUCIBLE_FURNACE_BLOCK_ENTITY.get(),
+            DummyBlockEntityRendererProvider()
+        )
+
+        event.registerBlockEntityRenderer(
+            STIRRED_REACTOR_BLOCK_ENTITY.get(),
             DummyBlockEntityRendererProvider()
         )
 
@@ -449,6 +459,7 @@ object Eln2Processing : ContentModule() {
         MenuScreens.register(ARC_FURNACE_MENU.get(), ::ArcFurnaceScreen)
         MenuScreens.register(ASSEMBLER_MENU.get(), ::AssemblerScreen)
         MenuScreens.register(HEAVY_ASSEMBLY_STATION_MENU.get(), ::HeavyAssemblyStationScreen)
+        MenuScreens.register(STIRRED_REACTOR_MENU.get(), ::StirredReactorScreen)
     }
 
     //#region Coking
@@ -1218,6 +1229,54 @@ object Eln2Processing : ContentModule() {
     val CRUCIBLE_FURNACE_MENU = menu("crucible_furnace", ::CrucibleFurnaceMenu)
 
     val CRUCIBLE_FURNACE_SOUND = soundEventVariableRange("crucible_furnace")
+
+    //#endregion
+
+    //#region Stirred Reactor
+
+    val REACTING_RECIPE = RecipeRegistry.register<ReactingRecipe>("reacting") {
+        ReactingRecipe.Serializer(it)
+    }
+
+    val STIRRED_REACTOR_OPTIONS = StirredReactorOptions(
+        node = FrictionNodeDescription(
+            Quantity(0.4, KILOGRAM_METER2),
+            0.01,
+            Quantity(0.2, NEWTON_METER),
+            Quantity(0.4, NEWTON_METER)
+        ),
+        ratedAngularVelocity = Quantity(3.0, REVOLUTION_PER_SECOND),
+        stirringTorque = Quantity(12.0, NEWTON_METER),
+        maxTorque = Quantity(1500.0, NEWTON_METER),
+        breakdownAngularVelocity = Quantity(30.0, REVOLUTION_PER_SECOND),
+        vessel = ThermalMassDefinition(
+            ChemicalElement.Iron.asMaterial,
+            mass = Quantity(40.0, KILOGRAM)
+        ),
+        leakage = ConnectionParameters(conductance = Quantity(3.0, WATT_PER_KELVIN)),
+        breakdownTemperature = Quantity(1100.0, KELVIN),
+        minimumStirring = 0.2,
+        tankCapacity = 4000
+    )
+
+    val STIRRED_REACTOR_CELL = cellMemoize("stirred_reactor") {
+        val kineticMap = monopolarMapPlanar(Base6Direction3d.Front)
+        val thermalMap = monopolarMapPlanar(Base6Direction3dMask.LEFT + Base6Direction3dMask.RIGHT)
+
+        CellFactory {
+            StirredReactorCell(it, kineticMap, thermalMap, STIRRED_REACTOR_OPTIONS)
+        }
+    }
+
+    val STIRRED_REACTOR_BLOCK = blockAndItem("stirred_reactor", ::StirredReactorBlock).withSelfDrop()
+
+    val STIRRED_REACTOR_BLOCK_ENTITY = blockEntityOnly(
+        "stirred_reactor", STIRRED_REACTOR_BLOCK, ::StirredReactorBlockEntity
+    )
+
+    val STIRRED_REACTOR_MENU = menu("stirred_reactor", ::StirredReactorMenu)
+
+    val STIRRED_REACTOR_SOUND = soundEventVariableRange("stirred_reactor")
 
     //#endregion
 

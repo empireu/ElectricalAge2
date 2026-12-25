@@ -1,0 +1,22 @@
+{
+  "type": "eln2:reacting",
+  "duration": 6.0,
+  "inputFluids": [
+    {
+      "amount": 5,
+      "fluid": "eln2:phenol"
+    },
+    {
+      "amount": 5,
+      "fluid": "eln2:formaldehyde"
+    }
+  ],
+  "maxTemperature": 400.0,
+  "minTemperature": 350.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 4,
+    "item": "eln2:phenolic_resin"
+  },
+  "releasedHeat": 1500.0
+}

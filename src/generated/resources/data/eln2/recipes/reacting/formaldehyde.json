@@ -1,0 +1,22 @@
+{
+  "type": "eln2:reacting",
+  "catalyst": {
+    "item": "eln2:copper_coil"
+  },
+  "duration": 5.0,
+  "inputFluids": [
+    {
+      "amount": 10,
+      "fluid": "eln2:methanol"
+    }
+  ],
+  "maxTemperature": 720.0,
+  "minTemperature": 570.0,
+  "outputFluids": [
+    {
+      "amount": 10,
+      "fluid": "eln2:formaldehyde"
+    }
+  ],
+  "releasedHeat": 6000.0
+}

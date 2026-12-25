@@ -218,6 +218,14 @@
             }
         ]
     },
+    "stirred_reactor": {
+        "sounds": [
+            {
+                "name": "eln2:stirred_reactor/stirred_reactor",
+                "stream": false
+            }
+        ]
+    },
     "welding": {
         "sounds": [
             {

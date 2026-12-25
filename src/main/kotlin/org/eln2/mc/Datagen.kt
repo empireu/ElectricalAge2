@@ -25,11 +25,17 @@ import net.minecraftforge.common.data.ExistingFileHelper
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.registries.ForgeRegistries
 import org.ageseries.libage.data.CELSIUS
+import org.ageseries.libage.data.JOULE
+import org.ageseries.libage.data.KELVIN
+import org.ageseries.libage.data.KILO
 import org.ageseries.libage.data.Quantity
+import org.ageseries.libage.data.SECOND
 import org.eln2.mc.common.content.modules.*
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids.requireBottle
 import org.eln2.mc.common.content.modules.world.Eln2Ores
 import org.eln2.mc.common.content.processing.AlloyingRecipe
+import org.eln2.mc.common.content.processing.ReactingRecipe
+import org.eln2.mc.common.content.processing.ReactionConditions
 import org.eln2.mc.common.content.processing.BurningRecipe
 import org.eln2.mc.common.content.processing.HydrogenReductionRecipe
 import org.eln2.mc.common.content.processing.NonSeparatedAqueousElectrolysisRecipe
@@ -2414,6 +2420,52 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
         LOG.info("Generated manual recipes.")
     }
 
+    private fun buildReactingRecipes(pWriter: Consumer<FinishedRecipe?>) {
+        fun reacting(minTemperature: Double, maxTemperature: Double, releasedHeat: Double, duration: Double) =
+            ReactingRecipe.Builder(Eln2Processing.REACTING_RECIPE)
+                .withConditions(
+                    ReactionConditions(
+                        Quantity(minTemperature, KELVIN),
+                        Quantity(maxTemperature, KELVIN),
+                        Quantity(releasedHeat, KILO * JOULE),
+                        Quantity(duration, SECOND)
+                    )
+                )
+                .unlockedBy("has_stirred_reactor", has(Eln2Processing.STIRRED_REACTOR_BLOCK.item.get()))
+
+        reacting(570.0, 720.0, 6.0, 5.0)
+            .withInput(FluidStack(Eln2ForgeFluids.METHANOL.get(), 10))
+            .withCatalyst(Ingredient.of(Eln2Ingredients.COPPER_COIL.get()))
+            .withOutput(FluidStack(Eln2ForgeFluids.FORMALDEHYDE.get(), 10))
+            .save(pWriter, resource("reacting/formaldehyde"))
+
+        reacting(330.0, 380.0, 1.0, 5.0)
+            .withInput(FluidStack(Eln2ForgeFluids.CREOSOTE.get(), 10))
+            .withInput(FluidStack(Eln2ForgeFluids.SODIUM_HYDROXIDE_SOLUTION.get(), 5))
+            .withOutput(FluidStack(Eln2ForgeFluids.PHENOL.get(), 5))
+            .save(pWriter, resource("reacting/phenol"))
+
+        reacting(350.0, 400.0, 1.5, 6.0)
+            .withInput(FluidStack(Eln2ForgeFluids.PHENOL.get(), 5))
+            .withInput(FluidStack(Eln2ForgeFluids.FORMALDEHYDE.get(), 5))
+            .withOutput(ItemStack(Eln2Ingredients.PHENOLIC_RESIN.get(), 4))
+            .save(pWriter, resource("reacting/phenolic_resin"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.STIRRED_REACTOR_BLOCK.item.get())
+            .pattern("BSH")
+            .pattern("PTP")
+            .pattern("LIL")
+            .define('B', Eln2Ingredients.BALL_BEARING.get())
+            .define('S', Eln2Ingredients.STEEL_SHAFT.get())
+            .define('H', Eln2Ingredients.PIPE_HEAT_EXCHANGE_ASSEMBLY.get())
+            .define('P', taggedIngredient(Eln2Ingredients.STEEL_PLATE.get()))
+            .define('T', Eln2ForgeFluids.IRON_TANK.blockAndItem.item.get())
+            .define('L', taggedIngredient(Eln2Ingredients.LEAD_PLATE.get()))
+            .define('I', Eln2Ingredients.IMPELLER.get())
+            .unlockedBy("has_impeller", has(Eln2Ingredients.IMPELLER.get()))
+            .save(pWriter, resource("crafting/stirred_reactor"))
+    }
+
     private fun buildWeldingRecipes(pWriter: Consumer<FinishedRecipe?>) {
         fun welding(output: Item, count: Int, seconds: Int, vararg inputs: Pair<Item, Int>) {
             val builder = AlloyingRecipe.Builder(Eln2Processing.WELDING_RECIPE)
@@ -2856,6 +2908,7 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
         buildArcSmeltingRecipes(pWriter)
         buildSteelPartRecipes(pWriter)
         buildWeldingRecipes(pWriter)
+        buildReactingRecipes(pWriter)
 
         BurningRecipe.Builder(Eln2Processing.BURNING_RECIPE)
             .withInput(Eln2WeightedItemIngredient(Ingredient.of(Eln2ConventionTags.DUST_SULFUR), 1))

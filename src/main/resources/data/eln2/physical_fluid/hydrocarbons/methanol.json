@@ -1,0 +1,9 @@
+{
+    "forgeFluid": "eln2:methanol",
+    "specificHeatCapacity": 2000.0,
+    "density": 0.79,
+    "isGaseous": false,
+    "mixabilityTags": [
+        "methanol_miscible"
+    ]
+}

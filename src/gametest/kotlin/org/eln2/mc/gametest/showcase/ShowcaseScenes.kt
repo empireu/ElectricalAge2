@@ -91,6 +91,7 @@ import org.eln2.mc.common.content.processing.DiamondPressInventory
 import org.eln2.mc.common.content.processing.ArcFurnaceInventory
 import org.eln2.mc.common.content.processing.CrucibleFurnaceBlockEntity
 import org.eln2.mc.common.content.processing.HeavyAssemblyStationBlockEntity
+import org.eln2.mc.common.content.processing.StirredReactorBlockEntity
 import org.eln2.mc.common.content.processing.AssemblerBlock
 import org.eln2.mc.common.content.processing.AssemblerBlockEntity
 import org.eln2.mc.common.content.processing.AssemblerInventory
@@ -1030,6 +1031,7 @@ object ShowcaseScenes {
             "alloying",
             "crucible",
             "welding",
+            "reacting",
             "arc_smelting",
             "vulcanizing",
             "burning",
@@ -2088,6 +2090,45 @@ object ShowcaseScenes {
         }
     }
 
+    private var stirredReactorPosition = BlockPos.ZERO
+
+    private val STIRRED_REACTOR = Scene(
+        "stirred_reactor",
+        listOf(
+            Shot("empty", Vec3(5.9, 1.7, 6.6), Vec3(4.5, 0.6, 4.5), 40),
+            Shot("reacting", Vec3(5.9, 1.7, 6.6), Vec3(4.5, 0.6, 4.5), 120),
+            Shot("window", Vec3(4.3, 0.9, 6.1), Vec3(4.5, 0.5, 4.5), 10),
+            Shot("gearbox", Vec3(6.2, 1.9, 2.6), Vec3(4.5, 0.6, 4.2), 10),
+            Shot("menu", Vec3(5.9, 1.7, 6.6), Vec3(4.5, 0.6, 4.5), 20) { useBlock(it, stirredReactorPosition) }
+        )
+    ) {
+        floor(9, 9)
+        bigBlock(4, 4, Eln2Processing.STIRRED_REACTOR_BLOCK.item.get())
+
+        stirredReactorPosition = position(4, 0, 4)
+
+        val reactor = level.getBlockEntity(stirredReactorPosition) as StirredReactorBlockEntity
+        val crank = part(4, 3, Eln2Kinetic.HAND_CRANK_PART, FacingDirection.SOUTH).cellAs<HandCrankCell>()
+
+        var ticks = 0
+
+        return@Scene {
+            if (ticks++ == 50) {
+                listOf(Eln2ForgeFluids.PHENOL.get(), Eln2ForgeFluids.FORMALDEHYDE.get()).forEach {
+                    reactor.tanks.pipeHandler.fill(FluidStack(it, 2600), IFluidHandler.FluidAction.EXECUTE)
+                }
+
+                reactor.cell.graph.runSuspended {
+                    reactor.cell.thermal.thermalBody.temperature = Quantity(375.0, KELVIN)
+                }
+            }
+
+            if (ticks > 50) {
+                crank.push(false)
+            }
+        }
+    }
+
     private var heavyAssemblyStationPosition = BlockPos.ZERO
 
     private val HEAVY_ASSEMBLY_STATION = Scene(
@@ -2203,6 +2244,7 @@ object ShowcaseScenes {
         TRANSPORTER,
         CRUCIBLE_FURNACE,
         HEAVY_ASSEMBLY_STATION,
+        STIRRED_REACTOR,
         ARC_FURNACE,
         VARIABLE_SPEED_MOTOR,
         CONVEYOR_BELT,

@@ -229,6 +229,22 @@ def carbide_lamp():
     ], **STEEL_PIXELS, **BRASS_PIXELS, f="fca32a", w="fff6c4")
 
 
+@part_icon("phenolic_resin")
+def phenolic_resin():
+    grains = [((-3.4, -2.6, 0), (3.2, 2.6, 3.0)), ((3.0, -2.8, 1.0), (3.4, 2.4, 2.8)), ((0.2, 1.4, 0), (3.6, 3.0, 3.0)),
+              ((-4.6, 1.6, -1), (1.7, 1.5, 1.6)), ((4.6, 2.2, -1), (1.8, 1.6, 1.6))]
+    return render(*(Solid(ball(radii), AMBER, center=center, gloss=0.7, shade=speckle(index, 0.12)) for index, (center, radii) in enumerate(grains)))
+
+
+@part_icon("bakelite")
+def bakelite():
+    brown = ramp("120504", "27100a", "3f1a10", "5a2818", "7c3c26", "c98c6c")
+    return render(
+        Solid(box((6.4, 1.5, 4.4), 0.5), brown, frame=ISO, center=(0, -2.2, 0), gloss=0.8),
+        Solid(box((6.4, 1.5, 4.4), 0.5), brown, frame=ISO, center=(0, 1.6, 0), gloss=0.8)
+    )
+
+
 @part_icon("laminated_core")
 def laminated_core():
     return pixels([

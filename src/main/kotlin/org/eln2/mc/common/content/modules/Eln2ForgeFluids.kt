@@ -612,6 +612,53 @@ object Eln2ForgeFluids : ContentModule() {
         withChemicalBottle()
     }
 
+    val WOOD_GAS = basicForgeFluid("wood_gas") {
+        tintColor = MyColor(140, 196, 178, 150)
+        properties {
+            FluidType.Properties.create()
+                .density(-500)
+                .viscosity(100)
+        }
+
+        withTranslucentLayer()
+    }
+
+    val METHANOL = basicForgeFluid("methanol") {
+        tintColor = MyColor(150, 206, 226, 240)
+        properties {
+            FluidType.Properties.create()
+                .density(790)
+                .viscosity(600)
+        }
+
+        withTranslucentLayer()
+        withChemicalBottle()
+    }
+
+    val FORMALDEHYDE = basicForgeFluid("formaldehyde") {
+        tintColor = MyColor(170, 226, 236, 196)
+        properties {
+            FluidType.Properties.create()
+                .density(1090)
+                .viscosity(900)
+        }
+
+        withTranslucentLayer()
+        withChemicalBottle()
+    }
+
+    val PHENOL = basicForgeFluid("phenol") {
+        tintColor = MyColor(205, 226, 150, 128)
+        properties {
+            FluidType.Properties.create()
+                .density(1070)
+                .viscosity(1500)
+        }
+
+        withTranslucentLayer()
+        withChemicalBottle()
+    }
+
     val HHO_GAS = basicForgeFluid("hho_gas") {
         tintColor = MyColor(100, 220, 220, 255)
         properties {

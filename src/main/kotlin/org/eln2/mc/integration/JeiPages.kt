@@ -105,6 +105,34 @@ class CruciblePage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage
     }
 }
 
+class ReactingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<ReactingRecipe>(
+    "reacting", ReactingRecipe::class.java, guiHelper, machines, rows = 2, hasCatalysts = true, factRows = 2
+) {
+    override fun describe(recipe: ReactingRecipe, page: PageContent) {
+        val conditions = recipe.conditions
+
+        recipe.inputFluids.forEach { page.input(it) }
+
+        if (!recipe.inputItem.isEmpty) {
+            page.input(recipe.inputItem.items.map { it.copyWithCount(recipe.inputCount) })
+        }
+
+        if (!recipe.catalyst.isEmpty) {
+            page.catalyst(recipe.catalyst, note("not_consumed"))
+        }
+
+        recipe.outputFluids.forEach { page.output(it) }
+        page.output(recipe.outputItem)
+        page.time(!conditions.duration, "time_full_speed")
+        page.fact(FactIcon.Energy, conditions.releasedHeat.classify(), "released_heat")
+        page.fact(
+            FactIcon.Temperature,
+            formatTemperatures(!conditions.minTemperature, !conditions.maxTemperature),
+            "reaction_temperature"
+        )
+    }
+}
+
 class WeldingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<AlloyingRecipe>(
     "welding", AlloyingRecipe::class.java, guiHelper, machines, rows = 3, hasCatalysts = true, factRows = 2
 ) {

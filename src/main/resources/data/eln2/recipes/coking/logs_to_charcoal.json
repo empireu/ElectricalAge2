@@ -1,0 +1,27 @@
+{
+    "type": "eln2:coking",
+    "inputItems": [
+        {
+            "requiredValue": 8,
+            "options": [
+                {
+                    "ingredient": {
+                        "tag": "minecraft:logs_that_burn"
+                    },
+                    "value": 1
+                }
+            ]
+        }
+    ],
+    "outputItems": [
+        {
+            "item": "minecraft:charcoal",
+            "count": 6
+        }
+    ],
+    "outputFluid": {
+        "fluid": "eln2:wood_gas",
+        "amount": 4000
+    },
+    "duration": 6000
+}

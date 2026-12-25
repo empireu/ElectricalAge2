@@ -86,6 +86,9 @@ class Eln2Jei : IModPlugin {
             WeldingPage(guiHelper, listOf(Eln2Processing.HEAVY_ASSEMBLY_STATION_BLOCK_ITEM.get()))
         ) { it.getAllRecipesFor(Eln2Processing.WELDING_RECIPE) },
         Entry(
+            ReactingPage(guiHelper, listOf(Eln2Processing.STIRRED_REACTOR_BLOCK.item.get()))
+        ) { it.getAllRecipesFor(Eln2Processing.REACTING_RECIPE) },
+        Entry(
             ArcSmeltingPage(guiHelper, listOf(Eln2Processing.ARC_FURNACE_BLOCK_ITEM.get()))
         ) { it.getAllRecipesFor(Eln2Processing.ARC_SMELTING_RECIPE) },
         Entry(

@@ -1,0 +1,23 @@
+{
+  "type": "eln2:reacting",
+  "duration": 5.0,
+  "inputFluids": [
+    {
+      "amount": 10,
+      "fluid": "eln2:creosote"
+    },
+    {
+      "amount": 5,
+      "fluid": "eln2:sodium_hydroxide_solution"
+    }
+  ],
+  "maxTemperature": 380.0,
+  "minTemperature": 330.0,
+  "outputFluids": [
+    {
+      "amount": 5,
+      "fluid": "eln2:phenol"
+    }
+  ],
+  "releasedHeat": 1000.0
+}
