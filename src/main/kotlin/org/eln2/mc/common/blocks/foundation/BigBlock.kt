@@ -33,6 +33,8 @@ import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.Shapes
 import net.minecraft.world.phys.shapes.VoxelShape
 import net.minecraftforge.client.extensions.common.IClientBlockExtensions
+import net.minecraftforge.common.capabilities.Capability
+import net.minecraftforge.common.util.LazyOptional
 import org.eln2.mc.DEBUGGER_BREAK
 import org.eln2.mc.LOG
 import org.eln2.mc.OnServerThread
@@ -182,6 +184,9 @@ interface MultiblockRepresentative {
     ) = InteractionResult.PASS
 
     fun onDelegateDestroyed(pDelegate: BlockEntity, suppressDrops: Boolean = false) { }
+
+    fun <T> getPortCapability(capability: Capability<T>, side: Direction?): LazyOptional<T> =
+        (this as BlockEntity).getCapability(capability, side)
 }
 
 interface BigBlockRepresentativeBlockEntity<Self> : MultiblockRepresentative where Self : BigBlockRepresentativeBlockEntity<Self>, Self : BlockEntity {

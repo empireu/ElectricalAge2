@@ -31,7 +31,10 @@ class ForwardingDelegateBlockEntity(
             return LazyOptional.empty()
         }
 
-        return level.getBlockEntity(representativePos)?.getCapability(cap, side)
-            ?: super.getCapability(cap, side)
+        val representative = level.getBlockEntity(representativePos)
+            ?: return super.getCapability(cap, side)
+
+        return (representative as? MultiblockRepresentative)?.getPortCapability(cap, side)
+            ?: representative.getCapability(cap, side)
     }
 }

@@ -340,6 +340,12 @@ object PumpjackGameTests {
         val pumpjack = helper.placePumpjack()
         val wellhead = helper.level.getBlockEntity(pumpjack.wellheadPos)!!
 
+        checkThat(
+            Direction.entries.none { pumpjack.getCapability(ForgeCapabilities.FLUID_HANDLER, it).isPresent }
+        ) {
+            "A pipe can take oil out of the gearbox"
+        }
+
         fun drain(side: Direction) = wellhead.getCapability(ForgeCapabilities.FLUID_HANDLER, side).resolve().get()
             .drain(1000, IFluidHandler.FluidAction.EXECUTE)
 

@@ -699,16 +699,16 @@ class PumpjackBlockEntity(pos: BlockPos, state: BlockState) :
     @ClientOnly
     private var sound: SimpleLoopingBlockEntitySoundInstance<PumpjackBlockEntity>? = null
 
-    override fun <T> getCapability(cap: Capability<T>, side: Direction?): LazyOptional<T> = when (cap) {
-        ForgeCapabilities.FLUID_HANDLER -> if (side == representativeFacing.clockWise) {
-            gasLazy.cast()
-        }
-        else {
-            fluidLazy.cast()
-        }
-
-        ForgeCapabilities.ITEM_HANDLER -> itemLazy.cast()
+    override fun <T> getCapability(cap: Capability<T>, side: Direction?): LazyOptional<T> = when {
+        cap == ForgeCapabilities.FLUID_HANDLER && side == null -> fluidLazy.cast()
+        cap == ForgeCapabilities.ITEM_HANDLER -> itemLazy.cast()
         else -> super.getCapability(cap, side)
+    }
+
+    override fun <T> getPortCapability(capability: Capability<T>, side: Direction?): LazyOptional<T> = when {
+        capability != ForgeCapabilities.FLUID_HANDLER -> getCapability(capability, side)
+        side == representativeFacing.clockWise -> gasLazy.cast()
+        else -> fluidLazy.cast()
     }
 
     override fun invalidateCaps() {
