@@ -7,6 +7,7 @@ import net.minecraft.core.Direction
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.network.chat.Component
+import net.minecraft.network.protocol.game.ClientboundLevelEventPacket
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
@@ -19,6 +20,8 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.Level
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.LevelEvent
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.HitResult
 import net.minecraftforge.client.event.InputEvent
@@ -627,7 +630,12 @@ class DrillItem(val drillModel: DrillModel) : Item(Properties().stacksTo(1)) {
             Networking.send(DrillPowerMessage(consumer.fraction), player)
         }
 
+        private var isBreakingArea = false
+
         fun onBlockBreak(event: BlockEvent.BreakEvent) {
+            if (isBreakingArea) {
+                return
+            }
 
             val player = event.player as? ServerPlayer ?: return
             val stack = player.mainHandItem
@@ -641,7 +649,14 @@ class DrillItem(val drillModel: DrillModel) : Item(Properties().stacksTo(1)) {
                 if (face != null) {
                     val level = event.level as? Level
                     if (level != null) {
-                        breakArea(level, player, event.pos, face, mode.radius)
+                        isBreakingArea = true
+
+                        try {
+                            breakArea(level, player, event.pos, face, mode.radius)
+                        }
+                        finally {
+                            isBreakingArea = false
+                        }
                     }
                 }
             }
@@ -669,8 +684,14 @@ class DrillItem(val drillModel: DrillModel) : Item(Properties().stacksTo(1)) {
                     continue
                 }
 
-                level.destroyBlock(pos, true, player)
-                player.causeFoodExhaustion(0.025f)
+                if (!level.mayInteract(player, pos) || !player.gameMode.destroyBlock(pos)) {
+                    continue
+                }
+
+                player.connection.send(
+                    ClientboundLevelEventPacket(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(state), false)
+                )
+                player.causeFoodExhaustion(0.02f)
             }
         }
 
