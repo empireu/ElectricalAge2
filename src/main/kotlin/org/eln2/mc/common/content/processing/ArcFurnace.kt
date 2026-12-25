@@ -2,6 +2,7 @@
 
 package org.eln2.mc.common.content.processing
 
+import com.google.common.util.concurrent.AtomicDouble
 import dev.engine_room.flywheel.api.visualization.VisualizationContext
 import dev.engine_room.flywheel.lib.instance.InstanceTypes
 import dev.engine_room.flywheel.lib.instance.TransformedInstance
@@ -170,7 +171,7 @@ class ArcFurnaceCell(
         private set
 
     @CrossThreadAccess
-    private var arcEnergy = 0.0
+    private val arcEnergy = AtomicDouble()
 
     val isCharged get() = !requiredEnergy > 0.0
     val isMolten get() = isCharged && absorbedEnergy >= requiredEnergy
@@ -193,7 +194,7 @@ class ArcFurnaceCell(
 
     override fun consume(energy: Double, dt: Double) {
         hearth.energy = Quantity(!hearth.energy + energy)
-        arcEnergy += energy
+        arcEnergy.addAndGet(energy)
         environmentSimulator.step(dt)
 
         if (isCharged && !isMolten) {
@@ -218,13 +219,7 @@ class ArcFurnaceCell(
     }
 
     @OnServerThread
-    fun takeArcEnergy(): Double {
-        val energy = arcEnergy
-
-        arcEnergy = 0.0
-
-        return energy
-    }
+    fun takeArcEnergy() = arcEnergy.getAndSet(0.0)
 
     override fun subscribeServerThread(subscribers: SubscriberCollection<ServerPhase>) {
         subscribers.addEnd(this::serverEnd)
