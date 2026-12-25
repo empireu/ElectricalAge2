@@ -90,6 +90,7 @@ import org.eln2.mc.common.content.processing.DiamondPressBlockEntity
 import org.eln2.mc.common.content.processing.DiamondPressInventory
 import org.eln2.mc.common.content.processing.ArcFurnaceInventory
 import org.eln2.mc.common.content.processing.CrucibleFurnaceBlockEntity
+import org.eln2.mc.common.content.FlareStackBlockEntity
 import org.eln2.mc.common.content.processing.HeavyAssemblyStationBlockEntity
 import org.eln2.mc.common.content.processing.StirredReactorBlockEntity
 import org.eln2.mc.common.content.processing.AssemblerBlock
@@ -2090,6 +2091,35 @@ object ShowcaseScenes {
         }
     }
 
+    private val FLARE_STACK = Scene(
+        "flare_stack",
+        listOf(
+            Shot("cold", Vec3(8.6, 3.2, 10.0), Vec3(4.5, 2.6, 4.5), 30),
+            Shot("foot", Vec3(6.6, 1.8, 7.2), Vec3(4.5, 0.8, 4.5), 10),
+            Shot("small", Vec3(9.6, 4.6, 11.0), Vec3(4.5, 4.4, 4.5), 120),
+            Shot("large", Vec3(10.4, 5.0, 12.4), Vec3(4.5, 4.9, 4.5), 120),
+            Shot("tip", Vec3(6.9, 6.2, 7.4), Vec3(4.5, 5.6, 4.5), 20)
+        )
+    ) {
+        level.dayTime = 13400L
+        floor(9, 9)
+        bigBlock(4, 4, Eln2Petroleum.FLARE_STACK_BLOCK_ITEM.get())
+
+        val flareStack = level.getBlockEntity(position(4, 0, 4)) as FlareStackBlockEntity
+        val methane = Eln2ForgeFluids.METHANE.get()
+        var ticks = 0
+
+        return@Scene {
+            ticks++
+
+            if (ticks > 60) {
+                val amount = if (ticks < 260) 1 else 14
+
+                flareStack.tank.fill(FluidStack(methane, amount), IFluidHandler.FluidAction.EXECUTE)
+            }
+        }
+    }
+
     private var stirredReactorPosition = BlockPos.ZERO
 
     private val STIRRED_REACTOR = Scene(
@@ -2233,6 +2263,7 @@ object ShowcaseScenes {
         DRIVETRAIN,
         WATER_WHEEL,
         PUMPJACK,
+        FLARE_STACK,
         DIESEL_ENGINE,
         ALTERNATOR,
         MINING_RIG,

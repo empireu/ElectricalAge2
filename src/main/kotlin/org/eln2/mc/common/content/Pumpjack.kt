@@ -7,10 +7,8 @@ import dev.engine_room.flywheel.lib.instance.TransformedInstance
 import net.minecraft.ChatFormatting
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
-import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
-import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.Containers
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
@@ -31,7 +29,6 @@ import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.material.Fluid
 import net.minecraft.world.phys.BlockHitResult
-import net.minecraft.world.phys.Vec3
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.VoxelShape
 import net.minecraftforge.common.capabilities.Capability
@@ -385,6 +382,7 @@ class PumpjackWell(private val blockEntity: PumpjackBlockEntity) {
         Drilling("drilling"),
         NeedsCasing("needs_casing"),
         TankFull("tank_full"),
+        GasTankFull("gas_tank_full"),
         Blocked("blocked");
     }
 
@@ -402,7 +400,6 @@ class PumpjackWell(private val blockEntity: PumpjackBlockEntity) {
 
     private var isScanned = false
     private var ticksUntilScan = 0
-    private var ticksUntilFlareStops = 0
     private var bottom: BlockPos = BlockPos.ZERO
     private var remainingOil = 0.0
     private var reservoir = ArrayList<BlockPos>()
@@ -411,8 +408,6 @@ class PumpjackWell(private val blockEntity: PumpjackBlockEntity) {
     private val options get() = blockEntity.cell.options
 
     val reservoirBlockCount get() = reservoir.size
-
-    val isFlaring get() = ticksUntilFlareStops > 0
 
     fun update(dt: Double, pumpedVolume: Double, drillingWork: Double) {
         if (!level.isLoaded(blockEntity.wellheadPos)) {
@@ -431,7 +426,6 @@ class PumpjackWell(private val blockEntity: PumpjackBlockEntity) {
             else -> flowRate = 0.0
         }
 
-        updateFlare()
         updateLoad()
     }
 
@@ -472,11 +466,10 @@ class PumpjackWell(private val blockEntity: PumpjackBlockEntity) {
             }
 
             if (reservoir.isNotEmpty() || remainingOil > 0.0) {
-                return if (blockEntity.tank.remainingCapacity < TANK_FULL_MARGIN) {
-                    Status.TankFull
-                }
-                else {
-                    Status.Pumping
+                return when {
+                    blockEntity.tank.remainingCapacity < TANK_FULL_MARGIN -> Status.TankFull
+                    blockEntity.gasTank.remainingCapacity < GAS_TANK_FULL_MARGIN -> Status.GasTankFull
+                    else -> Status.Pumping
                 }
             }
         }
@@ -494,7 +487,11 @@ class PumpjackWell(private val blockEntity: PumpjackBlockEntity) {
     }
 
     private fun pump(dt: Double, pumpedVolume: Double) {
-        val requested = min(pumpedVolume, blockEntity.tank.remainingCapacity)
+        val requested = minOf(
+            pumpedVolume,
+            blockEntity.tank.remainingCapacity,
+            blockEntity.gasTank.remainingCapacity / options.gasPerOil
+        )
 
         while (remainingOil < requested && reservoir.isNotEmpty()) {
             val released = OilReservoir.tap(level, reservoir.last())
@@ -514,46 +511,15 @@ class PumpjackWell(private val blockEntity: PumpjackBlockEntity) {
             remainingOil -= volume
             blockEntity.tank.mergeStack(FractionalFluidStack(Eln2ForgeFluids.CRUDE_OIL.get(), volume), false)
             blockEntity.tank.incrementVersion()
-            collectGas(volume * options.gasPerOil)
+            blockEntity.gasTank.mergeStack(
+                FractionalFluidStack(Eln2ForgeFluids.METHANE.get(), volume * options.gasPerOil), false
+            )
+            blockEntity.gasTank.incrementVersion()
             blockEntity.setChanged()
         }
 
-        if (volume < requested || blockEntity.tank.remainingCapacity < TANK_FULL_MARGIN) {
+        if (volume < pumpedVolume) {
             requestScan()
-        }
-    }
-
-    private fun collectGas(amount: Double) {
-        val tank = blockEntity.gasTank
-        val collected = min(amount, tank.remainingCapacity)
-
-        if (collected > 0.0) {
-            tank.mergeStack(FractionalFluidStack(Eln2ForgeFluids.METHANE.get(), collected), false)
-            tank.incrementVersion()
-        }
-
-        if (collected < amount) {
-            ticksUntilFlareStops = FLARE_DURATION
-        }
-    }
-
-    private fun updateFlare() {
-        if (ticksUntilFlareStops == 0) {
-            return
-        }
-
-        ticksUntilFlareStops--
-
-        if (ticksUntilFlareStops % FLARE_PARTICLE_INTERVAL == 0) {
-            val position = blockEntity.flarePosition
-
-            (level as ServerLevel).sendParticles(
-                ParticleTypes.FLAME,
-                position.x, position.y, position.z,
-                FLARE_PARTICLE_COUNT,
-                FLARE_PARTICLE_SPREAD, 2.0 * FLARE_PARTICLE_SPREAD, FLARE_PARTICLE_SPREAD,
-                FLARE_PARTICLE_SPEED
-            )
         }
     }
 
@@ -610,11 +576,7 @@ class PumpjackWell(private val blockEntity: PumpjackBlockEntity) {
         private const val SCAN_INTERVAL = 20
         private const val TANK_FULL_MARGIN = 1.0
         private const val FLOW_RATE_SMOOTHING = 0.02
-        private const val FLARE_DURATION = 60
-        private const val FLARE_PARTICLE_INTERVAL = 2
-        private const val FLARE_PARTICLE_COUNT = 3
-        private const val FLARE_PARTICLE_SPREAD = 0.05
-        private const val FLARE_PARTICLE_SPEED = 0.01
+        private const val GAS_TANK_FULL_MARGIN = 10.0
         private const val REMAINING_OIL = "remainingOil"
         private const val DRILLING_PROGRESS = "drillingProgress"
     }
@@ -715,12 +677,6 @@ class PumpjackBlockEntity(pos: BlockPos, state: BlockState) :
 
     val wellheadPos: BlockPos
         get() = MultiblockTransformations.transformMultiblockWorld(representativeFacing, blockPos, WELLHEAD)
-
-    val flarePosition: Vec3
-        get() = wellheadPos.center
-            .add(Vec3.atLowerCornerOf(representativeFacing.clockWise.normal).scale(FLARE_OFFSET))
-            .add(Vec3.atLowerCornerOf(representativeFacing.normal).scale(FLARE_OFFSET))
-            .add(0.0, FLARE_HEIGHT - 0.5, 0.0)
 
     val tank = MultipleFractionalFluidTank(Eln2Petroleum.PUMPJACK_OPTIONS.tankCapacity, true)
 
@@ -862,10 +818,6 @@ class PumpjackBlockEntity(pos: BlockPos, state: BlockState) :
         builder.translateRow("crude_oil_stored", "%.0f / %.0f mB".format(tank.amount, tank.capacity))
         builder.translateRow("methane_stored", "%.0f / %.0f mB".format(gasTank.amount, gasTank.capacity))
 
-        if (well.isFlaring) {
-            builder.add(Component.translatable("waila.$MODID.pumpjack_flaring"))
-        }
-
         builder.quantity(cell.kinetic.node.angularVelocityQuantity)
         builder.quantityInput(Quantity<Power>(abs(cell.loadTorque * cell.kinetic.node.angularVelocity), WATT))
     }
@@ -886,8 +838,6 @@ class PumpjackBlockEntity(pos: BlockPos, state: BlockState) :
         private const val WELL = "well"
         private const val OIL = "crudeOil"
         private const val GAS = "methane"
-        private const val FLARE_OFFSET = 0.375
-        private const val FLARE_HEIGHT = 1.85
     }
 }
 

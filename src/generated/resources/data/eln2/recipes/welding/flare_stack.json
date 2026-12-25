@@ -1,0 +1,54 @@
+{
+  "type": "eln2:welding",
+  "duration": 600,
+  "inputItems": [
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:steel_tube"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 6
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_bars"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 2
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:fluid_pipe_insertion_valve"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 1
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "minecraft:flint_and_steel"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 1
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "eln2:flare_stack"
+  }
+}

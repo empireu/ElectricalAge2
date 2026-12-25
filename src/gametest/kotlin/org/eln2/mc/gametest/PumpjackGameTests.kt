@@ -70,6 +70,14 @@ object PumpjackGameTests {
         }
     }
 
+    private fun PumpjackBlockEntity.workWithGasOutlet(updates: Int, volume: Double) {
+        repeat(updates) {
+            work(1, volume)
+            gasTank.fluids.clear()
+            gasTank.incrementVersion()
+        }
+    }
+
     private fun GameTestHelper.oilInRocks(vararg depths: Int) = depths.sumOf {
         (OilBearingRockBlock.getSaturation(getBlockState(WELL_TOP.below(it))) ?: 0) * OilBearingRockBlock.OIL_PER_LEVEL
     }
@@ -207,7 +215,7 @@ object PumpjackGameTests {
             "The rock closest to the well should be drained last"
         }
 
-        pumpjack.work(100, volume = 7.0)
+        pumpjack.workWithGasOutlet(100, volume = 7.0)
 
         checkClose(initial, pumpjack.tank.amount, 1e-6, "Oil after draining the reservoir")
         checkClose(0.0, helper.oilInRocks(0, 1), 1e-6, "Oil left in the rock")
@@ -231,7 +239,7 @@ object PumpjackGameTests {
             (-4..4).forEach { x -> (-4..4).forEach { z -> helper.setBlock(WELL_TOP.below(index).offset(x, 0, z), ROCK) } }
         }
 
-        pumpjack.work(20, volume = 500.0)
+        pumpjack.workWithGasOutlet(20, volume = 500.0)
 
         checkClose(capacity, pumpjack.tank.amount, 1.0, "Full tank")
 
@@ -325,7 +333,7 @@ object PumpjackGameTests {
 
     @GameTest(template = ARENA)
     @JvmStatic
-    fun pumpjackCollectsGasOnItsRightSideAndFlaresTheRest(helper: GameTestHelper) {
+    fun pumpjackCollectsGasOnItsRightSideAndStopsWithoutRoomForIt(helper: GameTestHelper) {
         helper.placeColumn(ROCK, ROCK, ROCK)
 
         val pumpjack = helper.placePumpjack()
@@ -337,10 +345,6 @@ object PumpjackGameTests {
         pumpjack.work(3, volume = 10.0)
 
         checkClose(30.0 * OPTIONS.gasPerOil, pumpjack.gasTank.amount, 1e-6, "Collected gas")
-
-        checkThat(!pumpjack.well.isFlaring) {
-            "The pumpjack burns off gas although there is room"
-        }
 
         val gas = drain(Direction.EAST)
         val oil = drain(Direction.WEST)
@@ -354,16 +358,24 @@ object PumpjackGameTests {
         }
 
         pumpjack.gasTank.mergeStack(
-            FractionalFluidStack(Eln2ForgeFluids.METHANE.get(), OPTIONS.gasTankCapacity), false
+            FractionalFluidStack(Eln2ForgeFluids.METHANE.get(), OPTIONS.gasTankCapacity - 50.0), false
         )
 
         pumpjack.work(2, volume = 10.0)
 
-        checkClose(20.0, pumpjack.tank.amount, 1e-6, "Oil pumped with a full gas tank")
+        checkClose(50.0 / OPTIONS.gasPerOil, pumpjack.tank.amount, 1e-6, "Oil pumped until the gas tank is full")
         checkClose(OPTIONS.gasTankCapacity, pumpjack.gasTank.amount, 1e-6, "Gas in the full tank")
 
-        checkThat(pumpjack.well.isFlaring) {
-            "The pumpjack does not burn off the gas"
+        checkThat(pumpjack.well.status == PumpjackWell.Status.GasTankFull) {
+            "The status with a full gas tank is ${pumpjack.well.status}"
+        }
+
+        drain(Direction.EAST)
+        pumpjack.well.requestScan()
+        pumpjack.work(1, volume = 10.0)
+
+        checkThat(pumpjack.well.status == PumpjackWell.Status.Pumping) {
+            "The status with room for gas is ${pumpjack.well.status}"
         }
 
         helper.succeed()

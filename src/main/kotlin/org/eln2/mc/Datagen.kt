@@ -2518,6 +2518,14 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             Eln2Signal.RELAY_PART.item.get() to 1
         )
 
+        welding(
+            Eln2Petroleum.FLARE_STACK_BLOCK_ITEM.get(), 1, 30,
+            steelTube to 6,
+            Items.IRON_BARS to 2,
+            Eln2ForgeFluids.FLUID_PIPE_INSERTION_VALVE.get() to 1,
+            Items.FLINT_AND_STEEL to 1
+        )
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.LAMINATED_CORE.get(), 4)
             .pattern("PPP")
             .pattern("PVP")

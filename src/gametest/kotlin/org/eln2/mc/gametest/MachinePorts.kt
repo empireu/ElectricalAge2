@@ -100,6 +100,7 @@ object MachinePorts {
         big("harvester", 3.4) { Eln2Kinetic.HARVESTER_BLOCK_ITEM.get() },
         big("pumpjack", 4.6) { Eln2Petroleum.PUMPJACK_BLOCK_ITEM.get() },
         big("diesel_engine", 3.4) { Eln2Petroleum.DIESEL_ENGINE_BLOCK_ITEM.get() },
+        big("flare_stack", 5.6) { Eln2Petroleum.FLARE_STACK_BLOCK_ITEM.get() },
         big("tesla_coil", 3.4) { Eln2PowerDevices.TESLA_COIL_BLOCK_ITEM.get() },
         big("transporter", 3.8) { Eln2PowerDevices.TRANSPORTER_BLOCK_ITEM.get() },
         big("coke_oven", 3.8) { Eln2Processing.COKE_OVEN_BLOCK_ITEM.get() },

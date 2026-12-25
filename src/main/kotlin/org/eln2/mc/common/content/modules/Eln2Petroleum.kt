@@ -209,7 +209,40 @@ object Eln2Petroleum : ContentModule() {
 
     //#endregion
 
+    //#region Flare Stack
+
+    val FLARE_STACK_OPTIONS = FlareStackOptions(
+        tankCapacity = 4000,
+        burnedShare = 0.05,
+        fullFlamePower = Quantity(60.0, KILO * WATT)
+    )
+
+    val FLARE_STACK_BLOCK = blockOnly("flare_stack", ::FlareStackBlock).withSelfDrop()
+
+    val FLARE_STACK_BLOCK_ENTITY = blockEntityOnly("flare_stack", FLARE_STACK_BLOCK, ::FlareStackBlockEntity)
+
+    val FLARE_STACK_DELEGATE_MAP = defineDelegateMap("flare_stack") {
+        for (height in 1 until FlareStackBlockEntity.TIP_HEIGHT) {
+            delegate(0, height, 0, AABB(0.35, 0.0, 0.35, 0.65, 1.0, 0.75))
+        }
+
+        delegate(0, FlareStackBlockEntity.TIP_HEIGHT, 0, AABB(0.25, 0.0, 0.25, 0.75, 0.85, 0.75))
+    }
+
+    val FLARE_STACK_BLOCK_ITEM = blockItemOnly("flare_stack") {
+        BigBlockItem(FLARE_STACK_DELEGATE_MAP.value, FLARE_STACK_BLOCK.get())
+    }
+
+    val FLARE_STACK_SOUND = soundEventVariableRange("flare_stack")
+
+    //#endregion
+
     override fun registerBlockEntityVisualizers() {
+        VisualizerRegistry.setVisualizer(
+            FLARE_STACK_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::FlareStackBlockEntityVisual) { true }
+        )
+
         VisualizerRegistry.setVisualizer(
             PUMPJACK_BLOCK_ENTITY.get(),
             SimpleBlockEntityVisualizer(::PumpjackBlockEntityVisual) { true }
@@ -223,6 +256,7 @@ object Eln2Petroleum : ContentModule() {
 
     override fun registerBlockEntityRenderers(event: EntityRenderersEvent.RegisterRenderers) {
         event.registerBlockEntityRenderer(PUMPJACK_BLOCK_ENTITY.get(), DummyBlockEntityRendererProvider())
+        event.registerBlockEntityRenderer(FLARE_STACK_BLOCK_ENTITY.get(), DummyBlockEntityRendererProvider())
         event.registerBlockEntityRenderer(DIESEL_ENGINE_BLOCK_ENTITY.get(), DummyBlockEntityRendererProvider())
     }
 }

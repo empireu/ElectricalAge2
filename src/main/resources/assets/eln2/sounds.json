@@ -218,6 +218,14 @@
             }
         ]
     },
+    "flare_stack": {
+        "sounds": [
+            {
+                "name": "eln2:flare_stack/flare_stack",
+                "stream": false
+            }
+        ]
+    },
     "stirred_reactor": {
         "sounds": [
             {
