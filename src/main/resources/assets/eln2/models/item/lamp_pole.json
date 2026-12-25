@@ -1,3 +1,12 @@
 {
-    "parent": "eln2:block/lamp_pole/inventory"
+    "parent": "eln2:block/lamp_pole/inventory",
+    "display": {
+        "gui": {"rotation": [30.0, 225.0, 0.0], "translation": [0.15, 0.07, 0.03], "scale": [1.151, 1.151, 1.151]},
+        "ground": {"rotation": [0.0, 0.0, 0.0], "translation": [-0.06, 2.91, 0.04], "scale": [0.46, 0.46, 0.46]},
+        "fixed": {"rotation": [0.0, 0.0, 0.0], "translation": [-0.12, -0.17, 0.07], "scale": [0.921, 0.921, 0.921]},
+        "thirdperson_righthand": {"rotation": [75.0, 45.0, 0.0], "translation": [-0.09, 2.57, -0.08], "scale": [0.691, 0.691, 0.691]},
+        "thirdperson_lefthand": {"rotation": [75.0, 45.0, 0.0], "translation": [-0.09, 2.57, -0.08], "scale": [0.691, 0.691, 0.691]},
+        "firstperson_righthand": {"rotation": [0.0, 45.0, 0.0], "translation": [-0.08, -0.42, 0.19], "scale": [0.621, 0.621, 0.621]},
+        "firstperson_lefthand": {"rotation": [0.0, 225.0, 0.0], "translation": [0.08, -0.42, -0.19], "scale": [0.621, 0.621, 0.621]}
+    }
 }

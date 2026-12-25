@@ -1,3 +1,6 @@
 {
-    "parent": "eln2:block/armored_car/inventory"
+    "parent": "eln2:block/armored_car/inventory",
+    "display": {
+        "gui": {"rotation": [28.0, 45.0, 0.0], "translation": [0.35, 1.11, 1.62], "scale": [0.709, 0.709, 0.709]}
+    }
 }

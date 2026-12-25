@@ -1,3 +1,6 @@
 {
-    "parent": "eln2:block/gas_wellhead/inventory"
+    "parent": "eln2:block/gas_wellhead/inventory",
+    "display": {
+        "gui": {"rotation": [30.0, 225.0, 0.0], "translation": [0.0, -2.06, -0.17], "scale": [0.466, 0.466, 0.466]}
+    }
 }

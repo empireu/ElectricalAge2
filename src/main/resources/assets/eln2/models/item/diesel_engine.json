@@ -1,3 +1,6 @@
 {
-    "parent": "eln2:block/diesel_engine/inventory"
+    "parent": "eln2:block/diesel_engine/inventory",
+    "display": {
+        "gui": {"rotation": [25.0, 145.0, 0.0], "translation": [0.18, -0.28, 0.33], "scale": [0.384, 0.384, 0.384]}
+    }
 }

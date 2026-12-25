@@ -1,3 +1,6 @@
 {
-    "parent": "eln2:block/transporter/inventory"
+    "parent": "eln2:block/transporter/inventory",
+    "display": {
+        "gui": {"rotation": [28.0, 145.0, 0.0], "translation": [1.11, -1.03, -1.98], "scale": [0.343, 0.343, 0.343]}
+    }
 }

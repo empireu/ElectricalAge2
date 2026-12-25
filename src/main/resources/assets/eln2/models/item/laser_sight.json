@@ -1,3 +1,6 @@
 {
-    "parent": "eln2:block/gun/laser_sight"
+    "parent": "eln2:block/gun/laser_sight",
+    "display": {
+        "gui": {"rotation": [25.0, 135.0, 0.0], "translation": [-1.8, 0.95, -2.05], "scale": [2.891, 2.891, 2.891]}
+    }
 }

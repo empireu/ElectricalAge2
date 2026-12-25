@@ -1,3 +1,6 @@
 {
-    "parent": "eln2:block/chainsaw"
+    "parent": "eln2:block/chainsaw",
+    "display": {
+        "gui": {"rotation": [20.0, 125.0, 0.0], "translation": [0.34, -0.39, 0.13], "scale": [0.554, 0.554, 0.554]}
+    }
 }

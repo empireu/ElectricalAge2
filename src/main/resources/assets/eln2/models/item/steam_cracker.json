@@ -1,3 +1,6 @@
 {
-    "parent": "eln2:block/steam_cracker/inventory"
+    "parent": "eln2:block/steam_cracker/inventory",
+    "display": {
+        "gui": {"rotation": [30.0, 45.0, 0.0], "translation": [-0.16, -2.02, -0.65], "scale": [0.447, 0.447, 0.447]}
+    }
 }

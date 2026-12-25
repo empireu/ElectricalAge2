@@ -1,3 +1,6 @@
 {
-    "parent": "eln2:block/gun/scope"
+    "parent": "eln2:block/gun/scope",
+    "display": {
+        "gui": {"rotation": [25.0, 135.0, 0.0], "translation": [0.93, -2.41, -2.24], "scale": [1.247, 1.247, 1.247]}
+    }
 }

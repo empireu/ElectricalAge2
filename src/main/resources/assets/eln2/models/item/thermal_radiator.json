@@ -1,3 +1,6 @@
 {
-    "parent": "eln2:block/radiator"
+    "parent": "eln2:block/radiator",
+    "display": {
+        "gui": {"rotation": [30.0, 225.0, 0.0], "translation": [0.0, 3.94, 2.35], "scale": [0.688, 0.688, 0.688]}
+    }
 }

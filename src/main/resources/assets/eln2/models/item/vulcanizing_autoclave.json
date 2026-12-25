@@ -1,12 +1,12 @@
 {
     "parent": "eln2:block/vulcanizing_autoclave/inventory",
     "display": {
-        "gui": {"rotation": [30.0, 45.0, 0.0], "translation": [-1.9, 0.59, -1.97], "scale": [0.384, 0.384, 0.384]},
-        "ground": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 2.74, -1.15], "scale": [0.154, 0.154, 0.154]},
-        "fixed": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, -0.52, -2.29], "scale": [0.307, 0.307, 0.307]},
-        "thirdperson_righthand": {"rotation": [75.0, 45.0, 0.0], "translation": [-1.14, 3.5, -0.69], "scale": [0.231, 0.231, 0.231]},
-        "thirdperson_lefthand": {"rotation": [75.0, 45.0, 0.0], "translation": [-1.14, 3.5, -0.69], "scale": [0.231, 0.231, 0.231]},
-        "firstperson_righthand": {"rotation": [0.0, 45.0, 0.0], "translation": [-1.03, 1.23, -1.03], "scale": [0.208, 0.208, 0.208]},
-        "firstperson_lefthand": {"rotation": [0.0, 225.0, 0.0], "translation": [1.03, 1.23, 1.03], "scale": [0.208, 0.208, 0.208]}
+        "gui": {"rotation": [30.0, 225.0, 0.0], "translation": [1.96, -1.65, 1.45], "scale": [0.389, 0.389, 0.389]},
+        "ground": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 2.43, -1.17], "scale": [0.156, 0.156, 0.156]},
+        "fixed": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, -1.14, -2.34], "scale": [0.312, 0.312, 0.312]},
+        "thirdperson_righthand": {"rotation": [75.0, 45.0, 0.0], "translation": [-1.18, 3.62, -0.75], "scale": [0.234, 0.234, 0.234]},
+        "thirdperson_lefthand": {"rotation": [75.0, 45.0, 0.0], "translation": [-1.18, 3.62, -0.75], "scale": [0.234, 0.234, 0.234]},
+        "firstperson_righthand": {"rotation": [0.0, 45.0, 0.0], "translation": [-1.06, 0.38, -1.06], "scale": [0.21, 0.21, 0.21]},
+        "firstperson_lefthand": {"rotation": [0.0, 225.0, 0.0], "translation": [1.06, 0.38, 1.06], "scale": [0.21, 0.21, 0.21]}
     }
 }

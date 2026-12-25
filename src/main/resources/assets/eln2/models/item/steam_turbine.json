@@ -1,3 +1,6 @@
 {
-    "parent": "eln2:block/steam_turbine/inventory"
+    "parent": "eln2:block/steam_turbine/inventory",
+    "display": {
+        "gui": {"rotation": [30.0, 35.0, 0.0], "translation": [0.0, 1.28, 1.36], "scale": [0.404, 0.404, 0.404]}
+    }
 }

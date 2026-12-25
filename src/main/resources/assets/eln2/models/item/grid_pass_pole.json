@@ -1,3 +1,6 @@
 {
-    "parent": "eln2:block/grid_pass_pole"
+    "parent": "eln2:block/grid_pass_pole",
+    "display": {
+        "gui": {"rotation": [30.0, 225.0, 0.0], "translation": [0.0, -3.63, -1.41], "scale": [0.327, 0.327, 0.327]}
+    }
 }

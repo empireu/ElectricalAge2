@@ -1,3 +1,6 @@
 {
-    "parent": "eln2:block/fertilizer_plant/inventory"
+    "parent": "eln2:block/fertilizer_plant/inventory",
+    "display": {
+        "gui": {"rotation": [28.0, 145.0, 0.0], "translation": [0.15, 0.62, 0.16], "scale": [0.635, 0.635, 0.635]}
+    }
 }

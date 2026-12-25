@@ -1,12 +1,12 @@
 {
     "parent": "eln2:block/power_cell_charger/power_cell_charger",
     "display": {
-        "gui": {"rotation": [30.0, 225.0, 0.0], "translation": [0.0, 1.61, 0.93], "scale": [0.744, 0.744, 0.744]},
-        "ground": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 3.74, 0.0], "scale": [0.298, 0.298, 0.298]},
-        "fixed": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 1.49, 0.0], "scale": [0.595, 0.595, 0.595]},
-        "thirdperson_righthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 2.79, 1.08], "scale": [0.446, 0.446, 0.446]},
-        "thirdperson_lefthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 2.79, 1.08], "scale": [0.446, 0.446, 0.446]},
-        "firstperson_righthand": {"rotation": [0.0, 45.0, 0.0], "translation": [0.0, 2.39, 0.0], "scale": [0.402, 0.402, 0.402]},
-        "firstperson_lefthand": {"rotation": [0.0, 225.0, 0.0], "translation": [0.0, 2.39, 0.0], "scale": [0.402, 0.402, 0.402]}
+        "gui": {"rotation": [30.0, 225.0, 0.0], "translation": [0.0, 1.98, 1.32], "scale": [0.718, 0.718, 0.718]},
+        "ground": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 3.49, -0.03], "scale": [0.287, 0.287, 0.287]},
+        "fixed": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 0.98, -0.06], "scale": [0.574, 0.574, 0.574]},
+        "thirdperson_righthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 2.96, 0.99], "scale": [0.431, 0.431, 0.431]},
+        "thirdperson_lefthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 2.96, 0.99], "scale": [0.431, 0.431, 0.431]},
+        "firstperson_righthand": {"rotation": [0.0, 45.0, 0.0], "translation": [0.0, 1.82, 0.0], "scale": [0.388, 0.388, 0.388]},
+        "firstperson_lefthand": {"rotation": [0.0, 225.0, 0.0], "translation": [0.0, 1.82, 0.0], "scale": [0.388, 0.388, 0.388]}
     }
 }

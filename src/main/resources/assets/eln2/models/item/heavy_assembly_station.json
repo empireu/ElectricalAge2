@@ -1,3 +1,6 @@
 {
-    "parent": "eln2:block/heavy_assembly_station/inventory"
+    "parent": "eln2:block/heavy_assembly_station/inventory",
+    "display": {
+        "gui": {"rotation": [28.0, 145.0, 0.0], "translation": [1.36, 2.22, 0.01], "scale": [0.588, 0.588, 0.588]}
+    }
 }

@@ -1,3 +1,12 @@
 {
-    "parent": "eln2:block/wind_turbine/basic/inventory"
+    "parent": "eln2:block/wind_turbine/basic/inventory",
+    "display": {
+        "gui": {"rotation": [30.0, 225.0, 0.0], "translation": [-0.25, 0.43, -0.31], "scale": [0.89, 0.89, 0.89]},
+        "ground": {"rotation": [0.0, 0.0, 0.0], "translation": [0.01, 3.09, 0.14], "scale": [0.356, 0.356, 0.356]},
+        "fixed": {"rotation": [0.0, 0.0, 0.0], "translation": [0.01, 0.19, 0.27], "scale": [0.712, 0.712, 0.712]},
+        "thirdperson_righthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.15, 2.2, 0.25], "scale": [0.534, 0.534, 0.534]},
+        "thirdperson_lefthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.15, 2.2, 0.25], "scale": [0.534, 0.534, 0.534]},
+        "firstperson_righthand": {"rotation": [0.0, 45.0, 0.0], "translation": [0.14, 0.01, 0.12], "scale": [0.481, 0.481, 0.481]},
+        "firstperson_lefthand": {"rotation": [0.0, 225.0, 0.0], "translation": [-0.14, 0.01, -0.12], "scale": [0.481, 0.481, 0.481]}
+    }
 }

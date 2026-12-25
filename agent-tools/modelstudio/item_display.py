@@ -4,6 +4,7 @@ python agent-tools/modelstudio/item_display.py          writes the display of th
 python agent-tools/modelstudio/item_display.py --list   lists how every item with a block model fills its slot
 
 Only the item model changes, the block model keeps its own display.
+Large machines are only centered and fitted into the slot. They keep their angle and all other views.
 """
 
 import json
@@ -12,21 +13,30 @@ import sys
 import numpy as np
 
 from render import ASSETS, rotation_matrix
+from studio import write_item
 
 MODELS = ASSETS / "eln2/models"
 ITEMS = MODELS / "item"
 FILLED = 13.4
+LARGE_FILLED = 14.8
 PITCH = 30
 
 ITEM_NAMES = (
-    "basic_dc_motor", "coke_oven", "current_probe", "diode", "fluid_pipe", "friction_clutch", "fuse_panel", "gas_release",
+    "basic_dc_motor", "basic_wind_turbine", "coke_oven", "current_probe", "diode", "fluid_pipe", "friction_clutch", "fuse_panel", "gas_release",
     "ground", "ground_micro_grid", "level_sensor", "micro_grid_anchor", "micro_grid_dc_to_dc_converter_800w", "micro_grid_interface",
     "micro_grid_lead_acid_battery_12v", "nixie_display", "potential_probe", "power_cell_charger", "power_grid_interface",
-    "primitive_burner", "primitive_dc_to_dc_converter", "primitive_standard_iron_hub_joint",
+    "electrical_heat_engine", "lamp_pole", "primitive_burner", "primitive_dc_to_dc_converter", "primitive_standard_iron_hub_joint",
     "primitive_standard_iron_straight_joint", "pyrometer", "radio_receiver", "radio_transmitter", "redstone_emitter",
     "redstone_receiver", "relay", "signal_clamper", "signal_grid_anchor", "signal_grid_interface", "signal_opamp", "signal_pid",
     "signal_reference", "siren", "small_garden_light", "small_wall_lamp", "small_wall_lamp_micro_grid", "stirling_engine",
     "switch", "tachometer", "tall_garden_light", "tree_tap", "vulcanizing_autoclave", "well_casing",
+)
+
+LARGE_ITEM_NAMES = (
+    "arc_furnace", "armored_car", "assembler", "buggy", "chainsaw", "diesel_engine", "fertilizer_plant", "flare_stack",
+    "gas_wellhead", "grid_pass_pole", "gun_flashlight", "harvester", "heavy_assembly_station", "laser_sight",
+    "lead_acid_battery_12v", "pressure_boiler", "pumpjack", "scope", "steam_cracker", "steam_turbine", "thermal_radiator",
+    "transporter",
 )
 
 # The remaining views of a vanilla block, as (rotation, scale compared to the inventory, height of the center).
@@ -114,12 +124,21 @@ def entry(rotation, scale, move):
     return result
 
 
+def fitted(points, angles, filled):
+    low, high = extent(points, angles)
+    scale = min(filled / (high - low)[:2].max(), 4.0)
+    return scale, entry(angles, scale, -(low + high) / 2 * scale)
+
+
+def fitted_display(chain):
+    return {"gui": fitted(model_points(chain), block_display(chain)["rotation"], LARGE_FILLED)[1]}
+
+
 def consistent_display(chain):
     points = model_points(chain)
     angles = (PITCH, nearest_yaw(block_display(chain).get("rotation", [PITCH, 225, 0])), 0)
-    low, high = extent(points, angles)
-    scale = min(FILLED / (high - low)[:2].max(), 4.0)
-    display = {"gui": entry(angles, scale, -(low + high) / 2 * scale)}
+    scale, inventory = fitted(points, angles, FILLED)
+    display = {"gui": inventory}
 
     for name, (rotation, factor, height) in VIEWS.items():
         low, high = extent(points, rotation, scale * factor)
@@ -134,16 +153,15 @@ def consistent_display(chain):
 
 
 def write():
-    for name in ITEM_NAMES:
+    displays = {name: consistent_display for name in ITEM_NAMES} | {name: fitted_display for name in LARGE_ITEM_NAMES}
+
+    for name, build in displays.items():
         path = ITEMS / (name + ".json")
         model = json.loads(path.read_text(encoding="utf-8"))
-        model["display"] = consistent_display(model_chain(name))
-        lines = [f'    "{key}": {json.dumps(value)}' for key, value in model.items() if key != "display"]
-        views = ",\n".join(f'        "{view}": {json.dumps(value)}' for view, value in model["display"].items())
-        lines.append('    "display": {\n' + views + "\n    }")
-        path.write_text("{\n" + ",\n".join(lines) + "\n}\n", encoding="utf-8", newline="\n")
+        model["display"] = build(model_chain(name))
+        write_item(path, model)
 
-    print(f"Wrote the display of {len(ITEM_NAMES)} items")
+    print(f"Wrote the display of {len(displays)} items")
 
 
 def list_items():
