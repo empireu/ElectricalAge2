@@ -101,7 +101,7 @@ object Eln2Tools : ContentModule() {
         GunAttachmentItem(
             GunAttachment(
                 AttachmentSlot.Side,
-                laser = LaserOptions(range = 96.0, hipSpreadFactor = 0.55, color = 0xFF2418)
+                laser = LaserOptions(hipSpreadFactor = 0.55, color = 0xFF2418)
             )
         )
     }

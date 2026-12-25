@@ -1,5 +1,6 @@
 package org.eln2.mc.client.guns
 
+import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.blaze3d.vertex.PoseStack
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap
 import net.minecraft.Util
@@ -47,6 +48,7 @@ import org.joml.Vector3f
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
+import kotlin.math.sqrt
 import kotlin.math.tan
 import kotlin.random.Random
 
@@ -560,8 +562,14 @@ object GunEffects {
         tracers.values.forEach { drawTracer(painter, it, camera, ::view) }
         sparks.draw(painter, event.partialTick.toDouble(), ::view)
 
+        val pixelAngle = 2.0 / (RenderSystem.getProjectionMatrix().m11() * Minecraft.getInstance().window.height)
+
         for (laser in lasers) {
-            painter.beam(view(laser.start), view(laser.end), 0.008f, 0.012f, laser.color, 0.16f, 0.05f)
+            val startWidth = max(0.008, laser.start.distanceTo(camera) * pixelAngle).toFloat()
+            val endWidth = max(0.012, laser.end.distanceTo(camera) * pixelAngle).toFloat()
+            val endAlpha = if (laser.hasHit) 0.05f else 0.0f
+
+            painter.beam(view(laser.start), view(laser.end), startWidth, endWidth, laser.color, 0.16f, endAlpha)
         }
 
         heldGlows.forEach { drawGlow(painter, it) }
@@ -654,6 +662,7 @@ object GunEffects {
 
     private fun findLasers(partialTick: Float): List<LaserBeam> {
         val level = level ?: return emptyList()
+        val reach = Minecraft.getInstance().gameRenderer.renderDistance * sqrt(2.0)
 
         return level.players().mapNotNull { player ->
             val stack = player.mainHandItem
@@ -665,7 +674,7 @@ object GunEffects {
             }
 
             val eye = player.getEyePosition(partialTick)
-            val end = eye.add(player.getViewVector(partialTick).scale(laser.range))
+            val end = eye.add(player.getViewVector(partialTick).scale(reach))
 
             val hit = level.clip(
                 ClipContext(eye, end, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player)

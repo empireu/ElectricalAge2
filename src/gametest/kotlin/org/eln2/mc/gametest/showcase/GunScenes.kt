@@ -28,6 +28,9 @@ import java.util.UUID
 object GunScenes {
     private val SHOOTER = Vec3(4.5, 1.62, 46.5)
     private val TARGET = Vec3(4.5, 1.3, 20.5)
+    private val FAR_TARGET = Vec3(4.5, 7.0, -103.0)
+    private const val FAR_RENDER_DISTANCE = 14
+    private const val NEAR_RENDER_DISTANCE = 6
 
     private enum class Setup {
         IronSights,
@@ -110,6 +113,12 @@ object GunScenes {
 
     private fun SceneBuilder.buildLaserCourse(): () -> Unit {
         floor(9, 50)
+
+        for (x in -6..15) {
+            for (y in 0..14) {
+                level.setBlockAndUpdate(position(x, y, -104), Blocks.STONE_BRICKS.defaultBlockState())
+            }
+        }
 
         for (z in 30..44) {
             for (y in 0..3) {
@@ -224,7 +233,21 @@ object GunScenes {
     private val LASER = Scene(
         "laser",
         listOf(
-            Shot("wall", SHOOTER, Vec3(6.0, 1.3, 40.0), 60) { look(it) },
+            Shot("far_wall", SHOOTER, FAR_TARGET, 160) {
+                it.options.renderDistance().set(FAR_RENDER_DISTANCE)
+                look(it)
+            },
+            Shot("far_behind", SHOOTER, FAR_TARGET, 20) { look(it, CameraType.THIRD_PERSON_BACK) },
+            Shot("far_sky", SHOOTER, Vec3(4.5, 30.0, -20.0), 20) { look(it, CameraType.THIRD_PERSON_BACK) },
+            Shot("far_scope", SHOOTER, FAR_TARGET, 40) {
+                look(it, isAiming = true)
+                setup = Setup.ScopeAndLaser
+            },
+            Shot("wall", SHOOTER, Vec3(6.0, 1.3, 40.0), 60) {
+                it.options.renderDistance().set(NEAR_RENDER_DISTANCE)
+                look(it)
+                setup = Setup.Laser
+            },
             Shot("wall_edge", SHOOTER, Vec3(6.0, 1.3, 44.99), 20) { look(it) },
             Shot("step_top", SHOOTER, Vec3(2.0, 1.0, 38.6), 20) { look(it) },
             Shot("step_edge", SHOOTER, Vec3(2.0, 0.98, 39.0), 20) { look(it) },

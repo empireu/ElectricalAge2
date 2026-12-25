@@ -20,7 +20,7 @@ enum class AttachmentSlot(val id: String) {
 
 data class SightOptions(val zoom: Double, val hasReticle: Boolean)
 
-data class LaserOptions(val range: Double, val hipSpreadFactor: Double, val color: Int)
+data class LaserOptions(val hipSpreadFactor: Double, val color: Int)
 
 data class GunAttachment(
     val slot: AttachmentSlot,
