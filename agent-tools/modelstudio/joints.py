@@ -19,12 +19,14 @@ BOLT = m.metal(m.PALE, edges=False, settle=0.0)
 
 
 def shaft(texture, name, end):
-    """The key along the shaft and the bolts of the coupling show that it turns."""
+    """The key along the shaft and the bolts of the coupling show that it turns. The two halves of a straight joint meet at end."""
     model = Model(texture)
-    model.drum(f"{name}_rod", CENTER, 0.8, 0.8, end, m.radial(CENTER, "z", [(1.0, 1.0)], m.STEEL, rim=SHAFT), sides=8)
-    model.box(f"{name}_key", (7.7, 8.7, 0.8), (8.3, 9.05, end - 0.05), m.metal(m.DARK_IRON, edges=False, settle=0.0))
+    steel = m.radial(CENTER, "z", [(1.0, 1.0)], m.STEEL, rim=SHAFT)
+    model.drum(f"{name}_rod", CENTER, 0.8, 0.8, end, steel, sides=8, omit=("south",), joined=("north", "south"))
+    key = m.metal(m.DARK_IRON, edges=False, settle=0.0)
+    model.box(f"{name}_key", (7.7, 8.7, 0.8), (8.3, 9.05, end), key, omit=("south",))
     face = m.radial(CENTER, "z", [(0.6, 0.7), (1.6, 1.0)], (140, 142, 146), rim=m.metal((140, 142, 146), edges=False, settle=0.0))
-    model.drum(f"{name}_coupling", CENTER, 1.5, 0, 0.8, face, sides=8)
+    model.drum(f"{name}_coupling", CENTER, 1.5, 0, 0.8, face, sides=8, joined=("north", "south"))
 
     for bolt, x, y in (("top", 0, 1), ("bottom", 0, -1), ("left", -1, 0), ("right", 1, 0)):
         low = (8 + x * 1.1 - 0.25, 8 + y * 1.1 - 0.25, 0.8)

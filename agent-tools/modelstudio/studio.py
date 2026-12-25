@@ -28,6 +28,9 @@ DISPLAY = {
 SIDES = {"north": (2, 0), "south": (2, 1), "west": (0, 0), "east": (0, 1), "up": (1, 1), "down": (1, 0)}
 EPSILON = 1e-6
 
+# Embeddium rounds vertices to 1/128 pixel, so neighboring faces of a round part overlap by a bit more:
+ROUND_OVERLAP = 0.02
+
 
 @dataclass
 class Surface:
@@ -64,6 +67,8 @@ class Element:
     share: str = None
     source: tuple = None
     scale: float = 1.0
+    hollow: bool = False
+    overlap: int = None
 
     def key(self):
         return self.source or (self.name, tuple(self.low), tuple(self.high))
@@ -78,7 +83,7 @@ class Element:
 
         return Element(
             self.name, self.low * scale + offset, self.high * scale + offset, self.material,
-            rotation, dict(self.faces), self.omit, self.share, self.key(), self.scale * scale
+            rotation, dict(self.faces), self.omit, self.share, self.key(), self.scale * scale, self.hollow, self.overlap
         )
 
 
@@ -166,8 +171,12 @@ class Model:
         self.elements.append(Element(name, low, high, material, rotate, {}, tuple(omit), share))
         return self
 
-    def drum(self, name, center, radius, start, end, material, axis="z", sides=16, omit=()):
-        """A round solid along an axis, made of crossed boxes. sides is 8 or 16."""
+    def drum(self, name, center, radius, start, end, material, axis="z", sides=16, omit=(), joined=()):
+        """A round solid along an axis, made of crossed boxes. sides is 8 or 16.
+
+        The end faces of the boxes are staggered, so that they don't flicker. joined names the ends that touch another
+        part. There the sides reach the end and only the end faces are staggered, otherwise the seam has holes.
+        """
         count = sides // 2
         half = radius * math.tan(math.pi / sides)
         index = "xyz".index(axis)
@@ -185,7 +194,24 @@ class Model:
                 low[across[1]], high[across[1]] = center[across[1]] - second, center[across[1]] + second
                 rotation = (axis, angle, tuple(center)) if angle else None
                 hidden = [face for face, (i, _) in SIDES.items() if i == across[1 if swap else 0]]
+                caps = [face for face in joined if face not in omit]
+
+                if caps and order > 0:
+                    others = [face for face in SIDES if face not in caps]
+                    self.box(f"{name}_{order}_cap", low, high, material, rotation, others)
+
+                if order > 0:
+                    hidden += caps
+
+                for face in joined:
+                    if SIDES[face][1]:
+                        high[index] = end
+                    else:
+                        low[index] = start
+
                 self.box(f"{name}_{order}", low, high, material, rotation, (*omit, *hidden))
+                self.elements[-1].hollow = bool(caps) and order > 0
+                self.elements[-1].overlap = across[1 if swap else 0]
                 order += 1
 
         assert order == count
@@ -208,7 +234,7 @@ class Model:
         across = [i for i in range(3) if i != axis]
 
         for other in self.elements:
-            if other is element or other.rotation is not None or getattr(other.material, "transparent", False):
+            if other is element or other.hollow or other.rotation is not None or getattr(other.material, "transparent", False):
                 continue
 
             if side:
@@ -300,11 +326,15 @@ class Model:
 
         for element in self.elements:
             faces = painted.get(id(element), {})
+            margin = np.zeros(3)
+
+            if element.overlap is not None:
+                margin[element.overlap] = ROUND_OVERLAP
 
             entry = {
                 "name": element.name,
-                "from": [round(float(value), 4) for value in element.low],
-                "to": [round(float(value), 4) for value in element.high],
+                "from": [round(float(value), 4) for value in element.low - margin],
+                "to": [round(float(value), 4) for value in element.high + margin],
             }
 
             if element.rotation is not None:

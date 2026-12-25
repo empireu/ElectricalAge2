@@ -27,21 +27,21 @@ ARMS = {"north": {}, "east": {"y": 90}, "south": {"y": 180}, "west": {"y": 270},
 
 def tube(model, name, start, end):
     end_face = m.radial(CENTER, "z", [(0.9, 0.25), (1.7, 1.0)], TUBE_COLOR, rim=TUBE)
-    model.drum(name, CENTER, RADIUS, start, end, end_face, sides=8)
+    model.drum(name, CENTER, RADIUS, start, end, end_face, sides=8, joined=("north", "south"))
 
 
 def arm(texture):
     model = Model(texture)
     tube(model, "tube", 0.7, 6.0)
     face = m.radial(CENTER, "z", [(1.0, 0.25), (1.7, 0.7), (2.6, 1.0)], (96, 100, 104), rim=FLANGE)
-    model.drum("flange", CENTER, 2.4, 0, 0.7, face, sides=8)
+    model.drum("flange", CENTER, 2.4, 0, 0.7, face, sides=8, joined=("north", "south"))
 
     for name, x, y in (("a", -1, -1), ("b", 1, -1), ("c", -1, 1), ("d", 1, 1)):
         low = (8 + x * 1.55 - 0.3, 8 + y * 1.55 - 0.3, 0.7)
         model.box(f"bolt_{name}", low, (low[0] + 0.6, low[1] + 0.6, 1.1), BOLT, share="bolt")
 
     collar = m.radial(CENTER, "z", [(1.7, 0.8), (2.2, 1.0)], (112, 118, 122), rim=FITTING_METAL)
-    model.drum("collar", CENTER, 1.95, 5.1, 5.9, collar, sides=8)
+    model.drum("collar", CENTER, 1.95, 5.1, 5.9, collar, sides=8, joined=("north", "south"))
     return model
 
 
@@ -75,7 +75,7 @@ def valve(texture, color, is_extraction):
     for index, radius in enumerate(radii):
         start = 1.3 + 0.8 * index
         face = m.radial(CENTER, "z", [(1.7, 0.6), (3.2, 1.0)], color, rim=body)
-        model.drum(f"{name}_{index}", CENTER, radius, start, start + 0.8, face, sides=8)
+        model.drum(f"{name}_{index}", CENTER, radius, start, start + 0.8, face, sides=8, joined=("north", "south"))
 
     return model
 
@@ -143,6 +143,7 @@ def mirrored(element):
     copy.name = f"{element.name}_south"
     copy.source = None
     copy.faces = {}
+    copy.omit = tuple({"north": "south", "south": "north"}.get(face, face) for face in element.omit)
     copy.low[2], copy.high[2] = 16 - element.high[2], 16 - element.low[2]
     return copy
 
