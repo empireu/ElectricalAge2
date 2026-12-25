@@ -106,6 +106,7 @@ object MachinePorts {
         big("electrolysis", 3.4) { Eln2Processing.ELECTROLYSIS_BLOCK_ITEM.get() },
         big("arc_furnace", 4.2) { Eln2Processing.ARC_FURNACE_BLOCK_ITEM.get() },
         big("assembler", 3.8) { Eln2Processing.ASSEMBLER_BLOCK_ITEM.get() },
+        big("heavy_assembly_station", 4.6) { Eln2Processing.HEAVY_ASSEMBLY_STATION_BLOCK_ITEM.get() },
         big("fertilizer_plant", 3.8) { Eln2Processing.FERTILIZER_PLANT_BLOCK_ITEM.get() },
         big("diamond_press", 3.8) { Eln2Processing.DIAMOND_PRESS_BLOCK_ITEM.get() },
         big("mining_rig", 4.2) { Eln2Processing.MINING_RIG_BLOCK_ITEM.get() },

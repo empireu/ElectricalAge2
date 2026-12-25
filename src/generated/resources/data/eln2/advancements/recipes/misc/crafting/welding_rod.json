@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_rotor_coil_assembly": {
+    "has_steel_wire": {
       "conditions": {
         "items": [
           {
             "items": [
-              "eln2:rotor_coil_assembly"
+              "eln2:steel_wire"
             ]
           }
         ]
@@ -15,20 +15,20 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "eln2:crafting/alternator"
+        "recipe": "eln2:crafting/welding_rod"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
   },
   "requirements": [
     [
-      "has_rotor_coil_assembly",
+      "has_steel_wire",
       "has_the_recipe"
     ]
   ],
   "rewards": {
     "recipes": [
-      "eln2:crafting/alternator"
+      "eln2:crafting/welding_rod"
     ]
   },
   "sends_telemetry_event": false

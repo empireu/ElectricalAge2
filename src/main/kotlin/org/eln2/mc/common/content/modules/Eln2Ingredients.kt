@@ -338,6 +338,12 @@ object Eln2Ingredients : ContentModule() {
     val IMPELLER = itemDefault("impeller")
     val LENS = itemDefault("lens")
     val BLOWER = itemDefault("blower")
+    val CARBIDE_LAMP = itemDefault("carbide_lamp")
+    val STEEL_FRAME = itemDefault("steel_frame")
+    val PRESSURE_VESSEL = itemDefault("pressure_vessel")
+    val LAMINATED_CORE = itemDefault("laminated_core")
+    val STATOR_WINDING = itemDefault("stator_winding")
+    val WELDING_HEAD = itemDefault("welding_head")
 
     //#endregion
     val SULFUR_DUST = DUSTS.build("sulfur_dust", MyColor(200, 180, 50)) {

@@ -1,0 +1,32 @@
+{
+  "type": "eln2:welding",
+  "duration": 600,
+  "inputItems": [
+    {
+      "options": [
+        {
+          "ingredient": {
+            "tag": "forge:plates/steel"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 6
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:steel_tube"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 1
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "eln2:pressure_vessel"
+  }
+}

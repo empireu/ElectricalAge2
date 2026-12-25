@@ -105,6 +105,22 @@ class CruciblePage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage
     }
 }
 
+class WeldingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<AlloyingRecipe>(
+    "welding", AlloyingRecipe::class.java, guiHelper, machines, rows = 3, hasCatalysts = true, factRows = 2
+) {
+    override fun describe(recipe: AlloyingRecipe, page: PageContent) {
+        val options = Eln2Processing.HEAVY_ASSEMBLY_STATION_OPTIONS
+        val rods = ItemStack(Eln2Processing.WELDING_ROD.get(), options.rodsNeeded(recipe))
+
+        page.input(recipe.inputItems)
+        page.catalyst(rods, note("used_up"))
+        page.output(recipe.output)
+        page.time(recipe.duration / TICKS_PER_SECOND, "time_full_power")
+        page.fact(FactIcon.Energy, options.weldingEnergy(recipe).classify(), "energy")
+        page.fact(FactIcon.Power, options.load.ratedPower.classify(), "rated_power")
+    }
+}
+
 class ArcSmeltingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<AlloyingRecipe>(
     "arc_smelting", AlloyingRecipe::class.java, guiHelper, machines, rows = 2, factRows = 2
 ) {

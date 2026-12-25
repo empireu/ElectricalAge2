@@ -90,6 +90,7 @@ import org.eln2.mc.common.content.processing.DiamondPressBlockEntity
 import org.eln2.mc.common.content.processing.DiamondPressInventory
 import org.eln2.mc.common.content.processing.ArcFurnaceInventory
 import org.eln2.mc.common.content.processing.CrucibleFurnaceBlockEntity
+import org.eln2.mc.common.content.processing.HeavyAssemblyStationBlockEntity
 import org.eln2.mc.common.content.processing.AssemblerBlock
 import org.eln2.mc.common.content.processing.AssemblerBlockEntity
 import org.eln2.mc.common.content.processing.AssemblerInventory
@@ -1028,6 +1029,7 @@ object ShowcaseScenes {
             "coking",
             "alloying",
             "crucible",
+            "welding",
             "arc_smelting",
             "vulcanizing",
             "burning",
@@ -2086,6 +2088,49 @@ object ShowcaseScenes {
         }
     }
 
+    private var heavyAssemblyStationPosition = BlockPos.ZERO
+
+    private val HEAVY_ASSEMBLY_STATION = Scene(
+        "heavy_assembly_station",
+        listOf(
+            Shot("overview", Vec3(10.2, 4.2, 12.0), Vec3(6.5, 0.9, 6.4), 100),
+            Shot("arc", Vec3(8.6, 2.4, 8.6), Vec3(6.5, 1.0, 6.0), 10),
+            Shot("behind", Vec3(2.6, 3.0, 2.6), Vec3(6.5, 0.9, 6.2), 30),
+            Shot("cabinet", Vec3(5.4, 1.7, 10.4), Vec3(6.5, 0.6, 7.5), 10),
+            Shot("menu", Vec3(8.6, 2.4, 10.6), Vec3(6.5, 0.9, 7.0), 30) {
+                useBlock(it, heavyAssemblyStationPosition)
+            }
+        )
+    ) {
+        floor(13, 13)
+        bigBlock(6, 7, Eln2Processing.HEAVY_ASSEMBLY_STATION_BLOCK_ITEM.get())
+
+        heavyAssemblyStationPosition = position(6, 0, 7)
+
+        val station = level.getBlockEntity(heavyAssemblyStationPosition) as HeavyAssemblyStationBlockEntity
+        val source = part(4, 7, Eln2BasicComponents.VOLTAGE_SOURCE_PART, FacingDirection.EAST)
+
+        part(5, 7, WIRE)
+        part(7, 7, WIRE)
+        part(8, 7, Eln2BasicComponents.GROUND_PART)
+
+        source.graph().runSuspended {
+            source.cellAs<VoltageSourceCell>().voltageSource.source.potential = 240.0
+        }
+
+        station.rods.setStackInSlot(0, ItemStack(Eln2Processing.WELDING_ROD.get(), 32))
+        station.inventory.setStackInSlot(0, ItemStack(Eln2Ingredients.STEEL_TUBE.get(), 32))
+        station.inventory.setStackInSlot(1, ItemStack(Eln2Ingredients.STEEL_PLATE.get(), 16))
+
+        station.selectJob(
+            HeavyAssemblyStationBlockEntity.jobs(level).indexOfFirst {
+                it.output.`is`(Eln2Ingredients.STEEL_FRAME.get())
+            }
+        )
+
+        return@Scene null
+    }
+
     private var arcFurnacePosition = BlockPos.ZERO
 
     private fun openArcFurnace(minecraft: Minecraft) {
@@ -2157,6 +2202,7 @@ object ShowcaseScenes {
         TESLA_COIL_ROD,
         TRANSPORTER,
         CRUCIBLE_FURNACE,
+        HEAVY_ASSEMBLY_STATION,
         ARC_FURNACE,
         VARIABLE_SPEED_MOTOR,
         CONVEYOR_BELT,

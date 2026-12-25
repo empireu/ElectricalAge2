@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_calcium_carbide": {
+    "has_carbide_lamp": {
       "conditions": {
         "items": [
           {
             "items": [
-              "eln2:calcium_carbide"
+              "eln2:carbide_lamp"
             ]
           }
         ]
@@ -22,7 +22,7 @@
   },
   "requirements": [
     [
-      "has_calcium_carbide",
+      "has_carbide_lamp",
       "has_the_recipe"
     ]
   ],

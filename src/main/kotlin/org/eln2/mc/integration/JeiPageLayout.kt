@@ -132,6 +132,10 @@ class PageContent {
         catalysts.add(slot(ingredient, note))
     }
 
+    fun catalyst(stack: ItemStack, note: Component? = null) {
+        catalysts.add(slot(listOf(stack), note))
+    }
+
     fun catalyst(fluid: FluidStack, note: Component? = null) {
         catalysts.add(slot(fluid, note))
     }

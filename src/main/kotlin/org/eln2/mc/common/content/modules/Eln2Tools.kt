@@ -254,6 +254,8 @@ object Eln2Tools : ContentModule() {
 
     val CARBIDE_LAMP_OPTIONS = CarbideLampOptions(
         ticksPerCarbide = 12000,
+        ticksPerCreosote = 6000,
+        creosoteBrightness = 0.45f,
         intensity = 0.7f,
         range = 20.0f,
         halfAngle = 42.0f,

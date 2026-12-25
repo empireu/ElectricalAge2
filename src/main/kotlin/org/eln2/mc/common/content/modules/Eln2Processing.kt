@@ -51,6 +51,7 @@ import org.eln2.mc.common.content.modules.Eln2Processing.registerMachineHull
 import org.eln2.mc.common.content.processing.*
 import org.eln2.mc.common.items.ItemCategory
 import org.eln2.mc.common.items.ItemRegistry.item
+import org.eln2.mc.common.items.ItemRegistry.itemDefault
 import org.eln2.mc.common.items.ItemRegistry.itemNoStack
 import org.eln2.mc.common.parts.PartRegistry.partAndItemWithProvider
 import org.eln2.mc.common.recipes.RecipeRegistry
@@ -265,6 +266,11 @@ object Eln2Processing : ContentModule() {
         )
 
         VisualizerRegistry.setVisualizer(
+            HEAVY_ASSEMBLY_STATION_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::HeavyAssemblyStationBlockEntityVisual) { true }
+        )
+
+        VisualizerRegistry.setVisualizer(
             ASSEMBLER_BLOCK_ENTITY.get(),
             SimpleBlockEntityVisualizer(::AssemblerBlockEntityVisual) { false }
         )
@@ -318,6 +324,11 @@ object Eln2Processing : ContentModule() {
 
         event.registerBlockEntityRenderer(
             CRUCIBLE_FURNACE_BLOCK_ENTITY.get(),
+            DummyBlockEntityRendererProvider()
+        )
+
+        event.registerBlockEntityRenderer(
+            HEAVY_ASSEMBLY_STATION_BLOCK_ENTITY.get(),
             DummyBlockEntityRendererProvider()
         )
 
@@ -437,6 +448,7 @@ object Eln2Processing : ContentModule() {
         MenuScreens.register(CRUCIBLE_FURNACE_MENU.get(), ::CrucibleFurnaceScreen)
         MenuScreens.register(ARC_FURNACE_MENU.get(), ::ArcFurnaceScreen)
         MenuScreens.register(ASSEMBLER_MENU.get(), ::AssemblerScreen)
+        MenuScreens.register(HEAVY_ASSEMBLY_STATION_MENU.get(), ::HeavyAssemblyStationScreen)
     }
 
     //#region Coking
@@ -1209,6 +1221,63 @@ object Eln2Processing : ContentModule() {
 
     //#endregion
 
+    //#region Heavy Assembly Station
+
+    val WELDING_RECIPE = RecipeRegistry.register<AlloyingRecipe>("welding") {
+        AlloyingRecipe.Serializer(it)
+    }
+
+    val WELDING_ROD = itemDefault("welding_rod")
+
+    val HEAVY_ASSEMBLY_STATION_OPTIONS = HeavyAssemblyStationOptions(
+        load = RemoteControlledLoadOptions(
+            ratedPower = Quantity(3.0, KILO * WATT),
+            inputResistance = Quantity(0.15, OHM),
+            inputCapacitance = Quantity(0.01, FARAD),
+            minEquivalentResistance = Quantity(14.0, OHM),
+            breakdownPotential = Quantity(600.0, VOLT)
+        ),
+        energyPerRod = Quantity(20.0, KILO * JOULE)
+    )
+
+    val HEAVY_ASSEMBLY_STATION_CELL = cellMemoize("heavy_assembly_station") {
+        val electricalMap = directionPoleMapPlanar(Base6Direction3d.Left, Base6Direction3d.Right)
+        val signalMap = monopolarMapPlanar(Base6Direction3d.Back)
+
+        CellFactory {
+            HeavyAssemblyStationCell(it, electricalMap, signalMap, HEAVY_ASSEMBLY_STATION_OPTIONS)
+        }
+    }
+
+    val HEAVY_ASSEMBLY_STATION_BLOCK = blockOnly(
+        "heavy_assembly_station", ::HeavyAssemblyStationBlock
+    ).withSelfDrop()
+
+    val HEAVY_ASSEMBLY_STATION_BLOCK_ENTITY = blockEntityOnly(
+        "heavy_assembly_station", HEAVY_ASSEMBLY_STATION_BLOCK, ::HeavyAssemblyStationBlockEntity
+    )
+
+    val HEAVY_ASSEMBLY_STATION_DELEGATE_MAP = defineDelegateMap("heavy_assembly_station") {
+        val reach = HeavyAssemblyStationBlockEntity.TABLE_REACH
+
+        for (x in -reach..reach) {
+            for (z in -2..-1) {
+                principal(x, 0, z, Supplier { Eln2Petroleum.MACHINE_PORT_BLOCK.get() })
+                delegate(x, 1, z, AABB(0.0, 0.0, 0.0, 1.0, 0.9, 1.0))
+            }
+        }
+    }
+
+    val HEAVY_ASSEMBLY_STATION_BLOCK_ITEM = blockItemOnly("heavy_assembly_station") {
+        BigBlockItem(HEAVY_ASSEMBLY_STATION_DELEGATE_MAP.value, HEAVY_ASSEMBLY_STATION_BLOCK.get())
+    }
+
+    val HEAVY_ASSEMBLY_STATION_MENU = menu("heavy_assembly_station", ::HeavyAssemblyStationMenu)
+
+    val WELDING_SOUND = soundEventVariableRange("welding")
+
+    //#endregion
+
     //#region Arc Furnace
 
     val ARC_SMELTING_RECIPE = RecipeRegistry.register<AlloyingRecipe>("arc_smelting") {
@@ -1487,7 +1556,7 @@ object Eln2Processing : ContentModule() {
         assignCategory(
             ItemCategory.Machines,
             TREE_TAP_PART.item, EXTRUDER_ROD_DIE, EXTRUDER_WIRE_DIE, EXTRUDER_SHAFT_DIE,
-            EXTRUDER_TUBE_DIE, STEEL_CUTTING_TOOL, GRAPHITE_ELECTRODE, ASBESTOS_SEPARATOR
+            EXTRUDER_TUBE_DIE, STEEL_CUTTING_TOOL, WELDING_ROD, GRAPHITE_ELECTRODE, ASBESTOS_SEPARATOR
         )
     }
 }

@@ -13,6 +13,7 @@ import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ArmorItem
 import net.minecraft.world.item.ArmorMaterial
+import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.TooltipFlag
@@ -23,6 +24,8 @@ import org.eln2.mc.ClientOnly
 import org.eln2.mc.MODID
 import org.eln2.mc.client.dynamicLight.DynamicLightManager
 import org.eln2.mc.client.dynamicLight.DynamicLightSource
+import org.eln2.mc.common.content.modules.Eln2ForgeFluids
+import org.eln2.mc.common.content.modules.Eln2ForgeFluids.requireBottle
 import org.eln2.mc.common.content.modules.Eln2Ingredients
 import org.joml.Vector3f
 import java.util.UUID
@@ -35,11 +38,28 @@ import kotlin.math.sin
  * */
 data class CarbideLampOptions(
     val ticksPerCarbide: Int,
+    val ticksPerCreosote: Int,
+    val creosoteBrightness: Float,
     val intensity: Float,
     val range: Float,
     val halfAngle: Float,
     val color: Vector3f
-)
+) {
+    fun ticksFor(fuel: LampFuel) = when (fuel) {
+        LampFuel.Carbide -> ticksPerCarbide
+        LampFuel.Creosote -> ticksPerCreosote
+    }
+
+    fun intensityFor(fuel: LampFuel) = when (fuel) {
+        LampFuel.Carbide -> intensity
+        LampFuel.Creosote -> intensity * creosoteBrightness
+    }
+}
+
+enum class LampFuel {
+    Carbide,
+    Creosote
+}
 
 object MinersHelmetMaterial : ArmorMaterial {
     override fun getDurabilityForType(type: ArmorItem.Type) = 165
@@ -70,7 +90,7 @@ class MinersHelmetItem(val options: CarbideLampOptions) :
     override fun isBarVisible(pStack: ItemStack) = getFuelTicks(pStack) > 0 || super.isBarVisible(pStack)
 
     override fun getBarWidth(pStack: ItemStack) = if (getFuelTicks(pStack) > 0) {
-        ceil(BAR_WIDTH * getFuelTicks(pStack) / options.ticksPerCarbide).toInt()
+        ceil(BAR_WIDTH * getFuelTicks(pStack) / options.ticksFor(getFuel(pStack))).toInt()
     }
     else {
         super.getBarWidth(pStack)
@@ -91,11 +111,14 @@ class MinersHelmetItem(val options: CarbideLampOptions) :
     ) {
         super.appendHoverText(pStack, pLevel, pTooltipComponents, pIsAdvanced)
 
-        val minutes = options.ticksPerCarbide / TICKS_PER_MINUTE
-
         listOf(
             Component.translatable("tooltip.$MODID.miners_helmet.purpose"),
-            Component.translatable("tooltip.$MODID.miners_helmet.fuel", minutes)
+            Component.translatable(
+                "tooltip.$MODID.miners_helmet.fuel", options.ticksPerCarbide / TICKS_PER_MINUTE
+            ),
+            Component.translatable(
+                "tooltip.$MODID.miners_helmet.creosote", options.ticksPerCreosote / TICKS_PER_MINUTE
+            )
         ).forEach { pTooltipComponents.add(it.withStyle(ChatFormatting.GRAY)) }
     }
 
@@ -105,8 +128,11 @@ class MinersHelmetItem(val options: CarbideLampOptions) :
         var isLit = isLightNeeded(player, wasLit)
 
         if (isLit && fuelTicks <= 0) {
-            if (takeCarbide(player)) {
-                fuelTicks = options.ticksPerCarbide
+            val fuel = takeFuel(player)
+
+            if (fuel != null) {
+                fuelTicks = options.ticksFor(fuel)
+                stack.orCreateTag.putInt(FUEL, fuel.ordinal)
             }
             else {
                 isLit = false
@@ -157,15 +183,29 @@ class MinersHelmetItem(val options: CarbideLampOptions) :
         }
     }
 
-    private fun takeCarbide(player: ServerPlayer): Boolean {
-        if (player.abilities.instabuild) {
-            return true
+    private fun takeFuel(player: ServerPlayer): LampFuel? {
+        if (player.abilities.instabuild || takeItem(player, Eln2Ingredients.CALCIUM_CARBIDE.get())) {
+            return LampFuel.Carbide
         }
 
-        val carbide = player.inventory.items.firstOrNull { it.`is`(Eln2Ingredients.CALCIUM_CARBIDE.get()) }
+        if (!takeItem(player, Eln2ForgeFluids.CREOSOTE.requireBottle().bottleItem.get())) {
+            return null
+        }
+
+        val emptyBottle = ItemStack(Items.GLASS_BOTTLE)
+
+        if (!player.inventory.add(emptyBottle)) {
+            player.drop(emptyBottle, false)
+        }
+
+        return LampFuel.Creosote
+    }
+
+    private fun takeItem(player: ServerPlayer, item: Item): Boolean {
+        val stack = player.inventory.items.firstOrNull { it.`is`(item) }
             ?: return false
 
-        carbide.shrink(1)
+        stack.shrink(1)
 
         return true
     }
@@ -173,6 +213,7 @@ class MinersHelmetItem(val options: CarbideLampOptions) :
     companion object {
         private const val LIT = "lit"
         private const val FUEL_TICKS = "fuelTicks"
+        private const val FUEL = "fuel"
         private const val UPDATE_INTERVAL = 20
         private const val ON_BRIGHTNESS = 7
         private const val OFF_BRIGHTNESS = 10
@@ -183,6 +224,8 @@ class MinersHelmetItem(val options: CarbideLampOptions) :
         private const val LAMP_HEIGHT = 0.2
 
         fun isLit(stack: ItemStack) = stack.item is MinersHelmetItem && stack.tag?.getBoolean(LIT) == true
+
+        fun getFuel(stack: ItemStack) = LampFuel.entries.getOrNull(stack.tag?.getInt(FUEL) ?: 0) ?: LampFuel.Carbide
 
         fun onPlayerTickEnd(player: ServerPlayer) {
             if (player.tickCount % UPDATE_INTERVAL != 0) {
@@ -224,10 +267,11 @@ class MinersHelmetItem(val options: CarbideLampOptions) :
             }
 
             wearers.forEach { (id, player) ->
-                val options = (player.getItemBySlot(EquipmentSlot.HEAD).item as MinersHelmetItem).options
+                val helmet = player.getItemBySlot(EquipmentSlot.HEAD)
+                val options = (helmet.item as MinersHelmetItem).options
                 val light = lights.getOrPut(id) { createLight(player, options) }
 
-                light.intensity = options.intensity * flicker(level.gameTime + partialTick.toDouble())
+                light.intensity = options.intensityFor(getFuel(helmet)) * flicker(level.gameTime + partialTick.toDouble())
             }
         }
 

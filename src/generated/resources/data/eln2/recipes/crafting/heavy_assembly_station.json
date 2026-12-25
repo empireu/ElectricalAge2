@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": {
+      "item": "eln2:machine_frame"
+    },
+    "H": {
+      "item": "eln2:welding_head"
+    },
+    "P": {
+      "tag": "forge:plates/steel"
+    },
+    "T": {
+      "item": "minecraft:smithing_table"
+    },
+    "W": {
+      "item": "eln2:standard_insulated_copper_electrical_wire"
+    }
+  },
+  "pattern": [
+    "PHP",
+    "PTP",
+    "FWF"
+  ],
+  "result": {
+    "item": "eln2:heavy_assembly_station"
+  },
+  "show_notification": true
+}

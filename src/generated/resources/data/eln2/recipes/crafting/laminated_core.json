@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": {
+      "tag": "forge:plates/iron"
+    },
+    "V": {
+      "item": "eln2:insulating_varnish_bottle"
+    }
+  },
+  "pattern": [
+    "PPP",
+    "PVP",
+    "PPP"
+  ],
+  "result": {
+    "count": 4,
+    "item": "eln2:laminated_core"
+  },
+  "show_notification": true
+}

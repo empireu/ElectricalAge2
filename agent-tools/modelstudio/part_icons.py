@@ -229,6 +229,97 @@ def carbide_lamp():
     ], **STEEL_PIXELS, **BRASS_PIXELS, f="fca32a", w="fff6c4")
 
 
+@part_icon("laminated_core")
+def laminated_core():
+    return pixels([
+        "................",
+        "kkkkk.kkkk.kkkkk",
+        "kHHLk.kHLk.kHLLk",
+        "kDDDk.kDDk.kDDDk",
+        "kHHLk.kHLk.kHLLk",
+        "kDDDk.kDDk.kDDDk",
+        "kHHLk.kHLk.kHLLk",
+        "kDDDk.kDDk.kDDDk",
+        "kHHLkkkHLkkkHLLk",
+        "kDDDDDDDDDDDDDDk",
+        "kHHHLLLLLLMMMMMk",
+        "kDDDDDDDDDDDDDDk",
+        "kHHHLLLLLLMMMMMk",
+        "kDDDDDDDDDDDDDDk",
+        "kkkkkkkkkkkkkkkk",
+        "................",
+    ], **STEEL_PIXELS)
+
+
+@part_icon("stator_winding")
+def stator_winding():
+    return pixels(mirrored([
+        "...kkkkkkkkkk...",
+        "..kMMMkzzkMMMk..",
+        ".kMMkkkyykkkMMk.",
+        "kMMkzykyykzykMMk",
+        "kMkzyykkkkyyzkMk",
+        "kMkyyk....kyykMk",
+        "kkkkk......kkkkk",
+        "kzyyk......kyyzk",
+    ]), bevel=STEEL_BEVEL, **STEEL_PIXELS, z="e8935c", y="c96a3d")
+
+
+@part_icon("welding_rod")
+def welding_rod():
+    def stick(offset):
+        start, end = np.array((-6.8, -6.8, -2.0)) + offset, np.array((5.4, 5.4, 2.0)) + offset
+        middle = start + (end - start) * 0.24
+        return [rod(start, middle, 0.75, IRON, gloss=0.7), rod(middle, end, 1.35, CREAM, round_=0.2, gloss=0.05)]
+
+    return render(*stick(np.array((-1.6, 2.2, -1.0))), *stick(np.array((2.0, -1.4, 1.0))))
+
+
+@part_icon("welding_head")
+def welding_head():
+    frame = along((-0.5, -1.0, 0.25))
+    return render(
+        Solid(box((2.5, 2.2, 3.0), 0.4), BLUE, frame=frame, center=(2.6, 4.2, 0), gloss=0.3),
+        Solid(box((1.7, 1.5, 1.5), 0.2), DARK, frame=frame, center=(0.6, 0.2, 0.6), gloss=0.2),
+        rod((-0.2, -1.4, 0.9), (-1.9, -4.8, 1.7), 1.5, COPPER, taper=0.35, gloss=0.6),
+        rod((-1.9, -4.8, 1.7), (-3.0, -7.0, 2.2), 0.55, BRASS, gloss=0.6),
+        tube([(4.0, 6.6, 0), (6.4, 6.6, 0), (6.9, 3.0, 0), (6.4, -1.4, 0)], 0.8, RUBBER)
+    )
+
+
+@part_icon("steel_frame")
+def steel_frame():
+    return pixels([
+        "kkkkkkkkkkkkkkkk",
+        "kHHLLLLLLLLLLMMk",
+        "kHMkkkkkkkkkkMDk",
+        "kLkMk......kMkDk",
+        "kLkkMk....kMkkDk",
+        "kLk.kMk..kMk.kDk",
+        "kLk..kMkkMk..kDk",
+        "kLk...kLLk...kDk",
+        "kLk...kLLk...kDk",
+        "kLk..kMkkMk..kDk",
+        "kLk.kMk..kMk.kDk",
+        "kLkkMk....kMkkDk",
+        "kLkMk......kMkDk",
+        "kMLkkkkkkkkkkMDk",
+        "kMMDDDDDDDDDDDDk",
+        "kkkkkkkkkkkkkkkk",
+    ], **STEEL_PIXELS)
+
+
+@part_icon("pressure_vessel")
+def pressure_vessel():
+    return render(
+        rod((-6.6, -1.4, 0), (6.6, -1.4, 0), 4.6, STEEL, round_=3.4, gloss=0.5),
+        rod((-3.6, -1.4, 0), (-2.6, -1.4, 0), 4.95, DARK, gloss=0.3),
+        rod((2.6, -1.4, 0), (3.6, -1.4, 0), 4.95, DARK, gloss=0.3),
+        rod((0, 2.6, 0), (0, 5.0, 0), 1.5, STEEL, gloss=0.4),
+        rod((0, 4.8, 0), (0, 6.2, 0), 2.6, BRASS, gloss=0.5)
+    )
+
+
 @part_icon("steel_cutting_tool")
 def steel_cutting_tool():
     frame = along((1.0, 1.0, 0.35))

@@ -83,6 +83,9 @@ class Eln2Jei : IModPlugin {
             CruciblePage(guiHelper, listOf(Eln2Processing.CRUCIBLE_FURNACE_BLOCK.item.get()))
         ) { it.getAllRecipesFor(Eln2Processing.CRUCIBLE_RECIPE) },
         Entry(
+            WeldingPage(guiHelper, listOf(Eln2Processing.HEAVY_ASSEMBLY_STATION_BLOCK_ITEM.get()))
+        ) { it.getAllRecipesFor(Eln2Processing.WELDING_RECIPE) },
+        Entry(
             ArcSmeltingPage(guiHelper, listOf(Eln2Processing.ARC_FURNACE_BLOCK_ITEM.get()))
         ) { it.getAllRecipesFor(Eln2Processing.ARC_SMELTING_RECIPE) },
         Entry(

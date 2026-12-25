@@ -218,6 +218,14 @@
             }
         ]
     },
+    "welding": {
+        "sounds": [
+            {
+                "name": "eln2:welding/welding",
+                "stream": false
+            }
+        ]
+    },
     "crucible_furnace": {
         "sounds": [
             {

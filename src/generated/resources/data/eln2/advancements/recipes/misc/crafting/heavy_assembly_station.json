@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "eln2:crafting/heavy_assembly_station"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_welding_head": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:welding_head"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_welding_head",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "eln2:crafting/heavy_assembly_station"
+    ]
+  },
+  "sends_telemetry_event": false
+}

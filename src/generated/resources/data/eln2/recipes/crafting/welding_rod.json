@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": [
+      {
+        "item": "minecraft:calcite"
+      },
+      {
+        "item": "minecraft:dripstone_block"
+      }
+    ],
+    "R": {
+      "item": "eln2:raw_resin"
+    },
+    "W": {
+      "item": "eln2:steel_wire"
+    }
+  },
+  "pattern": [
+    " W ",
+    "WCW",
+    "RW "
+  ],
+  "result": {
+    "count": 8,
+    "item": "eln2:welding_rod"
+  },
+  "show_notification": true
+}

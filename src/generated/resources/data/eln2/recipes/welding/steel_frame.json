@@ -1,0 +1,32 @@
+{
+  "type": "eln2:welding",
+  "duration": 600,
+  "inputItems": [
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:steel_tube"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 8
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "tag": "forge:plates/steel"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 4
+    }
+  ],
+  "result": {
+    "count": 2,
+    "item": "eln2:steel_frame"
+  }
+}

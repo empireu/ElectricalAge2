@@ -5,13 +5,17 @@ import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
 import net.minecraft.world.level.GameType
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
 import org.eln2.mc.MODID
+import org.eln2.mc.common.content.LampFuel
 import org.eln2.mc.common.content.MinersHelmetItem
+import org.eln2.mc.common.content.modules.Eln2ForgeFluids
+import org.eln2.mc.common.content.modules.Eln2ForgeFluids.requireBottle
 import org.eln2.mc.common.content.modules.Eln2Ingredients
 import org.eln2.mc.common.content.modules.Eln2Tools
 
@@ -87,6 +91,43 @@ object MinersHelmetGameTests {
 
                 checkThat(HELMET.getFuelTicks(miner.helmet) == fuelTicks) {
                     "The lamp burnt carbide while it was off"
+                }
+
+                miner.leave()
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    @JvmStatic
+    fun minersHelmetBurnsCreosoteWithoutCarbide(helper: GameTestHelper) {
+        helper.placeShell(Blocks.STONE)
+
+        val miner = helper.placeMiner(carbide = 0)
+        val creosote = Eln2ForgeFluids.CREOSOTE.requireBottle().bottleItem.get()
+
+        miner.inventory.setItem(12, ItemStack(creosote))
+
+        helper.startSequence()
+            .thenIdle(LIGHT_UPDATE_TICKS)
+            .thenExecuteFor(60) { MinersHelmetItem.onPlayerTickEnd(miner) }
+            .thenExecute {
+                val fuel = MinersHelmetItem.getFuel(miner.helmet)
+
+                checkThat(MinersHelmetItem.isLit(miner.helmet) && fuel == LampFuel.Creosote) {
+                    "The lamp burns $fuel, it is lit: ${MinersHelmetItem.isLit(miner.helmet)}"
+                }
+
+                checkThat(OPTIONS.intensityFor(fuel) < OPTIONS.intensityFor(LampFuel.Carbide)) {
+                    "Creosote is as bright as carbide"
+                }
+
+                checkThat(miner.inventory.countItem(creosote) == 0) {
+                    "The bottle of creosote is still full"
+                }
+
+                checkThat(miner.inventory.countItem(Items.GLASS_BOTTLE) == 1) {
+                    "The glass bottle did not come back"
                 }
 
                 miner.leave()

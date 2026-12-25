@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "K": {
+      "item": "eln2:copper_coil"
+    },
+    "L": {
+      "item": "eln2:laminated_core"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    },
+    "R": {
+      "item": "eln2:copper_rod"
+    },
+    "U": {
+      "item": "eln2:rubber"
+    }
+  },
+  "pattern": [
+    "PU",
+    "KK",
+    "RL"
+  ],
+  "result": {
+    "item": "eln2:welding_head"
+  },
+  "show_notification": true
+}

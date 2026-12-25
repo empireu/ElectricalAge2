@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": {
+      "item": "eln2:laminated_core"
+    },
+    "W": {
+      "item": "eln2:enameled_copper_wire"
+    }
+  },
+  "pattern": [
+    "LWL",
+    "W W",
+    "LWL"
+  ],
+  "result": {
+    "item": "eln2:stator_winding"
+  },
+  "show_notification": true
+}
