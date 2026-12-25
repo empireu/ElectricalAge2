@@ -69,21 +69,28 @@ class Element:
     scale: float = 1.0
     hollow: bool = False
     overlap: int = None
+    stagger: tuple = (0.0, 0.0)
 
     def key(self):
         return self.source or (self.name, tuple(self.low), tuple(self.high))
 
     def moved(self, offset, scale=1.0):
-        """A copy that shows the same painted faces, scaled about the origin and then moved."""
+        """A copy that shows the same painted faces, scaled about the origin and then moved.
+
+        The stagger of round parts keeps its size, since it would be too small for the renderer otherwise.
+        """
         offset = np.array(offset, dtype=float)
         rotation = self.rotation
 
         if rotation is not None:
             rotation = (rotation[0], rotation[1], tuple(np.array(rotation[2], dtype=float) * scale + offset))
 
+        low = self.low * scale + offset + np.array(self.stagger[0]) * (1.0 - scale)
+        high = self.high * scale + offset - np.array(self.stagger[1]) * (1.0 - scale)
+
         return Element(
-            self.name, self.low * scale + offset, self.high * scale + offset, self.material,
-            rotation, dict(self.faces), self.omit, self.share, self.key(), self.scale * scale, self.hollow, self.overlap
+            self.name, low, high, self.material, rotation, dict(self.faces), self.omit, self.share, self.key(),
+            self.scale * scale, self.hollow, self.overlap, self.stagger
         )
 
 
@@ -195,10 +202,13 @@ class Model:
                 rotation = (axis, angle, tuple(center)) if angle else None
                 hidden = [face for face, (i, _) in SIDES.items() if i == across[1 if swap else 0]]
                 caps = [face for face in joined if face not in omit]
+                stagger = np.zeros((2, 3))
+                stagger[:, index] = inset
 
                 if caps and order > 0:
                     others = [face for face in SIDES if face not in caps]
                     self.box(f"{name}_{order}_cap", low, high, material, rotation, others)
+                    self.elements[-1].stagger = stagger.copy()
 
                 if order > 0:
                     hidden += caps
@@ -206,10 +216,13 @@ class Model:
                 for face in joined:
                     if SIDES[face][1]:
                         high[index] = end
+                        stagger[1, index] = 0.0
                     else:
                         low[index] = start
+                        stagger[0, index] = 0.0
 
                 self.box(f"{name}_{order}", low, high, material, rotation, (*omit, *hidden))
+                self.elements[-1].stagger = stagger
                 self.elements[-1].hollow = bool(caps) and order > 0
                 self.elements[-1].overlap = across[1 if swap else 0]
                 order += 1
@@ -434,10 +447,31 @@ def dump(data):
     return "\n".join(lines) + "\n"
 
 
+def write_item(path, model):
+    lines = [f'    "{key}": {json.dumps(value)}' for key, value in model.items() if key != "display"]
+
+    if "display" in model:
+        views = ",\n".join(f'        "{view}": {json.dumps(value)}' for view, value in model["display"].items())
+        lines.append('    "display": {\n' + views + "\n    }")
+
+    path.write_text("{\n" + ",\n".join(lines) + "\n}\n", encoding="utf-8", newline="\n")
+
+
 def item_model(name, parent):
-    """Writes an item model that shows a block model. Run item_display.py afterwards if it lists the item."""
-    target = ASSETS / "eln2/models/item" / (name + ".json")
-    target.write_text('{\n    "parent": "eln2:block/' + parent + '"\n}\n', encoding="utf-8", newline="\n")
+    """Writes an item model that shows a block model and keeps the display that item_display.py gave it.
+
+    Run item_display.py again if the size of the block model changes.
+    """
+    path = ASSETS / "eln2/models/item" / (name + ".json")
+    model = {"parent": "eln2:block/" + parent}
+
+    if path.exists():
+        display = json.loads(path.read_text(encoding="utf-8")).get("display")
+
+        if display is not None:
+            model["display"] = display
+
+    write_item(path, model)
 
 
 def facing_blockstate(name, model, lit_model=None, faces_player=True):

@@ -76,7 +76,7 @@ def body(texture):
     model.drum("crucible", CRUCIBLE, 2.7, 6, 13.2, m.by_face(CLAY, up=top), axis="y")
 
     model.box("tongs_west", (15.0, 1.4, 7.2), (15.4, 11.6, 7.7), STEEL, rotate=("x", 22.5, (15.2, 2, 7.4)), share="tongs")
-    model.box("tongs_east", (15.0, 1.4, 11.3), (15.4, 11.6, 11.8), STEEL, rotate=("x", -22.5, (15.2, 2, 11.6)), share="tongs")
+    model.box("tongs_east", (15.1, 1.4, 11.3), (15.5, 11.6, 11.8), STEEL, rotate=("x", -22.5, (15.2, 2, 11.6)), share="tongs")
     model.box("tongs_hook", (14.9, 10.3, 8.8), (15.6, 11, 10.2), BLACK)
 
     return model

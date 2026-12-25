@@ -106,7 +106,7 @@ def body(texture):
 def ram(texture):
     """The raised position. It moves down until its tip touches the capsule."""
     model = Model(texture)
-    model.drum("ram", CENTER, 3.0, 13.2, 22.9, column(CENTER, radius=3.0, rim=STEEL_Y), axis="y", sides=16)
+    model.drum("ram", CENTER, 3.0, 13.2, 22.7, column(CENTER, radius=3.0, rim=STEEL_Y), axis="y", sides=16)
     upper = m.radial(CENTER, "y", [(1.9, 0.75), (4.3, 1.0)], CARBIDE, grime=0.08)
     model.drum("upper_seat", CENTER, 4.3, 12.4, 13.2, upper, axis="y", sides=16)
     model.drum("upper_anvil", CENTER, 2.9, 11.7, 12.4, upper, axis="y", sides=16)

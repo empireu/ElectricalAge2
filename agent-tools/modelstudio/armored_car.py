@@ -99,7 +99,7 @@ def hull(texture):
     glacis = ("x", 22.5, (8, 14.8, 18.8))
     model.box("glacis", (-1.4, 14.2, 18.8), (17.4, 14.8, 28.2), m.by_face(PLAIN, up=HULL), glacis)
     model.box("engine_grille", (4.6, 14.8, 20.8), (11.4, 15.1, 25.6), m.fins(m.DARK_IRON, 2), glacis)
-    model.box("nose", (-1.4, 6.8, 26.6), (17.4, 11.4, 27.2), HULL)
+    model.box("nose", (-1.35, 6.8, 26.6), (17.35, 11.4, 27.2), HULL)
     model.box("bumper", (-2.0, 5.6, 27.2), (18.0, 7.6, 28.6), STEEL)
 
     for name, x in (("right", 1.2), ("left", 13.0)):

@@ -58,10 +58,10 @@ def base(texture):
     length = (PIVOT[1] - 1) / math.cos(math.radians(22.5))
 
     for side, x in (("left", 1.2), ("right", 6.05)):
-        for name, angle in (("front", 22.5), ("back", -22.5)):
+        for name, angle, shift in (("front", 22.5, 0.0), ("back", -22.5, 0.04)):
             model.box(
                 f"leg_{side}_{name}",
-                (x, PIVOT[1] - length, PIVOT[2] - 0.6), (x + 0.75, PIVOT[1], PIVOT[2] + 0.6),
+                (x + shift, PIVOT[1] - length, PIVOT[2] - 0.6), (x + 0.75 + shift, PIVOT[1], PIVOT[2] + 0.6),
                 PAINTED, rotate=("x", angle, PIVOT), share="leg"
             )
 
@@ -167,7 +167,7 @@ def cable(texture, bottom, top):
     model = Model(texture)
 
     for side, x0 in CABLES:
-        model.box(f"cable_{side}", (x0, bottom, WELL_Z - 0.15), (x0 + 0.3, top, WELL_Z + 0.15), ROPE, share="cable")
+        model.box(f"cable_{side}", (x0 + 0.04, bottom, WELL_Z - 0.15), (x0 + 0.26, top, WELL_Z + 0.15), ROPE, share="cable")
 
     return model
 

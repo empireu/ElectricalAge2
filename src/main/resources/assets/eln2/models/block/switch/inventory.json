@@ -59,7 +59,7 @@
 				"south": {"uv": [3.5, 4, 11.5, 4.5], "rotation": 270, "texture": "#0"},
 				"west": {"uv": [3.5, 4, 11.5, 6], "rotation": 270, "texture": "#0"},
 				"up": {"uv": [8, 4, 11.5, 6], "rotation": 270, "texture": "#0"},
-				"down": {"uv": [0.375, 0, 0.625, 0.5], "texture": "#missing"}
+				"down": {"uv": [8, 4, 11.5, 6], "rotation": 270, "texture": "#0"}
 			}
 		},
 		{

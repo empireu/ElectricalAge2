@@ -736,20 +736,6 @@
 			}
 		},
 		{
-			"name": "fin20",
-			"from": [3.5, 1.775, 9.875],
-			"to": [12.5, 2.625, 9.925],
-			"rotation": {"angle": 0, "axis": "y", "origin": [3.5, 1.775, 9.875]},
-			"faces": {
-				"north": {"uv": [0, 0, 2, 16], "rotation": 270, "texture": "#0"},
-				"east": {"uv": [0, 0, 1.5, 16], "texture": "#0"},
-				"south": {"uv": [0, 0, 2, 16], "rotation": 270, "texture": "#0"},
-				"west": {"uv": [0, 0, 1.5, 16], "texture": "#0"},
-				"up": {"uv": [0, 0, 0.625, 16], "rotation": 270, "texture": "#0"},
-				"down": {"uv": [0, 0, 0.625, 16], "rotation": 270, "texture": "#0"}
-			}
-		},
-		{
 			"name": "terminal0",
 			"from": [12.5, 0.275, 9],
 			"to": [12.9, 0.75, 9.575],
@@ -758,7 +744,6 @@
 				"north": {"uv": [6, 5.5, 8, 8.5], "texture": "#0"},
 				"east": {"uv": [8, 5.625, 10.125, 8.5], "rotation": 270, "texture": "#0"},
 				"south": {"uv": [6, 5.5, 8, 8.5], "texture": "#0"},
-				"west": {"uv": [0, 0, 0.07187, 0.05938], "texture": "#missing"},
 				"up": {"uv": [6, 5.5, 8, 8.5], "texture": "#0"},
 				"down": {"uv": [6, 5.5, 8, 8.5], "texture": "#0"}
 			}
@@ -842,7 +827,6 @@
 				"north": {"uv": [6, 5.5, 8, 8.5], "texture": "#0"},
 				"east": {"uv": [8, 5.625, 10.125, 8.5], "rotation": 270, "texture": "#0"},
 				"south": {"uv": [6, 5.5, 8, 8.5], "texture": "#0"},
-				"west": {"uv": [0, 0, 0.07187, 0.05938], "texture": "#missing"},
 				"up": {"uv": [6, 5.5, 8, 8.5], "texture": "#0"},
 				"down": {"uv": [6, 5.5, 8, 8.5], "texture": "#0"}
 			}
@@ -924,7 +908,6 @@
 			"rotation": {"angle": 0, "axis": "y", "origin": [3.3125, 0.55625, 6.7125]},
 			"faces": {
 				"north": {"uv": [6, 5.5, 8, 8.5], "texture": "#0"},
-				"east": {"uv": [0, 0, 0.07187, 0.05938], "texture": "#missing"},
 				"south": {"uv": [6, 5.5, 8, 8.5], "texture": "#0"},
 				"west": {"uv": [8, 5.625, 10.125, 8.5], "rotation": 270, "texture": "#0"},
 				"up": {"uv": [6, 5.5, 8, 8.5], "rotation": 180, "texture": "#0"},
@@ -1008,7 +991,6 @@
 			"rotation": {"angle": 0, "axis": "y", "origin": [3.3125, 0.55625, 9.2875]},
 			"faces": {
 				"north": {"uv": [6, 5.5, 8, 8.5], "texture": "#0"},
-				"east": {"uv": [0, 0, 0.07187, 0.05938], "texture": "#missing"},
 				"south": {"uv": [6, 5.5, 8, 8.5], "texture": "#0"},
 				"west": {"uv": [8, 5.625, 10.125, 8.5], "rotation": 270, "texture": "#0"},
 				"up": {"uv": [6, 5.5, 8, 8.5], "rotation": 180, "texture": "#0"},
@@ -1509,33 +1491,32 @@
 				48,
 				49,
 				50,
-				51,
-				52
+				51
 			]
 		},
 		{
 			"name": "terminal0",
 			"origin": [11.9, 0.275, 8],
 			"color": 0,
-			"children": [53, 54, 55, 56, 57, 58]
+			"children": [52, 53, 54, 55, 56, 57]
 		},
 		{
 			"name": "terminal1",
 			"origin": [11.9, 0.275, 8],
 			"color": 0,
-			"children": [59, 60, 61, 62, 63, 64]
+			"children": [58, 59, 60, 61, 62, 63]
 		},
 		{
 			"name": "terminal2",
 			"origin": [11.9, 0.275, 8],
 			"color": 0,
-			"children": [65, 66, 67, 68, 69, 70]
+			"children": [64, 65, 66, 67, 68, 69]
 		},
 		{
 			"name": "terminal3",
 			"origin": [11.9, 0.275, 8],
 			"color": 0,
-			"children": [71, 72, 73, 74, 75, 76]
+			"children": [70, 71, 72, 73, 74, 75]
 		},
 		{
 			"name": "screws",
@@ -1546,49 +1527,49 @@
 					"name": "screw0",
 					"origin": [3.225, 1.65, 6.0875],
 					"color": 0,
-					"children": [77, 78, 79]
+					"children": [76, 77, 78]
 				},
 				{
 					"name": "screw1",
 					"origin": [3.225, 1.65, 6.0875],
 					"color": 0,
-					"children": [80, 81, 82]
+					"children": [79, 80, 81]
 				},
 				{
 					"name": "screw2",
 					"origin": [3.225, 1.65, 6.0875],
 					"color": 0,
-					"children": [83, 84, 85]
+					"children": [82, 83, 84]
 				},
 				{
 					"name": "screw3",
 					"origin": [3.225, 1.65, 6.0875],
 					"color": 0,
-					"children": [86, 87, 88]
+					"children": [85, 86, 87]
 				},
 				{
 					"name": "screw4",
 					"origin": [3.225, 1.65, 6.0875],
 					"color": 0,
-					"children": [89, 90, 91]
+					"children": [88, 89, 90]
 				},
 				{
 					"name": "screw5",
 					"origin": [3.225, 1.65, 6.0875],
 					"color": 0,
-					"children": [92, 93, 94]
+					"children": [91, 92, 93]
 				},
 				{
 					"name": "screw6",
 					"origin": [3.225, 1.65, 6.0875],
 					"color": 0,
-					"children": [95, 96, 97]
+					"children": [94, 95, 96]
 				},
 				{
 					"name": "screw7",
 					"origin": [3.225, 1.65, 6.0875],
 					"color": 0,
-					"children": [98, 99, 100]
+					"children": [97, 98, 99]
 				}
 			]
 		}

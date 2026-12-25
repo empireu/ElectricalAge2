@@ -1,0 +1,6 @@
+{
+    "parent": "eln2:block/spec_part_frame",
+    "display": {
+        "gui": {"rotation": [30, 225, 0], "scale": [0.625, 0.625, 0.625]}
+    }
+}

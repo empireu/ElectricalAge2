@@ -8,7 +8,7 @@ python agent-tools/modelstudio/guns.py
 import json
 
 import materials as m
-from studio import ASSETS, DISPLAY, Model, Texture
+from studio import ASSETS, DISPLAY, Model, Texture, item_model
 
 PAINT = (74, 78, 86)
 WHITE = (188, 192, 196)
@@ -183,8 +183,8 @@ def scope(texture):
     tube = m.radial(center, "z", [(1.0, 0.6)], (46, 48, 52), rim=body)
 
     model.drum("tube", center, 1.0, 3.6, 11.4, tube, sides=8)
-    model.drum("objective", center, 1.65, 0.2, 3.6, glass, sides=8)
-    model.drum("eyepiece", center, 1.35, 11.4, 14.0, glass, sides=8)
+    model.drum("objective", center, 1.65, 0.2, 3.6, m.by_face(glass, south=tube), sides=8)
+    model.drum("eyepiece", center, 1.35, 11.4, 14.0, m.by_face(glass, north=tube), sides=8)
     model.drum("zoom_ring", center, 1.2, 10.2, 11.0, m.radial(center, "z", [(1.2, 0.8)], m.STEEL, rim=m.fins(m.STEEL, 2)), sides=8)
     model.box("turret", (7.3, 11.4, 6.6), (8.7, 12.5, 8.0), FRAME)
     model.box("turret_side", (8.8, 9.95, 6.7), (9.8, 11.25, 7.9), FRAME)
@@ -202,8 +202,10 @@ def flashlight(texture):
     body = m.metal((50, 52, 56), grime=0.08, edges=False, settle=0.0)
     lens = m.radial(center, "z", [(0.5, 1.6), (0.95, 1.35), (1.3, 0.5)], (214, 208, 180), grime=0.0, rim=body)
 
-    model.drum("head", center, 1.25, 3.4, 5.4, lens, sides=8)
-    model.drum("body", center, 0.9, 5.4, 11.4, m.radial(center, "z", [(0.9, 0.7)], (50, 52, 56), rim=body), sides=8)
+    tube = m.radial(center, "z", [(0.9, 0.7)], (50, 52, 56), rim=body)
+
+    model.drum("head", center, 1.25, 3.4, 5.4, m.by_face(lens, south=tube), sides=8)
+    model.drum("body", center, 0.9, 5.4, 11.4, tube, sides=8)
     model.box("button", (6.4, 8.9, 9.6), (7.0, 9.1, 10.4), m.metal(m.ORANGE, edges=False))
     model.box("clamp", (6.9, 7.2, 6.8), (8.3, 8.8, 9.0), FRAME)
     model.box("ring", (5.7, 6.95, 7.2), (7.75, 9.05, 8.6), FRAME)
@@ -325,8 +327,7 @@ def main():
         ("iron_sights", "iron_sights_item"), ("scope", "scope"), ("gun_flashlight", "flashlight"),
         ("laser_sight", "laser_sight"), ("tungsten_sabot", "tungsten_sabot")
     ):
-        target = ASSETS / "eln2/models/item" / (item + ".json")
-        target.write_text('{\n    "parent": "eln2:block/gun/' + parent + '"\n}\n', encoding="utf-8", newline="\n")
+        item_model(item, "gun/" + parent)
 
 
 if __name__ == "__main__":
