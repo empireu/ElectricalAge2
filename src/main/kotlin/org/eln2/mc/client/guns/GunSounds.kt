@@ -3,7 +3,9 @@ package org.eln2.mc.client.guns
 import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.client.player.AbstractClientPlayer
+import net.minecraft.client.player.LocalPlayer
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance
+import net.minecraft.client.resources.sounds.SimpleSoundInstance
 import net.minecraft.client.resources.sounds.SoundInstance
 import net.minecraft.sounds.SoundEvent
 import net.minecraft.sounds.SoundSource
@@ -13,19 +15,42 @@ import org.eln2.mc.ClientOnly
 import org.eln2.mc.common.content.guns.GunItem
 import java.util.UUID
 
+/**
+ * Follows the gun of the [shooter]. The gun of the local player is heard without a direction.
+ * */
 @ClientOnly
-class GunSequenceSound(private val shooter: LivingEntity, event: SoundEvent) :
+abstract class HeldGunSound(protected val shooter: LivingEntity, event: SoundEvent) :
     AbstractTickableSoundInstance(event, SoundSource.PLAYERS, SoundInstance.createUnseededRandom())
 {
     init {
-        volume = 1.6f
-        follow()
+        if (shooter is LocalPlayer) {
+            relative = true
+            attenuation = SoundInstance.Attenuation.NONE
+        }
     }
 
-    private fun follow() {
+    protected fun follow(height: Double) {
+        if (relative) {
+            return
+        }
+
         x = shooter.x
-        y = shooter.eyeY
+        y = shooter.y + height
         z = shooter.z
+    }
+}
+
+@ClientOnly
+fun createSoundAtListener(event: SoundEvent, pitch: Double) = SimpleSoundInstance(
+    event.location, SoundSource.PLAYERS, 1.0f, pitch.toFloat(), SoundInstance.createUnseededRandom(),
+    false, 0, SoundInstance.Attenuation.NONE, 0.0, 0.0, 0.0, true
+)
+
+@ClientOnly
+class GunSequenceSound(shooter: LivingEntity, event: SoundEvent) : HeldGunSound(shooter, event) {
+    init {
+        volume = 1.6f
+        follow(shooter.eyeHeight.toDouble())
     }
 
     override fun tick() {
@@ -34,14 +59,12 @@ class GunSequenceSound(private val shooter: LivingEntity, event: SoundEvent) :
             return
         }
 
-        follow()
+        follow(shooter.eyeHeight.toDouble())
     }
 }
 
 @ClientOnly
-class GunChargingSound(private val player: AbstractClientPlayer, event: SoundEvent) :
-    AbstractTickableSoundInstance(event, SoundSource.PLAYERS, SoundInstance.createUnseededRandom())
-{
+class GunChargingSound(player: AbstractClientPlayer, event: SoundEvent) : HeldGunSound(player, event) {
     var charge = 0.0
 
     private var target = 0.0f
@@ -50,7 +73,7 @@ class GunChargingSound(private val player: AbstractClientPlayer, event: SoundEve
         looping = true
         delay = 0
         volume = 0.01f
-        follow()
+        update()
     }
 
     fun setActive(isActive: Boolean) {
@@ -62,25 +85,24 @@ class GunChargingSound(private val player: AbstractClientPlayer, event: SoundEve
         }
     }
 
-    private fun follow() {
-        x = player.x
-        y = player.y + 1.0
-        z = player.z
+    private fun update() {
+        follow(HEIGHT)
         pitch = (0.75 + 0.55 * charge).toFloat()
     }
 
     override fun tick() {
         volume = Mth.approach(volume, target, FADE_STEP)
 
-        if (player.isRemoved || (volume <= 0.0f && target <= 0.0f)) {
+        if (shooter.isRemoved || (volume <= 0.0f && target <= 0.0f)) {
             stop()
             return
         }
 
-        follow()
+        update()
     }
 
     companion object {
+        private const val HEIGHT = 1.0
         private const val FULL_VOLUME = 0.55f
         private const val FADE_STEP = 0.11f
     }

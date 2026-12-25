@@ -200,7 +200,15 @@ object GunEffects {
             4.0f
         }
 
-        playSound(gun.options.sounds.shot.get(), shooter.eyePosition, range, Random.nextDouble(0.96, 1.04), true)
+        val sound = gun.options.sounds.shot.get()
+        val pitch = Random.nextDouble(0.96, 1.04)
+
+        if (shooter is LocalPlayer) {
+            Minecraft.getInstance().soundManager.play(createSoundAtListener(sound, pitch))
+        }
+        else {
+            playSound(sound, shooter.eyePosition, range, pitch, true)
+        }
 
         if (style.leavesTracer && shooter is LocalPlayer) {
             GunClient.shake(1.6)

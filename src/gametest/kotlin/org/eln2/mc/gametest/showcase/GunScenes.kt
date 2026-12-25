@@ -1,7 +1,10 @@
 package org.eln2.mc.gametest.showcase
 
+import com.mojang.authlib.GameProfile
 import net.minecraft.client.CameraType
 import net.minecraft.client.Minecraft
+import net.minecraft.client.player.RemotePlayer
+import net.minecraft.client.resources.sounds.SoundInstance
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.ai.attributes.Attributes
@@ -9,14 +12,18 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.GameType
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.Vec3
+import org.eln2.mc.client.guns.GunChargingSound
 import org.eln2.mc.client.guns.GunClient
 import org.eln2.mc.client.guns.GunMenuScreen
+import org.eln2.mc.client.guns.GunSequenceSound
+import org.eln2.mc.client.guns.createSoundAtListener
 import org.eln2.mc.common.content.guns.AttachmentSlot
 import org.eln2.mc.common.content.guns.GunAttachments
 import org.eln2.mc.common.content.guns.GunItem
 import org.eln2.mc.common.content.guns.GunTableMenu
 import org.eln2.mc.common.content.guns.GunTableScreen
 import org.eln2.mc.common.content.modules.Eln2Tools
+import java.util.UUID
 
 object GunScenes {
     private val SHOOTER = Vec3(4.5, 1.62, 46.5)
@@ -45,6 +52,34 @@ object GunScenes {
         val player = checkNotNull(minecraft.player)
 
         GunClient.pullTrigger(player, player.mainHandItem.item as GunItem)
+    }
+
+    private fun checkGunSounds(minecraft: Minecraft) {
+        val player = checkNotNull(minecraft.player)
+        val stranger = RemotePlayer(checkNotNull(minecraft.level), GameProfile(UUID.randomUUID(), "stranger"))
+        val sounds = Eln2Tools.RAILGUN.get().options.sounds
+        val sequence = checkNotNull(sounds.sequence).get()
+
+        stranger.setPos(player.x + 3.0, player.y, player.z)
+
+        listOf(
+            GunSequenceSound(player, sequence),
+            GunChargingSound(player, sounds.charging.get()),
+            createSoundAtListener(sounds.shot.get(), 1.0)
+        ).forEach {
+            check(it.isRelative && it.attenuation == SoundInstance.Attenuation.NONE && it.x == 0.0 && it.z == 0.0) {
+                "The own gun has a direction: ${it.location}"
+            }
+        }
+
+        listOf(
+            GunSequenceSound(stranger, sequence),
+            GunChargingSound(stranger, sounds.charging.get())
+        ).forEach {
+            check(!it.isRelative && it.attenuation == SoundInstance.Attenuation.LINEAR && it.x == stranger.x) {
+                "The gun of another player has no direction: ${it.location}"
+            }
+        }
     }
 
     private fun lane(name: String, delay: Int, action: (Minecraft) -> Unit) =
@@ -167,7 +202,10 @@ object GunScenes {
     private val RAILGUN = Scene(
         "railgun",
         listOf(
-            lane("hip", 60) { look(it) },
+            lane("hip", 60) {
+                checkGunSounds(it)
+                look(it)
+            },
             lane("charging", 7) { shoot(it) },
             lane("charged", 6) { },
             lane("flash", 4) { },
