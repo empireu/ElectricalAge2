@@ -1406,7 +1406,7 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
             }
         }
 
-        override val reportsFreeSpaceAsCapacity get() = currentInputLiquid().reportsFreeSpaceAsCapacity
+        override val sharesCapacityBetweenTanks get() = currentInputLiquid().sharesCapacityBetweenTanks
 
         override fun getTanks() = currentInputLiquid().tanks
 
@@ -1445,7 +1445,7 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
             }
         }
 
-        override val reportsFreeSpaceAsCapacity get() = currentOutputLiquid().reportsFreeSpaceAsCapacity
+        override val sharesCapacityBetweenTanks get() = currentOutputLiquid().sharesCapacityBetweenTanks
 
         override fun getTanks() = currentOutputLiquid().tanks
 
@@ -1484,7 +1484,7 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
             }
         }
 
-        override val reportsFreeSpaceAsCapacity get() = currentGas().reportsFreeSpaceAsCapacity
+        override val sharesCapacityBetweenTanks get() = currentGas().sharesCapacityBetweenTanks
 
         override fun getTanks() = currentGas().tanks
 

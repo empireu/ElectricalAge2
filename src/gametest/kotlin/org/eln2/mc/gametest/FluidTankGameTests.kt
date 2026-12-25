@@ -109,6 +109,27 @@ object FluidTankGameTests {
 
     @GameTest(template = ARENA)
     @JvmStatic
+    fun tanksReportTheirCapacityInsteadOfTheFreeSpace(helper: GameTestHelper) {
+        val full = fractionalTank(1000.0, WATER to 1000.0)
+        val mixed = fractionalTank(1000.0, WATER to 600.5, DIESEL to 300.0)
+
+        checkThat(full.getTankCapacity(0) == 1000 && full.getFluidInTank(0).amount == 1000) {
+            "A full tank reports ${full.getFluidInTank(0).amount} of ${full.getTankCapacity(0)} mB"
+        }
+
+        checkThat((0..2).map { mixed.getTankCapacity(it) } == listOf(700, 399, 99)) {
+            "The shared tank reports the capacities ${(0..2).map { mixed.getTankCapacity(it) }}"
+        }
+
+        checkThat(tank(1000, WATER to 400).getTankCapacity(0) == 1000) {
+            "The whole-number tank reports ${tank(1000, WATER to 400).getTankCapacity(0)} mB"
+        }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
     fun simulatedOperationsChangeNothing(helper: GameTestHelper) {
         val tank = tank(1000, WATER to 500)
         val version = tank.version

@@ -112,9 +112,9 @@ open class MultipleFluidTank(val capacity: Int, val requireThermalFluid: Boolean
     }
 
     /**
-     * Simply gets the remaining capacity.
+     * Gets the amount that the [tank] could hold while the other tanks keep their fluids.
      * */
-    override fun getTankCapacity(tank: Int) = remainingCapacity
+    override fun getTankCapacity(tank: Int) = getFluidInTank(tank).amount + remainingCapacity
 
     /**
      * Checks if [fluid] is allowed to be inserted in the tank.
@@ -711,7 +711,7 @@ open class GravityBasedMultipleFluidTank(val parent: MultipleFluidTank) : IFluid
  * Re-implementation of [MultipleFluidTank] that uses [FractionalFluidStack]s.
  * */
 open class MultipleFractionalFluidTank(var capacity: Double, val requireThermalFluid: Boolean) : IFractionalFluidHandler {
-    override val reportsFreeSpaceAsCapacity get() = true
+    override val sharesCapacityBetweenTanks get() = true
 
     var version = 0
         private set
@@ -839,9 +839,9 @@ open class MultipleFractionalFluidTank(var capacity: Double, val requireThermalF
     }
 
     /**
-     * Gets the [remainingCapacity].
+     * Gets the amount that the [tank] could hold while the other tanks keep their fluids.
      * */
-    override fun getFractionalTankCapacity(tank: Int) = remainingCapacity
+    override fun getFractionalTankCapacity(tank: Int) = getFractionalFluidInTank(tank).amount + remainingCapacity
 
     /**
      * Gets the **quantized** fluid stack in the [tank] slot. Returns an empty stack if the [tank] is outside the range of the [fluids] list.
@@ -855,9 +855,10 @@ open class MultipleFractionalFluidTank(var capacity: Double, val requireThermalF
     }
 
     /**
-     * Gets the remaining capacity by **rounding down**.
+     * Gets the fractional capacity by **rounding down**.
      * */
-    override fun getTankCapacity(tank: Int) = floor(remainingCapacity).toInt()
+    override fun getTankCapacity(tank: Int) =
+        floor(getFractionalTankCapacity(tank) + FractionalFluidStack.EPSILON).toInt()
 
     /**
      * Checks if [fluid] is allowed to be inserted in the tank.
@@ -1808,7 +1809,7 @@ interface FractionalFluidHandlerThermalExtension : IThermalFluidHandler {
 
     //#region Redirect
 
-    override val reportsFreeSpaceAsCapacity get() = parent.reportsFreeSpaceAsCapacity
+    override val sharesCapacityBetweenTanks get() = parent.sharesCapacityBetweenTanks
     override fun getFractionalFluidInTank(tank: Int) = parent.getFractionalFluidInTank(tank)
     override fun getFractionalTankCapacity(tank: Int) = parent.getFractionalTankCapacity(tank)
     override fun getTanks() = parent.tanks

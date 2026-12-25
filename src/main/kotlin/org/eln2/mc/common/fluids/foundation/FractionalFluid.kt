@@ -137,10 +137,7 @@ fun FluidStack.fractional() : FractionalFluidStack {
  * The normal [IFluidHandler] operations should use quantization, as implemented by [MultipleFractionalFluidTank].
  * */
 interface IFractionalFluidHandler : IFluidHandler {
-    /**
-     * True if [getTankCapacity] and [getFractionalTankCapacity] return the free space instead of the total capacity.
-     * */
-    val reportsFreeSpaceAsCapacity: Boolean get() = false
+    val sharesCapacityBetweenTanks: Boolean get() = false
 
     /**
      * Fractional variant of [IFluidHandler.getFluidInTank].

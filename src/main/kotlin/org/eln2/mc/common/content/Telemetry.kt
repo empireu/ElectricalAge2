@@ -491,9 +491,10 @@ object LevelMeasurement {
      * Gets the level of the fullest tank, because some machines hold liquids and gases in separate ones.
      * */
     private fun getFluidLevel(handler: IFluidHandler): Double? {
-        if (handler is IFractionalFluidHandler && handler.reportsFreeSpaceAsCapacity) {
+        if (handler is IFractionalFluidHandler && handler.sharesCapacityBetweenTanks) {
             val amount = (0 until handler.tanks).sumOf { handler.getFractionalFluidInTank(it).amount }
-            val capacity = amount + handler.getFractionalTankCapacity(0)
+            val freeSpace = handler.getFractionalTankCapacity(0) - handler.getFractionalFluidInTank(0).amount
+            val capacity = amount + freeSpace
 
             return if (capacity > 0.0) {
                 amount / capacity
