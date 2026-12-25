@@ -751,8 +751,8 @@ class StirredReactorBlockEntity(pos: BlockPos, state: BlockState) :
         private const val RECIPE = "recipe"
         private const val FINISH_VOLUME = 0.25f
         private const val FINISH_PITCH = 0.9f
-        private const val BUBBLE_RATE = 0.8
-        private const val BUBBLE_SCALE = 0.4f
+        private const val BUBBLE_RATE = 1.0
+        private const val BUBBLE_SCALE = 0.9f
         private const val BUBBLE_HEIGHT = 0.02
         private const val MIN_AUDIBLE_STIRRING = 0.03
 
