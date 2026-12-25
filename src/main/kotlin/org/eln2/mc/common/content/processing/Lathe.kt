@@ -30,6 +30,7 @@ import org.eln2.mc.ServerOnly
 import org.eln2.mc.client.render.FlwMaterials
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.PartialModelHelper
+import org.eln2.mc.client.render.foundation.addScaledParticle
 import org.eln2.mc.common.cells.foundation.CellProvider
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.recipes.foundation.CATALYST_SLOT
@@ -118,15 +119,12 @@ class LatheBlockEntity<C : ProcessingCell>(pPos: BlockPos, pState: BlockState) :
         val velocity = toFront.scale(0.06 + 0.06 * random.nextDouble())
             .add(toRight.scale((random.nextDouble() - 0.5) * 0.08))
 
-        level.addParticle(
-            CHIP_PARTICLE,
-            position.x, position.y, position.z,
-            velocity.x, 0.05, velocity.z
-        )
+        addScaledParticle(CHIP_PARTICLE, position, velocity.add(0.0, 0.05, 0.0), CHIP_SCALE)
     }
 
     companion object {
         private const val CHIP_RATE = 0.9
+        private const val CHIP_SCALE = 0.35f
         private const val CUT_HEIGHT = 0.76
         private const val CUT_FRONT = 0.06
         private const val CUT_SPREAD = 0.2
