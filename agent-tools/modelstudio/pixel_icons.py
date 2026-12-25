@@ -894,3 +894,164 @@ def brushed_dc_motor_work_box():
         "kbbbbbyybbbbbbak",
         *BOX[5:]
     ], r="b93a30", b="3576b5", a="215089", y="f8e15c", **METAL)
+
+
+@pixel_icon("dust_base", base=True)
+def dust_base():
+    return pixels([
+        "................",
+        "................",
+        "................",
+        ".......kk.......",
+        "......kHLk......",
+        ".....kHLLMk.....",
+        ".....kLHLMk.....",
+        "....kHLLMLDk....",
+        "...kHLHLLMMDk...",
+        "...kLMLLHLMDk...",
+        "..kHLLLMLLMMDk..",
+        "..kLHLLLLMLMDk..",
+        ".kHLLMLHLLMMDDk.",
+        ".kLMLLLLMLMDMDk.",
+        ".kkkkkkkkkkkkkk.",
+        "................",
+    ], **GRAY)
+
+
+@pixel_icon("iron_shaft")
+def iron_shaft():
+    return pixels([
+        ".............kk.",
+        "............kHMk",
+        "...........kHMDk",
+        "........kkkHMDk.",
+        ".......kHLkMDk..",
+        "......kHLLMkk...",
+        ".....kHLLMDk....",
+        "....kHLLMDk.....",
+        "...kHLLMDk......",
+        "..kHLLMDk.......",
+        "..kkLMDk........",
+        "..kHkDk.........",
+        ".kHMDkk.........",
+        "kHMDk...........",
+        "kMDk............",
+        ".kk.............",
+    ], **METAL)
+
+
+@pixel_icon("rolling_assembly")
+def rolling_assembly():
+    return pixels([
+        "................",
+        "kkkk........kkkk",
+        "kzyk........kzyk",
+        "kzykkkkkkkkkkzyk",
+        "kzykHHHHHHHHkzyk",
+        "kzykLLLLLLLLkzyk",
+        "kzykMMMMMMMMkzyk",
+        "kzykDDDDDDDDkzyk",
+        "kzykwwwwwwwwkzyk",
+        "kzykhhhhhhhhkzyk",
+        "kzykHHHHHHHHkzyk",
+        "kzykLLLLLLLLkzyk",
+        "kzykMMMMMMMMkzyk",
+        "kzykDDDDDDDDkzyk",
+        "kkkkkkkkkkkkkkkk",
+        "kyk..........kyk",
+    ], **METAL, y="c08a1c", z="f2c53c", w="ffd27a", h="e0702a")
+
+
+BRUSH = [
+    "..........kkkk..",
+    ".........kpPPqk.",
+    "........kpPPPPqk",
+    ".......kpPPPPqqk",
+    ".......kPPPPPqqk",
+    "......kcPPPPqqk.",
+    "......kccPPqqk..",
+    ".....khccccCk...",
+    ".....kshhcCk....",
+    "......kshhk.....",
+    ".....kwkshk.....",
+    "....kwWkkk......",
+    "...kwWvk........",
+    "..kwWvk.........",
+    ".kWWvk..........",
+    ".kvkk...........",
+]
+BRUSH_COLORS = dict(k="23180f", w="dcb27b", W="9a6a3d", v="754b29", s="e3e8ec", h="9aa1ab", c="f0e6c8", C="b8aa82")
+
+
+@pixel_icon("creosote_brush")
+def creosote_brush():
+    return pixels(BRUSH, **BRUSH_COLORS, p="ded675", P="a89d34", q="71681a")
+
+
+@pixel_icon("enamel_brush")
+def enamel_brush():
+    return pixels(BRUSH, **BRUSH_COLORS, p="dc966a", P="a4532f", q="672d18")
+
+
+@pixel_icon("capacitor", texture="capacitor_1")
+def capacitor():
+    return pixels([
+        "................",
+        ".....kkkkkk.....",
+        "....kHLLLLMk....",
+        "....kkkkkkkk....",
+        "....kcbbbwak....",
+        "....kcbbbwak....",
+        "....kcbbbkak....",
+        "....kcbbbwak....",
+        "....kcbbbwak....",
+        "....kcbbbkak....",
+        "....kcbbbwak....",
+        "....kkkkkkkk....",
+        ".....LM..LM.....",
+        ".....LM..LM.....",
+        ".....LM..LM.....",
+        ".....LM.........",
+    ], **METAL, **BLUE, w="e3e8ec")
+
+
+VALVE_PIPE = [
+    "......kzyk......",
+    ".kkk..kzyk..kkk.",
+    ".kHkkkkkkkkkkHk.",
+    ".kLkHHHHHHHHkLk.",
+    ".kLkLLLLLLLLkLk.",
+    ".kMkMMMMMMMMkMk.",
+    ".kDkkkkkkkkkkDk.",
+    ".kkk........kkk.",
+]
+
+
+@pixel_icon("fluid_pipe_insertion_valve")
+def fluid_pipe_insertion_valve():
+    return pixels([
+        "......kkkk......",
+        "......kcbk......",
+        "......kcbk......",
+        "....kkkcbkkk....",
+        "....kccbbbak....",
+        ".....kcbbak.....",
+        "......kbak......",
+        ".......kk.......",
+        *VALVE_PIPE,
+    ], **METAL, y="9a7124", z="f7dd86", c="6db4f0", b="3478c0", a="1c4a86")
+
+
+@pixel_icon("fluid_pipe_extraction_valve")
+def fluid_pipe_extraction_valve():
+    return pixels([
+        ".......kk.......",
+        "......kcbk......",
+        ".....kccbak.....",
+        "....kccbbbak....",
+        "....kkkcbkkk....",
+        "......kcbk......",
+        "......kcbk......",
+        "......kkkk......",
+        *VALVE_PIPE,
+    ], **METAL, y="9a7124", z="f7dd86", c="ff8a64", b="dc3c26", a="96200f")
