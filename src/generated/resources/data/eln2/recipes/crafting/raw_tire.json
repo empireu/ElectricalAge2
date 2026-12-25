@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "R": {
+      "item": "eln2:rubber_compound"
+    },
+    "W": {
+      "item": "eln2:steel_wire"
+    }
+  },
+  "pattern": [
+    "RRR",
+    "W W",
+    "RRR"
+  ],
+  "result": {
+    "item": "eln2:raw_tire"
+  },
+  "show_notification": true
+}

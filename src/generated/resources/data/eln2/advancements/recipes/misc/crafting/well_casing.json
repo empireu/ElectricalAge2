@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_iron_plate": {
+    "has_steel_tube": {
       "conditions": {
         "items": [
           {
             "items": [
-              "eln2:iron_plate"
+              "eln2:steel_tube"
             ]
           }
         ]
@@ -22,7 +22,7 @@
   },
   "requirements": [
     [
-      "has_iron_plate",
+      "has_steel_tube",
       "has_the_recipe"
     ]
   ],

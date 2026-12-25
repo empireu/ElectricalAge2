@@ -1,0 +1,27 @@
+{
+  "type": "eln2:cracking",
+  "duration": 6.0,
+  "inputFluids": [
+    {
+      "amount": 1000,
+      "fluid": "eln2:methane"
+    },
+    {
+      "amount": 1000,
+      "fluid": "eln2:steam"
+    }
+  ],
+  "maxTemperature": 1130.0,
+  "minTemperature": 1070.0,
+  "outputFluids": [
+    {
+      "amount": 3000,
+      "fluid": "eln2:hydrogen"
+    },
+    {
+      "amount": 1000,
+      "fluid": "eln2:carbon_monoxide"
+    }
+  ],
+  "releasedHeat": -120000.0
+}

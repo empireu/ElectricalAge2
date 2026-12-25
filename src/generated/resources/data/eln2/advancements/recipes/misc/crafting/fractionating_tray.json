@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_asbestos_fiber": {
+    "has_bubble_cap": {
       "conditions": {
         "items": [
           {
             "items": [
-              "eln2:asbestos_fiber"
+              "eln2:bubble_cap"
             ]
           }
         ]
@@ -22,7 +22,7 @@
   },
   "requirements": [
     [
-      "has_asbestos_fiber",
+      "has_bubble_cap",
       "has_the_recipe"
     ]
   ],

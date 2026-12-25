@@ -89,6 +89,9 @@ class Eln2Jei : IModPlugin {
             ReactingPage(guiHelper, listOf(Eln2Processing.STIRRED_REACTOR_BLOCK.item.get()))
         ) { it.getAllRecipesFor(Eln2Processing.REACTING_RECIPE) },
         Entry(
+            CrackingPage(guiHelper, listOf(Eln2Processing.STEAM_CRACKER_BLOCK_ITEM.get()))
+        ) { it.getAllRecipesFor(Eln2Processing.CRACKING_RECIPE) },
+        Entry(
             ArcSmeltingPage(guiHelper, listOf(Eln2Processing.ARC_FURNACE_BLOCK_ITEM.get()))
         ) { it.getAllRecipesFor(Eln2Processing.ARC_SMELTING_RECIPE) },
         Entry(

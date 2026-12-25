@@ -1,0 +1,10 @@
+{
+    "forgeFluid": "eln2:carbon_monoxide",
+    "specificHeatCapacity": 1040.0,
+    "density": 0.79,
+    "isGaseous": true,
+    "mixabilityTags": [
+        "carbon_monoxide_miscible"
+    ],
+    "gasExpansionFactor": 100.0
+}

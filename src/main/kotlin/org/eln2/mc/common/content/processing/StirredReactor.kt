@@ -12,7 +12,6 @@ import net.minecraft.core.SectionPos
 import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.nbt.CompoundTag
-import net.minecraft.nbt.ListTag
 import net.minecraft.nbt.Tag
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.network.chat.Component
@@ -44,8 +43,6 @@ import net.minecraftforge.common.capabilities.ForgeCapabilities
 import net.minecraftforge.common.util.LazyOptional
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.FluidUtil
-import net.minecraftforge.fluids.capability.IFluidHandler
-import net.minecraftforge.fluids.capability.templates.FluidTank
 import net.minecraftforge.items.ItemHandlerHelper
 import net.minecraftforge.items.ItemStackHandler
 import net.minecraftforge.items.SlotItemHandler
@@ -236,72 +233,6 @@ class StirredReactorCell(
 
 //#region Inventory
 
-class StirredReactorTanks(capacity: Int, private val isIngredient: (FluidStack) -> Boolean, onChanged: () -> Unit) {
-    private val all = List(ReactingRecipe.MAX_FLUIDS * 2) {
-        object : FluidTank(capacity) {
-            override fun onContentsChanged() = onChanged()
-        }
-    }
-
-    val inputs: List<FluidTank> = all.take(ReactingRecipe.MAX_FLUIDS)
-    val outputs: List<FluidTank> = all.drop(ReactingRecipe.MAX_FLUIDS)
-    val contents get() = all.map { it.fluid }
-    val fill get() = all.maxOf { it.fluidAmount.toDouble() / it.capacity }
-
-    val pipeHandler: IFluidHandler = Handler(outputs)
-    val playerHandler: IFluidHandler = Handler(outputs + inputs)
-
-    fun hasSpaceFor(products: List<FluidStack>) = products.withIndex().all { (index, product) ->
-        outputs[index].fill(product, IFluidHandler.FluidAction.SIMULATE) == product.amount
-    }
-
-    fun convert(recipe: ReactingRecipe) {
-        recipe.inputFluids.forEach { input ->
-            inputs.first { it.fluid.isFluidEqual(input) }.drain(input.amount, IFluidHandler.FluidAction.EXECUTE)
-        }
-
-        recipe.outputFluids.forEachIndexed { index, product ->
-            outputs[index].fill(product, IFluidHandler.FluidAction.EXECUTE)
-        }
-    }
-
-    fun save() = ListTag().also { list ->
-        all.forEach { list.add(it.writeToNBT(CompoundTag())) }
-    }
-
-    fun load(list: ListTag) = all.forEachIndexed { index, tank ->
-        tank.readFromNBT(list.getCompound(index))
-    }
-
-    private inner class Handler(private val drained: List<FluidTank>) : IFluidHandler {
-        override fun getTanks() = all.size
-
-        override fun getFluidInTank(tank: Int): FluidStack = all[tank].fluid
-
-        override fun getTankCapacity(tank: Int) = all[tank].capacity
-
-        override fun isFluidValid(tank: Int, stack: FluidStack) = tank < inputs.size && isIngredient(stack)
-
-        override fun fill(resource: FluidStack, action: IFluidHandler.FluidAction): Int {
-            if (resource.isEmpty || !isIngredient(resource)) {
-                return 0
-            }
-
-            val tank = inputs.firstOrNull { it.fluid.isFluidEqual(resource) }
-                ?: inputs.firstOrNull { it.isEmpty }
-                ?: return 0
-
-            return tank.fill(resource, action)
-        }
-
-        override fun drain(resource: FluidStack, action: IFluidHandler.FluidAction): FluidStack =
-            drained.firstOrNull { it.fluid.isFluidEqual(resource) }?.drain(resource, action) ?: FluidStack.EMPTY
-
-        override fun drain(maxDrain: Int, action: IFluidHandler.FluidAction): FluidStack =
-            drained.firstOrNull { !it.isEmpty }?.drain(maxDrain, action) ?: FluidStack.EMPTY
-    }
-}
-
 class StirredReactorInventory(
     private val recipes: () -> List<ReactingRecipe>,
     private val onChanged: () -> Unit
@@ -456,7 +387,7 @@ class StirredReactorBlockEntity(pos: BlockPos, state: BlockState) :
     var status = StirredReactorStatus.NoCharge
         private set
 
-    val tanks = StirredReactorTanks(options.tankCapacity, ::isIngredient, ::markChanged)
+    val tanks = ReactionTanks(options.tankCapacity, ::isIngredient, ::markChanged)
     val inventory = StirredReactorInventory({ recipes(level!!) }, ::markChanged)
     val menuData = StirredReactorMenuData()
 

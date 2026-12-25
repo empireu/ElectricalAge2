@@ -5,14 +5,18 @@ import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
 import net.minecraftforge.common.capabilities.ForgeCapabilities
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
 import net.minecraftforge.items.ItemHandlerHelper
 import org.eln2.mc.MODID
 import org.eln2.mc.common.content.modules.Eln2Ingredients
+import org.eln2.mc.common.content.modules.Eln2Petroleum
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.processing.AlloyingRecipe
+import org.eln2.mc.common.content.processing.ChargeInventory
+import org.eln2.mc.common.content.processing.ChargeItemHandler
 import org.eln2.mc.common.content.processing.HeavyAssemblyStationBlockEntity
 import org.eln2.mc.common.content.processing.HeavyAssemblyStationStatus
 import org.eln2.mc.mathematics.FacingDirection
@@ -73,6 +77,47 @@ object HeavyAssemblyStationGameTests {
     }
 
     private val HeavyAssemblyStationBlockEntity.product get() = inventory.getStackInSlot(inventory.outputSlot)
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun weldingGivesTheEmptyBucketBack(helper: GameTestHelper) {
+        val engine = Eln2Petroleum.DIESEL_ENGINE_BLOCK_ITEM.get()
+        val inventory = ChargeInventory(HeavyAssemblyStationBlockEntity.INPUT_COUNT) { }
+        val job = helper.jobFor(engine)
+
+        job.inputItems.requirements.forEachIndexed { slot, requirement ->
+            val option = requirement.options.first()
+
+            inventory.setStackInSlot(
+                slot, option.ingredient.items.first().copyWithCount(requirement.requiredValue / option.value)
+            )
+        }
+
+        checkThat(inventory.hasMaterials(job)) {
+            "The materials of the diesel engine are not complete, ${inventory.inputs}"
+        }
+
+        val leftovers = inventory.convert(job)
+        val remaining = inventory.inputs.filter { !it.isEmpty }
+
+        checkThat(leftovers.isEmpty() && remaining.size == 1 && remaining.first().`is`(Items.BUCKET)) {
+            "Expected only an empty bucket, got $remaining and $leftovers"
+        }
+
+        checkThat(inventory.getStackInSlot(inventory.outputSlot).`is`(engine)) {
+            "There is no engine"
+        }
+
+        val pipe = ChargeItemHandler(inventory) {
+            ChargeItemHandler.isIngredient(helper.level, Eln2Processing.WELDING_RECIPE, it)
+        }
+
+        checkThat(inventory.inputSlots.any { pipe.extractItem(it, 1, false).`is`(Items.BUCKET) }) {
+            "A pipe can not take the bucket out"
+        }
+
+        helper.succeed()
+    }
 
     @GameTest(template = ARENA, batch = LONG_BATCH, timeoutTicks = 1600)
     @JvmStatic

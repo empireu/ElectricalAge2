@@ -1,0 +1,76 @@
+{
+  "type": "eln2:welding",
+  "duration": 1000,
+  "inputItems": [
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:steel_frame"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 2
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:steel_tube"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 4
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "tag": "forge:plates/steel"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 4
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:ball_bearing"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 2
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:crankshaft"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 1
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:iron_gearbox_4"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 1
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "eln2:pumpjack"
+  }
+}

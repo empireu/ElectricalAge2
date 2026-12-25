@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/oil_struck",
+  "criteria": {
+    "has_gas_wellhead": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:gas_wellhead"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.gas_wellhead.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:gas_wellhead"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.gas_wellhead.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_gas_wellhead"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

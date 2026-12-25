@@ -551,7 +551,7 @@ class HeavyAssemblyStationBlockEntity(pos: BlockPos, state: BlockState) :
             return
         }
 
-        inventory.convert(job)
+        inventory.convert(job).forEach { Block.popResource(level!!, blockPos.above(), it) }
         cell.startOver()
 
         level!!.playSound(null, blockPos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 0.5f, 0.7f)

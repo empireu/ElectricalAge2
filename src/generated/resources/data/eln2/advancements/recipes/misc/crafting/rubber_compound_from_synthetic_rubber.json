@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_synthetic_rubber": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:synthetic_rubber"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "eln2:crafting/rubber_compound_from_synthetic_rubber"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_synthetic_rubber",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "eln2:crafting/rubber_compound_from_synthetic_rubber"
+    ]
+  },
+  "sends_telemetry_event": false
+}

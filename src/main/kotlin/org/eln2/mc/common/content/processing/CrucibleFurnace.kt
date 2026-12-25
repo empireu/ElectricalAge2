@@ -430,9 +430,11 @@ class CrucibleFurnaceBlockEntity(pos: BlockPos, state: BlockState) :
         }
 
         progress = 0.0
-        inventory.convert(recipe)
 
         val level = this.level as ServerLevel
+
+        inventory.convert(recipe).forEach { Block.popResource(level, blockPos.above(), it) }
+
         val center = Vec3.atBottomCenterOf(blockPos)
 
         level.playSound(

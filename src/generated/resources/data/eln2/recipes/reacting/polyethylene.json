@@ -1,0 +1,22 @@
+{
+  "type": "eln2:reacting",
+  "duration": 6.0,
+  "inputFluids": [
+    {
+      "amount": 1000,
+      "fluid": "eln2:ethylene"
+    },
+    {
+      "amount": 10,
+      "fluid": "eln2:oxygen"
+    }
+  ],
+  "maxTemperature": 500.0,
+  "minTemperature": 420.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 4,
+    "item": "eln2:polyethylene"
+  },
+  "releasedHeat": 15000.0
+}

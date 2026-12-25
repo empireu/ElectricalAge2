@@ -93,6 +93,7 @@ import org.eln2.mc.common.content.processing.CrucibleFurnaceBlockEntity
 import org.eln2.mc.common.content.FlareStackBlockEntity
 import org.eln2.mc.common.content.GasWellheadBlockEntity
 import org.eln2.mc.common.content.processing.HeavyAssemblyStationBlockEntity
+import org.eln2.mc.common.content.processing.SteamCrackerBlockEntity
 import org.eln2.mc.common.content.processing.StirredReactorBlockEntity
 import org.eln2.mc.common.content.processing.AssemblerBlock
 import org.eln2.mc.common.content.processing.AssemblerBlockEntity
@@ -1035,6 +1036,7 @@ object ShowcaseScenes {
             "crucible",
             "welding",
             "reacting",
+            "cracking",
             "arc_smelting",
             "vulcanizing",
             "burning",
@@ -2210,6 +2212,36 @@ object ShowcaseScenes {
         }
     }
 
+    private val STEAM_CRACKER = Scene(
+        "steam_cracker",
+        listOf(
+            Shot("cold", Vec3(6.7, 2.4, 7.4), Vec3(4.5, 0.9, 4.5), 40),
+            Shot("glowing", Vec3(6.7, 2.4, 7.4), Vec3(4.5, 0.9, 4.5), 160),
+            Shot("coil", Vec3(4.9, 1.1, 6.4), Vec3(4.5, 0.7, 4.5), 10),
+            Shot("back", Vec3(2.4, 2.6, 2.2), Vec3(4.5, 0.9, 4.5), 10)
+        )
+    ) {
+        floor(9, 9)
+        bigBlock(4, 4, Eln2Processing.STEAM_CRACKER_BLOCK_ITEM.get())
+
+        val cracker = level.getBlockEntity(position(4, 0, 4)) as SteamCrackerBlockEntity
+        var ticks = 0
+
+        return@Scene {
+            if (ticks++ > 50) {
+                cracker.cell.graph.runSuspended {
+                    cracker.cell.thermal.thermalBody.temperature = Quantity(1100.0, KELVIN)
+                }
+
+                listOf(Eln2ForgeFluids.METHANE.get(), Eln2ForgeFluids.STEAM.get()).forEach {
+                    cracker.tanks.feedHandler.fill(FluidStack(it, 1000), IFluidHandler.FluidAction.EXECUTE)
+                }
+
+                cracker.tanks.productHandlers.forEach { it.drain(16000, IFluidHandler.FluidAction.EXECUTE) }
+            }
+        }
+    }
+
     private var heavyAssemblyStationPosition = BlockPos.ZERO
 
     private val HEAVY_ASSEMBLY_STATION = Scene(
@@ -2328,6 +2360,7 @@ object ShowcaseScenes {
         CRUCIBLE_FURNACE,
         HEAVY_ASSEMBLY_STATION,
         STIRRED_REACTOR,
+        STEAM_CRACKER,
         ARC_FURNACE,
         VARIABLE_SPEED_MOTOR,
         CONVEYOR_BELT,

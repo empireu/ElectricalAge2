@@ -5,6 +5,8 @@ import com.google.gson.JsonObject
 import net.minecraft.advancements.Advancement
 import net.minecraft.advancements.CriterionTriggerInstance
 import net.minecraft.data.recipes.FinishedRecipe
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.ListTag
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.util.GsonHelper
@@ -16,6 +18,8 @@ import net.minecraft.world.item.crafting.RecipeType
 import net.minecraft.world.item.crafting.ShapedRecipe
 import net.minecraft.world.level.Level
 import net.minecraftforge.fluids.FluidStack
+import net.minecraftforge.fluids.capability.IFluidHandler
+import net.minecraftforge.fluids.capability.templates.FluidTank
 import net.minecraftforge.registries.ForgeRegistries
 import org.ageseries.libage.data.*
 import org.eln2.mc.LOG
@@ -229,5 +233,78 @@ class ReactingRecipe(
         private const val MAX_TEMPERATURE = "maxTemperature"
         private const val RELEASED_HEAT = "releasedHeat"
         private const val DURATION = "duration"
+    }
+}
+
+class ReactionTanks(capacity: Int, private val isIngredient: (FluidStack) -> Boolean, onChanged: () -> Unit) {
+    private val all = List(ReactingRecipe.MAX_FLUIDS * 2) {
+        object : FluidTank(capacity) {
+            override fun onContentsChanged() = onChanged()
+        }
+    }
+
+    val inputs: List<FluidTank> = all.take(ReactingRecipe.MAX_FLUIDS)
+    val outputs: List<FluidTank> = all.drop(ReactingRecipe.MAX_FLUIDS)
+    val contents get() = all.map { it.fluid }
+    val fill get() = all.maxOf { it.fluidAmount.toDouble() / it.capacity }
+
+    val pipeHandler: IFluidHandler = Handler(outputs)
+    val playerHandler: IFluidHandler = Handler(outputs + inputs)
+    val feedHandler: IFluidHandler = Handler(emptyList())
+    val productHandlers: List<IFluidHandler> = outputs.map { ProductHandler(it) }
+
+    fun hasSpaceFor(products: List<FluidStack>) = products.withIndex().all { (index, product) ->
+        outputs[index].fill(product, IFluidHandler.FluidAction.SIMULATE) == product.amount
+    }
+
+    fun convert(recipe: ReactingRecipe) {
+        recipe.inputFluids.forEach { input ->
+            inputs.first { it.fluid.isFluidEqual(input) }.drain(input.amount, IFluidHandler.FluidAction.EXECUTE)
+        }
+
+        recipe.outputFluids.forEachIndexed { index, product ->
+            outputs[index].fill(product, IFluidHandler.FluidAction.EXECUTE)
+        }
+    }
+
+    fun save() = ListTag().also { list ->
+        all.forEach { list.add(it.writeToNBT(CompoundTag())) }
+    }
+
+    fun load(list: ListTag) = all.forEachIndexed { index, tank ->
+        tank.readFromNBT(list.getCompound(index))
+    }
+
+    private inner class Handler(private val drained: List<FluidTank>) : IFluidHandler {
+        override fun getTanks() = all.size
+
+        override fun getFluidInTank(tank: Int): FluidStack = all[tank].fluid
+
+        override fun getTankCapacity(tank: Int) = all[tank].capacity
+
+        override fun isFluidValid(tank: Int, stack: FluidStack) = tank < inputs.size && isIngredient(stack)
+
+        override fun fill(resource: FluidStack, action: IFluidHandler.FluidAction): Int {
+            if (resource.isEmpty || !isIngredient(resource)) {
+                return 0
+            }
+
+            val tank = inputs.firstOrNull { it.fluid.isFluidEqual(resource) }
+                ?: inputs.firstOrNull { it.isEmpty }
+                ?: return 0
+
+            return tank.fill(resource, action)
+        }
+
+        override fun drain(resource: FluidStack, action: IFluidHandler.FluidAction): FluidStack =
+            drained.firstOrNull { it.fluid.isFluidEqual(resource) }?.drain(resource, action) ?: FluidStack.EMPTY
+
+        override fun drain(maxDrain: Int, action: IFluidHandler.FluidAction): FluidStack =
+            drained.firstOrNull { !it.isEmpty }?.drain(maxDrain, action) ?: FluidStack.EMPTY
+    }
+    private class ProductHandler(private val tank: FluidTank) : IFluidHandler by tank {
+        override fun isFluidValid(tank: Int, stack: FluidStack) = false
+
+        override fun fill(resource: FluidStack, action: IFluidHandler.FluidAction) = 0
     }
 }

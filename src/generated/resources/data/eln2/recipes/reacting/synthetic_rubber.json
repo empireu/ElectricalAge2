@@ -1,0 +1,21 @@
+{
+  "type": "eln2:reacting",
+  "catalyst": {
+    "item": "eln2:rock_salt_dust"
+  },
+  "duration": 8.0,
+  "inputFluids": [
+    {
+      "amount": 1000,
+      "fluid": "eln2:butadiene"
+    }
+  ],
+  "maxTemperature": 380.0,
+  "minTemperature": 320.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 4,
+    "item": "eln2:synthetic_rubber"
+  },
+  "releasedHeat": 10000.0
+}

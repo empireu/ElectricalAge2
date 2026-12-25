@@ -12,11 +12,11 @@
       "item": "eln2:pipe_heat_exchange_assembly"
     },
     "I": {
-      "tag": "forge:plates/iron"
+      "tag": "forge:plates/steel"
     }
   },
   "pattern": [
-    "CCC",
+    "CHC",
     "CHC",
     "IGI"
   ],

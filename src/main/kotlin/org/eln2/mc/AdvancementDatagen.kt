@@ -258,6 +258,13 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
 
         obtain("fractionating_column", oilStruck, item("fractionating_base"))
         obtain("asphalt", diesel, item("asphalt"))
+        obtain("flare_stack", oilStruck, item("flare_stack"))
+
+        val gasWellhead = obtain("gas_wellhead", oilStruck, item("gas_wellhead"))
+        val steamCracker = obtain("steam_cracker", gasWellhead, item("steam_cracker"))
+
+        obtain("polyethylene", steamCracker, item("polyethylene"))
+        obtain("synthetic_rubber", steamCracker, item("synthetic_rubber"))
 
         val dieselEngine = reach(
             "diesel_engine", diesel, Milestone.DieselEngineRunning, item("diesel_engine"), FrameType.GOAL

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": {
+      "item": "eln2:polyethylene"
+    },
+    "P": {
+      "tag": "forge:plates/tin"
+    },
+    "W": {
+      "item": "eln2:copper_wire"
+    }
+  },
+  "pattern": [
+    "PEP",
+    " W "
+  ],
+  "result": {
+    "count": 4,
+    "item": "eln2:capacitor"
+  },
+  "show_notification": true
+}

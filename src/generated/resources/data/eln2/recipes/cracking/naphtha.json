@@ -1,0 +1,27 @@
+{
+  "type": "eln2:cracking",
+  "duration": 10.0,
+  "inputFluids": [
+    {
+      "amount": 100,
+      "fluid": "eln2:naphtha"
+    },
+    {
+      "amount": 5000,
+      "fluid": "eln2:steam"
+    }
+  ],
+  "maxTemperature": 1130.0,
+  "minTemperature": 1070.0,
+  "outputFluids": [
+    {
+      "amount": 4000,
+      "fluid": "eln2:butadiene"
+    },
+    {
+      "amount": 3000,
+      "fluid": "eln2:methane"
+    }
+  ],
+  "releasedHeat": -60000.0
+}

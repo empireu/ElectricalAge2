@@ -1,0 +1,32 @@
+{
+  "type": "eln2:welding",
+  "duration": 400,
+  "inputItems": [
+    {
+      "options": [
+        {
+          "ingredient": {
+            "tag": "forge:plates/steel"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 6
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:rubber"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 2
+    }
+  ],
+  "result": {
+    "count": 2,
+    "item": "eln2:armor_plate"
+  }
+}

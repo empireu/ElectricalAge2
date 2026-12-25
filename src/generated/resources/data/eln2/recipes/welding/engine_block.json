@@ -1,0 +1,32 @@
+{
+  "type": "eln2:welding",
+  "duration": 800,
+  "inputItems": [
+    {
+      "options": [
+        {
+          "ingredient": {
+            "tag": "forge:ingots/steel"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 8
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:engine_cylinder"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 4
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "eln2:engine_block"
+  }
+}

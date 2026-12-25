@@ -432,6 +432,9 @@ object FlwModels {
     val HEAVY_ASSEMBLY_STATION_CARRIAGE = partialBlock("heavy_assembly_station/carriage")
     val HEAVY_ASSEMBLY_STATION_FLASH = partialBlock("heavy_assembly_station/flash")
 
+    val STEAM_CRACKER_BODY = partialBlock("steam_cracker/body")
+    val STEAM_CRACKER_COIL = partialBlock("steam_cracker/coil")
+
     val STIRRED_REACTOR_BODY = partialBlock("stirred_reactor/body")
     val STIRRED_REACTOR_DRIVE = partialBlock("stirred_reactor/drive")
     val STIRRED_REACTOR_IMPELLER = partialBlock("stirred_reactor/impeller")

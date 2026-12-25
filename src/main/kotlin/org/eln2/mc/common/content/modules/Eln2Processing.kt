@@ -266,6 +266,11 @@ object Eln2Processing : ContentModule() {
         )
 
         VisualizerRegistry.setVisualizer(
+            STEAM_CRACKER_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::SteamCrackerBlockEntityVisual) { true }
+        )
+
+        VisualizerRegistry.setVisualizer(
             STIRRED_REACTOR_BLOCK_ENTITY.get(),
             SimpleBlockEntityVisualizer(::StirredReactorBlockEntityVisual) { true }
         )
@@ -329,6 +334,11 @@ object Eln2Processing : ContentModule() {
 
         event.registerBlockEntityRenderer(
             CRUCIBLE_FURNACE_BLOCK_ENTITY.get(),
+            DummyBlockEntityRendererProvider()
+        )
+
+        event.registerBlockEntityRenderer(
+            STEAM_CRACKER_BLOCK_ENTITY.get(),
             DummyBlockEntityRendererProvider()
         )
 
@@ -1278,6 +1288,46 @@ object Eln2Processing : ContentModule() {
     val STIRRED_REACTOR_MENU = menu("stirred_reactor", ::StirredReactorMenu)
 
     val STIRRED_REACTOR_SOUND = soundEventVariableRange("stirred_reactor")
+
+    //#endregion
+
+    //#region Steam Cracker
+
+    val CRACKING_RECIPE = RecipeRegistry.register<ReactingRecipe>("cracking") {
+        ReactingRecipe.Serializer(it)
+    }
+
+    val STEAM_CRACKER_OPTIONS = SteamCrackerOptions(
+        coil = ThermalMassDefinition(
+            ChemicalElement.Iron.asMaterial,
+            mass = Quantity(60.0, KILOGRAM)
+        ),
+        leakage = ConnectionParameters(conductance = Quantity(4.0, WATT_PER_KELVIN)),
+        breakdownTemperature = Quantity(1400.0, KELVIN),
+        tankCapacity = 16000
+    )
+
+    val STEAM_CRACKER_CELL = cellMemoize("steam_cracker") {
+        val thermalMap = monopolarMapPlanar(Base6Direction3dMask.LEFT + Base6Direction3dMask.RIGHT)
+
+        CellFactory {
+            SteamCrackerCell(it, thermalMap, STEAM_CRACKER_OPTIONS)
+        }
+    }
+
+    val STEAM_CRACKER_BLOCK = blockOnly("steam_cracker", ::SteamCrackerBlock).withSelfDrop()
+
+    val STEAM_CRACKER_BLOCK_ENTITY = blockEntityOnly("steam_cracker", STEAM_CRACKER_BLOCK, ::SteamCrackerBlockEntity)
+
+    val STEAM_CRACKER_DELEGATE_MAP = defineDelegateMap("steam_cracker") {
+        principal(0, 1, 0, Eln2Petroleum.MACHINE_PORT_BLOCK)
+    }
+
+    val STEAM_CRACKER_BLOCK_ITEM = blockItemOnly("steam_cracker") {
+        BigBlockItem(STEAM_CRACKER_DELEGATE_MAP.value, STEAM_CRACKER_BLOCK.get())
+    }
+
+    val STEAM_CRACKER_SOUND = soundEventVariableRange("steam_cracker")
 
     //#endregion
 

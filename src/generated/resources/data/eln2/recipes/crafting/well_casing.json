@@ -2,17 +2,17 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": {
-      "tag": "forge:plates/iron"
+    "T": {
+      "item": "eln2:steel_tube"
     }
   },
   "pattern": [
-    "P P",
-    "P P",
-    "P P"
+    "T",
+    "T",
+    "T"
   ],
   "result": {
-    "count": 12,
+    "count": 6,
     "item": "eln2:well_casing"
   },
   "show_notification": true

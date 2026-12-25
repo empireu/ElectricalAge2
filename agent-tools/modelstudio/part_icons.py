@@ -1,4 +1,4 @@
-"""Item icons of the steel parts and what is built from them.
+"""Item icons of the newer parts, placed pixel by pixel.
 
 Drawn by icons.py together with the other icons.
 """
@@ -6,16 +6,14 @@ Drawn by icons.py together with the other icons.
 import numpy as np
 from PIL import Image
 
-from iconstudio import *
+from iconstudio import ASSETS
 from pixel_icons import BRASS as BRASS_PIXELS
 from pixel_icons import pixels, mirrored
 
 PART_ICONS = {}
 
-SHAFT_START, SHAFT_END = np.array((-6.6, -6.6, -3.0)), np.array((6.6, 6.6, 3.0))
 STEEL_PIXELS = dict(k="1b1e26", D="3f4858", M="6b788c", L="96a3b6", H="d3dae2")
 STEEL_BEVEL = {"M": ("L", "D")}
-BORE = ramp("07080a", "0c0d11", "14161b", "1c1f26", "262a33", "333843")
 
 
 def part_icon(name, texture=None, base=False):
@@ -26,29 +24,48 @@ def part_icon(name, texture=None, base=False):
     return register
 
 
-def piece(start, end, radius, *ramps, **options):
-    """A round piece on the diagonal of the icon, from the lower left to the upper right."""
-    along_shaft = SHAFT_END - SHAFT_START
-    return rod(SHAFT_START + along_shaft * start, SHAFT_START + along_shaft * end, radius, *ramps, **options)
-
-
-def front_bore(half, radius):
-    return lambda points: ((points[..., 2] > half - 0.35) & (np.hypot(points[..., 0], points[..., 1]) < radius)).astype(int)
-
-
 @part_icon("steel_shaft")
 def steel_shaft():
-    return render(
-        piece(0.0, 0.16, 1.3, STEEL, round_=0.3, gloss=0.6), piece(0.14, 0.42, 2.0, STEEL, gloss=0.6),
-        piece(0.4, 0.62, 2.7, STEEL, gloss=0.7), piece(0.6, 0.86, 2.0, STEEL, gloss=0.6),
-        piece(0.84, 1.0, 1.3, STEEL, round_=0.3, gloss=0.6)
-    )
+    return pixels([
+        "................",
+        "............kkk.",
+        "...........kHLMk",
+        "..........kHLMDk",
+        ".........kHLMDk.",
+        "........kHLMDk..",
+        ".......kHLMDk...",
+        "......kHLMDk....",
+        ".....kHLMDk.....",
+        "....kHLMDk......",
+        "...kHLMDk.......",
+        "..kHLMDk........",
+        ".kkLMDk.........",
+        "kLMkDk..........",
+        "kMDkk...........",
+        ".kkk............",
+    ], **STEEL_PIXELS)
 
 
 @part_icon("steel_tube")
 def steel_tube():
-    half = np.linalg.norm(SHAFT_END - SHAFT_START) * 0.94 / 2
-    return render(piece(0.03, 0.97, 2.9, STEEL, BORE, marks=front_bore(half, 1.9), gloss=0.6))
+    return pixels([
+        "...........kkkk.",
+        "..........kHLLMk",
+        ".........kHLLMDk",
+        "........kHLLMMDk",
+        ".......kHLLMMDk.",
+        "......kHLLMMDk..",
+        ".....kHLLMMDk...",
+        "....kHLLMMDk....",
+        "...kHLLMMDk.....",
+        "..kkkLMMDk......",
+        ".kHLMkMDk.......",
+        "kHkkkMkk........",
+        "kLkBBkDk........",
+        "kMkBBkDk........",
+        ".kMkkDk.........",
+        "..kkkk..........",
+    ], **STEEL_PIXELS, B="0c0d11")
 
 
 @part_icon("steel_gear")
@@ -125,15 +142,24 @@ def steel_blade():
 
 @part_icon("crankshaft")
 def crankshaft():
-    webs = [
-        Solid(box((1.15, half, 1.9), 0.3), STEEL, center=(x, y, 0), gloss=0.4, level=-0.05)
-        for x, y, half in ((-3.9, 1.7, 4.2), (0.0, 0.0, 5.9), (3.9, -1.7, 4.2))
-    ]
-    return render(
-        rod((-7.6, 0, 0), (-4.0, 0, 0), 2.0, STEEL, gloss=0.6), rod((4.0, 0, 0), (7.6, 0, 0), 2.0, STEEL, gloss=0.6),
-        rod((-4.0, 4.0, 0), (0.0, 4.0, 0), 1.8, IRON, gloss=0.8, level=0.06),
-        rod((0.0, -4.0, 0), (4.0, -4.0, 0), 1.8, IRON, gloss=0.8, level=0.06), *webs
-    )
+    return pixels([
+        "................",
+        "................",
+        "..kkkkkkkk......",
+        "..kHkHHkHk......",
+        "..kLkLLkLk......",
+        "..kLkMMkLk......",
+        "kkkLkkkkLkkkkkk.",
+        "HHkLk..kLk..kHkH",
+        "LLkLk..kLk..kLkL",
+        "MMkMk..kLk..kLkM",
+        "kkkMk..kLkkkkLkk",
+        "..kDk..kLkHHkLk.",
+        "..kkk..kMkLLkMk.",
+        ".......kMkMMkMk.",
+        ".......kkkkkkkk.",
+        "................",
+    ], **STEEL_PIXELS)
 
 
 @part_icon("engine_cylinder")
@@ -160,15 +186,25 @@ def engine_cylinder():
 
 @part_icon("impeller")
 def impeller():
-    def vanes(points):
-        radius = np.hypot(points[..., 0], points[..., 1])
-        turn = np.arctan2(points[..., 1], points[..., 0]) / (2 * np.pi) * 6 + radius * 0.13
-        return np.where((radius > 2.2) & (turn % 1.0 < 0.42), -0.42, 0.05)
+    blade = [
+        "....kkkk",
+        "..kkHHLk",
+        ".kHHLLMk",
+        ".kHLLLMk",
+        "kHLLLMDk",
+        "kLLMMDko",
+        "kMMDDkoy",
+        ".kkkkoyz",
+    ]
+    quarters = [blade]
 
-    return render(
-        Solid(disc(7.0, 1.0, 0.3), BRONZE, shade=vanes, gloss=0.2),
-        Solid(disc(2.1, 1.2, 0.3), BRONZE, BORE, center=(0, 0, 1.4), marks=front_bore(1.2, 0.9), gloss=0.5)
-    )
+    for _ in range(3):
+        last = quarters[-1]
+        quarters.append(["".join(last[7 - x][y] for x in range(8)) for y in range(8)])
+
+    top = [left + right for left, right in zip(quarters[0], quarters[1])]
+    bottom = [left + right for left, right in zip(quarters[3], quarters[2])]
+    return pixels(top + bottom, **STEEL_PIXELS, **BRASS_PIXELS)
 
 
 @part_icon("lens")
@@ -195,16 +231,24 @@ def lens():
 
 @part_icon("blower")
 def blower():
-    def intake(points):
-        radius = np.hypot(points[..., 0], points[..., 1])
-        return ((radius < 2.9) & (points[..., 2] > 1.8)).astype(int)
-
-    return render(
-        Solid(disc(5.4, 2.2, 0.4), GREEN, BORE, center=(-1.4, -1.4, 0), marks=intake, gloss=0.25),
-        Solid(box((2.9, 1.9, 1.9), 0.3), GREEN, center=(3.9, 2.9, -0.2), gloss=0.2),
-        Solid(box((0.7, 2.7, 2.5), 0.2), IRON, center=(6.9, 2.9, -0.2), gloss=0.4),
-        Solid(disc(1.2, 0.7, 0.2), BRASS, center=(-1.4, -1.4, 2.6), gloss=0.5)
-    )
+    return pixels([
+        ".........kkkkkk.",
+        "....kkkkkkHLLMk.",
+        "..kkHHLLLLLLLMk.",
+        ".kHHLLMMMMLLMMk.",
+        ".kHLMkkkkkkLMDk.",
+        "kHLMkBBLkBBkMDk.",
+        "kHLkBLkMkMkBkDk.",
+        "kLLkkkMkkkMLkDk.",
+        "kLLkLMkzykkkkDk.",
+        "kLMkkkkyxkMLkDk.",
+        "kLMkLMkkkMkkkDk.",
+        "kMMkBkMkMkMBkDk.",
+        "kMMMkBBkMBBkDDk.",
+        ".kMDDkkkkkkDDk..",
+        "..kkDDDDDDDkk...",
+        "....kkkkkkk.....",
+    ], **STEEL_PIXELS, **BRASS_PIXELS, B="0c0d11")
 
 
 @part_icon("carbide_lamp")
@@ -231,18 +275,232 @@ def carbide_lamp():
 
 @part_icon("phenolic_resin")
 def phenolic_resin():
-    grains = [((-3.4, -2.6, 0), (3.2, 2.6, 3.0)), ((3.0, -2.8, 1.0), (3.4, 2.4, 2.8)), ((0.2, 1.4, 0), (3.6, 3.0, 3.0)),
-              ((-4.6, 1.6, -1), (1.7, 1.5, 1.6)), ((4.6, 2.2, -1), (1.8, 1.6, 1.6))]
-    return render(*(Solid(ball(radii), AMBER, center=center, gloss=0.7, shade=speckle(index, 0.12)) for index, (center, radii) in enumerate(grains)))
+    return pixels([
+        "................",
+        "................",
+        ".....kkkk.......",
+        "....kWHLMk......",
+        "...kWHLLMMk.....",
+        "...kHLLMMDk.....",
+        "..kkHLMMDDkkk...",
+        ".kWHkMDDDkHLMk..",
+        "kWHLLkkkkWHLLMk.",
+        "kHLLMMk.kHLLMMDk",
+        "kLLMMDk.kLLMMDDk",
+        "kLMMDDk.kMMMDDk.",
+        ".kMDDkkkkkMDDk..",
+        "..kkkkWHLkkkk...",
+        ".....kHLMk......",
+        "......kkk.......",
+    ], k="4a2205", D="87460a", M="bf7212", L="e79d24", H="fbc74e", W="fff2a8")
 
 
 @part_icon("bakelite")
 def bakelite():
-    brown = ramp("120504", "27100a", "3f1a10", "5a2818", "7c3c26", "c98c6c")
-    return render(
-        Solid(box((6.4, 1.5, 4.4), 0.5), brown, frame=ISO, center=(0, -2.2, 0), gloss=0.8),
-        Solid(box((6.4, 1.5, 4.4), 0.5), brown, frame=ISO, center=(0, 1.6, 0), gloss=0.8)
-    )
+    return pixels([
+        "................",
+        "................",
+        "................",
+        "......kkkkkkk...",
+        "....kkWHLLLLLk..",
+        "..kkWHHLLLLLLLk.",
+        ".kWHLLLLLLLLLkMk",
+        "kHLLLLLLLLLkkMMk",
+        "kkkLLLLLLkkMMMDk",
+        "kMMkkLLkkMMMMDDk",
+        "kMMMMkkMMMMMDDk.",
+        "kDMMMMMMMMDDkk..",
+        ".kkDDMMMDDkk....",
+        "...kkDDDkk......",
+        ".....kkk........",
+        "................",
+    ], k="120504", D="35150c", M="532416", L="74382a", H="a35f45", W="d29a7c")
+
+
+@part_icon("polyethylene")
+def polyethylene():
+    return pixels([
+        "................",
+        "......kkk.......",
+        ".....kHHLk......",
+        ".....kHLLMk.....",
+        "......kLMMkkkk..",
+        "..kkkk.kkkHHLLk.",
+        ".kHHLLk..kHLLLMk",
+        "kHHLLLMk.kLLLMMk",
+        "kHLLLMMk..kkkkk.",
+        "kLLLMMkkkkk.....",
+        ".kkkkkHHHLLk.kk.",
+        "....kHHLLLLMkHLk",
+        ".kkkkHLLLLMMkLMk",
+        "kHLMkLLLMMMkkkk.",
+        "kLMMkkMMMkk.....",
+        ".kkk..kkk.......",
+    ], k="4a4a4a", D="8e8e8e", M="b4b4b4", L="dcdcdc", H="ffffff")
+
+
+@part_icon("synthetic_rubber")
+def synthetic_rubber():
+    return pixels([
+        "................",
+        "................",
+        "...kkkkkkkkkkkk.",
+        "..kHHsHHHHsHHLk.",
+        ".kHHsHHHHsHHLkMk",
+        "kkkkkkkkkkkkkMMk",
+        "kHLSLLLLSLLLkMDk",
+        "kLLSLLMLSLLMkMDk",
+        "kLLSMLLLSLLMkMDk",
+        "kLLSLLLLSMLMkMDk",
+        "kLMSLLMLSLLMkDDk",
+        "kLLSLLLLSLMMkDk.",
+        "kMMSMMMMSMMMkk..",
+        "kkkkkkkkkkkkk...",
+        "................",
+        "................",
+    ], k="2b2114", D="86704a", M="ab9566", L="d3c090", H="f3e6bd", S="2f323b", s="4a4e5a")
+
+
+@part_icon("bubble_cap")
+def bubble_cap():
+    return pixels([
+        "......kkkk......",
+        "......kHMk......",
+        ".....kkkkkk.....",
+        "...kkWHHLLMkk...",
+        "..kWHHLLLLMMDk..",
+        ".kWHHLLLLLMMMDk.",
+        ".kHHLLLLLLMMMDk.",
+        ".kHHLLLLLLMMMDk.",
+        ".kHLLLLLLLMMDDk.",
+        ".kHkHLkLLkLMkDk.",
+        ".kHkHLkLLkLMkDk.",
+        ".kHkHLkLLkLMkDk.",
+        ".kkkkkkkkkkkkkk.",
+        "kWHHLLLLLLMMMDDk",
+        "kkkkkkkkkkkkkkkk",
+        "................",
+    ], k="33190a", D="5f3414", M="8c5423", L="b47a37", H="d8a457", W="f6d592")
+
+
+TIRE = [
+    ".....kkkkkk.....",
+    "...kkHLLMMDkk...",
+    "..kLHLLMMMMDDk..",
+    ".kHLLMkkkkMMDDk.",
+    ".kLLMk....kMMDk.",
+    "kHLMk......kMDDk",
+    "kLMk........kMDk",
+    "kLMk........kMDk",
+    "kLMk........kMDk",
+    "kLMk........kMDk",
+    "kLMMk......kMDDk",
+    ".kMMMk....kMDDk.",
+    ".kMMMMkkkkMDDDk.",
+    "..kDMMMMMMDDDk..",
+    "...kkDDDDDDkk...",
+    ".....kkkkkk.....",
+]
+TREAD = {(0, 5), (0, 10), (2, 2), (2, 13), (5, 0), (5, 15), (8, 0), (8, 15), (11, 1), (11, 14), (13, 3), (13, 12), (15, 5), (15, 10)}
+
+
+@part_icon("raw_tire")
+def raw_tire():
+    return pixels(TIRE, k="201c1a", D="4a423d", M="655b54", L="81776e", H="a0968c")
+
+
+@part_icon("tire")
+def tire():
+    rows = ["".join("." if (y, x) in TREAD else color for x, color in enumerate(row)) for y, row in enumerate(TIRE)]
+    return pixels(rows, k="0a0a0b", D="1a1a1c", M="29292c", L="3d3d42", H="5a5a60")
+
+
+@part_icon("fuel_injector")
+def fuel_injector():
+    return pixels([
+        "......kkkk......",
+        "......kHMk......",
+        ".....kkkkkk.....",
+        ".....kHLMDk.....",
+        ".....kHLMDkkkk..",
+        ".....kHLMDkHMk..",
+        ".....kHLMDkkkk..",
+        "....kkkkkkkk....",
+        "....kzyyyxok....",
+        "....kzyyyxok....",
+        "....kkkkkkkk....",
+        "......kzxk......",
+        "......kzxk......",
+        "......kyok......",
+        ".......kk.......",
+        ".......kk.......",
+    ], **STEEL_PIXELS, **BRASS_PIXELS)
+
+
+@part_icon("engine_block")
+def engine_block():
+    return pixels([
+        "................",
+        "...kkkkkkkkkkkk.",
+        "..kHkkHkkHkkHMk.",
+        ".kHkBBkBBkBBkkMk",
+        "kHLkkLkkLkkLLkMk",
+        "kkkkkkkkkkkkkMDk",
+        "kHLkHLkHLkHLkMDk",
+        "kLLkLLkLLkLMkMDk",
+        "kLLkLLkLMkLMkMDk",
+        "kLMkLMkMMkMMkMDk",
+        "kLMkMMkMMkMDkDDk",
+        "kkkkkkkkkkkkkDk.",
+        ".kDDDDDDDDDDkk..",
+        ".kkkkkkkkkkkk...",
+        "................",
+        "................",
+    ], **STEEL_PIXELS, B="0c0d11")
+
+
+@part_icon("vehicle_chassis")
+def vehicle_chassis():
+    return pixels([
+        "................",
+        ".kkk........kkk.",
+        ".kBk........kBk.",
+        ".kBkkkkkkkkkkBk.",
+        ".kBkHHLLLLMMkBk.",
+        ".kkkkkkkkkkkkkk.",
+        "....kLk..kMk....",
+        "....kHk..kLk....",
+        "....kLkkkkMk....",
+        "....kHLLLMMk....",
+        "....kLkkkkMk....",
+        "....kLk..kMk....",
+        ".kkkkkkkkkkkkkk.",
+        ".kBkHHLLLLMMkBk.",
+        ".kBkkkkkkkkkkBk.",
+        ".kkk........kkk.",
+    ], **STEEL_PIXELS, B="2f323b")
+
+
+@part_icon("armor_plate")
+def armor_plate():
+    return pixels([
+        ".kkkkkkkkkkkk...",
+        "kHHHHHHHHHHHLkk.",
+        "kHkkLLLLLLkkMkRk",
+        "kHkHLLLLLLkHMkRk",
+        "kHLLLLLLLLLLMkRk",
+        "kHLLLLLLLLLMMkRk",
+        "kHLLLLLLLLMMMkRk",
+        "kHLLLLLLLMMMMkRk",
+        "kHLLLLLLMMMMMkRk",
+        "kHLLLLLMMMMMMkRk",
+        "kHkkLLMMMMkkMkRk",
+        "kHkHLMMMMMkHMkRk",
+        "kLMMMMMMMMMMDkRk",
+        ".kkkkkkkkkkkkkRk",
+        "..krrrrrrrrrrRRk",
+        "...kkkkkkkkkkkk.",
+    ], **STEEL_PIXELS, R="2a2a2d", r="4a4a50")
 
 
 @part_icon("laminated_core")
@@ -283,24 +541,46 @@ def stator_winding():
 
 @part_icon("welding_rod")
 def welding_rod():
-    def stick(offset):
-        start, end = np.array((-6.8, -6.8, -2.0)) + offset, np.array((5.4, 5.4, 2.0)) + offset
-        middle = start + (end - start) * 0.24
-        return [rod(start, middle, 0.75, IRON, gloss=0.7), rod(middle, end, 1.35, CREAM, round_=0.2, gloss=0.05)]
-
-    return render(*stick(np.array((-1.6, 2.2, -1.0))), *stick(np.array((2.0, -1.4, 1.0))))
+    return pixels([
+        "................",
+        ".............kk.",
+        "............kHMk",
+        "...........kHMk.",
+        "..........kkMk..",
+        ".........kabk...",
+        "........kabck...",
+        ".......kabck....",
+        "......kabck.....",
+        ".....kabck......",
+        "....kabck.......",
+        "...kabck........",
+        "..kabck.........",
+        ".kabck..........",
+        ".kbck...........",
+        "..kk............",
+    ], **STEEL_PIXELS, a="d8ccb0", b="b8a888", c="8f8064")
 
 
 @part_icon("welding_head")
 def welding_head():
-    frame = along((-0.5, -1.0, 0.25))
-    return render(
-        Solid(box((2.5, 2.2, 3.0), 0.4), BLUE, frame=frame, center=(2.6, 4.2, 0), gloss=0.3),
-        Solid(box((1.7, 1.5, 1.5), 0.2), DARK, frame=frame, center=(0.6, 0.2, 0.6), gloss=0.2),
-        rod((-0.2, -1.4, 0.9), (-1.9, -4.8, 1.7), 1.5, COPPER, taper=0.35, gloss=0.6),
-        rod((-1.9, -4.8, 1.7), (-3.0, -7.0, 2.2), 0.55, BRASS, gloss=0.6),
-        tube([(4.0, 6.6, 0), (6.4, 6.6, 0), (6.9, 3.0, 0), (6.4, -1.4, 0)], 0.8, RUBBER)
-    )
+    return pixels([
+        "................",
+        "....kkkkkkkk....",
+        "...kHLLLLMMDk...",
+        "...kkkkkkkkkk...",
+        "..kzzyyyyyxxok..",
+        "..kkkkkkkkkkkk..",
+        "...kHLLLLMMDk...",
+        "...kHLkkkkMDk...",
+        "...kHLkrRkMDk...",
+        "...kHLkkkkMDk...",
+        "...kkkkkkkkkk...",
+        "....kzyyyxok....",
+        ".....kzyxok.....",
+        "......kyxk......",
+        "......kHMk......",
+        ".......kk.......",
+    ], **STEEL_PIXELS, **BRASS_PIXELS, R="c93a30", r="ff8a70")
 
 
 @part_icon("steel_frame")
@@ -327,22 +607,46 @@ def steel_frame():
 
 @part_icon("pressure_vessel")
 def pressure_vessel():
-    return render(
-        rod((-6.6, -1.4, 0), (6.6, -1.4, 0), 4.6, STEEL, round_=3.4, gloss=0.5),
-        rod((-3.6, -1.4, 0), (-2.6, -1.4, 0), 4.95, DARK, gloss=0.3),
-        rod((2.6, -1.4, 0), (3.6, -1.4, 0), 4.95, DARK, gloss=0.3),
-        rod((0, 2.6, 0), (0, 5.0, 0), 1.5, STEEL, gloss=0.4),
-        rod((0, 4.8, 0), (0, 6.2, 0), 2.6, BRASS, gloss=0.5)
-    )
+    return pixels([
+        ".....kkkkkk.....",
+        ".....kzyyxk.....",
+        ".....kkkkkk.....",
+        "......kHMk......",
+        "..kkkkkkkkkkkk..",
+        ".kHHkHHHHHHkHLk.",
+        "kHLLkLLLLLLkLLMk",
+        "kHLLkLLLLLLkLLMk",
+        "kLLLkLLLLLLkLLMk",
+        "kLLLkLLLLLLkLMMk",
+        "kLMMkMMMMMMkMMDk",
+        "kMMMkMMMMMMkMMDk",
+        ".kMDkDDDDDDkDDk.",
+        "..kkkkkkkkkkkk..",
+        "...kDk....kDk...",
+        "...kkk....kkk...",
+    ], **STEEL_PIXELS, **BRASS_PIXELS)
 
 
 @part_icon("steel_cutting_tool")
 def steel_cutting_tool():
-    frame = along((1.0, 1.0, 0.35))
-    return render(
-        Solid(box((1.7, 1.7, 6.0), 0.2), STEEL, frame=frame, center=(-2.0, -2.0, 0), gloss=0.35),
-        Solid(box((1.1, 1.5, 2.6), 0.2), BRASS, frame=frame, center=(4.6, 4.6, 1.4), gloss=0.5, level=0.05)
-    )
+    return pixels([
+        "............kkk.",
+        "...........kHHLk",
+        "..........kHLLMk",
+        ".........kHLLMk.",
+        "........kHLLMk..",
+        ".......kkLMDk...",
+        "......oakkDk....",
+        ".....oabckk.....",
+        "....oabco.......",
+        "...oabco........",
+        "..oabco.........",
+        ".oabco..........",
+        "oabco...........",
+        "obco............",
+        "ooo.............",
+        "................",
+    ], **STEEL_PIXELS, a="dcb27b", b="9a6a3d", c="754b29", o="2a180b")
 
 
 @part_icon("extruder_tube_die")

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": {
+      "item": "eln2:lubricating_oil_bottle"
+    },
+    "N": {
+      "item": "minecraft:iron_nugget"
+    },
+    "R": {
+      "item": "eln2:bearing_race"
+    }
+  },
+  "pattern": [
+    "NRN",
+    " L ",
+    "NRN"
+  ],
+  "result": {
+    "count": 4,
+    "item": "eln2:ball_bearing"
+  },
+  "show_notification": true
+}

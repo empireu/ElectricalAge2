@@ -1,0 +1,23 @@
+{
+  "type": "eln2:reacting",
+  "duration": 6.0,
+  "inputFluids": [
+    {
+      "amount": 1000,
+      "fluid": "eln2:carbon_monoxide"
+    },
+    {
+      "amount": 2000,
+      "fluid": "eln2:hydrogen"
+    }
+  ],
+  "maxTemperature": 570.0,
+  "minTemperature": 500.0,
+  "outputFluids": [
+    {
+      "amount": 10,
+      "fluid": "eln2:methanol"
+    }
+  ],
+  "releasedHeat": 25000.0
+}

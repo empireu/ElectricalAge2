@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": {
+      "tag": "forge:plates/bronze"
+    }
+  },
+  "pattern": [
+    " P ",
+    "P P"
+  ],
+  "result": {
+    "count": 4,
+    "item": "eln2:bubble_cap"
+  },
+  "show_notification": true
+}

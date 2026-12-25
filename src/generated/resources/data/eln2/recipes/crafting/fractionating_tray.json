@@ -5,17 +5,20 @@
     "A": {
       "item": "eln2:asbestos_fiber"
     },
+    "B": {
+      "item": "eln2:bubble_cap"
+    },
     "G": {
       "item": "minecraft:glass"
     },
     "I": {
-      "tag": "forge:plates/iron"
+      "tag": "forge:plates/steel"
     }
   },
   "pattern": [
-    "AIA",
-    "IGI",
-    "AIA"
+    "BIB",
+    "AGA",
+    "BIB"
   ],
   "result": {
     "item": "eln2:fractionating_tray"

@@ -404,12 +404,12 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_shaft", has(Eln2Ingredients.IRON_SHAFT.get()))
             .save(pWriter, resource("crafting/friction_clutch"))
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Petroleum.WELL_CASING.item.get(), 12)
-            .pattern("P P")
-            .pattern("P P")
-            .pattern("P P")
-            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
-            .unlockedBy("has_iron_plate", has(Eln2Ingredients.IRON_PLATE.get()))
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Petroleum.WELL_CASING.item.get(), 6)
+            .pattern("T")
+            .pattern("T")
+            .pattern("T")
+            .define('T', Eln2Ingredients.STEEL_TUBE.get())
+            .unlockedBy("has_steel_tube", has(Eln2Ingredients.STEEL_TUBE.get()))
             .save(pWriter, resource("crafting/well_casing"))
 
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, Eln2Petroleum.ASPHALT.item.get(), 16)
@@ -430,55 +430,6 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .define('W', Items.WHITE_DYE)
             .unlockedBy("has_asphalt", has(Eln2Petroleum.ASPHALT.item.get()))
             .save(pWriter, resource("crafting/marked_asphalt"))
-
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Petroleum.PUMPJACK_BLOCK_ITEM.get())
-            .pattern("BPP")
-            .pattern("CFA")
-            .pattern("CFG")
-            .define('B', Items.IRON_BLOCK)
-            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
-            .define('C', Eln2Petroleum.WELL_CASING.item.get())
-            .define('F', Eln2Ingredients.MACHINE_FRAME.get())
-            .define('A', Eln2Ingredients.IRON_AXLE_MOUNT.get())
-            .define('G', Eln2Kinetic.IRON_GEARBOX_4.partInfo.item.get())
-            .unlockedBy("has_well_casing", has(Eln2Petroleum.WELL_CASING.item.get()))
-            .save(pWriter, resource("crafting/pumpjack"))
-
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Petroleum.DIESEL_ENGINE_BLOCK_ITEM.get())
-            .pattern("BBB")
-            .pattern("HFG")
-            .pattern("SAW")
-            .define('B', Items.IRON_BLOCK)
-            .define('H', Eln2Ingredients.PIPE_HEAT_EXCHANGE_ASSEMBLY.get())
-            .define('F', Eln2Ingredients.MACHINE_FRAME.get())
-            .define('G', Eln2Ingredients.IRON_GEAR.get())
-            .define('S', Eln2Ingredients.IRON_SHAFT.get())
-            .define('A', Eln2Ingredients.BEARING_ASSEMBLY.get())
-            .define('W', Eln2Kinetic.IRON_FLYWHEEL_PART.item.get())
-            .unlockedBy("has_iron_flywheel", has(Eln2Kinetic.IRON_FLYWHEEL_PART.item.get()))
-            .save(pWriter, resource("crafting/diesel_engine"))
-
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, Eln2Vehicles.BUGGY_ITEM.get())
-            .pattern("RPR")
-            .pattern("LEL")
-            .pattern("RPR")
-            .define('R', Eln2Ingredients.RUBBER.get())
-            .define('P', taggedIngredient(Eln2Ingredients.STEEL_PLATE.get()))
-            .define('L', Items.LEATHER)
-            .define('E', Eln2Petroleum.DIESEL_ENGINE_BLOCK_ITEM.get())
-            .unlockedBy("has_diesel_engine", has(Eln2Petroleum.DIESEL_ENGINE_BLOCK_ITEM.get()))
-            .save(pWriter, resource("crafting/buggy"))
-
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, Eln2Vehicles.ARMORED_CAR_ITEM.get())
-            .pattern("PPP")
-            .pattern("GBG")
-            .pattern("PEP")
-            .define('P', taggedIngredient(Eln2Ingredients.STEEL_PLATE.get()))
-            .define('G', Items.TINTED_GLASS)
-            .define('B', Eln2Vehicles.BUGGY_ITEM.get())
-            .define('E', Eln2Petroleum.DIESEL_ENGINE_BLOCK_ITEM.get())
-            .unlockedBy("has_buggy", has(Eln2Vehicles.BUGGY_ITEM.get()))
-            .save(pWriter, resource("crafting/armored_car"))
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.MINING_RIG_BLOCK_ITEM.get())
             .pattern("PMP")
@@ -739,35 +690,31 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_asbestos_fiber", has(Eln2Ingredients.ASBESTOS_FIBER.get()))
             .save(pWriter, resource("crafting/distillation_column"))
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.FRACTIONATING_BASE_BLOCK.item.get())
-            .pattern("AIA")
-            .pattern("IFI")
-            .pattern("CHC")
-            .define('A', Eln2Ingredients.ASBESTOS_FIBER.get())
-            .define('I', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
-            .define('F', Eln2Ingredients.MACHINE_FRAME.get())
-            .define('C', taggedIngredient(Eln2Ingredients.COPPER_PLATE.get()))
-            .define('H', Eln2Ingredients.PIPE_HEAT_EXCHANGE_ASSEMBLY.get())
-            .unlockedBy("has_asbestos_fiber", has(Eln2Ingredients.ASBESTOS_FIBER.get()))
-            .save(pWriter, resource("crafting/fractionating_base"))
-
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.FRACTIONATING_TRAY_BLOCK.item.get())
-            .pattern("AIA")
-            .pattern("IGI")
-            .pattern("AIA")
+            .pattern("BIB")
+            .pattern("AGA")
+            .pattern("BIB")
+            .define('B', Eln2Ingredients.BUBBLE_CAP.get())
             .define('A', Eln2Ingredients.ASBESTOS_FIBER.get())
-            .define('I', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .define('I', taggedIngredient(Eln2Ingredients.STEEL_PLATE.get()))
             .define('G', Items.GLASS)
-            .unlockedBy("has_asbestos_fiber", has(Eln2Ingredients.ASBESTOS_FIBER.get()))
+            .unlockedBy("has_bubble_cap", has(Eln2Ingredients.BUBBLE_CAP.get()))
             .save(pWriter, resource("crafting/fractionating_tray"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.BUBBLE_CAP.get(), 4)
+            .pattern(" P ")
+            .pattern("P P")
+            .define('P', taggedIngredient(Eln2Ingredients.BRONZE_PLATE.get()))
+            .unlockedBy("has_bronze_plate", has(Eln2Ingredients.BRONZE_PLATE.get()))
+            .save(pWriter, resource("crafting/bubble_cap"))
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.FRACTIONATING_CONDENSER_BLOCK.item.get())
-            .pattern("CCC")
+            .pattern("CHC")
             .pattern("CHC")
             .pattern("IGI")
             .define('C', taggedIngredient(Eln2Ingredients.COPPER_PLATE.get()))
             .define('H', Eln2Ingredients.PIPE_HEAT_EXCHANGE_ASSEMBLY.get())
-            .define('I', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .define('I', taggedIngredient(Eln2Ingredients.STEEL_PLATE.get()))
             .define('G', Items.GLASS)
             .unlockedBy("has_pipe_heat_exchange_assembly", has(Eln2Ingredients.PIPE_HEAT_EXCHANGE_ASSEMBLY.get()))
             .save(pWriter, resource("crafting/fractionating_condenser"))
@@ -785,6 +732,14 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .requires(Eln2Ingredients.RUBBER.get())
             .unlockedBy("has_rubber", has(Eln2Ingredients.RUBBER.get()))
             .save(pWriter, resource("crafting/standard_insulated_copper_wire"))
+
+        ShapelessRecipeBuilder.shapeless(
+            RecipeCategory.MISC, Eln2Wires.STANDARD_INSULATED_COPPER_ELECTRICAL_WIRE.part.item.get(), 4
+        )
+            .requires(Eln2Ingredients.COPPER_WIRE.get(), 4)
+            .requires(Eln2Ingredients.POLYETHYLENE.get())
+            .unlockedBy("has_polyethylene", has(Eln2Ingredients.POLYETHYLENE.get()))
+            .save(pWriter, resource("crafting/standard_insulated_copper_wire_from_polyethylene"))
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Eln2Wires.SIGNAL_WIRE.part.item.get(), 8)
             .requires(Eln2Ingredients.COPPER_WIRE.get())
@@ -1347,6 +1302,31 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_sulfur_dust", has(Eln2Ingredients.SULFUR_DUST.get()))
             .save(pWriter, resource("crafting/rubber_compound"))
 
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Eln2Ingredients.RUBBER_COMPOUND.get(), 4)
+            .requires(Eln2Ingredients.SYNTHETIC_RUBBER.get())
+            .requires(Eln2Ingredients.SULFUR_DUST.get())
+            .unlockedBy("has_synthetic_rubber", has(Eln2Ingredients.SYNTHETIC_RUBBER.get()))
+            .save(pWriter, resource("crafting/rubber_compound_from_synthetic_rubber"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.RAW_TIRE.get())
+            .pattern("RRR")
+            .pattern("W W")
+            .pattern("RRR")
+            .define('R', Eln2Ingredients.RUBBER_COMPOUND.get())
+            .define('W', Eln2Ingredients.STEEL_WIRE.get())
+            .unlockedBy("has_rubber_compound", has(Eln2Ingredients.RUBBER_COMPOUND.get()))
+            .save(pWriter, resource("crafting/raw_tire"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.FUEL_INJECTOR.get(), 2)
+            .pattern("W")
+            .pattern("T")
+            .pattern("B")
+            .define('W', Eln2Ingredients.STEEL_WIRE.get())
+            .define('T', Eln2Ingredients.STEEL_TUBE.get())
+            .define('B', taggedIngredient(Eln2Ingredients.BRONZE_INGOT.get()))
+            .unlockedBy("has_steel_tube", has(Eln2Ingredients.STEEL_TUBE.get()))
+            .save(pWriter, resource("crafting/fuel_injector"))
+
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Eln2Ingredients.ASBESTOS_FIBER.get(), 4)
             .requires(Eln2Ores.ASBESTOS_ORE.rawOreItem.get())
             .unlockedBy("has_raw_asbestos", has(Eln2Ores.ASBESTOS_ORE.rawOreItem.get()))
@@ -1637,6 +1617,15 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .define('S', Eln2Ingredients.CAPACITOR_SEPARATOR.get())
             .unlockedBy("has_capacitor_separator", has(Eln2Ingredients.CAPACITOR_SEPARATOR.get()))
             .save(pWriter, resource("crafting/capacitor"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.CAPACITOR.get(), 4)
+            .pattern("PEP")
+            .pattern(" W ")
+            .define('P', taggedIngredient(Eln2Ingredients.TIN_PLATE.get()))
+            .define('E', Eln2Ingredients.POLYETHYLENE.get())
+            .define('W', Eln2Ingredients.COPPER_WIRE.get())
+            .unlockedBy("has_polyethylene", has(Eln2Ingredients.POLYETHYLENE.get()))
+            .save(pWriter, resource("crafting/capacitor_from_polyethylene"))
 
         //#endregion
 
@@ -2442,17 +2431,62 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
     }
 
     private fun buildReactingRecipes(pWriter: Consumer<FinishedRecipe?>) {
+        fun conditions(minTemperature: Double, maxTemperature: Double, releasedHeat: Double, duration: Double) =
+            ReactionConditions(
+                Quantity(minTemperature, KELVIN),
+                Quantity(maxTemperature, KELVIN),
+                Quantity(releasedHeat, KILO * JOULE),
+                Quantity(duration, SECOND)
+            )
+
         fun reacting(minTemperature: Double, maxTemperature: Double, releasedHeat: Double, duration: Double) =
             ReactingRecipe.Builder(Eln2Processing.REACTING_RECIPE)
-                .withConditions(
-                    ReactionConditions(
-                        Quantity(minTemperature, KELVIN),
-                        Quantity(maxTemperature, KELVIN),
-                        Quantity(releasedHeat, KILO * JOULE),
-                        Quantity(duration, SECOND)
-                    )
-                )
+                .withConditions(conditions(minTemperature, maxTemperature, releasedHeat, duration))
                 .unlockedBy("has_stirred_reactor", has(Eln2Processing.STIRRED_REACTOR_BLOCK.item.get()))
+
+        fun cracking(absorbedHeat: Double, duration: Double) =
+            ReactingRecipe.Builder(Eln2Processing.CRACKING_RECIPE)
+                .withConditions(conditions(1070.0, 1130.0, -absorbedHeat, duration))
+                .unlockedBy("has_steam_cracker", has(Eln2Processing.STEAM_CRACKER_BLOCK_ITEM.get()))
+
+        cracking(60.0, 10.0)
+            .withInput(FluidStack(Eln2ForgeFluids.NAPHTHA.get(), 100))
+            .withInput(FluidStack(Eln2ForgeFluids.STEAM.get(), 5000))
+            .withOutput(FluidStack(Eln2ForgeFluids.BUTADIENE.get(), 4000))
+            .withOutput(FluidStack(Eln2ForgeFluids.METHANE.get(), 3000))
+            .save(pWriter, resource("cracking/naphtha"))
+
+        cracking(25.0, 5.0)
+            .withInput(FluidStack(Eln2ForgeFluids.PETROLEUM_GAS.get(), 1000))
+            .withInput(FluidStack(Eln2ForgeFluids.STEAM.get(), 500))
+            .withOutput(FluidStack(Eln2ForgeFluids.ETHYLENE.get(), 700))
+            .withOutput(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 300))
+            .save(pWriter, resource("cracking/petroleum_gas"))
+
+        cracking(120.0, 6.0)
+            .withInput(FluidStack(Eln2ForgeFluids.METHANE.get(), 1000))
+            .withInput(FluidStack(Eln2ForgeFluids.STEAM.get(), 1000))
+            .withOutput(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 3000))
+            .withOutput(FluidStack(Eln2ForgeFluids.CARBON_MONOXIDE.get(), 1000))
+            .save(pWriter, resource("cracking/methane"))
+
+        reacting(500.0, 570.0, 25.0, 6.0)
+            .withInput(FluidStack(Eln2ForgeFluids.CARBON_MONOXIDE.get(), 1000))
+            .withInput(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 2000))
+            .withOutput(FluidStack(Eln2ForgeFluids.METHANOL.get(), 10))
+            .save(pWriter, resource("reacting/methanol"))
+
+        reacting(420.0, 500.0, 15.0, 6.0)
+            .withInput(FluidStack(Eln2ForgeFluids.ETHYLENE.get(), 1000))
+            .withInput(FluidStack(Eln2ForgeFluids.OXYGEN.get(), 10))
+            .withOutput(ItemStack(Eln2Ingredients.POLYETHYLENE.get(), 4))
+            .save(pWriter, resource("reacting/polyethylene"))
+
+        reacting(320.0, 380.0, 10.0, 8.0)
+            .withInput(FluidStack(Eln2ForgeFluids.BUTADIENE.get(), 1000))
+            .withCatalyst(Ingredient.of(Eln2Ingredients.ROCK_SALT_DUST.get()))
+            .withOutput(ItemStack(Eln2Ingredients.SYNTHETIC_RUBBER.get(), 4))
+            .save(pWriter, resource("reacting/synthetic_rubber"))
 
         reacting(570.0, 720.0, 6.0, 5.0)
             .withInput(FluidStack(Eln2ForgeFluids.METHANOL.get(), 10))
@@ -2525,6 +2559,86 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             Eln2ForgeFluids.FLUID_PIPE_EXTRACTION_VALVE.get() to 2,
             Eln2Ingredients.PRESSURE_VESSEL.get() to 1,
             Eln2Ingredients.STEEL_GEAR.get() to 1
+        )
+
+        welding(
+            Eln2Processing.STEAM_CRACKER_BLOCK_ITEM.get(), 1, 50,
+            steelTube to 4,
+            Eln2Ingredients.PRESSURE_VESSEL.get() to 2,
+            Eln2Ingredients.PIPE_HEAT_EXCHANGE_ASSEMBLY.get() to 2,
+            Eln2Ingredients.INSULATED_COMBUSTION_CHAMBER.get() to 2,
+            Eln2Ingredients.STEEL_FRAME.get() to 1
+        )
+
+        welding(
+            Eln2Petroleum.PUMPJACK_BLOCK_ITEM.get(), 1, 50,
+            Eln2Ingredients.STEEL_FRAME.get() to 2,
+            steelTube to 4,
+            steelPlate to 4,
+            Eln2Ingredients.BALL_BEARING.get() to 2,
+            Eln2Ingredients.CRANKSHAFT.get() to 1,
+            Eln2Kinetic.IRON_GEARBOX_4.partInfo.item.get() to 1
+        )
+
+        welding(
+            Eln2Processing.FRACTIONATING_BASE_BLOCK.item.get(), 1, 40,
+            steelPlate to 4,
+            Eln2Ingredients.PIPE_HEAT_EXCHANGE_ASSEMBLY.get() to 2,
+            Eln2Ingredients.PRESSURE_VESSEL.get() to 1,
+            Eln2Ingredients.INSULATED_COMBUSTION_CHAMBER.get() to 1
+        )
+
+        welding(
+            Eln2Ingredients.ENGINE_BLOCK.get(), 1, 40,
+            Eln2Ingredients.STEEL_INGOT.get() to 8,
+            Eln2Ingredients.ENGINE_CYLINDER.get() to 4
+        )
+
+        welding(
+            Eln2Petroleum.DIESEL_ENGINE_BLOCK_ITEM.get(), 1, 60,
+            Eln2Ingredients.ENGINE_BLOCK.get() to 1,
+            Eln2Ingredients.CRANKSHAFT.get() to 1,
+            Eln2Ingredients.FUEL_INJECTOR.get() to 4,
+            Eln2Ingredients.BALL_BEARING.get() to 2,
+            Eln2Ingredients.PIPE_HEAT_EXCHANGE_ASSEMBLY.get() to 1,
+            Eln2Kinetic.IRON_FLYWHEEL_PART.item.get() to 1,
+            Eln2ForgeFluids.LUBRICATING_OIL.bucket.get() to 1
+        )
+
+        welding(
+            Eln2Ingredients.VEHICLE_CHASSIS.get(), 1, 40,
+            Eln2Ingredients.STEEL_FRAME.get() to 1,
+            steelTube to 8,
+            steelPlate to 4,
+            Eln2Ingredients.BALL_BEARING.get() to 4
+        )
+
+        welding(
+            Eln2Ingredients.ARMOR_PLATE.get(), 2, 20,
+            steelPlate to 6,
+            Eln2Ingredients.RUBBER.get() to 2
+        )
+
+        welding(
+            Eln2Vehicles.BUGGY_ITEM.get(), 1, 60,
+            Eln2Ingredients.VEHICLE_CHASSIS.get() to 1,
+            Eln2Petroleum.DIESEL_ENGINE_BLOCK_ITEM.get() to 1,
+            Eln2Kinetic.IRON_GEARBOX_2.partInfo.item.get() to 1,
+            Eln2Ingredients.TIRE.get() to 4,
+            Items.LEATHER to 2,
+            Eln2InventoryPower.LEAD_ACID_POWER_CELL.get() to 1
+        )
+
+        welding(
+            Eln2Vehicles.ARMORED_CAR_ITEM.get(), 1, 90,
+            Eln2Ingredients.VEHICLE_CHASSIS.get() to 1,
+            Eln2Petroleum.DIESEL_ENGINE_BLOCK_ITEM.get() to 1,
+            Eln2Kinetic.IRON_GEARBOX_4.partInfo.item.get() to 1,
+            Eln2Ingredients.TIRE.get() to 6,
+            Eln2Ingredients.ARMOR_PLATE.get() to 8,
+            Items.TINTED_GLASS to 2,
+            Items.LEATHER to 2,
+            Eln2InventoryPower.LEAD_ACID_POWER_CELL.get() to 1
         )
 
         welding(
@@ -2676,6 +2790,16 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .define('L', Eln2Ingredients.CREOSOTE_BRUSH.get())
             .unlockedBy("has_bearing_race", has(Eln2Ingredients.BEARING_RACE.get()))
             .save(pWriter, resource("crafting/ball_bearing"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.BALL_BEARING.get(), 4)
+            .pattern("NRN")
+            .pattern(" L ")
+            .pattern("NRN")
+            .define('N', Items.IRON_NUGGET)
+            .define('R', Eln2Ingredients.BEARING_RACE.get())
+            .define('L', Eln2ForgeFluids.LUBRICATING_OIL.requireBottle().bottleItem.get())
+            .unlockedBy("has_bearing_race", has(Eln2Ingredients.BEARING_RACE.get()))
+            .save(pWriter, resource("crafting/ball_bearing_with_lubricating_oil"))
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Eln2Processing.EXTRUDER_TUBE_DIE.get())
             .requires(Eln2Processing.EXTRUDER_ROD_DIE.get())

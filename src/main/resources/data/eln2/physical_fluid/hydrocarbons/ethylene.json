@@ -1,0 +1,10 @@
+{
+    "forgeFluid": "eln2:ethylene",
+    "specificHeatCapacity": 1550.0,
+    "density": 0.57,
+    "isGaseous": true,
+    "mixabilityTags": [
+        "ethylene_miscible"
+    ],
+    "gasExpansionFactor": 100.0
+}

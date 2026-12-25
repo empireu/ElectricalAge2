@@ -234,6 +234,14 @@
             }
         ]
     },
+    "steam_cracker": {
+        "sounds": [
+            {
+                "name": "eln2:steam_cracker/steam_cracker",
+                "stream": false
+            }
+        ]
+    },
     "stirred_reactor": {
         "sounds": [
             {

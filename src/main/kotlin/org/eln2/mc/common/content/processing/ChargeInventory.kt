@@ -48,14 +48,35 @@ class ChargeInventory(inputCount: Int, private val onChanged: () -> Unit) : Item
         return value >= requirement.requiredValue
     }
 
-    fun convert(recipe: AlloyingRecipe) {
+    /**
+     * Turns the inputs into the product.
+     * @return The empty containers that do not fit into the input slots.
+     * */
+    fun convert(recipe: AlloyingRecipe): List<ItemStack> {
+        val before = inputs.map { it.copy() }
+
         check(inputs.applyRecipeWeighted(recipe.inputItems, false))
+
+        val containers = before.zip(inputs)
+            .filter { (old, new) -> old.hasCraftingRemainingItem() && old.count > new.count }
+            .map { (old, new) -> old.craftingRemainingItem.copyWithCount(old.count - new.count) }
 
         val current = getStackInSlot(outputSlot)
         val product = recipe.output.copy()
 
         product.grow(current.count)
         setStackInSlot(outputSlot, product)
+
+        return containers.filter { !storeContainer(it) }
+    }
+
+    private fun storeContainer(stack: ItemStack): Boolean {
+        val slot = inputSlots.firstOrNull { getStackInSlot(it).isEmpty }
+            ?: return false
+
+        setStackInSlot(slot, stack)
+
+        return true
     }
 }
 
@@ -88,12 +109,13 @@ class ChargeItemHandler(
         stack
     }
 
-    override fun extractItem(slot: Int, amount: Int, simulate: Boolean): ItemStack = if (slot == inventory.outputSlot) {
-        inventory.extractItem(slot, amount, simulate)
-    }
-    else {
-        ItemStack.EMPTY
-    }
+    override fun extractItem(slot: Int, amount: Int, simulate: Boolean): ItemStack =
+        if (slot == inventory.outputSlot || !isIngredient(inventory.getStackInSlot(slot))) {
+            inventory.extractItem(slot, amount, simulate)
+        }
+        else {
+            ItemStack.EMPTY
+        }
 
     companion object {
         fun isIngredient(level: Level, recipeType: RecipeType<AlloyingRecipe>, stack: ItemStack) =

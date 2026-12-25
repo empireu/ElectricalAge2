@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "tag": "forge:ingots/bronze"
+    },
+    "T": {
+      "item": "eln2:steel_tube"
+    },
+    "W": {
+      "item": "eln2:steel_wire"
+    }
+  },
+  "pattern": [
+    "W",
+    "T",
+    "B"
+  ],
+  "result": {
+    "count": 2,
+    "item": "eln2:fuel_injector"
+  },
+  "show_notification": true
+}
