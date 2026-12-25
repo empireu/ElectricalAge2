@@ -131,6 +131,8 @@ class Eln2 {
         SpecRegistry.setup(modEventBus)
         ContentManager.initialize()
 
+        forgeEventBus.addListener(EventPriority.LOWEST, ChemicalBottleItem::onRightClickBlockEvent)
+
         LOG.info("Prepared registries.")
     }
 
@@ -179,8 +181,6 @@ class Eln2 {
         if(SodiumPlugin.shouldApply()) {
             forgeEventBus.addListener(EmbeddiumCompat::`eln2GridRenderer$handleEvent`)
         }
-
-        forgeEventBus.addListener(EventPriority.LOWEST, ChemicalBottleItem::onRightClickBlockEvent)
 
         FlwModels.initialize()
 
