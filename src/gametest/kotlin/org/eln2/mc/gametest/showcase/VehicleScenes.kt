@@ -12,6 +12,7 @@ import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.capability.IFluidHandler
 import org.eln2.mc.client.guns.GunClient
 import org.eln2.mc.client.vehicles.DashboardScreen
+import org.eln2.mc.client.vehicles.VehicleEngineSound
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2Tools
 import org.eln2.mc.common.content.modules.Eln2Vehicles
@@ -41,6 +42,10 @@ object VehicleScenes {
     private fun openDashboard(minecraft: Minecraft) {
         val vehicle = checkNotNull(minecraft.player?.vehicle as? VehicleEntity) {
             "The player is not driving"
+        }
+
+        check(VehicleEngineSound(vehicle).isRelative) {
+            "The engine of the own vehicle has a direction"
         }
 
         minecraft.setScreen(DashboardScreen(vehicle))

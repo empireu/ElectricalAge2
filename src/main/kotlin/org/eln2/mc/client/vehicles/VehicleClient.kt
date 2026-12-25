@@ -11,18 +11,31 @@ import org.eln2.mc.ClientOnly
 import org.eln2.mc.common.content.guns.GunItem
 import org.eln2.mc.common.content.vehicles.VehicleEntity
 
+/**
+ * The vehicle of the local player is heard without a direction.
+ * */
 @ClientOnly
 class VehicleEngineSound(private val vehicle: VehicleEntity) : AbstractTickableSoundInstance(
     vehicle.options.engineSound.get(), SoundSource.NEUTRAL, SoundInstance.createUnseededRandom()
 ) {
+    private val isInside = isLocalPlayerInside()
+
     init {
         looping = true
         delay = 0
+
+        if (isInside) {
+            relative = true
+            attenuation = SoundInstance.Attenuation.NONE
+        }
+
         update()
     }
 
+    private fun isLocalPlayerInside() = Minecraft.getInstance().player?.vehicle === vehicle
+
     override fun tick() {
-        if (vehicle.isRemoved || !vehicle.isEngineRunning) {
+        if (vehicle.isRemoved || !vehicle.isEngineRunning || isInside != isLocalPlayerInside()) {
             stop()
             return
         }
@@ -31,9 +44,12 @@ class VehicleEngineSound(private val vehicle: VehicleEntity) : AbstractTickableS
     }
 
     private fun update() {
-        x = vehicle.x
-        y = vehicle.y
-        z = vehicle.z
+        if (!isInside) {
+            x = vehicle.x
+            y = vehicle.y
+            z = vehicle.z
+        }
+
         pitch = ((0.8 + 0.7 * vehicle.engineLoad) * vehicle.options.enginePitch).toFloat()
         volume = (0.35 + 0.25 * vehicle.engineLoad).toFloat()
     }
