@@ -46,8 +46,6 @@ object PhysicalFluidGameTests {
         val blockEntity = getBlockEntity(position) as? PhaseChangeModuleBlockEntity
             ?: gameTestFail("No tank block entity at $position")
 
-        blockEntity.setPlacedBy(level, Eln2ForgeFluids.IRON_TANK.cell.get())
-
         return blockEntity
     }
 

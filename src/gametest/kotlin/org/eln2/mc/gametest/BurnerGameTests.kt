@@ -25,8 +25,6 @@ object BurnerGameTests {
         val blockEntity = getBlockEntity(position) as? PrimitiveBurnerBlockEntity
             ?: gameTestFail("No burner block entity at $position")
 
-        blockEntity.setPlacedBy(level, Eln2HeatGenerators.PRIMITIVE_BURNER_CELL.get())
-
         return blockEntity
     }
 

@@ -520,8 +520,10 @@ class GridTerminalSystem(val level: Level) {
     private val factories = HashMap<Int, TerminalFactories>()
     private val instancesInternal = MutableMapPairBiMap<Int, GridTerminal>()
     private var currentID = 0
-    private var isInitialized = false
     private var isDestroyed = false
+
+    var isInitialized = false
+        private set
 
     /**
      * Gets the instances. Only valid to call after initialization.
@@ -760,8 +762,8 @@ class GridTerminalSystem(val level: Level) {
      * @return The terminal intersected by [player]'s view or null, if no terminals intersect.
      * */
     fun pick(player: LivingEntity) : GridTerminal? {
-        check(isInitialized) {
-            "Tried to pick micro grid terminal before initialized"
+        if (!isInitialized) {
+            return null
         }
 
         val ray = player.getViewRay()

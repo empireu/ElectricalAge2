@@ -3,6 +3,8 @@ package org.eln2.mc.common.blocks.foundation
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.network.Connection
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.item.ItemStack
@@ -55,7 +57,10 @@ abstract class CellBlock<C : Cell>(p : Properties? = null) : Block(p ?: eln2Stan
     @Suppress("UNCHECKED_CAST")
     final override fun setPlacedBy(level: Level, blockPos: BlockPos, blockState: BlockState, entity: LivingEntity?, itemStack: ItemStack) {
         val cellEntity = level.getBlockEntity(blockPos)!! as CellBlockEntity<C>
-        cellEntity.setPlacedBy(level, getCellProvider())
+
+        if (!cellEntity.hasCell) {
+            cellEntity.setPlacedBy(level, getCellProvider())
+        }
     }
 
     /**
@@ -193,6 +198,7 @@ open class CellBlockEntity<C : Cell>(pos: BlockPos, state: BlockState, targetTyp
     private lateinit var savedGraphID: UUID
 
     private var cellField: C? = null
+    private var isSavedGraphMissing = false
 
     val hasCell get() = cellField != null
 
@@ -245,19 +251,8 @@ open class CellBlockEntity<C : Cell>(pos: BlockPos, state: BlockState, targetTyp
     protected open fun createObjectList() = listOf(this)
 
     open fun setDestroyed() {
-        val level = this.level
-        val cell = this.cell
-
-        if (cellField == null) {
-            // This means we are on the client.
-            // Otherwise, something is going on here.
-
-            require(level?.isClientSide == false) {
-                DEBUGGER_BREAK("Cell is null in setDestroyed")
-            }
-
-            return
-        }
+        val cell = cellField
+            ?: return
 
         cell.unbindGameObjects()
         CellConnections.destroy(cell, this)
@@ -266,6 +261,10 @@ open class CellBlockEntity<C : Cell>(pos: BlockPos, state: BlockState, targetTyp
     override fun saveAdditional(pTag: CompoundTag) {
         if (level!!.isClientSide) {
             // No saving is done on the client
+            return
+        }
+
+        if (!hasCell && !isSavedGraphMissing) {
             return
         }
 
@@ -334,17 +333,35 @@ open class CellBlockEntity<C : Cell>(pos: BlockPos, state: BlockState, targetTyp
                             "The cell will not be loaded; the block entity may not function correctly."
                     )
                 )
+
+                isSavedGraphMissing = true
             }
         }
     }
+
+    /**
+     * Commands and other mods place the block without calling [CellBlock.setPlacedBy], so the cell is created here.
+     * */
+    @Suppress("UNCHECKED_CAST")
+    override fun onLoad() {
+        super.onLoad()
+
+        val level = this.level!!
+
+        if (level.isClientSide || hasCell || isSavedGraphMissing || !canCreateCell) {
+            return
+        }
+
+        setPlacedBy(level, (blockState.block as CellBlock<C>).getCellProvider())
+    }
+
+    protected open val canCreateCell get() = true
 
     protected open fun onCellAcquired() { }
 
     //#endregion
 
-    override fun getCells(): ArrayList<Cell> {
-        return arrayListOf(cell)
-    }
+    override fun getCells(): List<Cell> = listOfNotNull(cellField)
 
     /**
      * Finds all possible simulation neighbors, by both a spatial scan, and extra cases (e.g. grid connections).
@@ -503,18 +520,32 @@ abstract class GridCellBlockEntity<C : Cell>(pos: BlockPos, state: BlockState, t
     override fun saveAdditional(pTag: CompoundTag) {
         super.saveAdditional(pTag)
 
+        if (!gridTerminalSystem.isInitialized) {
+            return
+        }
+
         pTag.putUUID(CONTAINER_ID, containerID)
         pTag.put(GRID_TERMINAL_SYSTEM, gridTerminalSystem.save(GridTerminalSystem.SaveType.Server))
     }
 
     override fun getUpdateTag(): CompoundTag {
         val tag = CompoundTag()
-        tag.put(GRID_TERMINAL_SYSTEM, gridTerminalSystem.save(GridTerminalSystem.SaveType.Client))
+
+        if (gridTerminalSystem.isInitialized) {
+            tag.put(GRID_TERMINAL_SYSTEM, gridTerminalSystem.save(GridTerminalSystem.SaveType.Client))
+        }
+
         return tag
     }
 
+    override fun getUpdatePacket(): ClientboundBlockEntityDataPacket = ClientboundBlockEntityDataPacket.create(this)
+
+    override fun onDataPacket(connection: Connection, packet: ClientboundBlockEntityDataPacket) {
+        handleUpdateTag(packet.tag)
+    }
+
     override fun handleUpdateTag(tag: CompoundTag?) {
-        if(tag == null) {
+        if(tag == null || gridTerminalSystem.isInitialized) {
             return
         }
 

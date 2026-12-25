@@ -685,6 +685,8 @@ abstract class MultiblockDelegateCellBlockEntity<C : Cell>(pPos: BlockPos, pBloc
     var representativePos: BlockPos? = null
         private set
 
+    override val canCreateCell get() = representativePos != null
+
     @ServerOnly @OnServerThread
     fun setRepresentative(representative: BlockPos) {
         requireIsOnServerThread {
