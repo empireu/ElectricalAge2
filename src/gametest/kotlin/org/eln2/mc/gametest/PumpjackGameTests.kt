@@ -18,6 +18,7 @@ import org.eln2.mc.common.content.OilBearingRockBlock
 import org.eln2.mc.common.content.PumpjackBlockEntity
 import org.eln2.mc.common.content.PumpjackLinkage
 import org.eln2.mc.common.content.PumpjackWell
+import org.eln2.mc.common.content.ReservoirRockBlock
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2Kinetic
 import org.eln2.mc.common.content.modules.Eln2Petroleum
@@ -79,7 +80,7 @@ object PumpjackGameTests {
     }
 
     private fun GameTestHelper.oilInRocks(vararg depths: Int) = depths.sumOf {
-        (OilBearingRockBlock.getSaturation(getBlockState(WELL_TOP.below(it))) ?: 0) * OilBearingRockBlock.OIL_PER_LEVEL
+        (ReservoirRockBlock.getSaturation(getBlockState(WELL_TOP.below(it))) ?: 0) * OilBearingRockBlock.OIL_PER_LEVEL
     }
 
     @GameTest(template = ARENA)

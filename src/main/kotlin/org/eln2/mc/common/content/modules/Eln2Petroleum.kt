@@ -49,6 +49,13 @@ object Eln2Petroleum : ContentModule() {
         .withTagDatagen(BlockTags.MINEABLE_WITH_SHOVEL)
         .withSelfDrop()
 
+    val GAS_BEARING_ROCK = blockAndItem<Block>("gas_bearing_rock") { GasBearingRockBlock() }
+        .withTagDatagen(BlockTags.MINEABLE_WITH_PICKAXE)
+
+    val GAS_SEEP = blockAndItem<Block>("gas_seep") { GasSeepBlock() }
+        .withTagDatagen(BlockTags.MINEABLE_WITH_SHOVEL)
+        .withSelfDrop()
+
     val OIL_DEPOSIT_FEATURE = feature("oil_deposit", ::OilDepositFeature)
 
     //#endregion
@@ -66,7 +73,12 @@ object Eln2Petroleum : ContentModule() {
     //#endregion
 
     init {
-        assignCategory(ItemCategory.Materials, OIL_BEARING_ROCK.item, OIL_SEEP.item, ASPHALT.item, MARKED_ASPHALT.item)
+        assignCategory(
+            ItemCategory.Materials,
+            OIL_BEARING_ROCK.item, OIL_SEEP.item,
+            GAS_BEARING_ROCK.item, GAS_SEEP.item,
+            ASPHALT.item, MARKED_ASPHALT.item
+        )
     }
 
     val MACHINE_PORT_BLOCK: RegistryObject<ForwardingDelegateBlock> = blockOnly("petroleum_machine_port") {
@@ -209,6 +221,52 @@ object Eln2Petroleum : ContentModule() {
 
     //#endregion
 
+    //#region Gas Wellhead
+
+    val GAS_WELLHEAD_OPTIONS = GasWellheadOptions(
+        node = FrictionNodeDescription(
+            Quantity(1.0, KILOGRAM_METER2),
+            NodeFrictionDescription(
+                0.05,
+                Quantity(1.0, NEWTON_METER),
+                Quantity(2.0, NEWTON_METER)
+            )
+        ),
+        maxTorque = Quantity(3000.0, NEWTON_METER),
+        breakdownAngularVelocity = Quantity(30.0, REVOLUTION_PER_SECOND),
+        drillingTorque = Quantity(60.0, NEWTON_METER),
+        drillingBaseEnergy = Quantity(10000.0, JOULE),
+        drillingEnergyPerHardness = Quantity(5000.0, JOULE),
+        tankCapacity = 4000.0,
+        maxFlowRate = 200.0,
+        fullPressureLevels = 600,
+        minimumPressure = 0.1
+    )
+
+    val GAS_WELLHEAD_CELL = cellMemoize("gas_wellhead") {
+        val map = monopolarMapPlanar(Base6Direction3d.Front)
+
+        CellFactory {
+            GasWellheadCell(it, map, GAS_WELLHEAD_OPTIONS)
+        }
+    }
+
+    val GAS_WELLHEAD_BLOCK = blockOnly("gas_wellhead", ::GasWellheadBlock).withSelfDrop()
+
+    val GAS_WELLHEAD_BLOCK_ENTITY = blockEntityOnly("gas_wellhead", GAS_WELLHEAD_BLOCK, ::GasWellheadBlockEntity)
+
+    val GAS_WELLHEAD_DELEGATE_MAP = defineDelegateMap("gas_wellhead") {
+        delegate(0, 1, 0, AABB(0.25, 0.0, 0.25, 0.75, 0.95, 0.8))
+    }
+
+    val GAS_WELLHEAD_BLOCK_ITEM = blockItemOnly("gas_wellhead") {
+        BigBlockItem(GAS_WELLHEAD_DELEGATE_MAP.value, GAS_WELLHEAD_BLOCK.get())
+    }
+
+    val GAS_WELLHEAD_SOUND = soundEventVariableRange("gas_wellhead")
+
+    //#endregion
+
     //#region Flare Stack
 
     val FLARE_STACK_OPTIONS = FlareStackOptions(
@@ -239,6 +297,11 @@ object Eln2Petroleum : ContentModule() {
 
     override fun registerBlockEntityVisualizers() {
         VisualizerRegistry.setVisualizer(
+            GAS_WELLHEAD_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::GasWellheadBlockEntityVisual) { true }
+        )
+
+        VisualizerRegistry.setVisualizer(
             FLARE_STACK_BLOCK_ENTITY.get(),
             SimpleBlockEntityVisualizer(::FlareStackBlockEntityVisual) { true }
         )
@@ -257,6 +320,7 @@ object Eln2Petroleum : ContentModule() {
     override fun registerBlockEntityRenderers(event: EntityRenderersEvent.RegisterRenderers) {
         event.registerBlockEntityRenderer(PUMPJACK_BLOCK_ENTITY.get(), DummyBlockEntityRendererProvider())
         event.registerBlockEntityRenderer(FLARE_STACK_BLOCK_ENTITY.get(), DummyBlockEntityRendererProvider())
+        event.registerBlockEntityRenderer(GAS_WELLHEAD_BLOCK_ENTITY.get(), DummyBlockEntityRendererProvider())
         event.registerBlockEntityRenderer(DIESEL_ENGINE_BLOCK_ENTITY.get(), DummyBlockEntityRendererProvider())
     }
 }

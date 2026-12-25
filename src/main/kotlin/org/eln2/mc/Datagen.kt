@@ -2519,6 +2519,15 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
         )
 
         welding(
+            Eln2Petroleum.GAS_WELLHEAD_BLOCK_ITEM.get(), 1, 40,
+            steelTube to 4,
+            steelPlate to 4,
+            Eln2ForgeFluids.FLUID_PIPE_EXTRACTION_VALVE.get() to 2,
+            Eln2Ingredients.PRESSURE_VESSEL.get() to 1,
+            Eln2Ingredients.STEEL_GEAR.get() to 1
+        )
+
+        welding(
             Eln2Petroleum.FLARE_STACK_BLOCK_ITEM.get(), 1, 30,
             steelTube to 6,
             Items.IRON_BARS to 2,

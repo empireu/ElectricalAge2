@@ -437,6 +437,11 @@ object FlwModels {
     val STIRRED_REACTOR_IMPELLER = partialBlock("stirred_reactor/impeller")
     val STIRRED_REACTOR_CHARGE = partialBlock("stirred_reactor/charge")
 
+    val GAS_WELLHEAD_BODY = partialBlock("gas_wellhead/body")
+    val GAS_WELLHEAD_SHAFT = partialBlock("gas_wellhead/shaft")
+    val GAS_WELLHEAD_TABLE = partialBlock("gas_wellhead/table")
+    val GAS_WELLHEAD_NEEDLE = partialBlock("gas_wellhead/needle")
+
     val FLARE_STACK_BASE = partialBlock("flare_stack/base")
     val FLARE_STACK_SEGMENT = partialBlock("flare_stack/segment")
     val FLARE_STACK_TIP = partialBlock("flare_stack/tip")

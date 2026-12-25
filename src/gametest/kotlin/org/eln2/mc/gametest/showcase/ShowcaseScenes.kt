@@ -58,7 +58,7 @@ import org.eln2.mc.common.content.HandCrankCell
 import org.eln2.mc.common.content.InstrumentRange
 import org.eln2.mc.common.content.MiningRigBlockEntity
 import org.eln2.mc.common.content.NixieDisplayCell
-import org.eln2.mc.common.content.OilReservoir
+import org.eln2.mc.common.content.Reservoir
 import org.eln2.mc.common.content.PumpjackBlockEntity
 import org.eln2.mc.common.content.ScrewdriverItem
 import org.eln2.mc.common.content.SignalReferenceCell
@@ -91,6 +91,7 @@ import org.eln2.mc.common.content.processing.DiamondPressInventory
 import org.eln2.mc.common.content.processing.ArcFurnaceInventory
 import org.eln2.mc.common.content.processing.CrucibleFurnaceBlockEntity
 import org.eln2.mc.common.content.FlareStackBlockEntity
+import org.eln2.mc.common.content.GasWellheadBlockEntity
 import org.eln2.mc.common.content.processing.HeavyAssemblyStationBlockEntity
 import org.eln2.mc.common.content.processing.StirredReactorBlockEntity
 import org.eln2.mc.common.content.processing.AssemblerBlock
@@ -101,6 +102,7 @@ import org.eln2.mc.common.content.processing.FractionatorDraw
 import org.eln2.mc.common.content.processing.PhaseChangeModuleBlockEntity
 import org.eln2.mc.common.content.vehicles.CarEntity
 import org.eln2.mc.common.content.vehicles.VehiclePose
+import org.eln2.mc.gametest.SECONDS_PER_TICK
 import org.eln2.mc.gametest.cellAs
 import org.eln2.mc.gametest.graph
 import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
@@ -1202,7 +1204,7 @@ object ShowcaseScenes {
         val sizes = ArrayList<Int>()
 
         while (remaining.isNotEmpty()) {
-            val deposit = OilReservoir.survey(level, remaining.first())
+            val deposit = Reservoir.survey(level, remaining.first())
 
             sizes.add(deposit.size)
             remaining.removeAll(deposit.toSet())
@@ -2091,6 +2093,55 @@ object ShowcaseScenes {
         }
     }
 
+    private const val DRILLING_WORK = 1e6
+
+    private val GAS_WELLHEAD = Scene(
+        "gas_wellhead",
+        listOf(
+            Shot("drilling", Vec3(6.9, 3.4, 7.4), Vec3(4.5, 2.6, 4.5), 60),
+            Shot("flowing", Vec3(6.9, 3.4, 7.4), Vec3(4.5, 2.6, 4.5), 260),
+            Shot("front", Vec3(4.9, 3.5, 6.6), Vec3(4.5, 2.9, 4.5), 10),
+            Shot("ground", Vec3(1.2, 4.0, 8.0), Vec3(4.0, 0.6, 5.0), 10)
+        )
+    ) {
+        for (x in 0..8) {
+            for (z in 0..8) {
+                val isRock = z < 6 && (x + z) % 5 != 0
+
+                val block = if (isRock) {
+                    Eln2Petroleum.GAS_BEARING_ROCK.get()
+                }
+                else {
+                    Eln2Petroleum.GAS_SEEP.get()
+                }
+
+                level.setBlockAndUpdate(position(x, 0, z), block.defaultBlockState())
+            }
+        }
+
+        level.setBlockAndUpdate(position(4, 1, 4), Blocks.STONE.defaultBlockState())
+        level.setBlockAndUpdate(position(4, 0, 4), Eln2Petroleum.GAS_BEARING_ROCK.get().defaultBlockState())
+        level.setBlockAndUpdate(position(4, 1, 3), Blocks.STONE.defaultBlockState())
+        bigBlock(4, 4, Eln2Petroleum.GAS_WELLHEAD_BLOCK_ITEM.get(), y = 2)
+
+        val wellhead = level.getBlockEntity(position(4, 2, 4)) as GasWellheadBlockEntity
+        val crank = part(4, 3, Eln2Kinetic.HAND_CRANK_PART, FacingDirection.SOUTH, y = 2).cellAs<HandCrankCell>()
+        var ticks = 0
+
+        wellhead.casings.insertItem(0, ItemStack(Eln2Petroleum.WELL_CASING.item.get(), 4), false)
+
+        return@Scene {
+            crank.push(false)
+
+            if (ticks++ == 100) {
+                wellhead.well.update(SECONDS_PER_TICK, DRILLING_WORK)
+            }
+
+            wellhead.tank.fluids.clear()
+            wellhead.tank.incrementVersion()
+        }
+    }
+
     private val FLARE_STACK = Scene(
         "flare_stack",
         listOf(
@@ -2264,6 +2315,7 @@ object ShowcaseScenes {
         WATER_WHEEL,
         PUMPJACK,
         FLARE_STACK,
+        GAS_WELLHEAD,
         DIESEL_ENGINE,
         ALTERNATOR,
         MINING_RIG,

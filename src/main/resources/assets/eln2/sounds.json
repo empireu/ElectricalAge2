@@ -218,6 +218,14 @@
             }
         ]
     },
+    "gas_wellhead": {
+        "sounds": [
+            {
+                "name": "eln2:gas_wellhead/gas_wellhead",
+                "stream": false
+            }
+        ]
+    },
     "flare_stack": {
         "sounds": [
             {

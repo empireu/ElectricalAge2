@@ -355,7 +355,7 @@ class MiningRigExcavator(private val blockEntity: MiningRigBlockEntity) {
             return MiningRigStatus.Extracting
         }
 
-        if (level.getBlockState(bottom).block is OilBearingRockBlock) {
+        if (level.getBlockState(bottom).block is ReservoirRockBlock) {
             return MiningRigStatus.OilStruck
         }
 

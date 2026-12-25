@@ -10,6 +10,8 @@ import net.minecraft.ChatFormatting
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.particles.DustParticleOptions
+import net.minecraft.core.particles.ParticleTypes
+import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
 import net.minecraft.tags.BlockTags
 import net.minecraft.util.RandomSource
@@ -40,7 +42,7 @@ import kotlin.math.ceil
 
 //#region Blocks
 
-class OilBearingRockBlock : Block(
+abstract class ReservoirRockBlock(val amountPerLevel: Double) : Block(
     BlockBehaviour.Properties.copy(Blocks.STONE)
         .strength(2.0f, 6.0f)
         .requiresCorrectToolForDrops()
@@ -54,6 +56,22 @@ class OilBearingRockBlock : Block(
         builder.add(SATURATION)
     }
 
+    companion object {
+        const val MAX_SATURATION = 4
+
+        val SATURATION: IntegerProperty = IntegerProperty.create("saturation", 0, MAX_SATURATION)
+
+        fun getSaturation(state: BlockState): Int? {
+            if (state.block !is ReservoirRockBlock) {
+                return null
+            }
+
+            return state.getValue(SATURATION)
+        }
+    }
+}
+
+class OilBearingRockBlock : ReservoirRockBlock(OIL_PER_LEVEL) {
     override fun animateTick(state: BlockState, level: Level, position: BlockPos, random: RandomSource) {
         if (state.getValue(SATURATION) == 0 || random.nextInt(DRIP_INTERVAL) != 0) {
             return
@@ -73,21 +91,46 @@ class OilBearingRockBlock : Block(
     }
 
     companion object {
-        const val MAX_SATURATION = 4
         const val OIL_PER_LEVEL = 50.0
 
         private const val DRIP_INTERVAL = 6
         private val DRIP_PARTICLE = DustParticleOptions(Vector3f(0.07f, 0.05f, 0.03f), 1.0f)
+    }
+}
 
-        val SATURATION: IntegerProperty = IntegerProperty.create("saturation", 0, MAX_SATURATION)
-
-        fun getSaturation(state: BlockState): Int? {
-            if (state.block !is OilBearingRockBlock) {
-                return null
-            }
-
-            return state.getValue(SATURATION)
+class GasBearingRockBlock : ReservoirRockBlock(GAS_PER_LEVEL) {
+    override fun animateTick(state: BlockState, level: Level, position: BlockPos, random: RandomSource) {
+        if (state.getValue(SATURATION) != 0) {
+            GasLeak.animate(level, position, random)
         }
+    }
+
+    companion object {
+        const val GAS_PER_LEVEL = 4000.0
+    }
+}
+
+class GasSeepBlock : Block(BlockBehaviour.Properties.copy(Blocks.COARSE_DIRT)) {
+    override fun animateTick(state: BlockState, level: Level, position: BlockPos, random: RandomSource) {
+        GasLeak.animate(level, position, random)
+    }
+}
+
+private object GasLeak {
+    private const val INTERVAL = 12
+
+    fun animate(level: Level, position: BlockPos, random: RandomSource) {
+        if (random.nextInt(INTERVAL) != 0 || !level.getBlockState(position.above()).isAir) {
+            return
+        }
+
+        level.addParticle(
+            ParticleTypes.CLOUD,
+            position.x + random.nextDouble(),
+            position.y + 1.02,
+            position.z + random.nextDouble(),
+            0.0, 0.03, 0.0
+        )
     }
 }
 
@@ -141,10 +184,11 @@ class MarkedAsphaltBlock : AsphaltBlock() {
 
 //#region Reservoir
 
-object OilReservoir {
+object Reservoir {
     const val MAX_SURVEYED_BLOCKS = 4096
 
     fun survey(level: Level, start: BlockPos): ArrayList<BlockPos> {
+        val rock = level.getBlockState(start).block
         val result = ArrayList<BlockPos>()
         val visited = LongOpenHashSet()
         val queue = LongArrayFIFOQueue()
@@ -160,7 +204,13 @@ object OilReservoir {
                 continue
             }
 
-            val saturation = OilBearingRockBlock.getSaturation(level.getBlockState(position))
+            val state = level.getBlockState(position)
+
+            if (!state.`is`(rock)) {
+                continue
+            }
+
+            val saturation = ReservoirRockBlock.getSaturation(state)
                 ?: continue
 
             if (saturation > 0) {
@@ -185,8 +235,10 @@ object OilReservoir {
         }
 
         val state = level.getBlockState(position)
-        val saturation = OilBearingRockBlock.getSaturation(state)
+        val rock = state.block as? ReservoirRockBlock
             ?: return 0.0
+
+        val saturation = state.getValue(ReservoirRockBlock.SATURATION)
 
         if (saturation == 0) {
             return 0.0
@@ -194,11 +246,11 @@ object OilReservoir {
 
         level.setBlock(
             position,
-            state.setValue(OilBearingRockBlock.SATURATION, saturation - 1),
+            state.setValue(ReservoirRockBlock.SATURATION, saturation - 1),
             Block.UPDATE_CLIENTS
         )
 
-        return OilBearingRockBlock.OIL_PER_LEVEL
+        return rock.amountPerLevel
     }
 }
 
@@ -211,7 +263,9 @@ class OilDepositConfiguration(
     val spread: IntProvider,
     val horizontalRadius: IntProvider,
     val verticalRadius: IntProvider,
-    val seepRadius: IntProvider
+    val seepRadius: IntProvider,
+    val rock: Block = Eln2Petroleum.OIL_BEARING_ROCK.get(),
+    val seep: Block = Eln2Petroleum.OIL_SEEP.get()
 ) : FeatureConfiguration {
     companion object {
         private const val MAX_POCKETS = 8
@@ -223,7 +277,9 @@ class OilDepositConfiguration(
                 IntProvider.codec(0, MAX_REACH).fieldOf("spread").forGetter { it.spread },
                 IntProvider.codec(1, MAX_REACH).fieldOf("horizontal_radius").forGetter { it.horizontalRadius },
                 IntProvider.codec(1, MAX_REACH).fieldOf("vertical_radius").forGetter { it.verticalRadius },
-                IntProvider.codec(0, MAX_REACH).fieldOf("seep_radius").forGetter { it.seepRadius }
+                IntProvider.codec(0, MAX_REACH).fieldOf("seep_radius").forGetter { it.seepRadius },
+                BuiltInRegistries.BLOCK.byNameCodec().fieldOf("rock").forGetter { it.rock },
+                BuiltInRegistries.BLOCK.byNameCodec().fieldOf("seep").forGetter { it.seep }
             ).apply(instance, ::OilDepositConfiguration)
         }
     }
@@ -254,6 +310,7 @@ class OilDepositFeature : Feature<OilDepositConfiguration>(OilDepositConfigurati
 
             placed += placePocket(
                 level,
+                configuration.rock,
                 center,
                 configuration.horizontalRadius.sample(random),
                 configuration.verticalRadius.sample(random)
@@ -264,13 +321,18 @@ class OilDepositFeature : Feature<OilDepositConfiguration>(OilDepositConfigurati
             return placed > 0
         }
 
-        placeSeep(level, origin, configuration.seepRadius.sample(random), random)
+        placeSeep(level, configuration.seep, origin, configuration.seepRadius.sample(random), random)
 
         return true
     }
 
-    private fun placePocket(level: WorldGenLevel, center: BlockPos, horizontalRadius: Int, verticalRadius: Int): Int {
-        val rock = Eln2Petroleum.OIL_BEARING_ROCK.get().defaultBlockState()
+    private fun placePocket(
+        level: WorldGenLevel,
+        rock: Block,
+        center: BlockPos,
+        horizontalRadius: Int,
+        verticalRadius: Int
+    ): Int {
         val position = BlockPos.MutableBlockPos()
         val horizontalLimit = horizontalRadius + 0.5
         val verticalLimit = verticalRadius + 0.5
@@ -292,7 +354,7 @@ class OilDepositFeature : Feature<OilDepositConfiguration>(OilDepositConfigurati
                         continue
                     }
 
-                    if (level.setBlock(position, rock, UPDATE_CLIENTS)) {
+                    if (level.setBlock(position, rock.defaultBlockState(), UPDATE_CLIENTS)) {
                         placed++
                     }
                 }
@@ -302,9 +364,7 @@ class OilDepositFeature : Feature<OilDepositConfiguration>(OilDepositConfigurati
         return placed
     }
 
-    private fun placeSeep(level: WorldGenLevel, origin: BlockPos, radius: Int, random: RandomSource) {
-        val seep = Eln2Petroleum.OIL_SEEP.get().defaultBlockState()
-
+    private fun placeSeep(level: WorldGenLevel, seep: Block, origin: BlockPos, radius: Int, random: RandomSource) {
         for (x in -radius..radius) {
             for (z in -radius..radius) {
                 val distance = (x * x + z * z).toDouble() / (radius + 0.5) / (radius + 0.5)
@@ -317,7 +377,7 @@ class OilDepositFeature : Feature<OilDepositConfiguration>(OilDepositConfigurati
                 val position = BlockPos(origin.x + x, top, origin.z + z)
 
                 if (isSeepReplaceable(level.getBlockState(position))) {
-                    level.setBlock(position, seep, UPDATE_CLIENTS)
+                    level.setBlock(position, seep.defaultBlockState(), UPDATE_CLIENTS)
                 }
             }
         }

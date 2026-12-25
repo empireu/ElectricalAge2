@@ -62,6 +62,36 @@ def seep(seed=5):
     return colors
 
 
+def gas_rock(pressure, seed=31):
+    random = np.random.default_rng(seed)
+    base = 1.0 + 0.14 * noise(random, 4) + 0.1 * noise(random, 2) + random.uniform(-0.05, 0.05, (SIZE, SIZE))
+    colors = tinted((138, 134, 122), base)
+    pores = noise(random, 2) + 0.2 * noise(random, 4) + random.uniform(-0.3, 0.3, (SIZE, SIZE))
+    order = np.argsort(np.argsort(-pores, axis=None)).reshape(SIZE, SIZE) / SIZE ** 2
+    holes = order < 0.2
+    colors[holes] = tinted((70, 72, 66), 1.0 + 0.2 * noise(random, 2))[holes]
+    rim = np.roll(holes, 1, axis=0) & ~holes
+    colors[rim] *= 1.16
+
+    if pressure > 0:
+        stained = (order > 0.2) & (order < 0.2 + pressure)
+        colors[stained] = tinted((176, 182, 132), base)[stained]
+
+    return colors
+
+
+def gas_seep(seed=37):
+    random = np.random.default_rng(seed)
+    base = 1.0 + 0.16 * noise(random, 4) + 0.12 * noise(random, 2) + random.uniform(-0.07, 0.07, (SIZE, SIZE))
+    colors = tinted((128, 116, 92), base)
+    ridges = np.abs(noise(random, 4) + 0.5 * noise(random, 2))
+    cracks = ridges < 0.07
+    colors[cracks] = tinted((48, 42, 34), 1.0 + 0.2 * noise(random, 2))[cracks]
+    pale = np.roll(cracks, 1, axis=1) & ~cracks
+    colors[pale] = tinted((186, 186, 140), base)[pale]
+    return colors
+
+
 def asphalt(marked, seed=23):
     random = np.random.default_rng(seed)
     base = 1.0 + 0.07 * noise(random, 4) + random.uniform(-0.09, 0.09, (SIZE, SIZE))
@@ -126,6 +156,12 @@ if __name__ == "__main__":
     save("oil_bearing_rock_low", rock(0.3))
     save("oil_bearing_rock_dry", rock(0.0))
     save("oil_seep", seep())
+    save("gas_bearing_rock", gas_rock(0.34))
+    save("gas_bearing_rock_low", gas_rock(0.14))
+    save("gas_bearing_rock_dry", gas_rock(0.0))
+    save("gas_seep", gas_seep())
+    item("gas_bearing_rock", "gas_bearing_rock")
+    item("gas_seep", "gas_seep")
     item("oil_bearing_rock", "oil_bearing_rock")
     item("oil_seep", "oil_seep")
     save("asphalt", asphalt(False))
@@ -134,7 +170,8 @@ if __name__ == "__main__":
     item("asphalt", "asphalt")
     item("marked_asphalt", "marked_asphalt")
 
-    names = ["oil_bearing_rock", "oil_bearing_rock_low", "oil_bearing_rock_dry", "oil_seep", "asphalt", "marked_asphalt"]
+    names = ["oil_bearing_rock", "oil_bearing_rock_low", "oil_bearing_rock_dry", "oil_seep", "asphalt", "marked_asphalt",
+             "gas_bearing_rock", "gas_bearing_rock_low", "gas_bearing_rock_dry", "gas_seep"]
     sheet = Image.new("RGB", (len(names) * 200, 200))
 
     for index, name in enumerate(names):

@@ -1,0 +1,42 @@
+{
+    "type": "eln2:oil_deposit",
+    "config": {
+        "pockets": {
+            "type": "minecraft:uniform",
+            "value": {
+                "min_inclusive": 1,
+                "max_inclusive": 3
+            }
+        },
+        "spread": {
+            "type": "minecraft:uniform",
+            "value": {
+                "min_inclusive": 2,
+                "max_inclusive": 6
+            }
+        },
+        "horizontal_radius": {
+            "type": "minecraft:uniform",
+            "value": {
+                "min_inclusive": 3,
+                "max_inclusive": 7
+            }
+        },
+        "vertical_radius": {
+            "type": "minecraft:uniform",
+            "value": {
+                "min_inclusive": 2,
+                "max_inclusive": 4
+            }
+        },
+        "seep_radius": {
+            "type": "minecraft:uniform",
+            "value": {
+                "min_inclusive": 1,
+                "max_inclusive": 4
+            }
+        },
+        "rock": "eln2:gas_bearing_rock",
+        "seep": "eln2:gas_seep"
+    }
+}

@@ -1,0 +1,10 @@
+{
+    "variants": {
+        "": [
+            { "model": "eln2:block/petroleum/gas_seep" },
+            { "model": "eln2:block/petroleum/gas_seep", "y": 90 },
+            { "model": "eln2:block/petroleum/gas_seep", "y": 180 },
+            { "model": "eln2:block/petroleum/gas_seep", "y": 270 }
+        ]
+    }
+}

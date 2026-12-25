@@ -25,7 +25,8 @@ import net.minecraftforge.registries.ForgeRegistries
 import org.eln2.mc.MODID
 import org.eln2.mc.common.content.OilBearingRockBlock
 import org.eln2.mc.common.content.OilDepositConfiguration
-import org.eln2.mc.common.content.OilReservoir
+import org.eln2.mc.common.content.Reservoir
+import org.eln2.mc.common.content.ReservoirRockBlock
 import org.eln2.mc.common.content.modules.Eln2Petroleum
 import org.eln2.mc.resource
 
@@ -34,7 +35,9 @@ import org.eln2.mc.resource
 object OilDepositGameTests {
     private val PLACED_FEATURES = mapOf(
         "oil_deposit" to "add_oil_deposit",
-        "oil_deposit_rich" to "add_oil_deposit_rich"
+        "oil_deposit_rich" to "add_oil_deposit_rich",
+        "gas_deposit" to "add_gas_deposit",
+        "gas_deposit_rich" to "add_gas_deposit_rich"
     )
 
     private val ROCK get() = Eln2Petroleum.OIL_BEARING_ROCK.get()
@@ -106,7 +109,7 @@ object OilDepositGameTests {
             "Expected a pocket of oil-bearing rock, placed $isPlaced with ${rocks.size} blocks"
         }
 
-        checkThat(rocks.all { OilBearingRockBlock.getSaturation(helper.level.getBlockState(it)) == OilBearingRockBlock.MAX_SATURATION }) {
+        checkThat(rocks.all { ReservoirRockBlock.getSaturation(helper.level.getBlockState(it)) == ReservoirRockBlock.MAX_SATURATION }) {
             "Some of the generated rock is not saturated"
         }
 
@@ -126,9 +129,9 @@ object OilDepositGameTests {
         helper.setBlock(isolated, ROCK)
 
         val drained = start.east(3)
-        helper.setBlock(drained, ROCK.defaultBlockState().setValue(OilBearingRockBlock.SATURATION, 0))
+        helper.setBlock(drained, ROCK.defaultBlockState().setValue(ReservoirRockBlock.SATURATION, 0))
 
-        val found = OilReservoir.survey(helper.level, helper.absolutePos(start))
+        val found = Reservoir.survey(helper.level, helper.absolutePos(start))
 
         checkThat(found.size == length - 1) {
             "Expected ${length - 1} rocks with oil, found ${found.size}"
@@ -153,18 +156,18 @@ object OilDepositGameTests {
 
         var released = 0.0
 
-        repeat(OilBearingRockBlock.MAX_SATURATION * 2) {
-            released += OilReservoir.tap(helper.level, helper.absolutePos(position))
+        repeat(ReservoirRockBlock.MAX_SATURATION * 2) {
+            released += Reservoir.tap(helper.level, helper.absolutePos(position))
         }
 
         checkClose(
-            OilBearingRockBlock.MAX_SATURATION * OilBearingRockBlock.OIL_PER_LEVEL,
+            ReservoirRockBlock.MAX_SATURATION * OilBearingRockBlock.OIL_PER_LEVEL,
             released,
             1e-6,
             "Released oil"
         )
 
-        checkThat(OilReservoir.survey(helper.level, helper.absolutePos(position)).isEmpty()) {
+        checkThat(Reservoir.survey(helper.level, helper.absolutePos(position)).isEmpty()) {
             "The drained rock still counts as oil"
         }
 

@@ -458,7 +458,7 @@ class PumpjackWell(private val blockEntity: PumpjackBlockEntity) {
 
         if (state.block is OilBearingRockBlock) {
             if (reservoir.isEmpty()) {
-                reservoir = OilReservoir.survey(level, bottom)
+                reservoir = Reservoir.survey(level, bottom)
 
                 if (reservoir.isNotEmpty()) {
                     Milestone.OilStruck.reachNear(level, blockEntity.blockPos.center)
@@ -494,7 +494,7 @@ class PumpjackWell(private val blockEntity: PumpjackBlockEntity) {
         )
 
         while (remainingOil < requested && reservoir.isNotEmpty()) {
-            val released = OilReservoir.tap(level, reservoir.last())
+            val released = Reservoir.tap(level, reservoir.last())
 
             if (released.approxEq(0.0)) {
                 reservoir.removeLast()
