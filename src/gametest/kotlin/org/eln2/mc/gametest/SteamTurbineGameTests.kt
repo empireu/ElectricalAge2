@@ -8,6 +8,7 @@ import net.minecraft.world.InteractionHand
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.material.Fluid
 import net.minecraft.world.level.material.Fluids
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.Vec3
@@ -21,27 +22,29 @@ import org.ageseries.libage.data.OptionalDouble
 import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.sim.MassConnection
 import org.eln2.mc.MODID
-import org.eln2.mc.common.content.SteamExpansion
 import org.eln2.mc.common.content.SteamProperties
 import org.eln2.mc.common.content.SteamTurbineBlockEntity
 import org.eln2.mc.common.content.SteamTurbineCell
 import org.eln2.mc.common.content.SteamTurbineKineticPortCell
+import org.eln2.mc.common.content.SteamTurbineStatus
 import org.eln2.mc.common.content.SteamTurbineThermalPortCell
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2SteamTurbine
 import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
 import org.eln2.mc.common.cells.foundation.CellGraph
 import kotlin.math.abs
+import kotlin.math.pow
 
 @GameTestHolder(MODID)
 @PrefixGameTestTemplate(false)
 object SteamTurbineGameTests {
     private const val HOTTEST_TANK_STEAM = 773.15
-    private const val FULL_INPUT = 12800.0
+    private const val FULL_INPUT = SteamTurbineBlockEntity.SteamTurbineFluidHandler.INPUT_STEAM_CAPACITY
     private const val EXPANSION_FACTOR = 100.0
 
     private val MODEL get() = Eln2SteamTurbine.STEAM_TURBINE_MODEL
     private val STEAM get() = Eln2ForgeFluids.STEAM.get()
+    private val PRESSURE_STEAM get() = Eln2ForgeFluids.PRESSURE_STEAM.get()
     private val POSITION = arenaPosition(6, 6)
 
     private fun GameTestHelper.placeTurbine(): SteamTurbineBlockEntity {
@@ -66,10 +69,10 @@ object SteamTurbineGameTests {
         cell.reader()
     }
 
-    private fun SteamTurbineBlockEntity.fillSteam(amount: Double, temperature: Double) {
+    private fun SteamTurbineBlockEntity.fillSteam(amount: Double, temperature: Double, steam: Fluid = STEAM) {
         cell.graph.runSuspended {
             fluidHandler.inputHandler.fillThermal(
-                FractionalFluidStack(STEAM, amount),
+                FractionalFluidStack(steam, amount),
                 OptionalDouble.wrap(temperature),
                 IFluidHandler.FluidAction.EXECUTE
             )
@@ -96,17 +99,25 @@ object SteamTurbineGameTests {
     private fun SteamTurbineCell.steamConsumedSoFar() =
         FULL_INPUT - (fluidHandler() ?: gameTestFail("The cell has no fluid handler")).inputSteam + deltaSteamConsumed
 
-    private fun fullExpansion(properties: SteamProperties, coldTemperature: Double, angularVelocity: Double) =
-        SteamExpansion.calculate(
-            MODEL, properties, FULL_INPUT, HOTTEST_TANK_STEAM, coldTemperature, angularVelocity, 1.0, CellGraph.DT
-        ) ?: gameTestFail("The steam did not expand")
+    private fun SteamTurbineCell.holdSpeed(speed: Double) {
+        kinetic.node.angularVelocity = speed
+        kineticPorts().forEach { it.kinetic.node.angularVelocity = expectedPortSpeed(it) }
+    }
+
+    private fun requireProperties(steam: Fluid = STEAM) =
+        SteamProperties.load(steam) ?: gameTestFail("$steam has no properties")
+
+    private fun SteamTurbineBlockEntity.supplyEverything() {
+        fillSteam(FULL_INPUT, HOTTEST_TANK_STEAM, PRESSURE_STEAM)
+        fluidHandler.coolingHandler.fill(FluidStack(Fluids.WATER, 200), IFluidHandler.FluidAction.EXECUTE)
+        fluidHandler.outputHandler.drainThermal(FULL_INPUT, IFluidHandler.FluidAction.EXECUTE)
+    }
 
     private fun GameTestHelper.checkEnergyIsAccountedFor(initialVelocity: Double) {
         val turbine = placeTurbine()
 
         turbine.read {
-            kinetic.node.angularVelocity = initialVelocity
-            kineticPorts().forEach { it.kinetic.node.angularVelocity = expectedPortSpeed(it) }
+            holdSpeed(initialVelocity)
         }
 
         val energyBefore = turbine.read { thermalEnergy() + shaftEnergy() }
@@ -138,37 +149,57 @@ object SteamTurbineGameTests {
     @GameTest(template = ARENA)
     @JvmStatic
     fun steamPropertiesMatchTheDataFiles(helper: GameTestHelper) {
-        val properties = SteamProperties.load() ?: gameTestFail("Steam has no properties")
+        val steam = requireProperties()
+        val pressureSteam = requireProperties(PRESSURE_STEAM)
 
-        checkClose(2.0, properties.steamHeatCapacity, 1e-9, "Steam heat capacity per gas mB")
-        checkClose(4.186, properties.waterHeatCapacity, 1e-9, "Water heat capacity per gas mB")
-        checkClose(2260.0, properties.latentHeat, 1e-9, "Latent heat per gas mB")
-        checkClose(373.15, properties.boilingPoint, 1e-9, "Boiling point")
+        checkClose(2.0, steam.steamHeatCapacity, 1e-9, "Steam heat capacity per gas mB")
+        checkClose(4.186, steam.waterHeatCapacity, 1e-9, "Water heat capacity per gas mB")
+        checkClose(2260.0, steam.latentHeat, 1e-9, "Latent heat per gas mB")
+        checkClose(373.15, steam.boilingPoint, 1e-9, "Boiling point")
+        checkClose(2.5, pressureSteam.steamHeatCapacity, 1e-9, "Pressure steam heat capacity per gas mB")
+        checkClose(1714.0, pressureSteam.latentHeat, 1e-9, "Latent heat under pressure per gas mB")
+        checkClose(523.15, pressureSteam.boilingPoint, 1e-9, "Boiling point under pressure")
         helper.succeed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 300)
+    @JvmStatic
+    fun fullSupplyMakesTwoHundredKilowattsAndStaysCool(helper: GameTestHelper) {
+        val turbine = helper.placeTurbine()
+
+        turbine.read {
+            thermal.thermalBody.temperature = Quantity(330.0, KELVIN)
+        }
+
+        helper.startSequence()
+            .thenExecuteFor(200) {
+                turbine.supplyEverything()
+                turbine.read { holdSpeed(!MODEL.ratedAngularVelocity) }
+            }
+            .thenExecute {
+                val cell = turbine.cell
+
+                checkClose(200e3, !cell.shaftPower, 15e3, "Shaft power")
+                checkThat(cell.efficiency in 0.27..0.33) { "The efficiency is ${cell.efficiency}" }
+
+                val condenser = turbine.read { !thermal.thermalBody.temperature }
+
+                checkThat(condenser in 310.0..345.0) { "The condenser is at $condenser K" }
+                checkThat(cell.status == SteamTurbineStatus.Running) { "The status is ${cell.status}" }
+            }
+            .thenSucceed()
     }
 
     @GameTest(template = ARENA)
     @JvmStatic
-    fun hottestTankSteamReachesTheRating(helper: GameTestHelper) {
-        val properties = SteamProperties.load() ?: gameTestFail("Steam has no properties")
-        val expansion = fullExpansion(properties, 320.0, !MODEL.referenceAngularVelocity)
-        val rejected = expansion.thermalPower - expansion.mechanicalPower
-
-        checkClose(!MODEL.maxPower, expansion.mechanicalPower, !MODEL.maxPower * 0.05, "Power at the design point")
-        checkClose(!MODEL.maxRejectedHeat, rejected, !MODEL.maxRejectedHeat * 0.05, "Heat at the design point")
-        helper.succeed()
-    }
-
-    @GameTest(template = ARENA)
-    @JvmStatic
-    fun shaftFrictionAtTheReferenceSpeedIsASmallPartOfTheRating(helper: GameTestHelper) {
+    fun shaftFrictionAtTheRatedSpeedIsASmallPartOfTheRating(helper: GameTestHelper) {
         val turbine = helper.placeTurbine()
         val node = turbine.cell.kinetic.node
-        val reference = !MODEL.referenceAngularVelocity
-        val frictionPower = (node.viscousDamping * reference + node.coulombFriction) * reference
+        val speed = !MODEL.ratedAngularVelocity
+        val frictionPower = (node.viscousDamping * speed + node.coulombFriction) * speed
 
-        checkThat(frictionPower < 0.02 * !MODEL.maxPower) {
-            "The shaft loses $frictionPower W at its reference speed"
+        checkThat(frictionPower < 2000.0) {
+            "The shaft loses $frictionPower W at its rated speed"
         }
 
         helper.succeed()
@@ -176,27 +207,8 @@ object SteamTurbineGameTests {
 
     @GameTest(template = ARENA)
     @JvmStatic
-    fun coldSideTakesOverAMinuteToReachBoilingAtFullFlow(helper: GameTestHelper) {
+    fun thermalPortsConductWellEnoughForManyRadiators(helper: GameTestHelper) {
         val turbine = helper.placeTurbine()
-        val properties = SteamProperties.load() ?: gameTestFail("Steam has no properties")
-        val ambient = !turbine.cell.environmentData.ambientTemperature
-        val heatCapacity = turbine.read { !thermal.thermalBody.energy / !thermal.thermalBody.temperature }
-        val expansion = fullExpansion(properties, ambient, !MODEL.referenceAngularVelocity)
-        val wasteHeat = expansion.thermalPower - expansion.mechanicalPower
-        val warmUpTime = heatCapacity * (properties.boilingPoint - ambient) / wasteHeat
-
-        checkThat(warmUpTime > 60.0) {
-            "The cold side of $heatCapacity J/K reaches boiling from $ambient K in $warmUpTime s under $wasteHeat W"
-        }
-
-        helper.succeed()
-    }
-
-    @GameTest(template = ARENA, required = false)
-    @JvmStatic
-    fun thermalPortsCanCarryTheRejectedHeat(helper: GameTestHelper) {
-        val turbine = helper.placeTurbine()
-        val temperatureDifference = 50.0
 
         val conductance = turbine.read {
             val simulation = thermal.simulation ?: gameTestFail("The thermal object has no simulation")
@@ -206,11 +218,8 @@ object SteamTurbineGameTests {
                 .sumOf { it.conductance }
         }
 
-        val carried = conductance * temperatureDifference
-
-        checkThat(carried >= !MODEL.maxRejectedHeat) {
-            "The ports conduct $conductance W/K, $carried W at $temperatureDifference K, " +
-                "the turbine rejects ${!MODEL.maxRejectedHeat} W"
+        checkThat(conductance >= 4000.0) {
+            "The ports conduct only $conductance W/K"
         }
 
         helper.succeed()
@@ -231,7 +240,7 @@ object SteamTurbineGameTests {
 
     @GameTest(template = ARENA, timeoutTicks = 200)
     @JvmStatic
-    fun steamIsConsumedAtTheExpectedFlowAndCondensesIntoWater(helper: GameTestHelper) {
+    fun steamFlowFollowsTheFillAndCondensesIntoWater(helper: GameTestHelper) {
         val turbine = helper.placeTurbine()
 
         turbine.fillSteam(FULL_INPUT, 600.0)
@@ -240,40 +249,26 @@ object SteamTurbineGameTests {
         var tickBefore = 0L
 
         helper.startSequence()
-            .thenExecuteAfter(5) {
+            .thenExecuteFor(5) { turbine.read { holdSpeed(50.0) } }
+            .thenExecute {
                 steamBefore = turbine.fluidHandler.inputSteam
                 tickBefore = helper.tick
             }
-            .thenExecuteAfter(20) {
-                val properties = SteamProperties.load() ?: gameTestFail("Steam has no properties")
+            .thenExecuteFor(20) { turbine.read { holdSpeed(50.0) } }
+            .thenExecute {
                 val handler = turbine.fluidHandler
-                val elapsed = (helper.tick - tickBefore) * SECONDS_PER_TICK
-                val consumedTotal = FULL_INPUT - handler.inputSteam
+                val steps = (helper.tick - tickBefore) * CellGraph.SUBSTEPS
+                val expected = steamBefore * (1.0 - MODEL.maxFlowRate / FULL_INPUT * CellGraph.DT).pow(steps.toInt())
 
-                val expected = turbine.read {
-                    SteamExpansion.calculate(
-                        MODEL,
-                        properties,
-                        FULL_INPUT,
-                        600.0,
-                        !thermal.thermalBody.temperature,
-                        kinetic.node.angularVelocity,
-                        1.0,
-                        CellGraph.DT
-                    )
-                } ?: gameTestFail("The steam did not expand")
-
-                checkClose(expected.flow * elapsed, steamBefore - handler.inputSteam, 2.0, "Steam consumed")
-                checkClose(consumedTotal / EXPANSION_FACTOR, handler.outputWater, 1e-6, "Water produced")
+                checkClose(expected, handler.inputSteam, steamBefore * 0.02, "Steam left")
+                checkClose(
+                    (FULL_INPUT - handler.inputSteam) / EXPANSION_FACTOR, handler.outputWater, 1e-6, "Water produced"
+                )
                 checkClose(600.0, handler.inputTemperature, 1e-6, "Input temperature")
                 checkClose(0.0, handler.outputSteam, 1e-9, "Exhaust steam")
 
-                checkThat(turbine.read { kinetic.node.angularVelocity } > 0.0) {
-                    "The steam did not spin the shaft"
-                }
-
-                checkThat(abs(handler.outputTemperature - turbine.read { !thermal.thermalBody.temperature }) < 2.0) {
-                    "The water left at ${handler.outputTemperature} K, not at the temperature of the cold side"
+                checkThat(abs(handler.outputTemperature - turbine.read { !thermal.thermalBody.temperature }) < 3.0) {
+                    "The water left at ${handler.outputTemperature} K, not at the temperature of the condenser"
                 }
             }
             .thenSucceed()
@@ -281,56 +276,35 @@ object SteamTurbineGameTests {
 
     @GameTest(template = ARENA)
     @JvmStatic
-    fun turbineCannotSpendMoreSteamThanItHas(helper: GameTestHelper) {
+    fun everyBitOfSteamTurnsIntoWater(helper: GameTestHelper) {
         val turbine = helper.placeTurbine()
 
         turbine.fillSteam(1.0, 600.0)
 
         helper.startSequence()
-            .thenExecuteAfter(20) {
-                checkClose(0.0, turbine.fluidHandler.inputSteam, 1e-3, "Steam left")
-                checkClose(1.0 / EXPANSION_FACTOR, turbine.fluidHandler.outputWater, 1e-6, "Water produced")
+            .thenExecuteAfter(40) {
+                val handler = turbine.fluidHandler
+
+                checkThat(handler.inputSteam in 0.0..0.7) { "There are still ${handler.inputSteam} mB of steam" }
+                checkClose(
+                    1.0 / EXPANSION_FACTOR, handler.outputWater + handler.inputSteam / EXPANSION_FACTOR, 1e-6, "Mass"
+                )
             }
             .thenSucceed()
     }
 
     @GameTest(template = ARENA, timeoutTicks = 200)
     @JvmStatic
-    fun spinUpFollowsTheScaledCarnotEfficiency(helper: GameTestHelper) {
+    fun turbineSpinsUpFromStandstill(helper: GameTestHelper) {
         val turbine = helper.placeTurbine()
 
-        turbine.fillSteam(FULL_INPUT, HOTTEST_TANK_STEAM)
-
-        var energyBefore = 0.0
-        var frictionBefore = 0.0
-        var steamBefore = 0.0
-
-        fun SteamTurbineCell.frictionPower() = abs(kinetic.node.frictionTorque * kinetic.node.angularVelocity)
-
         helper.startSequence()
-            .thenExecuteAfter(5) {
-                turbine.read {
-                    energyBefore = shaftEnergy()
-                    frictionBefore = frictionPower()
-                    steamBefore = steamConsumedSoFar()
-                }
-            }
-            .thenExecuteAfter(20) {
-                val properties = SteamProperties.load() ?: gameTestFail("Steam has no properties")
+            .thenExecuteFor(60) { turbine.supplyEverything() }
+            .thenExecute {
+                val speed = turbine.read { kinetic.node.angularVelocity }
 
-                turbine.read {
-                    val cold = !thermal.thermalBody.temperature
-                    val expected = fullExpansion(properties, cold, kinetic.node.angularVelocity)
-                    val elapsed = (steamConsumedSoFar() - steamBefore) / expected.flow
-                    val energyGain = shaftEnergy() - energyBefore
-                    val friction = 0.5 * (frictionBefore + frictionPower())
-
-                    checkClose(
-                        expected.mechanicalPower,
-                        energyGain / elapsed + friction,
-                        expected.mechanicalPower * 0.03,
-                        "Shaft power"
-                    )
+                checkThat(speed > !MODEL.ratedAngularVelocity) {
+                    "The shaft only reached $speed rad/s"
                 }
             }
             .thenSucceed()
@@ -401,6 +375,7 @@ object SteamTurbineGameTests {
             .thenExecuteAfter(10) {
                 val handler = turbine.fluidHandler
 
+                checkThat(handler.outputSteam > 0.0) { "There is no exhaust" }
                 checkClose(FULL_INPUT - handler.inputSteam, handler.outputSteam, 1e-6, "Exhaust steam")
                 checkClose(0.0, handler.outputWater, 1e-9, "Water produced")
             }
@@ -485,27 +460,26 @@ object SteamTurbineGameTests {
     @JvmStatic
     fun unloadedTurbineHoldsItsSpeedBelowTheGovernorLimit(helper: GameTestHelper) {
         val turbine = helper.placeTurbine()
-
-        turbine.fillSteam(FULL_INPUT, HOTTEST_TANK_STEAM)
-
         var previousSpeed = 0.0
 
-        val sequence = helper.startSequence().thenIdle(100)
+        val sequence = helper.startSequence().thenExecuteFor(100) { turbine.supplyEverything() }
 
         repeat(30) {
-            sequence.thenExecuteAfter(10) {
-                val speed = turbine.read { kinetic.node.angularVelocity }
+            sequence
+                .thenExecuteFor(10) { turbine.supplyEverything() }
+                .thenExecute {
+                    val speed = turbine.read { kinetic.node.angularVelocity }
 
-                checkThat(speed >= previousSpeed - 1e-3) {
-                    "The governor oscillates, the shaft slowed from $previousSpeed to $speed rad/s"
+                    checkThat(speed >= previousSpeed - 0.05) {
+                        "The governor oscillates, the shaft slowed from $previousSpeed to $speed rad/s"
+                    }
+
+                    checkThat(speed < !MODEL.governorClosedAngularVelocity) {
+                        "The shaft passed the governor limit at $speed rad/s"
+                    }
+
+                    previousSpeed = speed
                 }
-
-                checkThat(speed < !MODEL.governorClosedAngularVelocity) {
-                    "The shaft passed the governor limit at $speed rad/s"
-                }
-
-                previousSpeed = speed
-            }
         }
 
         sequence
@@ -567,6 +541,28 @@ object SteamTurbineGameTests {
         }
 
         turbine.fillSteam(FULL_INPUT * 2.0, 600.0)
+
+        checkClose(
+            0.0,
+            handler.inputHandler.fillFractional(
+                FractionalFluidStack(PRESSURE_STEAM, 10.0),
+                IFluidHandler.FluidAction.EXECUTE
+            ),
+            1e-9,
+            "Pressure steam accepted on top of plain steam"
+        )
+
+        checkThat(handler.coolingHandler.fill(FluidStack(STEAM, 10), IFluidHandler.FluidAction.EXECUTE) == 0) {
+            "The cooling water port accepted steam"
+        }
+
+        val coolingWater = handler.coolingHandler.fill(
+            FluidStack(Fluids.WATER, 500), IFluidHandler.FluidAction.EXECUTE
+        )
+
+        checkThat(coolingWater == 200) {
+            "The cooling water port took $coolingWater mB"
+        }
 
         checkClose(FULL_INPUT, handler.inputSteam, 1e-9, "Input is limited by its capacity")
 

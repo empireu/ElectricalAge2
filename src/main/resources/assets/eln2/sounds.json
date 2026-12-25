@@ -386,6 +386,22 @@
             }
         ]
     },
+    "pressure_boiler": {
+        "sounds": [
+            {
+                "name": "eln2:pressure_boiler/pressure_boiler",
+                "stream": false
+            }
+        ]
+    },
+    "pressure_boiler.safety_valve": {
+        "sounds": [
+            {
+                "name": "eln2:pressure_boiler/safety_valve",
+                "stream": false
+            }
+        ]
+    },
     "turbine.steam": {
         "sounds": [
             {

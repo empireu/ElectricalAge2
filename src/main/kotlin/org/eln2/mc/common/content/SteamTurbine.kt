@@ -2,35 +2,36 @@
 
 package org.eln2.mc.common.content
 
+import net.minecraft.ChatFormatting
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
+import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.FriendlyByteBuf
+import net.minecraft.network.chat.Component
+import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.TooltipFlag
+import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
-import net.minecraft.world.level.block.HorizontalDirectionalBlock
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityTicker
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.material.Fluid
 import net.minecraft.world.level.material.Fluids
+import net.minecraft.world.phys.Vec3
 import net.minecraftforge.client.extensions.common.IClientBlockExtensions
 import net.minecraftforge.common.capabilities.Capability
 import net.minecraftforge.common.capabilities.ForgeCapabilities
 import net.minecraftforge.common.util.LazyOptional
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.capability.IFluidHandler
-import dev.engine_room.flywheel.api.instance.Instance
-import dev.engine_room.flywheel.api.visual.SectionTrackedVisual
-import dev.engine_room.flywheel.api.visual.ShaderLightVisual
+import net.minecraftforge.registries.ForgeRegistries
 import dev.engine_room.flywheel.api.visualization.VisualizationContext
-import dev.engine_room.flywheel.lib.instance.InstanceTypes
 import dev.engine_room.flywheel.lib.instance.TransformedInstance
-import dev.engine_room.flywheel.lib.visual.AbstractBlockEntityVisual
-import org.eln2.mc.client.render.FlwMaterials
 import org.eln2.mc.client.render.FlwModels
-import org.eln2.mc.client.render.foundation.PartialModelHelper
 import org.ageseries.libage.data.*
 import org.ageseries.libage.mathematics.FramerateIndependentSmoother1d
 import org.ageseries.libage.mathematics.approxEq
@@ -44,6 +45,10 @@ import org.ageseries.libage.sim.kinetic.KineticDouble
 import org.ageseries.libage.sim.kinetic.KineticExtension
 import org.ageseries.libage.sim.kinetic.KineticNodeSet
 import org.eln2.mc.*
+import org.eln2.mc.client.render.foundation.AnimatedBigBlockEntityVisual
+import org.eln2.mc.client.render.foundation.BasicKineticPart
+import org.eln2.mc.client.render.foundation.InterpolatedRotation
+import org.eln2.mc.client.render.foundation.addScaledParticle
 import org.eln2.mc.common.blocks.foundation.*
 import org.eln2.mc.common.cells.foundation.*
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
@@ -59,33 +64,26 @@ import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.integration.ComponentDisplayList
 import java.util.function.Consumer
 import kotlin.math.abs
-import kotlin.math.max
+import kotlin.math.floor
+import kotlin.math.ln
 import kotlin.math.min
 
 /**
- * Model parameters for the [SteamTurbineGenerator].
- *
- * @param etaFactor Scales the Carnot efficiency. The actual efficiency is `(1 - T_cold / T_hot) * [etaFactor]`. A value of `0.5` means the turbine achieves half the ideal Carnot efficiency.
- * @param maxFlowRate Maximum steam consumption, in gas mB per second. This limits the total thermal power the turbine can extract from the steam. Combined with [etaFactor] and the steam enthalpy, this determines the theoretical maximum mechanical output. Should be tuned so that `eta * maxFlowRate * dH` reaches [maxPower] with the hottest steam a tank can hold.
- * @param maxTorque Hard cap on the torque applied to the kinetic shaft. At low angular velocities, the torque demanded by the load may exceed what the turbine can mechanically deliver; this prevents unrealistically high startup torque. Should be several times the nominal torque at [referenceAngularVelocity].
- * @param maxPower Hard cap on mechanical output power. Regardless of steam supply or efficiency, the turbine will not produce more than this. This is the primary parameter that bounds the turbine's rating.
- * @param coldSideMass Mass of the cold-side thermal mass. This is the internal heat exchanger / condenser surface that absorbs waste heat (including kinetic friction). A larger mass means slower temperature changes, giving the player more time to react to cooling failures.
- * @param coldSideMaterial Material of the cold-side thermal mass. Determines the specific heat capacity and thus the thermal inertia of the cold side.
- * @param coldSideLeakage Thermal leakage from the cold side to ambient. This is the passive heat loss when no external cooling is connected. Should be small so that active cooling is required.
- * @param referenceAngularVelocity Reference shaft angular velocity for scaling. Used as the design-point speed at which the turbine produces its rated power.
- * @param breakdownAngularVelocity Shaft speed at which the turbine is destroyed by overspeed. Should be well above [referenceAngularVelocity] to allow normal operation but catch runaway conditions.
- * @param breakdownTemperature Cold-side temperature at which the turbine is destroyed by overheating. Triggers when the cooling system is inadequate and the cold side runs away.
+ * @param relativeEfficiency The part of the possible work that reaches the shaft at the [ratedAngularVelocity].
+ * @param maxFlowRate The steam that passes with a full inlet, in gas mB per second.
+ * @param maxTorque The highest torque on the shaft.
+ * @param ratedAngularVelocity The speed with the highest power. The torque falls to zero at twice this speed.
+ * @param sprayConductance The heat that evaporating cooling water carries away, for each kelvin above the ambient.
  */
 data class SteamTurbineGeneratorModel(
-    val etaFactor: Double,
+    val relativeEfficiency: Double,
     val maxFlowRate: Double,
     val maxTorque: Quantity<Torque>,
-    val maxPower: Quantity<Power>,
-    val maxRejectedHeat: Quantity<Power>,
-    val coldSideMass: Quantity<Mass>,
-    val coldSideMaterial: Material,
-    val coldSideLeakage: ConnectionParameters,
-    val referenceAngularVelocity: Quantity<AngularVelocity>,
+    val condenserMass: Quantity<Mass>,
+    val condenserMaterial: Material,
+    val condenserLeakage: ConnectionParameters,
+    val sprayConductance: Quantity<ThermalConductance>,
+    val ratedAngularVelocity: Quantity<AngularVelocity>,
     val governorOpenAngularVelocity: Quantity<AngularVelocity>,
     val governorClosedAngularVelocity: Quantity<AngularVelocity>,
     val regulatorOpenTemperature: Quantity<Temperature>,
@@ -95,32 +93,52 @@ data class SteamTurbineGeneratorModel(
     val breakdownTemperature: Quantity<Temperature>,
     val breakdownExplosionRadius: Float,
 ) {
-    fun valveOpening(
-        properties: SteamProperties,
+    fun limits(
+        inlet: SteamProperties,
         hotTemperature: Double,
         coldTemperature: Double,
         angularVelocity: Double,
         outputWaterFill: Double,
         outputSteamFill: Double
-    ): Double {
+    ): Map<SteamTurbineStatus, Double> {
         val band = !condensationBand
-        val dryness = risingRamp(hotTemperature, properties.boilingPoint - band, properties.boilingPoint)
-        val pressure = risingRamp(hotTemperature - coldTemperature, 0.0, band)
-        val governor = 1.0 - risingRamp(angularVelocity, !governorOpenAngularVelocity, !governorClosedAngularVelocity)
-        val coldSide = 1.0 - risingRamp(coldTemperature, !regulatorOpenTemperature, !regulatorClosedTemperature)
-        val outputWater = 1.0 - risingRamp(outputWaterFill, OUTPUT_THROTTLE_FILL, 1.0)
-        val outputSteam = 1.0 - risingRamp(outputSteamFill, OUTPUT_THROTTLE_FILL, 1.0)
 
-        return dryness * pressure * governor * coldSide * outputWater * outputSteam
+        return mapOf(
+            SteamTurbineStatus.SteamTooCold to
+                risingRamp(hotTemperature, inlet.boilingPoint - band, inlet.boilingPoint) *
+                risingRamp(hotTemperature - coldTemperature, 0.0, band),
+            SteamTurbineStatus.CondenserTooHot to
+                1.0 - risingRamp(coldTemperature, !regulatorOpenTemperature, !regulatorClosedTemperature),
+            SteamTurbineStatus.OutputFull to
+                (1.0 - risingRamp(outputWaterFill, OUTPUT_THROTTLE_FILL, 1.0)) *
+                (1.0 - risingRamp(outputSteamFill, OUTPUT_THROTTLE_FILL, 1.0)),
+            SteamTurbineStatus.SpeedLimited to
+                1.0 - risingRamp(angularVelocity, !governorOpenAngularVelocity, !governorClosedAngularVelocity)
+        )
     }
+
+    fun torqueShare(angularVelocity: Double) =
+        (2.0 - angularVelocity / !ratedAngularVelocity).coerceIn(0.0, 2.0)
 
     companion object {
         private const val OUTPUT_THROTTLE_FILL = 0.75
     }
 }
 
+enum class SteamTurbineStatus(val translationKey: String) {
+    Running("running"),
+    NoSteam("no_steam"),
+    SteamTooCold("steam_too_cold"),
+    CondenserTooHot("condenser_too_hot"),
+    OutputFull("output_full"),
+    SpeedLimited("speed_limited")
+}
+
 private fun risingRamp(value: Double, start: Double, end: Double) = smoothstep((value - start) / (end - start))
 
+/**
+ * All values are for one gas mB.
+ * */
 class SteamProperties(
     val steamHeatCapacity: Double,
     val waterHeatCapacity: Double,
@@ -130,7 +148,12 @@ class SteamProperties(
     fun steamEnthalpy(temperature: Double) =
         waterHeatCapacity * boilingPoint + latentHeat + steamHeatCapacity * (temperature - boilingPoint)
 
+    fun steamEntropy(temperature: Double) = waterEntropy(boilingPoint) + latentHeat / boilingPoint +
+        steamHeatCapacity * ln(temperature / boilingPoint)
+
     fun waterEnthalpy(temperature: Double) = waterHeatCapacity * temperature
+
+    fun waterEntropy(temperature: Double) = waterHeatCapacity * ln(temperature)
 
     fun condensedFraction(temperature: Double, band: Double) =
         1.0 - risingRamp(temperature, boilingPoint - band, boilingPoint)
@@ -138,15 +161,18 @@ class SteamProperties(
     fun exhaustEnthalpy(temperature: Double, band: Double) =
         lerp(steamEnthalpy(temperature), waterEnthalpy(temperature), condensedFraction(temperature, band))
 
+    fun exhaustEntropy(temperature: Double, band: Double) =
+        lerp(steamEntropy(temperature), waterEntropy(temperature), condensedFraction(temperature, band))
+
     companion object {
-        fun load(): SteamProperties? {
-            val steam = PhysicalFluidManager.getProperties(Eln2ForgeFluids.STEAM.get())
+        fun load(steamFluid: Fluid = Eln2ForgeFluids.STEAM.get()): SteamProperties? {
+            val steam = PhysicalFluidManager.getProperties(steamFluid)
                 ?: return null
 
             val water = PhysicalFluidManager.getProperties(Fluids.WATER)
                 ?: return null
 
-            val condensation = FluidTransformationManager.getTransformations(Eln2ForgeFluids.STEAM.get())?.condensation
+            val condensation = FluidTransformationManager.getTransformations(steamFluid)?.condensation
                 ?: return null
 
             return SteamProperties(
@@ -159,46 +185,26 @@ class SteamProperties(
     }
 }
 
-class SteamExpansion(
-    val flow: Double,
-    val thermalPower: Double,
-    val mechanicalPower: Double,
-    val condensedFraction: Double
-) {
+/**
+ * @param heat The energy that the steam gives up, for one gas mB.
+ * @param work The part of the [heat] that can become work without breaking the second law.
+ * */
+class SteamExpansion(val heat: Double, val work: Double, val condensedFraction: Double) {
     companion object {
         fun calculate(
-            model: SteamTurbineGeneratorModel,
-            properties: SteamProperties,
-            availableSteam: Double,
+            inlet: SteamProperties,
+            exhaust: SteamProperties,
             hotTemperature: Double,
             coldTemperature: Double,
-            angularVelocity: Double,
-            valve: Double,
-            dt: Double
-        ): SteamExpansion? {
-            if (availableSteam < FractionalFluidStack.EPSILON || valve <= 0.0 || hotTemperature <= coldTemperature) {
-                return null
-            }
-
-            val band = !model.condensationBand
-            val exhaustEnthalpy = properties.exhaustEnthalpy(coldTemperature, band)
-            val enthalpyDrop = properties.steamEnthalpy(hotTemperature) - exhaustEnthalpy
-            val efficiency = (1.0 - coldTemperature / hotTemperature) * model.etaFactor
-
-            val thermalLimit = minOf(
-                !model.maxPower / efficiency,
-                !model.maxRejectedHeat / (1.0 - efficiency),
-                !model.maxRejectedHeat + !model.maxTorque * abs(angularVelocity)
-            )
-
-            val flow = min(availableSteam / dt, valve * min(model.maxFlowRate, thermalLimit / enthalpyDrop))
-            val thermalPower = flow * enthalpyDrop
+            band: Double
+        ): SteamExpansion {
+            val heat = inlet.steamEnthalpy(hotTemperature) - exhaust.exhaustEnthalpy(coldTemperature, band)
+            val entropyDrop = inlet.steamEntropy(hotTemperature) - exhaust.exhaustEntropy(coldTemperature, band)
 
             return SteamExpansion(
-                flow,
-                thermalPower,
-                efficiency * thermalPower,
-                properties.condensedFraction(coldTemperature, band)
+                heat.coerceAtLeast(0.0),
+                (heat - coldTemperature * entropyDrop).coerceIn(0.0, heat.coerceAtLeast(0.0)),
+                exhaust.condensedFraction(coldTemperature, band)
             )
         }
     }
@@ -258,8 +264,8 @@ class SteamTurbineCell(ci: CellCreateInfo, val model: SteamTurbineGeneratorModel
     @SimObject
     val thermal = ThermalWireObject(
         this,
-        ThermalMassDefinition(model.coldSideMaterial, mass = model.coldSideMass)(),
-        model.coldSideLeakage
+        ThermalMassDefinition(model.condenserMaterial, mass = model.condenserMass)(),
+        model.condenserLeakage
     )
 
     @Behavior
@@ -312,19 +318,18 @@ class SteamTurbineCell(ci: CellCreateInfo, val model: SteamTurbineGeneratorModel
 
     //#region Snapshot and Delta
 
-    var snapshotInputSteam = 0.0
-        private set
+    class Snapshot(
+        val inlet: SteamProperties,
+        val exhaust: SteamProperties,
+        val steam: Double,
+        val steamTemperature: Double,
+        val outputWater: Double,
+        val outputSteam: Double,
+        val coolingWater: Double,
+        val expansionFactor: Double
+    )
 
-    var snapshotInputTemp = 0.0
-        private set
-
-    var snapshotExhaustTemp = 0.0
-        private set
-
-    var snapshotOutputWater = 0.0
-        private set
-
-    var snapshotOutputSteam = 0.0
+    var snapshot: Snapshot? = null
         private set
 
     var deltaSteamConsumed = 0.0
@@ -336,10 +341,28 @@ class SteamTurbineCell(ci: CellCreateInfo, val model: SteamTurbineGeneratorModel
     var deltaSteamProduced = 0.0
         internal set
 
-    internal var lastSentSteamFlow = Double.NaN
-
-    var deltaColdSideHeat = 0.0
+    var deltaCoolingWater = 0.0
         internal set
+
+    var deltaShaftWork = 0.0
+        internal set
+
+    var deltaReleasedHeat = 0.0
+        internal set
+
+    var status = SteamTurbineStatus.NoSteam
+        internal set
+
+    var shaftPower = Quantity(0.0, WATT)
+        private set
+
+    var steamFlow = 0.0
+        private set
+
+    var efficiency = 0.0
+        private set
+
+    private var lastSentFlow = SteamTurbineFlow(0.0, 0.0)
 
     fun fluidHandler(): SteamTurbineBlockEntity.SteamTurbineFluidHandler? {
         return (container as? SteamTurbineBlockEntity)?.fluidHandler
@@ -363,59 +386,77 @@ class SteamTurbineCell(ci: CellCreateInfo, val model: SteamTurbineGeneratorModel
 
         runningMilestone.update(
             dt,
-            abs(kinetic.node.angularVelocity) > MILESTONE_SPEED * !model.referenceAngularVelocity
+            abs(kinetic.node.angularVelocity) > MILESTONE_SPEED * !model.ratedAngularVelocity
         )
 
-        snapshotInputSteam = handler.inputSteam
-        snapshotInputTemp = handler.inputTemperature
-        snapshotExhaustTemp = !thermal.thermalBody.temperature
-        snapshotOutputWater = handler.outputWater
-        snapshotOutputSteam = handler.outputSteam
+        val inlet = SteamProperties.load(handler.inputFluid)
+        val exhaust = SteamProperties.load()
+
+        snapshot = if (inlet == null || exhaust == null) {
+            null
+        }
+        else {
+            Snapshot(
+                inlet,
+                exhaust,
+                handler.inputSteam,
+                handler.inputTemperature,
+                handler.outputWater,
+                handler.outputSteam,
+                handler.coolingWater,
+                PhysicalFluidManager.requireProperties(handler.inputFluid).gasExpansionFactor
+            )
+        }
 
         deltaSteamConsumed = 0.0
         deltaWaterProduced = 0.0
         deltaSteamProduced = 0.0
-        deltaColdSideHeat = 0.0
+        deltaCoolingWater = 0.0
+        deltaShaftWork = 0.0
+        deltaReleasedHeat = 0.0
     }
 
     private fun serverEnd(dt: Double, phase: ServerPhase) {
         val handler = fluidHandler()
             ?: return
 
-        val consumedEnergy = deltaSteamConsumed * handler.steamCp * handler.inputTemperature
-        handler.inputSteam = (handler.inputSteam - deltaSteamConsumed).coerceAtLeast(0.0)
-        handler.inputFluidEnergy = (handler.inputFluidEnergy - consumedEnergy).coerceAtLeast(0.0)
-        val tCold = !thermal.thermalBody.temperature
+        val coldTemperature = !thermal.thermalBody.temperature
 
-        if (deltaWaterProduced > 0.0) {
-            handler.outputWater += deltaWaterProduced
-            handler.outputFluidEnergy += deltaWaterProduced * handler.waterCp * tCold
-        }
+        handler.takeSteam(deltaSteamConsumed)
+        handler.coolingWater = (handler.coolingWater - deltaCoolingWater).coerceAtLeast(0.0)
+        handler.addExhaust(deltaWaterProduced, deltaSteamProduced, coldTemperature)
 
-        if (deltaSteamProduced > 0.0) {
-            handler.outputSteam += deltaSteamProduced
-            handler.outputFluidEnergy += deltaSteamProduced * handler.steamCp * tCold
-        }
-
-        if (deltaSteamConsumed > 0.0 || deltaWaterProduced > 0.0 || deltaSteamProduced > 0.0) {
+        if (deltaSteamConsumed > 0.0 || deltaCoolingWater > 0.0) {
             setChanged()
         }
 
-        val blockEntity = container as? SteamTurbineBlockEntity
-
-        if (blockEntity != null) {
-            val currentFlow = deltaSteamConsumed / dt
-
-            if (!currentFlow.approxEq(lastSentSteamFlow, 0.001)) {
-                lastSentSteamFlow = currentFlow
-                blockEntity.sendBulkPacket(SteamTurbineBlockEntity.SteamFlowPacket::serialize, SteamTurbineBlockEntity.SteamFlowPacket(currentFlow))
-            }
+        steamFlow = deltaSteamConsumed / dt
+        shaftPower = Quantity(deltaShaftWork / dt)
+        efficiency = if (deltaReleasedHeat > 0.0) {
+            (deltaShaftWork / deltaReleasedHeat).coerceIn(0.0, 1.0)
         }
+        else {
+            0.0
+        }
+
+        val flow = SteamTurbineFlow(steamFlow / model.maxFlowRate, deltaCoolingWater / dt)
+
+        if (!flow.steam.approxEq(lastSentFlow.steam, FLOW_TOLERANCE) ||
+            !flow.coolingWater.approxEq(lastSentFlow.coolingWater, FLOW_TOLERANCE)
+        ) {
+            lastSentFlow = flow
+            sendFlow()
+        }
+    }
+
+    fun sendFlow() {
+        (container as? SteamTurbineBlockEntity)?.sendBulkPacket(SteamTurbineFlow::serialize, lastSentFlow)
     }
 
     companion object {
         private const val MILESTONE_SPEED = 0.9
         private const val MILESTONE_TIME = 10.0
+        private const val FLOW_TOLERANCE = 0.01
     }
 
     private val runningMilestone = SustainedMilestone(this, Milestone.SteamTurbineRunning, MILESTONE_TIME)
@@ -446,86 +487,135 @@ class SteamTurbineCell(ci: CellCreateInfo, val model: SteamTurbineGeneratorModel
     override fun loadCellData(tag: CompoundTag) { }
 }
 /**
- * Thermodynamic core for the steam turbine. Implements a simplified Rankine cycle:
- * - Steam expands from T_hot to T_cold, producing mechanical work
- * - Waste heat (including kinetic friction) is dumped into the cold-side thermal mass
- * - Exhaust fluid exits at T_cold, as water below the condensation band, steam above it and a mix inside it
+ * @param steam The share of the highest steam flow.
+ * @param coolingWater The cooling water that evaporates, in mB per second.
+ * */
+data class SteamTurbineFlow(val steam: Double, val coolingWater: Double) {
+    companion object {
+        fun serialize(packet: SteamTurbineFlow, buffer: FriendlyByteBuf) {
+            buffer.writeFloat(packet.steam.toFloat())
+            buffer.writeFloat(packet.coolingWater.toFloat())
+        }
+
+        fun deserialize(buffer: FriendlyByteBuf) = SteamTurbineFlow(
+            buffer.readFloat().toDouble(),
+            buffer.readFloat().toDouble()
+        )
+    }
+}
+
+/**
+ * The steam expands from the inlet to the temperature of the condenser and turns the shaft.
+ * The condenser takes all the heat that doesn't become work.
  */
 class SteamTurbineGenerator(val cell: SteamTurbineCell) {
-    companion object {
-        private const val EPSILON_OMEGA = 1e-6
-    }
-
     private var appliedTorque = 0.0
     private var speedBeforeStep = 0.0
+    private var releasedHeat = 0.0
 
-    /**
-     * Called in SimulationPhase.Pre. Reads snapshot values, computes thermodynamic
-     * conversion, applies torque to the kinetic node, and accumulates fluid/heat deltas.
-     */
     fun preTick(dt: Double) {
+        val model = cell.model
         val node = cell.kinetic.node
         val angularVelocity = node.angularVelocity
 
         appliedTorque = 0.0
+        releasedHeat = 0.0
         speedBeforeStep = angularVelocity
         node.externalTorque = 0.0
 
-        val properties = SteamProperties.load()
+        val snapshot = cell.snapshot
             ?: return
 
-        val hotTemperature = cell.snapshotInputTemp
+        val steam = snapshot.steam - cell.deltaSteamConsumed
+
+        if (steam < FractionalFluidStack.EPSILON) {
+            cell.status = SteamTurbineStatus.NoSteam
+            return
+        }
+
         val coldTemperature = !cell.thermal.thermalBody.temperature
 
-        val valve = cell.model.valveOpening(
-            properties,
-            hotTemperature,
+        val limits = model.limits(
+            snapshot.inlet,
+            snapshot.steamTemperature,
             coldTemperature,
             angularVelocity,
-            (cell.snapshotOutputWater + cell.deltaWaterProduced) /
+            (snapshot.outputWater + cell.deltaWaterProduced) /
                 SteamTurbineBlockEntity.SteamTurbineFluidHandler.OUTPUT_WATER_CAPACITY,
-            (cell.snapshotOutputSteam + cell.deltaSteamProduced) /
+            (snapshot.outputSteam + cell.deltaSteamProduced) /
                 SteamTurbineBlockEntity.SteamTurbineFluidHandler.OUTPUT_STEAM_CAPACITY
         )
 
+        val strongestLimit = limits.minBy { it.value }
+
+        cell.status = if (strongestLimit.value < THROTTLED_VALVE) {
+            strongestLimit.key
+        }
+        else {
+            SteamTurbineStatus.Running
+        }
+
+        val fill = steam / SteamTurbineBlockEntity.SteamTurbineFluidHandler.INPUT_STEAM_CAPACITY
+        val valve = limits.values.fold(1.0) { product, limit -> product * limit }
+        val consumed = min(steam, model.maxFlowRate * fill * valve * dt)
+
+        if (consumed <= 0.0) {
+            return
+        }
+
         val expansion = SteamExpansion.calculate(
-            cell.model,
-            properties,
-            cell.snapshotInputSteam - cell.deltaSteamConsumed,
-            hotTemperature,
+            snapshot.inlet,
+            snapshot.exhaust,
+            snapshot.steamTemperature,
             coldTemperature,
-            angularVelocity,
-            valve,
-            dt
-        ) ?: return
+            !model.condensationBand
+        )
 
-        val speed = max(abs(angularVelocity), EPSILON_OMEGA)
+        val availablePower = consumed / dt * expansion.work * model.relativeEfficiency
 
-        appliedTorque = min(expansion.mechanicalPower / speed, !cell.model.maxTorque)
+        appliedTorque = min(
+            availablePower * model.torqueShare(angularVelocity) / !model.ratedAngularVelocity,
+            !model.maxTorque
+        )
+        releasedHeat = consumed * expansion.heat
         node.externalTorque = appliedTorque
 
-        val consumed = expansion.flow * dt
-
-        val steamExpansionFactor =
-            PhysicalFluidManager.requireProperties(Eln2ForgeFluids.STEAM.get()).gasExpansionFactor
-
         cell.deltaSteamConsumed += consumed
-        cell.deltaWaterProduced += consumed * expansion.condensedFraction / steamExpansionFactor
+        cell.deltaWaterProduced += consumed * expansion.condensedFraction / snapshot.expansionFactor
         cell.deltaSteamProduced += consumed * (1.0 - expansion.condensedFraction)
-        cell.deltaColdSideHeat += expansion.thermalPower * dt
+        cell.deltaReleasedHeat += releasedHeat
     }
 
-    /**
-     * Called in SimulationPhase.Post.
-     * Subtracts the work done on the shaft from the energy the steam released and adds the rest to the cold-side thermal mass, together with the friction heat.
-     */
     fun postTick(dt: Double) {
         val node = cell.kinetic.node
+        val body = cell.thermal.thermalBody
         val shaftWork = appliedTorque * 0.5 * (speedBeforeStep + node.angularVelocity) * dt
-        val heat = cell.deltaColdSideHeat - shaftWork + node.deltaHeatFromFriction
 
-        cell.thermal.thermalBody.energy += Quantity(heat, JOULE)
-        cell.deltaColdSideHeat = 0.0
+        cell.deltaShaftWork += shaftWork
+        body.energy += Quantity(releasedHeat - shaftWork + node.deltaHeatFromFriction - evaporate(dt), JOULE)
+    }
+
+    private fun evaporate(dt: Double): Double {
+        val snapshot = cell.snapshot
+            ?: return 0.0
+
+        val excess = !cell.thermal.thermalBody.temperature - !cell.environmentData.ambientTemperature
+
+        if (excess <= 0.0) {
+            return 0.0
+        }
+
+        val heatPerMillibucket = snapshot.exhaust.latentHeat * snapshot.expansionFactor
+        val water = snapshot.coolingWater - cell.deltaCoolingWater
+        val evaporated = min(!cell.model.sprayConductance * excess * dt / heatPerMillibucket, water)
+
+        cell.deltaCoolingWater += evaporated
+
+        return evaporated * heatPerMillibucket
+    }
+
+    companion object {
+        private const val THROTTLED_VALVE = 0.5
     }
 }
 
@@ -539,6 +629,19 @@ class SteamTurbineBlock : UprightHorizontalDirectionCellBlock<SteamTurbineCell>(
 
     override fun initializeClient(consumer: Consumer<IClientBlockExtensions?>) {
         consumer.accept(ReplaceVanillaParticlesBlockExtension)
+    }
+
+    override fun appendHoverText(
+        pStack: ItemStack,
+        pLevel: BlockGetter?,
+        pTooltip: MutableList<Component>,
+        pFlag: TooltipFlag
+    ) {
+        super.appendHoverText(pStack, pLevel, pTooltip, pFlag)
+
+        listOf("purpose", "steam", "cooling", "shaft").forEach {
+            pTooltip.add(Component.translatable("tooltip.$MODID.steam_turbine.$it").withStyle(ChatFormatting.GRAY))
+        }
     }
 
     override fun <T : BlockEntity?> getTicker(
@@ -600,6 +703,7 @@ class SteamTurbineBlockEntity(pos: BlockPos, state: BlockState) :
     class RenderState {
         var targetAngularVelocity = 0.0
         var targetSteamFlow = 0.0
+        var coolingWater = 0.0
 
         val angularVelocitySmoother = FramerateIndependentSmoother1d(0.2)
         val steamFlowSmoother = FramerateIndependentSmoother1d(0.3)
@@ -611,6 +715,9 @@ class SteamTurbineBlockEntity(pos: BlockPos, state: BlockState) :
     @ClientOnly
     var renderState: RenderState? = null
         private set
+
+    @ClientOnly
+    val rotation = BasicKineticPart.RenderStateImpl()
 
     override fun setLevel(pLevel: Level) {
         super.setLevel(pLevel)
@@ -627,10 +734,12 @@ class SteamTurbineBlockEntity(pos: BlockPos, state: BlockState) :
     override fun setupPacketsOnClient(handler: ClientSidePacketHandlerBuilder) {
         handler.withHandler<RotatingKineticState>(RotatingKineticState::deserialize) {
             renderState?.targetAngularVelocity = it.angularVelocity
+            rotation.load(it)
         }
 
-        handler.withHandler<SteamFlowPacket>(SteamFlowPacket::deserialize) {
-            renderState?.targetSteamFlow = it.flow
+        handler.withHandler<SteamTurbineFlow>(SteamTurbineFlow::deserialize) {
+            renderState?.targetSteamFlow = it.steam
+            renderState?.coolingWater = it.coolingWater
         }
     }
 
@@ -643,13 +752,15 @@ class SteamTurbineBlockEntity(pos: BlockPos, state: BlockState) :
     fun clientTick() {
         val state = renderState ?: return
 
+        showVapor(state.coolingWater)
+
         if (state.steamSound == null) {
             state.steamSound = SimpleLoopingBlockEntitySoundInstance(this, Eln2SteamTurbine.STEAM_TURBINE_STEAM_SOUND.get()).also {
                 it.events.registerHandler<SoundInstanceTickEvent> { _ ->
                     state.steamFlowSmoother.update(state.targetSteamFlow)
                     it.soundInfo = SoundInfo.steamFlow(
                         state.steamFlowSmoother.value,
-                        Eln2SteamTurbine.STEAM_TURBINE_MODEL.maxFlowRate
+                        1.0
                     )
                 }
 
@@ -663,7 +774,7 @@ class SteamTurbineBlockEntity(pos: BlockPos, state: BlockState) :
                     state.angularVelocitySmoother.update(state.targetAngularVelocity)
                     it.soundInfo = SoundInfo.turbineFriction(
                         state.angularVelocitySmoother.value,
-                        !Eln2SteamTurbine.STEAM_TURBINE_MODEL.referenceAngularVelocity
+                        !Eln2SteamTurbine.STEAM_TURBINE_MODEL.ratedAngularVelocity
                     )
                 }
 
@@ -672,44 +783,53 @@ class SteamTurbineBlockEntity(pos: BlockPos, state: BlockState) :
         }
     }
 
+    @ClientOnly
+    private fun showVapor(coolingWater: Double) {
+        val random = level!!.random
+
+        repeat(floor(coolingWater * VAPOR_RATE + random.nextDouble()).toInt()) {
+            val right = Vec3.atLowerCornerOf(representativeFacing.clockWise.normal)
+
+            addScaledParticle(
+                ParticleTypes.CLOUD,
+                Vec3.atBottomCenterOf(blockPos)
+                    .add(right.scale(VENT_DISTANCE + (random.nextDouble() - 0.5) * 0.3))
+                    .add(0.0, VENT_HEIGHT, 0.0),
+                Vec3((random.nextDouble() - 0.5) * 0.03, 0.08, (random.nextDouble() - 0.5) * 0.03),
+                1.5f
+            )
+        }
+    }
+
     @ServerOnly
     override fun getUpdateTag(): CompoundTag {
         if (hasCell) {
             sendBulkPacket(RotatingKineticState::serialize, RotatingKineticState(cell.kinetic.node.angle, cell.kinetic.node.angularVelocity))
-
-            val initialFlow = cell.lastSentSteamFlow.takeUnless { it.isNaN() } ?: 0.0
-
-            sendBulkPacket(SteamFlowPacket::serialize, SteamFlowPacket(initialFlow))
+            cell.sendFlow()
         }
 
         return super.getUpdateTag()
-    }
-
-    data class SteamFlowPacket(val flow: Double) {
-        companion object {
-            fun serialize(packet: SteamFlowPacket, buffer: FriendlyByteBuf) {
-                buffer.writeDouble(packet.flow)
-            }
-
-            fun deserialize(buffer: FriendlyByteBuf) = SteamFlowPacket(
-                buffer.readDouble()
-            )
-        }
     }
 
     //#region Capability
 
     class SteamTurbineFluidHandler(val ambientTemperature: () -> Quantity<Temperature>) {
         companion object {
-            const val INPUT_STEAM_CAPACITY = 12800.0
+            const val INPUT_STEAM_CAPACITY = 640.0
             const val OUTPUT_WATER_CAPACITY = 128.0
             const val OUTPUT_STEAM_CAPACITY = 12800.0
+            const val COOLING_WATER_CAPACITY = 200.0
 
+            private const val INPUT_FLUID = "inputFluid"
             private const val INPUT_STEAM = "inputSteam"
             private const val INPUT_FLUID_ENERGY = "inputFluidEnergy"
             private const val OUTPUT_WATER = "outputWater"
             private const val OUTPUT_STEAM = "outputSteam"
             private const val OUTPUT_FLUID_ENERGY = "outputFluidEnergy"
+            private const val COOLING_WATER = "coolingWater"
+
+            fun isSteam(fluid: Fluid) =
+                fluid == Eln2ForgeFluids.STEAM.get() || fluid == Eln2ForgeFluids.PRESSURE_STEAM.get()
         }
 
         var inputSteam = 0.0
@@ -717,17 +837,56 @@ class SteamTurbineBlockEntity(pos: BlockPos, state: BlockState) :
         var outputWater = 0.0
         var outputSteam = 0.0
         var outputFluidEnergy = 0.0
+        var coolingWater = 0.0
+
+        var inputFluid: Fluid = Eln2ForgeFluids.STEAM.get()
+            private set
 
         val steamFluid: Fluid get() = Eln2ForgeFluids.STEAM.get()
         val waterFluid: Fluid get() = Fluids.WATER
 
-        val steamCp: Double get() = !PhysicalFluidManager.getPropertiesWithFallback(steamFluid).specificHeatCapacity / PhysicalFluidManager.getPropertiesWithFallback(steamFluid).gasExpansionFactor
-        val waterCp: Double get() = !PhysicalFluidManager.getPropertiesWithFallback(waterFluid).specificHeatCapacity
+        private fun heatCapacity(fluid: Fluid): Double {
+            val properties = PhysicalFluidManager.getPropertiesWithFallback(fluid)
+
+            return !properties.specificHeatCapacity / properties.gasExpansionFactor
+        }
+
+        val inputCp: Double get() = heatCapacity(inputFluid)
+        val steamCp: Double get() = heatCapacity(steamFluid)
+        val waterCp: Double get() = heatCapacity(waterFluid)
 
         val inputTemperature: Double get() = if (inputSteam < FractionalFluidStack.EPSILON) {
             !ambientTemperature()
-        } else {
-            inputFluidEnergy / (inputSteam * steamCp)
+        }
+        else {
+            inputFluidEnergy / (inputSteam * inputCp)
+        }
+
+        fun accepts(fluid: Fluid) =
+            isSteam(fluid) && (fluid == inputFluid || inputSteam < FractionalFluidStack.EPSILON)
+
+        fun addSteam(fluid: Fluid, amount: Double, temperature: Double) {
+            if (fluid != inputFluid) {
+                inputFluid = fluid
+                inputSteam = 0.0
+                inputFluidEnergy = 0.0
+            }
+
+            inputSteam += amount
+            inputFluidEnergy += amount * inputCp * temperature
+        }
+
+        fun takeSteam(amount: Double) {
+            val energy = amount * inputCp * inputTemperature
+
+            inputSteam = (inputSteam - amount).coerceAtLeast(0.0)
+            inputFluidEnergy = (inputFluidEnergy - energy).coerceAtLeast(0.0)
+        }
+
+        fun addExhaust(water: Double, steam: Double, temperature: Double) {
+            outputWater += water
+            outputSteam += steam
+            outputFluidEnergy += (water * waterCp + steam * steamCp) * temperature
         }
 
         val outputTemperature: Double get() {
@@ -742,9 +901,12 @@ class SteamTurbineBlockEntity(pos: BlockPos, state: BlockState) :
 
         val inputHandler = SteamTurbineInputFluidHandler(this)
         val outputHandler = SteamTurbineOutputFluidHandler(this)
+        val coolingHandler = SteamTurbineCoolingFluidHandler(this)
 
         fun saveNbt(tag: CompoundTag) {
+            tag.putString(INPUT_FLUID, ForgeRegistries.FLUIDS.getKey(inputFluid).toString())
             tag.putDouble(INPUT_STEAM, inputSteam)
+            tag.putDouble(COOLING_WATER, coolingWater)
             tag.putDouble(INPUT_FLUID_ENERGY, inputFluidEnergy)
             tag.putDouble(OUTPUT_WATER, outputWater)
             tag.putDouble(OUTPUT_STEAM, outputSteam)
@@ -752,7 +914,13 @@ class SteamTurbineBlockEntity(pos: BlockPos, state: BlockState) :
         }
 
         fun loadNbt(tag: CompoundTag) {
+            ResourceLocation.tryParse(tag.getString(INPUT_FLUID))
+                ?.let { ForgeRegistries.FLUIDS.getValue(it) }
+                ?.takeIf { isSteam(it) }
+                ?.let { inputFluid = it }
+
             inputSteam = tag.getDouble(INPUT_STEAM)
+            coolingWater = tag.getDouble(COOLING_WATER)
             inputFluidEnergy = tag.getDouble(INPUT_FLUID_ENERGY)
             outputWater = tag.getDouble(OUTPUT_WATER)
             outputSteam = tag.getDouble(OUTPUT_STEAM)
@@ -764,7 +932,7 @@ class SteamTurbineBlockEntity(pos: BlockPos, state: BlockState) :
         override fun getTanks() = 1
 
         override fun getFractionalFluidInTank(tank: Int) = when (tank) {
-            0 -> FractionalFluidStack(parent.steamFluid, parent.inputSteam)
+            0 -> FractionalFluidStack(parent.inputFluid, parent.inputSteam)
             else -> FractionalFluidStack.EMPTY
         }
 
@@ -777,7 +945,7 @@ class SteamTurbineBlockEntity(pos: BlockPos, state: BlockState) :
         override fun getTankCapacity(tank: Int): Int = getFractionalTankCapacity(tank).toInt()
 
         override fun isFluidValid(tank: Int, stack: FluidStack): Boolean {
-            return tank == 0 && stack.fluid == parent.steamFluid
+            return tank == 0 && parent.accepts(stack.fluid)
         }
 
         override fun fill(resource: FluidStack, action: IFluidHandler.FluidAction): Int {
@@ -807,7 +975,7 @@ class SteamTurbineBlockEntity(pos: BlockPos, state: BlockState) :
         }
 
         override fun fillThermal(resource: FractionalFluidStack, temperature: OptionalDouble, action: IFluidHandler.FluidAction): Double {
-            if (resource.isEmpty || resource.fluid != parent.steamFluid) {
+            if (resource.isEmpty || !parent.accepts(resource.fluid)) {
                 return 0.0
             }
 
@@ -822,11 +990,10 @@ class SteamTurbineBlockEntity(pos: BlockPos, state: BlockState) :
                 val incomingTemp = if (temperature.isPresent) {
                     temperature.unwrap()
                 } else {
-                    SteamProperties.load()?.boilingPoint ?: !parent.ambientTemperature()
+                    SteamProperties.load(resource.fluid)?.boilingPoint ?: !parent.ambientTemperature()
                 }
 
-                parent.inputSteam += accepted
-                parent.inputFluidEnergy += accepted * parent.steamCp * incomingTemp
+                parent.addSteam(resource.fluid, accepted, incomingTemp)
             }
 
             return accepted
@@ -962,14 +1129,46 @@ class SteamTurbineBlockEntity(pos: BlockPos, state: BlockState) :
         }
     }
 
+    class SteamTurbineCoolingFluidHandler(val parent: SteamTurbineFluidHandler) : IFluidHandler {
+        override fun getTanks() = 1
+
+        override fun getFluidInTank(tank: Int) = FluidStack(Fluids.WATER, parent.coolingWater.toInt())
+
+        override fun getTankCapacity(tank: Int) = SteamTurbineFluidHandler.COOLING_WATER_CAPACITY.toInt()
+
+        override fun isFluidValid(tank: Int, stack: FluidStack) = stack.fluid == Fluids.WATER
+
+        override fun fill(resource: FluidStack, action: IFluidHandler.FluidAction): Int {
+            if (resource.fluid != Fluids.WATER) {
+                return 0
+            }
+
+            val space = floor(SteamTurbineFluidHandler.COOLING_WATER_CAPACITY - parent.coolingWater).toInt()
+            val accepted = min(resource.amount, space)
+
+            if (action == IFluidHandler.FluidAction.EXECUTE) {
+                parent.coolingWater += accepted
+            }
+
+            return accepted
+        }
+
+        override fun drain(resource: FluidStack, action: IFluidHandler.FluidAction): FluidStack = FluidStack.EMPTY
+
+        override fun drain(maxDrain: Int, action: IFluidHandler.FluidAction): FluidStack = FluidStack.EMPTY
+    }
+
     val fluidHandler = SteamTurbineFluidHandler { cell.environmentData.ambientTemperature }
     val inputFluidLazy: LazyOptional<SteamTurbineInputFluidHandler> = LazyOptional.of { fluidHandler.inputHandler }
     val outputFluidLazy: LazyOptional<SteamTurbineOutputFluidHandler> = LazyOptional.of { fluidHandler.outputHandler }
+    val coolingFluidLazy: LazyOptional<SteamTurbineCoolingFluidHandler> =
+        LazyOptional.of { fluidHandler.coolingHandler }
 
     override fun invalidateCaps() {
         super.invalidateCaps()
         inputFluidLazy.invalidate()
         outputFluidLazy.invalidate()
+        coolingFluidLazy.invalidate()
     }
 
     //#endregion
@@ -985,18 +1184,29 @@ class SteamTurbineBlockEntity(pos: BlockPos, state: BlockState) :
     }
 
     override fun submitDisplay(builder: ComponentDisplayList) {
-        builder.debugInIDE { "Steam Turbine Representative @ $blockPos" }
-        builder.debugInIDE { "Input steam: ${fluidHandler.inputSteam} mB at ${fluidHandler.inputTemperature.rounded()} K" }
-        builder.debugInIDE { "Output water: ${fluidHandler.outputWater} mB, steam: ${fluidHandler.outputSteam} mB at ${fluidHandler.outputTemperature.rounded()} K" }
-        builder.debugInIDE { "Cold side: ${(!cell.thermal.thermalBody.temperature).rounded()} K" }
-        builder.debugInIDE { "Shaft omega: ${cell.kinetic.node.angularVelocity.rounded()} rad/s" }
-        builder.quantity(cell.thermal.thermalBody.temperature)
+        builder.add(Component.translatable("waila.$MODID.steam_turbine_status.${cell.status.translationKey}"))
+        builder.translateQuantityRow("shaft_power", cell.shaftPower)
+        builder.efficiency(cell.efficiency)
+        builder.translateRow("steam_flow", "%.0f mB/s".format(cell.steamFlow))
+
+        if (fluidHandler.inputSteam > 0.0) {
+            builder.translateQuantityRow("steam_temperature", Quantity<Temperature>(fluidHandler.inputTemperature))
+        }
+
+        builder.translateQuantityRow("condenser_temperature", cell.thermal.thermalBody.temperature)
+        builder.translateRow("cooling_water", "%.0f mB".format(fluidHandler.coolingWater))
         builder.quantity(cell.kinetic.node.angularVelocityQuantity)
     }
 
     override fun setDestroyed() {
         destroyDelegates()
         super.setDestroyed()
+    }
+
+    companion object {
+        private const val VAPOR_RATE = 0.4
+        private const val VENT_DISTANCE = 2.0
+        private const val VENT_HEIGHT = 2.85
     }
 }
 
@@ -1162,12 +1372,8 @@ class SteamTurbineFluidDelegateBlock : MultiblockDelegateBlock() {
 class SteamTurbineFluidDelegateBlockEntity(pos: BlockPos, state: BlockState) :
     MultiblockDelegateBlockEntity(
         pos, state, Eln2SteamTurbine.STEAM_TURBINE_FLUID_DELEGATE_BLOCK_ENTITY.get()
-    ),
-    ComponentDisplay
+    )
 {
-    val isInputPort: Boolean
-        get() = blockState.block === Eln2SteamTurbine.STEAM_TURBINE_FLUID_DELEGATE_BLOCK_INPUT.get()
-
     override fun <T> getCapability(cap: Capability<T>, side: Direction?): LazyOptional<T> {
         if (cap == ForgeCapabilities.FLUID_HANDLER) {
             val representativePos = this.representativePos
@@ -1183,19 +1389,16 @@ class SteamTurbineFluidDelegateBlockEntity(pos: BlockPos, state: BlockState) :
             val representative = level.getBlockEntity(representativePos) as? SteamTurbineBlockEntity
                 ?: return super.getCapability(cap, side)
 
-            return if (isInputPort) {
-                representative.inputFluidLazy.cast()
-            } else {
-                representative.outputFluidLazy.cast()
+            return when (blockState.block) {
+                Eln2SteamTurbine.STEAM_TURBINE_FLUID_DELEGATE_BLOCK_INPUT.get() -> representative.inputFluidLazy.cast()
+                Eln2SteamTurbine.STEAM_TURBINE_FLUID_DELEGATE_BLOCK_COOLING.get() ->
+                    representative.coolingFluidLazy.cast()
+
+                else -> representative.outputFluidLazy.cast()
             }
         }
 
         return super.getCapability(cap, side)
-    }
-
-    override fun submitDisplay(builder: ComponentDisplayList) {
-        val portName = if (isInputPort) "Steam Input" else "Water/Steam Output"
-        builder.debugInIDE { "Fluid Port [$portName] @ $blockPos (rep: $representativePos)" }
     }
 }
 
@@ -1212,37 +1415,33 @@ class SteamTurbineBlockEntityVisual(
     ctx: VisualizationContext,
     blockEntity: SteamTurbineBlockEntity,
     partialTick: Float
-) : AbstractBlockEntityVisual<SteamTurbineBlockEntity>(ctx, blockEntity, partialTick), ShaderLightVisual {
-    val body: TransformedInstance = visualizationContext.instancerProvider()
-        .instancer(InstanceTypes.TRANSFORMED, PartialModelHelper.applyMaterial(FlwModels.STEAM_TURBINE, FlwMaterials.CUTOUT_SMOOTH_LIT))
-        .createInstance()
-        .also {
-            it.translate(visualPosition)
-            it.center()
-            it.rotateToFace(blockEntity.representativeFacing.opposite)
-            it.uncenter()
-        }
+) : AnimatedBigBlockEntityVisual<SteamTurbineBlockEntity>(ctx, blockEntity, partialTick) {
+    private val rotation = InterpolatedRotation(blockEntity.rotation)
+    private val rotor = createInstance(FlwModels.STEAM_TURBINE_ROTOR)
 
-    override fun updateLight(p0: Float) {
-        // NOOP
+    init {
+        createInstance(FlwModels.STEAM_TURBINE_BODY).toMachineFrame().toModelFrame().setChanged()
+        pose()
     }
 
-    override fun setSectionCollector(sectionCollector: SectionTrackedVisual.SectionCollector) {
-        this.lightSections = sectionCollector
+    private fun TransformedInstance.toModelFrame() = this
+        .translate(MODEL_X, 0.0, MODEL_Z)
+        .scale(MODEL_SCALE)
 
-        sectionCollector.sections(
-            blockEntity.delegateMap.getTotalSpannedSectionsFat(
-                blockState.getValue(HorizontalDirectionalBlock.FACING),
-                pos
-            )
-        )
+    override fun pose() {
+        rotor.toMachineFrame()
+            .translate(0.0, AXIS_Y, AXIS_Z)
+            .rotateX(rotation.update().toFloat())
+            .translate(0.0, -AXIS_Y, -AXIS_Z)
+            .toModelFrame()
+            .setChanged()
     }
 
-    override fun collectCrumblingInstances(p0: Consumer<Instance?>) {
-        p0.accept(body)
-    }
-
-    override fun _delete() {
-        body.delete()
+    companion object {
+        private const val MODEL_X = -1.0
+        private const val MODEL_Z = -2.0
+        private const val MODEL_SCALE = 2.0f
+        private const val AXIS_Y = 1.5
+        private const val AXIS_Z = -0.5
     }
 }

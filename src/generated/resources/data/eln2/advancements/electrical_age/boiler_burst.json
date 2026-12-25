@@ -1,0 +1,32 @@
+{
+  "parent": "eln2:electrical_age/pressure_boiler",
+  "criteria": {
+    "boiler_burst": {
+      "conditions": {
+        "milestone": "boiler_burst"
+      },
+      "trigger": "eln2:milestone"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.boiler_burst.description"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "item": "minecraft:tnt"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.boiler_burst.title"
+    }
+  },
+  "requirements": [
+    [
+      "boiler_burst"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -11,6 +11,8 @@ import org.eln2.mc.FrictionNodeDescription
 import org.eln2.mc.MonopoleMap
 import org.eln2.mc.NodeFrictionDescription
 import org.eln2.mc.PoleMap
+import org.eln2.mc.monopolarMapPlanar
+import org.eln2.mc.mathematics.Base6Direction3d
 import org.eln2.mc.common.blocks.BlockRegistry.blockEntityOnly
 import org.eln2.mc.common.blocks.BlockRegistry.blockItemOnly
 import org.eln2.mc.common.blocks.BlockRegistry.blockOnly
@@ -27,21 +29,23 @@ import dev.engine_room.flywheel.api.visualization.VisualizerRegistry
 import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer
 import net.minecraftforge.client.event.EntityRenderersEvent
 import org.eln2.mc.client.render.foundation.DummyBlockEntityRendererProvider
+import java.util.function.Supplier
 
 object Eln2SteamTurbine : ContentModule() {
     val STEAM_TURBINE_STEAM_SOUND = soundEventVariableRange("turbine.steam")
     val STEAM_TURBINE_FRICTION_SOUND = soundEventVariableRange("turbine.friction")
 
     val STEAM_TURBINE_MODEL = SteamTurbineGeneratorModel(
-        etaFactor = 0.85,
-        maxFlowRate = 32.0,
-        maxTorque = Quantity(2400.0, NEWTON_METER),
-        maxPower = Quantity(50000.0, WATT),
-        maxRejectedHeat = Quantity(50000.0, WATT),
-        coldSideMass = Quantity(250.0, KILOGRAM),
-        coldSideMaterial = ChemicalElement.Copper.asMaterial,
-        coldSideLeakage = ConnectionParameters(conductance = Quantity(100.0, WATT_PER_KELVIN)),
-        referenceAngularVelocity = Quantity(104.72, RADIAN_PER_SECOND),
+        relativeEfficiency = 0.85,
+        maxFlowRate = 220.0,
+        maxTorque = Quantity(4200.0, NEWTON_METER),
+        condenserMass = Quantity(1000.0, KILOGRAM),
+        condenserMaterial = ChemicalElement.Copper.asMaterial.copy(
+            thermalConductivity = Quantity(3000.0, WATT_PER_METER_KELVIN)
+        ),
+        condenserLeakage = ConnectionParameters(conductance = Quantity(100.0, WATT_PER_KELVIN)),
+        sprayConductance = Quantity(12000.0, WATT_PER_KELVIN),
+        ratedAngularVelocity = Quantity(104.72, RADIAN_PER_SECOND),
         governorOpenAngularVelocity = Quantity(125.66, RADIAN_PER_SECOND),
         governorClosedAngularVelocity = Quantity(157.08, RADIAN_PER_SECOND),
         regulatorOpenTemperature = Quantity(120.0, CELSIUS),
@@ -98,8 +102,8 @@ object Eln2SteamTurbine : ContentModule() {
 
     val STEAM_TURBINE_THERMAL_DELEGATE_CELL = cellMemoize("steam_turbine_thermal_port") {
         val thermalDef = ThermalMassDefinition(
-            ChemicalElement.Copper.asMaterial,
-            mass = Quantity(5.0, KILOGRAM)
+            ChemicalElement.Copper.asMaterial.copy(thermalConductivity = Quantity(3000.0, WATT_PER_METER_KELVIN)),
+            mass = Quantity(20.0, KILOGRAM)
         )
 
         val map = MonopoleMap { _, _ -> true }
@@ -128,11 +132,15 @@ object Eln2SteamTurbine : ContentModule() {
     val STEAM_TURBINE_FLUID_DELEGATE_BLOCK_OUTPUT =
         blockOnly("steam_turbine_fluid_port_output") { SteamTurbineFluidDelegateBlock() }
 
+    val STEAM_TURBINE_FLUID_DELEGATE_BLOCK_COOLING =
+        blockOnly("steam_turbine_fluid_port_cooling") { SteamTurbineFluidDelegateBlock() }
+
     val STEAM_TURBINE_FLUID_DELEGATE_BLOCK_ENTITY = blockEntityOnly(
         "steam_turbine_fluid_port",
         ::SteamTurbineFluidDelegateBlockEntity,
         { STEAM_TURBINE_FLUID_DELEGATE_BLOCK_INPUT.get() },
         { STEAM_TURBINE_FLUID_DELEGATE_BLOCK_OUTPUT.get() },
+        { STEAM_TURBINE_FLUID_DELEGATE_BLOCK_COOLING.get() },
     )
 
     val STEAM_TURBINE_DELEGATE_MAP = defineDelegateMap("steam_turbine") {
@@ -144,6 +152,7 @@ object Eln2SteamTurbine : ContentModule() {
 
         principal(-1, 0, -1, STEAM_TURBINE_FLUID_DELEGATE_BLOCK_INPUT)
         principal(+2, 0, -1, STEAM_TURBINE_FLUID_DELEGATE_BLOCK_OUTPUT)
+        principal(+1, 0, 0, STEAM_TURBINE_FLUID_DELEGATE_BLOCK_COOLING)
 
         for (x in -1..2) {
             for (y in 0..2) {
@@ -159,6 +168,7 @@ object Eln2SteamTurbine : ContentModule() {
                         Triple(1, 0, -2) -> true
                         Triple(-1, 0, -1) -> true
                         Triple(2, 0, -1) -> true
+                        Triple(1, 0, 0) -> true
                         else -> false
                     }
 
@@ -177,7 +187,117 @@ object Eln2SteamTurbine : ContentModule() {
         )
     }
 
+    //#region Pressure Boiler
+
+    val PRESSURE_BOILER_SOUND = soundEventVariableRange("pressure_boiler")
+    val SAFETY_VALVE_SOUND = soundEventVariableRange("pressure_boiler.safety_valve")
+
+    private val BOILER_STEEL = ChemicalElement.Iron.asMaterial.copy(
+        thermalConductivity = Quantity(3000.0, WATT_PER_METER_KELVIN)
+    )
+
+    val PRESSURE_BOILER_OPTIONS = PressureBoilerOptions(
+        tubes = ThermalMassDefinition(BOILER_STEEL, mass = Quantity(200.0, KILOGRAM)),
+        leakage = ConnectionParameters(conductance = Quantity(40.0, WATT_PER_KELVIN)),
+        boilingConductance = Quantity(2600.0, WATT_PER_KELVIN),
+        waterCapacity = 1200.0,
+        steamCapacity = 3200.0,
+        coveredFill = 0.25,
+        dryFill = 0.05,
+        superheat = 0.9,
+        workingPressure = Quantity(3.98e6, PASCAL),
+        burstPressure = Quantity(16.0e6, PASCAL),
+        softeningTemperature = Quantity(500.0, CELSIUS),
+        meltingTemperature = Quantity(900.0, CELSIUS),
+        shockTemperature = Quantity(650.0, CELSIUS),
+        crackDuration = 1.5,
+        safetyValveTemperature = Quantity(265.0, CELSIUS),
+        safetyValveOpenTemperature = Quantity(275.0, CELSIUS),
+        safetyValveFlow = 6.0,
+        minBlastRadius = 2.0,
+        maxBlastRadius = 8.0,
+        blastEnergy = Quantity(90.0e6, JOULE)
+    )
+
+    val PRESSURE_BOILER_CELL = cellMemoize("pressure_boiler") {
+        CellFactory {
+            PressureBoilerCell(it, PRESSURE_BOILER_OPTIONS)
+        }
+    }
+
+    val PRESSURE_BOILER_BLOCK = blockOnly("pressure_boiler", ::PressureBoilerBlock).withSelfDrop()
+
+    val PRESSURE_BOILER_BLOCK_ENTITY = blockEntityOnly(
+        "pressure_boiler",
+        PRESSURE_BOILER_BLOCK,
+        ::PressureBoilerBlockEntity
+    )
+
+    private val PRESSURE_BOILER_HEAT_PORT = ThermalMassDefinition(BOILER_STEEL, mass = Quantity(10.0, KILOGRAM))
+
+    val PRESSURE_BOILER_LEFT_HEAT_PORT_CELL = cellMemoize("pressure_boiler_left_heat_port") {
+        val map = monopolarMapPlanar(Base6Direction3d.Left)
+
+        CellFactory {
+            PressureBoilerHeatPortCell(it, PRESSURE_BOILER_HEAT_PORT, map)
+        }
+    }
+
+    val PRESSURE_BOILER_RIGHT_HEAT_PORT_CELL = cellMemoize("pressure_boiler_right_heat_port") {
+        val map = monopolarMapPlanar(Base6Direction3d.Right)
+
+        CellFactory {
+            PressureBoilerHeatPortCell(it, PRESSURE_BOILER_HEAT_PORT, map)
+        }
+    }
+
+    val PRESSURE_BOILER_LEFT_HEAT_PORT_BLOCK =
+        blockOnly("pressure_boiler_left_heat_port") { PressureBoilerHeatPortBlock(isRight = false) }
+
+    val PRESSURE_BOILER_RIGHT_HEAT_PORT_BLOCK =
+        blockOnly("pressure_boiler_right_heat_port") { PressureBoilerHeatPortBlock(isRight = true) }
+
+    val PRESSURE_BOILER_HEAT_PORT_BLOCK_ENTITY = blockEntityOnly(
+        "pressure_boiler_heat_port",
+        ::PressureBoilerHeatPortBlockEntity,
+        { PRESSURE_BOILER_LEFT_HEAT_PORT_BLOCK.get() },
+        { PRESSURE_BOILER_RIGHT_HEAT_PORT_BLOCK.get() }
+    )
+
+    val PRESSURE_BOILER_DELEGATE_MAP = defineDelegateMap("pressure_boiler") {
+        principal(0, 0, -4, Supplier { Eln2Petroleum.MACHINE_PORT_BLOCK.get() })
+        principal(0, 2, -2, Supplier { Eln2Petroleum.MACHINE_PORT_BLOCK.get() })
+
+        for (z in -4..0) {
+            principal(-1, 0, z, PRESSURE_BOILER_LEFT_HEAT_PORT_BLOCK)
+            principal(+1, 0, z, PRESSURE_BOILER_RIGHT_HEAT_PORT_BLOCK)
+
+            if (z != 0 && z != -4) {
+                delegateBlock(0, 0, z)
+            }
+
+            for (x in -1..1) {
+                delegateBlock(x, 1, z)
+
+                if (x != 0 || z != -2) {
+                    delegateBlock(x, 2, z)
+                }
+            }
+        }
+    }
+
+    val PRESSURE_BOILER_BLOCK_ITEM = blockItemOnly("pressure_boiler") {
+        BigBlockItem(PRESSURE_BOILER_DELEGATE_MAP.value, PRESSURE_BOILER_BLOCK.get())
+    }
+
+    //#endregion
+
     override fun registerBlockEntityVisualizers() {
+        VisualizerRegistry.setVisualizer(
+            PRESSURE_BOILER_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::PressureBoilerBlockEntityVisual) { true }
+        )
+
         VisualizerRegistry.setVisualizer(
             STEAM_TURBINE_BLOCK_ENTITY.get(),
             SimpleBlockEntityVisualizer(::SteamTurbineBlockEntityVisual) { true }
@@ -185,6 +305,11 @@ object Eln2SteamTurbine : ContentModule() {
     }
 
     override fun registerBlockEntityRenderers(event: EntityRenderersEvent.RegisterRenderers) {
+        event.registerBlockEntityRenderer(
+            PRESSURE_BOILER_BLOCK_ENTITY.get(),
+            DummyBlockEntityRendererProvider()
+        )
+
         event.registerBlockEntityRenderer(
             STEAM_TURBINE_BLOCK_ENTITY.get(),
             DummyBlockEntityRendererProvider()

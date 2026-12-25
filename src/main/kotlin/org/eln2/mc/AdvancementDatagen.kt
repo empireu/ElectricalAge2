@@ -196,8 +196,15 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         obtain("assembler", controlUnit, item("assembler"))
         obtain("tesla_coil", circuit, item("tesla_coil"))
 
+        val pressureBoiler = obtain("pressure_boiler", circuit, item("pressure_boiler"))
+
         reach(
-            "steam_turbine", circuit, Milestone.SteamTurbineRunning, item("steam_turbine"), FrameType.GOAL,
+            "boiler_burst", pressureBoiler, Milestone.BoilerBurst, Items.TNT,
+            isHidden = true
+        )
+
+        reach(
+            "steam_turbine", pressureBoiler, Milestone.SteamTurbineRunning, item("steam_turbine"), FrameType.GOAL,
             experience = 50
         )
     }

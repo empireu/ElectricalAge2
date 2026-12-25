@@ -130,6 +130,21 @@ object MachinePortGameTests {
 
     @GameTest(template = ARENA)
     @JvmStatic
+    fun pressureBoilerTakesHeatAlongBothSides(helper: GameTestHelper) {
+        helper.placeFloor()
+
+        listOf(POSITION.east(2), POSITION.west(2), POSITION.east(2).north(4), POSITION.west(2).north(4)).forEach {
+            helper.setBlock(it.below(), Blocks.STONE)
+            helper.checkConnectsInBothOrders(machine("pressure_boiler"), it, THERMAL_WIRE)
+            MachinePorts.remove(helper.level, helper.absolutePos(POSITION))
+            MachinePorts.remove(helper.level, helper.absolutePos(it))
+        }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
     fun steamTurbineConnectsToShaftsThatWerePlacedFirst(helper: GameTestHelper) {
         val shaftPosition = POSITION.offset(-2, 1, -1)
 

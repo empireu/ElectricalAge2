@@ -5,6 +5,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.ItemLike
+import net.minecraft.world.level.material.Fluids
 import net.minecraft.world.level.material.Fluid
 import net.minecraftforge.fluids.FluidStack
 import org.ageseries.libage.data.Energy
@@ -20,6 +21,7 @@ import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2Ingredients
 import org.eln2.mc.common.content.modules.Eln2Petroleum
 import org.eln2.mc.common.content.modules.Eln2Processing
+import org.eln2.mc.common.content.modules.Eln2SteamTurbine
 import org.eln2.mc.common.content.processing.*
 import org.eln2.mc.common.fluids.foundation.FluidTransformationManager
 import org.eln2.mc.common.fluids.foundation.PhysicalFluidManager
@@ -526,6 +528,38 @@ class GasExtractionPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : Recip
         page.fact(FactIcon.Rate, "%.0f mB/s".format(options.maxFlowRate), "gas_flow")
         page.fact(FactIcon.Torque, options.drillingTorque.classify(), "drilling_torque")
         page.drillingEnergy(options.drillingEnergy(STONE_HARDNESS))
+    }
+}
+
+object SteamBoiling
+
+class SteamBoilingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<SteamBoiling>(
+    "steam_boiling", SteamBoiling::class.java, guiHelper, machines, factRows = 2
+) {
+    override fun describe(recipe: SteamBoiling, page: PageContent) {
+        val options = Eln2SteamTurbine.PRESSURE_BOILER_OPTIONS
+
+        page.input(FluidStack(Fluids.WATER, 10))
+        page.output(FluidStack(Eln2ForgeFluids.PRESSURE_STEAM.get(), 1000))
+        page.fact(FactIcon.Pressure, options.workingPressure.classify(), "working_pressure")
+        page.fact(FactIcon.Temperature, formatTemperature(options.softeningTemperature), "tube_temperature")
+        page.fact(FactIcon.Flame, formatTemperature(options.shockTemperature), "glowing_tubes")
+    }
+}
+
+object SteamExpanding
+
+class SteamExpandingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<SteamExpanding>(
+    "steam_expanding", SteamExpanding::class.java, guiHelper, machines, factRows = 2
+) {
+    override fun describe(recipe: SteamExpanding, page: PageContent) {
+        val model = Eln2SteamTurbine.STEAM_TURBINE_MODEL
+
+        page.input(FluidStack(Eln2ForgeFluids.PRESSURE_STEAM.get(), 1000))
+        page.output(FluidStack(Fluids.WATER, 10))
+        page.fact(FactIcon.Shaft, model.ratedAngularVelocity.classify(), "best_speed")
+        page.fact(FactIcon.Rate, "%.0f mB/s".format(model.maxFlowRate), "steam_flow")
+        page.fact(FactIcon.Torque, model.maxTorque.classify(), "standstill_torque")
     }
 }
 

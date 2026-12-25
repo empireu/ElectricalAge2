@@ -116,6 +116,7 @@ object MachinePorts {
         big("fertilizer_plant", 3.8) { Eln2Processing.FERTILIZER_PLANT_BLOCK_ITEM.get() },
         big("diamond_press", 3.8) { Eln2Processing.DIAMOND_PRESS_BLOCK_ITEM.get() },
         big("mining_rig", 4.2) { Eln2Processing.MINING_RIG_BLOCK_ITEM.get() },
+        big("pressure_boiler", 5.0) { Eln2SteamTurbine.PRESSURE_BOILER_BLOCK_ITEM.get() },
         big("steam_turbine", 4.6) { Eln2SteamTurbine.STEAM_TURBINE_BLOCK_ITEM.get() },
         small("dc_motor") { Eln2Kinetic.BASIC_DC_MOTOR_PART },
         small("alternator") { Eln2Kinetic.ALTERNATOR_PART },

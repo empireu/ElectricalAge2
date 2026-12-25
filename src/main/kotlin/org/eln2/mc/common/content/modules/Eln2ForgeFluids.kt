@@ -237,6 +237,17 @@ object Eln2ForgeFluids : ContentModule() {
         withTranslucentLayer()
     }
 
+    val PRESSURE_STEAM = basicForgeFluid("pressure_steam") {
+        tintColor = MyColor(200, 250, 236, 220)
+        properties {
+            FluidType.Properties.create()
+                .density(-1000)
+                .viscosity(100)
+        }
+
+        withTranslucentLayer()
+    }
+
     val FUEL_GAS = basicForgeFluid("fuel_gas") {
         tintColor = MyColor(50, 200, 200, 200)
         properties {

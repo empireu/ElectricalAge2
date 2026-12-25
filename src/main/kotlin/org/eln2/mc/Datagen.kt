@@ -2707,6 +2707,15 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
         )
 
         welding(
+            Eln2SteamTurbine.PRESSURE_BOILER_BLOCK_ITEM.get(), 1, 60,
+            Eln2Ingredients.PRESSURE_VESSEL.get() to 3,
+            steelTube to 8,
+            steelPlate to 6,
+            Items.BRICKS to 16,
+            Eln2ForgeFluids.FLUID_PIPE_INSERTION_VALVE.get() to 1
+        )
+
+        welding(
             Eln2SteamTurbine.STEAM_TURBINE_BLOCK_ITEM.get(), 1, 90,
             Eln2Ingredients.BEARING_ASSEMBLY.get() to 2,
             Eln2Ingredients.TURBINE_CASING.get() to 2,

@@ -14,6 +14,7 @@ import net.minecraft.world.item.crafting.RecipeManager
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2Petroleum
 import org.eln2.mc.common.content.modules.Eln2Processing
+import org.eln2.mc.common.content.modules.Eln2SteamTurbine
 import org.eln2.mc.common.content.processing.AssemblerInventory
 import org.eln2.mc.common.content.processing.AssemblerMenu
 import org.eln2.mc.common.content.processing.TreeExtractionManager
@@ -151,6 +152,12 @@ class Eln2Jei : IModPlugin {
         Entry(
             GasExtractionPage(guiHelper, listOf(Eln2Petroleum.GAS_WELLHEAD_BLOCK_ITEM.get()))
         ) { listOf(GasExtraction) },
+        Entry(
+            SteamBoilingPage(guiHelper, listOf(Eln2SteamTurbine.PRESSURE_BOILER_BLOCK_ITEM.get()))
+        ) { listOf(SteamBoiling) },
+        Entry(
+            SteamExpandingPage(guiHelper, listOf(Eln2SteamTurbine.STEAM_TURBINE_BLOCK_ITEM.get()))
+        ) { listOf(SteamExpanding) },
         Entry(
             FertilizerPage(guiHelper, listOf(Eln2Processing.FERTILIZER_PLANT_BLOCK_ITEM.get()))
         ) { listOf(FertilizerProduction) },

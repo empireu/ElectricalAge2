@@ -39,6 +39,7 @@ import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.capability.IFluidHandler
 import org.ageseries.libage.data.GIGA
 import org.ageseries.libage.data.KELVIN
+import org.ageseries.libage.data.OptionalDouble
 import org.ageseries.libage.data.PASCAL
 import org.ageseries.libage.data.Quantity
 import org.eln2.mc.Eln2AdvancementDatagen.Companion.FOLDER as ADVANCEMENT_FOLDER
@@ -93,6 +94,9 @@ import org.eln2.mc.common.content.processing.ArcFurnaceInventory
 import org.eln2.mc.common.content.processing.CrucibleFurnaceBlockEntity
 import org.eln2.mc.common.content.FlareStackBlockEntity
 import org.eln2.mc.common.content.GasWellheadBlockEntity
+import org.eln2.mc.common.content.PressureBoilerBlockEntity
+import org.eln2.mc.common.content.SteamTurbineBlockEntity
+import org.eln2.mc.common.content.modules.Eln2SteamTurbine
 import org.eln2.mc.common.content.processing.HeatedReactionBlockEntity
 import org.eln2.mc.common.content.processing.HeavyAssemblyStationBlockEntity
 import org.eln2.mc.common.content.processing.ReactionInventory
@@ -888,7 +892,7 @@ object ShowcaseScenes {
 
     private val HANDBOOK = Scene(
         "handbook",
-        listOf(0, 2, 3, 27, 28, 29, 30, 31, 35, 36, 37, 38, 39, 40, 41, 44, 45, 46, 47, 1).map { page ->
+        listOf(0, 2, 3, 13, 14, 15, 16, 27, 28, 29, 30, 31, 35, 36, 37, 38, 39, 40, 41, 44, 45, 46, 47, 1).map { page ->
             Shot("page_$page", Vec3(2.0, 3.0, 8.0), Vec3(2.0, 0.0, 2.0), 20) {
                 showHandbook(it, page)
             }
@@ -1045,6 +1049,8 @@ object ShowcaseScenes {
             "crystal_pulling",
             "pumping",
             "gas_extraction",
+            "steam_boiling",
+            "steam_expanding",
             "arc_smelting",
             "vulcanizing",
             "burning",
@@ -2269,6 +2275,56 @@ object ShowcaseScenes {
         }
     }
 
+    private val STEAM_POWER = Scene(
+        "steam_power",
+        listOf(
+            Shot("overview", Vec3(14.5, 6.0, 15.5), Vec3(6.5, 1.0, 6.0), 60),
+            Shot("turbine", Vec3(13.0, 3.6, 12.5), Vec3(9.8, 1.4, 7.5), 100),
+            Shot("rotor", Vec3(10.4, 3.6, 10.2), Vec3(9.8, 1.6, 7.6), 10),
+            Shot("turbine_back", Vec3(12.8, 3.2, 2.6), Vec3(9.6, 1.2, 7.5), 10),
+            Shot("boiler", Vec3(1.0, 3.6, 13.2), Vec3(3.5, 1.2, 7.0), 10),
+            Shot("grate", Vec3(3.5, 1.1, 11.6), Vec3(3.5, 0.6, 9.0), 10),
+            Shot("boiler_back", Vec3(0.2, 3.4, 1.4), Vec3(3.5, 1.2, 7.0), 10)
+        )
+    ) {
+        floor(16, 16)
+        bigBlock(3, 9, Eln2SteamTurbine.PRESSURE_BOILER_BLOCK_ITEM.get())
+        bigBlock(9, 8, Eln2SteamTurbine.STEAM_TURBINE_BLOCK_ITEM.get())
+
+        val boiler = level.getBlockEntity(position(3, 0, 9)) as PressureBoilerBlockEntity
+        val turbine = level.getBlockEntity(position(9, 0, 8)) as SteamTurbineBlockEntity
+
+        boiler.feedHandler.fillThermal(
+            FractionalFluidStack(Fluids.WATER, 1000.0),
+            OptionalDouble.wrap(540.0),
+            IFluidHandler.FluidAction.EXECUTE
+        )
+
+        return@Scene {
+            boiler.cell.graph.runSuspended {
+                boiler.cell.thermal.thermalBody.temperature = Quantity(1000.0, KELVIN)
+            }
+
+            boiler.feedHandler.fill(FluidStack(Fluids.WATER, 10), IFluidHandler.FluidAction.EXECUTE)
+
+            turbine.cell.graph.runSuspended {
+                turbine.fluidHandler.inputHandler.fillThermal(
+                    FractionalFluidStack(Eln2ForgeFluids.PRESSURE_STEAM.get(), 640.0),
+                    OptionalDouble.wrap(750.0),
+                    IFluidHandler.FluidAction.EXECUTE
+                )
+                turbine.fluidHandler.coolingHandler.fill(
+                    FluidStack(Fluids.WATER, 200), IFluidHandler.FluidAction.EXECUTE
+                )
+                turbine.fluidHandler.outputHandler.drainThermal(100.0, IFluidHandler.FluidAction.EXECUTE)
+                turbine.cell.kinetic.node.angularVelocity = SHOWN_TURBINE_SPEED
+                turbine.cell.thermal.thermalBody.temperature = Quantity(330.0, KELVIN)
+            }
+        }
+    }
+
+    private const val SHOWN_TURBINE_SPEED = 20.0
+
     private val STEAM_CRACKER = Scene(
         "steam_cracker",
         listOf(
@@ -2492,6 +2548,7 @@ object ShowcaseScenes {
         HEAVY_ASSEMBLY_STATION,
         STIRRED_REACTOR,
         STEAM_CRACKER,
+        STEAM_POWER,
         CONTROLLED_ATMOSPHERE_FURNACE,
         CRYSTAL_PULLER,
         ARC_FURNACE,

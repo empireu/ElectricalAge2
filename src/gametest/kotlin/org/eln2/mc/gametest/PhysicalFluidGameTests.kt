@@ -116,7 +116,9 @@ object PhysicalFluidGameTests {
 
             val condensation = transformation.condensation
 
-            if (condensation != null && condensation.resultGasResidue == null) {
+            val isPressurized = transformation.fluid == Eln2ForgeFluids.PRESSURE_STEAM.get()
+
+            if (condensation != null && condensation.resultGasResidue == null && !isPressurized) {
                 val reverse = FluidTransformationManager.getTransformations(condensation.resultLiquid)?.boiling
                     ?: gameTestFail("${condensation.resultLiquid.id()} has no way back to ${transformation.fluid.id()}")
 

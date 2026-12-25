@@ -380,7 +380,11 @@ object FlwModels {
 
     //#endregion
 
-    val STEAM_TURBINE = partialBlock("steam_turbine/steam_turbine")
+    val STEAM_TURBINE_BODY = partialBlock("steam_turbine/body")
+    val STEAM_TURBINE_ROTOR = partialBlock("steam_turbine/rotor")
+
+    val PRESSURE_BOILER_BODY = partialBlock("pressure_boiler/body")
+    val PRESSURE_BOILER_TUBES = partialBlock("pressure_boiler/tubes")
 
     //#region Pumpjack
 

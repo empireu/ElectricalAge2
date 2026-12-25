@@ -31,6 +31,7 @@ enum class Milestone(val id: String) {
     CableMelted("cable_melted"),
     MachineDestroyed("machine_destroyed"),
     FlywheelBurst("flywheel_burst"),
+    BoilerBurst("boiler_burst"),
     Transported("transported");
 
     fun createCriterion() = MilestoneTrigger.Instance(ContextAwarePredicate.ANY, this)
