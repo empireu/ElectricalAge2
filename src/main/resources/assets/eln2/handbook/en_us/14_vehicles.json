@@ -1,16 +1,14 @@
 {
   "id": "vehicles",
-  "code": "14",
   "title": "Vehicles",
   "subtitle": "Diesel buggies, armored cars, dashboard controls, and field repairs",
   "icon": "buggy",
   "pages": [
     {
       "id": "vehicle_operation",
-      "code": "14.1",
       "title": "Driving, Fueling & Repairs",
       "subtitle": "How to refuel, start the engine, read the dashboard, and fix battle damage",
-      "summary": "Vehicles burn diesel, handle best on asphalt roads, open a live Dashboard from the driver's seat, and repair with a Wrench + Steel Plates.",
+      "summary": "Vehicles burn diesel, handle best on asphalt roads, open the Dashboard from the driver's seat, and repair with a Wrench + Steel Plates.",
       "icon": "buggy",
       "items": [],
       "keywords": ["vehicle", "drive", "dashboard", "fuel", "diesel", "repair", "tire", "road", "asphalt"],
@@ -22,7 +20,7 @@
         {
           "type": "schematic",
           "id": "vehicle_subsystems",
-          "caption": "Fig 14.1 - Vehicle subsystems: fuel feeds the engine, flat tires slow you down, and a Wrench + Steel Plates restores broken parts."
+          "caption": "Vehicle parts: fuel feeds the engine, flat tires slow you down, and a Wrench + Steel Plates restores broken parts."
         },
         {
           "type": "steps",
@@ -30,7 +28,7 @@
           "items": [
             "**Refuel:** Right-click any side of the vehicle with a bucket of **Diesel**.",
             "**Open Dashboard:** Sit in the driver's seat and press the **Use** button (right-click) to open the **Dashboard**.",
-            "**Start Up:** Flip the **Engine** ignition switch on the dashboard (and toggle **Headlights** for night driving). Watch the fuel, condition, and speed dials!",
+            "**Start Up:** Flip the **Engine** ignition switch on the dashboard (and toggle **Headlights** for night driving). Watch the fuel, condition, and speed dials.",
             "**Field Repairs:** Hold a [Wrench](hand_tools) with **Steel Plates** in your inventory and use it on the vehicle to patch damaged parts and blown tires."
           ]
         },
@@ -48,7 +46,6 @@
     },
     {
       "id": "buggy",
-      "code": "14.2",
       "title": "Buggy",
       "subtitle": "Fast two-seat scout vehicle with cargo trunk and passenger firing",
       "summary": "Nimble 40 kW diesel Buggy carrying 2 players and a cargo trunk. The passenger can aim and shoot while moving.",
@@ -63,7 +60,7 @@
         {
           "type": "model",
           "id": "buggy",
-          "caption": "Fig 14.2 - Buggy. Open roll-cage keeps weight low and lets the passenger shoot freely."
+          "caption": "Buggy. Open roll-cage keeps weight low and lets the passenger shoot freely."
         },
         {
           "type": "bullets",
@@ -85,7 +82,6 @@
     },
     {
       "id": "armored_car",
-      "code": "14.3",
       "title": "Armored Car",
       "subtitle": "Four-seat 110 kW steel-plated transport with armored glass",
       "summary": "Heavy 4-seat Armored Car plated in 12 mm steel and 40 mm glass. Stops arrows and coilgun slugs; only railgun sabots punch through.",
@@ -100,7 +96,7 @@
         {
           "type": "model",
           "id": "armored_car",
-          "caption": "Fig 14.3 - Armored Car. Enclosed steel hull and armored glass shield all four seats."
+          "caption": "Armored Car. Enclosed steel hull and armored glass shield all four seats."
         },
         {
           "type": "bullets",

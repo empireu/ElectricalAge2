@@ -1,13 +1,11 @@
 {
   "id": "fluids",
-  "code": "06",
   "title": "Fluids & Piping",
   "subtitle": "Pipes, valves, tanks, pumps, and phase-change distillation",
   "icon": "fluid_pipe",
   "pages": [
     {
       "id": "pipes_and_tanks",
-      "code": "06.1",
       "title": "Fluid Pipes, Valves & Tanks",
       "subtitle": "Moving liquids and gases reliably without bottlenecks",
       "summary": "Pipes move 20 mB/s of liquid and 2000 mB/s of gas per connection. Install Extraction and Insertion Valves to set flow direction.",
@@ -28,7 +26,7 @@
         {
           "type": "schematic",
           "id": "pipe_network",
-          "caption": "Fig 06.1 - Basic fluid line using an Extraction Valve at the source and an Insertion Valve at the destination."
+          "caption": "Basic fluid line using an Extraction Valve at the source and an Insertion Valve at the destination."
         },
         {
           "type": "bullets",
@@ -69,7 +67,6 @@
     },
     {
       "id": "centrifugal_pump",
-      "code": "06.2",
       "title": "Centrifugal Pump",
       "subtitle": "Lifts water from lakes and wells into tanks and boilers",
       "summary": "Shaft-driven water pump that drops a suction hose up to 8 blocks down and pushes up to 400 mB/s of water.",
@@ -84,7 +81,7 @@
         {
           "type": "model",
           "id": "centrifugal_pump",
-          "caption": "Fig 06.2 - Centrifugal Pump. Its intake hose reaches down to water up to 8 blocks below."
+          "caption": "Centrifugal Pump. Its intake hose reaches down to water up to 8 blocks below."
         },
         {
           "type": "steps",
@@ -108,7 +105,6 @@
     },
     {
       "id": "distillation_modules",
-      "code": "06.3",
       "title": "Distillation & Phase Change",
       "subtitle": "Boil mixtures and condense gases back into pure liquids",
       "summary": "Insulated and Condenser Distillation Modules boil and condense fluids by temperature. Learn what Top, Side, and Bottom ports drain.",

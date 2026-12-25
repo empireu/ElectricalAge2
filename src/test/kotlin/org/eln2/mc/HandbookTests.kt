@@ -22,11 +22,9 @@ class HandbookTests {
         assertTrue(document.allPages.size >= 50, "Expected at least 50 pages")
 
         val seenPageIds = HashSet<String>()
-        val seenCodes = HashSet<String>()
 
         for (page in document.allPages) {
             assertTrue(seenPageIds.add(page.id), "Duplicate page id: ${page.id}")
-            assertTrue(seenCodes.add(page.code), "Duplicate page code: ${page.code}")
             assertFalse(page.title.isBlank(), "Blank title on ${page.id}")
             assertFalse(page.summary.isBlank(), "Blank summary on ${page.id}")
             assertTrue(page.blocks.isNotEmpty(), "Page ${page.id} has no blocks")

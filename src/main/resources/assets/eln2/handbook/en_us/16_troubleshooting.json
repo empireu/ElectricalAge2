@@ -1,15 +1,13 @@
 {
   "id": "troubleshooting",
-  "code": "16",
   "title": "Troubleshooting",
   "subtitle": "Fast fixes when circuits go dead, pipes stall, or machines go boom",
   "icon": "burnt_fuse",
   "pages": [
     {
       "id": "diagnostics_checklist",
-      "code": "16.1",
       "title": "Fault-Finding Checklist",
-      "subtitle": "Common failure modes and how to fix them in seconds",
+      "subtitle": "Common problems and how to fix them",
       "summary": "Quick checklist covering dead circuits, melted cables, overheating machines, slow shafts, stalled fluid pipes, and explosions.",
       "icon": "burnt_fuse",
       "items": ["burnt_heating_element"],
@@ -53,7 +51,7 @@
           "items": [
             "Check gearbox direction: **back** is slow/high-torque, **front** is fast/low-torque.",
             "Grease long runs of [Iron Joints](joints_and_gearboxes) with creosote or lubricating oil.",
-            "Compare load torque against your source in [Shaft Basics](shaft_basics) - a Hand Crank cannot drive a Diamond Press!"
+            "Compare load torque against your source in [Shaft Basics](shaft_basics) - a Hand Crank cannot drive a Diamond Press."
           ]
         },
         {
@@ -64,7 +62,7 @@
           "type": "bullets",
           "items": [
             "Make sure you installed **Extraction** and **Insertion Valves** on the [Fluid Pipes](pipes_and_tanks).",
-            "Check if an **exhaust gas** is full! Both the [Pumpjack](oil_and_gas_prospecting) (methane) and [Fractionating Column](fractionating_column) (top gas) stop dead if nothing drains their gas.",
+            "Check if an **exhaust gas** is full. Both the [Pumpjack](oil_and_gas_prospecting) (methane) and [Fractionating Column](fractionating_column) (top gas) stop if nothing drains their gas.",
             "Keep [Pressure Boiler](pressure_boiler) feedwater and [Steam Turbine](steam_turbine) cooling water on **separate pipes** so return condensate does not back up."
           ]
         },

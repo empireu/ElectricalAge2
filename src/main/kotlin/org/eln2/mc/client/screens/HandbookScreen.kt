@@ -526,7 +526,7 @@ class HandbookScreen(
         }
 
         renderSidebar(pGuiGraphics, pMouseX, pMouseY)
-        renderBreadcrumbBar(pGuiGraphics, pMouseX, pMouseY)
+        renderBreadcrumbBar(pGuiGraphics)
 
         val contentTooltip = renderPageContent(pGuiGraphics, pMouseX, pMouseY)
 
@@ -549,35 +549,17 @@ class HandbookScreen(
         var tooltip: List<Component>? = null
 
         graphics.fill(x, y, x + windowWidth, y + HEADER_HEIGHT, HandbookTheme.HEADER_BAR)
-        graphics.fill(x, y + HEADER_HEIGHT - 1, x + windowWidth, y + HEADER_HEIGHT, HandbookTheme.ACCENT)
+        graphics.fill(x, y + HEADER_HEIGHT - 1, x + windowWidth, y + HEADER_HEIGHT, HandbookTheme.HEADER_RULE)
 
         HandbookGraphics.drawBookGlyph(graphics, x + 7, y + 3, false)
-        graphics.drawString(font, document.title.uppercase(), x + 24, y + 6, HandbookTheme.HEADER_TEXT, false)
-
-        val titleEnd = x + 24 + font.width(document.title.uppercase()) + 8
-        val editionWidth = (font.width(document.edition) * 0.72f).toInt() + 8
-
-        if (titleEnd + editionWidth < x + windowWidth - 150) {
-            HandbookGraphics.drawFramedBox(
-                graphics,
-                titleEnd,
-                y + 4,
-                editionWidth,
-                12,
-                HandbookTheme.BUTTON_DARK_BG,
-                HandbookTheme.BUTTON_DARK_BORDER
-            )
-            HandbookGraphics.drawScaledText(
-                graphics,
-                font,
-                document.edition,
-                titleEnd + editionWidth * 0.5f,
-                (y + 7).toFloat(),
-                0.72f,
-                HandbookTheme.HEADER_MUTED,
-                centered = true
-            )
-        }
+        graphics.drawString(
+            font,
+            Component.literal(document.title).withStyle(ChatFormatting.BOLD),
+            x + 24,
+            y + 6,
+            HandbookTheme.HEADER_TEXT,
+            false
+        )
 
         var cursorRight = x + windowWidth - 6
         val buttonY = y + 3
@@ -597,25 +579,25 @@ class HandbookScreen(
                 mouseY >= buttonY && mouseY < buttonY + buttonH
 
             val fill = when {
-                !enabled -> 0xFF28303A.toInt()
-                accent && hovered -> HandbookTheme.ACCENT_HOVER
-                accent -> HandbookTheme.ACCENT
-                hovered -> HandbookTheme.BUTTON_DARK_HOVER
-                else -> HandbookTheme.BUTTON_DARK_BG
+                !enabled -> HandbookTheme.BUTTON_DISABLED_BG
+                accent && hovered -> HandbookTheme.ACCENT
+                accent -> HandbookTheme.ACCENT_SOFT
+                hovered -> HandbookTheme.BUTTON_HOVER
+                else -> HandbookTheme.BUTTON_BG
             }
 
             val border = when {
-                !enabled -> 0xFF394450.toInt()
-                accent -> 0xFF6DA6D9.toInt()
-                hovered -> 0xFF7B93AB.toInt()
-                else -> HandbookTheme.BUTTON_DARK_BORDER
+                !enabled -> HandbookTheme.BUTTON_DISABLED_BORDER
+                accent -> HandbookTheme.ACCENT
+                hovered -> HandbookTheme.ACCENT
+                else -> HandbookTheme.BUTTON_BORDER
             }
 
-            val ink = if (enabled) {
-                HandbookTheme.HEADER_TEXT
-            }
-            else {
-                0xFF63707E.toInt()
+            val ink = when {
+                !enabled -> HandbookTheme.BUTTON_DISABLED_TEXT
+                accent && hovered -> HandbookTheme.HEADER_ON_ACCENT
+                accent -> HandbookTheme.ACCENT_HOVER
+                else -> HandbookTheme.INK_PRIMARY
             }
 
             HandbookGraphics.drawFramedBox(graphics, cursorRight, buttonY, buttonW, buttonH, fill, border)
@@ -632,12 +614,12 @@ class HandbookScreen(
             cursorRight -= 4
         }
 
-        addHeaderButton("X", "Close handbook (Esc)", enabled = true, accent = false) {
+        addHeaderButton("X", "Close (Esc)", enabled = true, accent = false) {
             onClose()
         }
 
         if (returnScreen != null) {
-            addHeaderButton("Back to JEI", "Return to JEI recipe screen (Esc)", enabled = true, accent = true) {
+            addHeaderButton("Back to JEI", "Return to JEI (Esc)", enabled = true, accent = true) {
                 onClose()
             }
         }
@@ -645,16 +627,16 @@ class HandbookScreen(
         val primaryStack = primaryPageItemStack(currentPage)
 
         if (HandbookJeiBridge.isJeiLoaded && !primaryStack.isEmpty) {
-            addHeaderButton("Recipes", "Open JEI recipes for ${primaryStack.hoverName.string}", enabled = true, accent = false) {
+            addHeaderButton("Recipes", "Recipes for ${primaryStack.hoverName.string}", enabled = true, accent = false) {
                 HandbookJeiBridge.showRecipesForItem?.invoke(primaryStack)
             }
         }
 
-        addHeaderButton(">", "Forward in history (Alt+Right)", enabled = forwardHistory.isNotEmpty(), accent = false) {
+        addHeaderButton(">", "Forward (Alt+Right)", enabled = forwardHistory.isNotEmpty(), accent = false) {
             navigateForward()
         }
 
-        addHeaderButton("<", "Back in history (Alt+Left)", enabled = backHistory.isNotEmpty(), accent = false) {
+        addHeaderButton("<", "Back (Alt+Left)", enabled = backHistory.isNotEmpty(), accent = false) {
             navigateBack()
         }
 
@@ -684,7 +666,7 @@ class HandbookScreen(
             HandbookGraphics.drawScaledText(
                 graphics,
                 font,
-                "Search manual...",
+                "Search...",
                 (x + 10).toFloat(),
                 (y + 9).toFloat(),
                 0.84f,
@@ -730,7 +712,7 @@ class HandbookScreen(
                 }
 
                 graphics.fill(x, drawY, x + sidebarWidth, drawY + rowH, bg)
-                graphics.fill(x, drawY + rowH - 1, x + sidebarWidth, drawY + rowH, 0xFFCFD6DF.toInt())
+                graphics.fill(x, drawY + rowH - 1, x + sidebarWidth, drawY + rowH, HandbookTheme.PAPER_RULE)
 
                 val chevron = if (expanded) {
                     "v"
@@ -757,7 +739,7 @@ class HandbookScreen(
                     textX = x + 25
                 }
 
-                val label = trimToWidth("${section.code} ${section.title}", sidebarWidth - (textX - x) - 5)
+                val label = trimToWidth(section.title, sidebarWidth - (textX - x) - 5)
                 graphics.drawString(font, label, textX, drawY + 5, HandbookTheme.INK_PRIMARY, false)
 
                 if (drawY + rowH > listTop && drawY < listBottom) {
@@ -829,7 +811,7 @@ class HandbookScreen(
         graphics.fill(x, y, x + sidebarWidth, y + rowH, bg)
 
         if (active) {
-            graphics.fill(x, y, x + 3, y + rowH, HandbookTheme.ACCENT)
+            graphics.fill(x, y, x + 2, y + rowH, HandbookTheme.ACCENT)
         }
 
         val leftPad = if (indented) {
@@ -867,7 +849,7 @@ class HandbookScreen(
         )
 
         if (showSection) {
-            val sub = trimToWidth("${page.code} ${page.sectionTitle}", maxW)
+            val sub = trimToWidth(page.sectionTitle, maxW)
             HandbookGraphics.drawScaledText(
                 graphics,
                 font,
@@ -890,7 +872,7 @@ class HandbookScreen(
         return y + rowH
     }
 
-    private fun renderBreadcrumbBar(graphics: GuiGraphics, mouseX: Int, mouseY: Int) {
+    private fun renderBreadcrumbBar(graphics: GuiGraphics) {
         val x = contentLeft
         val y = windowTop + HEADER_HEIGHT
         val w = windowLeft + windowWidth - contentLeft
@@ -898,8 +880,8 @@ class HandbookScreen(
         graphics.fill(x, y, x + w, y + BREADCRUMB_HEIGHT, HandbookTheme.PAPER_BAND)
         graphics.fill(x, y + BREADCRUMB_HEIGHT - 1, x + w, y + BREADCRUMB_HEIGHT, HandbookTheme.PAPER_RULE)
 
-        val crumb = "${currentPage.sectionTitle}  /  ${currentPage.code} ${currentPage.title}"
-        val trimmedCrumb = trimToWidth(crumb, w - 76)
+        val crumb = "${currentPage.sectionTitle}  >  ${currentPage.title}"
+        val trimmedCrumb = trimToWidth(crumb, w - CONTENT_PADDING_X * 2)
         HandbookGraphics.drawScaledText(
             graphics,
             font,
@@ -909,65 +891,6 @@ class HandbookScreen(
             0.82f,
             HandbookTheme.INK_SECONDARY
         )
-
-        val allPages = document.allPages
-        val currentIndex = allPages.indexOfFirst { it.id == currentPage.id }
-        val prevPage = if (currentIndex > 0) allPages[currentIndex - 1] else null
-        val nextPage = if (currentIndex in 0 until allPages.lastIndex) allPages[currentIndex + 1] else null
-
-        var rightX = x + w - 6
-        val btnY = y + 2
-        val btnH = 11
-
-        fun addStepButton(label: String, target: HandbookPage?) {
-            val btnW = font.width(label) + 8
-            rightX -= btnW
-            val enabled = target != null
-            val hovered = enabled && mouseX in rightX until (rightX + btnW) && mouseY in btnY until (btnY + btnH)
-
-            val fill = when {
-                !enabled -> HandbookTheme.PAPER_BAND
-                hovered -> HandbookTheme.BUTTON_HOVER
-                else -> HandbookTheme.BUTTON_BG
-            }
-
-            val border = if (enabled) {
-                HandbookTheme.BUTTON_BORDER
-            }
-            else {
-                HandbookTheme.PAPER_RULE
-            }
-
-            val ink = if (enabled) {
-                HandbookTheme.INK_PRIMARY
-            }
-            else {
-                HandbookTheme.INK_MUTED
-            }
-
-            HandbookGraphics.drawFramedBox(graphics, rightX, btnY, btnW, btnH, fill, border)
-            HandbookGraphics.drawScaledText(
-                graphics,
-                font,
-                label,
-                rightX + btnW * 0.5f,
-                (btnY + 3).toFloat(),
-                0.78f,
-                ink,
-                centered = true
-            )
-
-            if (target != null) {
-                clickableAreas.add(ClickArea(rightX, btnY, btnW, btnH) {
-                    selectPage(target.id)
-                })
-            }
-
-            rightX -= 3
-        }
-
-        addStepButton("Next >", nextPage)
-        addStepButton("< Prev", prevPage)
     }
 
     private fun renderPageContent(graphics: GuiGraphics, mouseX: Int, mouseY: Int): List<Component>? {
@@ -990,10 +913,9 @@ class HandbookScreen(
             when (block) {
                 is HandbookBlock.Subheading -> {
                     y += 4
-                    graphics.fill(x, y + 1, x + 3, y + 10, HandbookTheme.ACCENT)
-                    graphics.drawString(font, Component.literal(block.text).withStyle(ChatFormatting.BOLD), x + 7, y + 1, HandbookTheme.INK_PRIMARY, false)
-                    graphics.fill(x, y + 12, x + contentWidth, y + 13, HandbookTheme.PAPER_RULE)
-                    y += 17
+                    graphics.drawString(font, Component.literal(block.text).withStyle(ChatFormatting.BOLD), x, y + 1, HandbookTheme.INK_PRIMARY, false)
+                    graphics.fill(x, y + 11, x + contentWidth, y + 12, HandbookTheme.PAPER_RULE)
+                    y += 16
                 }
 
                 is HandbookBlock.Paragraph -> {
@@ -1019,29 +941,18 @@ class HandbookScreen(
                     }
 
                     block.items.forEachIndexed { index, stepText ->
-                        val badgeSize = 11
-                        HandbookGraphics.drawFramedBox(
-                            graphics,
-                            x,
-                            y - 1,
-                            badgeSize,
-                            badgeSize,
-                            HandbookTheme.ACCENT,
-                            HandbookTheme.ACCENT_HOVER
-                        )
-                        HandbookGraphics.drawScaledText(
-                            graphics,
+                        val numberLabel = "${index + 1}."
+                        graphics.drawString(
                             font,
-                            (index + 1).toString(),
-                            x + badgeSize * 0.5f,
-                            (y + 1.5f),
-                            0.78f,
-                            HandbookTheme.HEADER_TEXT,
-                            centered = true
+                            Component.literal(numberLabel).withStyle(ChatFormatting.BOLD),
+                            x,
+                            y,
+                            HandbookTheme.INK_SECONDARY,
+                            false
                         )
 
-                        val result = renderRichText(graphics, stepText, x + 16, y, contentWidth - 16, mouseX, mouseY)
-                        y = max(y + 13, result.nextY + 4)
+                        val result = renderRichText(graphics, stepText, x + 15, y, contentWidth - 15, mouseX, mouseY)
+                        y = max(y + 12, result.nextY + 4)
 
                         if (result.tooltip != null) {
                             tooltip = result.tooltip
@@ -1053,8 +964,8 @@ class HandbookScreen(
 
                 is HandbookBlock.Bullets -> {
                     for (itemText in block.items) {
-                        graphics.fill(x + 3, y + 3, x + 6, y + 6, HandbookTheme.ACCENT)
-                        val result = renderRichText(graphics, itemText, x + 11, y, contentWidth - 11, mouseX, mouseY)
+                        graphics.fill(x + 3, y + 3, x + 5, y + 5, HandbookTheme.INK_SECONDARY)
+                        val result = renderRichText(graphics, itemText, x + 10, y, contentWidth - 10, mouseX, mouseY)
                         y = result.nextY + 3
 
                         if (result.tooltip != null) {
@@ -1066,13 +977,14 @@ class HandbookScreen(
                 }
 
                 is HandbookBlock.Callout -> {
-                    val badgeWidth = (font.width(block.kind.badge) * 0.72f).toInt() + 8
-                    val titleAvailWidth = max(40, contentWidth - 18 - badgeWidth)
+                    val kindLabel = block.kind.label
+                    val kindWidth = font.width(Component.literal(kindLabel).withStyle(ChatFormatting.BOLD)) + 4
+                    val titleAvailWidth = max(40, contentWidth - 16 - kindWidth)
                     val titleLines = wrapPlainText(block.title, (titleAvailWidth * 0.88f).toInt())
-                    val headerH = max(14, titleLines.size * 10 + 4)
-                    val textWidth = contentWidth - 20
+                    val headerH = max(12, titleLines.size * 10 + 3)
+                    val textWidth = contentWidth - 18
                     val lines = wrapRichText(block.text, textWidth)
-                    val boxHeight = headerH + 4 + lines.size * LINE_HEIGHT + 6
+                    val boxHeight = headerH + 3 + lines.size * LINE_HEIGHT + 6
 
                     HandbookGraphics.drawFramedBox(
                         graphics,
@@ -1084,31 +996,15 @@ class HandbookScreen(
                         block.kind.borderColor
                     )
 
-                    if (block.kind == HandbookCalloutKind.Warning || block.kind == HandbookCalloutKind.Caution) {
-                        HandbookGraphics.drawHazardBar(
-                            graphics,
-                            x + 1,
-                            y + 1,
-                            4,
-                            boxHeight - 2,
-                            block.kind.accentColor,
-                            0xFF232A32.toInt()
-                        )
-                    }
-                    else {
-                        graphics.fill(x + 1, y + 1, x + 5, y + boxHeight - 1, block.kind.accentColor)
-                    }
+                    graphics.fill(x + 1, y + 1, x + 4, y + boxHeight - 1, block.kind.accentColor)
 
-                    graphics.fill(x + 10, y + 4, x + 10 + badgeWidth, y + 14, block.kind.accentColor)
-                    HandbookGraphics.drawScaledText(
-                        graphics,
+                    graphics.drawString(
                         font,
-                        block.kind.badge,
-                        x + 10 + badgeWidth * 0.5f,
-                        (y + 6.5f),
-                        0.72f,
-                        HandbookTheme.HEADER_TEXT,
-                        centered = true
+                        Component.literal(kindLabel).withStyle(ChatFormatting.BOLD),
+                        x + 9,
+                        y + 5,
+                        block.kind.accentColor,
+                        false
                     )
 
                     var ty = y + 5
@@ -1117,7 +1013,7 @@ class HandbookScreen(
                         graphics.drawString(
                             font,
                             Component.literal(titleLine).withStyle(ChatFormatting.BOLD),
-                            x + 14 + badgeWidth,
+                            x + 9 + kindWidth,
                             ty,
                             HandbookTheme.INK_PRIMARY,
                             false
@@ -1125,7 +1021,7 @@ class HandbookScreen(
                         ty += 10
                     }
 
-                    val calloutResult = renderWrappedLines(graphics, lines, x + 10, y + headerH + 4, mouseX, mouseY)
+                    val calloutResult = renderWrappedLines(graphics, lines, x + 9, y + headerH + 3, mouseX, mouseY)
 
                     if (calloutResult != null) {
                         tooltip = calloutResult
@@ -1136,7 +1032,7 @@ class HandbookScreen(
 
                 is HandbookBlock.SpecTableRef -> {
                     val rows = HandbookSpecs.evaluate(block.id)
-                    y = renderSpecTable(graphics, block.title ?: "Technical Specifications", rows, x, y, contentWidth)
+                    y = renderSpecTable(graphics, block.title ?: "Specifications", rows, x, y, contentWidth)
                     y += 7
                 }
 
@@ -1273,26 +1169,13 @@ class HandbookScreen(
     ): Int {
         val stack = primaryPageItemStack(page)
         var textX = x
+        val hasIcon = !stack.isEmpty
 
-        if (!stack.isEmpty) {
+        if (hasIcon) {
             HandbookGraphics.drawFramedBox(graphics, x, y, 26, 26, HandbookTheme.PAPER_CARD, HandbookTheme.PAPER_RULE_STRONG)
             graphics.renderFakeItem(stack, x + 5, y + 5)
             textX = x + 33
         }
-
-        val badgeText = "SEC ${page.code}"
-        val badgeW = (font.width(badgeText) * 0.72f).toInt() + 8
-        graphics.fill(textX, y, textX + badgeW, y + 10, HandbookTheme.ACCENT)
-        HandbookGraphics.drawScaledText(
-            graphics,
-            font,
-            badgeText,
-            textX + badgeW * 0.5f,
-            (y + 2.5f),
-            0.72f,
-            HandbookTheme.HEADER_TEXT,
-            centered = true
-        )
 
         val titleMaxW = width - (textX - x)
         val titleText = trimBoldToWidth(page.title, titleMaxW)
@@ -1300,35 +1183,40 @@ class HandbookScreen(
             font,
             Component.literal(titleText).withStyle(ChatFormatting.BOLD),
             textX,
-            y + 13,
+            y + 2,
             HandbookTheme.INK_PRIMARY,
             false
         )
 
-        var nextY = y + 27
+        var textY = y + 14
 
         if (page.subtitle.isNotEmpty()) {
-            val subtitleLines = wrapPlainText(page.subtitle, (width / 0.84f).toInt())
+            val subtitleLines = wrapPlainText(page.subtitle, (titleMaxW / 0.84f).toInt())
 
             for (line in subtitleLines) {
                 HandbookGraphics.drawScaledText(
                     graphics,
                     font,
                     line,
-                    x.toFloat(),
-                    nextY.toFloat(),
+                    textX.toFloat(),
+                    textY.toFloat(),
                     0.84f,
                     HandbookTheme.INK_SECONDARY
                 )
-                nextY += 9
+                textY += 9
             }
         }
 
-        nextY += 2
-        graphics.fill(x, nextY, x + width, nextY + 2, HandbookTheme.INK_PRIMARY)
-        graphics.fill(x, nextY + 3, x + width, nextY + 4, HandbookTheme.PAPER_RULE_STRONG)
+        val headerBottom = if (hasIcon) {
+            max(y + 28, textY + 2)
+        }
+        else {
+            textY + 2
+        }
 
-        return nextY + 8
+        graphics.fill(x, headerBottom, x + width, headerBottom + 1, HandbookTheme.PAPER_RULE_STRONG)
+
+        return headerBottom + 7
     }
 
     private fun renderSpecTable(
@@ -1361,10 +1249,10 @@ class HandbookScreen(
         HandbookGraphics.drawScaledText(
             graphics,
             font,
-            title.uppercase(),
+            title,
             (x + 6).toFloat(),
             (y + 5).toFloat(),
-            0.75f,
+            0.78f,
             HandbookTheme.INK_PRIMARY
         )
 
@@ -1430,10 +1318,10 @@ class HandbookScreen(
             HandbookGraphics.drawScaledText(
                 graphics,
                 font,
-                title.uppercase(),
+                title,
                 x.toFloat(),
                 drawY.toFloat(),
-                0.76f,
+                0.8f,
                 HandbookTheme.INK_SECONDARY
             )
             drawY += 10
@@ -1540,11 +1428,11 @@ class HandbookScreen(
         HandbookGraphics.drawScaledText(
             graphics,
             font,
-            "SEE ALSO",
+            "See also",
             x.toFloat(),
             drawY.toFloat(),
-            0.74f,
-            HandbookTheme.INK_MUTED
+            0.8f,
+            HandbookTheme.INK_SECONDARY
         )
         drawY += 10
 
@@ -1556,7 +1444,7 @@ class HandbookScreen(
             val page = document.pagesById[pageId]
                 ?: continue
 
-            val text = "${page.code} ${page.title} ->"
+            val text = page.title
             val chipW = min(width, (font.width(text) * 0.8f).toInt() + 12)
 
             if (cursorX > x && cursorX + chipW > x + width) {
@@ -1574,8 +1462,8 @@ class HandbookScreen(
                 drawY,
                 chipW,
                 chipH,
-                if (hovered) HandbookTheme.ACCENT else HandbookTheme.ACCENT_SOFT,
-                if (hovered) HandbookTheme.ACCENT_HOVER else HandbookTheme.ACCENT_BORDER
+                if (hovered) HandbookTheme.BUTTON_HOVER else HandbookTheme.BUTTON_BG,
+                if (hovered) HandbookTheme.ACCENT else HandbookTheme.BUTTON_BORDER
             )
 
             HandbookGraphics.drawScaledText(
@@ -1585,7 +1473,7 @@ class HandbookScreen(
                 (cursorX + 6).toFloat(),
                 (drawY + 4.5f),
                 0.8f,
-                if (hovered) HandbookTheme.HEADER_TEXT else HandbookTheme.ACCENT_HOVER
+                if (hovered) HandbookTheme.ACCENT_HOVER else HandbookTheme.ACCENT
             )
 
             if (visibleY1 > visibleY0) {
@@ -1626,7 +1514,7 @@ class HandbookScreen(
                 HandbookTheme.BUTTON_BORDER
             )
 
-            val label = trimToWidth("<- ${prevPage.title}", ((halfW - 10) / 0.82f).toInt())
+            val label = trimToWidth("< ${prevPage.title}", ((halfW - 10) / 0.82f).toInt())
             HandbookGraphics.drawScaledText(graphics, font, label, (x + 5).toFloat(), (buttonY + 6).toFloat(), 0.82f, HandbookTheme.INK_PRIMARY)
 
             if (clipY1 > clipY0) {
@@ -1652,7 +1540,7 @@ class HandbookScreen(
                 HandbookTheme.BUTTON_BORDER
             )
 
-            val label = trimToWidth("${nextPage.title} ->", ((halfW - 10) / 0.82f).toInt())
+            val label = trimToWidth("${nextPage.title} >", ((halfW - 10) / 0.82f).toInt())
             val lw = (font.width(label) * 0.82f).toInt()
             HandbookGraphics.drawScaledText(graphics, font, label, (rx + halfW - 5 - lw).toFloat(), (buttonY + 6).toFloat(), 0.82f, HandbookTheme.INK_PRIMARY)
 
@@ -1781,7 +1669,7 @@ class HandbookScreen(
                             val target = document.pagesById[span.pageId]
 
                             if (target != null) {
-                                tooltip = listOf(Component.literal("Jump to ${target.code} ${target.title}"))
+                                tooltip = listOf(Component.literal("Open ${target.title}"))
                             }
                         }
                     }

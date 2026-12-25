@@ -1,15 +1,13 @@
 {
   "id": "electricity",
-  "code": "03",
   "title": "Electricity",
   "subtitle": "Circuits, grounding, power grids, fuses, batteries, and lighting",
   "icon": "power_grid_interface",
   "pages": [
     {
       "id": "electricity_basics",
-      "code": "03.1",
       "title": "Circuits, Ground & Power",
-      "subtitle": "The golden rules of wiring in Electrical Age",
+      "subtitle": "Voltage, current, grounding, and cable limits",
       "summary": "Every electrical load needs a closed loop (two wires or a shared ground). Power is Volts times Amperes, and higher voltage saves cables.",
       "icon": "standard_insulated_copper_electrical_wire",
       "items": [],
@@ -22,7 +20,7 @@
         {
           "type": "schematic",
           "id": "circuit_grounding",
-          "caption": "Fig 03.1 - A safe 240 V circuit using a Fuse Panel on the live leg and Ground Pins for the common return path."
+          "caption": "A safe 240 V circuit using a Fuse Panel on the positive leg and Ground Pins for the common return path."
         },
         {
           "type": "subheading",
@@ -30,7 +28,7 @@
         },
         {
           "type": "steps",
-          "title": "Electrical Golden Rules",
+          "title": "Wiring Rules",
           "items": [
             "**Match the voltage:** Large ELN2 machines are built for `240 V` and usually blow up above `600 V`.",
             "**Watch the current:** Power equals **Volts x Amps**. Pulling `24 kW` at `240 V` draws `100 A`. Pulling the same `24 kW` at `60 V` draws `400 A` and turns your wire into a toaster.",
@@ -40,7 +38,7 @@
         {
           "type": "plot",
           "id": "cable_power_loss",
-          "caption": "Fig 03.2 - Doubling line voltage cuts current in half and cuts cable heat loss (I^2 R) to one quarter."
+          "caption": "Doubling line voltage cuts current in half and cuts cable heat loss (I^2 R) to one quarter."
         },
         {
           "type": "callout",
@@ -56,7 +54,6 @@
     },
     {
       "id": "wires_and_grids",
-      "code": "03.2",
       "title": "Wires, Cables & Power Grids",
       "subtitle": "Surface wires, hanging micro-grids, and cross-country power lines",
       "summary": "Run surface wires along walls and floors, or hang catenary cables between interfaces for clean workshops and long-distance transmission.",
@@ -84,7 +81,7 @@
         {
           "type": "schematic",
           "id": "voltage_vs_current",
-          "caption": "Fig 03.3 - Step voltage up before sending heavy power across long outdoor lines, then step back down to 240 V at the factory."
+          "caption": "Step voltage up before sending heavy power across long outdoor lines, then step back down to 240 V at the factory."
         },
         {
           "type": "subheading",
@@ -96,7 +93,7 @@
             "**Electrical Wire:** Clings to surfaces and wraps neatly around interior and exterior block corners. Best for wiring inside a machine room.",
             "**Micro-Grid Cables & Interfaces:** Compact hanging wires for workshops, lighting ceilings, and neat workbench setups. Use **Micro-Grid Anchors** to route corners.",
             "**Power Grid Cables & Interfaces:** Heavy outdoor cables designed to span long distances between power plants, oil fields, and bases. Copper handles much higher current than iron.",
-            "**Ground Pins:** Connect `-` terminals to earth so you only have to string one live cable between buildings."
+            "**Ground Pins:** Connect `-` terminals to earth so you only have to string one positive cable between buildings."
           ]
         },
         {
@@ -125,7 +122,6 @@
     },
     {
       "id": "protection_and_switching",
-      "code": "03.3",
       "title": "Fuses, Switches, Diodes & Relays",
       "subtitle": "Protect cables from meltdowns and steer power cleanly",
       "summary": "Install Fuse Panels to stop wire meltdowns, Switches and Relays to toggle circuits, and Diodes to enforce one-way current.",
@@ -185,7 +181,6 @@
     },
     {
       "id": "batteries_and_converters",
-      "code": "03.4",
       "title": "Batteries, Solar & DC-DC Converters",
       "subtitle": "Store backup power, harvest sunlight, and match voltages",
       "summary": "12 V Lead-Acid Batteries for backup storage, Photovoltaic Panels for silent solar power, and DC-DC Converters to step voltage up or down.",
@@ -235,7 +230,6 @@
     },
     {
       "id": "lighting",
-      "code": "03.5",
       "title": "Lamps & Light Bulbs",
       "subtitle": "Electric lighting for workshops, yards, and roads",
       "summary": "Install 240 V bulbs into wall lamps, garden lights, and tall lamp poles to brighten factories and roads.",

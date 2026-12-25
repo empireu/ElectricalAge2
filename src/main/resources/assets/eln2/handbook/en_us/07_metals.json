@@ -1,13 +1,11 @@
 {
   "id": "metals",
-  "code": "07",
   "title": "Metals & Workshop",
   "subtitle": "Ore processing, shaping, steelmaking, welding, and diamond pressing",
   "icon": "arc_furnace",
   "pages": [
     {
       "id": "ore_and_shaping",
-      "code": "07.1",
       "title": "Crusher, Rolling, Extruder & Furnace",
       "subtitle": "Core metalworking machines in kinetic and electric variants",
       "summary": "Crush ores for higher yield, roll hot ingots into plates, draw hot rods/wires through an extruder, and smelt cleanly in the Electrical Furnace.",
@@ -63,7 +61,6 @@
     },
     {
       "id": "smelting_and_steel",
-      "code": "07.2",
       "title": "Alloying Smelter & Crucible Furnace",
       "subtitle": "Bronze, solder, and your first batches of steel",
       "summary": "Alloy copper and tin into bronze in the Alloying Smelter, then make early steel from iron and coke in the shaft-blown Crucible Furnace.",
@@ -73,12 +70,12 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Pure iron and copper only get you so far. Bronze unlocks sturdy bearings and early gearboxes, solder builds circuits, and steel unlocks industrial machinery."
+          "text": "Bronze is needed for bearings and gearboxes, solder builds circuits, and steel is the base for heavy machinery."
         },
         {
           "type": "model",
           "id": "crucible_furnace",
-          "caption": "Fig 07.1 - Crucible Furnace. Spin its front blower shaft to push fire temperature up to steelmaking heat."
+          "caption": "Crucible Furnace. Spin its front blower shaft to push fire temperature up to steelmaking heat."
         },
         {
           "type": "subheading",
@@ -117,7 +114,6 @@
     },
     {
       "id": "lathe",
-      "code": "07.3",
       "title": "Lathe & Precision Parts",
       "subtitle": "Turn steel shafts, gears, bearings, gun barrels, and silicon wafers",
       "summary": "The Lathe cuts metal stock into precision parts using a cutting tool. Tungsten carbide cuts twice as fast as steel.",
@@ -137,7 +133,7 @@
         {
           "type": "model",
           "id": "lathe",
-          "caption": "Fig 07.2 - Lathe. Install a steel tool early, then upgrade to Tungsten Carbide for 2x cutting speed."
+          "caption": "Lathe. Install a steel tool early, then upgrade to Tungsten Carbide for 2x cutting speed."
         },
         {
           "type": "bullets",
@@ -163,7 +159,6 @@
     },
     {
       "id": "heavy_assembly_station",
-      "code": "07.4",
       "title": "Heavy Assembly Station",
       "subtitle": "Electric arc welding for frames, pressure vessels, and big machines",
       "summary": "Welds heavy industrial components and machine hulls from plates, parts, and consumable welding rods at 240 V.",
@@ -178,7 +173,7 @@
         {
           "type": "model",
           "id": "heavy_assembly_station",
-          "caption": "Fig 07.3 - Heavy Assembly Station. Wire 240 V to the cabinet sides, load Welding Rods, and select your blueprint."
+          "caption": "Heavy Assembly Station. Wire 240 V to the cabinet sides, load Welding Rods, and select your blueprint."
         },
         {
           "type": "steps",
@@ -203,7 +198,6 @@
     },
     {
       "id": "arc_furnace",
-      "code": "07.5",
       "title": "Electric Arc Furnace",
       "subtitle": "30 kW industrial smelter for high-yield steel, silicon, and carbide",
       "summary": "Draws 30 kW through 3 graphite electrodes to make 8 steel from 8 iron + 1 coke, 12 ingots from 8 ores, raw silicon, and tungsten carbide.",
@@ -213,17 +207,17 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The **Electric Arc Furnace** is a powerhouse industrial smelter. It strikes an electric arc straight through three graphite electrodes, reaching `1800 K` with zero wasted iron."
+          "text": "The **Electric Arc Furnace** strikes an electric arc through three graphite electrodes, reaching `1800 K` without burning off iron as slag."
         },
         {
           "type": "model",
           "id": "arc_furnace",
-          "caption": "Fig 07.4 - Electric Arc Furnace. Feed heavy 240 V power to the transformer and keep 3 Graphite Electrodes loaded."
+          "caption": "Electric Arc Furnace. Feed heavy 240 V power to the transformer and keep 3 Graphite Electrodes loaded."
         },
         {
           "type": "bullets",
           "items": [
-            "**Full-Yield Steel:** Turns `8 Iron + 1 Coke` into `8 Steel` - double the iron yield and quarter the coke of a Crucible Furnace!",
+            "**Full-Yield Steel:** Turns `8 Iron + 1 Coke` into `8 Steel` - double the iron yield and quarter the coke of a Crucible Furnace.",
             "**1.5x Ore Smelting:** Gets `12 Ingots` out of `8` raw or crushed ores.",
             "**Advanced Materials:** Smelts **Raw Silicon** (quartz + coke), **Tungsten Carbide** (tungsten trioxide + coke), and **Calcium Carbide** (calcite/dripstone + coke for bright miner's lamps)."
           ]
@@ -232,7 +226,7 @@
           "type": "callout",
           "kind": "caution",
           "title": "Size Your Power Feed for 30 kW",
-          "text": "At `240 V`, the Arc Furnace pulls `125 A`. Feed it directly from an [Alternator](motors_and_alternator) or [Steam Turbine](steam_turbine) over copper cables with a `150 A` fuse - thin lines will melt!"
+          "text": "At `240 V`, the Arc Furnace pulls `125 A`. Feed it directly from an [Alternator](motors_and_alternator) or [Steam Turbine](steam_turbine) over copper cables with a `150 A` fuse, or thin lines will melt."
         },
         {
           "type": "specs",
@@ -247,7 +241,6 @@
     },
     {
       "id": "diamond_press",
-      "code": "07.6",
       "title": "Diamond Press",
       "subtitle": "Synthesize real diamonds from coke under extreme heat and pressure",
       "summary": "Turns 4 Coke into 1 Diamond in 3 minutes by combining 8 kW electric heat with a 3.2+ rev/s, 250 N m shaft simultaneously.",
@@ -262,7 +255,7 @@
         {
           "type": "model",
           "id": "diamond_press",
-          "caption": "Fig 07.5 - Diamond Press. Requires both 240 V electric heating AND continuous high-torque shaft power at the same time."
+          "caption": "Diamond Press. Requires both 240 V electric heating and continuous high-torque shaft power at the same time."
         },
         {
           "type": "steps",

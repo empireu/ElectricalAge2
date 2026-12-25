@@ -1,13 +1,11 @@
 {
   "id": "farming",
-  "code": "13",
   "title": "Farming",
   "subtitle": "Chemical fertilizer, irrigated sprinklers, and rotary crop harvesters",
   "icon": "harvester",
   "pages": [
     {
       "id": "fertilizer_and_sprinkler",
-      "code": "13.1",
       "title": "Fertilizer Plant & Sprinkler",
       "subtitle": "Irrigate 11x11 fields and grow crops three times faster",
       "summary": "Make Fertilizer from hydrogen and dilute sulfuric acid at 4 kW, then feed water and fertilizer to Sprinklers for 3x crop growth.",
@@ -22,7 +20,7 @@
         {
           "type": "model",
           "id": "fertilizer_plant",
-          "caption": "Fig 13.1 - Fertilizer Plant. Wire 240 V on the sides and pipe Hydrogen + Dilute Sulfuric Acid in."
+          "caption": "Fertilizer Plant. Wire 240 V on the sides and pipe Hydrogen + Dilute Sulfuric Acid in."
         },
         {
           "type": "subheading",
@@ -30,7 +28,7 @@
         },
         {
           "type": "paragraph",
-          "text": "Pipe water from a [Centrifugal Pump](centrifugal_pump) into a **Sprinkler** to keep an `11x11` field permanently hydrated. Load **Fertilizer** into the sprinkler and every crop in range grows **three times faster**!"
+          "text": "Pipe water from a [Centrifugal Pump](centrifugal_pump) into a **Sprinkler** to keep an `11x11` field permanently hydrated. Load **Fertilizer** into the sprinkler and crops in range grow **three times faster**."
         },
         {
           "type": "specs",
@@ -54,7 +52,6 @@
     },
     {
       "id": "harvester",
-      "code": "13.2",
       "title": "Harvester",
       "subtitle": "Shaft-driven rotary boom that cuts and replants ripe crops automatically",
       "summary": "Sweeps a 5.5-block circular field, harvests ripe crops, replants them automatically, and outputs the harvest on its right side.",
@@ -69,7 +66,7 @@
         {
           "type": "model",
           "id": "harvester",
-          "caption": "Fig 13.2 - Harvester. Keep the air space above your crops clear so the boom sweeps freely."
+          "caption": "Harvester. Keep the air space above your crops clear so the boom sweeps freely."
         },
         {
           "type": "callout",

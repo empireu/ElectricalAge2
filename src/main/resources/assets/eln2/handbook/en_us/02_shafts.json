@@ -1,13 +1,11 @@
 {
   "id": "shafts",
-  "code": "02",
   "title": "Shafts & Kinetics",
   "subtitle": "Torque, shaft speed, drivetrains, flywheels, and motors",
   "icon": "iron_gearbox_4",
   "pages": [
     {
       "id": "shaft_basics",
-      "code": "02.1",
       "title": "Torque, Speed & Power",
       "subtitle": "How mechanical rotation moves work across your factory",
       "summary": "Mechanical power equals torque times angular speed. Compare every kinetic power source from Hand Crank to Steam Turbine.",
@@ -26,12 +24,12 @@
         {
           "type": "schematic",
           "id": "kinetic_drivetrain",
-          "caption": "Fig 02.1 - Typical mechanical power chain: source, speed/torque conversion, energy smoothing, and signal-controlled clutch."
+          "caption": "Typical mechanical power chain: source, speed/torque conversion, energy smoothing, and signal-controlled clutch."
         },
         {
           "type": "specs",
           "id": "power_sources",
-          "title": "Mechanical Power Sources at a Glance"
+          "title": "Mechanical Power Sources"
         },
         {
           "type": "callout",
@@ -47,7 +45,6 @@
     },
     {
       "id": "joints_and_gearboxes",
-      "code": "02.2",
       "title": "Joints, Gearboxes & Clutches",
       "subtitle": "Routing shafts, trading speed for torque, and switching loads",
       "summary": "Connect distant machines with iron joints, change speed/torque ratios with 1:2 and 1:4 gearboxes, and gate shafts with friction clutches.",
@@ -107,7 +104,6 @@
     },
     {
       "id": "flywheels",
-      "code": "02.3",
       "title": "Iron & Steel Flywheels",
       "subtitle": "Store kinetic energy and smooth out jerky loads",
       "summary": "Flywheels hold massive rotational energy in a one-ton spinning wheel. Steel flywheels safely store 3.6x more energy than iron.",
@@ -122,7 +118,7 @@
         {
           "type": "model",
           "id": "flywheels",
-          "caption": "Fig 02.2 - Iron Flywheel (left) and Steel Flywheel (right). Inline shaft ports sit at Front and Back."
+          "caption": "Iron Flywheel (left) and Steel Flywheel (right). Inline shaft ports sit at Front and Back."
         },
         {
           "type": "callout",
@@ -133,7 +129,7 @@
         {
           "type": "plot",
           "id": "flywheel_energy",
-          "caption": "Fig 02.3 - Stored kinetic energy vs shaft speed. Notice how steel safely unlocks more than 3.6x the storage of iron."
+          "caption": "Stored kinetic energy vs shaft speed. Steel holds more than 3.6x the energy of iron before bursting."
         },
         {
           "type": "specs",
@@ -148,7 +144,6 @@
     },
     {
       "id": "hand_crank_and_renewables",
-      "code": "02.4",
       "title": "Hand Crank, Water Wheel & Wind",
       "subtitle": "Fuel-free mechanical power for early and remote sites",
       "summary": "Turn machines by hand, harness flowing or falling water with a Water Wheel, or catch storms with a Basic Wind Turbine.",
@@ -163,7 +158,7 @@
         {
           "type": "model",
           "id": "water_wheel",
-          "caption": "Fig 02.4 - Water Wheel. High torque at very low speed; pair it with 1:4 gearboxes to run fast workshop machines."
+          "caption": "Water Wheel. High torque at very low speed; pair it with 1:4 gearboxes to run fast workshop machines."
         },
         {
           "type": "bullets",
@@ -176,7 +171,7 @@
         {
           "type": "model",
           "id": "wind_turbine",
-          "caption": "Fig 02.5 - Basic Wind Turbine. Give the rotor plenty of clear air."
+          "caption": "Basic Wind Turbine. Give the rotor plenty of clear air."
         },
         {
           "type": "specs",
@@ -191,7 +186,6 @@
     },
     {
       "id": "motors_and_alternator",
-      "code": "02.5",
       "title": "Motors & Alternator",
       "subtitle": "Turn rotation into electricity and electricity back into rotation",
       "summary": "Basic DC Motor for early shafts, Alternator for rock-steady 240 V generation, and Variable-Speed Motor for factory halls.",
@@ -206,7 +200,7 @@
         {
           "type": "model",
           "id": "motors_and_alternator",
-          "caption": "Fig 02.6 - Left to right: Basic DC Motor, Alternator, and Variable-Speed Motor."
+          "caption": "Left to right: Basic DC Motor, Alternator, and Variable-Speed Motor."
         },
         {
           "type": "subheading",
@@ -215,8 +209,8 @@
         {
           "type": "bullets",
           "items": [
-            "**Basic DC Motor:** Works both ways! Feed it electricity to spin a shaft, or spin its shaft to make electricity. Great for early builds, but it burns out quickly under heavy multi-kilowatt loads.",
-            "**Alternator:** Your real industrial generator. Holds your chosen voltage (default `240 V`, tunable up to `400 V`) steady even as factory loads jump on and off. Easily carries a `40 kW` [Diesel Engine](diesel_engine) or half of a `200 kW` [Steam Turbine](steam_turbine).",
+            "**Basic DC Motor:** Works both ways. Feed it electricity to spin a shaft, or spin its shaft to make electricity. Good for early builds, but it burns out quickly under heavy multi-kilowatt loads.",
+            "**Alternator:** Regulated industrial generator. Holds your chosen voltage (default `240 V`, tunable up to `400 V`) steady even as factory loads change. Easily carries a `40 kW` [Diesel Engine](diesel_engine) or half of a `200 kW` [Steam Turbine](steam_turbine).",
             "**Variable-Speed Motor:** A `45 kW` solid-state drive that holds an exact shaft speed regardless of load. One motor can drive an entire hall of belts, lathes, and pumps."
           ]
         },

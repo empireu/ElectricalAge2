@@ -71,19 +71,14 @@ class HandbookJeiButtonWidget(
                 HandbookTheme.ACCENT
             }
 
-            val border = if (hovered) {
-                0xFF7CB4E8.toInt()
-            }
-            else {
-                HandbookTheme.ACCENT_HOVER
-            }
+            val border = HandbookTheme.ACCENT_HOVER
 
             HandbookGraphics.drawFramedBox(guiGraphics, 0, 0, width, height, fill, border)
             HandbookGraphics.drawBookGlyph(guiGraphics, 4, (height - 14) / 2, hovered)
 
             val font = Minecraft.getInstance().font
             val textX = 21 + (width - 24 - font.width(label)) / 2
-            guiGraphics.drawString(font, label, textX, (height - 8) / 2, HandbookTheme.HEADER_TEXT, false)
+            guiGraphics.drawString(font, label, textX, (height - 8) / 2, HandbookTheme.HEADER_ON_ACCENT, false)
         }
         else {
             val fill = if (hovered) {
@@ -111,7 +106,7 @@ class HandbookJeiButtonWidget(
         }
 
         tooltip.add(Component.translatable("jei.$MODID.handbook.open_button").withStyle(ChatFormatting.GOLD))
-        tooltip.add(Component.literal("${page.code} ${page.title}").withStyle(ChatFormatting.WHITE))
+        tooltip.add(Component.literal(page.title).withStyle(ChatFormatting.WHITE))
         tooltip.add(Component.literal(page.sectionTitle).withStyle(ChatFormatting.GRAY))
     }
 
@@ -222,22 +217,18 @@ class HandbookJeiCategory(guiHelper: IGuiHelper) : IRecipeCategory<HandbookJeiEn
         guiGraphics.fill(1, 29, WIDTH - 1, 30, HandbookTheme.PAPER_RULE_STRONG)
         HandbookGraphics.drawFramedBox(guiGraphics, 5, 6, 18, 18, HandbookTheme.PAPER_CARD, HandbookTheme.PAPER_RULE_STRONG)
 
-        val codeBadge = "SEC ${recipe.page.code}"
-        val codeW = (font.width(codeBadge) * 0.72f).toInt() + 6
-        guiGraphics.fill(27, 5, 27 + codeW, 14, HandbookTheme.ACCENT)
         HandbookGraphics.drawScaledText(
             guiGraphics,
             font,
-            codeBadge,
-            27.0f + codeW * 0.5f,
-            7.0f,
-            0.72f,
-            HandbookTheme.HEADER_TEXT,
-            centered = true
+            recipe.page.sectionTitle,
+            27.0f,
+            6.0f,
+            0.76f,
+            HandbookTheme.INK_SECONDARY
         )
 
         val title = trimBoldText(recipe.page.title, WIDTH - 34)
-        guiGraphics.drawString(font, Component.literal(title).withStyle(ChatFormatting.BOLD), 27, 17, HandbookTheme.INK_PRIMARY, false)
+        guiGraphics.drawString(font, Component.literal(title).withStyle(ChatFormatting.BOLD), 27, 16, HandbookTheme.INK_PRIMARY, false)
 
         val summaryLines = font.split(Component.literal(recipe.page.summary), WIDTH - 14).take(4)
         var lineY = 34
@@ -350,7 +341,7 @@ class HandbookRecipeDecorator<T : Recipe<*>>(
             ?: return
 
         tooltip.add(Component.translatable("jei.$MODID.handbook.open_button").withStyle(ChatFormatting.GOLD))
-        tooltip.add(Component.literal("${page.code} ${page.title}").withStyle(ChatFormatting.WHITE))
+        tooltip.add(Component.literal(page.title).withStyle(ChatFormatting.WHITE))
         tooltip.add(Component.literal(page.sectionTitle).withStyle(ChatFormatting.GRAY))
     }
 

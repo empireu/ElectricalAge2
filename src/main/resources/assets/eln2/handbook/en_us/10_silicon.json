@@ -1,13 +1,11 @@
 {
   "id": "silicon",
-  "code": "10",
   "title": "Silicon & Electronics",
   "subtitle": "Semiconductor purification, crystal pulling, wafers, circuits, and MOSFETs",
   "icon": "power_mosfet",
   "pages": [
     {
       "id": "silicon_pipeline",
-      "code": "10.1",
       "title": "From Quartz to Power Modules",
       "subtitle": "The complete semiconductor chain from arc-furnace silicon to MOSFETs",
       "summary": "Purify metallurgical silicon via trichlorosilane gas distillation, grow polysilicon, pull single crystals, slice wafers, and fabricate MOSFETs.",
@@ -22,7 +20,7 @@
         {
           "type": "schematic",
           "id": "silicon_refinement",
-          "caption": "Fig 10.1 - Complete silicon purification and fabrication pipeline. Notice the HCl recycle line from the CA Furnace back to the Stirred Reactor."
+          "caption": "Silicon purification and fabrication pipeline. The HCl output from the CA Furnace feeds back to the Stirred Reactor."
         },
         {
           "type": "steps",
@@ -31,7 +29,7 @@
             "Melt **Quartz + Coke** in the [Electric Arc Furnace](arc_furnace) for **Raw Silicon**.",
             "Burn **Hydrogen + Chlorine** in a [Stirred Reactor](stirred_reactor) to make **HCl**, then react Raw Silicon with HCl to produce liquid **Crude Trichlorosilane**.",
             "Distill Crude Trichlorosilane in [Distillation Modules](distillation_modules) to remove impurities.",
-            "Deposit ultra-pure **Polysilicon** in the [Controlled Atmosphere Furnace](controlled_atmosphere_furnace) (pipe its returned HCl back to Step 2!).",
+            "Deposit ultra-pure **Polysilicon** in the [Controlled Atmosphere Furnace](controlled_atmosphere_furnace) (pipe its returned HCl back to Step 2).",
             "Melt Polysilicon in the [Crystal Puller](crystal_puller) for `2 minutes` straight to grow a single **Silicon Boule**.",
             "Slice the boule on a [Lathe](lathe) with a diamond saw, clean with lye, and dope/pattern wafers into diodes, solar cells, and [Power MOSFETs](wafers_and_circuits)."
           ]
@@ -44,7 +42,6 @@
     },
     {
       "id": "controlled_atmosphere_furnace",
-      "code": "10.2",
       "title": "Controlled Atmosphere Furnace",
       "subtitle": "Chemical vapor deposition of pure polysilicon and wafer oxidation",
       "summary": "Electrically heated 8 kW gas-treating furnace that grows pure polysilicon from distilled trichlorosilane and returns reusable HCl.",
@@ -59,7 +56,7 @@
         {
           "type": "model",
           "id": "controlled_atmosphere_furnace",
-          "caption": "Fig 10.2 - Controlled Atmosphere Furnace. Wire 240 V on Left/Right, control signal in front, and gas pipes for supply and HCl return."
+          "caption": "Controlled Atmosphere Furnace. Wire 240 V on Left/Right, control signal in front, and gas pipes for supply and HCl return."
         },
         {
           "type": "callout",
@@ -80,7 +77,6 @@
     },
     {
       "id": "crystal_puller",
-      "code": "10.3",
       "title": "Crystal Puller",
       "subtitle": "Czochralski single-crystal silicon furnace - never let power blink",
       "summary": "Melts polysilicon and pulls a single Silicon Boule over 2 minutes at ~7 kW. A power interruption over 2 seconds ruins the crystal.",
@@ -95,13 +91,13 @@
         {
           "type": "model",
           "id": "crystal_puller",
-          "caption": "Fig 10.3 - Crystal Puller. Draws ~7 kW continuously for 2 minutes; wire 240 V to Left (+) and Right (-)."
+          "caption": "Crystal Puller. Draws ~7 kW continuously for 2 minutes; wire 240 V to Left (+) and Right (-)."
         },
         {
           "type": "callout",
           "kind": "warning",
           "title": "2-Second Power Failure Ruins the Crystal",
-          "text": "The puller must hold molten temperature continuously for `2 full minutes`. If power drops for more than **2 seconds**, the melt freezes unevenly and your polysilicon batch is lost! Put a [Lead-Acid Battery](batteries_and_converters) bank or dedicated generator on its line."
+          "text": "The puller must hold molten temperature continuously for `2 full minutes`. If power drops for more than **2 seconds**, the melt freezes unevenly and your polysilicon batch is lost. Put a [Lead-Acid Battery](batteries_and_converters) bank or dedicated generator on its line."
         },
         {
           "type": "specs",
@@ -116,7 +112,6 @@
     },
     {
       "id": "wafers_and_circuits",
-      "code": "10.4",
       "title": "Wafers, Circuits & MOSFETs",
       "subtitle": "From vacuum-tube control units to solid-state power modules",
       "summary": "Build Primitive Circuits and Control Units for mid-game automation, then fabricate Silicon Wafers, Power MOSFETs, and Power Modules for endgame tech.",

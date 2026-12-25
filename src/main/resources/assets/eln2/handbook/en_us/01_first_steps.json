@@ -1,15 +1,13 @@
 {
   "id": "first_steps",
-  "code": "01",
   "title": "First Steps",
   "subtitle": "How Electrical Age works and how to build your first workshop",
   "icon": "handbook",
   "pages": [
     {
       "id": "welcome",
-      "code": "01.1",
       "title": "Welcome to Electrical Age",
-      "subtitle": "Real physics, real limits, and how to use this manual",
+      "subtitle": "How Electrical Age works and how to use this handbook",
       "summary": "Overview of ELN2's physical simulation, progression roadmap, and handbook shortcuts.",
       "icon": "handbook",
       "items": ["handbook"],
@@ -21,12 +19,12 @@
         },
         {
           "type": "paragraph",
-          "text": "That makes building factories deeply rewarding. It also means machines break, melt, or explode when you push them past their limits."
+          "text": "Machines break, melt, or explode when you push them past their limits."
         },
         {
           "type": "schematic",
           "id": "progression_roadmap",
-          "caption": "Fig 01.1 - Main progression path from hand-cranked machines to steam turbines, silicon chips, and endgame gear."
+          "caption": "Main progression path from hand-cranked machines to steam turbines, silicon chips, and endgame gear."
         },
         {
           "type": "subheading",
@@ -36,16 +34,16 @@
           "type": "bullets",
           "items": [
             "**Search anytime:** Click the search bar or press `/` to find any machine, fluid, or problem.",
-            "**Inspect in the world:** Hold the Handbook and **Shift+Right-Click** any placed machine or part to jump straight to its page, or press `H` while looking at it.",
-            "**Jump from JEI:** Click the book button on any JEI recipe or crafting screen to open the matching manual page. Press `Esc` to return right back to JEI.",
-            "**Live numbers:** Every spec table and graph in this manual reads real game values and uses your chosen unit system."
+            "**Inspect in the world:** Hold the Handbook and **Shift+Right-Click** any placed machine or part to open its page, or press `H` while looking at it.",
+            "**Jump from JEI:** Click the book button on any JEI recipe or crafting screen to open the matching page. Press `Esc` to return to JEI.",
+            "**Units:** Tables and graphs follow your unit settings (`/eln2 units`)."
           ]
         },
         {
           "type": "callout",
           "kind": "note",
           "title": "Look at Machines While Building",
-          "text": "Point your crosshair at any placed machine (with Jade/WAILA or the hover readout) to see its live temperature, voltage, shaft speed, and what it is missing."
+          "text": "Point your crosshair at any placed machine to see its temperature, voltage, shaft speed, and what it is missing."
         },
         {
           "type": "related",
@@ -55,7 +53,6 @@
     },
     {
       "id": "getting_started",
-      "code": "01.2",
       "title": "Your First Workshop",
       "subtitle": "From a hand crank to your first copper wires and power",
       "summary": "Step-by-step early progression: crusher, hot rolling, wire drawing, early power, and first steel.",
@@ -104,7 +101,6 @@
     },
     {
       "id": "hand_tools",
-      "code": "01.3",
       "title": "Wrench, Screwdriver & Pliers",
       "subtitle": "Essential workshop hand tools for wiring, tuning, and repairs",
       "summary": "How to rotate parts with the Wrench, tune knobs with the Screwdriver, and cut cables with Grid Pliers.",
@@ -137,7 +133,7 @@
           "items": [
             "**Right-click in air** to open the numeric value screen and type an exact setting.",
             "**Shift+Right-click** a machine or signal knob to apply your stored value.",
-            "**Shift+Scroll** while looking at a knob to nudge its setting up or down live in the world."
+            "**Shift+Scroll** while looking at a knob to adjust its setting directly."
           ]
         },
         {

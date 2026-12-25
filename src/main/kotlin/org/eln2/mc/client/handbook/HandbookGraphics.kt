@@ -15,60 +15,59 @@ import kotlin.math.max
 import kotlin.math.sin
 
 object HandbookTheme {
-    const val DESK_OVERLAY = 0xA811161C.toInt()
-    const val BINDER_OUTER = 0xFF232A32.toInt()
-    const val BINDER_BEVEL = 0xFF475463.toInt()
-    const val BINDER_INNER = 0xFF2D3640.toInt()
-    const val HEADER_BAR = 0xFF252D36.toInt()
-    const val HEADER_RULE = 0xFF3D4B59.toInt()
-    const val HEADER_TEXT = 0xFFF1F4F7.toInt()
-    const val HEADER_MUTED = 0xFFAAB6C2.toInt()
+    const val DESK_OVERLAY = 0x9C141413.toInt()
+    const val BINDER_OUTER = 0xFF47443E.toInt()
+    const val BINDER_BEVEL = 0xFF6E6A61.toInt()
+    const val BINDER_INNER = 0xFF8C877C.toInt()
+    const val HEADER_BAR = 0xFFE4E0D6.toInt()
+    const val HEADER_RULE = 0xFFB8B2A4.toInt()
+    const val HEADER_TEXT = 0xFF1F2226.toInt()
+    const val HEADER_ON_ACCENT = 0xFFF7F5EF.toInt()
 
-    const val SIDEBAR_BG = 0xFFE5E8EC.toInt()
-    const val SIDEBAR_HOVER = 0xFFD9DFE6.toInt()
-    const val SIDEBAR_ACTIVE = 0xFFD0DFEE.toInt()
-    const val SIDEBAR_DIVIDER = 0xFFB8C1CC.toInt()
-    const val SIDEBAR_SECTION_BG = 0xFFDCE1E7.toInt()
+    const val SIDEBAR_BG = 0xFFEDEAE2.toInt()
+    const val SIDEBAR_HOVER = 0xFFE2DED4.toInt()
+    const val SIDEBAR_ACTIVE = 0xFFDCE6F0.toInt()
+    const val SIDEBAR_DIVIDER = 0xFFC5C0B4.toInt()
+    const val SIDEBAR_SECTION_BG = 0xFFE5E1D7.toInt()
 
     const val PAPER_BG = 0xFFF7F5EF.toInt()
-    const val PAPER_BAND = 0xFFEDEAE1.toInt()
+    const val PAPER_BAND = 0xFFEEEBE3.toInt()
     const val PAPER_CARD = 0xFFFFFFFF.toInt()
-    const val PAPER_CARD_ALT = 0xFFF2EFE7.toInt()
-    const val PAPER_RULE = 0xFFD6D2C7.toInt()
-    const val PAPER_RULE_STRONG = 0xFFB7B2A5.toInt()
+    const val PAPER_CARD_ALT = 0xFFF3F1EA.toInt()
+    const val PAPER_RULE = 0xFFD8D4C9.toInt()
+    const val PAPER_RULE_STRONG = 0xFFB5B0A3.toInt()
 
-    const val INK_PRIMARY = 0xFF1D2228.toInt()
-    const val INK_SECONDARY = 0xFF4F5A66.toInt()
-    const val INK_MUTED = 0xFF6E7985.toInt()
-    const val CODE_BG = 0xFFE6E3DA.toInt()
-    const val CODE_INK = 0xFF1F3B5C.toInt()
+    const val INK_PRIMARY = 0xFF1F2226.toInt()
+    const val INK_SECONDARY = 0xFF525860.toInt()
+    const val INK_MUTED = 0xFF72777E.toInt()
+    const val CODE_BG = 0xFFE9E6DD.toInt()
+    const val CODE_INK = 0xFF283A4C.toInt()
 
-    const val ACCENT = 0xFF1D5D9B.toInt()
-    const val ACCENT_HOVER = 0xFF12416E.toInt()
-    const val ACCENT_SOFT = 0xFFE4EFFA.toInt()
-    const val ACCENT_BORDER = 0xFFA2C4E6.toInt()
+    const val ACCENT = 0xFF26547C.toInt()
+    const val ACCENT_HOVER = 0xFF1B3F60.toInt()
+    const val ACCENT_SOFT = 0xFFE4EDF5.toInt()
+    const val ACCENT_BORDER = 0xFF9AB6CF.toInt()
 
-    const val BUTTON_BG = 0xFFECEAE2.toInt()
-    const val BUTTON_HOVER = 0xFFDDE7F2.toInt()
-    const val BUTTON_BORDER = 0xFFB0B7C0.toInt()
-    const val BUTTON_DARK_BG = 0xFF333F4C.toInt()
-    const val BUTTON_DARK_HOVER = 0xFF435364.toInt()
-    const val BUTTON_DARK_BORDER = 0xFF56687A.toInt()
+    const val BUTTON_BG = 0xFFF3F1EA.toInt()
+    const val BUTTON_HOVER = 0xFFE4EDF5.toInt()
+    const val BUTTON_BORDER = 0xFFB5B0A3.toInt()
+    const val BUTTON_DISABLED_BG = 0xFFE6E2D8.toInt()
+    const val BUTTON_DISABLED_BORDER = 0xFFCCC7BA.toInt()
+    const val BUTTON_DISABLED_TEXT = 0xFF9A9589.toInt()
 
-    const val VIEWPORT_BG = 0xFF1B2632.toInt()
-    const val VIEWPORT_GRID = 0xFF243445.toInt()
-    const val VIEWPORT_GRID_MAJOR = 0xFF2D4156.toInt()
-    const val VIEWPORT_BORDER = 0xFF435B73.toInt()
-    const val VIEWPORT_HUD_BG = 0xCC131B24.toInt()
-    const val VIEWPORT_HUD_HOVER = 0xE6263A4E.toInt()
-    const val VIEWPORT_HUD_TEXT = 0xFFE8EFF6.toInt()
+    const val VIEWPORT_BG = 0xFFECEAE2.toInt()
+    const val VIEWPORT_GRID = 0xFFE2DFD5.toInt()
+    const val VIEWPORT_GRID_MAJOR = 0xFFD8D4C8.toInt()
+    const val VIEWPORT_BORDER = 0xFFB5B0A3.toInt()
+    const val VIEWPORT_TAG_BG = 0xF2FAF9F5.toInt()
+    const val VIEWPORT_TAG_HOVER = 0xFFFFFFFF.toInt()
 
     const val SCHEMATIC_BG = 0xFFFAF9F5.toInt()
     const val SCHEMATIC_GRID = 0xFFEEECE4.toInt()
 
-    const val SCROLL_TRACK = 0xFFE2DFD6.toInt()
-    const val SCROLL_THUMB = 0xFFA6AEB8.toInt()
-    const val SCROLL_THUMB_ACTIVE = 0xFF6E7D8C.toInt()
+    const val SCROLL_TRACK = 0xFFE4E0D6.toInt()
+    const val SCROLL_THUMB = 0xFFAFA99D.toInt()
+    const val SCROLL_THUMB_ACTIVE = 0xFF7C776C.toInt()
 }
 
 object HandbookGraphics {
@@ -129,48 +128,6 @@ object HandbookGraphics {
             graphics.fill(x, gy, x + width, gy + 1, color)
             gy += minorSpacing
             stepY++
-        }
-    }
-
-    fun drawCornerBrackets(
-        graphics: GuiGraphics,
-        x: Int,
-        y: Int,
-        width: Int,
-        height: Int,
-        arm: Int,
-        color: Int
-    ) {
-        graphics.fill(x, y, x + arm, y + 1, color)
-        graphics.fill(x, y, x + 1, y + arm, color)
-        graphics.fill(x + width - arm, y, x + width, y + 1, color)
-        graphics.fill(x + width - 1, y, x + width, y + arm, color)
-        graphics.fill(x, y + height - 1, x + arm, y + height, color)
-        graphics.fill(x, y + height - arm, x + 1, y + height, color)
-        graphics.fill(x + width - arm, y + height - 1, x + width, y + height, color)
-        graphics.fill(x + width - 1, y + height - arm, x + width, y + height, color)
-    }
-
-    fun drawHazardBar(
-        graphics: GuiGraphics,
-        x: Int,
-        y: Int,
-        width: Int,
-        height: Int,
-        primaryColor: Int,
-        stripeColor: Int
-    ) {
-        graphics.fill(x, y, x + width, y + height, primaryColor)
-
-        var row = 0
-
-        while (row < height) {
-            if ((row / 4) % 2 == 1) {
-                val endY = minOf(y + row + 2, y + height)
-                graphics.fill(x, y + row, x + width, endY, stripeColor)
-            }
-
-            row += 2
         }
     }
 
@@ -328,12 +285,12 @@ object HandbookGraphics {
             HandbookTheme.ACCENT
         }
         else {
-            0xFF335577.toInt()
+            0xFF3E5C78.toInt()
         }
 
-        val spine = 0xFF1D334A.toInt()
+        val spine = 0xFF273B4F.toInt()
         val page = 0xFFF7F5EF.toInt()
-        val mark = 0xFFE09F24.toInt()
+        val mark = 0xFFC28B2A.toInt()
 
         graphics.fill(x + 1, y + 1, x + 13, y + 13, spine)
         graphics.fill(x + 3, y + 1, x + 13, y + 11, cover)

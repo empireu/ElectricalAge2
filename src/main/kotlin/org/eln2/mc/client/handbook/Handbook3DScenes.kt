@@ -92,7 +92,7 @@ object Handbook3DScenes {
                 ),
                 callouts = listOf(
                     HandbookPortCallout(0.5f, 3.0f, -1.5f, HandbookDomain.Fluid, "Steam Out", "Top center port outputs high-pressure steam"),
-                    HandbookPortCallout(0.5f, 0.5f, -4.0f, HandbookDomain.Fluid, "Water In", "Back port takes feedwater (keep full!)"),
+                    HandbookPortCallout(0.5f, 0.5f, -4.0f, HandbookDomain.Fluid, "Water In", "Back port takes feedwater"),
                     HandbookPortCallout(-1.0f, 0.5f, -1.5f, HandbookDomain.Thermal, "Burners L", "Place up to 4 Fuel Burners along this side"),
                     HandbookPortCallout(2.0f, 0.5f, -1.5f, HandbookDomain.Thermal, "Burners R", "Place up to 4 Fuel Burners along this side"),
                     HandbookPortCallout(0.5f, 0.6f, 1.0f, HandbookDomain.Signal, "Comparator", "Redstone comparator reads water level at front")
@@ -271,7 +271,7 @@ object Handbook3DScenes {
                     HandbookPortCallout(-0.5f, 0.5f, 0.5f, HandbookDomain.Thermal, "Fuel Burner", "Heats the base block to boil crude oil"),
                     HandbookPortCallout(0.5f, 0.5f, 1.0f, HandbookDomain.Fluid, "Base", "Crude oil in; heavy residue/bitumen drains here"),
                     HandbookPortCallout(0.5f, 2.5f, 1.0f, HandbookDomain.Fluid, "3+ Trays", "Side cuts: lube oil, diesel, kerosene"),
-                    HandbookPortCallout(0.5f, 4.5f, 1.0f, HandbookDomain.Fluid, "Condenser", "Naphtha out sides; gas MUST leave at top"),
+                    HandbookPortCallout(0.5f, 4.5f, 1.0f, HandbookDomain.Fluid, "Condenser", "Naphtha out sides; gas must leave at top"),
                     HandbookPortCallout(1.8f, 4.5f, 0.5f, HandbookDomain.Thermal, "Cooling Fan", "Keeps top condenser cool for steady output")
                 ),
                 center = Vector3f(0.5f, 2.5f, 0.5f),
@@ -869,7 +869,7 @@ object Handbook3DScenes {
                     partial({ FlwModels.VULCANIZING_AUTOCLAVE_INCANDESCENT }, r = 1.0f, g = 0.45f, b = 0.15f)
                 ),
                 callouts = listOf(
-                    HandbookPortCallout(0.5f, 0.5f, -0.6f, HandbookDomain.Thermal, "Thermal In", "Rear heat port; stay in temperature band!"),
+                    HandbookPortCallout(0.5f, 0.5f, -0.6f, HandbookDomain.Thermal, "Thermal In", "Rear heat port; stay in recipe temperature band"),
                     HandbookPortCallout(0.5f, 0.6f, 1.0f, HandbookDomain.Item, "Chamber", "Cures rubber, Bakelite, and circuit boards")
                 ),
                 center = Vector3f(0.5f, 0.6f, 0.2f),

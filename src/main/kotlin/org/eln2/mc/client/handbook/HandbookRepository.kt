@@ -164,19 +164,19 @@ object HandbookRepository : ResourceManagerReloadListener, HandbookItemLookup {
         }
 
         val terms = trimmed.split(Regex("\\s+")).filter { it.isNotEmpty() }
-        val scored = ArrayList<Pair<Int, HandbookPage>>()
+        val scored = ArrayList<Triple<Int, Int, HandbookPage>>()
 
-        for (page in document.allPages) {
+        document.allPages.forEachIndexed { index, page ->
             val score = scorePage(page, trimmed, terms)
 
             if (score > 0) {
-                scored.add(score to page)
+                scored.add(Triple(score, index, page))
             }
         }
 
-        scored.sortWith(compareByDescending<Pair<Int, HandbookPage>> { it.first }.thenBy { it.second.code })
+        scored.sortWith(compareByDescending<Triple<Int, Int, HandbookPage>> { it.first }.thenBy { it.second })
 
-        return scored.map { it.second }
+        return scored.map { it.third }
     }
 
     private fun scorePage(page: HandbookPage, fullQuery: String, terms: List<String>): Int {
@@ -391,7 +391,6 @@ object HandbookRepository : ResourceManagerReloadListener, HandbookItemLookup {
 
     private fun parseDocument(manifest: JsonObject, loadSection: (String) -> JsonObject): HandbookDocument {
         val title = manifest.get("title").asString
-        val edition = manifest.get("edition")?.asString ?: "REV 2"
         val sections = ArrayList<HandbookSection>()
 
         for (entry in manifest.getAsJsonArray("sections")) {
@@ -402,12 +401,11 @@ object HandbookRepository : ResourceManagerReloadListener, HandbookItemLookup {
 
         LOG.info("Loaded handbook '{}' with {} sections and {} pages", title, sections.size, sections.sumOf { it.pages.size })
 
-        return HandbookDocument(title, edition, sections)
+        return HandbookDocument(title, sections)
     }
 
     private fun parseSection(json: JsonObject): HandbookSection {
         val id = json.get("id").asString
-        val code = json.get("code").asString
         val title = json.get("title").asString
         val subtitle = json.get("subtitle")?.asString ?: ""
         val icon = json.get("icon")?.asString
@@ -417,12 +415,11 @@ object HandbookRepository : ResourceManagerReloadListener, HandbookItemLookup {
             pages.add(parsePage(element.asJsonObject, id, title))
         }
 
-        return HandbookSection(id, code, title, subtitle, icon, pages)
+        return HandbookSection(id, title, subtitle, icon, pages)
     }
 
     private fun parsePage(json: JsonObject, sectionId: String, sectionTitle: String): HandbookPage {
         val id = json.get("id").asString
-        val code = json.get("code").asString
         val title = json.get("title").asString
         val subtitle = json.get("subtitle")?.asString ?: ""
         val summary = json.get("summary").asString
@@ -437,7 +434,6 @@ object HandbookRepository : ResourceManagerReloadListener, HandbookItemLookup {
 
         return HandbookPage(
             id = id,
-            code = code,
             sectionId = sectionId,
             sectionTitle = sectionTitle,
             title = title,

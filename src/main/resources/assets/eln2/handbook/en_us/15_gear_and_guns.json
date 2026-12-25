@@ -1,13 +1,11 @@
 {
   "id": "gear_and_guns",
-  "code": "15",
   "title": "Gear & Weapons",
   "subtitle": "Power cells, electric tools, wearables, tesla coils, transporters, and railguns",
   "icon": "railgun",
   "pages": [
     {
       "id": "power_cells_and_tools",
-      "code": "15.1",
       "title": "Power Cells, Drill, Chainsaw & Light",
       "subtitle": "Portable electric tools that draw charge straight from your inventory",
       "summary": "Charge Lead-Acid Power Cells in a Power Cell Charger to run the Electric Drill, Chainsaw, Flashlight, Exoskeleton, and electric guns.",
@@ -30,7 +28,7 @@
           "items": [
             "**Power Cell Charger:** Wire `240 V` to its Left (`+`) and Right (`-`) sides and drop drained Power Cells inside to recharge them.",
             "**Electric Drill:** Tears through stone and ore fast. Switch between `1x1`, `3x3`, and `5x5` mining modes (bigger areas draw `2x` power).",
-            "**Chainsaw:** Cuts down an entire connected tree (up to `160 logs`) when you cut one block - and leaves log cabins alone! Hold **Sneak** to cut just a single log.",
+            "**Chainsaw:** Cuts down an entire connected tree (up to `160 logs`) when you cut one block, and leaves log cabins alone. Hold **Sneak** to cut just a single log.",
             "**Flashlight:** Casts a `24 m` real dynamic light beam into pitch-black caves."
           ]
         },
@@ -58,7 +56,6 @@
     },
     {
       "id": "wearables",
-      "code": "15.2",
       "title": "Exoskeleton, Miner's Helmet & Diving",
       "subtitle": "Powered mobility, hands-free caving lights, and 16-minute underwater gear",
       "summary": "Sprint and survive falls in the Exoskeleton, light dark mines hands-free with the Miner's Helmet, and dive for 16 minutes with Oxygen Gear.",
@@ -80,8 +77,8 @@
           "type": "bullets",
           "items": [
             "**Exoskeleton:** Powered by [Power Cells](power_cells_and_tools) in your inventory. Boosts running speed by `+30%`, lets you step cleanly up ledges, boosts jump height, and absorbs fall damage using energy.",
-            "**Miner's Helmet:** Hands-free headlamp for mining! Burns bottles of **Creosote** early on, or **Calcium Carbide** (from an [Arc Furnace](arc_furnace)) for full brightness and double burn time.",
-            "**Diving Helmet & Oxygen Tank:** Pipe **Oxygen** from [Electrolysis](electrolysis) into an [Iron Tank](pipes_and_tanks), then right-click the **top** of that tank with your Oxygen Tank to fill it. Wear both pieces for over `16 minutes` underwater!"
+            "**Miner's Helmet:** Hands-free headlamp for mining. Burns bottles of **Creosote** early on, or **Calcium Carbide** (from an [Arc Furnace](arc_furnace)) for full brightness and double burn time.",
+            "**Diving Helmet & Oxygen Tank:** Pipe **Oxygen** from [Electrolysis](electrolysis) into an [Iron Tank](pipes_and_tanks), then right-click the **top** of that tank with your Oxygen Tank to fill it. Wear both pieces for over `16 minutes` underwater."
           ]
         },
         {
@@ -107,7 +104,6 @@
     },
     {
       "id": "tesla_coil_and_transporter",
-      "code": "15.3",
       "title": "Tesla Coil & Transporter",
       "subtitle": "High-voltage perimeter defense and cross-dimension teleportation",
       "summary": "The Tesla Coil zaps monsters within 10 blocks (or hits lightning rods for show), and Transporters teleport you anywhere via destination cards.",
@@ -122,12 +118,12 @@
         {
           "type": "model",
           "id": "tesla_and_transporter",
-          "caption": "Fig 15.1 - Tesla Coil (left) and Transporter Console + Pad (right). Both charge from 240 V power."
+          "caption": "Tesla Coil (left) and Transporter Console + Pad (right). Both charge from 240 V power."
         },
         {
           "type": "bullets",
           "items": [
-            "**Tesla Coil:** Charges up to `60 kJ` at `5 kW` and strikes hostile monsters within `10 blocks`, chaining up to `2` nearby targets. If no monsters are around, it discharges dramatically into nearby vanilla **Lightning Rods**!",
+            "**Tesla Coil:** Charges up to `60 kJ` at `5 kW` and strikes hostile monsters within `10 blocks`, chaining up to `2` nearby targets. If no monsters are around, it discharges into nearby vanilla **Lightning Rods**.",
             "**Transporter:** Links to any other Transporter, even in the Nether or End. Program a **Transporter Card** at your destination pad, insert it into the source console, charge the `3 MJ` buffer, and step onto the pad."
           ]
         },
@@ -153,9 +149,8 @@
     },
     {
       "id": "guns_and_attachments",
-      "code": "15.4",
       "title": "Coilgun, Railgun & Gun Table",
-      "subtitle": "Electromagnetic firearms, ballistics, recoil, and tactical attachments",
+      "subtitle": "Electromagnetic firearms, ballistics, recoil, and attachments",
       "summary": "Charge Coilguns and Railguns from inventory Power Cells, customize sights/lasers on a Gun Table, and master aiming sway and armor penetration.",
       "icon": "railgun",
       "items": [
@@ -177,7 +172,7 @@
         {
           "type": "model",
           "id": "guns",
-          "caption": "Fig 15.2 - Coilgun (top) and Railgun (bottom). Mount optics and side attachments at a Gun Table."
+          "caption": "Coilgun (top) and Railgun (bottom). Mount optics and side attachments at a Gun Table."
         },
         {
           "type": "subheading",
@@ -191,7 +186,7 @@
           "type": "bullets",
           "items": [
             "**Coilgun:** Fires **Iron Nuggets** (`2 kJ` per shot). Flies flat for `40 blocks`, then drops, piercing up to `3 targets`.",
-            "**Railgun:** Fires **Tungsten Sabots** (`50 kJ` per shot) after a `0.95 s` charge cycle. Punches straight through [Armored Car](armored_car) steel, blasts through up to `6 targets`, and shatters blocks on impact!",
+            "**Railgun:** Fires **Tungsten Sabots** (`50 kJ` per shot) after a `0.95 s` charge cycle. Punches straight through [Armored Car](armored_car) steel, blasts through up to `6 targets`, and shatters blocks on impact.",
             "**Gun Table & Attachments:** Use a **Gun Table** to fit **Iron Sights**, a **Scope**, a **Gun Flashlight**, or a **Laser Sight**. Press the **Gun Attachments** key (check Controls) in-game to toggle your light or laser on and off."
           ]
         },

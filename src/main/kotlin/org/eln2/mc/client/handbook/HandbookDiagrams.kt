@@ -73,7 +73,7 @@ object HandbookDiagrams {
                 ),
                 edges = listOf(
                     SchematicEdge(listOf(27f to 32f, 36f to 28f), HandbookDomain.Electrical, label = "+ 240 V", labelX = 31f, labelY = 18f),
-                    SchematicEdge(listOf(58f to 28f, 68f to 32f), HandbookDomain.Electrical, label = "Live", labelX = 63f, labelY = 18f),
+                    SchematicEdge(listOf(58f to 28f, 68f to 32f), HandbookDomain.Electrical, label = "+ Supply", labelX = 63f, labelY = 18f),
                     SchematicEdge(listOf(81f to 64f, 81f to 79f, 60f to 79f), HandbookDomain.Neutral, label = "- Return", labelX = 73f, labelY = 84f),
                     SchematicEdge(listOf(36f to 79f, 15f to 79f, 15f to 64f), HandbookDomain.Neutral, label = "Ground", labelX = 22f, labelY = 84f)
                 ),
@@ -109,14 +109,14 @@ object HandbookDiagrams {
                     SchematicNode(30f, 12f, 24f, 34f, "Pressure Boiler", "4 MPa Steam", HandbookDomain.Thermal, "pressure_boiler"),
                     SchematicNode(62f, 12f, 26f, 34f, "Steam Turbine", "200 kW @ 1000 RPM", HandbookDomain.Kinetic, "steam_turbine"),
                     SchematicNode(62f, 62f, 26f, 30f, "2x Alternators", "Left + Right Shaft", HandbookDomain.Electrical, "alternator"),
-                    SchematicNode(24f, 64f, 28f, 28f, "Water Pump", "Separate Coolant", HandbookDomain.Fluid, "centrifugal_pump")
+                    SchematicNode(14f, 64f, 28f, 28f, "Water Pump", "Separate Coolant", HandbookDomain.Fluid, "centrifugal_pump")
                 ),
                 edges = listOf(
                     SchematicEdge(listOf(24f to 29f, 30f to 29f), HandbookDomain.Thermal, label = "Heat", labelX = 27f, labelY = 12f),
                     SchematicEdge(listOf(54f to 26f, 62f to 26f), HandbookDomain.Fluid, label = "HP Steam", labelX = 58f, labelY = 14f),
                     SchematicEdge(listOf(75f to 46f, 75f to 62f), HandbookDomain.Kinetic, label = "Shaft", labelX = 83f, labelY = 54f),
                     SchematicEdge(listOf(62f to 38f, 42f to 52f, 42f to 46f), HandbookDomain.Fluid, label = "Return Water", labelX = 50f, labelY = 54f),
-                    SchematicEdge(listOf(52f to 76f, 60f to 76f, 60f to 42f, 62f to 42f), HandbookDomain.Fluid, label = "Cooling Pipe", labelX = 74f, labelY = 95f, dashed = true)
+                    SchematicEdge(listOf(42f to 76f, 56f to 76f, 56f to 42f, 62f to 42f), HandbookDomain.Fluid, label = "Cooling Pipe", labelX = 48f, labelY = 89f, dashed = true)
                 ),
                 legendDomains = listOf(HandbookDomain.Thermal, HandbookDomain.Fluid, HandbookDomain.Kinetic, HandbookDomain.Electrical)
             )
@@ -236,7 +236,7 @@ object HandbookDiagrams {
 
         "signal_pid_loop" to {
             HandbookSchematic(
-                title = "0-100 V Closed-Loop Control System",
+                title = "0-100 V Control Loop",
                 height = 114,
                 nodes = listOf(
                     SchematicNode(2f, 26f, 22f, 40f, "Sensor", "Pyro/Tach/Level", HandbookDomain.Signal, "pyrometer"),
@@ -256,7 +256,7 @@ object HandbookDiagrams {
 
         "vehicle_subsystems" to {
             HandbookSchematic(
-                title = "Vehicle Subsystems & Damage Flow",
+                title = "Vehicle Parts and Repairs",
                 height = 110,
                 nodes = listOf(
                     SchematicNode(2f, 24f, 22f, 44f, "Fuel Tank", "Diesel Bucket", HandbookDomain.Fluid),
@@ -310,7 +310,7 @@ object HandbookDiagrams {
                 xMin = 0.0,
                 xMax = maxRpm,
                 yMin = 0.0,
-                yMax = 108.0,
+                yMax = 120.0,
                 xFormatter = { "${it.roundToInt()} RPM" },
                 yFormatter = { "${it.roundToInt()}%" },
                 series = listOf(
@@ -354,19 +354,19 @@ object HandbookDiagrams {
                     "Thermal Shock",
                     !boiler.shockTemperature - 273.15,
                     Eln2Config.clientConfig.classifyWithOverride(boiler.shockTemperature),
-                    0xFFD94A26.toInt()
+                    0xFFB84928.toInt()
                 ),
                 PlotBar(
                     "Tubes Melt",
                     !boiler.meltingTemperature - 273.15,
                     Eln2Config.clientConfig.classifyWithOverride(boiler.meltingTemperature),
-                    0xFFC62828.toInt()
+                    0xFF9C2B23.toInt()
                 )
             )
 
             HandbookPlot.BarPlot(
                 title = "Pressure Boiler Tube Temperature Limits",
-                axisLabel = "Live Unit Display",
+                axisLabel = "Temperature",
                 minValue = 0.0,
                 maxValue = 950.0,
                 bars = bars,
@@ -406,7 +406,7 @@ object HandbookDiagrams {
                 xMin = 0.0,
                 xMax = maxRpm,
                 yMin = 0.0,
-                yMax = 108.0,
+                yMax = 120.0,
                 xFormatter = { "${it.roundToInt()} RPM" },
                 yFormatter = { "${it.roundToInt()}%" },
                 series = listOf(
@@ -454,12 +454,12 @@ object HandbookDiagrams {
                     kelvin - 273.15,
                     Eln2Config.clientConfig.classifyWithOverride(Quantity(kelvin, KELVIN)),
                     when (name) {
-                        "Naphtha" -> 0xFF3993DD.toInt()
-                        "Water" -> 0xFF2374AB.toInt()
-                        "Kerosene" -> 0xFF178566.toInt()
-                        "Diesel" -> 0xFFD07A12.toInt()
-                        "Lubricating Oil" -> 0xFF8A5E34.toInt()
-                        else -> 0xFF4F5A66.toInt()
+                        "Naphtha" -> 0xFF3E78A3.toInt()
+                        "Water" -> 0xFF27638C.toInt()
+                        "Kerosene" -> 0xFF2F6E5B.toInt()
+                        "Diesel" -> 0xFFB06210.toInt()
+                        "Lubricating Oil" -> 0xFF7D5834.toInt()
+                        else -> 0xFF525860.toInt()
                     }
                 )
             }.sortedBy { it.value }
@@ -498,7 +498,7 @@ object HandbookDiagrams {
                 xMin = 60.0,
                 xMax = 540.0,
                 yMin = 0.0,
-                yMax = 105.0,
+                yMax = 120.0,
                 xFormatter = { "${it.roundToInt()} V" },
                 yFormatter = { "${it.roundToInt()}%" },
                 series = listOf(
@@ -545,7 +545,7 @@ object HandbookDiagrams {
                 ),
                 markers = listOf(
                     PlotMarker(50.0, "Iron Bursts", HandbookDomain.Thermal.color),
-                    PlotMarker(95.0, "Steel Bursts", 0xFFC62828.toInt())
+                    PlotMarker(95.0, "Steel Bursts", 0xFF9C2B23.toInt())
                 )
             )
         }

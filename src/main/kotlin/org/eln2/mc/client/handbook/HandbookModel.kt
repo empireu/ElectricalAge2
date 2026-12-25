@@ -8,24 +8,24 @@ import net.minecraft.world.level.block.state.BlockState
 import org.joml.Vector3f
 
 enum class HandbookDomain(val label: String, val color: Int, val softFill: Int) {
-    Electrical("Electrical", 0xFFD07A12.toInt(), 0xFFFCF0DC.toInt()),
-    Kinetic("Shaft / Kinetic", 0xFF4F6272.toInt(), 0xFFE9EEF2.toInt()),
-    Thermal("Thermal / Heat", 0xFFC43A2B.toInt(), 0xFFFCE9E6.toInt()),
-    Fluid("Fluid / Gas", 0xFF1F6FA8.toInt(), 0xFFE6F1FA.toInt()),
-    Signal("Signal (0-100 V)", 0xFF178566.toInt(), 0xFFE4F6F0.toInt()),
-    Item("Item / Belt", 0xFF8A5E34.toInt(), 0xFFF5ECE3.toInt()),
-    Neutral("System", 0xFF3E4C59.toInt(), 0xFFECEFF2.toInt())
+    Electrical("Electrical", 0xFFB06210.toInt(), 0xFFFAF2E4.toInt()),
+    Kinetic("Shaft", 0xFF4C5E6B.toInt(), 0xFFECEFF2.toInt()),
+    Thermal("Heat", 0xFFA6362B.toInt(), 0xFFF9ECEA.toInt()),
+    Fluid("Fluid", 0xFF27638C.toInt(), 0xFFEBF2F7.toInt()),
+    Signal("Signal", 0xFF2F6E5B.toInt(), 0xFFEBF3F0.toInt()),
+    Item("Item", 0xFF7D5834.toInt(), 0xFFF4EEE7.toInt()),
+    Neutral("General", 0xFF4A525A.toInt(), 0xFFEFEFED.toInt())
 }
 
 enum class HandbookCalloutKind(
-    val badge: String,
+    val label: String,
     val accentColor: Int,
     val backgroundColor: Int,
     val borderColor: Int
 ) {
-    Warning("WARNING", 0xFFC62828.toInt(), 0xFFFCE9E6.toInt(), 0xFFE59A9A.toInt()),
-    Caution("CAUTION", 0xFFC97A10.toInt(), 0xFFFEF4DE.toInt(), 0xFFE6C27A.toInt()),
-    Note("NOTE", 0xFF1D5D9B.toInt(), 0xFFE8F1FA.toInt(), 0xFFA6C6E6.toInt())
+    Warning("WARNING:", 0xFFA4332A.toInt(), 0xFFFBF0EE.toInt(), 0xFFD4A29C.toInt()),
+    Caution("CAUTION:", 0xFF9E6410.toInt(), 0xFFFBF5E6.toInt(), 0xFFD6BC82.toInt()),
+    Note("NOTE:", 0xFF335E82.toInt(), 0xFFEFF3F7.toInt(), 0xFFB0C4D6.toInt())
 }
 
 data class HandbookSpecRow(
@@ -204,7 +204,6 @@ sealed interface HandbookBlock {
 
 data class HandbookPage(
     val id: String,
-    val code: String,
     val sectionId: String,
     val sectionTitle: String,
     val title: String,
@@ -218,7 +217,6 @@ data class HandbookPage(
 
 data class HandbookSection(
     val id: String,
-    val code: String,
     val title: String,
     val subtitle: String,
     val iconItemId: String?,
@@ -227,7 +225,6 @@ data class HandbookSection(
 
 data class HandbookDocument(
     val title: String,
-    val edition: String,
     val sections: List<HandbookSection>
 ) {
     val allPages: List<HandbookPage> = sections.flatMap { it.pages }

@@ -1,13 +1,11 @@
 {
   "id": "signals",
-  "code": "11",
   "title": "Signals & Automation",
   "subtitle": "0-100 V analog control loops, sensors, PID controllers, displays, and radios",
   "icon": "signal_pid",
   "pages": [
     {
       "id": "signal_basics",
-      "code": "11.1",
       "title": "0-100 V Control Signals",
       "subtitle": "How ELN2 machines talk to sensors, controllers, and each other",
       "summary": "Signals are low-current 0 to 100 V voltages representing 0% to 100%. Leaving a machine's signal port unwired runs it at full power.",
@@ -27,7 +25,7 @@
         {
           "type": "schematic",
           "id": "signal_pid_loop",
-          "caption": "Fig 11.1 - Classic closed control loop: a sensor measures the machine, the PID controller computes a 0-100 V command, and the machine responds."
+          "caption": "Closed control loop: a sensor measures the machine, the PID controller computes a 0-100 V command, and the machine responds."
         },
         {
           "type": "callout",
@@ -53,7 +51,6 @@
     },
     {
       "id": "sensors_and_probes",
-      "code": "11.2",
       "title": "Sensors & Electrical Probes",
       "subtitle": "Read temperature, shaft speed, tank level, voltage, and current",
       "summary": "Pyrometers, Tachometers, Level Sensors, Potential Probes, and Current Probes map real physical readings onto a 0-100 V signal.",
@@ -69,7 +66,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Every sensor maps a physical range you choose (`Low` to `High`) onto `0 V` to `100 V`. Adjust the `Low` and `High` knobs with your [Screwdriver](hand_tools) (`Shift+Scroll` on the knob works right in the world!)."
+          "text": "Every sensor maps a physical range you choose (`Low` to `High`) onto `0 V` to `100 V`. Adjust the `Low` and `High` knobs with your [Screwdriver](hand_tools) (`Shift+Scroll` adjusts a knob directly)."
         },
         {
           "type": "bullets",
@@ -100,7 +97,6 @@
     },
     {
       "id": "controllers_and_math",
-      "code": "11.3",
       "title": "PID, Op-Amp, Clamper & Reference",
       "subtitle": "Analog computing blocks that hold values steady automatically",
       "summary": "Build automatic thermostats, speed governors, and safety trips with Signal References, PID Controllers, Op-Amps, and Clampers.",
@@ -129,7 +125,7 @@
         {
           "type": "callout",
           "kind": "note",
-          "title": "Quick PID Tuning Trick",
+          "title": "Tuning a PID Controller",
           "text": "Start with `Ki = 0` and `Kd = 0`. Raise `Kp` until the machine gets close to target. Then add a small `Ki` to erase the leftover gap, and add `Kd` only if the value oscillates."
         },
         {
@@ -150,10 +146,9 @@
     },
     {
       "id": "displays_radios_and_redstone",
-      "code": "11.4",
       "title": "Nixie, Scopes, Sirens, Radios & Redstone",
-      "subtitle": "See live numbers, graph waveforms, sound alarms, and talk to redstone",
-      "summary": "Show numbers on glowing Nixie Displays, watch live traces on Oscilloscopes, transmit signals 512 blocks by Radio, and bridge to vanilla Redstone.",
+      "subtitle": "Displays, oscilloscopes, alarms, radios, and redstone bridges",
+      "summary": "Show numbers on Nixie Displays, graph signals on Oscilloscopes, transmit signals 512 blocks by Radio, and bridge to vanilla Redstone.",
       "icon": "nixie_display",
       "items": [
         "nixie_display",
@@ -169,14 +164,14 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Turn raw `0-100 V` signals into a real control room! Wire gauges, warning sirens, live scopes, and long-range wireless links straight back to your base."
+          "text": "Build a control room with gauges, warning sirens, oscilloscopes, and wireless links back to your base."
         },
         {
           "type": "bullets",
           "items": [
-            "**Nixie Display:** Shows any signal as a bright glowing numeric readout. Set its `Low` and `High` display range with a [Screwdriver](hand_tools) to show real degrees, RPM, or volts.",
-            "**Oscilloscopes (1-Channel & 2-Channel):** Plot live scrolling waveforms right in the world - awesome for tuning PID loops and watching power spikes.",
-            "**Siren:** Flashes and wails loudly when triggered by a signal (wire it to boiler low water or high temperature!).",
+            "**Nixie Display:** Shows any signal as a glowing numeric readout. Set its `Low` and `High` display range with a [Screwdriver](hand_tools) to show degrees, RPM, or volts.",
+            "**Oscilloscopes (1-Channel & 2-Channel):** Plot scrolling waveforms in the world to tune PID loops and spot power spikes.",
+            "**Siren:** Flashes and wails when triggered by a signal (wire it to boiler low water or high temperature).",
             "**Radio Transmitter & Receiver:** Beam a signal wirelessly up to `512 blocks` on matching channels - monitor remote oil fields from home.",
             "**Redstone Receiver & Emitter:** Convert vanilla `0-15` redstone strength into `0-100 V` ELN2 signals, or drive redstone lamps and doors from ELN2 sensors."
           ]

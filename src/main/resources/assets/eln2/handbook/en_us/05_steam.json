@@ -1,13 +1,11 @@
 {
   "id": "steam",
-  "code": "05",
   "title": "Steam Power",
   "subtitle": "High-pressure boilers, steam turbines, and 200 kW closed loops",
   "icon": "steam_turbine",
   "pages": [
     {
       "id": "steam_overview",
-      "code": "05.1",
       "title": "The Closed Steam Loop",
       "subtitle": "How to build a 200 kW steam power plant safely",
       "summary": "Pair a Pressure Boiler heated by 8 Fuel Burners with a Steam Turbine and two Alternators for up to 200 kW of continuous power.",
@@ -22,12 +20,12 @@
         {
           "type": "schematic",
           "id": "steam_power_plant",
-          "caption": "Fig 05.1 - Complete closed-loop steam power plant. Keep the cooling water supply on its own separate pipe!"
+          "caption": "Closed-loop steam power plant. Keep the cooling water supply on its own separate pipe."
         },
         {
           "type": "model",
           "id": "steam_plant_setup",
-          "caption": "Fig 05.2 - Full 3D arrangement: 8 Fuel Burners along the Pressure Boiler, feeding the Steam Turbine and dual Alternators."
+          "caption": "8 Fuel Burners along the Pressure Boiler, feeding the Steam Turbine and dual Alternators."
         },
         {
           "type": "steps",
@@ -55,7 +53,6 @@
     },
     {
       "id": "pressure_boiler",
-      "code": "05.2",
       "title": "Pressure Boiler",
       "subtitle": "Generates high-pressure steam at 4 MPa - respect the water level",
       "summary": "Heats feedwater into high-pressure steam using up to 8 Fuel Burners. Never feed cold water into dry glowing tubes.",
@@ -70,18 +67,18 @@
         {
           "type": "model",
           "id": "pressure_boiler",
-          "caption": "Fig 05.3 - Pressure Boiler ports. Feed water at the back, take steam on top, heat along both long sides."
+          "caption": "Pressure Boiler ports. Feed water at the back, take steam on top, heat along both long sides."
         },
         {
           "type": "callout",
           "kind": "warning",
           "title": "Never Feed Cold Water Into a Dry Hot Boiler",
-          "text": "If the boiler runs dry while heated, its internal tubes glow red-hot past `650 C`. Pumping cold water onto glowing tubes triggers thermal shock and explodes the boiler. Turn off the burners and let the tubes cool down first! The fuller the boiler when it bursts, the bigger the crater."
+          "text": "If the boiler runs dry while heated, its internal tubes glow red-hot past `650 C`. Pumping cold water onto glowing tubes triggers thermal shock and explodes the boiler. Turn off the burners and let the tubes cool down first. The fuller the boiler when it bursts, the bigger the crater."
         },
         {
           "type": "plot",
           "id": "pressure_boiler_envelope",
-          "caption": "Fig 05.4 - Boiler tube temperature thresholds (displayed in your configured unit system)."
+          "caption": "Boiler tube temperature limits."
         },
         {
           "type": "specs",
@@ -102,7 +99,6 @@
     },
     {
       "id": "steam_turbine",
-      "code": "05.3",
       "title": "Steam Turbine",
       "subtitle": "200 kW multi-stage turbine with built-in condenser and governor",
       "summary": "Expands high-pressure steam into up to 200 kW of shaft power at 1000 RPM, condensing exhaust steam back into reusable water.",
@@ -117,12 +113,12 @@
         {
           "type": "model",
           "id": "steam_turbine",
-          "caption": "Fig 05.5 - Steam Turbine cutaway and ports. Hover any colored badge to check its connection role."
+          "caption": "Steam Turbine cutaway and port locations."
         },
         {
           "type": "plot",
           "id": "steam_turbine_curve",
-          "caption": "Fig 05.6 - Live torque and power curves from the turbine model. Peak power hits right at 1000 RPM."
+          "caption": "Torque and power vs shaft speed. Peak power is at 1000 RPM."
         },
         {
           "type": "subheading",

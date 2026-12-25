@@ -1,13 +1,11 @@
 {
   "id": "factory",
-  "code": "12",
   "title": "Factory & Logistics",
   "subtitle": "Conveyor belts, sorting, bucket elevators, assemblers, and mining rigs",
   "icon": "assembler",
   "pages": [
     {
       "id": "belts_and_elevators",
-      "code": "12.1",
       "title": "Belts, Elevators & Suction Collector",
       "subtitle": "Move, sort, lift, and gather items automatically across your hall",
       "summary": "Shaft-driven Conveyor and Sorting Belts link machines together, Bucket Elevators lift items up to 32 blocks, and Suction Collectors grab loose drops.",
@@ -23,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Automate your factory floor without spaghetti pipes. **Conveyor Belts** carry items directly into chests and machines at their end - and they carry players standing on them too!"
+          "text": "**Conveyor Belts** carry items directly into chests and machines at their end, and they carry players standing on them too."
         },
         {
           "type": "bullets",
@@ -58,7 +56,6 @@
     },
     {
       "id": "assembler",
-      "code": "12.2",
       "title": "Assembler",
       "subtitle": "Automated 240 V crafting station fed by conveyor belts",
       "summary": "Program any crafting recipe, click Set, feed ingredients via belts, and the Assembler crafts continuously at 2 kW.",
@@ -73,14 +70,14 @@
         {
           "type": "model",
           "id": "assembler",
-          "caption": "Fig 12.1 - Assembler. Wire 240 V to Left/Right, lay out a recipe, click Set, and let belts feed it."
+          "caption": "Assembler. Wire 240 V to Left/Right, lay out a recipe, click Set, and let belts feed it."
         },
         {
           "type": "steps",
           "title": "Setting Up an Assembler",
           "items": [
             "Wire `240 V` power (`2 kW` rated) to its Left (`+`) and Right (`-`) electrical terminals.",
-            "Open the menu, arrange your crafting recipe in the grid (or transfer it from JEI!), and press **Set**.",
+            "Open the menu, arrange your crafting recipe in the grid (or transfer it from JEI), and press **Set**.",
             "Run [Conveyor Belts](belts_and_elevators) into it with ingredients and out of it to collect finished items."
           ]
         },
@@ -97,7 +94,6 @@
     },
     {
       "id": "mining_rig",
-      "code": "12.3",
       "title": "Mining Rig",
       "subtitle": "Automated 5 kW vertical drill tower that mines ores around its bore",
       "summary": "Drills straight down through rock and harvests ores within a 5-block radius around the well at 5 kW.",
@@ -112,7 +108,7 @@
         {
           "type": "model",
           "id": "mining_rig",
-          "caption": "Fig 12.2 - Mining Rig. Wire 240 V (5 kW) and hook up a chest or belt line for the mined ore."
+          "caption": "Mining Rig. Wire 240 V (5 kW) and hook up a chest or belt line for the mined ore."
         },
         {
           "type": "specs",

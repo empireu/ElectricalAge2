@@ -46,10 +46,10 @@ object HandbookDiagramRenderer {
         HandbookGraphics.drawScaledText(
             graphics,
             font,
-            schematic.title.uppercase(),
+            schematic.title,
             (x + 6).toFloat(),
             (y + 5).toFloat(),
-            0.75f,
+            0.78f,
             HandbookTheme.INK_PRIMARY
         )
 
@@ -134,14 +134,14 @@ object HandbookDiagramRenderer {
             }
 
             val textAvailW = if (hasIcon) {
-                max(16, nw - 18)
+                max(16, nw - 22)
             }
             else {
-                max(16, nw - 6)
+                max(16, nw - 8)
             }
 
             val textCenterX = if (hasIcon) {
-                nx + 15 + (nw - 17) * 0.5f
+                nx + 16 + (nw - 19) * 0.5f
             }
             else {
                 nx + nw * 0.5f
@@ -282,10 +282,10 @@ object HandbookDiagramRenderer {
         HandbookGraphics.drawScaledText(
             graphics,
             font,
-            plot.title.uppercase(),
+            plot.title,
             (x + 6).toFloat(),
             (y + 4.5f),
-            0.74f,
+            0.78f,
             HandbookTheme.INK_PRIMARY
         )
 
@@ -503,7 +503,7 @@ object HandbookDiagramRenderer {
 
         if (mouseX in plotLeft..plotRight && mouseY in plotTop..plotBottom) {
             val hoveredX = plot.xMin + (mouseX - plotLeft).toDouble() / plotWidth.toDouble() * (plot.xMax - plot.xMin)
-            graphics.fill(mouseX, plotTop, mouseX + 1, plotBottom, 0x801D5D9B.toInt())
+            graphics.fill(mouseX, plotTop, mouseX + 1, plotBottom, 0x6626547C)
 
             val lines = ArrayList<String>()
             lines.add("${plot.xLabel}: ${plot.xFormatter(hoveredX)}")
@@ -552,10 +552,10 @@ object HandbookDiagramRenderer {
         HandbookGraphics.drawScaledText(
             graphics,
             font,
-            plot.title.uppercase(),
+            plot.title,
             (x + 6).toFloat(),
             (y + 5).toFloat(),
-            0.75f,
+            0.78f,
             HandbookTheme.INK_PRIMARY
         )
 

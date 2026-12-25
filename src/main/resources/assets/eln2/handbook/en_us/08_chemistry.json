@@ -1,13 +1,11 @@
 {
   "id": "chemistry",
-  "code": "08",
   "title": "Chemistry & Plastics",
   "subtitle": "Coking, electrolysis, sulfuric acid, stirred reactors, rubber, and Bakelite",
   "icon": "stirred_reactor",
   "pages": [
     {
       "id": "coke_oven_and_burner_reactor",
-      "code": "08.1",
       "title": "Coke Oven & Burner Reactor",
       "subtitle": "Coal coke, coal tar, wood methanol, and chemical combustion",
       "summary": "Bake coal into coke and coal tar gas in the Coke Oven, bake logs for methanol, and burn sulfur/nitrates in the Burner Reactor.",
@@ -22,7 +20,7 @@
         {
           "type": "model",
           "id": "coke_oven",
-          "caption": "Fig 08.1 - Coke Oven. Always pipe hot gas out of the top into a Condenser Module so you never waste coal tar or methanol."
+          "caption": "Coke Oven. Pipe hot gas out of the top into a Condenser Module to capture coal tar or methanol."
         },
         {
           "type": "bullets",
@@ -49,7 +47,6 @@
     },
     {
       "id": "electrolysis",
-      "code": "08.2",
       "title": "Electrolysis Device",
       "subtitle": "Split water into H2/O2 and brine into lye, chlorine, and hydrogen",
       "summary": "Uses electric current, electrodes, and an optional Asbestos Separator to split water or salt brine into pure gases and industrial chemicals.",
@@ -64,12 +61,12 @@
         {
           "type": "model",
           "id": "electrolysis",
-          "caption": "Fig 08.2 - Electrolysis Device. Connect 240 V power to the sides and pipe gases out each end."
+          "caption": "Electrolysis Device. Connect 240 V power to the sides and pipe gases out each end."
         },
         {
           "type": "schematic",
           "id": "electrolysis_flow",
-          "caption": "Fig 08.3 - Separated cell outputs. Anode gas exits on the right end; cathode gas exits on the left end (facing the machine)."
+          "caption": "Separated cell outputs. Anode gas exits on the right end; cathode gas exits on the left end (facing the machine)."
         },
         {
           "type": "bullets",
@@ -81,7 +78,7 @@
         {
           "type": "callout",
           "kind": "note",
-          "title": "Save Your Oxygen!",
+          "title": "Keep Your Oxygen",
           "text": "Do not vent leftover oxygen from water splitting - pipe it into an [Iron Tank](pipes_and_tanks) to refill [Oxygen Tanks](wearables) for 16-minute underwater dives, or feed it to a [Stirred Reactor](stirred_reactor) for polyethylene."
         },
         {
@@ -92,7 +89,6 @@
     },
     {
       "id": "lead_chamber",
-      "code": "08.3",
       "title": "Lead Chamber",
       "subtitle": "Continuous industrial production of dilute sulfuric acid",
       "summary": "Combines Sulfur Dioxide and Steam using Nitrogen Dioxide catalyst to make Dilute Sulfuric Acid for batteries and fertilizer.",
@@ -127,7 +123,6 @@
     },
     {
       "id": "stirred_reactor",
-      "code": "08.4",
       "title": "Stirred Reactor",
       "subtitle": "Heated, agitated chemical vessel for plastics, resins, and silicon gases",
       "summary": "Mixes fluids, solids, and catalysts at controlled temperatures. Requires both a spinning front shaft and side heating.",
@@ -137,12 +132,12 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The **Stirred Reactor** is your workhorse chemical mixer. It handles everything from **Phenol** and **Phenolic Resin** to **Polyethylene**, **Synthetic Rubber**, **Hydrogen Chloride**, and **Crude Trichlorosilane**."
+          "text": "The **Stirred Reactor** mixes fluids, solids, and catalysts under heat. It makes **Phenol**, **Phenolic Resin**, **Polyethylene**, **Synthetic Rubber**, **Hydrogen Chloride**, and **Crude Trichlorosilane**."
         },
         {
           "type": "model",
           "id": "stirred_reactor",
-          "caption": "Fig 08.4 - Stirred Reactor. Drive the front impeller shaft and heat from the Left or Right thermal ports."
+          "caption": "Stirred Reactor. Drive the front impeller shaft and heat from the Left or Right thermal ports."
         },
         {
           "type": "bullets",
@@ -165,7 +160,6 @@
     },
     {
       "id": "autoclave_and_plastics",
-      "code": "08.5",
       "title": "Autoclave, Rubber & Bakelite",
       "subtitle": "Tap tree latex, vulcanize rubber, and cure Bakelite & circuit boards",
       "summary": "Tap living trees with a Tree Tap, then cure Rubber, Bakelite, and Circuit Boards inside a temperature-controlled Autoclave.",
@@ -192,23 +186,23 @@
         {
           "type": "model",
           "id": "autoclave",
-          "caption": "Fig 08.5 - Autoclave. Heat it through the rear thermal port and keep temperature inside the recipe's band."
+          "caption": "Autoclave. Heat it through the rear thermal port and keep temperature inside the recipe's band."
         },
         {
           "type": "callout",
           "kind": "caution",
           "title": "Do Not Overheat the Autoclave",
-          "text": "Too cold and nothing cures. Too hot and your rubber compound chars into useless **Burnt Rubber**! Use a [Fuel Burner](burners) thermostat or a [Pyrometer + PID](controllers_and_math) to hold a steady temperature."
+          "text": "Too cold and nothing cures. Too hot and your rubber compound chars into useless **Burnt Rubber**. Use a [Fuel Burner](burners) thermostat or a [Pyrometer + PID](controllers_and_math) to hold a steady temperature."
         },
         {
           "type": "schematic",
           "id": "chemistry_bakelite",
-          "caption": "Fig 08.6 - Bakelite chain: coke logs for methanol -> formaldehyde, react creosote + lye for phenol -> phenolic resin -> cure in Autoclave."
+          "caption": "Bakelite chain: coke logs for methanol to formaldehyde, react creosote + lye for phenol to phenolic resin, then cure in an Autoclave."
         },
         {
           "type": "bullets",
           "items": [
-            "**Tree Tap:** Stick a Tree Tap onto a living tree trunk (not placed logs!) to drip raw latex slowly over time.",
+            "**Tree Tap:** Stick a Tree Tap onto a living tree trunk (not placed logs) to drip raw latex slowly over time.",
             "**Circuit Boards:** Combine phenolic resin, paper, and copper foil, then cure the board in the Autoclave to build [Primitive Circuits](wafers_and_circuits)."
           ]
         },
@@ -220,7 +214,6 @@
     },
     {
       "id": "vacuum_and_filaments",
-      "code": "08.6",
       "title": "Hydrogen Reduction & Vacuum Sealing",
       "subtitle": "Make tungsten filaments, light bulbs, nixie tubes, and vacuum tubes",
       "summary": "Reduce tungsten trioxide in hydrogen to forge glowing filaments, then seal glass bulbs and vacuum tubes in the Vacuum Sealing Station.",

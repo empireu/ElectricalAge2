@@ -133,16 +133,6 @@ object Handbook3DRenderer {
             HandbookTheme.VIEWPORT_GRID_MAJOR
         )
 
-        HandbookGraphics.drawCornerBrackets(
-            graphics,
-            x + 3,
-            y + 3,
-            width - 6,
-            height - 6,
-            6,
-            0xFF6B8EAE.toInt()
-        )
-
         val projectedCallouts = renderScene3D(
             graphics,
             scene,
@@ -165,7 +155,7 @@ object Handbook3DRenderer {
                 x + 4,
                 y + 18,
                 x + width - 4,
-                y + height - 16,
+                y + height - 6,
                 mouseX,
                 mouseY
             )
@@ -179,35 +169,6 @@ object Handbook3DRenderer {
                 break
             }
         }
-
-        val hint = if (scene.callouts.isNotEmpty()) {
-            "Drag to orbit | ${scene.callouts.size} ports"
-        }
-        else {
-            "Drag to orbit"
-        }
-
-        HandbookGraphics.drawScaledText(
-            graphics,
-            font,
-            hint,
-            (x + HUD_PADDING).toFloat(),
-            (y + height - 10).toFloat(),
-            0.75f,
-            0xFF9EB4C8.toInt()
-        )
-
-        val angleLabel = "YAW ${state.yaw.toInt()}  PITCH ${state.pitch.toInt()}"
-        val angleWidth = (font.width(angleLabel) * 0.75f).toInt()
-        HandbookGraphics.drawScaledText(
-            graphics,
-            font,
-            angleLabel,
-            (x + width - HUD_PADDING - angleWidth).toFloat(),
-            (y + height - 10).toFloat(),
-            0.75f,
-            0xFF7D95AB.toInt()
-        )
 
         return ViewportRenderResult(controls, hoveredTooltip)
     }
@@ -539,11 +500,11 @@ object Handbook3DRenderer {
                 pinY,
                 anchorX,
                 anchorY,
-                1.2f,
-                HandbookGraphics.clampColorAlpha(entry.callout.domain.color, 0.9f)
+                1.1f,
+                HandbookGraphics.clampColorAlpha(entry.callout.domain.color, 0.85f)
             )
 
-            HandbookGraphics.drawFilledCircle(graphics, pinX, pinY, 3.2f, 0xFF10161D.toInt())
+            HandbookGraphics.drawFilledCircle(graphics, pinX, pinY, 3.2f, HandbookTheme.PAPER_CARD)
             HandbookGraphics.drawFilledCircle(graphics, pinX, pinY, 2.2f, entry.callout.domain.color)
 
             val hovered = mouseX >= badgeX && mouseX < badgeX + badgeWidth &&
@@ -551,10 +512,10 @@ object Handbook3DRenderer {
                 (mouseX - pinX) * (mouseX - pinX) + (mouseY - pinY) * (mouseY - pinY) <= 25.0f
 
             val bg = if (hovered) {
-                0xF025374A.toInt()
+                HandbookTheme.VIEWPORT_TAG_HOVER
             }
             else {
-                0xD9121B24.toInt()
+                HandbookTheme.VIEWPORT_TAG_BG
             }
 
             HandbookGraphics.drawFramedBox(
@@ -564,7 +525,7 @@ object Handbook3DRenderer {
                 badgeWidth,
                 badgeHeight,
                 bg,
-                entry.callout.domain.color
+                if (hovered) entry.callout.domain.color else HandbookTheme.PAPER_RULE_STRONG
             )
 
             graphics.fill(badgeX + 1, badgeY + 1, badgeX + 3, badgeY + badgeHeight - 1, entry.callout.domain.color)
@@ -576,7 +537,7 @@ object Handbook3DRenderer {
                 (badgeX + 5).toFloat(),
                 (badgeY + 3).toFloat(),
                 0.75f,
-                HandbookTheme.VIEWPORT_HUD_TEXT
+                HandbookTheme.INK_PRIMARY
             )
 
             if (hovered) {
@@ -639,16 +600,23 @@ object Handbook3DRenderer {
                 mouseY >= buttonY && mouseY < buttonY + CONTROL_HEIGHT
 
             val fill = when {
-                hovered -> HandbookTheme.VIEWPORT_HUD_HOVER
-                spec.active -> 0xDD1F4C7A.toInt()
-                else -> HandbookTheme.VIEWPORT_HUD_BG
+                hovered -> HandbookTheme.BUTTON_HOVER
+                spec.active -> HandbookTheme.ACCENT_SOFT
+                else -> HandbookTheme.PAPER_BG
             }
 
             val border = if (spec.active || hovered) {
-                0xFF6DA6D9.toInt()
+                HandbookTheme.ACCENT
             }
             else {
-                HandbookTheme.VIEWPORT_BORDER
+                HandbookTheme.PAPER_RULE_STRONG
+            }
+
+            val ink = if (spec.active) {
+                HandbookTheme.ACCENT_HOVER
+            }
+            else {
+                HandbookTheme.INK_PRIMARY
             }
 
             HandbookGraphics.drawFramedBox(graphics, cursorX, buttonY, buttonWidth, CONTROL_HEIGHT, fill, border)
@@ -659,7 +627,7 @@ object Handbook3DRenderer {
                 cursorX + buttonWidth * 0.5f,
                 (buttonY + 3).toFloat(),
                 0.75f,
-                HandbookTheme.VIEWPORT_HUD_TEXT,
+                ink,
                 centered = true
             )
 
