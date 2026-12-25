@@ -4,6 +4,7 @@
 	"texture_size": [64, 64],
 	"textures": {
 		"0": "eln2:block/oscilloscopes/flat_oscilloscope_part",
+		"screen": "eln2:block/oscilloscopes/screen",
 		"particle": "eln2:block/oscilloscopes/flat_oscilloscope_part"
 	},
 	"elements": [
@@ -37,7 +38,7 @@
 		},
 		{
 			"name": "edge3",
-			"from": [1.5, 0, 12.475],
+			"from": [1.5, 0.02, 12.475],
 			"to": [14.5, 0.75, 12.975],
 			"rotation": {"angle": 0, "axis": "y", "origin": [8, 0.375, 12.725]},
 			"faces": {
@@ -115,7 +116,7 @@
 				"east": {"uv": [1, 0, 2, 16], "rotation": 90, "texture": "#0"},
 				"south": {"uv": [0, 0, 1, 1], "texture": "#0"},
 				"west": {"uv": [1, 0, 2, 16], "rotation": 90, "texture": "#0"},
-				"up": {"uv": [0.75, 8.5, 1, 8.75], "texture": "#0"},
+				"up": {"uv": [0, 0, 16, 16], "texture": "#screen"},
 				"down": {"uv": [0, 0, 1, 16], "texture": "#0"}
 			}
 		},
