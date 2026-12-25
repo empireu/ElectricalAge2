@@ -11,6 +11,7 @@ import org.eln2.mc.client.render.foundation.MyColor
 import org.eln2.mc.common.ModEvents
 import org.eln2.mc.common.content.modules.ContentManager.withItemTagDatagen
 import org.eln2.mc.common.content.modules.world.Eln2Ores
+import org.eln2.mc.common.content.processing.ReusableItem
 import org.eln2.mc.common.items.ItemCategory
 import org.eln2.mc.common.items.ItemRegistry.item
 import org.eln2.mc.common.items.ItemRegistry.itemDefault
@@ -364,6 +365,34 @@ object Eln2Ingredients : ContentModule() {
     val UNSEALED_NIXIE_TUBE = itemDefault("unsealed_nixie_tube")
     val NIXIE_TUBE = itemDefault("nixie_tube")
     val HIGH_VOLTAGE_COIL = itemDefault("high_voltage_coil")
+    val SILICON = itemDefault("silicon")
+    val POLYSILICON = itemDefault("polysilicon")
+    val SILICON_BOULE = itemDefault("silicon_boule")
+    val DIAMOND_SAW_BLADE = itemDefault("diamond_saw_blade")
+    val ROUGH_SILICON_WAFER = itemDefault("rough_silicon_wafer")
+    val SILICON_WAFER = itemDefault("silicon_wafer")
+    val JUNCTION_WAFER = itemDefault("junction_wafer")
+    val OXIDIZED_WAFER = itemDefault("oxidized_wafer")
+    val PATTERNED_WAFER = itemDefault("patterned_wafer")
+    val DOPED_WAFER = itemDefault("doped_wafer")
+    val MOSFET_WAFER = itemDefault("mosfet_wafer")
+    val DIODE_DIE = itemDefault("diode_die")
+    val MOSFET_DIE = itemDefault("mosfet_die")
+    val SILICON_DIODE = itemDefault("silicon_diode")
+    val PHOTOVOLTAIC_CELL = itemDefault("photovoltaic_cell")
+    val LASER_DIODE = itemDefault("laser_diode")
+    val PHOTORESIST = itemDefault("photoresist")
+    val POWER_MOSFET = itemDefault("power_mosfet")
+    val TRANSISTOR = itemDefault("transistor")
+    val SOLID_STATE_CIRCUIT = itemDefault("solid_state_circuit")
+    val HEAT_SINK = itemDefault("heat_sink")
+    val POWER_MODULE = itemDefault("power_module")
+    val PULSE_CAPACITOR = itemDefault("pulse_capacitor")
+    val GUN_RECEIVER = itemDefault("gun_receiver")
+    val GUN_BARREL = itemDefault("gun_barrel")
+    val RAILGUN_RAIL = itemDefault("railgun_rail")
+    val EXOSKELETON_FRAME = itemDefault("exoskeleton_frame")
+    val PHOTOMASK = item("photomask", ::ReusableItem)
     val STEEL_FRAME = itemDefault("steel_frame")
     val PRESSURE_VESSEL = itemDefault("pressure_vessel")
     val LAMINATED_CORE = itemDefault("laminated_core")
@@ -394,6 +423,12 @@ object Eln2Ingredients : ContentModule() {
     val ROCK_SALT_DUST = DUSTS.build("rock_salt_dust", MyColor(250, 226, 220)) {
         fromCrushing(Eln2Ores.HALITE_ORE.rawOreItem, duration = 15.0)
     }
+
+    val BORAX_DUST = DUSTS.build("borax_dust", MyColor(226, 240, 244)) {
+        fromCrushing(Eln2Ores.BORAX_ORE.rawOreItem, duration = 15.0)
+    }
+
+    val PHOSPHORUS_DUST = DUSTS.build("phosphorus_dust", MyColor(186, 74, 58))
 
     val TUNGSTEN_TRIOXIDE_DUST = DUSTS.build("tungsten_trioxide_dust", MyColor(220, 200, 50))
 

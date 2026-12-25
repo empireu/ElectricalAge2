@@ -2,23 +2,26 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
+    "B": {
+      "item": "eln2:gun_barrel"
+    },
     "C": {
-      "item": "eln2:primitive_circuit"
+      "item": "eln2:pulse_capacitor"
+    },
+    "G": {
+      "item": "eln2:gun_receiver"
     },
     "K": {
       "item": "eln2:copper_coil"
     },
-    "P": {
-      "tag": "forge:plates/steel"
-    },
-    "R": {
-      "item": "eln2:rubber"
+    "M": {
+      "item": "eln2:power_module"
     }
   },
   "pattern": [
-    "KKK",
-    "PCP",
-    " PR"
+    "KKC",
+    "BGM",
+    "KKC"
   ],
   "result": {
     "item": "eln2:coilgun"

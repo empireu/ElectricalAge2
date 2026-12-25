@@ -1,0 +1,27 @@
+{
+  "type": "eln2:reacting",
+  "duration": 8.0,
+  "inputCount": 1,
+  "inputFluids": [
+    {
+      "amount": 3000,
+      "fluid": "eln2:hydrogen_chloride"
+    }
+  ],
+  "inputItem": {
+    "item": "eln2:silicon"
+  },
+  "maxTemperature": 650.0,
+  "minTemperature": 550.0,
+  "outputFluids": [
+    {
+      "amount": 10,
+      "fluid": "eln2:crude_trichlorosilane"
+    },
+    {
+      "amount": 1000,
+      "fluid": "eln2:hydrogen"
+    }
+  ],
+  "releasedHeat": 40000.0
+}

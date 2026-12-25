@@ -242,6 +242,22 @@
             }
         ]
     },
+    "controlled_atmosphere_furnace": {
+        "sounds": [
+            {
+                "name": "eln2:controlled_atmosphere_furnace/controlled_atmosphere_furnace",
+                "stream": false
+            }
+        ]
+    },
+    "crystal_puller": {
+        "sounds": [
+            {
+                "name": "eln2:crystal_puller/crystal_puller",
+                "stream": false
+            }
+        ]
+    },
     "stirred_reactor": {
         "sounds": [
             {

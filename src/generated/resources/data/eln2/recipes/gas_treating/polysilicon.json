@@ -1,0 +1,31 @@
+{
+  "type": "eln2:gas_treating",
+  "duration": 15.0,
+  "inputCount": 1,
+  "inputFluids": [
+    {
+      "amount": 900,
+      "fluid": "eln2:trichlorosilane_gas"
+    },
+    {
+      "amount": 900,
+      "fluid": "eln2:hydrogen"
+    }
+  ],
+  "inputItem": {
+    "item": "eln2:silicon"
+  },
+  "maxTemperature": 1450.0,
+  "minTemperature": 1300.0,
+  "outputFluids": [
+    {
+      "amount": 2700,
+      "fluid": "eln2:hydrogen_chloride"
+    }
+  ],
+  "outputItem": {
+    "count": 2,
+    "item": "eln2:polysilicon"
+  },
+  "releasedHeat": 0.0
+}

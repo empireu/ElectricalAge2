@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/silicon",
+  "criteria": {
+    "has_polysilicon": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:polysilicon"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.polysilicon.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:polysilicon"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.polysilicon.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_polysilicon"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

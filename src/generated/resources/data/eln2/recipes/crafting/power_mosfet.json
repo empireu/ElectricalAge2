@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "eln2:bakelite"
+    },
+    "D": {
+      "item": "eln2:mosfet_die"
+    },
+    "P": {
+      "tag": "forge:plates/copper"
+    },
+    "S": {
+      "item": "eln2:solder"
+    },
+    "W": {
+      "item": "eln2:copper_wire"
+    }
+  },
+  "pattern": [
+    "DBD",
+    "WPS"
+  ],
+  "result": {
+    "count": 2,
+    "item": "eln2:power_mosfet"
+  },
+  "show_notification": true
+}

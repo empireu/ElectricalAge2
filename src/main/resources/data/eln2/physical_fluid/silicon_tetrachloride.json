@@ -1,0 +1,9 @@
+{
+    "forgeFluid": "eln2:silicon_tetrachloride",
+    "specificHeatCapacity": 850.0,
+    "density": 1.48,
+    "isGaseous": false,
+    "mixabilityTags": [
+        "silicon_tetrachloride_miscible"
+    ]
+}

@@ -20,6 +20,7 @@ import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.item.CreativeModeTab
+import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.entity.item.ItemEntity
 import net.minecraft.world.item.Items
@@ -92,7 +93,9 @@ import org.eln2.mc.common.content.processing.ArcFurnaceInventory
 import org.eln2.mc.common.content.processing.CrucibleFurnaceBlockEntity
 import org.eln2.mc.common.content.FlareStackBlockEntity
 import org.eln2.mc.common.content.GasWellheadBlockEntity
+import org.eln2.mc.common.content.processing.HeatedReactionBlockEntity
 import org.eln2.mc.common.content.processing.HeavyAssemblyStationBlockEntity
+import org.eln2.mc.common.content.processing.ReactionInventory
 import org.eln2.mc.common.content.processing.SteamCrackerBlockEntity
 import org.eln2.mc.common.content.processing.StirredReactorBlockEntity
 import org.eln2.mc.common.content.processing.AssemblerBlock
@@ -885,7 +888,7 @@ object ShowcaseScenes {
 
     private val HANDBOOK = Scene(
         "handbook",
-        listOf(0, 2, 3, 27, 28, 29, 30, 31, 35, 39, 40, 41, 42, 1).map { page ->
+        listOf(0, 2, 3, 27, 28, 29, 30, 31, 35, 36, 37, 38, 39, 40, 41, 44, 45, 46, 47, 1).map { page ->
             Shot("page_$page", Vec3(2.0, 3.0, 8.0), Vec3(2.0, 0.0, 2.0), 20) {
                 showHandbook(it, page)
             }
@@ -899,7 +902,7 @@ object ShowcaseScenes {
     private fun screenShot(name: String, openScreen: (Minecraft) -> Unit) =
         Shot(name, Vec3(2.0, 3.0, 8.0), Vec3(2.0, 0.0, 2.0), 20, openScreen)
 
-    private const val ITEM_SHEETS = 3
+    private const val ITEM_SHEETS = 4
 
     private val ITEMS = Scene(
         "items",
@@ -1038,6 +1041,8 @@ object ShowcaseScenes {
             "welding",
             "reacting",
             "cracking",
+            "gas_treating",
+            "crystal_pulling",
             "arc_smelting",
             "vulcanizing",
             "burning",
@@ -2292,6 +2297,80 @@ object ShowcaseScenes {
         }
     }
 
+    private var heatedReactionPosition = BlockPos.ZERO
+
+    private fun SceneBuilder.heatedReaction(item: Item): HeatedReactionBlockEntity {
+        floor(9, 9)
+        bigBlock(4, 4, item)
+
+        heatedReactionPosition = position(4, 0, 4)
+
+        val source = part(2, 4, Eln2BasicComponents.VOLTAGE_SOURCE_PART, FacingDirection.EAST)
+
+        part(3, 4, WIRE)
+        part(5, 4, WIRE)
+        part(6, 4, Eln2BasicComponents.GROUND_PART)
+
+        source.graph().runSuspended {
+            source.cellAs<VoltageSourceCell>().voltageSource.source.potential = 240.0
+        }
+
+        return level.getBlockEntity(heatedReactionPosition) as HeatedReactionBlockEntity
+    }
+
+    private val CONTROLLED_ATMOSPHERE_FURNACE = Scene(
+        "controlled_atmosphere_furnace",
+        listOf(
+            Shot("cold", Vec3(5.9, 1.9, 6.6), Vec3(4.5, 0.6, 4.5), 20),
+            Shot("treating", Vec3(5.9, 1.9, 6.6), Vec3(4.5, 0.6, 4.5), 140),
+            Shot("tube", Vec3(4.5, 1.2, 6.0), Vec3(4.5, 0.7, 4.5), 10),
+            Shot("back", Vec3(2.9, 2.0, 2.4), Vec3(4.5, 0.6, 4.5), 10),
+            Shot("menu", Vec3(5.9, 1.9, 6.6), Vec3(4.5, 0.6, 4.5), 20) { useBlock(it, heatedReactionPosition) }
+        )
+    ) {
+        val furnace = heatedReaction(Eln2Processing.CONTROLLED_ATMOSPHERE_FURNACE_BLOCK.item.get())
+        var ticks = 0
+
+        return@Scene {
+            if (ticks++ == 30) {
+                furnace.inventory.setStackInSlot(ReactionInventory.INPUT, ItemStack(Eln2Ingredients.SILICON.get(), 16))
+
+                listOf(Eln2ForgeFluids.TRICHLOROSILANE_GAS.get(), Eln2ForgeFluids.HYDROGEN.get()).forEach {
+                    furnace.tanks.pipeHandler.fill(FluidStack(it, 6000), IFluidHandler.FluidAction.EXECUTE)
+                }
+
+                furnace.cell.temperature = Quantity(1375.0, KELVIN)
+            }
+        }
+    }
+
+    private val CRYSTAL_PULLER = Scene(
+        "crystal_puller",
+        listOf(
+            Shot("cold", Vec3(6.6, 2.4, 7.6), Vec3(4.5, 1.0, 4.5), 20),
+            Shot("growing", Vec3(6.6, 2.4, 7.6), Vec3(4.5, 1.0, 4.5), 700),
+            Shot("melt", Vec3(4.7, 1.0, 6.2), Vec3(4.5, 0.6, 4.5), 10),
+            Shot("crystal", Vec3(4.9, 1.7, 6.2), Vec3(4.5, 1.1, 4.5), 700),
+            Shot("back", Vec3(2.4, 2.6, 2.2), Vec3(4.5, 1.0, 4.5), 10),
+            Shot("menu", Vec3(6.6, 2.4, 7.6), Vec3(4.5, 1.0, 4.5), 20) { useBlock(it, heatedReactionPosition) }
+        )
+    ) {
+        val puller = heatedReaction(Eln2Processing.CRYSTAL_PULLER_BLOCK_ITEM.get())
+        var ticks = 0
+
+        return@Scene {
+            if (ticks++ == 30) {
+                puller.inventory.setStackInSlot(
+                    ReactionInventory.INPUT, ItemStack(Eln2Ingredients.POLYSILICON.get(), 16)
+                )
+                puller.inventory.setStackInSlot(
+                    ReactionInventory.CATALYST, ItemStack(Eln2Ingredients.PHOSPHORUS_DUST.get(), 4)
+                )
+                puller.cell.temperature = Quantity(1712.0, KELVIN)
+            }
+        }
+    }
+
     private var heavyAssemblyStationPosition = BlockPos.ZERO
 
     private val HEAVY_ASSEMBLY_STATION = Scene(
@@ -2411,6 +2490,8 @@ object ShowcaseScenes {
         HEAVY_ASSEMBLY_STATION,
         STIRRED_REACTOR,
         STEAM_CRACKER,
+        CONTROLLED_ATMOSPHERE_FURNACE,
+        CRYSTAL_PULLER,
         ARC_FURNACE,
         BASIC_DC_MOTOR,
         FUEL_LEAK,

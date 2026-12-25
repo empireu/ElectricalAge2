@@ -1,0 +1,87 @@
+{
+  "type": "eln2:welding",
+  "duration": 1200,
+  "inputItems": [
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:steel_frame"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 1
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:pressure_vessel"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 1
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:graphite_electrode"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 2
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:servo_actuator"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 1
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:control_unit"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 1
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:ball_bearing"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 2
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:copper_coil"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 4
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "eln2:crystal_puller"
+  }
+}

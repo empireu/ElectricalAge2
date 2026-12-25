@@ -1,0 +1,26 @@
+{
+  "type": "eln2:gas_treating",
+  "catalyst": {
+    "item": "eln2:borax_dust"
+  },
+  "catalystUsedUp": true,
+  "duration": 10.0,
+  "inputCount": 1,
+  "inputFluids": [
+    {
+      "amount": 1000,
+      "fluid": "eln2:oxygen"
+    }
+  ],
+  "inputItem": {
+    "item": "eln2:silicon_wafer"
+  },
+  "maxTemperature": 1420.0,
+  "minTemperature": 1270.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 1,
+    "item": "eln2:junction_wafer"
+  },
+  "releasedHeat": 0.0
+}

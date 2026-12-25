@@ -1,0 +1,10 @@
+{
+    "fluid": "eln2:crude_trichlorosilane",
+    "boiling": {
+        "temperature": 305.15,
+        "enthalpy": 25700.0,
+        "resultGas": "eln2:trichlorosilane_gas",
+        "resultGasProportion": 900,
+        "resultLiquidResidue": "eln2:silicon_tetrachloride"
+    }
+}

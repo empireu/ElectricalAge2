@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "J": {
+      "item": "eln2:junction_wafer"
+    },
+    "S": {
+      "item": "eln2:solder"
+    },
+    "W": {
+      "item": "eln2:copper_wire"
+    }
+  },
+  "pattern": [
+    " G ",
+    "WJW",
+    " S "
+  ],
+  "result": {
+    "item": "eln2:photovoltaic_cell"
+  },
+  "show_notification": true
+}

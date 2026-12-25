@@ -1,0 +1,21 @@
+{
+  "type": "eln2:crystal_pulling",
+  "catalyst": {
+    "item": "eln2:phosphorus_dust"
+  },
+  "catalystUsedUp": true,
+  "duration": 120.0,
+  "inputCount": 8,
+  "inputFluids": [],
+  "inputItem": {
+    "item": "eln2:polysilicon"
+  },
+  "maxTemperature": 1737.0,
+  "minTemperature": 1687.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 1,
+    "item": "eln2:silicon_boule"
+  },
+  "releasedHeat": 0.0
+}

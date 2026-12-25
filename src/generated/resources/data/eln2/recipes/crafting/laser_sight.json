@@ -5,19 +5,19 @@
     "C": {
       "item": "eln2:primitive_circuit"
     },
-    "G": {
-      "item": "minecraft:glass_pane"
+    "D": {
+      "item": "eln2:laser_diode"
+    },
+    "L": {
+      "item": "eln2:lens"
     },
     "P": {
       "tag": "forge:plates/steel"
-    },
-    "R": {
-      "item": "minecraft:redstone"
     }
   },
   "pattern": [
-    "PPP",
-    "GRC"
+    "PCP",
+    "LD "
   ],
   "result": {
     "item": "eln2:laser_sight"

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "eln2:bakelite"
+    },
+    "P": {
+      "tag": "forge:plates/steel"
+    },
+    "T": {
+      "item": "eln2:steel_tube"
+    }
+  },
+  "pattern": [
+    "PPP",
+    "PTB"
+  ],
+  "result": {
+    "item": "eln2:gun_receiver"
+  },
+  "show_notification": true
+}

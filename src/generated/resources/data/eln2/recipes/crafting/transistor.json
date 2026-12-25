@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "eln2:bakelite"
+    },
+    "D": {
+      "item": "eln2:mosfet_die"
+    },
+    "W": {
+      "item": "eln2:copper_wire"
+    }
+  },
+  "pattern": [
+    " B ",
+    "WDW",
+    " W "
+  ],
+  "result": {
+    "count": 4,
+    "item": "eln2:transistor"
+  },
+  "show_notification": true
+}

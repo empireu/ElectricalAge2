@@ -1,0 +1,23 @@
+{
+  "type": "eln2:reacting",
+  "duration": 6.0,
+  "inputFluids": [
+    {
+      "amount": 1000,
+      "fluid": "eln2:hydrogen"
+    },
+    {
+      "amount": 1000,
+      "fluid": "eln2:chlorine"
+    }
+  ],
+  "maxTemperature": 560.0,
+  "minTemperature": 420.0,
+  "outputFluids": [
+    {
+      "amount": 2000,
+      "fluid": "eln2:hydrogen_chloride"
+    }
+  ],
+  "releasedHeat": 90000.0
+}

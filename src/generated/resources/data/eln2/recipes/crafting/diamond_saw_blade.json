@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "eln2:steel_blade"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    }
+  },
+  "pattern": [
+    " D ",
+    "DBD",
+    " D "
+  ],
+  "result": {
+    "item": "eln2:diamond_saw_blade"
+  },
+  "show_notification": true
+}

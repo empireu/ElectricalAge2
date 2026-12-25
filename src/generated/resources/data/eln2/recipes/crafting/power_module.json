@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "eln2:solid_state_circuit"
+    },
+    "D": {
+      "item": "eln2:silicon_diode"
+    },
+    "H": {
+      "item": "eln2:heat_sink"
+    },
+    "M": {
+      "item": "eln2:power_mosfet"
+    },
+    "S": {
+      "item": "eln2:solder"
+    }
+  },
+  "pattern": [
+    "MCM",
+    "DSD",
+    "MHM"
+  ],
+  "result": {
+    "item": "eln2:power_module"
+  },
+  "show_notification": true
+}

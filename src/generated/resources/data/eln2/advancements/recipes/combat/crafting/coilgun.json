@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_steel_plate": {
+    "has_power_module": {
       "conditions": {
         "items": [
           {
             "items": [
-              "eln2:steel_plate"
+              "eln2:power_module"
             ]
           }
         ]
@@ -22,7 +22,7 @@
   },
   "requirements": [
     [
-      "has_steel_plate",
+      "has_power_module",
       "has_the_recipe"
     ]
   ],

@@ -35,7 +35,8 @@ object WorldgenGameTests {
         OreWorldgen(Eln2Ores.SALTPETER_ORE, "saltpeter_ore", "add_saltpeter_ore"),
         OreWorldgen(Eln2Ores.SCHEELITE_ORE, "scheelite_ore", "add_scheelite_ore"),
         OreWorldgen(Eln2Ores.TRONA_ORE, "trona_ore", "add_trona_ore"),
-        OreWorldgen(Eln2Ores.HALITE_ORE, "halite_ore", "add_halite_ore")
+        OreWorldgen(Eln2Ores.HALITE_ORE, "halite_ore", "add_halite_ore"),
+        OreWorldgen(Eln2Ores.BORAX_ORE, "borax_ore", "add_borax_ore")
     )
 
     private fun placedFeature(helper: GameTestHelper, worldgen: OreWorldgen): PlacedFeature {

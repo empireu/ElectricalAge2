@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "eln2:raw_circuit_board"
+    },
+    "C": {
+      "item": "eln2:capacitor"
+    },
+    "R": {
+      "item": "eln2:resistor"
+    },
+    "S": {
+      "item": "eln2:solder"
+    },
+    "T": {
+      "item": "eln2:transistor"
+    }
+  },
+  "pattern": [
+    "TRT",
+    "TBT",
+    "CS "
+  ],
+  "result": {
+    "item": "eln2:solid_state_circuit"
+  },
+  "show_notification": true
+}

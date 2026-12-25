@@ -1,5 +1,5 @@
 {
-  "parent": "eln2:electrical_age/steel",
+  "parent": "eln2:electrical_age/power_module",
   "criteria": {
     "has_variable_speed_motor": {
       "conditions": {

@@ -3,6 +3,7 @@
   "catalyst": {
     "item": "eln2:copper_coil"
   },
+  "catalystUsedUp": false,
   "duration": 5.0,
   "inputFluids": [
     {

@@ -19,7 +19,7 @@ import org.eln2.mc.common.content.modules.Eln2Ingredients
 import org.eln2.mc.common.content.modules.Eln2Kinetic
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.processing.StirredReactorBlockEntity
-import org.eln2.mc.common.content.processing.StirredReactorInventory
+import org.eln2.mc.common.content.processing.ReactionInventory
 import org.eln2.mc.common.content.processing.StirredReactorStatus
 import org.eln2.mc.mathematics.FacingDirection
 
@@ -66,7 +66,7 @@ object StirredReactorGameTests {
             "The reactor does not take methanol"
         }
 
-        reactor.inventory.setStackInSlot(StirredReactorInventory.CATALYST, coil)
+        reactor.inventory.setStackInSlot(ReactionInventory.CATALYST, coil)
 
         helper.startSequence()
             .thenIdle(10)

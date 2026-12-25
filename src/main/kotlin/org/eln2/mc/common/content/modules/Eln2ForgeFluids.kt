@@ -798,6 +798,50 @@ object Eln2ForgeFluids : ContentModule() {
         withTranslucentLayer()
     }
 
+    val HYDROGEN_CHLORIDE = basicForgeFluid("hydrogen_chloride") {
+        tintColor = MyColor(110, 214, 232, 206)
+        properties {
+            FluidType.Properties.create()
+                .density(-290)
+                .viscosity(100)
+        }
+
+        withTranslucentLayer()
+    }
+
+    val CRUDE_TRICHLOROSILANE = basicForgeFluid("crude_trichlorosilane") {
+        tintColor = MyColor(200, 214, 206, 170)
+        properties {
+            FluidType.Properties.create()
+                .density(1350)
+                .viscosity(700)
+        }
+
+        withTranslucentLayer()
+    }
+
+    val TRICHLOROSILANE_GAS = basicForgeFluid("trichlorosilane_gas") {
+        tintColor = MyColor(120, 226, 224, 236)
+        properties {
+            FluidType.Properties.create()
+                .density(-250)
+                .viscosity(100)
+        }
+
+        withTranslucentLayer()
+    }
+
+    val SILICON_TETRACHLORIDE = basicForgeFluid("silicon_tetrachloride") {
+        tintColor = MyColor(200, 222, 226, 214)
+        properties {
+            FluidType.Properties.create()
+                .density(1480)
+                .viscosity(700)
+        }
+
+        withTranslucentLayer()
+    }
+
     val HHO_GAS = basicForgeFluid("hho_gas") {
         tintColor = MyColor(100, 220, 220, 255)
         properties {

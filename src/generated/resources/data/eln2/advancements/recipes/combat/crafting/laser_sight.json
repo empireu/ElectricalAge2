@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_primitive_circuit": {
+    "has_laser_diode": {
       "conditions": {
         "items": [
           {
             "items": [
-              "eln2:primitive_circuit"
+              "eln2:laser_diode"
             ]
           }
         ]
@@ -22,7 +22,7 @@
   },
   "requirements": [
     [
-      "has_primitive_circuit",
+      "has_laser_diode",
       "has_the_recipe"
     ]
   ],

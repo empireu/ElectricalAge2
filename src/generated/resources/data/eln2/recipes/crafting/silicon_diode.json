@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "eln2:bakelite"
+    },
+    "D": {
+      "item": "eln2:diode_die"
+    },
+    "P": {
+      "tag": "forge:plates/copper"
+    },
+    "S": {
+      "item": "eln2:solder"
+    }
+  },
+  "pattern": [
+    "DBD",
+    "DPD",
+    " S "
+  ],
+  "result": {
+    "count": 4,
+    "item": "eln2:silicon_diode"
+  },
+  "show_notification": true
+}

@@ -1,0 +1,37 @@
+{
+  "type": "eln2:arc_smelting",
+  "duration": 400,
+  "inputItems": [
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "minecraft:quartz"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 4
+    },
+    {
+      "options": [
+        {
+          "ingredient": [
+            {
+              "item": "eln2:coke"
+            },
+            {
+              "item": "eln2:coke_dust"
+            }
+          ],
+          "value": 1
+        }
+      ],
+      "requiredValue": 2
+    }
+  ],
+  "result": {
+    "count": 4,
+    "item": "eln2:silicon"
+  }
+}

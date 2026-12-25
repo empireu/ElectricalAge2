@@ -436,6 +436,17 @@ object FlwModels {
     val STEAM_CRACKER_BODY = partialBlock("steam_cracker/body")
     val STEAM_CRACKER_COIL = partialBlock("steam_cracker/coil")
 
+    val CONTROLLED_ATMOSPHERE_FURNACE_BODY = partialBlock("controlled_atmosphere_furnace/body")
+    val CONTROLLED_ATMOSPHERE_FURNACE_TUBE = partialBlock("controlled_atmosphere_furnace/tube")
+    val CONTROLLED_ATMOSPHERE_FURNACE_CHARGE = partialBlock("controlled_atmosphere_furnace/charge")
+    val CONTROLLED_ATMOSPHERE_FURNACE_FLOAT = partialBlock("controlled_atmosphere_furnace/float")
+
+    val CRYSTAL_PULLER_BODY = partialBlock("crystal_puller/body")
+    val CRYSTAL_PULLER_MELT = partialBlock("crystal_puller/melt")
+    val CRYSTAL_PULLER_CRYSTAL = partialBlock("crystal_puller/crystal")
+    val CRYSTAL_PULLER_SHOULDER = partialBlock("crystal_puller/shoulder")
+    val CRYSTAL_PULLER_ROD = partialBlock("crystal_puller/rod")
+
     val STIRRED_REACTOR_BODY = partialBlock("stirred_reactor/body")
     val STIRRED_REACTOR_DRIVE = partialBlock("stirred_reactor/drive")
     val STIRRED_REACTOR_IMPELLER = partialBlock("stirred_reactor/impeller")

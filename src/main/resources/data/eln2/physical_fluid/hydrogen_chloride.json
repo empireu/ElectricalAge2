@@ -1,0 +1,10 @@
+{
+    "forgeFluid": "eln2:hydrogen_chloride",
+    "specificHeatCapacity": 800.0,
+    "density": 1.19,
+    "isGaseous": true,
+    "mixabilityTags": [
+        "hydrogen_chloride_miscible"
+    ],
+    "gasExpansionFactor": 100.0
+}

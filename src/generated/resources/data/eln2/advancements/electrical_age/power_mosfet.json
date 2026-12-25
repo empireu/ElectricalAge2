@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/silicon_boule",
+  "criteria": {
+    "has_power_mosfet": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:power_mosfet"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.power_mosfet.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:power_mosfet"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.power_mosfet.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_power_mosfet"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

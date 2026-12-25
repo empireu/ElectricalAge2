@@ -203,4 +203,10 @@ object Eln2Ores : ContentModule() {
         .withMiningTagDatagen(BlockTags.NEEDS_STONE_TOOL)
         .withLootDatagen()
         .withModelDatagen(MyColor(238, 190, 178))
+
+    val BORAX_ORE = basicOre("borax")
+        .withMiningTagDatagen(BlockTags.MINEABLE_WITH_PICKAXE)
+        .withMiningTagDatagen(BlockTags.NEEDS_IRON_TOOL)
+        .withLootDatagen()
+        .withModelDatagen(MyColor(214, 236, 240))
 }

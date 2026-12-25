@@ -8,7 +8,7 @@ from PIL import Image
 
 from iconstudio import ASSETS
 from pixel_icons import BRASS as BRASS_PIXELS
-from pixel_icons import pixels, mirrored
+from pixel_icons import diagonal, mirrored, pixels
 
 PART_ICONS = {}
 
@@ -951,3 +951,522 @@ def extruder_tube_die():
                 image.putpixel((x, y), source if source[3] else plate.getpixel((5, 5)))
 
     return image
+
+
+SILICON_PIXELS = dict(k="14161d", D="2f3441", M="4d5566", L="778296", H="bcc8d8")
+BLACK_PLASTIC = dict(g="33353c", G="686b75", d="202126", w="b9bcc4")
+
+
+@part_icon("silicon")
+def silicon():
+    return pixels([
+        "................",
+        "................",
+        "......kkkk......",
+        "....kkHLLMkk....",
+        "...kHHLLMMMDk...",
+        "..kHLLkMLLMDDk..",
+        "..kLLMMkHLLMDk..",
+        ".kHLMMDkLLMMDDk.",
+        ".kLLMDDkMLMDDDk.",
+        ".kLMMDkHLkMMDDk.",
+        ".kMMDkHLLMkDDk..",
+        "..kMDkLLMMDkDk..",
+        "..kkDkMMMDDkk...",
+        "....kkkMDDkk....",
+        "......kkkk......",
+        "................",
+    ], **SILICON_PIXELS)
+
+
+@part_icon("polysilicon")
+def polysilicon():
+    return pixels([
+        "................",
+        "......kkkk......",
+        ".....kHHLMk.....",
+        "....kHLLMMDk....",
+        "....kLLMMDDk....",
+        "...kkkMMDDkkkk..",
+        "..kHHLkkkkHHLMk.",
+        ".kHLLMMkkHLLMMDk",
+        ".kLLMMDkkLLMMDDk",
+        ".kLMMDDkkLMMDDk.",
+        ".kMMDDkHkMMDDkk.",
+        "..kkkkHLLkkkkkk.",
+        "....kHLLMMDk....",
+        "....kLMMDDk.....",
+        ".....kkkkk......",
+        "................",
+    ], k="1c2029", D="4c566a", M="74819a", L="a6b4ca", H="eaf2fb")
+
+
+@part_icon("silicon_boule")
+def silicon_boule():
+    return pixels([
+        ".......kk.......",
+        ".......kMk......",
+        "......kkMk......",
+        ".....kHLMDk.....",
+        "....kHLLMMDk....",
+        "...kHLLMMMMDk...",
+        "...kHLLMMMMDk...",
+        "...kHLLMMMMDk...",
+        "...kHLLMMMMDk...",
+        "...kHLLMMMMDk...",
+        "...kHLLMMMMDk...",
+        "...kHLLMMMMDk...",
+        "...kLLMMMMDDk...",
+        "....kLMMMDDk....",
+        ".....kkMDkk.....",
+        ".......kk.......",
+    ], **SILICON_PIXELS)
+
+
+@part_icon("diamond_saw_blade")
+def diamond_saw_blade():
+    return pixels(mirrored([
+        "......cwwc......",
+        "...wckkkkkkcw...",
+        "..ckkMMMMMMkkc..",
+        ".wkMMMMMMMMMMkw.",
+        ".ckMMMMMMMMMMkc.",
+        ".kMMMMMkkMMMMMk.",
+        "ckMMMMk..kMMMMkc",
+        "wkMMMMk..kMMMMkw",
+    ]), bevel=STEEL_BEVEL, **STEEL_PIXELS, c="35b8b4", w="a9f5ee")
+
+
+WAFER = [
+    "................",
+    ".....kkkkkk.....",
+    "...kkMMMMMMkk...",
+    "..kMMMMMMMMMMk..",
+    "..kMMMMMMMMMMk..",
+    ".kMMMMMMMMMMMMk.",
+    ".kMMMMMMMMMMMMk.",
+    ".kMMMMMMMMMMMMk.",
+    ".kMMMMMMMMMMMMk.",
+    ".kMMMMMMMMMMMMk.",
+    ".kMMMMMMMMMMMMk.",
+    "..kMMMMMMMMMMk..",
+    "..kMMMMMMMMMMk..",
+    "...kMMMMMMMMk...",
+    "....kkkkkkkk....",
+    "................",
+]
+
+
+def wafer(paint, **colors):
+    rows = ["".join(paint(x, y) if cell == "M" else cell for x, cell in enumerate(row)) for y, row in enumerate(WAFER)]
+    return pixels(rows, **colors)
+
+
+def sheen(x, y):
+    band = x + y
+    return "H" if band in (11, 12) else "L" if band in (10, 13, 14, 17) else "M" if band < 21 else "D"
+
+
+def chips(x, y, chip="M"):
+    if (x - 2) % 4 == 3 or (y - 3) % 4 == 3:
+        return "g"
+
+    return "L" if (x - 2) % 4 == 0 and (y - 3) % 4 == 0 else chip
+
+
+@part_icon("rough_silicon_wafer")
+def rough_silicon_wafer():
+    return wafer(lambda x, y: "MDLMMDML"[(x + 3 * y) % 8], k="1f2126", D="555960", M="6a6f78", L="858b95")
+
+
+@part_icon("silicon_wafer")
+def silicon_wafer():
+    return wafer(sheen, k="1a1d26", D="4a5468", M="66738c", L="93a3bd", H="e3ecf8")
+
+
+@part_icon("junction_wafer")
+def junction_wafer():
+    return wafer(sheen, k="0c1230", D="1c2f78", M="2a49a6", L="4a74d4", H="a4c6ff")
+
+
+@part_icon("oxidized_wafer")
+def oxidized_wafer():
+    return wafer(sheen, k="2a0d33", D="6a2a86", M="9440a8", L="c668c0", H="f7c4e4")
+
+
+@part_icon("patterned_wafer")
+def patterned_wafer():
+    return wafer(chips, k="2a0d33", g="d9a24a", M="8a3a9e", L="d07ccc")
+
+
+@part_icon("doped_wafer")
+def doped_wafer():
+    return wafer(chips, k="0b2a2c", g="1b5a58", M="2f9a8c", L="8fe6cf")
+
+
+@part_icon("mosfet_wafer")
+def mosfet_wafer():
+    return wafer(chips, k="2b2010", g="4b5468", M="d3a03a", L="ffe89a")
+
+
+@part_icon("diode_die")
+def diode_die():
+    return pixels([
+        "................",
+        "................",
+        "..kkkkkk........",
+        "..kHLLLk........",
+        "..kLbbMk........",
+        "..kLbbMk.kkkkkk.",
+        "..kLMMMk.kHLLLk.",
+        "..kkkkkk.kLbbMk.",
+        ".........kLbbMk.",
+        "....kkkkkkLMMMk.",
+        "....kHLLLkkkkkk.",
+        "....kLbbMk......",
+        "....kLbbMk......",
+        "....kLMMMk......",
+        "....kkkkkk......",
+        "................",
+    ], **STEEL_PIXELS, b="2f57bd")
+
+
+@part_icon("mosfet_die")
+def mosfet_die():
+    return pixels([
+        "................",
+        "................",
+        "...kkkkkkkkkk...",
+        "...kHLLLLLLMk...",
+        "...kLzyLLLLMk...",
+        "...kLyxLaaLMk...",
+        "...kLLLaaLLMk...",
+        "...kLaaaaaaMk...",
+        "...kLLLaaLLMk...",
+        "...kLaaaaaaMk...",
+        "...kLzyyyyxMk...",
+        "...kLyyyyxxMk...",
+        "...kMMMMMMMDk...",
+        "...kkkkkkkkkk...",
+        "................",
+        "................",
+    ], k="12242a", D="1f4a50", M="2c6a6c", L="3f8d88", H="86cfc0", a="1a3b48", x="9a7124", y="cf9f3c", z="f7dd86")
+
+
+@part_icon("silicon_diode")
+def silicon_diode():
+    return pixels([
+        "..............LL",
+        ".............LMM",
+        "............LM..",
+        "..........kkM...",
+        ".........kGgk...",
+        "........kwggdk..",
+        ".......kwwggdk..",
+        "......kGgwwdk...",
+        ".....kGgggwk....",
+        "....kGggggk.....",
+        "...kGggggk......",
+        "...kggddk.......",
+        "....kkkk........",
+        "...LM...........",
+        "..LM............",
+        "LMM.............",
+    ], k="121318", **BLACK_PLASTIC, L="d6dbe1", M="8b929c")
+
+
+@part_icon("photovoltaic_cell")
+def photovoltaic_cell():
+    return pixels([
+        "................",
+        ".kkkkkkkkkkkkkk.",
+        ".kcccHccccHccck.",
+        ".kbbbHbbbbHbbbk.",
+        ".kbbbHbbbbHbbbk.",
+        ".kaaaHaaaaHaaak.",
+        ".kbbbHbbbbHbbbk.",
+        ".kbbbHbbbbHbbbk.",
+        ".kaaaHaaaaHaaak.",
+        ".kbbbHbbbbHbbbk.",
+        ".kbbbHbbbbHbbbk.",
+        ".kaaaHaaaaHaaak.",
+        ".kbbbHbbbbHbbbk.",
+        ".kbbbHbbbbHbbbk.",
+        ".kkkkkkkkkkkkkk.",
+        "................",
+    ], k="0c1230", a="172a6c", b="274a9e", c="4a78c8", H="c3cfdd")
+
+
+@part_icon("laser_diode")
+def laser_diode():
+    return pixels([
+        "................",
+        ".....kkkkkk.....",
+        "....kHLLLMMk....",
+        "....kLkkkkMk....",
+        "....kLkrrkMk....",
+        "....kLkRrkMk....",
+        "....kLkkkkMk....",
+        "....kLLLLMMk....",
+        "..kkkkkkkkkkkk..",
+        "..kHLLLLLLMMDk..",
+        "..kkkkkkkkkkkk..",
+        "....zx.zx.zx....",
+        "....zx.zx.zx....",
+        "....zx.zx.zx....",
+        "....yx.yx.yx....",
+        "................",
+    ], **STEEL_PIXELS, r="e0202c", R="ffb0a8", x="9a7124", y="cf9f3c", z="f7dd86")
+
+
+@part_icon("photoresist")
+def photoresist():
+    return pixels([
+        "................",
+        "......kkkk......",
+        "......kWWk......",
+        "......kkkk......",
+        ".....kkabkk.....",
+        "....kHabbbck....",
+        "...kHabbbbbck...",
+        "...kabbbbbbck...",
+        "...kaWWWWWWck...",
+        "...kaWoooWWck...",
+        "...kaWWWWWWck...",
+        "...kabbbbbbck...",
+        "...kabbbbbbck...",
+        "....kbbbbcck....",
+        ".....kkkkkk.....",
+        "................",
+    ], k="2b0f08", H="ffd9a0", a="d8702c", b="a8431c", c="742a14", W="ece4d2", o="5a4a3a")
+
+
+@part_icon("photomask")
+def photomask():
+    return pixels([
+        "................",
+        ".kkkkkkkkkkkkkk.",
+        ".kLLLLLLLLLLLMk.",
+        ".kLggggggggggMk.",
+        ".kLgDDgDDgDDgMk.",
+        ".kLgDDgDDgDDgMk.",
+        ".kLggggggggggMk.",
+        ".kLgDDDDDgDDgMk.",
+        ".kLgDDDDDgDDgMk.",
+        ".kLggggggDDDgMk.",
+        ".kLgDDgDggggwMk.",
+        ".kLgDDgDDDgwwMk.",
+        ".kLgggggggwwgMk.",
+        ".kLMMMMMMMMMMMk.",
+        ".kkkkkkkkkkkkkk.",
+        "................",
+    ], k="2a2116", L="e2b95a", M="a47a2c", g="bcdde2", w="f2fcff", D="2c343c")
+
+
+@part_icon("power_mosfet")
+def power_mosfet():
+    return pixels([
+        "................",
+        "....kkkkkkkk....",
+        "....kHLLLLMk....",
+        "....kLLkkLMk....",
+        "....kLLkkLMk....",
+        "....kLLLLMMk....",
+        "...kkkkkkkkkk...",
+        "...kGggggggdk...",
+        "...kggwwwggdk...",
+        "...kggggggddk...",
+        "...kgggggdddk...",
+        "...kkkkkkkkkk...",
+        "....HM.HM.HM....",
+        "....HM.HM.HM....",
+        "....LD.LD.LD....",
+        "....LD.LD.LD....",
+    ], **STEEL_PIXELS, **BLACK_PLASTIC)
+
+
+@part_icon("transistor")
+def transistor():
+    return pixels([
+        "................",
+        ".....kkkkk......",
+        "....kGgggdk.....",
+        "....kgggddk.....",
+        "....kgwwgdk.....",
+        "....kggggdk.....",
+        "....kgggddk.....",
+        "....kkkkkkk.....",
+        ".....H.H.H......",
+        ".....H.H.H......",
+        ".....L.L.L......",
+        ".....L.L.L......",
+        "....LL.L.LL.....",
+        "....M..M..M.....",
+        "....M..M..M.....",
+        "................",
+    ], k="121318", **BLACK_PLASTIC, M="8b929c", L="b3bac2", H="e3e8ec")
+
+
+@part_icon("solid_state_circuit")
+def solid_state_circuit():
+    return pixels([
+        "................",
+        "................",
+        ".kkkkkkkkkkkkkk.",
+        ".khhhhhhhhhhhgk.",
+        ".khkkkkkkgkkkgk.",
+        ".khkGdddkckGkgk.",
+        ".khkddddkgkdkgk.",
+        ".khkdwwdkckkkgk.",
+        ".khkddddkgggcgk.",
+        ".khkkkkkkgkkkgk.",
+        ".khgcgcggkGkggk.",
+        ".khgcgccckkkggk.",
+        ".khzxzxzxzxzxgk.",
+        ".kkkkkkkkkkkkkk.",
+        "................",
+        "................",
+    ], k="0c1a14", g="1f6a44", h="3f9c68", c="d2a044", G="6a6d78", d="2a2c34", x="9a7124", z="f7dd86", w="b9bcc4")
+
+
+@part_icon("heat_sink")
+def heat_sink():
+    return pixels([
+        "................",
+        ".kk..kk..kk..kk.",
+        "khckkhckkhckkhck",
+        "khcdkhcdkhcdkhck",
+        "khcdkhcdkhcdkhck",
+        "khcdkhcdkhcdkhck",
+        "khcdkhcdkhcdkhck",
+        "khcdkhcdkhcdkhck",
+        "khcdkhcdkhcdkhck",
+        "khcdkhcdkhcdkhck",
+        "khcdkhcdkhcdkhck",
+        "kwhhhhhhhhhhhhck",
+        "kcccccccccccccdk",
+        "kddddddddddddddk",
+        "kkkkkkkkkkkkkkkk",
+        "................",
+    ], k="3d160c", d="8e3c20", c="c4673a", h="ee9c64", w="ffcf9e")
+
+
+@part_icon("power_module")
+def power_module():
+    return pixels([
+        "................",
+        "..kkkkkkkkkkkk..",
+        ".kzykGggggdkzyk.",
+        ".kyxkgggggdkyxk.",
+        ".kkkkgggggdkkkk.",
+        ".kWWWWWWWWWWWVk.",
+        ".kWwwwwwwwwwwVk.",
+        ".kWwrrrrrrrwwVk.",
+        ".kWwwwwwwwwwwVk.",
+        ".kWwgggggwwwwVk.",
+        ".kWwwwwwwwwwwVk.",
+        ".kVVVVVVVVVVVVk.",
+        ".kkkkkkkkkkkkkk.",
+        "..zx..zyyx..zx..",
+        "..zx..zyyx..zx..",
+        "................",
+    ], k="17181d", g="33353c", G="686b75", d="202126", W="f2f0e8", w="d2cfc4", V="9b978a", r="c23a2c", x="9a7124", y="cf9f3c", z="f7dd86")
+
+
+@part_icon("pulse_capacitor")
+def pulse_capacitor():
+    return pixels([
+        ".....zy..zy.....",
+        ".....yx..yx.....",
+        "...kkkkkkkkkk...",
+        "..kHLLLLLLLMMk..",
+        "..kkkkkkkkkkkk..",
+        "..kcbbbbbbbaak..",
+        "..kcbbbbbbbaak..",
+        "..kcwwwwwwwvvk..",
+        "..kcbbbzbbbaak..",
+        "..kcbbzzzbbaak..",
+        "..kcbbbzzbbaak..",
+        "..kcbbbzbbbaak..",
+        "..kcwwwwwwwvvk..",
+        "..kcbbbbbbbaak..",
+        "...kkkkkkkkkk...",
+        "................",
+    ], k="10162a", L="b3bac2", M="7c8490", H="e3e8ec", a="1c3763", b="2f5690", c="5c8ccc", w="e8e4d6", v="a8a494", x="9a7124", y="cf9f3c", z="f7dd86")
+
+
+@part_icon("gun_receiver")
+def gun_receiver():
+    return pixels([
+        "................",
+        "................",
+        "................",
+        ".kkkkkkkkkkkkk..",
+        ".kHLLLLLLLLLMk..",
+        ".kLMMkkkkMMMDkk.",
+        ".kLMMkBBkMMMDMk.",
+        ".kLMMkkkkMMMDkk.",
+        ".kMMMMMMMMMDDk..",
+        ".kkkkkDDDkkkkk..",
+        ".kxykk.k..k.....",
+        ".kxyk..kkk......",
+        "kxykk...........",
+        "kxyk............",
+        "kkkk............",
+        "................",
+    ], **STEEL_PIXELS, B="0c0d11", x="8a4a26", y="5e2f18")
+
+
+@part_icon("gun_barrel")
+def gun_barrel():
+    return pixels([
+        ".............kk.",
+        "............kHMk",
+        "...........kHMkk",
+        "..........kHMDk.",
+        ".........kHMDk..",
+        "........kHMDk...",
+        ".......kHMDk....",
+        "......kHMDk.....",
+        ".....kHMDk......",
+        "...kkHMDk.......",
+        "..kHLkDk........",
+        ".kHLLMkk........",
+        ".kLLMMDk........",
+        ".kkMMDk.........",
+        "..kkkk..........",
+        "................",
+    ], **STEEL_PIXELS)
+
+
+@part_icon("railgun_rail")
+def railgun_rail():
+    copper = ("ffcf9e", "ee9c64", "c4673a", "a04c2a", "8e3c20")
+    carbide = ("ee9c64", "ee9c64", "565a66", "3e414b", "2a2c34")
+
+    return diagonal(
+        (-12, 12, 2, copper, lambda along, across: carbide if (along + 12) % 7 < 4 else None),
+        outline="2a120a"
+    )
+
+
+@part_icon("exoskeleton_frame")
+def exoskeleton_frame():
+    return pixels([
+        ".....kkkkkk.....",
+        ".....kHLLMk.....",
+        ".....kkLMkk.....",
+        "..kkkkkLMkkkkk..",
+        "..kHLLLLLMMMDk..",
+        "..kLkkkLMkkkMk..",
+        "..kLk.kLMk.kMk..",
+        "..kyk.kLMk.kyk..",
+        "..kLk.kLMk.kMk..",
+        "..kk.kkLMkk.kk..",
+        "....kHLLMMDk....",
+        "....kyk..kyk....",
+        "....kLk..kMk....",
+        "....kLk..kMk....",
+        "...kkLk..kMkk...",
+        "...kHLk..kMDk...",
+    ], **STEEL_PIXELS, y="cf9f3c")

@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_quartz": {
+    "has_photovoltaic_cell": {
       "conditions": {
         "items": [
           {
             "items": [
-              "minecraft:quartz"
+              "eln2:photovoltaic_cell"
             ]
           }
         ]
@@ -22,7 +22,7 @@
   },
   "requirements": [
     [
-      "has_quartz",
+      "has_photovoltaic_cell",
       "has_the_recipe"
     ]
   ],

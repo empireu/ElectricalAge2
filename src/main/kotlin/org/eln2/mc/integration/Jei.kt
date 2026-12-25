@@ -89,6 +89,12 @@ class Eln2Jei : IModPlugin {
             ReactingPage(guiHelper, listOf(Eln2Processing.STIRRED_REACTOR_BLOCK.item.get()))
         ) { it.getAllRecipesFor(Eln2Processing.REACTING_RECIPE) },
         Entry(
+            GasTreatingPage(guiHelper, listOf(Eln2Processing.CONTROLLED_ATMOSPHERE_FURNACE_BLOCK.item.get()))
+        ) { it.getAllRecipesFor(Eln2Processing.GAS_TREATING_RECIPE) },
+        Entry(
+            CrystalPullingPage(guiHelper, listOf(Eln2Processing.CRYSTAL_PULLER_BLOCK_ITEM.get()))
+        ) { it.getAllRecipesFor(Eln2Processing.CRYSTAL_PULLING_RECIPE) },
+        Entry(
             CrackingPage(guiHelper, listOf(Eln2Processing.STEAM_CRACKER_BLOCK_ITEM.get()))
         ) { it.getAllRecipesFor(Eln2Processing.CRACKING_RECIPE) },
         Entry(

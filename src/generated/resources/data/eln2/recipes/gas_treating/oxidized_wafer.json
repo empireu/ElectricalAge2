@@ -1,0 +1,22 @@
+{
+  "type": "eln2:gas_treating",
+  "duration": 10.0,
+  "inputCount": 1,
+  "inputFluids": [
+    {
+      "amount": 2000,
+      "fluid": "eln2:oxygen"
+    }
+  ],
+  "inputItem": {
+    "item": "eln2:silicon_wafer"
+  },
+  "maxTemperature": 1420.0,
+  "minTemperature": 1270.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 1,
+    "item": "eln2:oxidized_wafer"
+  },
+  "releasedHeat": 0.0
+}

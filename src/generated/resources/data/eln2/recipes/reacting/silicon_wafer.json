@@ -1,0 +1,22 @@
+{
+  "type": "eln2:reacting",
+  "duration": 10.0,
+  "inputCount": 4,
+  "inputFluids": [
+    {
+      "amount": 20,
+      "fluid": "eln2:sodium_hydroxide_solution"
+    }
+  ],
+  "inputItem": {
+    "item": "eln2:rough_silicon_wafer"
+  },
+  "maxTemperature": 380.0,
+  "minTemperature": 330.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 4,
+    "item": "eln2:silicon_wafer"
+  },
+  "releasedHeat": 1000.0
+}

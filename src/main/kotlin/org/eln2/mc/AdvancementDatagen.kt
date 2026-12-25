@@ -166,7 +166,6 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         )
 
         obtain("burnt_fuse", generator, item("burnt_fuse"), icon = item("fuse_panel"))
-        obtain("solar_panel", generator, item("photovoltaic_panel"), item("small_garden_light"))
         val motor = obtain("motor", generator, item("brushed_dc_motor"))
 
         obtain("cooling_fan", motor, item("cooling_fan"))
@@ -187,6 +186,7 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         val arcFurnace = obtain("arc_furnace", controlUnit, item("arc_furnace"))
 
         obtain("tungsten_carbide", arcFurnace, item("tungsten_carbide"))
+        generateSilicon(arcFurnace)
 
         val instruments = obtain("redstone_signals", circuit, item("redstone_receiver"), item("redstone_emitter"))
 
@@ -197,13 +197,27 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         obtain("tesla_coil", circuit, item("tesla_coil"))
 
         reach(
-            "transported", circuit, Milestone.Transported, item("transporter"), FrameType.CHALLENGE,
-            experience = 100
-        )
-
-        reach(
             "steam_turbine", circuit, Milestone.SteamTurbineRunning, item("steam_turbine"), FrameType.GOAL,
             experience = 50
+        )
+    }
+
+    private fun generateSilicon(arcFurnace: Advancement) {
+        val silicon = obtain("silicon", arcFurnace, item("silicon"))
+        val polysilicon = obtain("polysilicon", silicon, item("polysilicon"))
+        val boule = obtain("silicon_boule", polysilicon, item("silicon_boule"), frame = FrameType.GOAL)
+        val mosfet = obtain("power_mosfet", boule, item("power_mosfet"))
+        val powerModule = obtain("power_module", mosfet, item("power_module"))
+        val coilgun = obtain("coilgun", powerModule, item("coilgun"))
+
+        obtain("solar_panel", boule, item("photovoltaic_panel"))
+        obtain("variable_speed_motor", powerModule, item("variable_speed_motor"))
+        obtain("exoskeleton", powerModule, item("exoskeleton"))
+        obtain("railgun", coilgun, item("railgun"), frame = FrameType.GOAL)
+
+        reach(
+            "transported", powerModule, Milestone.Transported, item("transporter"), FrameType.CHALLENGE,
+            experience = 100
         )
     }
 
@@ -228,13 +242,8 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
 
         obtain("bakelite", stirredReactor, item("bakelite"))
 
-        obtain("variable_speed_motor", steel, item("variable_speed_motor"))
         obtain("steel_flywheel", steel, item("steel_flywheel"))
-        obtain("exoskeleton", steel, item("exoskeleton"))
         obtain("miners_helmet", steel, item("miners_helmet"))
-        val coilgun = obtain("coilgun", steel, item("coilgun"))
-
-        obtain("railgun", coilgun, item("railgun"), frame = FrameType.GOAL)
         obtain("chainsaw", steel, item("chainsaw"))
         obtain("diamond_press", steel, item("diamond_press"), frame = FrameType.GOAL)
 

@@ -20,6 +20,9 @@ import net.minecraft.world.level.Level
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.capability.IFluidHandler
 import net.minecraftforge.fluids.capability.templates.FluidTank
+import net.minecraftforge.items.IItemHandler
+import net.minecraftforge.items.ItemHandlerHelper
+import net.minecraftforge.items.ItemStackHandler
 import net.minecraftforge.registries.ForgeRegistries
 import org.ageseries.libage.data.*
 import org.eln2.mc.LOG
@@ -34,7 +37,9 @@ data class ReactionConditions(
     val maxTemperature: Quantity<Temperature>,
     val releasedHeat: Quantity<Energy>,
     val duration: Quantity<Time>
-)
+) {
+    val middleTemperature get() = Quantity<Temperature>(0.5 * (!minTemperature + !maxTemperature))
+}
 
 class ReactingRecipe(
     override val recipeSerializer: Serializer,
@@ -45,7 +50,8 @@ class ReactingRecipe(
     val catalyst: Ingredient,
     val outputFluids: List<FluidStack>,
     val outputItem: ItemStack,
-    val conditions: ReactionConditions
+    val conditions: ReactionConditions,
+    val isCatalystUsedUp: Boolean
 ) : Eln2CustomRecipe<ReactingRecipe>, Eln2NonStandardRecipe {
     init {
         require(inputFluids.size <= MAX_FLUIDS && outputFluids.size <= MAX_FLUIDS) {
@@ -73,6 +79,7 @@ class ReactingRecipe(
         var outputFluids = emptyList<FluidStack>()
         var outputItem: ItemStack = ItemStack.EMPTY
         var conditions: ReactionConditions? = null
+        var isCatalystUsedUp = false
         val advancement: Advancement.Builder = Advancement.Builder.advancement()
 
         fun withInput(fluid: FluidStack) = this.also { inputFluids = inputFluids + fluid }
@@ -83,6 +90,11 @@ class ReactingRecipe(
         }
 
         fun withCatalyst(ingredient: Ingredient) = this.also { catalyst = ingredient }
+
+        fun withAdditive(ingredient: Ingredient) = this.also {
+            catalyst = ingredient
+            isCatalystUsedUp = true
+        }
 
         fun withOutput(fluid: FluidStack) = this.also { outputFluids = outputFluids + fluid }
 
@@ -95,7 +107,7 @@ class ReactingRecipe(
         }
 
         fun save(consumer: Consumer<FinishedRecipe?>, id: ResourceLocation) {
-            check(inputFluids.isNotEmpty()) { "Reacting recipe $id has no input fluid" }
+            check(inputFluids.isNotEmpty() || !inputItem.isEmpty) { "Reacting recipe $id has no input" }
             check(outputFluids.isNotEmpty() || !outputItem.isEmpty) { "Reacting recipe $id has no output" }
             checkNotNull(conditions) { "Reacting recipe $id has no conditions" }
 
@@ -129,6 +141,7 @@ class ReactingRecipe(
 
                 if (!parent.catalyst.isEmpty) {
                     json.add(CATALYST, parent.catalyst.toJson())
+                    json.addProperty(CATALYST_USED_UP, parent.isCatalystUsedUp)
                 }
 
                 json.add(OUTPUT_FLUIDS, fluidsToJson(parent.outputFluids))
@@ -186,7 +199,8 @@ class ReactingRecipe(
                 Quantity(GsonHelper.getAsDouble(pSerializedRecipe, MAX_TEMPERATURE), KELVIN),
                 Quantity(GsonHelper.getAsDouble(pSerializedRecipe, RELEASED_HEAT), JOULE),
                 Quantity(GsonHelper.getAsDouble(pSerializedRecipe, DURATION), SECOND)
-            )
+            ),
+            GsonHelper.getAsBoolean(pSerializedRecipe, CATALYST_USED_UP, false)
         )
 
         override fun fromNetwork(pRecipeId: ResourceLocation, pBuffer: FriendlyByteBuf) = ReactingRecipe(
@@ -203,7 +217,8 @@ class ReactingRecipe(
                 Quantity(pBuffer.readDouble(), KELVIN),
                 Quantity(pBuffer.readDouble(), JOULE),
                 Quantity(pBuffer.readDouble(), SECOND)
-            )
+            ),
+            pBuffer.readBoolean()
         )
 
         override fun toNetwork(pBuffer: FriendlyByteBuf, pRecipe: ReactingRecipe) {
@@ -217,6 +232,7 @@ class ReactingRecipe(
             pBuffer.writeDouble(!pRecipe.conditions.maxTemperature)
             pBuffer.writeDouble(!pRecipe.conditions.releasedHeat)
             pBuffer.writeDouble(!pRecipe.conditions.duration)
+            pBuffer.writeBoolean(pRecipe.isCatalystUsedUp)
         }
     }
 
@@ -227,12 +243,19 @@ class ReactingRecipe(
         private const val INPUT_ITEM = "inputItem"
         private const val INPUT_COUNT = "inputCount"
         private const val CATALYST = "catalyst"
+        private const val CATALYST_USED_UP = "catalystUsedUp"
         private const val OUTPUT_FLUIDS = "outputFluids"
         private const val OUTPUT_ITEM = "outputItem"
         private const val MIN_TEMPERATURE = "minTemperature"
         private const val MAX_TEMPERATURE = "maxTemperature"
         private const val RELEASED_HEAT = "releasedHeat"
         private const val DURATION = "duration"
+
+        fun select(recipes: List<ReactingRecipe>, tanks: ReactionTanks, inventory: ReactionInventory) = recipes
+            .filter { it.matches(tanks.inputs.map { tank -> tank.fluid }, inventory.input, inventory.catalyst) }
+            .maxByOrNull { recipe ->
+                recipe.inputFluids.size + listOf(recipe.inputItem, recipe.catalyst).count { !it.isEmpty }
+            }
     }
 }
 
@@ -307,4 +330,78 @@ class ReactionTanks(capacity: Int, private val isIngredient: (FluidStack) -> Boo
 
         override fun fill(resource: FluidStack, action: IFluidHandler.FluidAction) = 0
     }
+}
+
+class ReactionInventory(
+    private val recipes: () -> List<ReactingRecipe>,
+    private val onChanged: () -> Unit
+) : ItemStackHandler(3) {
+    val input: ItemStack get() = getStackInSlot(INPUT)
+    val catalyst: ItemStack get() = getStackInSlot(CATALYST)
+
+    override fun onContentsChanged(slot: Int) = onChanged()
+
+    override fun isItemValid(slot: Int, stack: ItemStack) = when (slot) {
+        INPUT -> recipes().any { !it.inputItem.isEmpty && it.inputItem.test(stack) }
+        CATALYST -> recipes().any { !it.catalyst.isEmpty && it.catalyst.test(stack) }
+        else -> false
+    }
+
+    override fun getSlotLimit(slot: Int) = if (slot == CATALYST && recipes().none { it.isCatalystUsedUp }) {
+        1
+    }
+    else {
+        super.getSlotLimit(slot)
+    }
+
+    fun hasSpaceFor(product: ItemStack): Boolean {
+        val current = getStackInSlot(OUTPUT)
+
+        return product.isEmpty || current.isEmpty || (ItemHandlerHelper.canItemStacksStack(current, product) &&
+            current.count + product.count <= current.maxStackSize)
+    }
+
+    fun convert(recipe: ReactingRecipe) {
+        if (!recipe.inputItem.isEmpty) {
+            extractItem(INPUT, recipe.inputCount, false)
+        }
+
+        if (recipe.isCatalystUsedUp) {
+            extractItem(CATALYST, 1, false)
+        }
+
+        if (!recipe.outputItem.isEmpty) {
+            val product = recipe.outputItem.copy()
+
+            product.grow(getStackInSlot(OUTPUT).count)
+            setStackInSlot(OUTPUT, product)
+        }
+    }
+
+    companion object {
+        const val INPUT = 0
+        const val CATALYST = 1
+        const val OUTPUT = 2
+    }
+}
+
+class ReactionItemHandler(private val inventory: ReactionInventory) : IItemHandler {
+    override fun getSlots() = inventory.slots
+
+    override fun getStackInSlot(slot: Int): ItemStack = inventory.getStackInSlot(slot)
+
+    override fun getSlotLimit(slot: Int) = inventory.getSlotLimit(slot)
+
+    override fun isItemValid(slot: Int, stack: ItemStack) = inventory.isItemValid(slot, stack)
+
+    override fun insertItem(slot: Int, stack: ItemStack, simulate: Boolean): ItemStack =
+        inventory.insertItem(slot, stack, simulate)
+
+    override fun extractItem(slot: Int, amount: Int, simulate: Boolean): ItemStack =
+        if (slot == ReactionInventory.OUTPUT) {
+            inventory.extractItem(slot, amount, simulate)
+        }
+        else {
+            ItemStack.EMPTY
+        }
 }

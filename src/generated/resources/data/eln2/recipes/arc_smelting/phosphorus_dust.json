@@ -1,0 +1,48 @@
+{
+  "type": "eln2:arc_smelting",
+  "duration": 300,
+  "inputItems": [
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "minecraft:bone_meal"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 4
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "minecraft:sand"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 1
+    },
+    {
+      "options": [
+        {
+          "ingredient": [
+            {
+              "item": "eln2:coke"
+            },
+            {
+              "item": "eln2:coke_dust"
+            }
+          ],
+          "value": 1
+        }
+      ],
+      "requiredValue": 1
+    }
+  ],
+  "result": {
+    "count": 2,
+    "item": "eln2:phosphorus_dust"
+  }
+}

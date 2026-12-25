@@ -1,0 +1,14 @@
+{
+  "type": "eln2:turning",
+  "catalyst": {
+    "item": "eln2:diamond_saw_blade"
+  },
+  "duration": 40.0,
+  "ingredient": {
+    "item": "eln2:silicon_boule"
+  },
+  "result": {
+    "count": 8,
+    "item": "eln2:rough_silicon_wafer"
+  }
+}

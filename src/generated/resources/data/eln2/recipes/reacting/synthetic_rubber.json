@@ -3,6 +3,7 @@
   "catalyst": {
     "item": "eln2:rock_salt_dust"
   },
+  "catalystUsedUp": false,
   "duration": 8.0,
   "inputFluids": [
     {

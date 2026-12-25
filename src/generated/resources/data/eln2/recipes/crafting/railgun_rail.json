@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "R": {
+      "item": "eln2:copper_rod"
+    },
+    "T": {
+      "item": "eln2:tungsten_carbide"
+    }
+  },
+  "pattern": [
+    "RTR",
+    "R R"
+  ],
+  "result": {
+    "item": "eln2:railgun_rail"
+  },
+  "show_notification": true
+}

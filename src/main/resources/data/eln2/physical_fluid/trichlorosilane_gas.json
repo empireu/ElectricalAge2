@@ -1,0 +1,10 @@
+{
+    "forgeFluid": "eln2:trichlorosilane_gas",
+    "specificHeatCapacity": 550.0,
+    "density": 1.34,
+    "isGaseous": true,
+    "mixabilityTags": [
+        "trichlorosilane_gas_miscible"
+    ],
+    "gasExpansionFactor": 100.0
+}

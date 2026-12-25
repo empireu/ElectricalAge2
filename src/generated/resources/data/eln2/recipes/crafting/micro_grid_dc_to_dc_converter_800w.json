@@ -2,22 +2,22 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": {
-      "item": "eln2:primitive_circuit"
+    "B": {
+      "item": "eln2:bakelite"
     },
     "I": {
       "item": "eln2:inductor"
     },
+    "M": {
+      "item": "eln2:power_module"
+    },
     "N": {
       "item": "eln2:micro_grid_interface"
-    },
-    "P": {
-      "tag": "forge:plates/iron"
     }
   },
   "pattern": [
-    "NCN",
-    "IPI"
+    "NMN",
+    "IBI"
   ],
   "result": {
     "item": "eln2:micro_grid_dc_to_dc_converter_800w"

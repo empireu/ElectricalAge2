@@ -266,6 +266,16 @@ object Eln2Processing : ContentModule() {
         )
 
         VisualizerRegistry.setVisualizer(
+            CONTROLLED_ATMOSPHERE_FURNACE_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::ControlledAtmosphereFurnaceBlockEntityVisual) { true }
+        )
+
+        VisualizerRegistry.setVisualizer(
+            CRYSTAL_PULLER_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::CrystalPullerBlockEntityVisual) { true }
+        )
+
+        VisualizerRegistry.setVisualizer(
             STEAM_CRACKER_BLOCK_ENTITY.get(),
             SimpleBlockEntityVisualizer(::SteamCrackerBlockEntityVisual) { true }
         )
@@ -334,6 +344,16 @@ object Eln2Processing : ContentModule() {
 
         event.registerBlockEntityRenderer(
             CRUCIBLE_FURNACE_BLOCK_ENTITY.get(),
+            DummyBlockEntityRendererProvider()
+        )
+
+        event.registerBlockEntityRenderer(
+            CONTROLLED_ATMOSPHERE_FURNACE_BLOCK_ENTITY.get(),
+            DummyBlockEntityRendererProvider()
+        )
+
+        event.registerBlockEntityRenderer(
+            CRYSTAL_PULLER_BLOCK_ENTITY.get(),
             DummyBlockEntityRendererProvider()
         )
 
@@ -470,6 +490,8 @@ object Eln2Processing : ContentModule() {
         MenuScreens.register(ASSEMBLER_MENU.get(), ::AssemblerScreen)
         MenuScreens.register(HEAVY_ASSEMBLY_STATION_MENU.get(), ::HeavyAssemblyStationScreen)
         MenuScreens.register(STIRRED_REACTOR_MENU.get(), ::StirredReactorScreen)
+        MenuScreens.register(CONTROLLED_ATMOSPHERE_FURNACE_MENU.get(), ::controlledAtmosphereFurnaceScreen)
+        MenuScreens.register(CRYSTAL_PULLER_MENU.get(), ::crystalPullerScreen)
     }
 
     //#region Coking
@@ -1291,6 +1313,104 @@ object Eln2Processing : ContentModule() {
     val STIRRED_REACTOR_MENU = menu("stirred_reactor", ::StirredReactorMenu)
 
     val STIRRED_REACTOR_SOUND = soundEventVariableRange("stirred_reactor")
+
+    //#endregion
+
+    //#region Controlled Atmosphere Furnace
+
+    val GAS_TREATING_RECIPE = RecipeRegistry.register<ReactingRecipe>("gas_treating") {
+        ReactingRecipe.Serializer(it)
+    }
+
+    val CONTROLLED_ATMOSPHERE_FURNACE_OPTIONS = HeatedReactionOptions(
+        heater = ElectricHeaterOptions(
+            load = RemoteControlledLoadOptions(
+                ratedPower = Quantity(8.0, KILO * WATT),
+                inputResistance = Quantity(0.05, OHM),
+                inputCapacitance = Quantity(0.01, FARAD),
+                minEquivalentResistance = Quantity(5.0, OHM),
+                breakdownPotential = Quantity(600.0, VOLT)
+            ),
+            heatCapacity = Quantity(320.0, JOULE_PER_KELVIN),
+            leakage = Quantity(3.5, WATT_PER_KELVIN),
+            gain = Quantity(120.0, WATT_PER_KELVIN)
+        ),
+        tankCapacity = 8000
+    )
+
+    val CONTROLLED_ATMOSPHERE_FURNACE_CELL = cellMemoize("controlled_atmosphere_furnace") {
+        val electricalMap = directionPoleMapPlanar(Base6Direction3d.Left, Base6Direction3d.Right)
+        val signalMap = monopolarMapPlanar(Base6Direction3d.Front)
+
+        CellFactory {
+            ElectricHeaterCell(it, electricalMap, signalMap, CONTROLLED_ATMOSPHERE_FURNACE_OPTIONS.heater)
+        }
+    }
+
+    val CONTROLLED_ATMOSPHERE_FURNACE_BLOCK =
+        blockAndItem("controlled_atmosphere_furnace", ::ControlledAtmosphereFurnaceBlock).withSelfDrop()
+
+    val CONTROLLED_ATMOSPHERE_FURNACE_BLOCK_ENTITY = blockEntityOnly(
+        "controlled_atmosphere_furnace",
+        CONTROLLED_ATMOSPHERE_FURNACE_BLOCK,
+        ::ControlledAtmosphereFurnaceBlockEntity
+    )
+
+    val CONTROLLED_ATMOSPHERE_FURNACE_MENU =
+        menu("controlled_atmosphere_furnace", ::ControlledAtmosphereFurnaceMenu)
+
+    val CONTROLLED_ATMOSPHERE_FURNACE_SOUND = soundEventVariableRange("controlled_atmosphere_furnace")
+
+    //#endregion
+
+    //#region Crystal Puller
+
+    val CRYSTAL_PULLING_RECIPE = RecipeRegistry.register<ReactingRecipe>("crystal_pulling") {
+        ReactingRecipe.Serializer(it)
+    }
+
+    val CRYSTAL_PULLER_OPTIONS = HeatedReactionOptions(
+        heater = ElectricHeaterOptions(
+            load = RemoteControlledLoadOptions(
+                ratedPower = Quantity(12.0, KILO * WATT),
+                inputResistance = Quantity(0.03, OHM),
+                inputCapacitance = Quantity(0.01, FARAD),
+                minEquivalentResistance = Quantity(3.4, OHM),
+                breakdownPotential = Quantity(600.0, VOLT)
+            ),
+            heatCapacity = Quantity(500.0, JOULE_PER_KELVIN),
+            leakage = Quantity(5.0, WATT_PER_KELVIN),
+            gain = Quantity(200.0, WATT_PER_KELVIN)
+        ),
+        tankCapacity = 0
+    )
+
+    val CRYSTAL_PULLER_CELL = cellMemoize("crystal_puller") {
+        val electricalMap = directionPoleMapPlanar(Base6Direction3d.Left, Base6Direction3d.Right)
+        val signalMap = monopolarMapPlanar(Base6Direction3d.Front)
+
+        CellFactory {
+            ElectricHeaterCell(it, electricalMap, signalMap, CRYSTAL_PULLER_OPTIONS.heater)
+        }
+    }
+
+    val CRYSTAL_PULLER_BLOCK = blockOnly("crystal_puller", ::CrystalPullerBlock).withSelfDrop()
+
+    val CRYSTAL_PULLER_BLOCK_ENTITY = blockEntityOnly(
+        "crystal_puller", CRYSTAL_PULLER_BLOCK, ::CrystalPullerBlockEntity
+    )
+
+    val CRYSTAL_PULLER_DELEGATE_MAP = defineDelegateMap("crystal_puller") {
+        principal(0, 1, 0, Eln2Petroleum.MACHINE_PORT_BLOCK)
+    }
+
+    val CRYSTAL_PULLER_BLOCK_ITEM = blockItemOnly("crystal_puller") {
+        BigBlockItem(CRYSTAL_PULLER_DELEGATE_MAP.value, CRYSTAL_PULLER_BLOCK.get())
+    }
+
+    val CRYSTAL_PULLER_MENU = menu("crystal_puller", ::CrystalPullerMenu)
+
+    val CRYSTAL_PULLER_SOUND = soundEventVariableRange("crystal_puller")
 
     //#endregion
 

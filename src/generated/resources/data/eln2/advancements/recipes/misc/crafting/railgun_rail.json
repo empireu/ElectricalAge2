@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "eln2:crafting/railgun_rail"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_tungsten_carbide": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:tungsten_carbide"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_tungsten_carbide",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "eln2:crafting/railgun_rail"
+    ]
+  },
+  "sends_telemetry_event": false
+}

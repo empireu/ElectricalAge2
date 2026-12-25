@@ -133,6 +133,41 @@ class ReactingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage
     }
 }
 
+class GasTreatingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<ReactingRecipe>(
+    "gas_treating", ReactingRecipe::class.java, guiHelper, machines, rows = 2, hasCatalysts = true, factRows = 2
+) {
+    override fun describe(recipe: ReactingRecipe, page: PageContent) =
+        page.heatedReaction(recipe, Eln2Processing.CONTROLLED_ATMOSPHERE_FURNACE_OPTIONS)
+}
+
+class CrystalPullingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<ReactingRecipe>(
+    "crystal_pulling", ReactingRecipe::class.java, guiHelper, machines, hasCatalysts = true, factRows = 2
+) {
+    override fun describe(recipe: ReactingRecipe, page: PageContent) =
+        page.heatedReaction(recipe, Eln2Processing.CRYSTAL_PULLER_OPTIONS)
+}
+
+private fun PageContent.heatedReaction(recipe: ReactingRecipe, options: HeatedReactionOptions) {
+    val conditions = recipe.conditions
+
+    recipe.inputFluids.forEach { input(it) }
+    input(recipe.inputItem.items.map { it.copyWithCount(recipe.inputCount) })
+
+    if (!recipe.catalyst.isEmpty) {
+        catalyst(recipe.catalyst, note("additive"))
+    }
+
+    recipe.outputFluids.forEach { output(it) }
+    output(recipe.outputItem)
+    time(!conditions.duration)
+    fact(FactIcon.Power, options.heater.holdingPower(conditions.middleTemperature).classify(), "holding_power")
+    fact(
+        FactIcon.Temperature,
+        formatTemperatures(!conditions.minTemperature, !conditions.maxTemperature),
+        "reaction_temperature"
+    )
+}
+
 class CrackingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<ReactingRecipe>(
     "cracking", ReactingRecipe::class.java, guiHelper, machines, rows = 2, factRows = 2
 ) {
