@@ -1059,53 +1059,6 @@ def fluid_pipe_extraction_valve():
 
 # Raw materials
 
-@pixel_icon("rubber_compound")
-def rubber_compound():
-    return pixels([
-        "................",
-        "........kkkk....",
-        ".....kkkHHLLk...",
-        "...kkHHkHLLLMk..",
-        "..kHHLLLkLLMMMk.",
-        ".kHHLLLLLkMMMDk.",
-        ".kHLLLLLLLkkDDk.",
-        "kHLLLMLLLLLMkkk.",
-        "kLLLLLLLLLMMMDkk",
-        "kLLMLLLLLMMkHLDk",
-        "kMLLLLLMMMkHLLMk",
-        ".kMMLLMMMDkLLMDk",
-        ".kDMMMMMDDDkMDk.",
-        "..kkDDDDDkkkkk..",
-        "....kkkkk.......",
-        "................",
-    ], k="5a4a1e", D="a48e4c", M="c9b56e", L="e9d99c", H="fdf6d2")
-
-
-RUBBER_BLOCK = [
-    "................",
-    "................",
-    ".........kkkk...",
-    ".......kkHHLLk..",
-    ".....kkHHLLLLLk.",
-    "...kkHHLLLLLMMDk",
-    ".kkHHLLLLLMMkkDk",
-    "kHHLLLLLMMkkDDDk",
-    "kMLLLLMMkkDDDDDk",
-    "kMMLMMkkDDDDDkk.",
-    "kMMMkkDDDDDkk...",
-    ".kMMkDDDDkk.....",
-    "..kMkDDkk.......",
-    "...kkkk.........",
-    "................",
-    "................",
-]
-
-
-@pixel_icon("rubber")
-def rubber():
-    return pixels(RUBBER_BLOCK, k="08080a", D="1a1a1e", M="26262b", L="393940", H="686873")
-
-
 @pixel_icon("burnt_rubber")
 def burnt_rubber():
     return pixels([
@@ -1240,28 +1193,6 @@ def turbine_casing():
         "..kkDDDDDDDDkk..",
         "....kkkkkkkk....",
     ], **METAL, w="ffffff", a="2e3138", b="434752", c="383c45")
-
-
-@pixel_icon("wind_turbine_blade")
-def wind_turbine_blade():
-    return pixels([
-        "...oo...........",
-        "...ovooooooooo..",
-        "...ovoxwwowwvo..",
-        "...ovoxwwowwvo..",
-        "..occccccccccco.",
-        "..oCCCCCCCCCCCo.",
-        "...ovoxwwowwvo..",
-        "...ovoxwwowwvo..",
-        "...ovowwwowvvo..",
-        "...ovowwwowvvo..",
-        "..occccccccccco.",
-        "..oCCCCCCCCCCCo.",
-        "...ovowwwovvvo..",
-        "...ovowwvovvvo..",
-        "...ovooooooooo..",
-        "...oo...........",
-    ], o="2e1a0c", v="8a5a30", w="b98046", x="e0b476", c="d8dde2", C="7f8792")
 
 
 @pixel_icon("insulated_combustion_chamber")
