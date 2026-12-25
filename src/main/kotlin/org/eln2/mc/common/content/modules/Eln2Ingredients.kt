@@ -337,6 +337,7 @@ object Eln2Ingredients : ContentModule() {
     val ENGINE_CYLINDER = itemDefault("engine_cylinder")
     val IMPELLER = itemDefault("impeller")
     val LENS = itemDefault("lens")
+    val BLOWER = itemDefault("blower")
 
     //#endregion
     val SULFUR_DUST = DUSTS.build("sulfur_dust", MyColor(200, 180, 50)) {

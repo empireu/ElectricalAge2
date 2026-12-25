@@ -425,6 +425,11 @@ object FlwModels {
     val ARC_FURNACE_ELECTRODES = partialBlock("arc_furnace/electrodes")
     val ARC_FURNACE_GLOW = partialBlock("arc_furnace/glow")
 
+    val CRUCIBLE_FURNACE_BODY = partialBlock("crucible_furnace/body")
+    val CRUCIBLE_FURNACE_FAN = partialBlock("crucible_furnace/fan")
+    val CRUCIBLE_FURNACE_FIRE = partialBlock("crucible_furnace/fire")
+    val CRUCIBLE_FURNACE_MELT = partialBlock("crucible_furnace/melt")
+
     val ASSEMBLER_CABINET = partialBlock("assembler/cabinet")
     val ASSEMBLER_TABLE = partialBlock("assembler/table")
     val ASSEMBLER_CARRIAGE = partialBlock("assembler/carriage")

@@ -90,6 +90,7 @@ object MachinePorts {
         single("fractionating_condenser") { Eln2Processing.FRACTIONATING_CONDENSER_BLOCK.block.get() },
         single("furnace") { Eln2Processing.FURNACE_BLOCK.block.get() },
         single("burner_reactor") { Eln2Processing.BURNER_BLOCK.block.get() },
+        single("crucible_furnace") { Eln2Processing.CRUCIBLE_FURNACE_BLOCK.block.get() },
         single("lead_chamber") { Eln2Processing.LEAD_CHAMBER_BLOCK.block.get() },
         single("hydrogen_furnace") { Eln2Processing.HYDROGEN_REDUCTION_FURNACE_BLOCK.block.get() },
         single("iron_tank") { Eln2ForgeFluids.IRON_TANK.blockAndItem.block.get() },

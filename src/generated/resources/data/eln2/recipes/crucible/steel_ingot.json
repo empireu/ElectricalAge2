@@ -1,0 +1,32 @@
+{
+  "type": "eln2:crucible",
+  "duration": 1200,
+  "inputItems": [
+    {
+      "options": [
+        {
+          "ingredient": {
+            "tag": "forge:ingots/iron"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 4
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:coke"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 2
+    }
+  ],
+  "result": {
+    "count": 2,
+    "item": "eln2:steel_ingot"
+  }
+}

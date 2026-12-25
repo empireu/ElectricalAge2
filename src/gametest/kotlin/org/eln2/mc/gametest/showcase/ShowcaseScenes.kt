@@ -89,6 +89,7 @@ import org.eln2.mc.common.content.processing.ArcFurnaceBlockEntity
 import org.eln2.mc.common.content.processing.DiamondPressBlockEntity
 import org.eln2.mc.common.content.processing.DiamondPressInventory
 import org.eln2.mc.common.content.processing.ArcFurnaceInventory
+import org.eln2.mc.common.content.processing.CrucibleFurnaceBlockEntity
 import org.eln2.mc.common.content.processing.AssemblerBlock
 import org.eln2.mc.common.content.processing.AssemblerBlockEntity
 import org.eln2.mc.common.content.processing.AssemblerInventory
@@ -1026,6 +1027,7 @@ object ShowcaseScenes {
             "turning",
             "coking",
             "alloying",
+            "crucible",
             "arc_smelting",
             "vulcanizing",
             "burning",
@@ -2049,6 +2051,41 @@ object ShowcaseScenes {
         return@Scene null
     }
 
+    private var crucibleFurnacePosition = BlockPos.ZERO
+
+    private val CRUCIBLE_FURNACE = Scene(
+        "crucible_furnace",
+        listOf(
+            Shot("cold", Vec3(5.9, 1.9, 6.6), Vec3(4.5, 0.6, 4.5), 40),
+            Shot("melting", Vec3(5.9, 1.9, 6.6), Vec3(4.5, 0.6, 4.5), 120),
+            Shot("grate", Vec3(4.3, 0.9, 6.3), Vec3(4.5, 0.5, 4.5), 10),
+            Shot("blower", Vec3(6.2, 1.7, 2.6), Vec3(4.5, 0.5, 4.2), 10),
+            Shot("menu", Vec3(5.9, 1.9, 6.6), Vec3(4.5, 0.6, 4.5), 20) { useBlock(it, crucibleFurnacePosition) }
+        )
+    ) {
+        floor(9, 9)
+        bigBlock(4, 4, Eln2Processing.CRUCIBLE_FURNACE_BLOCK.item.get())
+
+        crucibleFurnacePosition = position(4, 0, 4)
+
+        val furnace = level.getBlockEntity(crucibleFurnacePosition) as CrucibleFurnaceBlockEntity
+        val crank = part(4, 3, Eln2Kinetic.HAND_CRANK_PART, FacingDirection.SOUTH).cellAs<HandCrankCell>()
+
+        var ticks = 0
+
+        return@Scene {
+            if (ticks++ == 50) {
+                furnace.inventory.setStackInSlot(0, ItemStack(Items.IRON_INGOT, 24))
+                furnace.inventory.setStackInSlot(1, ItemStack(Eln2Ingredients.COKE.get(), 12))
+                furnace.temperature = !Eln2Processing.CRUCIBLE_FURNACE_OPTIONS.workingTemperature
+            }
+
+            if (ticks > 50) {
+                crank.push(false)
+            }
+        }
+    }
+
     private var arcFurnacePosition = BlockPos.ZERO
 
     private fun openArcFurnace(minecraft: Minecraft) {
@@ -2119,6 +2156,7 @@ object ShowcaseScenes {
         TESLA_COIL,
         TESLA_COIL_ROD,
         TRANSPORTER,
+        CRUCIBLE_FURNACE,
         ARC_FURNACE,
         VARIABLE_SPEED_MOTOR,
         CONVEYOR_BELT,

@@ -90,6 +90,21 @@ class AlloyingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage
     }
 }
 
+class CruciblePage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<AlloyingRecipe>(
+    "crucible", AlloyingRecipe::class.java, guiHelper, machines, rows = 2
+) {
+    override fun describe(recipe: AlloyingRecipe, page: PageContent) {
+        page.input(recipe.inputItems)
+        page.output(recipe.output)
+        page.time(recipe.duration / TICKS_PER_SECOND, "time_full_speed")
+        page.fact(
+            FactIcon.Temperature,
+            formatTemperature(Eln2Processing.CRUCIBLE_FURNACE_OPTIONS.workingTemperature),
+            "minimum_temperature"
+        )
+    }
+}
+
 class ArcSmeltingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<AlloyingRecipe>(
     "arc_smelting", AlloyingRecipe::class.java, guiHelper, machines, rows = 2, factRows = 2
 ) {

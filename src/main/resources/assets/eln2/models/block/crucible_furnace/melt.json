@@ -1,0 +1,54 @@
+{
+	"credit": "Made with modelstudio",
+	"texture_size": [128, 128],
+	"textures": {"0": "eln2:block/crucible_furnace/crucible_furnace", "particle": "eln2:block/crucible_furnace/crucible_furnace"},
+	"elements": [
+		{
+			"name": "melt_0",
+			"from": [7.2337, 13.0, 7.65],
+			"to": [8.7663, 13.3, 11.35],
+			"faces": {
+				"north": {"uv": [12.75, 12.125, 13.125, 12.25], "texture": "#0"},
+				"south": {"uv": [13.125, 12.125, 13.5, 12.25], "texture": "#0"},
+				"up": {"uv": [9.5, 7.125, 9.875, 8.0], "texture": "#0"},
+				"down": {"uv": [9.125, 7.125, 9.5, 8.0], "texture": "#0"}
+			}
+		},
+		{
+			"name": "melt_1",
+			"from": [6.15, 13.012, 8.7337],
+			"to": [9.85, 13.288, 10.2663],
+			"faces": {
+				"west": {"uv": [13.875, 12.125, 14.25, 12.25], "texture": "#0"},
+				"east": {"uv": [13.5, 12.125, 13.875, 12.25], "texture": "#0"},
+				"up": {"uv": [13.125, 10.25, 14.0, 10.625], "texture": "#0"},
+				"down": {"uv": [12.25, 10.25, 13.125, 10.625], "texture": "#0"}
+			}
+		},
+		{
+			"name": "melt_2",
+			"from": [7.2337, 13.024, 7.65],
+			"to": [8.7663, 13.276, 11.35],
+			"rotation": {"angle": 45.0, "axis": "y", "origin": [8.0, 0.0, 9.5]},
+			"faces": {
+				"north": {"uv": [14.25, 12.125, 14.625, 12.25], "texture": "#0"},
+				"south": {"uv": [14.625, 12.125, 15.0, 12.25], "texture": "#0"},
+				"up": {"uv": [10.25, 7.125, 10.625, 8.0], "texture": "#0"},
+				"down": {"uv": [9.875, 7.125, 10.25, 8.0], "texture": "#0"}
+			}
+		},
+		{
+			"name": "melt_3",
+			"from": [6.15, 13.036, 8.7337],
+			"to": [9.85, 13.264, 10.2663],
+			"rotation": {"angle": 45.0, "axis": "y", "origin": [8.0, 0.0, 9.5]},
+			"faces": {
+				"west": {"uv": [15.375, 12.125, 15.75, 12.25], "texture": "#0"},
+				"east": {"uv": [15.0, 12.125, 15.375, 12.25], "texture": "#0"},
+				"up": {"uv": [14.875, 10.25, 15.75, 10.625], "texture": "#0"},
+				"down": {"uv": [14.0, 10.25, 14.875, 10.625], "texture": "#0"}
+			}
+		}
+	],
+	"display": {"thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "thirdperson_lefthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.4, 0.4, 0.4]}, "firstperson_lefthand": {"rotation": [0, 225, 0], "scale": [0.4, 0.4, 0.4]}, "ground": {"translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]}, "gui": {"rotation": [30, 225, 0], "scale": [0.625, 0.625, 0.625]}, "fixed": {"scale": [0.5, 0.5, 0.5]}}
+}

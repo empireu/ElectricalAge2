@@ -255,6 +255,11 @@ object Eln2Processing : ContentModule() {
         )
 
         VisualizerRegistry.setVisualizer(
+            CRUCIBLE_FURNACE_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::CrucibleFurnaceBlockEntityVisual) { true }
+        )
+
+        VisualizerRegistry.setVisualizer(
             ARC_FURNACE_BLOCK_ENTITY.get(),
             SimpleBlockEntityVisualizer(::ArcFurnaceBlockEntityVisual) { true }
         )
@@ -308,6 +313,11 @@ object Eln2Processing : ContentModule() {
 
         event.registerBlockEntityRenderer(
             MINING_RIG_BLOCK_ENTITY.get(),
+            DummyBlockEntityRendererProvider()
+        )
+
+        event.registerBlockEntityRenderer(
+            CRUCIBLE_FURNACE_BLOCK_ENTITY.get(),
             DummyBlockEntityRendererProvider()
         )
 
@@ -424,6 +434,7 @@ object Eln2Processing : ContentModule() {
             )
         }
 
+        MenuScreens.register(CRUCIBLE_FURNACE_MENU.get(), ::CrucibleFurnaceScreen)
         MenuScreens.register(ARC_FURNACE_MENU.get(), ::ArcFurnaceScreen)
         MenuScreens.register(ASSEMBLER_MENU.get(), ::AssemblerScreen)
     }
@@ -1152,6 +1163,49 @@ object Eln2Processing : ContentModule() {
     )
 
     val VACUUM_SEALING_MENU = menu("vacuum_sealing", ::VacuumSealingMenu)
+
+    //#endregion
+
+    //#region Crucible Furnace
+
+    val CRUCIBLE_RECIPE = RecipeRegistry.register<AlloyingRecipe>("crucible") {
+        AlloyingRecipe.Serializer(it)
+    }
+
+    val CRUCIBLE_FURNACE_OPTIONS = CrucibleFurnaceOptions(
+        node = FrictionNodeDescription(
+            Quantity(0.5, KILOGRAM_METER2),
+            0.01,
+            Quantity(0.2, NEWTON_METER),
+            Quantity(0.4, NEWTON_METER)
+        ),
+        ratedAngularVelocity = Quantity(4.0, REVOLUTION_PER_SECOND),
+        blowerTorque = Quantity(10.0, NEWTON_METER),
+        maxTorque = Quantity(1500.0, NEWTON_METER),
+        breakdownAngularVelocity = Quantity(30.0, REVOLUTION_PER_SECOND),
+        blastTemperature = Quantity(1900.0, KELVIN),
+        workingTemperature = Quantity(1650.0, KELVIN),
+        draftExponent = 0.3,
+        responseTime = Quantity(12.0, SECOND)
+    )
+
+    val CRUCIBLE_FURNACE_CELL = cellMemoize("crucible_furnace") {
+        val kineticMap = monopolarMapPlanar(Base6Direction3d.Front)
+
+        CellFactory {
+            CrucibleFurnaceCell(it, kineticMap, CRUCIBLE_FURNACE_OPTIONS)
+        }
+    }
+
+    val CRUCIBLE_FURNACE_BLOCK = blockAndItem("crucible_furnace", ::CrucibleFurnaceBlock).withSelfDrop()
+
+    val CRUCIBLE_FURNACE_BLOCK_ENTITY = blockEntityOnly(
+        "crucible_furnace", CRUCIBLE_FURNACE_BLOCK, ::CrucibleFurnaceBlockEntity
+    )
+
+    val CRUCIBLE_FURNACE_MENU = menu("crucible_furnace", ::CrucibleFurnaceMenu)
+
+    val CRUCIBLE_FURNACE_SOUND = soundEventVariableRange("crucible_furnace")
 
     //#endregion
 

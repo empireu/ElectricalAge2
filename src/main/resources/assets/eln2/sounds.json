@@ -218,6 +218,14 @@
             }
         ]
     },
+    "crucible_furnace": {
+        "sounds": [
+            {
+                "name": "eln2:crucible_furnace/crucible_furnace",
+                "stream": false
+            }
+        ]
+    },
     "lathe": {
         "sounds": [
             {
