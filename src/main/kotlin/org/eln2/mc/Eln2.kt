@@ -41,6 +41,7 @@ import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Logger
 import org.eln2.mc.client.guns.GunClient
 import org.eln2.mc.client.guns.GunEffects
+import org.eln2.mc.client.handbook.HandbookClient
 import org.eln2.mc.client.vehicles.VehicleClient
 import org.eln2.mc.client.input.KeyMappingRegistry
 import org.eln2.mc.client.overlays.OverlayRegistry
@@ -153,12 +154,14 @@ class Eln2 {
 
         modEventBus.addListener(OverlayRegistry::register)
         modEventBus.addListener(KeyMappingRegistry::register)
+        modEventBus.addListener(HandbookClient::registerReloadListener)
         modEventBus.addListener(OscilloscopeShader::register)
         modEventBus.addListener(DynamicLightManager::register)
         modEventBus.addListener(SurfaceGlowRenderer::register)
 
         forgeEventBus.addListener(DynamicLightManager::render)
         forgeEventBus.addListener(GunClient::onClientTick)
+        forgeEventBus.addListener(HandbookClient::onClientTick)
         forgeEventBus.addListener(GunClient::onRenderTick)
         forgeEventBus.addListener(GunClient::onClick)
         forgeEventBus.addListener(VehicleClient::onClick)

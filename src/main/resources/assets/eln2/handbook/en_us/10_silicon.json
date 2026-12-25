@@ -1,0 +1,190 @@
+{
+  "id": "silicon",
+  "code": "10",
+  "title": "Silicon & Electronics",
+  "subtitle": "Semiconductor purification, crystal pulling, wafers, circuits, and MOSFETs",
+  "icon": "power_mosfet",
+  "pages": [
+    {
+      "id": "silicon_pipeline",
+      "code": "10.1",
+      "title": "From Quartz to Power Modules",
+      "subtitle": "The complete semiconductor chain from arc-furnace silicon to MOSFETs",
+      "summary": "Purify metallurgical silicon via trichlorosilane gas distillation, grow polysilicon, pull single crystals, slice wafers, and fabricate MOSFETs.",
+      "icon": "silicon_boule",
+      "items": [],
+      "keywords": ["silicon", "semiconductor", "trichlorosilane", "polysilicon", "boule", "wafer", "mosfet", "hcl"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Raw silicon from an [Arc Furnace](arc_furnace) is far too impure for power electronics. Getting semiconductor-grade silicon takes a real chemical purification loop - and recycling **Hydrogen Chloride (HCl)** saves huge amounts of chlorine."
+        },
+        {
+          "type": "schematic",
+          "id": "silicon_refinement",
+          "caption": "Fig 10.1 - Complete silicon purification and fabrication pipeline. Notice the HCl recycle line from the CA Furnace back to the Stirred Reactor."
+        },
+        {
+          "type": "steps",
+          "title": "The Six Stages of Silicon",
+          "items": [
+            "Melt **Quartz + Coke** in the [Electric Arc Furnace](arc_furnace) for **Raw Silicon**.",
+            "Burn **Hydrogen + Chlorine** in a [Stirred Reactor](stirred_reactor) to make **HCl**, then react Raw Silicon with HCl to produce liquid **Crude Trichlorosilane**.",
+            "Distill Crude Trichlorosilane in [Distillation Modules](distillation_modules) to remove impurities.",
+            "Deposit ultra-pure **Polysilicon** in the [Controlled Atmosphere Furnace](controlled_atmosphere_furnace) (pipe its returned HCl back to Step 2!).",
+            "Melt Polysilicon in the [Crystal Puller](crystal_puller) for `2 minutes` straight to grow a single **Silicon Boule**.",
+            "Slice the boule on a [Lathe](lathe) with a diamond saw, clean with lye, and dope/pattern wafers into diodes, solar cells, and [Power MOSFETs](wafers_and_circuits)."
+          ]
+        },
+        {
+          "type": "related",
+          "pages": ["controlled_atmosphere_furnace", "crystal_puller", "wafers_and_circuits", "arc_furnace"]
+        }
+      ]
+    },
+    {
+      "id": "controlled_atmosphere_furnace",
+      "code": "10.2",
+      "title": "Controlled Atmosphere Furnace",
+      "subtitle": "Chemical vapor deposition of pure polysilicon and wafer oxidation",
+      "summary": "Electrically heated 8 kW gas-treating furnace that grows pure polysilicon from distilled trichlorosilane and returns reusable HCl.",
+      "icon": "controlled_atmosphere_furnace",
+      "items": ["controlled_atmosphere_furnace"],
+      "keywords": ["controlled", "atmosphere", "furnace", "polysilicon", "trichlorosilane", "hcl", "oxidation", "doping"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The **Controlled Atmosphere Furnace** heats solids inside exact gas mixtures at up to `8 kW`. It handles both **Polysilicon deposition** and later **wafer oxidation / doping** steps."
+        },
+        {
+          "type": "model",
+          "id": "controlled_atmosphere_furnace",
+          "caption": "Fig 10.2 - Controlled Atmosphere Furnace. Wire 240 V on Left/Right, control signal in front, and gas pipes for supply and HCl return."
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "Close the HCl Loop",
+          "text": "Growing polysilicon gives back **Hydrogen Chloride** gas. Pipe that exhaust straight back into your [Stirred Reactor](stirred_reactor) so you barely have to top up chlorine again."
+        },
+        {
+          "type": "specs",
+          "id": "controlled_atmosphere_furnace",
+          "title": "Controlled Atmosphere Furnace Specs"
+        },
+        {
+          "type": "related",
+          "pages": ["silicon_pipeline", "crystal_puller", "stirred_reactor"]
+        }
+      ]
+    },
+    {
+      "id": "crystal_puller",
+      "code": "10.3",
+      "title": "Crystal Puller",
+      "subtitle": "Czochralski single-crystal silicon furnace - never let power blink",
+      "summary": "Melts polysilicon and pulls a single Silicon Boule over 2 minutes at ~7 kW. A power interruption over 2 seconds ruins the crystal.",
+      "icon": "crystal_puller",
+      "items": ["crystal_puller", "silicon_boule"],
+      "keywords": ["crystal", "puller", "boule", "czochralski", "7kw", "battery", "backup", "polysilicon"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The **Crystal Puller** melts pure polysilicon in a glowing crucible and slowly draws a single-crystal **Silicon Boule** upward while spinning it."
+        },
+        {
+          "type": "model",
+          "id": "crystal_puller",
+          "caption": "Fig 10.3 - Crystal Puller. Draws ~7 kW continuously for 2 minutes; wire 240 V to Left (+) and Right (-)."
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "title": "2-Second Power Failure Ruins the Crystal",
+          "text": "The puller must hold molten temperature continuously for `2 full minutes`. If power drops for more than **2 seconds**, the melt freezes unevenly and your polysilicon batch is lost! Put a [Lead-Acid Battery](batteries_and_converters) bank or dedicated generator on its line."
+        },
+        {
+          "type": "specs",
+          "id": "crystal_puller",
+          "title": "Crystal Puller Specs"
+        },
+        {
+          "type": "related",
+          "pages": ["silicon_pipeline", "wafers_and_circuits", "batteries_and_converters"]
+        }
+      ]
+    },
+    {
+      "id": "wafers_and_circuits",
+      "code": "10.4",
+      "title": "Wafers, Circuits & MOSFETs",
+      "subtitle": "From vacuum-tube control units to solid-state power modules",
+      "summary": "Build Primitive Circuits and Control Units for mid-game automation, then fabricate Silicon Wafers, Power MOSFETs, and Power Modules for endgame tech.",
+      "icon": "power_module",
+      "items": [
+        "primitive_circuit",
+        "control_unit",
+        "solid_state_circuit",
+        "rough_silicon_wafer",
+        "silicon_wafer",
+        "junction_wafer",
+        "oxidized_wafer",
+        "patterned_wafer",
+        "doped_wafer",
+        "mosfet_wafer",
+        "mosfet_die",
+        "diode_die",
+        "photomask",
+        "photovoltaic_cell",
+        "power_mosfet",
+        "power_module",
+        "laser_diode"
+      ],
+      "keywords": ["wafer", "circuit", "control unit", "mosfet", "power module", "photomask", "borax", "gold", "solar cell"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Electronics advance in two clear tiers: early **vacuum-tube circuits** for factory automation, and late **silicon power modules** for endgame motors, railguns, and transporters."
+        },
+        {
+          "type": "subheading",
+          "text": "Tier 1: Primitive Circuits & Control Units"
+        },
+        {
+          "type": "paragraph",
+          "text": "Cure resin, paper, and copper in the [Autoclave](autoclave_and_plastics) to make circuit boards. Add a [Vacuum Tube](vacuum_and_filaments) and tin-lead **Solder** to assemble a **Primitive Circuit**, then build **Control Units** for automated machines like the [Assembler](assembler) and [PID Controller](controllers_and_math)."
+        },
+        {
+          "type": "subheading",
+          "text": "Tier 2: Silicon Wafers, MOSFETs & Power Modules"
+        },
+        {
+          "type": "steps",
+          "title": "Wafer Fabrication Steps",
+          "items": [
+            "Slice a [Silicon Boule](crystal_puller) on a [Lathe](lathe) with a diamond saw blade, then clean the rough wafers with **Lye**.",
+            "For **Diodes** and **Solar Cells**: dope clean wafers with **Borax** and **Oxygen** to create **Junction Wafers**.",
+            "For **Power MOSFETs**: oxidize a wafer in the [Controlled Atmosphere Furnace](controlled_atmosphere_furnace), print the circuit pattern with photoresist and a **Photomask**, dope with borax, and add gold contacts.",
+            "Package MOSFET dies into **Power Modules** - the solid-state heart of the [Variable-Speed Motor](motors_and_alternator), [Railgun](guns_and_attachments), [Exoskeleton](wearables), and [Transporter](tesla_coil_and_transporter)."
+          ]
+        },
+        {
+          "type": "items",
+          "title": "Electronic Milestones",
+          "items": [
+            {"id": "primitive_circuit"},
+            {"id": "control_unit"},
+            {"id": "silicon_wafer"},
+            {"id": "photomask"},
+            {"id": "power_mosfet"},
+            {"id": "power_module"}
+          ]
+        },
+        {
+          "type": "related",
+          "pages": ["crystal_puller", "controlled_atmosphere_furnace", "guns_and_attachments", "tesla_coil_and_transporter"]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "title": "Engineer's Handbook",
+  "edition": "REV 2.0",
+  "sections": [
+    "01_first_steps.json",
+    "02_shafts.json",
+    "03_electricity.json",
+    "04_heat.json",
+    "05_steam.json",
+    "06_fluids.json",
+    "07_metals.json",
+    "08_chemistry.json",
+    "09_oil.json",
+    "10_silicon.json",
+    "11_signals.json",
+    "12_factory.json",
+    "13_farming.json",
+    "14_vehicles.json",
+    "15_gear_and_guns.json",
+    "16_troubleshooting.json"
+  ]
+}

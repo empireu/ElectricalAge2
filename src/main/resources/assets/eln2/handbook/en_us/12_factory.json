@@ -1,0 +1,135 @@
+{
+  "id": "factory",
+  "code": "12",
+  "title": "Factory & Logistics",
+  "subtitle": "Conveyor belts, sorting, bucket elevators, assemblers, and mining rigs",
+  "icon": "assembler",
+  "pages": [
+    {
+      "id": "belts_and_elevators",
+      "code": "12.1",
+      "title": "Belts, Elevators & Suction Collector",
+      "subtitle": "Move, sort, lift, and gather items automatically across your hall",
+      "summary": "Shaft-driven Conveyor and Sorting Belts link machines together, Bucket Elevators lift items up to 32 blocks, and Suction Collectors grab loose drops.",
+      "icon": "conveyor_belt",
+      "items": [
+        "conveyor_belt",
+        "sorting_belt",
+        "bucket_elevator",
+        "bucket_elevator_frame",
+        "suction_collector"
+      ],
+      "keywords": ["conveyor", "belt", "sorting", "elevator", "bucket", "suction", "collector", "logistics"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Automate your factory floor without spaghetti pipes. **Conveyor Belts** carry items directly into chests and machines at their end - and they carry players standing on them too!"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "**Conveyor Belt:** Spin **any single belt** in a connected line with a shaft and the entire line runs together.",
+            "**Sorting Belt:** Set a filter item to peel that exact item out of a mixed belt line cleanly.",
+            "**Bucket Elevator:** Lifts items straight up to `32 blocks` high. Right-click it with **Bucket Elevator Frames** to extend its tower taller.",
+            "**Suction Collector:** Electric vacuum (`1 kW`, `240 V`) that pulls dropped items within `8 blocks` straight into its output."
+          ]
+        },
+        {
+          "type": "specs",
+          "id": "belts_and_elevators",
+          "title": "Logistics Hardware Specs"
+        },
+        {
+          "type": "items",
+          "title": "Factory Logistics",
+          "items": [
+            {"id": "conveyor_belt"},
+            {"id": "sorting_belt"},
+            {"id": "bucket_elevator"},
+            {"id": "bucket_elevator_frame"},
+            {"id": "suction_collector"}
+          ]
+        },
+        {
+          "type": "related",
+          "pages": ["assembler", "motors_and_alternator", "harvester"]
+        }
+      ]
+    },
+    {
+      "id": "assembler",
+      "code": "12.2",
+      "title": "Assembler",
+      "subtitle": "Automated 240 V crafting station fed by conveyor belts",
+      "summary": "Program any crafting recipe, click Set, feed ingredients via belts, and the Assembler crafts continuously at 2 kW.",
+      "icon": "assembler",
+      "items": ["assembler"],
+      "keywords": ["assembler", "autocraft", "crafting", "set", "belt", "automation", "2kw"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Tired of hand-crafting stacks of circuit parts, bullets, or gears? The **Assembler** automates standard crafting recipes right on your belt line."
+        },
+        {
+          "type": "model",
+          "id": "assembler",
+          "caption": "Fig 12.1 - Assembler. Wire 240 V to Left/Right, lay out a recipe, click Set, and let belts feed it."
+        },
+        {
+          "type": "steps",
+          "title": "Setting Up an Assembler",
+          "items": [
+            "Wire `240 V` power (`2 kW` rated) to its Left (`+`) and Right (`-`) electrical terminals.",
+            "Open the menu, arrange your crafting recipe in the grid (or transfer it from JEI!), and press **Set**.",
+            "Run [Conveyor Belts](belts_and_elevators) into it with ingredients and out of it to collect finished items."
+          ]
+        },
+        {
+          "type": "specs",
+          "id": "assembler",
+          "title": "Assembler Specs"
+        },
+        {
+          "type": "related",
+          "pages": ["belts_and_elevators", "heavy_assembly_station", "wafers_and_circuits"]
+        }
+      ]
+    },
+    {
+      "id": "mining_rig",
+      "code": "12.3",
+      "title": "Mining Rig",
+      "subtitle": "Automated 5 kW vertical drill tower that mines ores around its bore",
+      "summary": "Drills straight down through rock and harvests ores within a 5-block radius around the well at 5 kW.",
+      "icon": "mining_rig",
+      "items": ["mining_rig"],
+      "keywords": ["mining", "rig", "drill", "quarry", "ore", "5kw", "tower"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "When hand-mining stops keeping up with your [Arc Furnace](arc_furnace), set up a **Mining Rig**. It drives a drill string straight down to bedrock and extracts every ore block within a `5-block` radius around the shaft."
+        },
+        {
+          "type": "model",
+          "id": "mining_rig",
+          "caption": "Fig 12.2 - Mining Rig. Wire 240 V (5 kW) and hook up a chest or belt line for the mined ore."
+        },
+        {
+          "type": "specs",
+          "id": "mining_rig",
+          "title": "Mining Rig Specs"
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "Bring Mobile Power",
+          "text": "A [Diesel Engine](diesel_engine) + [Alternator](motors_and_alternator) fits right next to a Mining Rig in remote biomes, or string a [Power Grid Cable](wires_and_grids) from your main steam plant."
+        },
+        {
+          "type": "related",
+          "pages": ["wires_and_grids", "ore_and_shaping", "arc_furnace"]
+        }
+      ]
+    }
+  ]
+}

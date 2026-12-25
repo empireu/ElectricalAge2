@@ -1,0 +1,291 @@
+{
+  "id": "electricity",
+  "code": "03",
+  "title": "Electricity",
+  "subtitle": "Circuits, grounding, power grids, fuses, batteries, and lighting",
+  "icon": "power_grid_interface",
+  "pages": [
+    {
+      "id": "electricity_basics",
+      "code": "03.1",
+      "title": "Circuits, Ground & Power",
+      "subtitle": "The golden rules of wiring in Electrical Age",
+      "summary": "Every electrical load needs a closed loop (two wires or a shared ground). Power is Volts times Amperes, and higher voltage saves cables.",
+      "icon": "standard_insulated_copper_electrical_wire",
+      "items": [],
+      "keywords": ["circuit", "volts", "amps", "watts", "ground", "ohm", "melt", "240v", "600v"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Electricity only flows in a complete loop. Connect **both** sides of a machine: either run two wires back to the `+` and `-` sides of your generator, or connect the `-` side of both machines to a **Ground Pin**."
+        },
+        {
+          "type": "schematic",
+          "id": "circuit_grounding",
+          "caption": "Fig 03.1 - A safe 240 V circuit using a Fuse Panel on the live leg and Ground Pins for the common return path."
+        },
+        {
+          "type": "subheading",
+          "text": "Three Rules That Save Workshops"
+        },
+        {
+          "type": "steps",
+          "title": "Electrical Golden Rules",
+          "items": [
+            "**Match the voltage:** Large ELN2 machines are built for `240 V` and usually blow up above `600 V`.",
+            "**Watch the current:** Power equals **Volts x Amps**. Pulling `24 kW` at `240 V` draws `100 A`. Pulling the same `24 kW` at `60 V` draws `400 A` and turns your wire into a toaster.",
+            "**Always fuse heavy feeders:** Put a [Fuse Panel](protection_and_switching) near your generator so a cheap fuse pops instead of melting fifty blocks of copper cable."
+          ]
+        },
+        {
+          "type": "plot",
+          "id": "cable_power_loss",
+          "caption": "Fig 03.2 - Doubling line voltage cuts current in half and cuts cable heat loss (I^2 R) to one quarter."
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "title": "Overloaded Cables Catch Fire and Melt",
+          "text": "Every wire has electrical resistance. If current gets too high, cables glow red-hot, smoke, and vaporize completely."
+        },
+        {
+          "type": "related",
+          "pages": ["wires_and_grids", "protection_and_switching", "batteries_and_converters", "diagnostics_checklist"]
+        }
+      ]
+    },
+    {
+      "id": "wires_and_grids",
+      "code": "03.2",
+      "title": "Wires, Cables & Power Grids",
+      "subtitle": "Surface wires, hanging micro-grids, and cross-country power lines",
+      "summary": "Run surface wires along walls and floors, or hang catenary cables between interfaces for clean workshops and long-distance transmission.",
+      "icon": "power_grid_copper_cable",
+      "items": [
+        "standard_insulated_copper_electrical_wire",
+        "power_grid_copper_cable",
+        "power_grid_iron_cable",
+        "micro_grid_copper_cable",
+        "micro_grid_iron_cable",
+        "power_grid_interface",
+        "micro_grid_interface",
+        "micro_grid_anchor",
+        "grid_pass_pole",
+        "ground",
+        "ground_micro_grid",
+        "voltage_source"
+      ],
+      "keywords": ["wire", "grid", "cable", "hanging", "interface", "anchor", "pole", "ground", "copper", "iron"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "You can move power with surface **Electrical Wires** (which hug walls, floors, and corners) or with hanging **Grid Cables** strung between terminals."
+        },
+        {
+          "type": "schematic",
+          "id": "voltage_vs_current",
+          "caption": "Fig 03.3 - Step voltage up before sending heavy power across long outdoor lines, then step back down to 240 V at the factory."
+        },
+        {
+          "type": "subheading",
+          "text": "Choosing the Right Grid"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "**Electrical Wire:** Clings to surfaces and wraps neatly around interior and exterior block corners. Best for wiring inside a machine room.",
+            "**Micro-Grid Cables & Interfaces:** Compact hanging wires for workshops, lighting ceilings, and neat workbench setups. Use **Micro-Grid Anchors** to route corners.",
+            "**Power Grid Cables & Interfaces:** Heavy outdoor cables designed to span long distances between power plants, oil fields, and bases. Copper handles much higher current than iron.",
+            "**Ground Pins:** Connect `-` terminals to earth so you only have to string one live cable between buildings."
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "Hanging and Cutting Cables",
+          "text": "Click one interface, then click a second interface while holding a grid cable spool to hang a line. Use [Grid Cable Pliers](hand_tools) to cut a cable cleanly and get it back."
+        },
+        {
+          "type": "items",
+          "title": "Wiring & Grid Hardware",
+          "items": [
+            {"id": "standard_insulated_copper_electrical_wire"},
+            {"id": "power_grid_interface"},
+            {"id": "power_grid_copper_cable"},
+            {"id": "micro_grid_interface"},
+            {"id": "micro_grid_copper_cable"},
+            {"id": "ground"}
+          ]
+        },
+        {
+          "type": "related",
+          "pages": ["electricity_basics", "protection_and_switching", "hand_tools"]
+        }
+      ]
+    },
+    {
+      "id": "protection_and_switching",
+      "code": "03.3",
+      "title": "Fuses, Switches, Diodes & Relays",
+      "subtitle": "Protect cables from meltdowns and steer power cleanly",
+      "summary": "Install Fuse Panels to stop wire meltdowns, Switches and Relays to toggle circuits, and Diodes to enforce one-way current.",
+      "icon": "fuse_panel",
+      "items": [
+        "fuse_panel",
+        "tin_fuse_1a",
+        "tin_fuse_5a",
+        "lead_fuse_10a",
+        "lead_fuse_25a",
+        "bronze_fuse_50a",
+        "copper_fuse_100a",
+        "copper_fuse_150a",
+        "burnt_fuse",
+        "switch",
+        "diode",
+        "relay",
+        "silicon_diode"
+      ],
+      "keywords": ["fuse", "panel", "breaker", "switch", "diode", "relay", "protection", "short"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "A good electrical board keeps accidents cheap. Always put protection in series with your generator output before branching out to machines."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "**Fuse Panel:** Insert a fuse rated just above your normal load current. If something shorts or draws too much power, the fuse pops cleanly instead of burning your wiring. Pull out the **Burnt Fuse** and drop in a fresh one.",
+            "**Switch:** Manual lever to isolate a machine or lighting circuit while you work on it.",
+            "**Diode:** Lets current flow in one direction only. Great for stopping a [Battery](batteries_and_converters) from discharging backward into an idle solar panel or generator.",
+            "**Relay:** An electrically operated switch. Send a [0-100 V signal](signal_basics) to close or open a power line automatically."
+          ]
+        },
+        {
+          "type": "specs",
+          "id": "fuses",
+          "title": "Standard Fuse Ratings"
+        },
+        {
+          "type": "items",
+          "title": "Control & Protection Parts",
+          "items": [
+            {"id": "fuse_panel"},
+            {"id": "bronze_fuse_50a"},
+            {"id": "copper_fuse_150a"},
+            {"id": "switch"},
+            {"id": "diode"},
+            {"id": "relay"}
+          ]
+        },
+        {
+          "type": "related",
+          "pages": ["electricity_basics", "batteries_and_converters", "signal_basics"]
+        }
+      ]
+    },
+    {
+      "id": "batteries_and_converters",
+      "code": "03.4",
+      "title": "Batteries, Solar & DC-DC Converters",
+      "subtitle": "Store backup power, harvest sunlight, and match voltages",
+      "summary": "12 V Lead-Acid Batteries for backup storage, Photovoltaic Panels for silent solar power, and DC-DC Converters to step voltage up or down.",
+      "icon": "lead_acid_battery_12v",
+      "items": [
+        "lead_acid_battery_12v",
+        "micro_grid_lead_acid_battery_12v",
+        "photovoltaic_panel",
+        "primitive_dc_to_dc_converter",
+        "micro_grid_dc_to_dc_converter_800w"
+      ],
+      "keywords": ["battery", "lead acid", "solar", "photovoltaic", "converter", "dc-dc", "backup", "step up"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "When a generator trips or the wind dies down, batteries keep critical loads alive. Put a battery bank behind your [Crystal Puller](crystal_puller) so a two-second power dip never ruins a silicon boule."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "**12 V Lead-Acid Battery:** Wire batteries in **series** (`+` to `-`) to add their voltages together (for example, 20 batteries in series make `240 V`), or in **parallel** to add capacity and current.",
+            "**Photovoltaic Panel:** Converts daylight straight into electricity (`32 V` open-circuit). Connect several in series or through a DC-DC converter to charge a battery bank. Add a [Diode](protection_and_switching) so batteries do not drain at night.",
+            "**DC-DC Converter:** Steps voltage up or down cleanly. Use the [Screwdriver](hand_tools) to set its target ratio or output voltage."
+          ]
+        },
+        {
+          "type": "specs",
+          "id": "batteries_and_solar",
+          "title": "Storage, Solar & Conversion Specs"
+        },
+        {
+          "type": "items",
+          "title": "Power Storage & Conversion",
+          "items": [
+            {"id": "lead_acid_battery_12v"},
+            {"id": "micro_grid_lead_acid_battery_12v"},
+            {"id": "photovoltaic_panel"},
+            {"id": "primitive_dc_to_dc_converter"},
+            {"id": "micro_grid_dc_to_dc_converter_800w"}
+          ]
+        },
+        {
+          "type": "related",
+          "pages": ["electricity_basics", "protection_and_switching", "crystal_puller"]
+        }
+      ]
+    },
+    {
+      "id": "lighting",
+      "code": "03.5",
+      "title": "Lamps & Light Bulbs",
+      "subtitle": "Electric lighting for workshops, yards, and roads",
+      "summary": "Install 240 V bulbs into wall lamps, garden lights, and tall lamp poles to brighten factories and roads.",
+      "icon": "lamp_pole",
+      "items": [
+        "small_wall_lamp",
+        "small_wall_lamp_micro_grid",
+        "small_garden_light",
+        "tall_garden_light",
+        "lamp_pole",
+        "light_bulb_240v_100w"
+      ],
+      "keywords": ["lamp", "light", "bulb", "pole", "garden", "wall", "240v"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Replace torches with real electric lighting. Most lamps need a **240 V 100 W Light Bulb** installed inside before they shine."
+        },
+        {
+          "type": "steps",
+          "title": "Setting Up Electric Lamps",
+          "items": [
+            "Make tungsten filaments in the [Hydrogen Reduction Furnace](vacuum_and_filaments) and seal bulbs in the [Vacuum Sealing Station](vacuum_and_filaments).",
+            "Mount wall lamps indoors, garden lights along walkways, or **Lamp Poles** along asphalt roads.",
+            "Right-click the fixture with a light bulb to install it, then wire it to a `240 V` circuit (ideally behind a [Switch](protection_and_switching) and a `5 A` fuse)."
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "caution",
+          "title": "Bulbs Have a Lifespan",
+          "text": "Overvolting a lamp makes it brighter for a moment and burns the bulb out much faster. Keep lamps near their rated `240 V`."
+        },
+        {
+          "type": "items",
+          "title": "Lighting Fixtures & Bulbs",
+          "items": [
+            {"id": "light_bulb_240v_100w"},
+            {"id": "small_wall_lamp"},
+            {"id": "small_wall_lamp_micro_grid"},
+            {"id": "small_garden_light"},
+            {"id": "tall_garden_light"},
+            {"id": "lamp_pole"}
+          ]
+        },
+        {
+          "type": "related",
+          "pages": ["vacuum_and_filaments", "wires_and_grids", "protection_and_switching"]
+        }
+      ]
+    }
+  ]
+}

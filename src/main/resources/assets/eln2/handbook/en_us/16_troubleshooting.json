@@ -1,0 +1,84 @@
+{
+  "id": "troubleshooting",
+  "code": "16",
+  "title": "Troubleshooting",
+  "subtitle": "Fast fixes when circuits go dead, pipes stall, or machines go boom",
+  "icon": "burnt_fuse",
+  "pages": [
+    {
+      "id": "diagnostics_checklist",
+      "code": "16.1",
+      "title": "Fault-Finding Checklist",
+      "subtitle": "Common failure modes and how to fix them in seconds",
+      "summary": "Quick checklist covering dead circuits, melted cables, overheating machines, slow shafts, stalled fluid pipes, and explosions.",
+      "icon": "burnt_fuse",
+      "items": ["burnt_heating_element"],
+      "keywords": ["trouble", "help", "broken", "exploded", "no power", "hot", "slow", "stuck", "debug", "fix"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Something stopped running - or left a smoking hole in the floor? Run through this checklist before tearing down your build."
+        },
+        {
+          "type": "subheading",
+          "text": "No Electrical Power?"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Check for a **missing return path**: did you connect both `+` and `-`, or place a [Ground Pin](wires_and_grids) on both source and load?",
+            "Check for **swapped** `+` and `-` or a backwards [Diode](protection_and_switching).",
+            "Check your [Fuse Panel](protection_and_switching) for a **Burnt Fuse** - or check if a cable melted somewhere along the run.",
+            "Check if a machine's **heating element** burned out (replace it inside the machine)."
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Machine Too Hot or Losing Power?"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Attach [Thermal Radiators](cooling_and_radiators) to motors, alternators, and diesel engines.",
+            "Aim a powered [Cooling Fan](cooling_and_radiators) at heavy radiators for **6x** faster cooling.",
+            "On a [Steam Turbine](steam_turbine), make sure the **front** cooling water port has its own cold water supply AND the rear thermal ports have radiators."
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Shaft Crawling or Stalled?"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Check gearbox direction: **back** is slow/high-torque, **front** is fast/low-torque.",
+            "Grease long runs of [Iron Joints](joints_and_gearboxes) with creosote or lubricating oil.",
+            "Compare load torque against your source in [Shaft Basics](shaft_basics) - a Hand Crank cannot drive a Diamond Press!"
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Fluids Not Moving or Machine Stalled?"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Make sure you installed **Extraction** and **Insertion Valves** on the [Fluid Pipes](pipes_and_tanks).",
+            "Check if an **exhaust gas** is full! Both the [Pumpjack](oil_and_gas_prospecting) (methane) and [Fractionating Column](fractionating_column) (top gas) stop dead if nothing drains their gas.",
+            "Keep [Pressure Boiler](pressure_boiler) feedwater and [Steam Turbine](steam_turbine) cooling water on **separate pipes** so return condensate does not back up."
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "title": "Why Did It Explode?",
+          "text": "Machines explode for four reasons: **too fast** (flywheel or turbine overspeed), **too hot** (uncooled motor/engine), **too many volts** (above `600 V` on `240 V` gear), or **thermal shock** (cold water entering a dry glowing [Pressure Boiler](pressure_boiler))."
+        },
+        {
+          "type": "related",
+          "pages": ["electricity_basics", "shaft_basics", "pressure_boiler", "pipes_and_tanks"]
+        }
+      ]
+    }
+  ]
+}

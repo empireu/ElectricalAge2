@@ -1,0 +1,193 @@
+{
+  "id": "heat",
+  "code": "04",
+  "title": "Heat & Cooling",
+  "subtitle": "Thermal conduits, burners, radiators, fans, and heat engines",
+  "icon": "fuel_burner",
+  "pages": [
+    {
+      "id": "heat_basics",
+      "code": "04.1",
+      "title": "Heat Flow & Thermal Conduits",
+      "subtitle": "Move heat where you need it and dump heat where you do not",
+      "summary": "Heat flows from hot bodies to cool bodies through thermal conduits. Use insulated conduits for transport and uninsulated ones to shed heat.",
+      "icon": "standard_insulated_copper_thermal_wire",
+      "items": [
+        "standard_insulated_copper_thermal_wire",
+        "standard_uninsulated_copper_thermal_wire"
+      ],
+      "keywords": ["heat", "thermal", "conduit", "insulated", "uninsulated", "temperature", "kelvin"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Heat always flows downhill from hot objects to cooler ones. The bigger the temperature gap, the faster heat moves."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "**Insulated Thermal Conduit:** Carries heat between a burner and a machine (such as an autoclave, distillation column, or Stirling engine) with minimal loss to the air.",
+            "**Uninsulated Thermal Conduit:** Leaks heat into the surrounding air along its length. Useful when you actually want to cool a hot pipe or heatsink.",
+            "**Thermal Mass:** Heavy iron machines heat up and cool down slowly. Give boilers and kilns a minute to reach steady temperature before tuning."
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "Switch Temperature Units Anytime",
+          "text": "Prefer Celsius, Kelvin, or Fahrenheit? Run `/eln2 units set Temperature to C` (or `K` / `F`) in chat. Every machine display, JEI page, and handbook table updates live."
+        },
+        {
+          "type": "items",
+          "title": "Thermal Conduits",
+          "items": [
+            {"id": "standard_insulated_copper_thermal_wire"},
+            {"id": "standard_uninsulated_copper_thermal_wire"}
+          ]
+        },
+        {
+          "type": "related",
+          "pages": ["burners", "cooling_and_radiators", "heat_engines"]
+        }
+      ]
+    },
+    {
+      "id": "burners",
+      "code": "04.2",
+      "title": "Coal & Fuel Burners",
+      "subtitle": "Reliable heat sources for chemistry, refining, and steam boilers",
+      "summary": "Primitive and Advanced Coal Burners burn solid fuel; the Fuel Burner burns fluid fuels and holds a set temperature automatically.",
+      "icon": "fuel_burner",
+      "items": ["primitive_burner", "advanced_coal_burner", "fuel_burner"],
+      "keywords": ["burner", "coal", "fuel", "thermostat", "heat", "temperature"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Burners turn fuel into thermal power. Connect them straight to a machine's thermal port, or bridge them with insulated thermal conduits."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "**Primitive Burner:** Burns coal, charcoal, or wood. Great for early distillation, [Thermoelectric Generators](heat_engines), and [Stirling Engines](heat_engines).",
+            "**Advanced Burner:** Bigger solid-fuel firebox with stronger draft and higher heat output.",
+            "**Fuel Burner:** Burns liquid and gas fuels (fuel gas, methane, coal tar, creosote, diesel, heavy oil) up to `150 kW` and holds your target temperature with a built-in thermostat! Ideal for [Pressure Boilers](pressure_boiler), [Fractionating Columns](fractionating_column), and [Steam Crackers](steam_cracker)."
+          ]
+        },
+        {
+          "type": "specs",
+          "id": "burners",
+          "title": "Burner Specifications"
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "Setting the Fuel Burner Thermostat",
+          "text": "Use a [Screwdriver](hand_tools) or the Fuel Burner menu to set its target temperature (for example, `830 C` for a full-power Pressure Boiler or Steam Cracker)."
+        },
+        {
+          "type": "items",
+          "title": "Heat Generators",
+          "items": [
+            {"id": "primitive_burner"},
+            {"id": "advanced_coal_burner"},
+            {"id": "fuel_burner"}
+          ]
+        },
+        {
+          "type": "related",
+          "pages": ["pressure_boiler", "fractionating_column", "steam_cracker"]
+        }
+      ]
+    },
+    {
+      "id": "cooling_and_radiators",
+      "code": "04.3",
+      "title": "Radiators & Cooling Fans",
+      "subtitle": "Keep engines, motors, and condensers from overheating",
+      "summary": "Thermal Radiators dump waste heat into the air. A powered Cooling Fan multiplies cooling 6x up to 5 blocks away.",
+      "icon": "cooling_fan",
+      "items": ["thermal_radiator", "cooling_fan"],
+      "keywords": ["radiator", "fan", "cool", "cooling", "overheat", "heatsink", "updraft"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "High-power machines produce serious waste heat. If you do not give that heat somewhere to go, engines lose power and electric motors melt."
+        },
+        {
+          "type": "model",
+          "id": "cooling_fan",
+          "caption": "Fig 04.1 - Cooling Fan. Wire 240 V power to the sides and aim it at radiators, alternators, or column condensers."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "**Thermal Radiator:** Attach radiators directly to the thermal port of an engine, alternator, motor, or condenser, or link several via thermal conduits.",
+            "**Cooling Fan:** Runs on `1 kW` at `240 V` and boosts cooling **6x** on every radiator and machine within `5 blocks` in front of it.",
+            "**Fun bonus:** Tilt a Cooling Fan straight up and step onto it - its `8-block` air column lifts you like an industrial air elevator!"
+          ]
+        },
+        {
+          "type": "specs",
+          "id": "cooling_fan",
+          "title": "Cooling Fan Specifications"
+        },
+        {
+          "type": "items",
+          "title": "Cooling Hardware",
+          "items": [
+            {"id": "thermal_radiator"},
+            {"id": "cooling_fan"}
+          ]
+        },
+        {
+          "type": "related",
+          "pages": ["motors_and_alternator", "diesel_engine", "fractionating_column"]
+        }
+      ]
+    },
+    {
+      "id": "heat_engines",
+      "code": "04.4",
+      "title": "TEG & Stirling Engine",
+      "subtitle": "Convert a temperature difference directly into power or motion",
+      "summary": "The Thermoelectric Generator produces early electricity from heat; the Stirling Engine turns a hot-to-cold temperature gap into shaft rotation.",
+      "icon": "stirling_engine",
+      "items": ["electrical_heat_engine", "stirling_engine"],
+      "keywords": ["teg", "thermoelectric", "stirling", "heat engine", "hot", "cold", "early power"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Both the **Thermoelectric Generator (TEG)** and the **Stirling Engine** run on temperature *difference* - not just heat. Heating one side works much better when you actively cool the other side with a [Radiator](cooling_and_radiators)."
+        },
+        {
+          "type": "model",
+          "id": "stirling_engine",
+          "caption": "Fig 04.2 - Stirling Engine. Connect a burner to the hot side, a radiator to the cold side, and take shaft power from the front."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "**Thermoelectric Generator (TEG):** Solid-state early generator with no moving shafts. Heat its hot side (front), cool its cold side (back), and draw electric power from left (`+`) and right (`-`).",
+            "**Stirling Engine:** Clean, quiet mechanical drive that starts spinning as soon as the hot-to-cold gap passes `40 K`. Great for running early workshop machines or pumps off a simple coal burner."
+          ]
+        },
+        {
+          "type": "specs",
+          "id": "stirling_engine",
+          "title": "Stirling Engine Specifications"
+        },
+        {
+          "type": "items",
+          "title": "Heat Engines",
+          "items": [
+            {"id": "electrical_heat_engine"},
+            {"id": "stirling_engine"}
+          ]
+        },
+        {
+          "type": "related",
+          "pages": ["burners", "cooling_and_radiators", "steam_overview"]
+        }
+      ]
+    }
+  ]
+}

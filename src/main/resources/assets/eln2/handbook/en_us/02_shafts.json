@@ -1,0 +1,241 @@
+{
+  "id": "shafts",
+  "code": "02",
+  "title": "Shafts & Kinetics",
+  "subtitle": "Torque, shaft speed, drivetrains, flywheels, and motors",
+  "icon": "iron_gearbox_4",
+  "pages": [
+    {
+      "id": "shaft_basics",
+      "code": "02.1",
+      "title": "Torque, Speed & Power",
+      "subtitle": "How mechanical rotation moves work across your factory",
+      "summary": "Mechanical power equals torque times angular speed. Compare every kinetic power source from Hand Crank to Steam Turbine.",
+      "icon": "primitive_standard_iron_straight_joint",
+      "items": [],
+      "keywords": ["kinetic", "torque", "rpm", "rotation", "power", "creosote", "friction"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "A spinning shaft carries two things: **torque** (twisting push, in `N m`) and **speed** (in `rev/s` or `RPM`). Multiply them together and you get mechanical **power** (in `W` or `kW`)."
+        },
+        {
+          "type": "paragraph",
+          "text": "Heavy loads slow down weak sources. If a machine stalls or crawls, either gear down for more torque or hook up a stronger power source."
+        },
+        {
+          "type": "schematic",
+          "id": "kinetic_drivetrain",
+          "caption": "Fig 02.1 - Typical mechanical power chain: source, speed/torque conversion, energy smoothing, and signal-controlled clutch."
+        },
+        {
+          "type": "specs",
+          "id": "power_sources",
+          "title": "Mechanical Power Sources at a Glance"
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "Keep Joints Oiled",
+          "text": "Every shaft bearing loses a bit of energy to friction. Apply **creosote** (or lubricating oil later) to iron joints to cut friction and keep long lines turning smoothly."
+        },
+        {
+          "type": "related",
+          "pages": ["joints_and_gearboxes", "flywheels", "hand_crank_and_renewables", "motors_and_alternator"]
+        }
+      ]
+    },
+    {
+      "id": "joints_and_gearboxes",
+      "code": "02.2",
+      "title": "Joints, Gearboxes & Clutches",
+      "subtitle": "Routing shafts, trading speed for torque, and switching loads",
+      "summary": "Connect distant machines with iron joints, change speed/torque ratios with 1:2 and 1:4 gearboxes, and gate shafts with friction clutches.",
+      "icon": "iron_gearbox_2",
+      "items": [
+        "primitive_standard_iron_straight_joint",
+        "primitive_standard_iron_hub_joint",
+        "iron_gearbox_2",
+        "iron_gearbox_4",
+        "friction_clutch"
+      ],
+      "keywords": ["joint", "hub", "straight", "gearbox", "ratio", "clutch", "shaft"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Use **Iron Straight Joints** for clean straight shaft runs and **Iron Hub Joints** to turn corners or split power across up to five directions."
+        },
+        {
+          "type": "subheading",
+          "text": "Gearboxes (1:2 and 1:4)"
+        },
+        {
+          "type": "paragraph",
+          "text": "A gearbox trades speed for torque (or torque for speed) without changing total power. The **front** shaft turns faster; the **back** shaft turns slower with proportionally more torque."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Spinning a fast machine from a slow [Water Wheel](hand_crank_and_renewables)? Connect the wheel to the **slow (back)** side to gear speed UP.",
+            "Driving a high-torque load like a [Pumpjack](oil_and_gas_prospecting) or [Diamond Press](diamond_press)? Connect your motor to the **fast (front)** side to multiply torque."
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Friction Clutch"
+        },
+        {
+          "type": "paragraph",
+          "text": "A **Friction Clutch** links its front and back shafts when it receives a `0-100 V` [signal](signal_basics) on its right side. Higher voltage presses the plates tighter, letting you smoothly engage heavy flywheels or turn machines on and off automatically."
+        },
+        {
+          "type": "items",
+          "title": "Drivetrain Components",
+          "items": [
+            {"id": "primitive_standard_iron_straight_joint"},
+            {"id": "primitive_standard_iron_hub_joint"},
+            {"id": "iron_gearbox_2"},
+            {"id": "iron_gearbox_4"},
+            {"id": "friction_clutch"}
+          ]
+        },
+        {
+          "type": "related",
+          "pages": ["shaft_basics", "flywheels", "signal_basics"]
+        }
+      ]
+    },
+    {
+      "id": "flywheels",
+      "code": "02.3",
+      "title": "Iron & Steel Flywheels",
+      "subtitle": "Store kinetic energy and smooth out jerky loads",
+      "summary": "Flywheels hold massive rotational energy in a one-ton spinning wheel. Steel flywheels safely store 3.6x more energy than iron.",
+      "icon": "steel_flywheel",
+      "items": ["iron_flywheel", "steel_flywheel"],
+      "keywords": ["flywheel", "burst", "shrapnel", "inertia", "energy", "overspeed"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "A flywheel is a one-ton spinning metal wheel that stores rotational energy. Put one on a shaft line to smooth out sudden load spikes from crushers, pumpjacks, or intermittent engines."
+        },
+        {
+          "type": "model",
+          "id": "flywheels",
+          "caption": "Fig 02.2 - Iron Flywheel (left) and Steel Flywheel (right). Inline shaft ports sit at Front and Back."
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "title": "Overspeed Burst Hazard",
+          "text": "Stored energy rises with the square of speed. An **Iron Flywheel** bursts violently at `50 rev/s`, and a **Steel Flywheel** bursts at `95 rev/s`. Keep a [Tachometer](sensors_and_probes) or governor on fast lines, and do not stand next to an unguarded rotor."
+        },
+        {
+          "type": "plot",
+          "id": "flywheel_energy",
+          "caption": "Fig 02.3 - Stored kinetic energy vs shaft speed. Notice how steel safely unlocks more than 3.6x the storage of iron."
+        },
+        {
+          "type": "specs",
+          "id": "flywheels",
+          "title": "Flywheel Ratings"
+        },
+        {
+          "type": "related",
+          "pages": ["joints_and_gearboxes", "sensors_and_probes", "diagnostics_checklist"]
+        }
+      ]
+    },
+    {
+      "id": "hand_crank_and_renewables",
+      "code": "02.4",
+      "title": "Hand Crank, Water Wheel & Wind",
+      "subtitle": "Fuel-free mechanical power for early and remote sites",
+      "summary": "Turn machines by hand, harness flowing or falling water with a Water Wheel, or catch storms with a Basic Wind Turbine.",
+      "icon": "water_wheel",
+      "items": ["hand_crank", "water_wheel", "basic_wind_turbine"],
+      "keywords": ["crank", "water", "wheel", "wind", "turbine", "renewable", "early"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Before you have boilers or diesel engines, fuel-free sources keep your workshop running without burning through coal."
+        },
+        {
+          "type": "model",
+          "id": "water_wheel",
+          "caption": "Fig 02.4 - Water Wheel. High torque at very low speed; pair it with 1:4 gearboxes to run fast workshop machines."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "**Hand Crank:** Right-click repeatedly to turn it. Delivers up to `180 W` - great for crushing your first ores, starting a [Crucible Furnace](smelting_and_steel), or crank-starting a [Diesel Engine](diesel_engine).",
+            "**Water Wheel:** Place flowing or falling water against its paddles. Falling water hits harder than flat streams. It turns slowly with huge torque, so always gear it up.",
+            "**Basic Wind Turbine:** Mount it high with open sky around the blades. Output rises sharply in wind and storms, making it ideal paired with a [Battery](batteries_and_converters) or [Flywheel](flywheels)."
+          ]
+        },
+        {
+          "type": "model",
+          "id": "wind_turbine",
+          "caption": "Fig 02.5 - Basic Wind Turbine. Give the rotor plenty of clear air."
+        },
+        {
+          "type": "specs",
+          "id": "renewables",
+          "title": "Fuel-Free Source Specs"
+        },
+        {
+          "type": "related",
+          "pages": ["joints_and_gearboxes", "motors_and_alternator", "heat_engines"]
+        }
+      ]
+    },
+    {
+      "id": "motors_and_alternator",
+      "code": "02.5",
+      "title": "Motors & Alternator",
+      "subtitle": "Turn rotation into electricity and electricity back into rotation",
+      "summary": "Basic DC Motor for early shafts, Alternator for rock-steady 240 V generation, and Variable-Speed Motor for factory halls.",
+      "icon": "alternator",
+      "items": ["basic_dc_motor", "alternator", "variable_speed_motor", "brushed_dc_motor"],
+      "keywords": ["motor", "dc", "alternator", "generator", "variable speed", "240v", "overheat"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "These three machines bridge shafts and electricity. All three have their **shaft at the front** and **electrical terminals** on the left (`+`) and right (`-`). The Alternator and Variable-Speed Motor also accept a `0-100 V` control signal at the **back**."
+        },
+        {
+          "type": "model",
+          "id": "motors_and_alternator",
+          "caption": "Fig 02.6 - Left to right: Basic DC Motor, Alternator, and Variable-Speed Motor."
+        },
+        {
+          "type": "subheading",
+          "text": "Picking the Right Machine"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "**Basic DC Motor:** Works both ways! Feed it electricity to spin a shaft, or spin its shaft to make electricity. Great for early builds, but it burns out quickly under heavy multi-kilowatt loads.",
+            "**Alternator:** Your real industrial generator. Holds your chosen voltage (default `240 V`, tunable up to `400 V`) steady even as factory loads jump on and off. Easily carries a `40 kW` [Diesel Engine](diesel_engine) or half of a `200 kW` [Steam Turbine](steam_turbine).",
+            "**Variable-Speed Motor:** A `45 kW` solid-state drive that holds an exact shaft speed regardless of load. One motor can drive an entire hall of belts, lathes, and pumps."
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "caution",
+          "title": "Cool Your Motors and Alternators",
+          "text": "Every motor and generator turns waste power into heat. Attach [Radiators](cooling_and_radiators) (and aim a [Cooling Fan](cooling_and_radiators) at heavy setups) or they will derate and melt past `155 C`."
+        },
+        {
+          "type": "specs",
+          "id": "motors_and_alternator",
+          "title": "Alternator & Variable-Speed Motor Specs"
+        },
+        {
+          "type": "related",
+          "pages": ["electricity_basics", "cooling_and_radiators", "diesel_engine", "steam_turbine"]
+        }
+      ]
+    }
+  ]
+}

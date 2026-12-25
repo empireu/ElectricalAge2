@@ -1500,6 +1500,7 @@
     "key.eln2.cycle_spec_orientation": "Cycle Spec Orientation",
     "key.eln2.cycle_snap_mode": "Cycle Snap Mode",
     "key.eln2.gun_menu": "Gun Attachments",
+    "key.eln2.open_handbook": "Open Engineer's Handbook",
 
     "recipe.eln2.crushing": "Crushing",
     "recipe.eln2.rolling": "Rolling",
@@ -1529,6 +1530,8 @@
     "recipe.eln2.fractionation": "Fractionation",
     "recipe.eln2.fertilizer": "Fertilizer Production",
     "recipe.eln2.diamond_pressing": "Diamond Pressing",
+    "jei.eln2.handbook.category": "Engineer's Handbook",
+    "jei.eln2.handbook.open_button": "Open in Handbook",
     "jei.eln2.note.not_consumed": "Not consumed",
     "jei.eln2.note.used_up": "Wears down while it welds",
     "jei.eln2.note.additive": "One is used up with each batch",
@@ -1607,6 +1610,9 @@
     "tooltip.eln2.heating_element.burnt": "Burnt out - replace in machine",
 
     "tooltip.eln2.light_bulb.life": "Life",
+
+    "tooltip.eln2.handbook.use": "Right-click to open the Engineer's Handbook",
+    "tooltip.eln2.handbook.inspect": "Shift+Right-click a machine to open its page",
 
     "tooltip.eln2.wrench.use": "Right-click to rotate parts, Shift+Right-click for special actions",
     "tooltip.eln2.wrench.rotate": "Shift rotates the opposite direction",

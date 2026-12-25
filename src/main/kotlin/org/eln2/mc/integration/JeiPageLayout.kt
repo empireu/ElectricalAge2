@@ -1,10 +1,12 @@
 package org.eln2.mc.integration
 
+import mezz.jei.api.constants.VanillaTypes
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder
 import mezz.jei.api.gui.builder.ITooltipBuilder
 import mezz.jei.api.gui.drawable.IDrawable
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView
+import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder
 import mezz.jei.api.helpers.IGuiHelper
 import mezz.jei.api.recipe.IFocusGroup
 import mezz.jei.api.recipe.RecipeIngredientRole
@@ -18,6 +20,7 @@ import net.minecraft.world.item.crafting.Ingredient
 import net.minecraft.world.level.ItemLike
 import net.minecraft.world.level.material.Fluid
 import net.minecraftforge.fluids.FluidStack
+import org.eln2.mc.client.handbook.HandbookRepository
 import org.eln2.mc.common.recipes.foundation.Eln2WeightedItemRecipeRequirements
 import org.eln2.mc.resource
 import java.util.WeakHashMap
@@ -290,6 +293,28 @@ abstract class RecipePage<T : Any>(
         placeInputs(content).forEach { add(RecipeIngredientRole.INPUT, it) }
         placeCatalysts(content).forEach { add(RecipeIngredientRole.CATALYST, it) }
         placeOutputs(content).forEach { add(RecipeIngredientRole.OUTPUT, it) }
+    }
+
+    override fun createRecipeExtras(builder: IRecipeExtrasBuilder, recipe: T, focuses: IFocusGroup) {
+        val focusedMachines = focuses.getFocuses(VanillaTypes.ITEM_STACK)
+            .map { it.typedValue.ingredient.item }
+            .filter { focused -> machines.any { it.asItem() == focused } }
+            .toList()
+
+        val candidates = focusedMachines + machines.map { it.asItem() }
+        val page = HandbookRepository.pageForRecipeCategory(pageType.uid, candidates)
+            ?: return
+
+        val button = HandbookJeiButtonWidget(
+            x = WIDTH / 2 + 12,
+            y = machineTop + 1,
+            width = HandbookJeiButtonWidget.ICON_SIZE,
+            height = HandbookJeiButtonWidget.ICON_SIZE,
+            page = page
+        )
+
+        builder.addWidget(button)
+        builder.addInputHandler(button)
     }
 
     override fun draw(

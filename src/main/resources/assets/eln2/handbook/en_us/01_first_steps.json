@@ -1,0 +1,168 @@
+{
+  "id": "first_steps",
+  "code": "01",
+  "title": "First Steps",
+  "subtitle": "How Electrical Age works and how to build your first workshop",
+  "icon": "handbook",
+  "pages": [
+    {
+      "id": "welcome",
+      "code": "01.1",
+      "title": "Welcome to Electrical Age",
+      "subtitle": "Real physics, real limits, and how to use this manual",
+      "summary": "Overview of ELN2's physical simulation, progression roadmap, and handbook shortcuts.",
+      "icon": "handbook",
+      "items": ["handbook"],
+      "keywords": ["start", "intro", "physics", "overview", "roadmap", "guide"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Everything in Electrical Age follows real physics. Heat spreads through metal, shafts have weight, fluids boil and condense, and electric current takes every path it finds."
+        },
+        {
+          "type": "paragraph",
+          "text": "That makes building factories deeply rewarding. It also means machines break, melt, or explode when you push them past their limits."
+        },
+        {
+          "type": "schematic",
+          "id": "progression_roadmap",
+          "caption": "Fig 01.1 - Main progression path from hand-cranked machines to steam turbines, silicon chips, and endgame gear."
+        },
+        {
+          "type": "subheading",
+          "text": "Using This Manual"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "**Search anytime:** Click the search bar or press `/` to find any machine, fluid, or problem.",
+            "**Inspect in the world:** Hold the Handbook and **Shift+Right-Click** any placed machine or part to jump straight to its page, or press `H` while looking at it.",
+            "**Jump from JEI:** Click the book button on any JEI recipe or crafting screen to open the matching manual page. Press `Esc` to return right back to JEI.",
+            "**Live numbers:** Every spec table and graph in this manual reads real game values and uses your chosen unit system."
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "Look at Machines While Building",
+          "text": "Point your crosshair at any placed machine (with Jade/WAILA or the hover readout) to see its live temperature, voltage, shaft speed, and what it is missing."
+        },
+        {
+          "type": "related",
+          "pages": ["getting_started", "hand_tools", "diagnostics_checklist"]
+        }
+      ]
+    },
+    {
+      "id": "getting_started",
+      "code": "01.2",
+      "title": "Your First Workshop",
+      "subtitle": "From a hand crank to your first copper wires and power",
+      "summary": "Step-by-step early progression: crusher, hot rolling, wire drawing, early power, and first steel.",
+      "icon": "hand_crank",
+      "items": ["brushed_dc_motor_work_box", "extruder_wire_die"],
+      "keywords": ["early", "beginner", "progression", "copper", "plates", "wire", "vacuum tube"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Start small and mechanical. The **Electrical Age** tab in your Advancements screen also tracks each major milestone."
+        },
+        {
+          "type": "steps",
+          "title": "First-Day Workshop Checklist",
+          "items": [
+            "Craft a [Primitive Kinetic Crusher](ore_and_shaping) and attach a [Hand Crank](hand_crank_and_renewables). Crushing ores first gives you more metal.",
+            "Build a [Rolling Machine](ore_and_shaping). Heat iron or copper ingots in a furnace first, then roll the hot ingots into plates.",
+            "Build an [Extruder](ore_and_shaping) with a wire die. Push hot copper ingots through it to draw copper wire.",
+            "Build a [Primitive Burner](burners) and a [Thermoelectric Generator](heat_engines) (or a [Water Wheel](hand_crank_and_renewables) + [Basic DC Motor](motors_and_alternator)) for your first steady electricity.",
+            "Bake coal in a [Coke Oven](coke_oven_and_burner_reactor) for coke and coal tar, then melt iron and coke in a [Crucible Furnace](smelting_and_steel) to make your first steel."
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "Path to Early Electronics",
+          "text": "You do not need steel or circuits to reach vacuum tubes. Use the [Hydrogen Reduction Furnace](vacuum_and_filaments) to make tungsten filaments and seal your first vacuum tubes."
+        },
+        {
+          "type": "items",
+          "title": "Early Workshop Essentials",
+          "items": [
+            {"id": "hand_crank"},
+            {"id": "primitive_kinetic_crusher"},
+            {"id": "primitive_kinetic_rolling_machine"},
+            {"id": "primitive_kinetic_extruder"},
+            {"id": "primitive_burner"},
+            {"id": "electrical_heat_engine"}
+          ]
+        },
+        {
+          "type": "related",
+          "pages": ["hand_tools", "shaft_basics", "ore_and_shaping", "electricity_basics"]
+        }
+      ]
+    },
+    {
+      "id": "hand_tools",
+      "code": "01.3",
+      "title": "Wrench, Screwdriver & Pliers",
+      "subtitle": "Essential workshop hand tools for wiring, tuning, and repairs",
+      "summary": "How to rotate parts with the Wrench, tune knobs with the Screwdriver, and cut cables with Grid Pliers.",
+      "icon": "wrench",
+      "items": ["wrench", "screwdriver", "grid_cable_pliers", "grid_tap"],
+      "keywords": ["rotate", "knob", "tune", "cut", "cable", "repair", "tool"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Keep a **Wrench**, a **Screwdriver**, and **Grid Cable Pliers** on your hotbar. They handle almost every adjustment in your factory without breaking blocks."
+        },
+        {
+          "type": "subheading",
+          "text": "Wrench"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "**Right-click** a part (such as a shaft joint, wire device, or sensor) to rotate it.",
+            "**Shift+Right-click** to rotate in the opposite direction or trigger special block actions.",
+            "Use the Wrench with **steel plates** in your inventory to repair damaged [vehicles](vehicle_operation)."
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Screwdriver"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "**Right-click in air** to open the numeric value screen and type an exact setting.",
+            "**Shift+Right-click** a machine or signal knob to apply your stored value.",
+            "**Shift+Scroll** while looking at a knob to nudge its setting up or down live in the world."
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Grid Cable Pliers"
+        },
+        {
+          "type": "paragraph",
+          "text": "Right-click any hanging power, micro-grid, or signal cable to cut it cleanly and get the cable back. This is much safer than smashing anchor blocks."
+        },
+        {
+          "type": "items",
+          "title": "Workshop Hand Tools",
+          "items": [
+            {"id": "handbook"},
+            {"id": "wrench"},
+            {"id": "screwdriver"},
+            {"id": "grid_cable_pliers"}
+          ]
+        },
+        {
+          "type": "related",
+          "pages": ["wires_and_grids", "signal_basics", "vehicle_operation"]
+        }
+      ]
+    }
+  ]
+}

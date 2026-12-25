@@ -1,0 +1,225 @@
+{
+  "id": "oil",
+  "code": "09",
+  "title": "Oil, Gas & Refining",
+  "subtitle": "Drilling, fractionating columns, diesel engines, and steam cracking",
+  "icon": "pumpjack",
+  "pages": [
+    {
+      "id": "oil_and_gas_prospecting",
+      "code": "09.1",
+      "title": "Pumpjack, Gas Wellhead & Flare",
+      "subtitle": "Find underground reservoirs, drill with casings, and handle excess gas",
+      "summary": "Locate dark oil seeps and pale gas seeps, drill down with Well Casings, pump crude oil and methane, and burn spare gas in a Flare Stack.",
+      "icon": "pumpjack",
+      "items": [
+        "pumpjack",
+        "gas_wellhead",
+        "flare_stack",
+        "well_casing",
+        "oil_seep",
+        "oil_bearing_rock",
+        "gas_seep",
+        "gas_bearing_rock"
+      ],
+      "keywords": ["oil", "crude", "methane", "pumpjack", "wellhead", "casing", "seep", "flare", "drilling"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Explore the surface for stained patches of ground. **Dark, oily patches** mark underground **Oil-Bearing Rock**; **pale, cracked patches** mark pressurized **Gas-Bearing Rock**."
+        },
+        {
+          "type": "model",
+          "id": "pumpjack",
+          "caption": "Fig 09.1 - Pumpjack. Drive the side shaft, feed Well Casings while drilling, then collect Crude Oil and Methane at the wellhead."
+        },
+        {
+          "type": "steps",
+          "title": "Drilling an Oil or Gas Well",
+          "items": [
+            "Place a **Pumpjack** over an oil seep, or a **Gas Wellhead** over a gas seep.",
+            "Connect a strong shaft (needs `60 N m` drilling torque) to spin the drill bit.",
+            "Load **Well Casings** into the machine (one casing for every block down to the reservoir rock).",
+            "Once the drill reaches Oil-Bearing Rock, keep turning the Pumpjack to draw Crude Oil and Methane. A Gas Wellhead flows Methane by itself under reservoir pressure once drilled!"
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "caution",
+          "title": "Pumpjack Stops When Methane Backs Up",
+          "text": "Every stroke of a Pumpjack brings up Methane out the **right side** of the wellhead alongside Crude Oil. If nothing takes the methane, the pump stops! Pipe it to a [Fuel Burner](burners), tank, or **Flare Stack**."
+        },
+        {
+          "type": "model",
+          "id": "gas_wellhead",
+          "caption": "Fig 09.2 - Gas Wellhead. Only needs shaft power while drilling down; afterwards natural pressure pushes gas up automatically."
+        },
+        {
+          "type": "model",
+          "id": "flare_stack",
+          "caption": "Fig 09.3 - Flare Stack. Safely burns off unwanted methane or refinery gas so upstream machines never jam."
+        },
+        {
+          "type": "specs",
+          "id": "oil_drilling",
+          "title": "Drilling & Flare Stack Specs"
+        },
+        {
+          "type": "related",
+          "pages": ["fractionating_column", "diesel_engine", "steam_cracker"]
+        }
+      ]
+    },
+    {
+      "id": "fractionating_column",
+      "code": "09.2",
+      "title": "Fractionating Column",
+      "subtitle": "Split crude oil into every cut continuously without manual tuning",
+      "summary": "Stack a Base, 3 to 8 Trays, and a Condenser. Heat the base with a Fuel Burner, cool the top with a Cooling Fan, and collect every oil cut.",
+      "icon": "fractionating_tray",
+      "items": [
+        "fractionating_base",
+        "fractionating_tray",
+        "fractionating_condenser"
+      ],
+      "keywords": ["fractionator", "fractionating", "column", "tray", "condenser", "crude", "diesel", "naphtha", "kerosene", "bitumen", "lube"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Boiling crude oil one pot at a time works in a pinch, but a **Fractionating Column** separates every cut automatically in a single vertical tower - no PID regulator needed."
+        },
+        {
+          "type": "model",
+          "id": "fractionating_column",
+          "caption": "Fig 09.4 - Complete 5-block Fractionating Column: Base + 3 Trays + Condenser, heated below and fan-cooled on top."
+        },
+        {
+          "type": "schematic",
+          "id": "oil_fractionation",
+          "caption": "Fig 09.5 - Full petroleum refinery flow from Pumpjack through the Fractionating Column to Diesel, Asphalt, Plastics, and Flare."
+        },
+        {
+          "type": "steps",
+          "title": "Building a Working Column",
+          "items": [
+            "Place a **Fractionating Column Base** at the bottom and attach a [Fuel Burner](burners) directly to its side.",
+            "Stack at least **3 Trays** directly on top of the base (up to `8 Trays` for more cuts and faster throughput).",
+            "Cap the tower with a **Fractionating Column Condenser** and aim a [Cooling Fan](cooling_and_radiators) at it.",
+            "Pipe Crude Oil into the Base, collect heavy **Bitumen** at the Base, middle cuts (**Lube Oil**, **Diesel**, **Kerosene**) from the Trays, **Naphtha** from the Condenser side, and **Gas** from the Condenser top."
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "caution",
+          "title": "Always Pipe Gas Out the Top",
+          "text": "Light petroleum gas collects at the very top of the Condenser. If nothing drains it, the entire column stalls. Send it to a [Steam Cracker](steam_cracker), a [Fuel Burner](burners), or a [Flare Stack](oil_and_gas_prospecting)."
+        },
+        {
+          "type": "plot",
+          "id": "crude_boiling_ladder",
+          "caption": "Fig 09.6 - Boiling points of refinery cuts (live from fluid properties, in your chosen temperature units)."
+        },
+        {
+          "type": "specs",
+          "id": "fractionating_column",
+          "title": "Fractionating Column Specs"
+        },
+        {
+          "type": "related",
+          "pages": ["oil_and_gas_prospecting", "diesel_engine", "steam_cracker", "distillation_modules"]
+        }
+      ]
+    },
+    {
+      "id": "diesel_engine",
+      "code": "09.3",
+      "title": "Diesel Engine & Asphalt Roads",
+      "subtitle": "40 kW industrial workhorse engine plus fast bitumen roads",
+      "summary": "Crank-started 40 kW Diesel Engine tuned to pair directly with an Alternator at 1000 RPM, plus Asphalt crafted from bitumen.",
+      "icon": "diesel_engine",
+      "items": ["diesel_engine", "asphalt", "marked_asphalt"],
+      "keywords": ["diesel", "engine", "40kw", "crank", "start", "governor", "asphalt", "bitumen", "road"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The **Diesel Engine** is a huge milestone: `40 kW` of steady, reliable shaft power that runs for hours on a single bucket of diesel. Pair it straight with an [Alternator](motors_and_alternator) to jumpstart heavy industry."
+        },
+        {
+          "type": "model",
+          "id": "diesel_engine",
+          "caption": "Fig 09.7 - Diesel Engine ports: rear fuel inlet, front/back shaft, left thermal coolant port, right 0-100 V throttle signal."
+        },
+        {
+          "type": "steps",
+          "title": "Starting and Cooling a Diesel Engine",
+          "items": [
+            "Pipe **Diesel** into the rear fluid port.",
+            "Attach [Radiators](cooling_and_radiators) (and a [Cooling Fan](cooling_and_radiators) for sustained full load) to the **left** coolant port.",
+            "Leave the **right** throttle signal open for full power, or wire a `0-100 V` [signal](signal_basics) to throttle it smoothly.",
+            "Give the shaft a quick spin with a [Hand Crank](hand_crank_and_renewables) or starter motor above `115 RPM` - the engine catches, roars to life, and governs itself cleanly near `1000 RPM`."
+          ]
+        },
+        {
+          "type": "plot",
+          "id": "diesel_engine_curve",
+          "caption": "Fig 09.8 - Live Diesel Engine torque and power curves vs RPM, showing cranking threshold and 1000 RPM governor."
+        },
+        {
+          "type": "specs",
+          "id": "diesel_engine",
+          "title": "Diesel Engine Ratings"
+        },
+        {
+          "type": "subheading",
+          "text": "Do Not Trash Leftover Bitumen!"
+        },
+        {
+          "type": "paragraph",
+          "text": "Mix leftover **Bitumen** from the bottom of your refinery column with sand and gravel to pave **Asphalt** and **Marked Asphalt** roads. Both your boots and your [Buggy / Armored Car](vehicle_operation) move dramatically faster on asphalt."
+        },
+        {
+          "type": "related",
+          "pages": ["fractionating_column", "motors_and_alternator", "vehicle_operation", "steam_overview"]
+        }
+      ]
+    },
+    {
+      "id": "steam_cracker",
+      "code": "09.4",
+      "title": "Steam Cracker & Petrochemicals",
+      "subtitle": "Crack oil gases into ethylene, butadiene, polyethylene, and synthetic rubber",
+      "summary": "Heats hydrocarbon feedstocks with steam at ~830 C to produce ethylene, butadiene, and syngas for modern plastics and synthetic rubber.",
+      "icon": "steam_cracker",
+      "items": ["steam_cracker"],
+      "keywords": ["cracker", "steam cracker", "ethylene", "butadiene", "polyethylene", "synthetic rubber", "syngas"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Once your refinery is running, the **Steam Cracker** turns oil fractions and steam into modern petrochemical building blocks at roughly `830 C`."
+        },
+        {
+          "type": "model",
+          "id": "steam_cracker",
+          "caption": "Fig 09.9 - Steam Cracker. Heat its sides with Fuel Burners and pipe Steam plus your chosen hydrocarbon feed."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "**Petroleum Gas + Steam -> Ethylene:** Feed Ethylene plus a little Oxygen into a [Stirred Reactor](stirred_reactor) to make **Polyethylene** (high-grade wire and capacitor insulation).",
+            "**Naphtha + Steam -> Butadiene:** Feed Butadiene into a [Stirred Reactor](stirred_reactor) with **Rock Salt Dust** as a catalyst to mass-produce **Synthetic Rubber** (no more waiting on rubber trees!).",
+            "**Methane + Steam -> Hydrogen + Carbon Monoxide:** An industrial source of Hydrogen without running rows of electrolysis cells."
+          ]
+        },
+        {
+          "type": "specs",
+          "id": "steam_cracker",
+          "title": "Steam Cracker Specs"
+        },
+        {
+          "type": "related",
+          "pages": ["fractionating_column", "stirred_reactor", "autoclave_and_plastics", "burners"]
+        }
+      ]
+    }
+  ]
+}

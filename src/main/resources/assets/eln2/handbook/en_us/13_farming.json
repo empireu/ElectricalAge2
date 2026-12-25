@@ -1,0 +1,87 @@
+{
+  "id": "farming",
+  "code": "13",
+  "title": "Farming",
+  "subtitle": "Chemical fertilizer, irrigated sprinklers, and rotary crop harvesters",
+  "icon": "harvester",
+  "pages": [
+    {
+      "id": "fertilizer_and_sprinkler",
+      "code": "13.1",
+      "title": "Fertilizer Plant & Sprinkler",
+      "subtitle": "Irrigate 11x11 fields and grow crops three times faster",
+      "summary": "Make Fertilizer from hydrogen and dilute sulfuric acid at 4 kW, then feed water and fertilizer to Sprinklers for 3x crop growth.",
+      "icon": "sprinkler",
+      "items": ["fertilizer_plant", "sprinkler", "fertilizer"],
+      "keywords": ["fertilizer", "sprinkler", "farm", "crop", "water", "11x11", "growth"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Put chemistry to work on your fields. The **Fertilizer Plant** synthesizes **Fertilizer** straight from **Hydrogen**, **Dilute Sulfuric Acid**, and air (`4 kW` at `240 V`)."
+        },
+        {
+          "type": "model",
+          "id": "fertilizer_plant",
+          "caption": "Fig 13.1 - Fertilizer Plant. Wire 240 V on the sides and pipe Hydrogen + Dilute Sulfuric Acid in."
+        },
+        {
+          "type": "subheading",
+          "text": "Sprinkler"
+        },
+        {
+          "type": "paragraph",
+          "text": "Pipe water from a [Centrifugal Pump](centrifugal_pump) into a **Sprinkler** to keep an `11x11` field permanently hydrated. Load **Fertilizer** into the sprinkler and every crop in range grows **three times faster**!"
+        },
+        {
+          "type": "specs",
+          "id": "farming",
+          "title": "Farming Machinery Specs"
+        },
+        {
+          "type": "items",
+          "title": "Irrigation & Fertilizer",
+          "items": [
+            {"id": "fertilizer_plant"},
+            {"id": "sprinkler"},
+            {"id": "fertilizer"}
+          ]
+        },
+        {
+          "type": "related",
+          "pages": ["harvester", "electrolysis", "lead_chamber", "centrifugal_pump"]
+        }
+      ]
+    },
+    {
+      "id": "harvester",
+      "code": "13.2",
+      "title": "Harvester",
+      "subtitle": "Shaft-driven rotary boom that cuts and replants ripe crops automatically",
+      "summary": "Sweeps a 5.5-block circular field, harvests ripe crops, replants them automatically, and outputs the harvest on its right side.",
+      "icon": "harvester",
+      "items": ["harvester"],
+      "keywords": ["harvester", "boom", "crops", "replant", "farm", "belt"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Place a **Harvester** in the center of a circular crop field and spin its shaft. Its sweeping boom cuts every ripe crop within `5.5 blocks`, replants the seeds automatically, and spits the harvest out its **right side** straight onto a [Conveyor Belt](belts_and_elevators)."
+        },
+        {
+          "type": "model",
+          "id": "harvester",
+          "caption": "Fig 13.2 - Harvester. Keep the air space above your crops clear so the boom sweeps freely."
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "Pair With a Sprinkler Underneath or Nearby",
+          "text": "Keep the space directly above the crops free of solid blocks so the boom never clips anything. Pair a Harvester with a [Fertilizer-fed Sprinkler](fertilizer_and_sprinkler) for nonstop automated harvests."
+        },
+        {
+          "type": "related",
+          "pages": ["fertilizer_and_sprinkler", "belts_and_elevators", "shaft_basics"]
+        }
+      ]
+    }
+  ]
+}

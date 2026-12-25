@@ -45,9 +45,9 @@ import org.ageseries.libage.data.Quantity
 import org.eln2.mc.Eln2AdvancementDatagen.Companion.FOLDER as ADVANCEMENT_FOLDER
 import org.eln2.mc.LOG
 import org.eln2.mc.MODID
+import org.eln2.mc.client.handbook.HandbookRepository
 import org.eln2.mc.client.screens.HandbookScreen
 import org.eln2.mc.client.screens.ScrewdriverConfigScreen
-import org.eln2.mc.common.content.HandbookChapter
 import org.eln2.mc.common.content.AlternatorCell
 import org.eln2.mc.common.content.BucketElevatorBlockEntity
 import org.eln2.mc.common.content.ClutchCell
@@ -863,40 +863,65 @@ object ShowcaseScenes {
         }
     }
 
-    private const val BOOK_TEXT_WIDTH = 114
-    private const val BOOK_LINE_COUNT = 14
+    private fun showHandbookPage(pageId: String, scrollOffset: Double = 0.0) {
+        val document = HandbookRepository.document
 
-    private fun showHandbook(minecraft: Minecraft, page: Int) {
-        HandbookScreen.createPages().forEachIndexed { index, text ->
-            val lineCount = minecraft.font.split(text, BOOK_TEXT_WIDTH).size
-
-            check(lineCount <= BOOK_LINE_COUNT) {
-                "Page ${index + 1} of the handbook has $lineCount lines: ${text.string}"
-            }
-
-            check(!text.string.contains("handbook.$MODID")) {
-                "Page ${index + 1} of the handbook has no text: ${text.string}"
-            }
+        check(document.sections.isNotEmpty() && document.allPages.isNotEmpty()) {
+            "Handbook failed to load pages"
         }
 
-        HandbookScreen.open()
-        (minecraft.screen as BookViewScreen).setPage(page)
-    }
+        check(document.pagesById.containsKey(pageId)) {
+            "Handbook is missing page $pageId"
+        }
 
-    private fun clickOilChapter(minecraft: Minecraft) {
-        val screen = checkNotNull(minecraft.screen)
-        val line = 2 + HandbookChapter.Oil.ordinal
+        val screen = HandbookScreen.createScreen(pageId)
+        Minecraft.getInstance().setScreen(screen)
 
-        screen.mouseClicked(screen.width / 2.0 - 57.0, 36.0 + 9.0 * line, 0)
+        if (scrollOffset > 0.0) {
+            screen.scrollTo(scrollOffset)
+        }
     }
 
     private val HANDBOOK = Scene(
         "handbook",
-        listOf(0, 2, 3, 13, 14, 15, 16, 27, 28, 29, 30, 31, 35, 36, 37, 38, 39, 40, 41, 44, 45, 46, 47, 1).map { page ->
-            Shot("page_$page", Vec3(2.0, 3.0, 8.0), Vec3(2.0, 0.0, 2.0), 20) {
-                showHandbook(it, page)
+        listOf(
+            "welcome" to 0.0,
+            "welcome_schematic" to 85.0,
+            "pressure_boiler" to 78.0,
+            "pressure_boiler_warning" to 250.0,
+            "steam_turbine" to 85.0,
+            "steam_turbine_plot" to 252.0,
+            "steam_overview" to 112.0,
+            "fractionating_column" to 82.0,
+            "silicon_pipeline" to 96.0,
+            "armored_car" to 78.0,
+            "guns_and_attachments" to 80.0,
+            "diagnostics_checklist" to 0.0
+        ).map { (shotName, scroll) ->
+            val pageId = when (shotName) {
+                "welcome_schematic" -> "welcome"
+                "pressure_boiler_warning" -> "pressure_boiler"
+                "steam_turbine_plot" -> "steam_turbine"
+                else -> shotName
             }
-        } + Shot("oil_chapter", Vec3(2.0, 3.0, 8.0), Vec3(2.0, 0.0, 2.0), 20, ::clickOilChapter)
+
+            Shot("page_$shotName", Vec3(2.0, 3.0, 8.0), Vec3(2.0, 0.0, 2.0), 20) {
+                showHandbookPage(pageId, scroll)
+            }
+        } + listOf(
+            Shot("jei_process", Vec3(2.0, 3.0, 8.0), Vec3(2.0, 0.0, 2.0), 20) {
+                ShowcaseJeiPlugin.showPage("steam_boiling")
+            },
+            Shot("jei_handbook_tab", Vec3(2.0, 3.0, 8.0), Vec3(2.0, 0.0, 2.0), 20) {
+                ShowcaseJeiPlugin.showPage("handbook")
+            },
+            Shot("jei_crafting_button", Vec3(2.0, 3.0, 8.0), Vec3(2.0, 0.0, 2.0), 20) {
+                ShowcaseJeiPlugin.showRecipesFor(ItemStack(Eln2Kinetic.HAND_CRANK_PART.item.get()))
+            },
+            Shot("jei_welding_button", Vec3(2.0, 3.0, 8.0), Vec3(2.0, 0.0, 2.0), 20) {
+                ShowcaseJeiPlugin.showRecipesFor(ItemStack(Eln2Kinetic.ALTERNATOR_PART.item.get()))
+            }
+        )
     ) {
         floor(4, 4)
 

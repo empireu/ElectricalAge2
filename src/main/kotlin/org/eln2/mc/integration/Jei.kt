@@ -4,10 +4,12 @@ import mezz.jei.api.IModPlugin
 import mezz.jei.api.JeiPlugin
 import mezz.jei.api.constants.RecipeTypes
 import mezz.jei.api.helpers.IGuiHelper
+import mezz.jei.api.registration.IAdvancedRegistration
 import mezz.jei.api.registration.IRecipeCatalystRegistration
 import mezz.jei.api.registration.IRecipeCategoryRegistration
 import mezz.jei.api.registration.IRecipeRegistration
 import mezz.jei.api.registration.IRecipeTransferRegistration
+import mezz.jei.api.runtime.IJeiRuntime
 import net.minecraft.client.Minecraft
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.RecipeManager
@@ -35,6 +37,7 @@ class Eln2Jei : IModPlugin {
     }
 
     private var entries = emptyList<Entry<*>>()
+    private var handbookCategory: HandbookJeiCategory? = null
 
     override fun getPluginUid() = resource("jei_plugin")
 
@@ -167,8 +170,11 @@ class Eln2Jei : IModPlugin {
     )
 
     override fun registerCategories(registration: IRecipeCategoryRegistration) {
-        entries = createPages(registration.jeiHelpers.guiHelper)
-        registration.addRecipeCategories(*entries.map { it.page }.toTypedArray())
+        val guiHelper = registration.jeiHelpers.guiHelper
+        entries = createPages(guiHelper)
+        val handbook = HandbookJeiCategory(guiHelper)
+        handbookCategory = handbook
+        registration.addRecipeCategories(*entries.map { it.page }.toTypedArray(), handbook)
     }
 
     override fun registerRecipes(registration: IRecipeRegistration) {
@@ -176,6 +182,22 @@ class Eln2Jei : IModPlugin {
             ?: return
 
         entries.forEach { it.registerRecipes(registration, level.recipeManager) }
+        registration.addRecipes(HandbookJeiCategory.RECIPE_TYPE, HandbookJeiCategory.createEntries())
+    }
+
+    override fun registerAdvanced(registration: IAdvancedRegistration) {
+        HandbookJeiClickTracker.ensureRegistered()
+        registration.addRecipeCategoryDecorator(RecipeTypes.CRAFTING, HandbookRecipeDecorator(64, 39))
+        registration.addRecipeCategoryDecorator(RecipeTypes.SMELTING, HandbookRecipeDecorator(29, 39))
+        registration.addRecipeCategoryDecorator(RecipeTypes.BLASTING, HandbookRecipeDecorator(29, 39))
+    }
+
+    override fun onRuntimeAvailable(jeiRuntime: IJeiRuntime) {
+        HandbookJeiRuntimeHook.attach(jeiRuntime)
+    }
+
+    override fun onRuntimeUnavailable() {
+        HandbookJeiRuntimeHook.detach()
     }
 
     override fun registerRecipeCatalysts(registration: IRecipeCatalystRegistration) {

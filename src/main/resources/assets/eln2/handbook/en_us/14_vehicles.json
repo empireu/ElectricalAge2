@@ -1,0 +1,125 @@
+{
+  "id": "vehicles",
+  "code": "14",
+  "title": "Vehicles",
+  "subtitle": "Diesel buggies, armored cars, dashboard controls, and field repairs",
+  "icon": "buggy",
+  "pages": [
+    {
+      "id": "vehicle_operation",
+      "code": "14.1",
+      "title": "Driving, Fueling & Repairs",
+      "subtitle": "How to refuel, start the engine, read the dashboard, and fix battle damage",
+      "summary": "Vehicles burn diesel, handle best on asphalt roads, open a live Dashboard from the driver's seat, and repair with a Wrench + Steel Plates.",
+      "icon": "buggy",
+      "items": [],
+      "keywords": ["vehicle", "drive", "dashboard", "fuel", "diesel", "repair", "tire", "road", "asphalt"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "ELN2 vehicles simulate suspension, tire traction, fuel burn, headlights, and per-part damage. Build [Asphalt](diesel_engine) roads between your outposts - vehicles fly on asphalt, slow down on grass, and bog down on sand."
+        },
+        {
+          "type": "schematic",
+          "id": "vehicle_subsystems",
+          "caption": "Fig 14.1 - Vehicle subsystems: fuel feeds the engine, flat tires slow you down, and a Wrench + Steel Plates restores broken parts."
+        },
+        {
+          "type": "steps",
+          "title": "Getting on the Road",
+          "items": [
+            "**Refuel:** Right-click any side of the vehicle with a bucket of **Diesel**.",
+            "**Open Dashboard:** Sit in the driver's seat and press the **Use** button (right-click) to open the **Dashboard**.",
+            "**Start Up:** Flip the **Engine** ignition switch on the dashboard (and toggle **Headlights** for night driving). Watch the fuel, condition, and speed dials!",
+            "**Field Repairs:** Hold a [Wrench](hand_tools) with **Steel Plates** in your inventory and use it on the vehicle to patch damaged parts and blown tires."
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "caution",
+          "title": "Protect Critical Parts",
+          "text": "Hits damage the exact part they strike. Each flat tire slows you down, and if your **Engine** or **Fuel Tank** hits zero health, the vehicle dies on the spot until repaired."
+        },
+        {
+          "type": "related",
+          "pages": ["buggy", "armored_car", "diesel_engine", "hand_tools"]
+        }
+      ]
+    },
+    {
+      "id": "buggy",
+      "code": "14.2",
+      "title": "Buggy",
+      "subtitle": "Fast two-seat scout vehicle with cargo trunk and passenger firing",
+      "summary": "Nimble 40 kW diesel Buggy carrying 2 players and a cargo trunk. The passenger can aim and shoot while moving.",
+      "icon": "buggy",
+      "items": ["buggy"],
+      "keywords": ["buggy", "car", "trunk", "passenger", "shoot", "fast", "scout"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The **Buggy** is lightweight, quick, and built for scouting oil fields and hauling cargo between bases. It seats **two players** plus a roomy rear trunk."
+        },
+        {
+          "type": "model",
+          "id": "buggy",
+          "caption": "Fig 14.2 - Buggy. Open roll-cage keeps weight low and lets the passenger shoot freely."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "**Passenger Combat:** The person in the passenger seat can fire [Coilguns](guns_and_attachments), bows, or [Railguns](guns_and_attachments) on the move.",
+            "**Open Frame Risk:** Shots fly straight through the gaps in the frame, so use speed and cover rather than tanking hits."
+          ]
+        },
+        {
+          "type": "specs",
+          "id": "buggy",
+          "title": "Buggy Specifications"
+        },
+        {
+          "type": "related",
+          "pages": ["vehicle_operation", "armored_car", "guns_and_attachments"]
+        }
+      ]
+    },
+    {
+      "id": "armored_car",
+      "code": "14.3",
+      "title": "Armored Car",
+      "subtitle": "Four-seat 110 kW steel-plated transport with armored glass",
+      "summary": "Heavy 4-seat Armored Car plated in 12 mm steel and 40 mm glass. Stops arrows and coilgun slugs; only railgun sabots punch through.",
+      "icon": "armored_car",
+      "items": ["armored_car"],
+      "keywords": ["armored", "car", "armor", "glass", "steel", "4 seats", "sabot", "railgun"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "When speed alone is not enough, weld an **Armored Car**. Its `110 kW` diesel engine pushes `4.5 tons` of steel plating and `40 mm` armored glass with room for **four players**."
+        },
+        {
+          "type": "model",
+          "id": "armored_car",
+          "caption": "Fig 14.3 - Armored Car. Enclosed steel hull and armored glass shield all four seats."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "**Ballistic Protection:** Steel plates and thick glass stop arrows, mobs, and [Coilgun](guns_and_attachments) slugs cold.",
+            "**Only One Weakness:** A [Railgun](guns_and_attachments) tungsten sabot punches straight through the hull unless it hits at a steep grazing angle.",
+            "**Sealed Cabin:** Nobody can shoot out from inside the armored car, so stay moving or bring a Buggy escort."
+          ]
+        },
+        {
+          "type": "specs",
+          "id": "armored_car",
+          "title": "Armored Car Specifications"
+        },
+        {
+          "type": "related",
+          "pages": ["vehicle_operation", "buggy", "heavy_assembly_station", "guns_and_attachments"]
+        }
+      ]
+    }
+  ]
+}
