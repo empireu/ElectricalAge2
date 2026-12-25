@@ -425,6 +425,10 @@ tasks.named('check') {
 }
 
 compileJava {
+    // An incremental build deletes the refmap and the released jar does not start without it.
+    options.incremental = false
+    outputs.file("${temporaryDir}/eln2.refmap.json")
+
     options.compilerArgs += [
         "-Aout.refMapFile=eln2.refmap.json"
     ]
