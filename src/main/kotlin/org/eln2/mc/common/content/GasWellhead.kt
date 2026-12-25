@@ -265,12 +265,12 @@ class GasWell(private val blockEntity: GasWellheadBlockEntity) {
 
     private fun evaluateStatus(): Status {
         if (level.getBlockState(bottom).block is GasBearingRockBlock) {
-            if (reservoir.isEmpty()) {
+            if (remainingLevels == 0) {
                 reservoir = Reservoir.survey(level, bottom)
                 remainingLevels = reservoir.sumOf { ReservoirRockBlock.getSaturation(level.getBlockState(it)) ?: 0 }
             }
 
-            if (reservoir.isNotEmpty() || releasedGas > 0.0) {
+            if (remainingLevels > 0 || releasedGas > 0.0) {
                 return if (blockEntity.tank.remainingCapacity < TANK_FULL_MARGIN) {
                     Status.TankFull
                 }
@@ -306,6 +306,10 @@ class GasWell(private val blockEntity: GasWellheadBlockEntity) {
             }
 
             releasedGas += released
+        }
+
+        if (reservoir.isEmpty()) {
+            remainingLevels = 0
         }
 
         val volume = min(requested, releasedGas)
