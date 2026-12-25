@@ -13,12 +13,15 @@
     },
     "P": {
       "tag": "forge:plates/iron"
+    },
+    "U": {
+      "item": "eln2:blower"
     }
   },
   "pattern": [
     "BBB",
     "PMP",
-    "PHP"
+    "UHP"
   ],
   "result": {
     "item": "eln2:suction_collector"

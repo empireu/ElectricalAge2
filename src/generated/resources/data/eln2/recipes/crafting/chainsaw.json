@@ -2,8 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
+    "C": {
+      "item": "eln2:lead_acid_power_cell"
+    },
     "G": {
-      "item": "eln2:iron_gear"
+      "item": "eln2:steel_gear"
     },
     "M": {
       "item": "eln2:brushed_dc_motor"
@@ -13,12 +16,15 @@
     },
     "R": {
       "item": "eln2:rubber"
+    },
+    "S": {
+      "item": "eln2:steel_blade"
     }
   },
   "pattern": [
-    "  R",
-    "PPM",
-    " GR"
+    "SSS",
+    "PGM",
+    "RCR"
   ],
   "result": {
     "item": "eln2:chainsaw"

@@ -1,0 +1,7 @@
+{
+    "forgeFluid": "eln2:brine",
+    "specificHeatCapacity": 3300.0,
+    "density": 1.2,
+    "isGaseous": false,
+    "mixabilityTags": ["water_miscible"]
+}

@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_rubber": {
+    "has_copper_oxide_plate": {
       "conditions": {
         "items": [
           {
             "items": [
-              "eln2:rubber"
+              "eln2:copper_oxide_plate"
             ]
           }
         ]
@@ -22,7 +22,7 @@
   },
   "requirements": [
     [
-      "has_rubber",
+      "has_copper_oxide_plate",
       "has_the_recipe"
     ]
   ],

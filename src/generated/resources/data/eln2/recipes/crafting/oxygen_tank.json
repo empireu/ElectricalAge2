@@ -5,20 +5,17 @@
     "C": {
       "tag": "forge:plates/copper"
     },
-    "P": {
-      "tag": "forge:plates/steel"
-    },
     "R": {
       "item": "eln2:rubber"
     },
-    "T": {
-      "item": "eln2:iron_tank"
+    "V": {
+      "item": "eln2:pressure_vessel"
     }
   },
   "pattern": [
     "RCR",
-    "PTP",
-    "PPP"
+    " V ",
+    " C "
   ],
   "result": {
     "item": "eln2:oxygen_tank"

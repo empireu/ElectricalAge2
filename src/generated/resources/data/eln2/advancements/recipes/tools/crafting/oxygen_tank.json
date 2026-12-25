@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_iron_tank": {
+    "has_pressure_vessel": {
       "conditions": {
         "items": [
           {
             "items": [
-              "eln2:iron_tank"
+              "eln2:pressure_vessel"
             ]
           }
         ]
@@ -22,7 +22,7 @@
   },
   "requirements": [
     [
-      "has_iron_tank",
+      "has_pressure_vessel",
       "has_the_recipe"
     ]
   ],

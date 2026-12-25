@@ -1,5 +1,5 @@
 {
-  "parent": "eln2:electrical_age/circuit",
+  "parent": "eln2:electrical_age/heavy_assembly_station",
   "criteria": {
     "has_alternator": {
       "conditions": {

@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/lathe",
+  "criteria": {
+    "has_stirred_reactor": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:stirred_reactor"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.stirred_reactor.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:stirred_reactor"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.stirred_reactor.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_stirred_reactor"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

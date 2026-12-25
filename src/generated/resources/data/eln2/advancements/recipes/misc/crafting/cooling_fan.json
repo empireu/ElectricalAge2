@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_brushed_dc_motor": {
+    "has_blower": {
       "conditions": {
         "items": [
           {
             "items": [
-              "eln2:brushed_dc_motor"
+              "eln2:blower"
             ]
           }
         ]
@@ -22,7 +22,7 @@
   },
   "requirements": [
     [
-      "has_brushed_dc_motor",
+      "has_blower",
       "has_the_recipe"
     ]
   ],

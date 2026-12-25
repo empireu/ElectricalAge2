@@ -10,12 +10,15 @@
     },
     "P": {
       "tag": "forge:plates/iron"
+    },
+    "U": {
+      "item": "eln2:blower"
     }
   },
   "pattern": [
     "BPB",
     "PMP",
-    "BPB"
+    "BUB"
   ],
   "result": {
     "item": "eln2:cooling_fan"

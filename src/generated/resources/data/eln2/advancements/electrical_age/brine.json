@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/electrolysis",
+  "criteria": {
+    "has_brine_bucket": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:brine_bucket"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.brine.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:brine_bucket"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.brine.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_brine_bucket"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

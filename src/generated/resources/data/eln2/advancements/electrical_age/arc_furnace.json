@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/circuit",
+  "criteria": {
+    "has_arc_furnace": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:arc_furnace"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.arc_furnace.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:arc_furnace"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.arc_furnace.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_arc_furnace"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

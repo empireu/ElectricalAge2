@@ -15,6 +15,8 @@
     "eln2:scheelite_ore",
     "eln2:deepslate_scheelite_ore",
     "eln2:trona_ore",
-    "eln2:deepslate_trona_ore"
+    "eln2:deepslate_trona_ore",
+    "eln2:halite_ore",
+    "eln2:deepslate_halite_ore"
   ]
 }

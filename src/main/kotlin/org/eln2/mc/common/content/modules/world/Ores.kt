@@ -197,4 +197,10 @@ object Eln2Ores : ContentModule() {
         .withMiningTagDatagen(BlockTags.NEEDS_STONE_TOOL)
         .withLootDatagen()
         .withModelDatagen(MyColor(200, 195, 185))
+
+    val HALITE_ORE = basicOre("halite")
+        .withMiningTagDatagen(BlockTags.MINEABLE_WITH_PICKAXE)
+        .withMiningTagDatagen(BlockTags.NEEDS_STONE_TOOL)
+        .withLootDatagen()
+        .withModelDatagen(MyColor(238, 190, 178))
 }

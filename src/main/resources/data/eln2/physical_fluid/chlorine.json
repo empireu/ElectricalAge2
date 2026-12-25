@@ -1,0 +1,10 @@
+{
+    "forgeFluid": "eln2:chlorine",
+    "specificHeatCapacity": 480.0,
+    "density": 1.56,
+    "isGaseous": true,
+    "mixabilityTags": [
+        "chlorine_miscible"
+    ],
+    "gasExpansionFactor": 100.0
+}

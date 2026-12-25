@@ -2,14 +2,14 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
+    "B": {
+      "item": "eln2:bakelite"
+    },
     "C": {
-      "tag": "forge:plates/copper"
+      "item": "eln2:copper_oxide_plate"
     },
     "L": {
       "tag": "forge:plates/lead"
-    },
-    "R": {
-      "item": "eln2:rubber"
     },
     "W": {
       "item": "eln2:standard_insulated_copper_electrical_wire"
@@ -17,9 +17,10 @@
   },
   "pattern": [
     "CLC",
-    "WRW"
+    "WBW"
   ],
   "result": {
+    "count": 2,
     "item": "eln2:diode"
   },
   "show_notification": true

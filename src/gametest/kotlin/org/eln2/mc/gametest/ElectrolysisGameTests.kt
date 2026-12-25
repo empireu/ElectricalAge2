@@ -1,0 +1,103 @@
+package org.eln2.mc.gametest
+
+import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
+import net.minecraft.gametest.framework.GameTest
+import net.minecraft.gametest.framework.GameTestHelper
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.material.Fluid
+import net.minecraft.world.level.material.Fluids
+import net.minecraftforge.common.capabilities.ForgeCapabilities
+import net.minecraftforge.fluids.FluidStack
+import net.minecraftforge.fluids.capability.IFluidHandler
+import net.minecraftforge.gametest.GameTestHolder
+import net.minecraftforge.gametest.PrefixGameTestTemplate
+import org.eln2.mc.MODID
+import org.eln2.mc.common.content.modules.Eln2ForgeFluids
+import org.eln2.mc.common.content.modules.Eln2Processing
+import org.eln2.mc.common.content.processing.ElectrolysisMainBlockEntity
+import org.eln2.mc.common.content.processing.ElectrolysisProxyBlockEntity
+import org.eln2.mc.common.fluids.foundation.MultipleFractionalFluidTank
+import org.eln2.mc.mathematics.FacingDirection
+
+@GameTestHolder(MODID)
+@PrefixGameTestTemplate(false)
+object ElectrolysisGameTests {
+    private const val SPLITTING_TICKS = 200
+    private val POSITION = arenaPosition(8, 8)
+
+    private fun GameTestHelper.placeCell(): ElectrolysisMainBlockEntity {
+        placeBigBlockFacingNorth(POSITION, Eln2Processing.ELECTROLYSIS_BLOCK_ITEM.get())
+
+        val cell = getBlockEntity(POSITION) as? ElectrolysisMainBlockEntity
+            ?: gameTestFail("Could not place an electrolysis cell at $POSITION")
+
+        val source = placePart(5, 8, VOLTAGE_SOURCE_ITEM, FacingDirection.EAST)
+
+        placePart(6, 8, ELECTRICAL_WIRE_ITEM)
+        placePart(10, 8, ELECTRICAL_WIRE_ITEM)
+        placePart(11, 8, GROUND_ITEM)
+        source.setSourcePotential(240.0)
+
+        return cell
+    }
+
+    private fun GameTestHelper.fill(position: BlockPos, fluid: Fluid, amount: Int): Int {
+        val port = getBlockEntity(position)
+            ?: gameTestFail("There is no port at $position")
+
+        return Direction.Plane.HORIZONTAL.sumOf { side ->
+            port.getCapability(ForgeCapabilities.FLUID_HANDLER, side).resolve()
+                .map { it.fill(FluidStack(fluid, amount), IFluidHandler.FluidAction.EXECUTE) }
+                .orElse(0)
+        }
+    }
+
+    private fun MultipleFractionalFluidTank.amountOf(fluid: Fluid) =
+        fluids.filter { it.fluid.isSame(fluid) }.sumOf { it.amount }
+
+    @GameTest(template = ARENA, timeoutTicks = 400)
+    @JvmStatic
+    fun brineGivesLyeAndChlorine(helper: GameTestHelper) {
+        val cell = helper.placeCell()
+        val inventory = cell.inventoryHandlerLazy.resolve().get()
+        val electrode = ItemStack(Eln2Processing.GRAPHITE_ELECTRODE.get())
+
+        inventory.insertItem(0, electrode.copy(), false)
+        inventory.insertItem(1, electrode.copy(), false)
+        inventory.insertItem(2, ItemStack(Eln2Processing.ASBESTOS_SEPARATOR.get()), false)
+
+        val ports = listOf(POSITION.west(), POSITION.east())
+
+        val (anodePorts, cathodePorts) = ports.partition {
+            (helper.getBlockEntity(it) as ElectrolysisProxyBlockEntity).isLeftDelegate()
+        }
+
+        checkThat(helper.fill(anodePorts.single(), Eln2ForgeFluids.BRINE.get(), 100) == 100) {
+            "The cell does not take brine"
+        }
+
+        checkThat(helper.fill(cathodePorts.single(), Fluids.WATER, 100) == 100) {
+            "The cell does not take water"
+        }
+
+        helper.startSequence()
+            .thenExecuteAfter(SPLITTING_TICKS) {
+                val anode = cell.fluidHandler.anode
+                val cathode = cell.fluidHandler.cathode
+                val chlorine = anode.outputGasTank.amountOf(Eln2ForgeFluids.CHLORINE.get())
+                val hydrogen = cathode.outputGasTank.amountOf(Eln2ForgeFluids.HYDROGEN.get())
+                val lye = cathode.outputLiquidTank.amountOf(Eln2ForgeFluids.SODIUM_HYDROXIDE_SOLUTION.get())
+                val brine = anode.inputLiquidTank.amountOf(Eln2ForgeFluids.BRINE.get())
+
+                checkThat(lye >= 3.0) {
+                    "The cell made only $lye mB of lye at ${cell.cell.lastPower} W"
+                }
+
+                checkClose(lye * 100.0, chlorine, 1e-6, "Chlorine")
+                checkClose(lye * 100.0, hydrogen, 1e-6, "Hydrogen")
+                checkClose(100.0 - lye, brine, 1e-6, "Brine")
+            }
+            .thenSucceed()
+    }
+}

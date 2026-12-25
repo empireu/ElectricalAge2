@@ -280,6 +280,8 @@ object Eln2Ingredients : ContentModule() {
         sourceItemForVanillaHeating = COPPER_PLATE
     }
 
+    val COPPER_OXIDE_PLATE = PLATES.build("copper_oxide_plate", MyColor(132, 44, 40))
+
     val COPPER_WIRE = WIRES.build("copper_wire", MyColor(284, 185, 135)) {
         sourceItemForExtruding = HOT_COPPER_INGOT
     }
@@ -366,6 +368,10 @@ object Eln2Ingredients : ContentModule() {
 
     val SODIUM_CARBONATE_DUST = DUSTS.build("sodium_carbonate_dust", MyColor(240, 235, 230)) {
         fromCrushing(Eln2Ores.TRONA_ORE.rawOreItem, duration = 15.0)
+    }
+
+    val ROCK_SALT_DUST = DUSTS.build("rock_salt_dust", MyColor(250, 226, 220)) {
+        fromCrushing(Eln2Ores.HALITE_ORE.rawOreItem, duration = 15.0)
     }
 
     val TUNGSTEN_TRIOXIDE_DUST = DUSTS.build("tungsten_trioxide_dust", MyColor(220, 200, 50))

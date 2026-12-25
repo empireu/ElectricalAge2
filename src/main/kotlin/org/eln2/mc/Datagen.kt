@@ -510,22 +510,24 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2PowerDevices.COOLING_FAN_BLOCK.item.get())
             .pattern("BPB")
             .pattern("PMP")
-            .pattern("BPB")
+            .pattern("BUB")
             .define('B', Items.IRON_BARS)
             .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
             .define('M', Eln2Ingredients.BRUSHED_DC_MOTOR.get())
-            .unlockedBy("has_brushed_dc_motor", has(Eln2Ingredients.BRUSHED_DC_MOTOR.get()))
+            .define('U', Eln2Ingredients.BLOWER.get())
+            .unlockedBy("has_blower", has(Eln2Ingredients.BLOWER.get()))
             .save(pWriter, resource("crafting/cooling_fan"))
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2PowerDevices.SUCTION_COLLECTOR_BLOCK.item.get())
             .pattern("BBB")
             .pattern("PMP")
-            .pattern("PHP")
+            .pattern("UHP")
             .define('B', Items.IRON_BARS)
             .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
             .define('M', Eln2Ingredients.BRUSHED_DC_MOTOR.get())
             .define('H', Items.HOPPER)
-            .unlockedBy("has_brushed_dc_motor", has(Eln2Ingredients.BRUSHED_DC_MOTOR.get()))
+            .define('U', Eln2Ingredients.BLOWER.get())
+            .unlockedBy("has_blower", has(Eln2Ingredients.BLOWER.get()))
             .save(pWriter, resource("crafting/suction_collector"))
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2PowerDevices.TRANSPORTER_BLOCK_ITEM.get())
@@ -1452,6 +1454,24 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_sodium_tungstenate_melt", has(Eln2Ingredients.SODIUM_TUNGSTENATE_MELT.get()))
             .save(pWriter, resource("crafting/sodium_tungstate_solution_bucket"))
 
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Eln2ForgeFluids.BRINE.bucket.get())
+            .requires(Eln2Ingredients.ROCK_SALT_DUST.get(), 2)
+            .requires(Items.WATER_BUCKET)
+            .requires(Items.BUCKET)
+            .unlockedBy("has_rock_salt_dust", has(Eln2Ingredients.ROCK_SALT_DUST.get()))
+            .save(pWriter, resource("crafting/brine_bucket"))
+
+        SimpleCookingRecipeBuilder.smelting(
+            Ingredient.of(Eln2Ingredients.HOT_COPPER_PLATE.get()),
+            RecipeCategory.MISC,
+            Eln2Ingredients.COPPER_OXIDE_PLATE.get(),
+            0.2f,
+            200
+        ).apply {
+            unlockedBy("has_hot_copper_plate", has(Eln2Ingredients.HOT_COPPER_PLATE.get()))
+            save(pWriter, resource("smelting/hot_copper_plate_to_copper_oxide_plate"))
+        }
+
         SimpleCookingRecipeBuilder.smelting(
             Ingredient.of(Eln2Ingredients.TUNGSTIC_ACID.get()),
             RecipeCategory.MISC,
@@ -1665,14 +1685,14 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_primitive_circuit", has(Eln2Ingredients.PRIMITIVE_CIRCUIT.get()))
             .save(pWriter, resource("crafting/micro_grid_dc_to_dc_converter_800w"))
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2BasicComponents.DIODE_PART.item.get())
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2BasicComponents.DIODE_PART.item.get(), 2)
             .pattern("CLC")
-            .pattern("WRW")
-            .define('C', taggedIngredient(Eln2Ingredients.COPPER_PLATE.get()))
+            .pattern("WBW")
+            .define('C', Eln2Ingredients.COPPER_OXIDE_PLATE.get())
             .define('L', taggedIngredient(Eln2Ingredients.LEAD_PLATE.get()))
             .define('W', Eln2Wires.STANDARD_INSULATED_COPPER_ELECTRICAL_WIRE.part.item.get())
-            .define('R', Eln2Ingredients.RUBBER.get())
-            .unlockedBy("has_rubber", has(Eln2Ingredients.RUBBER.get()))
+            .define('B', Eln2Ingredients.BAKELITE.get())
+            .unlockedBy("has_copper_oxide_plate", has(Eln2Ingredients.COPPER_OXIDE_PLATE.get()))
             .save(pWriter, resource("crafting/diode"))
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.FURNACE_BLOCK.item.get())
@@ -1976,13 +1996,13 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Signal.RELAY_PART.item.get())
             .pattern("WGW")
-            .pattern("RCP")
+            .pattern("RBP")
             .define('W', Eln2Ingredients.COPPER_COIL.get())
             .define('G', Items.GOLD_NUGGET)
             .define('R', Items.REDSTONE)
-            .define('C', Eln2Ingredients.PRIMITIVE_CIRCUIT.get())
+            .define('B', Eln2Ingredients.BAKELITE.get())
             .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
-            .unlockedBy("has_primitive_circuit", has(Eln2Ingredients.PRIMITIVE_CIRCUIT.get()))
+            .unlockedBy("has_bakelite", has(Eln2Ingredients.BAKELITE.get()))
             .save(pWriter, resource("crafting/relay"))
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Signal.PYROMETER_PART.item.get())
@@ -2167,12 +2187,14 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .save(pWriter, resource("crafting/exoskeleton"))
 
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, Eln2Tools.CHAINSAW.get())
-            .pattern("  R")
-            .pattern("PPM")
-            .pattern(" GR")
+            .pattern("SSS")
+            .pattern("PGM")
+            .pattern("RCR")
+            .define('S', Eln2Ingredients.STEEL_BLADE.get())
             .define('P', taggedIngredient(Eln2Ingredients.STEEL_PLATE.get()))
             .define('M', Eln2Ingredients.BRUSHED_DC_MOTOR.get())
-            .define('G', Eln2Ingredients.IRON_GEAR.get())
+            .define('G', Eln2Ingredients.STEEL_GEAR.get())
+            .define('C', Eln2InventoryPower.LEAD_ACID_POWER_CELL.get())
             .define('R', Eln2Ingredients.RUBBER.get())
             .unlockedBy("has_brushed_dc_motor", has(Eln2Ingredients.BRUSHED_DC_MOTOR.get()))
             .save(pWriter, resource("crafting/chainsaw"))
@@ -2291,13 +2313,12 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
 
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, Eln2Tools.OXYGEN_TANK.get())
             .pattern("RCR")
-            .pattern("PTP")
-            .pattern("PPP")
-            .define('P', taggedIngredient(Eln2Ingredients.STEEL_PLATE.get()))
+            .pattern(" V ")
+            .pattern(" C ")
             .define('C', taggedIngredient(Eln2Ingredients.COPPER_PLATE.get()))
-            .define('T', Eln2ForgeFluids.IRON_TANK.blockAndItem.item.get())
+            .define('V', Eln2Ingredients.PRESSURE_VESSEL.get())
             .define('R', Eln2Ingredients.RUBBER.get())
-            .unlockedBy("has_iron_tank", has(Eln2ForgeFluids.IRON_TANK.blockAndItem.item.get()))
+            .unlockedBy("has_pressure_vessel", has(Eln2Ingredients.PRESSURE_VESSEL.get()))
             .save(pWriter, resource("crafting/oxygen_tank"))
 
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, Eln2Tools.FLASHLIGHT.get())
@@ -2993,6 +3014,23 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             unlockedBy("has_graphite_electrode", has(Eln2Processing.GRAPHITE_ELECTRODE.get()))
             unlockedBy("has_asbestos_separator", has(Eln2Processing.ASBESTOS_SEPARATOR.get()))
             save(pWriter, resource("electrolysis/sodium_tungstate_to_tungstic_acid"))
+        }
+
+        SeparatedAqueousElectrolysisRecipe.Builder(Eln2Processing.ELECTROLYSIS_RECIPE).apply {
+            withAnodeElectrode(Eln2Processing.GRAPHITE_ELECTRODE.get())
+            withCathodeElectrode(Eln2Processing.GRAPHITE_ELECTRODE.get())
+            withAnodeInputFluid(FluidStack(Eln2ForgeFluids.BRINE.get(), 1))
+            withCathodeInputFluid(FluidStack(Fluids.WATER, 1))
+            withAnodeOutputGas(FluidStack(Eln2ForgeFluids.CHLORINE.get(), 100))
+            withCathodeOutputFluid(FluidStack(Eln2ForgeFluids.SODIUM_HYDROXIDE_SOLUTION.get(), 1))
+            withCathodeOutputGas(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 100))
+            withSeparator(Eln2Processing.ASBESTOS_SEPARATOR.get())
+            withEnergyCost(8000.0)
+            withResistance(0.25)
+            unlockedBy("has_brine", has(Eln2ForgeFluids.BRINE.bucket.get()))
+            unlockedBy("has_graphite_electrode", has(Eln2Processing.GRAPHITE_ELECTRODE.get()))
+            unlockedBy("has_asbestos_separator", has(Eln2Processing.ASBESTOS_SEPARATOR.get()))
+            save(pWriter, resource("electrolysis/brine_to_chlorine"))
         }
 
         //#endregion

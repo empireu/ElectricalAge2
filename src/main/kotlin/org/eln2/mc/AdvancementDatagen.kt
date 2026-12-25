@@ -167,27 +167,29 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
 
         obtain("burnt_fuse", generator, item("burnt_fuse"), icon = item("fuse_panel"))
         obtain("solar_panel", generator, item("photovoltaic_panel"), item("small_garden_light"))
-        obtain("motor", generator, item("brushed_dc_motor"))
+        val motor = obtain("motor", generator, item("brushed_dc_motor"))
+
+        obtain("cooling_fan", motor, item("cooling_fan"))
 
         val electrolysis = obtain("electrolysis", generator, item("electrolysis"))
         val filament = obtain("tungsten_filament", electrolysis, item("tungsten_filament"))
 
         obtain("diving_gear", electrolysis, item("oxygen_tank"), icon = item("diving_helmet"))
+        obtain("brine", electrolysis, item("brine_bucket"))
 
         reach("lamp_lit", filament, Milestone.LampLit, item("light_bulb_240v_100w"), FrameType.GOAL)
 
         val circuit = obtain("circuit", filament, item("primitive_circuit"))
 
         obtain("controller", circuit, item("signal_pid"))
+        obtain("arc_furnace", circuit, item("arc_furnace"))
         val instruments = obtain("redstone_signals", circuit, item("redstone_receiver"), item("redstone_emitter"))
 
         obtain("nixie_display", instruments, item("nixie_display"))
         obtain("signal_radio", instruments, item("radio_transmitter"), item("radio_receiver"))
-        obtain("alternator", circuit, item("alternator"))
         obtain("mining_rig", circuit, item("mining_rig"))
         obtain("assembler", circuit, item("assembler"))
         obtain("tesla_coil", circuit, item("tesla_coil"))
-        obtain("cooling_fan", circuit, item("cooling_fan"))
 
         reach(
             "transported", circuit, Milestone.Transported, item("transporter"), FrameType.CHALLENGE,
@@ -208,7 +210,18 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         val coke = obtain("coke", burner, item("coke"))
         val distillation = obtain("distillation", coke, item("insulated_distillation_module"))
 
-        val steel = obtain("steel", coke, item("steel_ingot"), icon = item("arc_furnace"))
+        val steel = obtain("steel", coke, item("steel_ingot"), icon = item("crucible_furnace"))
+        val lathe = obtain(
+            "lathe", steel,
+            item("primitive_kinetic_lathe"), item("brushed_dc_motor_lathe")
+        )
+        val assemblyStation = obtain("heavy_assembly_station", lathe, item("heavy_assembly_station"))
+
+        obtain("alternator", assemblyStation, item("alternator"))
+
+        val stirredReactor = obtain("stirred_reactor", lathe, item("stirred_reactor"))
+
+        obtain("bakelite", stirredReactor, item("bakelite"))
 
         obtain("variable_speed_motor", steel, item("variable_speed_motor"))
         obtain("steel_flywheel", steel, item("steel_flywheel"))

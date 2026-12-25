@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/lathe",
+  "criteria": {
+    "has_heavy_assembly_station": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:heavy_assembly_station"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.heavy_assembly_station.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:heavy_assembly_station"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.heavy_assembly_station.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_heavy_assembly_station"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
