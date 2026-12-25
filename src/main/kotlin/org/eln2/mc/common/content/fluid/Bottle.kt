@@ -21,7 +21,7 @@ import org.eln2.mc.common.fluids.foundation.appendThermalFluidTooltip
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 
 /**
- * Bottle holding 250mB of fluid. This item can be emptied into tanks, giving a vanilla glass bottle.
+ * Bottle holding [volume] mB of fluid. This item can be emptied into tanks, giving a vanilla glass bottle.
  *
  * The purpose of this item is mainly fluid crafting. I wanted a way to mix chemicals by hand, without a machine that would be clunky.
  * We can't mix liquid buckets (buckets don't stack; for example, if we were combining 2 buckets, 1000 mB of A and 1000 mB of B, and we could only add a single bucket as the result, 1000 mB of result, and this doesn't conserve mass, based on our formalism).
@@ -29,8 +29,13 @@ import org.eln2.mc.common.content.modules.Eln2ForgeFluids
  *
  * Vanilla bottles are filled into chemical bottles in [onRightClickBlockEvent].
  * */
-class ChemicalBottleItem(val eln2Fluid: ForgeFluidRegistry.ForgeFluidRegistryItem) : Item(Properties().stacksTo(16)) {
+class ChemicalBottleItem(
+    val eln2Fluid: ForgeFluidRegistry.ForgeFluidRegistryItem,
+    val volume: Int = DEFAULT_VOLUME
+) : Item(Properties().stacksTo(16)) {
     companion object {
+        const val DEFAULT_VOLUME = 250
+
         fun onRightClickBlockEvent(event: PlayerInteractEvent.RightClickBlock) {
             val itemInHand = event.itemStack
 
@@ -51,14 +56,17 @@ class ChemicalBottleItem(val eln2Fluid: ForgeFluidRegistry.ForgeFluidRegistryIte
             }
 
             val handler = capability.get()
-            val simulation = handler.drain(250, IFluidHandler.FluidAction.SIMULATE)
+            val available = handler.drain(DEFAULT_VOLUME, IFluidHandler.FluidAction.SIMULATE)
 
-            if (simulation.amount < 250) {
+            val bottleItem = Eln2ForgeFluids.getChemicalBottle(available.fluid)
+                ?: return
+
+            val portion = FluidStack(available, bottleItem.volume)
+            val simulation = handler.drain(portion, IFluidHandler.FluidAction.SIMULATE)
+
+            if (simulation.amount < bottleItem.volume) {
                 return
             }
-
-            val bottleItem = Eln2ForgeFluids.getChemicalBottle(simulation.fluid)
-                ?: return
 
             event.isCanceled = true
             event.cancellationResult = InteractionResult.SUCCESS
@@ -67,9 +75,9 @@ class ChemicalBottleItem(val eln2Fluid: ForgeFluidRegistry.ForgeFluidRegistryIte
                 return
             }
 
-            val drain = handler.drain(250, IFluidHandler.FluidAction.EXECUTE)
+            val drain = handler.drain(portion, IFluidHandler.FluidAction.EXECUTE)
 
-            if(drain.fluid != simulation.fluid || drain.amount != 250) {
+            if(drain.fluid != simulation.fluid || drain.amount != bottleItem.volume) {
                 /**
                  * Should never happen. We won't produce the item though.
                  * */
@@ -106,6 +114,12 @@ class ChemicalBottleItem(val eln2Fluid: ForgeFluidRegistry.ForgeFluidRegistryIte
         pIsAdvanced: TooltipFlag,
     ) {
         super.appendHoverText(pStack, pLevel, pTooltipComponents, pIsAdvanced)
+        pTooltipComponents.add(
+            Component.translatable("tooltip.eln2.fluid_container.volume")
+                .append(": ")
+                .append(Component.literal("$volume mB").withStyle(ChatFormatting.GRAY))
+                .withStyle(ChatFormatting.YELLOW)
+        )
         appendThermalFluidTooltip(eln2Fluid.get(), pTooltipComponents)
         pTooltipComponents.add(Component.translatable("tooltip.eln2.fluid_container.deposit").withStyle(ChatFormatting.GRAY))
     }
@@ -131,10 +145,10 @@ class ChemicalBottleItem(val eln2Fluid: ForgeFluidRegistry.ForgeFluidRegistryIte
 
         val handler = capability.get()
 
-        val stack = FluidStack(eln2Fluid.get(), 250)
+        val stack = FluidStack(eln2Fluid.get(), volume)
         val simulation = handler.fill(stack, IFluidHandler.FluidAction.SIMULATE)
 
-        if (simulation != 250) {
+        if (simulation != volume) {
             return InteractionResult.FAIL
         }
 
@@ -144,7 +158,7 @@ class ChemicalBottleItem(val eln2Fluid: ForgeFluidRegistry.ForgeFluidRegistryIte
 
         val fill = handler.fill(stack, IFluidHandler.FluidAction.EXECUTE)
 
-        if(fill != 250) {
+        if(fill != volume) {
             /**
              * Should never happen.
              * */

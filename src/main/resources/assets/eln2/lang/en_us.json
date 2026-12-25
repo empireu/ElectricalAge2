@@ -1583,6 +1583,7 @@
 
     "tooltip.eln2.fluid_container.load": "Right-click a tank to load fluid",
     "tooltip.eln2.fluid_container.deposit": "Right-click a tank to deposit fluid",
+    "tooltip.eln2.fluid_container.volume": "Holds",
 
     "hover.eln2.phase_change.bottom": "Bottom: drains the densest fluid, accepts gas and liquid",
     "hover.eln2.phase_change.top": "Top: drains gas, accepts liquid",

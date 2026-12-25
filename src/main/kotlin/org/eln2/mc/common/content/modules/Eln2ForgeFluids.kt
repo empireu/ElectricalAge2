@@ -79,7 +79,7 @@ object Eln2ForgeFluids : ContentModule() {
     /**
      * Registers a [ChemicalBottleItem] for the ELN2 fluid.
      * */
-    fun ForgeFluidRegistry.BasicForgeFluidBuilder.withChemicalBottle() {
+    fun ForgeFluidRegistry.BasicForgeFluidBuilder.withChemicalBottle(volume: Int = ChemicalBottleItem.DEFAULT_VOLUME) {
         ContentManager.requireInit()
 
         val tint = requireNotNull(this.tintColor) {
@@ -88,7 +88,7 @@ object Eln2ForgeFluids : ContentModule() {
 
         this.onRegister {
             val bottle = ItemRegistry.item("${it.id}_bottle") {
-                ChemicalBottleItem(it)
+                ChemicalBottleItem(it, volume)
             }
 
             assignCategory(ItemCategory.Chemicals, bottle)
@@ -325,7 +325,7 @@ object Eln2ForgeFluids : ContentModule() {
                 .viscosity(6000)
         }
 
-        withChemicalBottle()
+        withChemicalBottle(volume = 50)
     }
 
     val CRUDE_OIL = basicForgeFluid("crude_oil") {
