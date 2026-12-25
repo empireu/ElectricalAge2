@@ -9,10 +9,12 @@ import net.minecraft.data.recipes.*
 import net.minecraft.data.tags.TagsProvider
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.tags.ItemTags
+import net.minecraft.tags.TagKey
 import net.minecraft.world.flag.FeatureFlags
 import net.minecraft.world.item.*
 import net.minecraft.world.item.crafting.Ingredient
 import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.EntityBlock
 import net.minecraft.world.level.material.Fluids
 import net.minecraftforge.client.model.generators.BlockStateProvider
 import net.minecraftforge.client.model.generators.ItemModelBuilder
@@ -30,6 +32,7 @@ import org.ageseries.libage.data.KELVIN
 import org.ageseries.libage.data.KILO
 import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.data.SECOND
+import org.eln2.mc.common.blocks.BlockRegistry
 import org.eln2.mc.common.content.modules.*
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids.requireBottle
 import org.eln2.mc.common.content.modules.world.Eln2Ores
@@ -108,6 +111,10 @@ class Eln2BlockTagsDatagen(output: PackOutput, lookupProvider: CompletableFuture
                 block
             )
         }
+
+        val unmovableBlocks = tag(TagKey.create(Registries.BLOCK, ResourceLocation("forge", "relocation_not_supported")))
+
+        BlockRegistry.BLOCKS.entries.map { it.get() }.filter { it is EntityBlock }.forEach { unmovableBlocks.add(it) }
     }
 }
 
