@@ -1,0 +1,9 @@
+{
+    "forgeFluid": "eln2:atmospheric_residue",
+    "specificHeatCapacity": 2050.0,
+    "density": 1.04,
+    "isGaseous": false,
+    "mixabilityTags": [
+        "atmospheric_residue_miscible"
+    ]
+}

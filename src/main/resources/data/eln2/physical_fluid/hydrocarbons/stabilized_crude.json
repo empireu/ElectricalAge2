@@ -1,0 +1,9 @@
+{
+    "forgeFluid": "eln2:stabilized_crude",
+    "specificHeatCapacity": 1800.0,
+    "density": 0.86,
+    "isGaseous": false,
+    "mixabilityTags": [
+        "stabilized_crude_miscible"
+    ]
+}

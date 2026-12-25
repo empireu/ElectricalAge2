@@ -1,0 +1,10 @@
+{
+    "fluid": "eln2:topped_crude",
+    "boiling": {
+        "temperature": 493.15,
+        "enthalpy": 51300.0,
+        "resultGas": "eln2:kerosene_gas",
+        "resultGasProportion": 171,
+        "resultLiquidResidue": "eln2:heavy_oil"
+    }
+}

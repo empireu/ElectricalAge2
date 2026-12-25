@@ -1,0 +1,10 @@
+{
+    "fluid": "eln2:crude_oil",
+    "boiling": {
+        "temperature": 333.15,
+        "enthalpy": 12000.0,
+        "resultGas": "eln2:petroleum_gas",
+        "resultGasProportion": 40,
+        "resultLiquidResidue": "eln2:stabilized_crude"
+    }
+}

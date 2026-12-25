@@ -1,0 +1,10 @@
+{
+    "fluid": "eln2:stabilized_crude",
+    "boiling": {
+        "temperature": 423.15,
+        "enthalpy": 81300.0,
+        "resultGas": "eln2:naphtha_gas",
+        "resultGasProportion": 271,
+        "resultLiquidResidue": "eln2:topped_crude"
+    }
+}

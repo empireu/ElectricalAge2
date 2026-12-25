@@ -108,6 +108,8 @@ def condenser(texture, level):
     fan = m.radial(MIDDLE, "y", [(1.2, 1.3), (4.8, 0.35), (5.4, 1.0)], m.DARK_IRON,
                    spokes=6, spoke_color=m.STEEL, spoke_range=(1.2, 4.8), rim=RING)
     model.drum("fan", MIDDLE, 5.4, 14.8, 15.8, fan, axis="y", sides=16)
+    outlet = m.radial(MIDDLE, "y", [(1.0, 0.25), (1.6, 1.0), (1.8, 0.7), (2.4, 1.1)], m.IRON)
+    model.drum("gas_outlet", MIDDLE, 2.1, 15.8, 16, outlet, axis="y", sides=8)
     return model
 
 

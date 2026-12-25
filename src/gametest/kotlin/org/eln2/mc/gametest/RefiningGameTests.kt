@@ -47,7 +47,7 @@ object RefiningGameTests {
 
         fun holdTemperatures() {
             boiler.hold(650.0)
-            dieselTray.hold(400.0)
+            dieselTray.hold(430.0)
             naphthaTray.hold(300.0)
         }
     }
@@ -139,7 +139,7 @@ object RefiningGameTests {
 
     @GameTest(template = ARENA, timeoutTicks = 600)
     @JvmStatic
-    fun columnSplitsCrudeOilIntoNaphthaDieselAndBitumen(helper: GameTestHelper) {
+    fun columnSplitsCrudeOilIntoItsProducts(helper: GameTestHelper) {
         val refinery = Refinery(helper, BOILER)
 
         refinery.boiler.sideHandler.fillFractional(
@@ -154,11 +154,15 @@ object RefiningGameTests {
             .thenExecute {
                 val diesel = refinery.dieselTray.liquidTank.getAmountOf(Eln2ForgeFluids.DIESEL.source.get())
                 val naphtha = refinery.naphthaTray.liquidTank.getAmountOf(Eln2ForgeFluids.NAPHTHA.source.get())
-                val bitumen = refinery.boiler.liquidTank.getAmountOf(Eln2ForgeFluids.BITUMEN.source.get())
+                val kerosene = refinery.naphthaTray.liquidTank.getAmountOf(Eln2ForgeFluids.KEROSENE.source.get())
+                val residue = refinery.boiler.liquidTank.getAmountOf(Eln2ForgeFluids.ATMOSPHERIC_RESIDUE.source.get())
+                val toppedCrude = 0.96 * 0.729 * CRUDE_OIL
+                val heavyOil = 0.829 * toppedCrude
 
-                checkClose(0.4 * CRUDE_OIL, naphtha, 0.5, "Naphtha")
-                checkClose(0.6 * 0.6 * CRUDE_OIL, diesel, 0.5, "Diesel")
-                checkClose(0.6 * 0.4 * CRUDE_OIL, bitumen, 0.5, "Bitumen")
+                checkClose(0.96 * 0.271 * CRUDE_OIL, naphtha, 0.5, "Naphtha")
+                checkClose(0.171 * toppedCrude, kerosene, 0.5, "Kerosene")
+                checkClose(0.448 * heavyOil, diesel, 0.5, "Diesel")
+                checkClose(0.552 * heavyOil, residue, 0.5, "Atmospheric residue")
             }
             .thenSucceed()
     }

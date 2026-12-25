@@ -1,0 +1,9 @@
+{
+    "forgeFluid": "eln2:lubricating_oil",
+    "specificHeatCapacity": 1700.0,
+    "density": 0.89,
+    "isGaseous": false,
+    "mixabilityTags": [
+        "lubricating_oil_miscible"
+    ]
+}

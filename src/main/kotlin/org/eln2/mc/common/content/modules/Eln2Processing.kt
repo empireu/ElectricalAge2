@@ -649,7 +649,8 @@ object Eln2Processing : ContentModule() {
         maxTrays = 8,
         sectionRate = 1.5,
         baseTankCapacity = 4000.0,
-        productTankCapacity = 2000.0
+        productTankCapacity = 2000.0,
+        gasTankCapacity = 8000.0
     )
 
     val FRACTIONATING_BASE_CELL = cellImmediate("fractionating_base") {

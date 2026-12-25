@@ -1,0 +1,9 @@
+{
+    "fluid": "eln2:kerosene",
+    "boiling": {
+        "temperature": 420.0,
+        "enthalpy": 300000.0,
+        "resultGas": "eln2:kerosene_gas",
+        "resultGasProportion": 1000
+    }
+}

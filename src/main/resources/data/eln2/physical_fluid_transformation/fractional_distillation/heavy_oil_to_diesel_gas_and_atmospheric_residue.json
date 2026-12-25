@@ -2,9 +2,9 @@
     "fluid": "eln2:heavy_oil",
     "boiling": {
         "temperature": 573.15,
-        "enthalpy": 180000.0,
+        "enthalpy": 134400.0,
         "resultGas": "eln2:diesel_gas",
-        "resultGasProportion": 600,
-        "resultLiquidResidue": "eln2:bitumen"
+        "resultGasProportion": 448,
+        "resultLiquidResidue": "eln2:atmospheric_residue"
     }
 }

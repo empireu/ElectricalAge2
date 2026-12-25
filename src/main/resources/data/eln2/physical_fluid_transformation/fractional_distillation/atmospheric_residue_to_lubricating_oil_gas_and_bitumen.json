@@ -1,0 +1,10 @@
+{
+    "fluid": "eln2:atmospheric_residue",
+    "boiling": {
+        "temperature": 653.15,
+        "enthalpy": 112500.0,
+        "resultGas": "eln2:lubricating_oil_gas",
+        "resultGasProportion": 375,
+        "resultLiquidResidue": "eln2:bitumen"
+    }
+}

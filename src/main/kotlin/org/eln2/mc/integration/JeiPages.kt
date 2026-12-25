@@ -361,12 +361,16 @@ class Fractionation(val plan: FractionationPlan, val trays: Int, val needsExactT
 }
 
 class FractionationPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<Fractionation>(
-    "fractionation", Fractionation::class.java, guiHelper, machines, rows = 2, factRows = 2
+    "fractionation", Fractionation::class.java, guiHelper, machines, rows = 3, factRows = 2
 ) {
     override fun describe(recipe: Fractionation, page: PageContent) {
         val plan = recipe.plan
 
         page.input(FluidStack(plan.feed, FEED))
+
+        plan.gas?.also {
+            page.output(it.product, it.yield * FEED, note("from_top"))
+        }
 
         plan.cuts.forEachIndexed { index, cut ->
             page.output(cut.product, cut.yield * FEED, note(if (index == 0) "from_condenser" else "from_trays"))

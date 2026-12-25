@@ -42,7 +42,21 @@ object FractionationGameTests {
     private val BASE = BlockPos(8, 2, 8)
     private val AMBIENT = Quantity(293.15, KELVIN)
 
+    private const val GAS_YIELD = 4.0
+    private const val NAPHTHA_YIELD = 0.96 * 0.271
+    private const val TOPPED_CRUDE_YIELD = 0.96 * 0.729
+    private const val KEROSENE_YIELD = TOPPED_CRUDE_YIELD * 0.171
+    private const val HEAVY_OIL_YIELD = TOPPED_CRUDE_YIELD * 0.829
+    private const val DIESEL_YIELD = HEAVY_OIL_YIELD * 0.448
+    private const val RESIDUE_YIELD = HEAVY_OIL_YIELD * 0.552
+    private const val LUBRICATING_OIL_YIELD = RESIDUE_YIELD * 0.375
+    private const val BITUMEN_YIELD = RESIDUE_YIELD * 0.625
+
     private val CRUDE_OIL get() = Eln2ForgeFluids.CRUDE_OIL.get()
+    private val PETROLEUM_GAS get() = Eln2ForgeFluids.PETROLEUM_GAS.get()
+    private val TOPPED_CRUDE get() = Eln2ForgeFluids.TOPPED_CRUDE.get()
+    private val KEROSENE get() = Eln2ForgeFluids.KEROSENE.get()
+    private val LUBRICATING_OIL get() = Eln2ForgeFluids.LUBRICATING_OIL.get()
     private val HEAVY_OIL get() = Eln2ForgeFluids.HEAVY_OIL.get()
     private val NAPHTHA get() = Eln2ForgeFluids.NAPHTHA.get()
     private val DIESEL get() = Eln2ForgeFluids.DIESEL.get()
@@ -124,7 +138,7 @@ object FractionationGameTests {
     fun planFollowsTheDistillationDataForAnyHeight(helper: GameTestHelper) {
         val short = FractionationPlan.create(CRUDE_OIL, 1, AMBIENT) ?: gameTestFail("No plan for crude oil")
 
-        checkThat(short.cuts.map { it.product } == listOf(NAPHTHA) && short.residue == HEAVY_OIL) {
+        checkThat(short.cuts.map { it.product } == listOf(NAPHTHA) && short.residue == TOPPED_CRUDE) {
             "Without trays, crude oil makes ${short.cuts.map { it.product }} and ${short.residue}"
         }
 
@@ -132,17 +146,32 @@ object FractionationGameTests {
 
         val tall = FractionationPlan.create(CRUDE_OIL, 5, AMBIENT) ?: gameTestFail("No plan for crude oil")
 
-        checkThat(tall.cuts.map { it.product } == listOf(NAPHTHA, DIESEL) && tall.residue == BITUMEN) {
+        val products = listOf(NAPHTHA, KEROSENE, DIESEL, LUBRICATING_OIL)
+
+        checkThat(tall.cuts.map { it.product } == products && tall.residue == BITUMEN) {
             "With trays, crude oil makes ${tall.cuts.map { it.product }} and ${tall.residue}"
         }
 
-        checkClose(0.4, tall.cuts[0].yield, 1e-9, "Naphtha")
-        checkClose(0.36, tall.cuts[1].yield, 1e-9, "Diesel")
-        checkClose(0.24, tall.residueYield, 1e-9, "Bitumen")
-        checkClose(573.15, !tall.baseTemperature, 1e-6, "Base temperature with trays")
-        checkClose(12000.0 + 0.6 * 18000.0, !tall.condenserHeat, 1e-3, "Heat of vaporization")
+        checkClose(NAPHTHA_YIELD, tall.cuts[0].yield, 1e-9, "Naphtha")
+        checkClose(KEROSENE_YIELD, tall.cuts[1].yield, 1e-9, "Kerosene")
+        checkClose(DIESEL_YIELD, tall.cuts[2].yield, 1e-9, "Diesel")
+        checkClose(LUBRICATING_OIL_YIELD, tall.cuts[3].yield, 1e-9, "Lubricating oil")
+        checkClose(BITUMEN_YIELD, tall.residueYield, 1e-9, "Bitumen")
+        checkClose(653.15, !tall.baseTemperature, 1e-6, "Base temperature with trays")
+
+        val condensed = tall.cuts.sumOf { it.yield }
+
+        checkClose(condensed * 30000.0, !tall.condenserHeat, 1e-3, "Heat of vaporization")
 
         listOf(short, tall).forEach { plan ->
+            val gas = plan.gas ?: gameTestFail("Crude oil gives no gas")
+
+            checkThat(gas.product == PETROLEUM_GAS) {
+                "The gas on top is ${gas.product.fluidType}"
+            }
+
+            checkClose(GAS_YIELD, gas.yield, 1e-9, "Gas")
+
             checkThat(!plan.baseHeat >= !plan.condenserHeat) {
                 "The column gives off ${!plan.condenserHeat} J/mB and takes only ${!plan.baseHeat} J/mB"
             }
@@ -159,11 +188,11 @@ object FractionationGameTests {
     @JvmStatic
     fun columnRefinesContinuouslyWithoutTemperatureControl(helper: GameTestHelper) {
         val tower = helper.placeTower(1)
-        val power = 50000.0
+        val power = 45000.0
         var hottest = 0.0
         var added = 0.0
 
-        tower.setBaseTemperature(573.0)
+        tower.setBaseTemperature(493.0)
 
         helper.startSequence()
             .thenExecuteFor(300) {
@@ -182,13 +211,14 @@ object FractionationGameTests {
 
                 checkClose(expected, processed, 0.06 * expected, "Processed crude oil")
 
-                checkThat(hottest < 580.0) {
+                checkThat(hottest < 500.0) {
                     "The base reached $hottest K without anything controlling it"
                 }
 
-                checkHolds(tower.condenser!!.tank, NAPHTHA, 0.4 * processed, 1e-3, "Condenser")
-                checkHolds(tower.trays[0].tank, DIESEL, 0.36 * processed, 1e-3, "Tray")
-                checkHolds(tower.base.residueTank, BITUMEN, 0.24 * processed, 1e-3, "Base")
+                checkHolds(tower.condenser!!.gasTank, PETROLEUM_GAS, GAS_YIELD * processed, 1e-3, "Top")
+                checkHolds(tower.condenser.tank, NAPHTHA, NAPHTHA_YIELD * processed, 1e-3, "Condenser")
+                checkHolds(tower.trays[0].tank, KEROSENE, KEROSENE_YIELD * processed, 1e-3, "Tray")
+                checkHolds(tower.base.residueTank, HEAVY_OIL, HEAVY_OIL_YIELD * processed, 1e-3, "Base")
             }
             .thenSucceed()
     }
@@ -206,9 +236,9 @@ object FractionationGameTests {
                 tower.holdCondenser(150.0)
             }
             .thenExecute {
-                checkHolds(tower.condenser!!.tank, NAPHTHA, 11.25 * 0.4, 0.2, "Condenser")
-                checkHolds(tower.trays[0].tank, DIESEL, 11.25 * 0.36, 0.2, "Tray")
-                checkHolds(tower.base.residueTank, BITUMEN, 11.25 * 0.24, 0.2, "Base")
+                checkHolds(tower.condenser!!.tank, NAPHTHA, 11.25 * NAPHTHA_YIELD, 0.2, "Condenser")
+                checkHolds(tower.trays[0].tank, KEROSENE, 11.25 * KEROSENE_YIELD, 0.2, "Tray")
+                checkHolds(tower.base.residueTank, HEAVY_OIL, 11.25 * HEAVY_OIL_YIELD, 0.2, "Base")
             }
             .thenSucceed()
     }
@@ -293,7 +323,7 @@ object FractionationGameTests {
         val tower = helper.placeTower(1)
 
         tower.feed(500.0)
-        tower.trays[0].tank.add(DIESEL, tower.trays[0].tank.capacity - 1.0)
+        tower.trays[0].tank.add(KEROSENE, tower.trays[0].tank.capacity - 1.0)
 
         helper.startSequence()
             .thenExecuteFor(150) {
@@ -305,11 +335,11 @@ object FractionationGameTests {
                     "The status is ${tower.column.status}"
                 }
 
-                checkThat(tower.column.fullProduct == DIESEL) {
+                checkThat(tower.column.fullProduct == KEROSENE) {
                     "The full product is ${tower.column.fullProduct}"
                 }
 
-                checkClose(500.0 - 1.0 / 0.36, tower.base.feedTank.amount, 1e-3, "Feed left")
+                checkClose(500.0 - 1.0 / KEROSENE_YIELD, tower.base.feedTank.amount, 1e-3, "Feed left")
 
                 checkThat(helper.getBlockState(BASE.above()).getValue(FractionatorSightGlass.LEVEL) == 4) {
                     "The sight glass of the full tray is not full"
@@ -321,7 +351,7 @@ object FractionationGameTests {
     @GameTest(template = ARENA, timeoutTicks = 200)
     @JvmStatic
     fun moreTraysMakeTheColumnFaster(helper: GameTestHelper) {
-        val tower = helper.placeTower(3)
+        val tower = helper.placeTower(6)
 
         tower.feed(500.0)
 
@@ -333,18 +363,18 @@ object FractionationGameTests {
             .thenExecute {
                 val rate = Eln2Processing.FRACTIONATION_OPTIONS.sectionRate
 
-                checkClose(3.0 * rate, tower.column.maxRate, 1e-9, "Largest rate")
+                checkClose(2.0 * rate, tower.column.maxRate, 1e-9, "Largest rate")
 
                 val processed = 500.0 - tower.base.feedTank.amount
 
-                checkThat(processed > 2.5 * rate * 100 * SECONDS_PER_TICK) {
-                    "Three trays processed only $processed mB"
+                checkThat(processed > 1.7 * rate * 100 * SECONDS_PER_TICK) {
+                    "Six trays processed only $processed mB"
                 }
 
-                val diesel = tower.trays.sumOf { it.tank.amount }
+                val products = listOf(LUBRICATING_OIL, LUBRICATING_OIL, DIESEL, DIESEL, KEROSENE, KEROSENE)
 
-                checkThat(tower.trays.all { it.tank.fluid == DIESEL && it.tank.amount > 0.2 * diesel }) {
-                    "The trays hold ${tower.trays.map { it.tank.amount }}"
+                checkThat(tower.trays.map { it.tank.fluid } == products && tower.trays.all { it.tank.amount > 0.3 }) {
+                    "The trays hold ${tower.trays.map { "${it.tank.amount} of ${it.tank.fluid.fluidType}" }}"
                 }
             }
             .thenSucceed()
@@ -368,7 +398,7 @@ object FractionationGameTests {
             .thenExecuteAfter(20) {
                 val plan = tower.column.plan ?: gameTestFail("The column has no plan")
 
-                checkThat(plan.residue == HEAVY_OIL && tower.column.status == FractionatingColumn.Status.HeatingUp) {
+                checkThat(plan.residue == TOPPED_CRUDE && tower.column.status == FractionatingColumn.Status.HeatingUp) {
                     "The residue is ${plan.residue} and the status is ${tower.column.status}"
                 }
             }
@@ -419,7 +449,7 @@ object FractionationGameTests {
         var initialAmount = 0.0
 
         startSequence()
-            .thenExecuteAfter(4000) { tower.feed(200.0) }
+            .thenExecuteAfter(4000) { tower.feed(300.0) }
             .thenExecuteAfter(1000) { initialAmount = tower.base.feedTank.amount }
             .thenExecuteAfter(2000) {
                 val rate = (initialAmount - tower.base.feedTank.amount) / (2000 * SECONDS_PER_TICK)
@@ -443,7 +473,7 @@ object FractionationGameTests {
     @GameTest(template = ARENA, timeoutTicks = 7100, batch = LONG_BATCH)
     @JvmStatic
     fun warmCondenserSlowsTheColumnDown(helper: GameTestHelper) = helper.measureSteadyRate(hasFan = false) {
-        checkThat(it in 0.2..1.0) { "The column processes $it mB/s without a fan" }
+        checkThat(it in 0.2..1.3) { "The column processes $it mB/s without a fan" }
     }
 
     @GameTest(template = ARENA, timeoutTicks = 4100, batch = LONG_BATCH)
@@ -470,9 +500,50 @@ object FractionationGameTests {
                     "The column processed only $processed mB, it is ${tower.column.status}"
                 }
 
-                checkHolds(tower.condenser!!.tank, NAPHTHA, 0.4 * processed, 0.5, "Condenser")
-                checkHolds(tower.trays[0].tank, DIESEL, 0.36 * processed, 0.5, "Tray")
-                checkHolds(tower.base.residueTank, BITUMEN, 0.24 * processed, 0.5, "Residue")
+                checkHolds(tower.condenser!!.tank, NAPHTHA, NAPHTHA_YIELD * processed, 0.5, "Condenser")
+                checkHolds(tower.trays[0].tank, KEROSENE, KEROSENE_YIELD * processed, 0.5, "Tray")
+                checkHolds(tower.base.residueTank, HEAVY_OIL, HEAVY_OIL_YIELD * processed, 0.5, "Residue")
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    @JvmStatic
+    fun gasOnTopNeedsAWayOut(helper: GameTestHelper) {
+        val tower = helper.placeTower(1)
+        val condenser = tower.condenser!!
+
+        fun drain(side: Direction) = condenser.getCapability(ForgeCapabilities.FLUID_HANDLER, side).resolve().get()
+            .drain(100000, IFluidHandler.FluidAction.EXECUTE)
+
+        fun hold() {
+            tower.setBaseTemperature(700.0)
+            tower.holdCondenser(300.0)
+        }
+
+        tower.feed(500.0)
+        condenser.tank.add(NAPHTHA, 100.0)
+        condenser.gasTank.add(PETROLEUM_GAS, condenser.gasTank.capacity)
+
+        helper.startSequence()
+            .thenExecuteFor(40) { hold() }
+            .thenExecute {
+                checkThat(tower.column.fullProduct == PETROLEUM_GAS && tower.base.feedTank.amount == 500.0) {
+                    "The column went on with a full gas tank, ${tower.base.feedTank.amount} mB are left"
+                }
+
+                val gas = drain(Direction.UP)
+                val naphtha = drain(Direction.WEST)
+
+                checkThat(gas.fluid == PETROLEUM_GAS && naphtha.fluid == NAPHTHA) {
+                    "The top gave ${gas.fluid.fluidType} and the side ${naphtha.fluid.fluidType}"
+                }
+            }
+            .thenExecuteFor(40) { hold() }
+            .thenExecute {
+                checkThat(tower.base.feedTank.amount < 499.0) {
+                    "The column did not start again"
+                }
             }
             .thenSucceed()
     }

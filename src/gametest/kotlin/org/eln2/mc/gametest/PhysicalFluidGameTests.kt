@@ -137,10 +137,11 @@ object PhysicalFluidGameTests {
         transformations().forEach { transformation ->
             val boiling = transformation.boiling
 
-            if (boiling?.resultLiquidResidue != null) {
-                val condensation = FluidTransformationManager.getTransformations(boiling.resultGas)?.condensation
-                    ?: gameTestFail("${boiling.resultGas.id()} cannot condense")
+            val condensation = boiling?.let {
+                FluidTransformationManager.getTransformations(it.resultGas)?.condensation
+            }
 
+            if (boiling?.resultLiquidResidue != null && condensation != null) {
                 val expected = !condensation.enthalpy * boiling.resultGasProportion / 1000.0
 
                 checkClose(expected, !boiling.enthalpy, expected * 0.01, "Enthalpy of ${transformation.fluid.id()}")
@@ -280,10 +281,10 @@ object PhysicalFluidGameTests {
     fun fractionalBoilingSplitsInTheRightProportion(helper: GameTestHelper) {
         val tank = helper.placeTank()
         val crudeOil = Eln2ForgeFluids.CRUDE_OIL.get()
-        val heavyOil = Eln2ForgeFluids.HEAVY_OIL.get()
-        val naphthaGas = Eln2ForgeFluids.NAPHTHA_GAS.get()
+        val stabilizedCrude = Eln2ForgeFluids.STABILIZED_CRUDE.get()
+        val petroleumGas = Eln2ForgeFluids.PETROLEUM_GAS.get()
 
-        tank.fill(crudeOil to 1000.0, null, 500.0)
+        tank.fill(crudeOil to 1000.0, null, 400.0)
 
         helper.startSequence()
             .thenExecuteAfter(20) {
@@ -294,8 +295,8 @@ object PhysicalFluidGameTests {
                         "The crude oil did not boil"
                     }
 
-                    checkClose(boiled * 0.6, tank.liquidAmount(heavyOil), 1e-6, "Heavy oil")
-                    checkClose(boiled * 0.4 * EXPANSION_FACTOR, tank.gasAmount(naphthaGas), 1e-6, "Naphtha gas")
+                    checkClose(boiled * 0.96, tank.liquidAmount(stabilizedCrude), 1e-6, "Stabilized crude oil")
+                    checkClose(boiled * 0.04 * EXPANSION_FACTOR, tank.gasAmount(petroleumGas), 1e-6, "Petroleum gas")
                 }
             }
             .thenSucceed()

@@ -38,6 +38,7 @@ import org.eln2.mc.common.cells.foundation.*
 import org.eln2.mc.common.content.DrainOnlyFluidHandler
 import org.eln2.mc.common.content.ThermalWireObject
 import org.eln2.mc.common.content.modules.Eln2Processing
+import org.eln2.mc.common.fluids.foundation.BoilingTransformation
 import org.eln2.mc.common.fluids.foundation.FluidTransformationManager
 import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
 import org.eln2.mc.common.fluids.foundation.IFractionalFluidHandler
@@ -63,7 +64,8 @@ data class FractionationOptions(
     val maxTrays: Int,
     val sectionRate: Double,
     val baseTankCapacity: Double,
-    val productTankCapacity: Double
+    val productTankCapacity: Double,
+    val gasTankCapacity: Double
 )
 
 class FractionationCut(
@@ -72,8 +74,11 @@ class FractionationCut(
     val drawTemperature: Quantity<Temperature>
 )
 
+class FractionationGas(val product: Fluid, val yield: Double)
+
 class FractionationPlan(
     val feed: Fluid,
+    val gas: FractionationGas?,
     val cuts: List<FractionationCut>,
     val residue: Fluid,
     val residueYield: Double,
@@ -84,7 +89,16 @@ class FractionationPlan(
     val condenserTemperature get() = cuts.first().drawTemperature
 
     companion object {
-        fun canFractionate(feed: Fluid) = getFirstStep(feed) != null
+        fun canFractionate(feed: Fluid) = getFirstStep(getGasStep(feed)?.resultLiquidResidue ?: feed) != null
+
+        private fun getGasStep(feed: Fluid): BoilingTransformation? {
+            val boiling = FluidTransformationManager.getTransformations(feed)?.boiling
+                ?: return null
+
+            val isPermanentGas = FluidTransformationManager.getTransformations(boiling.resultGas)?.condensation == null
+
+            return boiling.takeIf { it.resultLiquidResidue != null && isPermanentGas }
+        }
 
         private fun getFirstStep(fluid: Fluid): Pair<BoilingStep, Fluid>? {
             val boiling = FluidTransformationManager.getTransformations(fluid)?.boiling
@@ -124,7 +138,20 @@ class FractionationPlan(
             var residue = feed
             var remaining = 1.0
             var latentHeat = 0.0
+            var gasHeat = 0.0
             var baseTemperature = !ambientTemperature
+
+            val gas = getGasStep(feed)?.let { step ->
+                val share = step.resultGasProportion / 1000.0
+                val expansion = PhysicalFluidManager.requireProperties(step.resultGas).gasExpansionFactor
+
+                residue = step.resultLiquidResidue!!
+                remaining -= share
+                gasHeat = !step.enthalpy
+                baseTemperature = max(baseTemperature, !step.temperature)
+
+                FractionationGas(step.resultGas, share * expansion)
+            }
 
             while (cuts.size < maxCuts) {
                 val (step, nextResidue) = getFirstStep(residue)
@@ -151,11 +178,12 @@ class FractionationPlan(
 
             return FractionationPlan(
                 feed,
+                gas,
                 cuts,
                 residue,
                 remaining,
                 Quantity(baseTemperature),
-                Quantity(latentHeat + max(0.0, feedHeating - recoveredHeat)),
+                Quantity(latentHeat + gasHeat + max(0.0, feedHeating - recoveredHeat)),
                 Quantity(latentHeat)
             )
         }
@@ -307,7 +335,7 @@ class FractionatingColumn(private val base: FractionatorBaseBlockEntity) {
 
         val bySize = maxRate * dt
         val byFeed = feedStack.amount
-        val byProducts = limitByProducts(plan)
+        val byProducts = limitByProducts(plan, condenser)
         val processed = max(0.0, minOf(minOf(byHeat, byCooling, bySize), byFeed, byProducts))
 
         status = when {
@@ -328,6 +356,10 @@ class FractionatingColumn(private val base: FractionatorBaseBlockEntity) {
             distribute(sections[index], cut.product, processed * cut.yield)
         }
 
+        plan.gas?.also {
+            condenser.gasTank.add(it.product, processed * it.yield)
+        }
+
         base.residueTank.add(plan.residue, processed * plan.residueYield)
 
         baseBody.energy -= Quantity(processed * !plan.baseHeat, JOULE)
@@ -342,10 +374,19 @@ class FractionatingColumn(private val base: FractionatorBaseBlockEntity) {
     private fun availableHeat(body: ThermalMass, difference: Double) =
         max(0.0, difference * !body.mass * !body.material.specificHeat)
 
-    private fun limitByProducts(plan: FractionationPlan): Double {
+    private fun limitByProducts(plan: FractionationPlan, condenser: FractionatorCondenserBlockEntity): Double {
         var limit = base.residueTank.spaceFor(plan.residue) / plan.residueYield
 
         fullProduct = plan.residue
+
+        plan.gas?.also {
+            val gasLimit = condenser.gasTank.spaceFor(it.product) / it.yield
+
+            if (gasLimit < limit) {
+                limit = gasLimit
+                fullProduct = it.product
+            }
+        }
 
         plan.cuts.forEachIndexed { index, cut ->
             val cutLimit = sections[index].sumOf { it.tank.spaceFor(cut.product) } / cut.yield
@@ -756,11 +797,14 @@ class FractionatorCondenserBlockEntity(pos: BlockPos, state: BlockState) :
         FractionatorSightGlass.update(this, it)
     }
 
+    val gasTank = SingleFluidTank(Eln2Processing.FRACTIONATION_OPTIONS.gasTankCapacity) { setChanged() }
+
     private val fluidLazy = LazyOptional.of { DrainOnlyFluidHandler(tank) }
+    private val gasLazy = LazyOptional.of { DrainOnlyFluidHandler(gasTank) }
 
     override fun <T> getCapability(cap: Capability<T>, side: Direction?): LazyOptional<T> =
         if (cap == ForgeCapabilities.FLUID_HANDLER) {
-            fluidLazy.cast()
+            (if (side == Direction.UP) gasLazy else fluidLazy).cast()
         }
         else {
             super.getCapability(cap, side)
@@ -769,16 +813,19 @@ class FractionatorCondenserBlockEntity(pos: BlockPos, state: BlockState) :
     override fun invalidateCaps() {
         super.invalidateCaps()
         fluidLazy.invalidate()
+        gasLazy.invalidate()
     }
 
     override fun saveAdditional(pTag: CompoundTag) {
         super.saveAdditional(pTag)
         pTag.put(TANK, tank.saveNbt())
+        pTag.put(GAS, gasTank.saveNbt())
     }
 
     override fun load(pTag: CompoundTag) {
         super.load(pTag)
         tank.loadNbt(pTag.getCompound(TANK))
+        gasTank.loadNbt(pTag.getCompound(GAS))
     }
 
     override fun getUpdateTag(): CompoundTag = CompoundTag().also {
@@ -799,11 +846,17 @@ class FractionatorCondenserBlockEntity(pos: BlockPos, state: BlockState) :
 
     override fun submitDisplay(builder: ComponentDisplayList) {
         builder.tankRow("fractionation_product", tank)
+
+        if (gasTank.fluids.isNotEmpty()) {
+            builder.tankRow("fractionation_gas", gasTank)
+        }
+
         builder.quantity(cell.thermal.thermalBody.temperature)
     }
 
     companion object {
         private const val TANK = "tank"
+        private const val GAS = "gas"
     }
 }
 

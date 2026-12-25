@@ -681,6 +681,90 @@ object Eln2ForgeFluids : ContentModule() {
         withTranslucentLayer()
     }
 
+    val PETROLEUM_GAS = basicForgeFluid("petroleum_gas") {
+        tintColor = MyColor(120, 206, 214, 236)
+        properties {
+            FluidType.Properties.create()
+                .density(-450)
+                .viscosity(100)
+        }
+
+        withTranslucentLayer()
+    }
+
+    val STABILIZED_CRUDE = basicForgeFluid("stabilized_crude") {
+        tintColor = MyColor(255, 26, 20, 14)
+        properties {
+            FluidType.Properties.create()
+                .density(860)
+                .viscosity(3600)
+        }
+    }
+
+    val TOPPED_CRUDE = basicForgeFluid("topped_crude") {
+        tintColor = MyColor(255, 22, 17, 13)
+        properties {
+            FluidType.Properties.create()
+                .density(920)
+                .viscosity(4600)
+        }
+    }
+
+    val KEROSENE_GAS = basicForgeFluid("kerosene_gas") {
+        tintColor = MyColor(110, 214, 220, 200)
+        properties {
+            FluidType.Properties.create()
+                .density(-250)
+                .viscosity(100)
+        }
+
+        withTranslucentLayer()
+    }
+
+    val KEROSENE = basicForgeFluid("kerosene") {
+        tintColor = MyColor(170, 214, 226, 190)
+        properties {
+            FluidType.Properties.create()
+                .density(800)
+                .viscosity(900)
+        }
+
+        withTranslucentLayer()
+        withChemicalBottle()
+    }
+
+    val ATMOSPHERIC_RESIDUE = basicForgeFluid("atmospheric_residue") {
+        tintColor = MyColor(255, 14, 12, 10)
+        properties {
+            FluidType.Properties.create()
+                .density(1040)
+                .viscosity(6000)
+        }
+    }
+
+    val LUBRICATING_OIL_GAS = basicForgeFluid("lubricating_oil_gas") {
+        tintColor = MyColor(120, 214, 176, 92)
+        properties {
+            FluidType.Properties.create()
+                .density(-150)
+                .viscosity(100)
+        }
+
+        withTranslucentLayer()
+    }
+
+    val LUBRICATING_OIL = basicForgeFluid("lubricating_oil") {
+        tintColor = MyColor(215, 206, 146, 38)
+        properties {
+            FluidType.Properties.create()
+                .density(890)
+                .viscosity(2600)
+        }
+
+        withTranslucentLayer()
+        withChemicalBottle()
+    }
+
     val HHO_GAS = basicForgeFluid("hho_gas") {
         tintColor = MyColor(100, 220, 220, 255)
         properties {
