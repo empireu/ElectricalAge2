@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_steel_ingot": {
+    "has_drill_bit": {
       "conditions": {
         "items": [
           {
             "items": [
-              "eln2:steel_ingot"
+              "eln2:drill_bit"
             ]
           }
         ]
@@ -15,20 +15,20 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "eln2:crafting/diamond_press"
+        "recipe": "eln2:crafting/drill_head"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
   },
   "requirements": [
     [
-      "has_steel_ingot",
+      "has_drill_bit",
       "has_the_recipe"
     ]
   ],
   "rewards": {
     "recipes": [
-      "eln2:crafting/diamond_press"
+      "eln2:crafting/drill_head"
     ]
   },
   "sends_telemetry_event": false

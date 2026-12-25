@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": {
+      "item": "eln2:steel_shaft"
+    },
+    "T": {
+      "item": "eln2:tungsten_carbide"
+    }
+  },
+  "pattern": [
+    "T",
+    "S"
+  ],
+  "result": {
+    "item": "eln2:drill_bit"
+  },
+  "show_notification": true
+}

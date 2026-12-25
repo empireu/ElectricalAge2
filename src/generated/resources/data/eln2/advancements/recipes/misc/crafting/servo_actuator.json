@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_graphite_electrode": {
+    "has_primitive_circuit": {
       "conditions": {
         "items": [
           {
             "items": [
-              "eln2:graphite_electrode"
+              "eln2:primitive_circuit"
             ]
           }
         ]
@@ -15,20 +15,20 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "eln2:crafting/arc_furnace"
+        "recipe": "eln2:crafting/servo_actuator"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
   },
   "requirements": [
     [
-      "has_graphite_electrode",
+      "has_primitive_circuit",
       "has_the_recipe"
     ]
   ],
   "rewards": {
     "recipes": [
-      "eln2:crafting/arc_furnace"
+      "eln2:crafting/servo_actuator"
     ]
   },
   "sends_telemetry_event": false

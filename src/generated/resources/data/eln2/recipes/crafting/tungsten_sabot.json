@@ -9,13 +9,12 @@
       "tag": "forge:plates/copper"
     },
     "T": {
-      "item": "eln2:tungsten_filament"
+      "item": "eln2:tungsten_carbide"
     }
   },
   "pattern": [
     " T ",
-    "BTB",
-    " P "
+    "BPB"
   ],
   "result": {
     "count": 4,

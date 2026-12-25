@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_machine_frame": {
+    "has_bakelite": {
       "conditions": {
         "items": [
           {
             "items": [
-              "eln2:machine_frame"
+              "eln2:bakelite"
             ]
           }
         ]
@@ -15,20 +15,20 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "eln2:crafting/fertilizer_plant"
+        "recipe": "eln2:crafting/high_voltage_coil"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
   },
   "requirements": [
     [
-      "has_machine_frame",
+      "has_bakelite",
       "has_the_recipe"
     ]
   ],
   "rewards": {
     "recipes": [
-      "eln2:crafting/fertilizer_plant"
+      "eln2:crafting/high_voltage_coil"
     ]
   },
   "sends_telemetry_event": false

@@ -3,24 +3,28 @@
   "category": "misc",
   "key": {
     "B": {
-      "item": "eln2:probe_body"
+      "item": "eln2:bakelite"
     },
     "C": {
       "item": "eln2:primitive_circuit"
-    },
-    "G": {
-      "item": "minecraft:glass_pane"
     },
     "P": {
       "tag": "forge:plates/iron"
     },
     "T": {
+      "item": "eln2:cathode_ray_tube"
+    },
+    "V": {
       "item": "eln2:vacuum_tube"
+    },
+    "X": {
+      "item": "eln2:probe_body"
     }
   },
   "pattern": [
-    "GTB",
-    "PCP"
+    "BTB",
+    "VCV",
+    "PXP"
   ],
   "result": {
     "item": "eln2:basic_single_channel_oscilloscope"

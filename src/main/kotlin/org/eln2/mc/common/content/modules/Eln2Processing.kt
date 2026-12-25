@@ -903,6 +903,9 @@ object Eln2Processing : ContentModule() {
     val STEEL_CUTTING_TOOL = itemNoStack("steel_cutting_tool")
         .withItemTagDatagen(Eln2ConventionTags.CUTTING_TOOLS)
 
+    val CARBIDE_CUTTING_TOOL = item<Item>("carbide_cutting_tool") { CuttingToolItem(speed = 2.0) }
+        .withItemTagDatagen(Eln2ConventionTags.CUTTING_TOOLS)
+
     //#endregion
 
     //#region Rolling Machine
@@ -1666,7 +1669,7 @@ object Eln2Processing : ContentModule() {
         assignCategory(
             ItemCategory.Machines,
             TREE_TAP_PART.item, EXTRUDER_ROD_DIE, EXTRUDER_WIRE_DIE, EXTRUDER_SHAFT_DIE,
-            EXTRUDER_TUBE_DIE, STEEL_CUTTING_TOOL, WELDING_ROD, GRAPHITE_ELECTRODE, ASBESTOS_SEPARATOR
+            EXTRUDER_TUBE_DIE, STEEL_CUTTING_TOOL, CARBIDE_CUTTING_TOOL, WELDING_ROD, GRAPHITE_ELECTRODE, ASBESTOS_SEPARATOR
         )
     }
 }

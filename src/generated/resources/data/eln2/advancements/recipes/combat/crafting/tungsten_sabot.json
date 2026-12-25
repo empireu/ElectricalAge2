@@ -7,12 +7,12 @@
       },
       "trigger": "minecraft:recipe_unlocked"
     },
-    "has_tungsten_filament": {
+    "has_tungsten_carbide": {
       "conditions": {
         "items": [
           {
             "items": [
-              "eln2:tungsten_filament"
+              "eln2:tungsten_carbide"
             ]
           }
         ]
@@ -22,7 +22,7 @@
   },
   "requirements": [
     [
-      "has_tungsten_filament",
+      "has_tungsten_carbide",
       "has_the_recipe"
     ]
   ],

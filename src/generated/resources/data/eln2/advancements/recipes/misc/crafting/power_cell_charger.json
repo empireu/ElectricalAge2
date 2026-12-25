@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_machine_frame": {
+    "has_control_unit": {
       "conditions": {
         "items": [
           {
             "items": [
-              "eln2:machine_frame"
+              "eln2:control_unit"
             ]
           }
         ]
@@ -22,7 +22,7 @@
   },
   "requirements": [
     [
-      "has_machine_frame",
+      "has_control_unit",
       "has_the_recipe"
     ]
   ],

@@ -14,6 +14,9 @@
     "R": {
       "item": "eln2:resistor"
     },
+    "S": {
+      "item": "eln2:solder"
+    },
     "T": {
       "item": "eln2:vacuum_tube"
     },
@@ -23,7 +26,8 @@
   },
   "pattern": [
     "TRC",
-    "WIB"
+    "WIS",
+    " B "
   ],
   "result": {
     "item": "eln2:primitive_circuit"

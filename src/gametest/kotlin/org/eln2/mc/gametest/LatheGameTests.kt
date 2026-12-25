@@ -4,6 +4,7 @@ import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
 import net.minecraftforge.common.capabilities.ForgeCapabilities
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
@@ -88,6 +89,36 @@ object LatheGameTests {
                 checkThat(lathe.blockState.getValue(LatheBlock.HAS_WORK)) {
                     "The workpiece does not show"
                 }
+            }
+            .thenSucceed()
+    }
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    @JvmStatic
+    fun carbideToolCutsTwiceAsFast(helper: GameTestHelper) {
+        val player = helper.makeMockPlayer()
+        val tools = listOf(Eln2Processing.STEEL_CUTTING_TOOL.get(), Eln2Processing.CARBIDE_CUTTING_TOOL.get())
+
+        val lathes = tools.mapIndexed { index, tool ->
+            helper.placeLathe(8, 4 + 4 * index).also {
+                checkThat(it.takes(CATALYST_SLOT, ItemStack(tool)) && it.takes(INPUT_SLOT, ItemStack(Items.IRON_INGOT))) {
+                    "The lathe does not take the $tool and an iron ingot"
+                }
+            }
+        }
+
+        val cranks = lathes.indices.map {
+            helper.placePart(7, 4 + 4 * it, Eln2Kinetic.HAND_CRANK_PART, FacingDirection.EAST)
+        }
+
+        helper.startSequence()
+            .thenExecuteFor(CRANKING_TICKS) {
+                cranks.forEach { it.onUsedBy(PartUseInfo(player, InteractionHand.MAIN_HAND)) }
+            }
+            .thenExecute {
+                val (steel, carbide) = lathes.map { it.data.progress.toDouble() }
+
+                checkThat(steel > 0.02) { "The steel tool only got to $steel" }
+                checkClose(2.0, carbide / steel, 0.1, "Speed of the carbide tool")
             }
             .thenSucceed()
     }

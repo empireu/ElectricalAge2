@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "eln2:bakelite"
+    },
+    "C": {
+      "item": "eln2:primitive_circuit"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    },
+    "R": {
+      "item": "eln2:relay"
+    },
+    "S": {
+      "item": "eln2:switch"
+    },
+    "W": {
+      "item": "eln2:standard_insulated_copper_electrical_wire"
+    }
+  },
+  "pattern": [
+    "BSB",
+    "WCW",
+    "PR "
+  ],
+  "result": {
+    "item": "eln2:control_unit"
+  },
+  "show_notification": true
+}

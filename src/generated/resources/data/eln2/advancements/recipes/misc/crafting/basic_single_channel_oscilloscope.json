@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_probe_body": {
+    "has_cathode_ray_tube": {
       "conditions": {
         "items": [
           {
             "items": [
-              "eln2:probe_body"
+              "eln2:cathode_ray_tube"
             ]
           }
         ]
@@ -22,7 +22,7 @@
   },
   "requirements": [
     [
-      "has_probe_body",
+      "has_cathode_ray_tube",
       "has_the_recipe"
     ]
   ],

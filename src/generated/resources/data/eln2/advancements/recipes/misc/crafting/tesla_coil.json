@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_capacitor": {
+    "has_high_voltage_coil": {
       "conditions": {
         "items": [
           {
             "items": [
-              "eln2:capacitor"
+              "eln2:high_voltage_coil"
             ]
           }
         ]
@@ -22,7 +22,7 @@
   },
   "requirements": [
     [
-      "has_capacitor",
+      "has_high_voltage_coil",
       "has_the_recipe"
     ]
   ],

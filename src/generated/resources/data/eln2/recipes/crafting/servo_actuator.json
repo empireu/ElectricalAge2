@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "eln2:ball_bearing"
+    },
+    "C": {
+      "item": "eln2:primitive_circuit"
+    },
+    "G": {
+      "item": "eln2:steel_gear"
+    },
+    "M": {
+      "item": "eln2:brushed_dc_motor"
+    },
+    "T": {
+      "item": "eln2:steel_tube"
+    }
+  },
+  "pattern": [
+    "GMG",
+    "CTB"
+  ],
+  "result": {
+    "item": "eln2:servo_actuator"
+  },
+  "show_notification": true
+}

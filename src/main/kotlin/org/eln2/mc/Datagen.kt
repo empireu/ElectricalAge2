@@ -431,31 +431,17 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_asphalt", has(Eln2Petroleum.ASPHALT.item.get()))
             .save(pWriter, resource("crafting/marked_asphalt"))
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.MINING_RIG_BLOCK_ITEM.get())
-            .pattern("PMP")
-            .pattern("CFH")
-            .pattern("WDW")
-            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
-            .define('M', Eln2Ingredients.BRUSHED_DC_MOTOR.get())
-            .define('C', Eln2Ingredients.PRIMITIVE_CIRCUIT.get())
-            .define('F', Eln2Ingredients.MACHINE_FRAME.get())
-            .define('H', Items.HOPPER)
-            .define('W', Eln2Petroleum.WELL_CASING.item.get())
-            .define('D', Items.DIAMOND)
-            .unlockedBy("has_brushed_dc_motor", has(Eln2Ingredients.BRUSHED_DC_MOTOR.get()))
-            .save(pWriter, resource("crafting/mining_rig"))
-
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2PowerDevices.TESLA_COIL_BLOCK_ITEM.get())
-            .pattern("PPP")
-            .pattern("WCW")
-            .pattern("KFE")
-            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
-            .define('W', Eln2Ingredients.ENAMELED_COPPER_WIRE.get())
-            .define('C', Eln2Ingredients.COPPER_COIL.get())
-            .define('K', Eln2Ingredients.CAPACITOR.get())
+            .pattern("PVP")
+            .pattern("HFH")
+            .pattern("KCK")
+            .define('P', taggedIngredient(Eln2Ingredients.COPPER_PLATE.get()))
+            .define('V', Eln2Ingredients.VACUUM_TUBE.get())
+            .define('H', Eln2Ingredients.HIGH_VOLTAGE_COIL.get())
             .define('F', Eln2Ingredients.MACHINE_FRAME.get())
-            .define('E', Eln2Ingredients.PRIMITIVE_CIRCUIT.get())
-            .unlockedBy("has_capacitor", has(Eln2Ingredients.CAPACITOR.get()))
+            .define('K', Eln2Ingredients.CAPACITOR.get())
+            .define('C', Eln2Ingredients.PRIMITIVE_CIRCUIT.get())
+            .unlockedBy("has_high_voltage_coil", has(Eln2Ingredients.HIGH_VOLTAGE_COIL.get()))
             .save(pWriter, resource("crafting/tesla_coil"))
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2PowerDevices.COOLING_FAN_BLOCK.item.get())
@@ -494,30 +480,6 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_ender_pearl", has(Items.ENDER_PEARL))
             .save(pWriter, resource("crafting/transporter"))
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.DIAMOND_PRESS_BLOCK_ITEM.get())
-            .pattern("SSS")
-            .pattern("KDK")
-            .pattern("SPS")
-            .define('S', Eln2ConventionTags.INGOT_STEEL)
-            .define('K', Eln2Ingredients.COPPER_COIL.get())
-            .define('D', Items.DIAMOND)
-            .define('P', Eln2Kinetic.CENTRIFUGAL_PUMP_BLOCK.item.get())
-            .unlockedBy("has_steel_ingot", has(Eln2Ingredients.STEEL_INGOT.get()))
-            .save(pWriter, resource("crafting/diamond_press"))
-
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.FERTILIZER_PLANT_BLOCK_ITEM.get())
-            .pattern("SCS")
-            .pattern("KFK")
-            .pattern("PTP")
-            .define('S', taggedIngredient(Eln2Ingredients.STEEL_PLATE.get()))
-            .define('C', Eln2Ingredients.PRIMITIVE_CIRCUIT.get())
-            .define('K', Eln2Ingredients.COPPER_COIL.get())
-            .define('F', Eln2Ingredients.MACHINE_FRAME.get())
-            .define('P', Eln2ForgeFluids.FLUID_PIPE_BLOCK.item.get())
-            .define('T', Eln2ForgeFluids.IRON_TANK.blockAndItem.item.get())
-            .unlockedBy("has_machine_frame", has(Eln2Ingredients.MACHINE_FRAME.get()))
-            .save(pWriter, resource("crafting/fertilizer_plant"))
-
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.SPRINKLER_BLOCK.item.get(), 2)
             .pattern("BBB")
             .pattern(" P ")
@@ -527,32 +489,6 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .define('I', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
             .unlockedBy("has_fluid_pipe", has(Eln2ForgeFluids.FLUID_PIPE_BLOCK.item.get()))
             .save(pWriter, resource("crafting/sprinkler"))
-
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.ASSEMBLER_BLOCK_ITEM.get())
-            .pattern("PCP")
-            .pattern("MTM")
-            .pattern("KFK")
-            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
-            .define('C', Eln2Ingredients.PRIMITIVE_CIRCUIT.get())
-            .define('M', Eln2Ingredients.IRON_SHAFT.get())
-            .define('T', Items.CRAFTING_TABLE)
-            .define('K', Eln2Ingredients.COPPER_COIL.get())
-            .define('F', Eln2Ingredients.MACHINE_FRAME.get())
-            .unlockedBy("has_machine_frame", has(Eln2Ingredients.MACHINE_FRAME.get()))
-            .save(pWriter, resource("crafting/assembler"))
-
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.ARC_FURNACE_BLOCK_ITEM.get())
-            .pattern("PCP")
-            .pattern("KFK")
-            .pattern("IBI")
-            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
-            .define('C', Eln2Ingredients.PRIMITIVE_CIRCUIT.get())
-            .define('K', Eln2Ingredients.COPPER_COIL.get())
-            .define('F', Eln2Ingredients.MACHINE_FRAME.get())
-            .define('I', Items.IRON_BLOCK)
-            .define('B', Items.BLAST_FURNACE)
-            .unlockedBy("has_graphite_electrode", has(Eln2Processing.GRAPHITE_ELECTRODE.get()))
-            .save(pWriter, resource("crafting/arc_furnace"))
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Eln2PowerDevices.TRANSPORTER_CARD.get())
             .requires(Items.PAPER)
@@ -1631,24 +1567,26 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
 
         //#region Circuit Board
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.RAW_CIRCUIT_BOARD.get(), 4)
-            .pattern("R")
-            .pattern("G")
-            .pattern("P")
-            .define('R', Eln2Ingredients.RUBBER_WOOD_PANEL.get())
-            .define('G', Ingredient.of(Eln2ConventionTags.GLUE))
-            .define('P', Eln2Ingredients.COPPER_PLATE.get())
-            .unlockedBy("has_rubber_wood_panel", has(Eln2Ingredients.RUBBER_WOOD_PANEL.get()))
-            .save(pWriter, resource("crafting/raw_circuit_board"))
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.UNCURED_CIRCUIT_BOARD.get(), 4)
+            .pattern("PCP")
+            .pattern("R R")
+            .pattern("PCP")
+            .define('P', Items.PAPER)
+            .define('C', taggedIngredient(Eln2Ingredients.COPPER_PLATE.get()))
+            .define('R', Eln2Ingredients.PHENOLIC_RESIN.get())
+            .unlockedBy("has_phenolic_resin", has(Eln2Ingredients.PHENOLIC_RESIN.get()))
+            .save(pWriter, resource("crafting/uncured_circuit_board"))
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.PRIMITIVE_CIRCUIT.get(), 1)
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.PRIMITIVE_CIRCUIT.get())
             .pattern("TRC")
-            .pattern("WIB")
+            .pattern("WIS")
+            .pattern(" B ")
             .define('T', Eln2Ingredients.VACUUM_TUBE.get())
             .define('R', Eln2Ingredients.RESISTOR.get())
             .define('C', Eln2Ingredients.CAPACITOR.get())
             .define('W', Eln2Ingredients.COPPER_WIRE.get())
             .define('I', Eln2Ingredients.INDUCTOR.get())
+            .define('S', Eln2Ingredients.SOLDER.get())
             .define('B', Eln2Ingredients.RAW_CIRCUIT_BOARD.get())
             .unlockedBy("has_vacuum_tube", has(Eln2Ingredients.VACUUM_TUBE.get()))
             .save(pWriter, resource("crafting/primitive_circuit"))
@@ -1748,14 +1686,16 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
         //#region Oscilloscopes
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Signal.BASIC_SINGLE_CHANNEL_OSCILLOSCOPE_PART.item.get())
-            .pattern("GTB")
-            .pattern("PCP")
-            .define('G', Items.GLASS_PANE)
-            .define('T', Eln2Ingredients.VACUUM_TUBE.get())
-            .define('B', Eln2Ingredients.PROBE_BODY.get())
-            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .pattern("BTB")
+            .pattern("VCV")
+            .pattern("PXP")
+            .define('B', Eln2Ingredients.BAKELITE.get())
+            .define('T', Eln2Ingredients.CATHODE_RAY_TUBE.get())
+            .define('V', Eln2Ingredients.VACUUM_TUBE.get())
             .define('C', Eln2Ingredients.PRIMITIVE_CIRCUIT.get())
-            .unlockedBy("has_probe_body", has(Eln2Ingredients.PROBE_BODY.get()))
+            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .define('X', Eln2Ingredients.PROBE_BODY.get())
+            .unlockedBy("has_cathode_ray_tube", has(Eln2Ingredients.CATHODE_RAY_TUBE.get()))
             .save(pWriter, resource("crafting/basic_single_channel_oscilloscope"))
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Eln2Signal.FLAT_OSCILLOSCOPE_PART.item.get())
@@ -1998,7 +1938,7 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .pattern("G")
             .pattern("N")
             .pattern("B")
-            .define('G', Items.GLASS_PANE)
+            .define('G', Eln2Ingredients.LENS.get())
             .define('N', Items.GOLD_NUGGET)
             .define('B', Eln2Ingredients.PROBE_BODY.get())
             .unlockedBy("has_probe_body", has(Eln2Ingredients.PROBE_BODY.get()))
@@ -2029,7 +1969,7 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Signal.NIXIE_DISPLAY_PART.item.get())
             .pattern("TTT")
             .pattern(" B ")
-            .define('T', Eln2Ingredients.VACUUM_TUBE.get())
+            .define('T', Eln2Ingredients.NIXIE_TUBE.get())
             .define('B', Eln2Ingredients.PROBE_BODY.get())
             .unlockedBy("has_probe_body", has(Eln2Ingredients.PROBE_BODY.get()))
             .save(pWriter, resource("crafting/nixie_display"))
@@ -2154,14 +2094,16 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .save(pWriter, resource("crafting/lead_chamber"))
 
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, Eln2Tools.DRILL.get())
-            .pattern("DII")
-            .pattern("MCP")
-            .define('D', Items.DIAMOND)
-            .define('I', Items.IRON_INGOT)
+            .pattern("TGM")
+            .pattern("BCB")
+            .pattern(" L ")
+            .define('T', Eln2Ingredients.DRILL_BIT.get())
+            .define('G', Eln2Ingredients.STEEL_GEAR.get())
             .define('M', Eln2Ingredients.BRUSHED_DC_MOTOR.get())
+            .define('B', Eln2Ingredients.BAKELITE.get())
             .define('C', Eln2Ingredients.PRIMITIVE_CIRCUIT.get())
-            .define('P', Eln2Grid.POWER_GRID_CONNECT_COPPER.item.get())
-            .unlockedBy("has_brushed_dc_motor", has(Eln2Ingredients.BRUSHED_DC_MOTOR.get()))
+            .define('L', Eln2InventoryPower.LEAD_ACID_POWER_CELL.get())
+            .unlockedBy("has_drill_bit", has(Eln2Ingredients.DRILL_BIT.get()))
             .save(pWriter, resource("crafting/drill"))
 
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, Eln2Tools.EXOSKELETON.get())
@@ -2214,12 +2156,11 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
 
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, Eln2Tools.TUNGSTEN_SABOT.get(), 4)
             .pattern(" T ")
-            .pattern("BTB")
-            .pattern(" P ")
-            .define('T', Eln2Ingredients.TUNGSTEN_FILAMENT.get())
+            .pattern("BPB")
+            .define('T', Eln2Ingredients.TUNGSTEN_CARBIDE.get())
             .define('B', taggedIngredient(Eln2Ingredients.BRONZE_PLATE.get()))
             .define('P', taggedIngredient(Eln2Ingredients.COPPER_PLATE.get()))
-            .unlockedBy("has_tungsten_filament", has(Eln2Ingredients.TUNGSTEN_FILAMENT.get()))
+            .unlockedBy("has_tungsten_carbide", has(Eln2Ingredients.TUNGSTEN_CARBIDE.get()))
             .save(pWriter, resource("crafting/tungsten_sabot"))
 
         ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, Eln2Tools.GUN_TABLE.item.get())
@@ -2324,15 +2265,16 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .save(pWriter, resource("crafting/flashlight"))
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2InventoryPower.POWER_CELL_CHARGER_BLOCK.item.get())
-            .pattern("WPW")
-            .pattern("MHC")
-            .pattern("PPP")
+            .pattern("WHW")
+            .pattern("DCD")
+            .pattern("PMP")
             .define('W', Eln2Ingredients.COPPER_WIRE.get())
+            .define('H', Items.CHEST)
+            .define('D', Eln2BasicComponents.DIODE_PART.item.get())
+            .define('C', Eln2Ingredients.CONTROL_UNIT.get())
             .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
             .define('M', Eln2Ingredients.MACHINE_FRAME.get())
-            .define('H', Items.CHEST)
-            .define('C', Eln2Ingredients.PRIMITIVE_CIRCUIT.get())
-            .unlockedBy("has_machine_frame", has(Eln2Ingredients.MACHINE_FRAME.get()))
+            .unlockedBy("has_control_unit", has(Eln2Ingredients.CONTROL_UNIT.get()))
             .save(pWriter, resource("crafting/power_cell_charger"))
 
         //#region Steam Turbine
@@ -2380,7 +2322,7 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .pattern("III")
             .pattern("IMI")
             .pattern("IAI")
-            .define('I', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .define('I', taggedIngredient(Eln2Ingredients.STEEL_PLATE.get()))
             .define('M', Eln2Ingredients.MACHINE_FRAME.get())
             .define('A', Eln2Ingredients.ASBESTOS_FIBER.get())
             .unlockedBy("has_machine_frame", has(Eln2Ingredients.MACHINE_FRAME.get()))
@@ -2396,19 +2338,6 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .define('W', Eln2Ingredients.COPPER_WIRE.get())
             .unlockedBy("has_primitive_circuit", has(Eln2Ingredients.PRIMITIVE_CIRCUIT.get()))
             .save(pWriter, resource("crafting/turbine_controller"))
-
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2SteamTurbine.STEAM_TURBINE_BLOCK_ITEM.get())
-            .pattern("BSB")
-            .pattern("CRC")
-            .pattern("UXU")
-            .define('B', Eln2Ingredients.BEARING_ASSEMBLY.get())
-            .define('S', Eln2Ingredients.STEAM_INJECTOR.get())
-            .define('R', Eln2Ingredients.TURBINE_ROTOR.get())
-            .define('C', Eln2Ingredients.TURBINE_CASING.get())
-            .define('U', Eln2Ingredients.CONDENSER_UNIT.get())
-            .define('X', Eln2Ingredients.TURBINE_CONTROLLER.get())
-            .unlockedBy("has_turbine_rotor", has(Eln2Ingredients.TURBINE_ROTOR.get()))
-            .save(pWriter, resource("crafting/steam_turbine"))
 
         //#endregion
 
@@ -2642,6 +2571,65 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
         )
 
         welding(
+            Eln2Processing.ARC_FURNACE_BLOCK_ITEM.get(), 1, 60,
+            Eln2Ingredients.STEEL_FRAME.get() to 1,
+            Eln2Ingredients.CONTROL_UNIT.get() to 1,
+            Eln2Ingredients.INSULATED_COMBUSTION_CHAMBER.get() to 2,
+            Eln2Processing.GRAPHITE_ELECTRODE.get() to 3,
+            Eln2Ingredients.LAMINATED_CORE.get() to 2,
+            Eln2Ingredients.COPPER_COIL.get() to 4
+        )
+
+        welding(
+            Eln2Processing.MINING_RIG_BLOCK_ITEM.get(), 1, 60,
+            Eln2Ingredients.STEEL_FRAME.get() to 1,
+            Eln2Ingredients.CONTROL_UNIT.get() to 1,
+            Eln2Ingredients.DRILL_HEAD.get() to 1,
+            Eln2Ingredients.BRUSHED_DC_MOTOR.get() to 2,
+            Items.HOPPER to 1,
+            Eln2Petroleum.WELL_CASING.item.get() to 4
+        )
+
+        welding(
+            Eln2Processing.ASSEMBLER_BLOCK_ITEM.get(), 1, 50,
+            Eln2Ingredients.STEEL_FRAME.get() to 1,
+            Eln2Ingredients.CONTROL_UNIT.get() to 1,
+            Eln2Ingredients.SERVO_ACTUATOR.get() to 2,
+            Items.CRAFTING_TABLE to 1,
+            Eln2Kinetic.CONVEYOR_BELT_BLOCK.item.get() to 2
+        )
+
+        welding(
+            Eln2Processing.FERTILIZER_PLANT_BLOCK_ITEM.get(), 1, 50,
+            Eln2Ingredients.PRESSURE_VESSEL.get() to 2,
+            Eln2Ingredients.STEEL_FRAME.get() to 1,
+            Eln2Ingredients.CONTROL_UNIT.get() to 1,
+            Eln2Ingredients.PIPE_HEAT_EXCHANGE_ASSEMBLY.get() to 1,
+            Eln2ForgeFluids.FLUID_PIPE_BLOCK.item.get() to 4,
+            Eln2ForgeFluids.IRON_TANK.blockAndItem.item.get() to 1
+        )
+
+        welding(
+            Eln2Processing.DIAMOND_PRESS_BLOCK_ITEM.get(), 1, 60,
+            Eln2Ingredients.PRESSURE_VESSEL.get() to 1,
+            Eln2Ingredients.STEEL_FRAME.get() to 1,
+            Eln2Ingredients.TUNGSTEN_CARBIDE.get() to 2,
+            Eln2Kinetic.CENTRIFUGAL_PUMP_BLOCK.item.get() to 1,
+            Eln2Ingredients.COPPER_COIL.get() to 4,
+            Eln2Ingredients.CONTROL_UNIT.get() to 1
+        )
+
+        welding(
+            Eln2SteamTurbine.STEAM_TURBINE_BLOCK_ITEM.get(), 1, 90,
+            Eln2Ingredients.BEARING_ASSEMBLY.get() to 2,
+            Eln2Ingredients.TURBINE_CASING.get() to 2,
+            Eln2Ingredients.TURBINE_ROTOR.get() to 1,
+            Eln2Ingredients.STEAM_INJECTOR.get() to 1,
+            Eln2Ingredients.CONDENSER_UNIT.get() to 2,
+            Eln2Ingredients.TURBINE_CONTROLLER.get() to 1
+        )
+
+        welding(
             Eln2Petroleum.FLARE_STACK_BLOCK_ITEM.get(), 1, 30,
             steelTube to 6,
             Items.IRON_BARS to 2,
@@ -2808,6 +2796,110 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .save(pWriter, resource("crafting/extruder_tube_die"))
     }
 
+    private fun buildElectronicsRecipes(pWriter: Consumer<FinishedRecipe?>) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.CONTROL_UNIT.get())
+            .pattern("BSB")
+            .pattern("WCW")
+            .pattern("PR ")
+            .define('B', Eln2Ingredients.BAKELITE.get())
+            .define('S', Eln2BasicComponents.SWITCH_PART.item.get())
+            .define('W', Eln2Wires.STANDARD_INSULATED_COPPER_ELECTRICAL_WIRE.part.item.get())
+            .define('C', Eln2Ingredients.PRIMITIVE_CIRCUIT.get())
+            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .define('R', Eln2Signal.RELAY_PART.item.get())
+            .unlockedBy("has_primitive_circuit", has(Eln2Ingredients.PRIMITIVE_CIRCUIT.get()))
+            .save(pWriter, resource("crafting/control_unit"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.SERVO_ACTUATOR.get())
+            .pattern("GMG")
+            .pattern("CTB")
+            .define('G', Eln2Ingredients.STEEL_GEAR.get())
+            .define('M', Eln2Ingredients.BRUSHED_DC_MOTOR.get())
+            .define('C', Eln2Ingredients.PRIMITIVE_CIRCUIT.get())
+            .define('T', Eln2Ingredients.STEEL_TUBE.get())
+            .define('B', Eln2Ingredients.BALL_BEARING.get())
+            .unlockedBy("has_primitive_circuit", has(Eln2Ingredients.PRIMITIVE_CIRCUIT.get()))
+            .save(pWriter, resource("crafting/servo_actuator"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, Eln2Processing.CARBIDE_CUTTING_TOOL.get())
+            .pattern("T")
+            .pattern("S")
+            .define('T', Eln2Ingredients.TUNGSTEN_CARBIDE.get())
+            .define('S', Eln2Processing.STEEL_CUTTING_TOOL.get())
+            .unlockedBy("has_tungsten_carbide", has(Eln2Ingredients.TUNGSTEN_CARBIDE.get()))
+            .save(pWriter, resource("crafting/carbide_cutting_tool"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.DRILL_BIT.get())
+            .pattern("T")
+            .pattern("S")
+            .define('T', Eln2Ingredients.TUNGSTEN_CARBIDE.get())
+            .define('S', Eln2Ingredients.STEEL_SHAFT.get())
+            .unlockedBy("has_tungsten_carbide", has(Eln2Ingredients.TUNGSTEN_CARBIDE.get()))
+            .save(pWriter, resource("crafting/drill_bit"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.DRILL_HEAD.get())
+            .pattern(" G ")
+            .pattern("BBB")
+            .pattern(" D ")
+            .define('G', Eln2Ingredients.STEEL_GEAR.get())
+            .define('B', Eln2Ingredients.DRILL_BIT.get())
+            .define('D', Items.DIAMOND)
+            .unlockedBy("has_drill_bit", has(Eln2Ingredients.DRILL_BIT.get()))
+            .save(pWriter, resource("crafting/drill_head"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.UNSEALED_CATHODE_RAY_TUBE.get())
+            .pattern("EGE")
+            .pattern("KFK")
+            .pattern(" P ")
+            .define('E', Eln2Ingredients.GLASS_ENVELOPE.get())
+            .define('G', Items.GLOWSTONE_DUST)
+            .define('K', Eln2Ingredients.COPPER_COIL.get())
+            .define('F', Eln2Ingredients.TUNGSTEN_FILAMENT.get())
+            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .unlockedBy("has_glass_envelope", has(Eln2Ingredients.GLASS_ENVELOPE.get()))
+            .save(pWriter, resource("crafting/unsealed_cathode_ray_tube"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.UNSEALED_NIXIE_TUBE.get())
+            .pattern(" E ")
+            .pattern("ICI")
+            .define('E', Eln2Ingredients.GLASS_ENVELOPE.get())
+            .define('I', Eln2Ingredients.IRON_WIRE.get())
+            .define('C', Eln2Ingredients.COPPER_WIRE.get())
+            .unlockedBy("has_glass_envelope", has(Eln2Ingredients.GLASS_ENVELOPE.get()))
+            .save(pWriter, resource("crafting/unsealed_nixie_tube"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.HIGH_VOLTAGE_COIL.get())
+            .pattern("WRW")
+            .pattern("WBW")
+            .define('W', Eln2Ingredients.ENAMELED_COPPER_WIRE.get())
+            .define('R', Eln2Ingredients.COPPER_ROD.get())
+            .define('B', Eln2Ingredients.BAKELITE.get())
+            .unlockedBy("has_bakelite", has(Eln2Ingredients.BAKELITE.get()))
+            .save(pWriter, resource("crafting/high_voltage_coil"))
+
+        DirectSimpleProcessingRecipeBuilder(Eln2Processing.VACUUM_SEALING_RECIPE)
+            .withInput(Eln2Ingredients.UNSEALED_CATHODE_RAY_TUBE.get())
+            .withOutput(Eln2Ingredients.CATHODE_RAY_TUBE.get())
+            .withDuration(60.0)
+            .unlockedBy("has_unsealed_cathode_ray_tube", has(Eln2Ingredients.UNSEALED_CATHODE_RAY_TUBE.get()))
+            .save(pWriter, resource("vacuum_sealing/cathode_ray_tube"))
+
+        DirectSimpleProcessingRecipeBuilder(Eln2Processing.VACUUM_SEALING_RECIPE)
+            .withInput(Eln2Ingredients.UNSEALED_NIXIE_TUBE.get())
+            .withOutput(Eln2Ingredients.NIXIE_TUBE.get())
+            .withDuration(60.0)
+            .unlockedBy("has_unsealed_nixie_tube", has(Eln2Ingredients.UNSEALED_NIXIE_TUBE.get()))
+            .save(pWriter, resource("vacuum_sealing/nixie_tube"))
+
+        AlloyingRecipe.Builder(Eln2Processing.ALLOYING_RECIPE)
+            .withInput(Eln2WeightedItemIngredient(Ingredient.of(Eln2ConventionTags.INGOT_TIN)), 3)
+            .withInput(Eln2WeightedItemIngredient(Ingredient.of(Eln2ConventionTags.INGOT_LEAD)), 2)
+            .withOutput(ItemStack(Eln2Ingredients.SOLDER.get(), 5))
+            .withDuration(400)
+            .unlockedBy("has_tin", has(Eln2ConventionTags.INGOT_TIN))
+            .save(pWriter, resource("alloying/solder"))
+    }
+
     private fun buildArcSmeltingRecipes(pWriter: Consumer<FinishedRecipe?>) {
         fun arcSmelting(name: String, duration: Int, output: ItemStack, vararg inputs: Pair<Ingredient, Int>) {
             val builder = AlloyingRecipe.Builder(Eln2Processing.ARC_SMELTING_RECIPE)
@@ -2832,6 +2924,12 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             "calcium_carbide", 300, ItemStack(Eln2Ingredients.CALCIUM_CARBIDE.get(), 8),
             Ingredient.of(Items.CALCITE, Items.DRIPSTONE_BLOCK) to 8,
             Ingredient.of(Eln2Ingredients.COKE.get(), Eln2Ingredients.COKE_DUST.get()) to 4
+        )
+
+        arcSmelting(
+            "tungsten_carbide", 400, ItemStack(Eln2Ingredients.TUNGSTEN_CARBIDE.get(), 2),
+            Ingredient.of(Eln2Ingredients.TUNGSTEN_TRIOXIDE_DUST.get()) to 2,
+            Ingredient.of(Eln2Ingredients.COKE.get(), Eln2Ingredients.COKE_DUST.get()) to 1
         )
 
         arcSmelting(
@@ -3069,6 +3167,7 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
 
         buildArcSmeltingRecipes(pWriter)
         buildSteelPartRecipes(pWriter)
+        buildElectronicsRecipes(pWriter)
         buildWeldingRecipes(pWriter)
         buildReactingRecipes(pWriter)
 

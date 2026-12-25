@@ -2,25 +2,29 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
+    "B": {
+      "item": "eln2:bakelite"
+    },
     "C": {
       "item": "eln2:primitive_circuit"
     },
-    "D": {
-      "item": "minecraft:diamond"
+    "G": {
+      "item": "eln2:steel_gear"
     },
-    "I": {
-      "item": "minecraft:iron_ingot"
+    "L": {
+      "item": "eln2:lead_acid_power_cell"
     },
     "M": {
       "item": "eln2:brushed_dc_motor"
     },
-    "P": {
-      "item": "eln2:power_grid_copper_cable"
+    "T": {
+      "item": "eln2:drill_bit"
     }
   },
   "pattern": [
-    "DII",
-    "MCP"
+    "TGM",
+    "BCB",
+    " L "
   ],
   "result": {
     "item": "eln2:drill"

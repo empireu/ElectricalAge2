@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/circuit",
+  "criteria": {
+    "has_control_unit": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:control_unit"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.control_unit.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:control_unit"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.control_unit.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_control_unit"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -3,28 +3,28 @@
   "category": "misc",
   "key": {
     "C": {
-      "item": "eln2:copper_coil"
-    },
-    "E": {
       "item": "eln2:primitive_circuit"
     },
     "F": {
       "item": "eln2:machine_frame"
     },
+    "H": {
+      "item": "eln2:high_voltage_coil"
+    },
     "K": {
       "item": "eln2:capacitor"
     },
     "P": {
-      "tag": "forge:plates/iron"
+      "tag": "forge:plates/copper"
     },
-    "W": {
-      "item": "eln2:enameled_copper_wire"
+    "V": {
+      "item": "eln2:vacuum_tube"
     }
   },
   "pattern": [
-    "PPP",
-    "WCW",
-    "KFE"
+    "PVP",
+    "HFH",
+    "KCK"
   ],
   "result": {
     "item": "eln2:tesla_coil"

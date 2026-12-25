@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_machine_frame": {
+    "has_glass_envelope": {
       "conditions": {
         "items": [
           {
             "items": [
-              "eln2:machine_frame"
+              "eln2:glass_envelope"
             ]
           }
         ]
@@ -15,20 +15,20 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "eln2:crafting/assembler"
+        "recipe": "eln2:crafting/unsealed_nixie_tube"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
   },
   "requirements": [
     [
-      "has_machine_frame",
+      "has_glass_envelope",
       "has_the_recipe"
     ]
   ],
   "rewards": {
     "recipes": [
-      "eln2:crafting/assembler"
+      "eln2:crafting/unsealed_nixie_tube"
     ]
   },
   "sends_telemetry_event": false

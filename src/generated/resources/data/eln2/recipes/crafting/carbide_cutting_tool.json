@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": {
+      "item": "eln2:steel_cutting_tool"
+    },
+    "T": {
+      "item": "eln2:tungsten_carbide"
+    }
+  },
+  "pattern": [
+    "T",
+    "S"
+  ],
+  "result": {
+    "item": "eln2:carbide_cutting_tool"
+  },
+  "show_notification": true
+}

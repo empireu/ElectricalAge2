@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "eln2:bakelite"
+    },
+    "R": {
+      "item": "eln2:copper_rod"
+    },
+    "W": {
+      "item": "eln2:enameled_copper_wire"
+    }
+  },
+  "pattern": [
+    "WRW",
+    "WBW"
+  ],
+  "result": {
+    "item": "eln2:high_voltage_coil"
+  },
+  "show_notification": true
+}

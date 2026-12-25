@@ -18,7 +18,7 @@ enum class HandbookChapter(val id: String, val pageCount: Int) {
     Heat("heat", 2),
     Metals("metals", 5),
     Signals("signals", 3),
-    Factory("factory", 3),
+    Factory("factory", 4),
     Chemistry("chemistry", 4),
     Oil("oil", 7),
     Vehicles("vehicles", 4),

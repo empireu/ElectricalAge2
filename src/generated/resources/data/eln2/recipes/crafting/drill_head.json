@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "eln2:drill_bit"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "G": {
+      "item": "eln2:steel_gear"
+    }
+  },
+  "pattern": [
+    " G ",
+    "BBB",
+    " D "
+  ],
+  "result": {
+    "item": "eln2:drill_head"
+  },
+  "show_notification": true
+}

@@ -2,24 +2,24 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "G": {
-      "tag": "forge:glue"
+    "C": {
+      "tag": "forge:plates/copper"
     },
     "P": {
-      "item": "eln2:copper_plate"
+      "item": "minecraft:paper"
     },
     "R": {
-      "item": "eln2:rubber_wood_panel"
+      "item": "eln2:phenolic_resin"
     }
   },
   "pattern": [
-    "R",
-    "G",
-    "P"
+    "PCP",
+    "R R",
+    "PCP"
   ],
   "result": {
     "count": 4,
-    "item": "eln2:raw_circuit_board"
+    "item": "eln2:uncured_circuit_board"
   },
   "show_notification": true
 }

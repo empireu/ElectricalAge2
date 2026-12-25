@@ -182,13 +182,18 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         val circuit = obtain("circuit", filament, item("primitive_circuit"))
 
         obtain("controller", circuit, item("signal_pid"))
-        obtain("arc_furnace", circuit, item("arc_furnace"))
+
+        val controlUnit = obtain("control_unit", circuit, item("control_unit"))
+        val arcFurnace = obtain("arc_furnace", controlUnit, item("arc_furnace"))
+
+        obtain("tungsten_carbide", arcFurnace, item("tungsten_carbide"))
+
         val instruments = obtain("redstone_signals", circuit, item("redstone_receiver"), item("redstone_emitter"))
 
         obtain("nixie_display", instruments, item("nixie_display"))
         obtain("signal_radio", instruments, item("radio_transmitter"), item("radio_receiver"))
-        obtain("mining_rig", circuit, item("mining_rig"))
-        obtain("assembler", circuit, item("assembler"))
+        obtain("mining_rig", controlUnit, item("mining_rig"))
+        obtain("assembler", controlUnit, item("assembler"))
         obtain("tesla_coil", circuit, item("tesla_coil"))
 
         reach(

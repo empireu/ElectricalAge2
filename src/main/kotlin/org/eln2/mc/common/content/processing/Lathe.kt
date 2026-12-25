@@ -5,6 +5,7 @@ import dev.engine_room.flywheel.api.visualization.VisualizationContext
 import dev.engine_room.flywheel.lib.instance.InstanceTypes
 import dev.engine_room.flywheel.lib.instance.TransformedInstance
 import dev.engine_room.flywheel.lib.model.baked.PartialModel
+import net.minecraft.ChatFormatting
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.core.BlockPos
 import net.minecraft.core.particles.BlockParticleOption
@@ -13,7 +14,11 @@ import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.sounds.SoundEvent
 import net.minecraft.world.entity.player.Inventory
+import net.minecraft.world.item.Item
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.item.crafting.RecipeType
+import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
@@ -37,6 +42,25 @@ import org.eln2.mc.common.recipes.foundation.CATALYST_SLOT
 import org.eln2.mc.common.recipes.foundation.CatalyzedSimpleProcessingRecipe
 import org.eln2.mc.common.recipes.foundation.INPUT_SLOT
 import java.util.function.Consumer
+
+/**
+ * Cuts [speed] times as fast as a steel tool in a lathe.
+ * */
+class CuttingToolItem(val speed: Double) : Item(Properties().stacksTo(1)) {
+    override fun appendHoverText(
+        pStack: ItemStack,
+        pLevel: Level?,
+        pTooltipComponents: MutableList<Component>,
+        pIsAdvanced: TooltipFlag
+    ) {
+        super.appendHoverText(pStack, pLevel, pTooltipComponents, pIsAdvanced)
+
+        pTooltipComponents.add(
+            Component.translatable("tooltip.$MODID.cutting_tool.speed", (speed * 100.0).toInt())
+                .withStyle(ChatFormatting.GRAY)
+        )
+    }
+}
 
 class LatheBlock<C : ProcessingCell>(cell: RegistryObject<CellProvider<C>>) :
     ProcessingMachineBlock<C, LatheBlockEntity<C>>(cell) {
@@ -78,6 +102,15 @@ class LatheBlockEntity<C : ProcessingCell>(pPos: BlockPos, pState: BlockState) :
 
         cell.loadPower = Quantity(250.0, WATT)
         cell.thermalFactor = 0.06
+        wrapper = ToolWrapper()
+    }
+
+    private inner class ToolWrapper : RecipeWrapper(cell, 1.0, Int.MAX_VALUE) {
+        override val processingSpeed: Double
+            get() = super.processingSpeed * toolSpeed
+
+        private val toolSpeed: Double
+            get() = (inventoryHandler.getStackInSlot(CATALYST_SLOT).item as? CuttingToolItem)?.speed ?: 1.0
     }
 
     @ServerOnly

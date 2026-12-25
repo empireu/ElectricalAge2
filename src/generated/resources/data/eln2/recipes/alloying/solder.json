@@ -1,0 +1,32 @@
+{
+  "type": "eln2:alloying",
+  "duration": 400,
+  "inputItems": [
+    {
+      "options": [
+        {
+          "ingredient": {
+            "tag": "forge:ingots/tin"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 3
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "tag": "forge:ingots/lead"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 2
+    }
+  ],
+  "result": {
+    "count": 5,
+    "item": "eln2:solder"
+  }
+}

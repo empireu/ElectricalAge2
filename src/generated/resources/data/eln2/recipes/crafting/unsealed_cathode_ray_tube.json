@@ -2,32 +2,29 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": {
-      "item": "eln2:primitive_circuit"
+    "E": {
+      "item": "eln2:glass_envelope"
     },
     "F": {
-      "item": "eln2:machine_frame"
+      "item": "eln2:tungsten_filament"
+    },
+    "G": {
+      "item": "minecraft:glowstone_dust"
     },
     "K": {
       "item": "eln2:copper_coil"
     },
-    "M": {
-      "item": "eln2:iron_shaft"
-    },
     "P": {
       "tag": "forge:plates/iron"
-    },
-    "T": {
-      "item": "minecraft:crafting_table"
     }
   },
   "pattern": [
-    "PCP",
-    "MTM",
-    "KFK"
+    "EGE",
+    "KFK",
+    " P "
   ],
   "result": {
-    "item": "eln2:assembler"
+    "item": "eln2:unsealed_cathode_ray_tube"
   },
   "show_notification": true
 }

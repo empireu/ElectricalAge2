@@ -3,7 +3,10 @@
   "category": "misc",
   "key": {
     "C": {
-      "item": "eln2:primitive_circuit"
+      "item": "eln2:control_unit"
+    },
+    "D": {
+      "item": "eln2:diode"
     },
     "H": {
       "item": "minecraft:chest"
@@ -19,9 +22,9 @@
     }
   },
   "pattern": [
-    "WPW",
-    "MHC",
-    "PPP"
+    "WHW",
+    "DCD",
+    "PMP"
   ],
   "result": {
     "item": "eln2:power_cell_charger"

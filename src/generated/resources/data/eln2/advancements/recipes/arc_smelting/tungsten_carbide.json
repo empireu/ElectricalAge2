@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_rubber_wood_panel": {
+    "has_arc_furnace": {
       "conditions": {
         "items": [
           {
             "items": [
-              "eln2:rubber_wood_panel"
+              "eln2:arc_furnace"
             ]
           }
         ]
@@ -15,21 +15,21 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "eln2:crafting/raw_circuit_board"
+        "recipe": "eln2:arc_smelting/tungsten_carbide"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
   },
   "requirements": [
     [
-      "has_rubber_wood_panel",
+      "has_arc_furnace",
       "has_the_recipe"
     ]
   ],
   "rewards": {
     "recipes": [
-      "eln2:crafting/raw_circuit_board"
+      "eln2:arc_smelting/tungsten_carbide"
     ]
   },
-  "sends_telemetry_event": false
+  "sends_telemetry_event": true
 }

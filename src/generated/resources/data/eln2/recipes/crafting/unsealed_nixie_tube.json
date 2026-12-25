@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "eln2:copper_wire"
+    },
+    "E": {
+      "item": "eln2:glass_envelope"
+    },
+    "I": {
+      "item": "eln2:iron_wire"
+    }
+  },
+  "pattern": [
+    " E ",
+    "ICI"
+  ],
+  "result": {
+    "item": "eln2:unsealed_nixie_tube"
+  },
+  "show_notification": true
+}

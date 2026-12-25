@@ -503,6 +503,292 @@ def armor_plate():
     ], **STEEL_PIXELS, R="2a2a2d", r="4a4a50")
 
 
+@part_icon("uncured_circuit_board")
+def uncured_circuit_board():
+    return pixels([
+        "................",
+        ".kkkkkkkkkkkkkk.",
+        "kPPPPPPPPPPPPPPk",
+        "kPbaaPPPbaPPbaPk",
+        "kPaPPPPPPaPPPaPk",
+        "kPaPbaPPPaaaPaPk",
+        "kPPPPaPPPPPaPPPk",
+        "kPbaPaaaaPPaaaPk",
+        "kPPaPPPPaPPPPPPk",
+        "kPPaaaPPaaaPbaPk",
+        "kPPPPaPPPPaPaPPk",
+        "kPbPPaaaPPaaaPPk",
+        "kPaaPPPaPPPPPPPk",
+        "kPPPPPPPPPPPPPPk",
+        "kQQQQQQQQQQQQQQk",
+        ".kkkkkkkkkkkkkk.",
+    ], k="4a2f10", P="dcb673", Q="a87c3c", a="c4673a", b="ee9c64")
+
+
+@part_icon("solder")
+def solder():
+    return pixels([
+        "................",
+        "...kkkkkkkkkk...",
+        "..kppqqqqqqrrk..",
+        "..kkkkkkkkkkkk..",
+        "....kHHLLMMk....",
+        "....kDDkDDDk....",
+        "....kHHLLMMk....",
+        "....kDDDkDDk....",
+        "....kHHLLMMk....",
+        "....kDDkDDDk....",
+        "....kHHLLMMkk...",
+        "..kkkkkkkkkkkHk.",
+        "..kppqqqqqqrrkLk",
+        "...kkkkkkkkkkkLk",
+        ".............kk.",
+        "................",
+    ], k="1f2430", D="6f757e", M="979da5", L="c0c6cb", H="f4f6f7", p="7fa8dc", q="4a78b8", r="2f5690")
+
+
+@part_icon("control_unit")
+def control_unit():
+    return pixels([
+        "................",
+        ".kkkkkkkkkkkkkk.",
+        "kHHHHHHHHHHHHHLk",
+        "kHkkkkkkkkLLLLMk",
+        "kHkgggGggkLRrLMk",
+        "kHkgGGgGgkLLLLMk",
+        "kHkGggggGkLYyLMk",
+        "kHkggggggkLLLLMk",
+        "kHkkkkkkkkLkkLMk",
+        "kHLLLLLLLLLkkLMk",
+        "kLkkLkkLkkLLLLMk",
+        "kLkkLkkLkkLLLMDk",
+        "kMMMMMMMMMMMMDDk",
+        ".kkkkkkkkkkkkkk.",
+        "..kYk.kYk.kYk...",
+        "..kkk.kkk.kkk...",
+    ], **STEEL_PIXELS, g="0f3a22", G="5fe08a", r="8c1f1a", R="f0604a", y="9a7124", Y="f7dd86")
+
+
+@part_icon("servo_actuator")
+def servo_actuator():
+    return pixels([
+        ".....kkkkkk.....",
+        "....kHkLLkMk....",
+        "....kkkMMkkk....",
+        ".....kHLMDk.....",
+        "......kLMk......",
+        "..kkkkkkkkkkkk..",
+        ".khhccccccccbbk.",
+        ".khcccccccccbak.",
+        "kkkkkkkkkkkkkkkk",
+        "kHkLLLLLLLLLLkMk",
+        "kkkkkkkkkkkkkkkk",
+        ".khcbbbbbbbbbak.",
+        ".kcbbbbbbbbbaak.",
+        ".kkkkkkkkkkkkkk.",
+        "....r..y..w.....",
+        "....r..y..w.....",
+    ], **STEEL_PIXELS, a="1c3763", b="2f5690", c="4a78b8", h="8fb6e6", r="c93a30", y="e8c45c", w="d8d8d8")
+
+
+@part_icon("tungsten_carbide")
+def tungsten_carbide():
+    return pixels([
+        "................",
+        ".......kk.......",
+        "......kHHk......",
+        ".....kHLLMk.....",
+        "....kHLLLLMk....",
+        "...kHLLLLLLMk...",
+        "..kHLLkkkkLLMk..",
+        ".kHLLkBBBBkLLMk.",
+        ".kLLLkBBBBkMMDk.",
+        ".kkLLLkkkkMMDkk.",
+        ".kDkLLLLMMMDkDk.",
+        "..kDkLLMMMDkDk..",
+        "...kDkLMMDkDk...",
+        "....kDkMDkDk....",
+        ".....kDkkDk.....",
+        "......kkkk......",
+    ], k="131418", D="34353c", M="565861", L="7b7e89", H="b9bcc6", B="0a0b0d")
+
+
+@part_icon("carbide_cutting_tool")
+def carbide_cutting_tool():
+    return pixels([
+        "...........kkkk.",
+        "..........kWXXYk",
+        ".........kkXXYYk",
+        "........kHLkYYk.",
+        ".......kHLLMkk..",
+        "......kHLLMDk...",
+        ".....kkLLMDk....",
+        "....oakkMDk.....",
+        "...oabckkk......",
+        "..oabco.........",
+        ".oabco..........",
+        "oabco...........",
+        "obco............",
+        "ooo.............",
+        "................",
+        "................",
+    ], **STEEL_PIXELS, a="dcb27b", b="9a6a3d", c="754b29", o="2a180b", W="fff0a6", X="e8c45c", Y="9a7124")
+
+
+@part_icon("drill_bit")
+def drill_bit():
+    return pixels([
+        ".......kk.......",
+        "......kHMk......",
+        ".....kHLkMk.....",
+        ".....kLkHMk.....",
+        ".....kkHLMk.....",
+        ".....kHLkDk.....",
+        ".....kLkHMk.....",
+        ".....kkHLMk.....",
+        ".....kHLkDk.....",
+        ".....kLkHMk.....",
+        ".....kkHLMk.....",
+        ".....kkkkkk.....",
+        ".....kHLMDk.....",
+        ".....kHLMDk.....",
+        ".....kHLMDk.....",
+        ".....kkkkkk.....",
+    ], **STEEL_PIXELS)
+
+
+@part_icon("drill_head")
+def drill_head():
+    return pixels([
+        ".....kkkkkk.....",
+        ".....kHLMDk.....",
+        "....kkkkkkkk....",
+        "...kHLLLLMMDk...",
+        "..kHLLLLLLMMDk..",
+        ".kkkkkkkkkkkkkk.",
+        ".kHLMkkHLMkHLDk.",
+        "kdLLMkdLLMkdLMDk",
+        "kHLLMkHLLMkHLMDk",
+        "kdLMMkdLMMkdMMDk",
+        "kHLMDkHLMDkHMDDk",
+        "kdMMDkdMMDkdMDDk",
+        ".kLDkkkLDkkkLDk.",
+        "..kdk..kdk..kdk.",
+        "...k....k....k..",
+        "................",
+    ], **STEEL_PIXELS, d="8fe8e0")
+
+
+@part_icon("cathode_ray_tube")
+def cathode_ray_tube():
+    return pixels([
+        "................",
+        "..........kkkk..",
+        ".........khsGFk.",
+        "........khgsGFk.",
+        ".......khggsGFk.",
+        ".kkkkkkhgggsGGk.",
+        "kCckhhhggggsGGk.",
+        "kCckgyyygggsGGk.",
+        "kCckgyyygggsGGk.",
+        "kCckggggggssGGk.",
+        ".kkkkkkggggsGGk.",
+        ".......kggssGGk.",
+        "........kgssGGk.",
+        ".........kssGGk.",
+        "..........kkkk..",
+        "................",
+    ], k="223038", g="95b4c2", h="daebf0", s="6d8b9b", G="3fbf68", F="a6f7b6", c="9a7124", C="e8c45c", y="ffb347")
+
+
+@part_icon("unsealed_cathode_ray_tube")
+def unsealed_cathode_ray_tube():
+    return pixels([
+        "................",
+        "..........kkkk..",
+        ".........khsGFk.",
+        "........khgsGFk.",
+        ".......khggsGFk.",
+        ".kkkkkkhgggsGGk.",
+        "kCckhhhggggsGGk.",
+        "kCckgyyygggsGGk.",
+        "kCckgyyygggsGGk.",
+        "kCckggggggssGGk.",
+        ".kkkkkkggggsGGk.",
+        "......kkggssGGk.",
+        "......kskgssGGk.",
+        "......kskkssGGk.",
+        "......kk..kkkk..",
+        "................",
+    ], k="223038", g="95b4c2", h="daebf0", s="6d8b9b", G="7f9488", F="aebfb4", c="9a7124", C="e8c45c", y="5f5148")
+
+
+@part_icon("nixie_tube")
+def nixie_tube():
+    return pixels([
+        ".......kk.......",
+        ".....kkwgkk.....",
+        "....kwggggGk....",
+        "...kwgggggGGk...",
+        "...kwgOOOOgGk...",
+        "...kwgOggggGk...",
+        "...kwgOOOggGk...",
+        "...kwggggOgGk...",
+        "...kwggggOgGk...",
+        "...kwgOOOggGk...",
+        "...kwgggggGGk...",
+        "...kkkkkkkkkk...",
+        "...kHLLLLMMDk...",
+        "...kkkkkkkkkk...",
+        "....y..yy..y....",
+        "....y..yy..y....",
+    ], **STEEL_PIXELS, w="daebf0", g="5c4a48", G="7d6a66", O="ff8a2a", o="c94f10", y="e8c45c")
+
+
+@part_icon("unsealed_nixie_tube")
+def unsealed_nixie_tube():
+    return pixels([
+        "......k..k......",
+        ".....kkwgkk.....",
+        "....kwggggGk....",
+        "...kwgggggGGk...",
+        "...kwgOOOOgGk...",
+        "...kwgOggggGk...",
+        "...kwgOOOggGk...",
+        "...kwggggOgGk...",
+        "...kwggggOgGk...",
+        "...kwgOOOggGk...",
+        "...kwgggggGGk...",
+        "...kkkkkkkkkk...",
+        "...kHLLLLMMDk...",
+        "...kkkkkkkkkk...",
+        "....y..yy..y....",
+        "....y..yy..y....",
+    ], **STEEL_PIXELS, w="daebf0", g="95b4c2", G="6d8b9b", O="5f5a58", o="7f8c90", y="e8c45c")
+
+
+@part_icon("high_voltage_coil")
+def high_voltage_coil():
+    return pixels([
+        "......kkkk......",
+        "......khdk......",
+        "...kkkkkkkkkk...",
+        "...kBbbbbbbak...",
+        "....kkkkkkkk....",
+        "....kwhccddk....",
+        "....kddddddk....",
+        "....kwhccddk....",
+        "....kddddddk....",
+        "....kwhccddk....",
+        "....kddddddk....",
+        "....kwhccddk....",
+        "....kkkkkkkk....",
+        "...kBbbbbbbak...",
+        "...kkkkkkkkkk...",
+        "................",
+    ], k="2a0f08", d="8e3c20", c="c4673a", h="ee9c64", w="ffcf9e", a="35150c", b="532416", B="a35f45")
+
+
 @part_icon("laminated_core")
 def laminated_core():
     return pixels([

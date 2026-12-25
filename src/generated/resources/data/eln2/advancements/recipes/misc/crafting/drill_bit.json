@@ -3,16 +3,16 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "eln2:crafting/steam_turbine"
+        "recipe": "eln2:crafting/drill_bit"
       },
       "trigger": "minecraft:recipe_unlocked"
     },
-    "has_turbine_rotor": {
+    "has_tungsten_carbide": {
       "conditions": {
         "items": [
           {
             "items": [
-              "eln2:turbine_rotor"
+              "eln2:tungsten_carbide"
             ]
           }
         ]
@@ -22,13 +22,13 @@
   },
   "requirements": [
     [
-      "has_turbine_rotor",
+      "has_tungsten_carbide",
       "has_the_recipe"
     ]
   ],
   "rewards": {
     "recipes": [
-      "eln2:crafting/steam_turbine"
+      "eln2:crafting/drill_bit"
     ]
   },
   "sends_telemetry_event": false
