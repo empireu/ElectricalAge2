@@ -30,21 +30,21 @@
           "type": "steps",
           "title": "Wiring Rules",
           "items": [
-            "**Match the voltage:** Large ELN2 machines are built for `240 V` and usually blow up above `600 V`.",
-            "**Watch the current:** Power equals **Volts x Amps**. Pulling `24 kW` at `240 V` draws `100 A`. Pulling the same `24 kW` at `60 V` draws `400 A` and turns your wire into a toaster.",
-            "**Always fuse heavy feeders:** Put a [Fuse Panel](protection_and_switching) near your generator so a cheap fuse pops instead of melting fifty blocks of copper cable."
+            "**Match the voltage:** Heavy industrial loads work on `240 V` and usually break above `600 V`, while Brushed DC workshop boxes run on `50 V`.",
+            "**Watch the current:** Power equals **Volts x Amps**. Pulling `24 kW` at `240 V` draws `100 A`. Pulling the same `24 kW` at `60 V` draws `400 A` and overheats your wire.",
+            "**Always fuse heavy feeders:** Put a [Fuse Panel](protection_and_switching) near your generator so a cheap fuse pops instead of burning out a long cable run."
           ]
         },
         {
           "type": "plot",
           "id": "cable_power_loss",
-          "caption": "Doubling line voltage cuts current in half and cuts cable heat loss (I^2 R) to one quarter."
+          "caption": "Cable heat loss (I^2 R) for a 24 kW load over a 0.05 ohm line: 2.0 kW at 120 V drops to 0.5 kW at 240 V."
         },
         {
           "type": "callout",
           "kind": "warning",
-          "title": "Overloaded Cables Catch Fire and Melt",
-          "text": "Every wire has electrical resistance. If current gets too high, cables glow red-hot, smoke, and vaporize completely."
+          "title": "Overloaded Cables Smoke and Burn Out",
+          "text": "Every wire has electrical resistance. If current gets too high, surface wires overheat past `150 C`, smoke, and burn out."
         },
         {
           "type": "related",
@@ -183,7 +183,7 @@
       "id": "batteries_and_converters",
       "title": "Batteries, Solar & DC-DC Converters",
       "subtitle": "Store backup power, harvest sunlight, and match voltages",
-      "summary": "12 V Lead-Acid Batteries for backup storage, Photovoltaic Panels for silent solar power, and DC-DC Converters to step voltage up or down.",
+      "summary": "Backup energy storage, solar panels, and DC-DC voltage conversion for ELN2 grids.",
       "icon": "lead_acid_battery_12v",
       "items": [
         "lead_acid_battery_12v",
@@ -196,14 +196,14 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "When a generator trips or the wind dies down, batteries keep critical loads alive. Put a battery bank behind your [Crystal Puller](crystal_puller) so a two-second power dip never ruins a silicon boule."
+          "text": "When a generator trips or the wind dies down, batteries keep critical loads alive. Put a battery bank behind your [Crystal Puller](crystal_puller) so a brief power dip does not ruin a silicon boule."
         },
         {
           "type": "bullets",
           "items": [
-            "**12 V Lead-Acid Battery:** Wire batteries in **series** (`+` to `-`) to add their voltages together (for example, 20 batteries in series make `240 V`), or in **parallel** to add capacity and current.",
-            "**Photovoltaic Panel:** Converts daylight straight into electricity (`32 V` open-circuit). Connect several in series or through a DC-DC converter to charge a battery bank. Add a [Diode](protection_and_switching) so batteries do not drain at night.",
-            "**DC-DC Converter:** Steps voltage up or down cleanly. Use the [Screwdriver](hand_tools) to set its target ratio or output voltage."
+            "**12 V Lead-Acid Battery:** Polarity is **Front** (`+`) and **Back** (`-`). Wire batteries in **series** (`+` to `-`) to add voltages (20 in series make `240 V`), or in **parallel** to add capacity and current.",
+            "**Photovoltaic Panel:** Converts daylight into electricity (`32 V` open-circuit). Connect several in series or through a DC-DC converter to charge a battery bank. Add a [Diode](protection_and_switching) so batteries do not drain at night.",
+            "**DC-DC Converter:** Steps voltage up or down. The Primitive DC-DC Converter has four separate power-grid terminals (input `+/-` and output `+/-` on opposite sides). Use a [Screwdriver](hand_tools) to set its output voltage (`5` to `300 V`)."
           ]
         },
         {

@@ -4,9 +4,11 @@ import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import com.mojang.blaze3d.vertex.Tesselator
 import com.mojang.blaze3d.vertex.VertexFormat
+import net.minecraft.ChatFormatting
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.renderer.GameRenderer
+import net.minecraft.network.chat.Component
 import org.joml.Matrix4f
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -46,7 +48,6 @@ object HandbookTheme {
     const val ACCENT = 0xFF26547C.toInt()
     const val ACCENT_HOVER = 0xFF1B3F60.toInt()
     const val ACCENT_SOFT = 0xFFE4EDF5.toInt()
-    const val ACCENT_BORDER = 0xFF9AB6CF.toInt()
 
     const val BUTTON_BG = 0xFFF3F1EA.toInt()
     const val BUTTON_HOVER = 0xFFE4EDF5.toInt()
@@ -359,6 +360,21 @@ object HandbookGraphics {
         buffer.vertex(matrix, x2, y2, 0.0f).color(r, g, b, a).endVertex()
         tesselator.end()
         RenderSystem.disableBlend()
+    }
+
+    fun trimBoldToWidth(font: Font, text: String, maxWidth: Int): String {
+        if (maxWidth <= 8 || font.width(Component.literal(text).withStyle(ChatFormatting.BOLD)) <= maxWidth) {
+            return text
+        }
+
+        val ellipsis = "..."
+        var end = text.length
+
+        while (end > 1 && font.width(Component.literal(text.substring(0, end) + ellipsis).withStyle(ChatFormatting.BOLD)) > maxWidth) {
+            end--
+        }
+
+        return text.substring(0, end) + ellipsis
     }
 
     fun clampColorAlpha(color: Int, alphaFraction: Float): Int {

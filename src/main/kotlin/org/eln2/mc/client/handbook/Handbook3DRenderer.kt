@@ -280,9 +280,23 @@ object Handbook3DRenderer {
         Lighting.setupForFlatItems()
         graphics.disableScissor()
 
+        val normalRotation = Matrix4f()
+            .rotateX(Math.toRadians(state.pitch.toDouble()).toFloat())
+            .rotateY(Math.toRadians(state.yaw.toDouble()).toFloat())
         val projected = ArrayList<ProjectedCallout>(scene.callouts.size)
 
         for (callout in scene.callouts) {
+            val normal = callout.normal
+
+            if (normal != null) {
+                val rotatedNormal = Vector3f(normal)
+                normalRotation.transformDirection(rotatedNormal)
+
+                if (rotatedNormal.z <= 0.08f) {
+                    continue
+                }
+            }
+
             val point = Vector3f(callout.x, callout.y, callout.z)
             worldToScreen.transformPosition(point)
             projected.add(ProjectedCallout(callout, point.x, point.y, point.z))
@@ -507,9 +521,10 @@ object Handbook3DRenderer {
             HandbookGraphics.drawFilledCircle(graphics, pinX, pinY, 3.2f, HandbookTheme.PAPER_CARD)
             HandbookGraphics.drawFilledCircle(graphics, pinX, pinY, 2.2f, entry.callout.domain.color)
 
-            val hovered = mouseX >= badgeX && mouseX < badgeX + badgeWidth &&
-                mouseY >= badgeY && mouseY < badgeY + badgeHeight ||
-                (mouseX - pinX) * (mouseX - pinX) + (mouseY - pinY) * (mouseY - pinY) <= 25.0f
+            val insideBadge = mouseX >= badgeX && mouseX < badgeX + badgeWidth &&
+                mouseY >= badgeY && mouseY < badgeY + badgeHeight
+            val insidePin = (mouseX - pinX) * (mouseX - pinX) + (mouseY - pinY) * (mouseY - pinY) <= 25.0f
+            val hovered = insideBadge || insidePin
 
             val bg = if (hovered) {
                 HandbookTheme.VIEWPORT_TAG_HOVER

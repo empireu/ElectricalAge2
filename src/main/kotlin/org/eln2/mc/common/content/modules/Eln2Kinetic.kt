@@ -339,10 +339,10 @@ object Eln2Kinetic : ContentModule() {
     val INLINE_SHAFT_MAP = directionPoleMapPlanar(Base6Direction3d.Back, Base6Direction3d.Front)
     val INLINE_SHAFT_MASK = Base6Direction3d.Front + Base6Direction3d.Back
 
-    private fun flywheelCell(id: String, burstAngularVelocity: Quantity<AngularVelocity>) = cellMemoize(id) {
+    private fun flywheelOptions(burstAngularVelocity: Quantity<AngularVelocity>): FlywheelOptions {
         val mass = Quantity(1000.0, KILOGRAM)
 
-        val options = FlywheelOptions(
+        return FlywheelOptions(
             mass,
             Quantity(0.44, METER),
             NodeFrictionDescription(
@@ -355,19 +355,24 @@ object Eln2Kinetic : ContentModule() {
             ThermalMassDefinition(ChemicalElement.Iron.asMaterial, mass = mass),
             ConnectionParameters.DEFAULT
         )
+    }
 
+    val IRON_FLYWHEEL_OPTIONS = flywheelOptions(Quantity(50.0, REVOLUTION_PER_SECOND))
+    val STEEL_FLYWHEEL_OPTIONS = flywheelOptions(Quantity(95.0, REVOLUTION_PER_SECOND))
+
+    private fun flywheelCell(id: String, options: FlywheelOptions) = cellMemoize(id) {
         CellFactory {
             FlywheelCell(it, INLINE_SHAFT_MAP, options)
         }
     }
 
-    val IRON_FLYWHEEL_CELL = flywheelCell("iron_flywheel", Quantity(50.0, REVOLUTION_PER_SECOND))
+    val IRON_FLYWHEEL_CELL = flywheelCell("iron_flywheel", IRON_FLYWHEEL_OPTIONS)
 
     val IRON_FLYWHEEL_PART = partImmediateBB("iron_flywheel", 14.0, 15.0, 16.0) {
         FlywheelPart(it, IRON_FLYWHEEL_CELL, INLINE_SHAFT_MASK, FlwModels.IRON_FLYWHEEL_ROTOR)
     }
 
-    val STEEL_FLYWHEEL_CELL = flywheelCell("steel_flywheel", Quantity(95.0, REVOLUTION_PER_SECOND))
+    val STEEL_FLYWHEEL_CELL = flywheelCell("steel_flywheel", STEEL_FLYWHEEL_OPTIONS)
 
     val STEEL_FLYWHEEL_PART = partImmediateBB("steel_flywheel", 14.0, 15.0, 16.0) {
         FlywheelPart(it, STEEL_FLYWHEEL_CELL, INLINE_SHAFT_MASK, FlwModels.STEEL_FLYWHEEL_ROTOR)

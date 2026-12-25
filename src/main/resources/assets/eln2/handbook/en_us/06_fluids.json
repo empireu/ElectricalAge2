@@ -8,7 +8,7 @@
       "id": "pipes_and_tanks",
       "title": "Fluid Pipes, Valves & Tanks",
       "subtitle": "Moving liquids and gases reliably without bottlenecks",
-      "summary": "Pipes move 20 mB/s of liquid and 2000 mB/s of gas per connection. Install Extraction and Insertion Valves to set flow direction.",
+      "summary": "Fluid pipes automatically pull and push fluids; optional Extraction and Insertion Valves restrict flow direction.",
       "icon": "fluid_pipe",
       "items": [
         "fluid_pipe",
@@ -21,20 +21,21 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Fluid pipes carry both liquids and gases across your factory. By default, a pipe does not know which way you want fluid to move - install valves on pipe connections to control direction."
+          "text": "Fluid pipes carry liquids and gases across your factory. Default connections pull from and push into adjacent machines automatically; add valves only when you need to enforce one-way flow."
         },
         {
           "type": "schematic",
           "id": "pipe_network",
-          "caption": "Basic fluid line using an Extraction Valve at the source and an Insertion Valve at the destination."
+          "caption": "Fluid line with optional Extraction and Insertion Valves controlling flow direction."
         },
         {
           "type": "bullets",
           "items": [
-            "**Extraction Valve:** Pulls fluid OUT of a tank or machine into the pipe (`20 mB/s` for liquids, `2000 mB/s` for gases).",
-            "**Insertion Valve:** Pushes fluid from the pipe INTO a tank or machine.",
-            "**Iron Tank:** Stores liquids and gases cleanly, and supports right-clicking with buckets, chemical bottles, or [Oxygen Tanks](wearables) on top.",
-            "**Gas Vent:** Safely vents unwanted gases into the open air when a machine stalls from gas buildup (or burn combustible gases in a [Flare Stack](oil_and_gas_prospecting))."
+            "**Default Pipe Face:** Automatically pulls up to `20 mB/s` of liquid or `2000 mB/s` of gas (scaled by expansion factor) per source endpoint, and allows both pulling and pushing.",
+            "**Extraction Valve:** Blocks the pipe network from pushing fluid back into that machine face.",
+            "**Insertion Valve:** Blocks automatic extraction and direct machine push out of that face, making it input-only.",
+            "**Iron Tank:** Stores liquids and gases, and supports right-clicking with buckets, chemical bottles, or [Oxygen Tanks](wearables).",
+            "**Gas Vent:** Vents unwanted gases into the open air when a machine stalls from gas buildup (or burn combustible gases in a [Flare Stack](oil_and_gas_prospecting))."
           ]
         },
         {
@@ -69,27 +70,27 @@
       "id": "centrifugal_pump",
       "title": "Centrifugal Pump",
       "subtitle": "Lifts water from lakes and wells into tanks and boilers",
-      "summary": "Shaft-driven water pump that drops a suction hose up to 8 blocks down and pushes up to 400 mB/s of water.",
+      "summary": "Shaft-driven water pump that drops a suction hose up to 8 blocks down and delivers up to 20 mB/s of water.",
       "icon": "centrifugal_pump",
       "items": ["centrifugal_pump"],
       "keywords": ["pump", "water", "suction", "lift", "hose", "head", "boiler"],
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Stop hauling buckets to feed your boilers and condensers. Place a **Centrifugal Pump** above a water source and spin its front shaft to pump a steady stream of water directly into your pipes."
+          "text": "Place a **Centrifugal Pump** above a water source and spin its **front** shaft to lift water directly into your pipes. Rated flow is `20 mB/s` and drops as suction lift increases."
         },
         {
           "type": "model",
           "id": "centrifugal_pump",
-          "caption": "Centrifugal Pump. Its intake hose reaches down to water up to 8 blocks below."
+          "caption": "Centrifugal Pump. Intake hose drops down to water up to 8 blocks below; fluid exits on Top and Back."
         },
         {
           "type": "steps",
           "title": "Installing the Pump",
           "items": [
             "Place the pump directly above a water pool (within `8 blocks` vertically; keep the path below clear for its suction hose).",
-            "Connect a shaft to its **front** port (an early [Water Wheel](hand_crank_and_renewables) + gearbox or small motor works great).",
-            "Connect a [Fluid Pipe](pipes_and_tanks) to its outlet and run it to your [Iron Tank](pipes_and_tanks), [Steam Turbine](steam_turbine), or [Sprinkler](fertilizer_and_sprinkler)."
+            "Connect a shaft to its **front** port (rated `8 rev/s` / `480 RPM`).",
+            "Connect a [Fluid Pipe](pipes_and_tanks) to its **Top** or **Back** outlet and route it to your [Iron Tank](pipes_and_tanks), [Steam Turbine](steam_turbine), or [Sprinkler](fertilizer_and_sprinkler)."
           ]
         },
         {
@@ -118,7 +119,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Every fluid in Electrical Age has a real boiling point and condensation point. You can check any fluid's temperatures in JEI's **Phase Change** category or by hovering its bucket."
+          "text": "Many process fluids in Electrical Age have boiling and condensation points (some pure fluids like chlorine, HCl, and brine do not change phase). Check any fluid's temperatures in JEI's **Phase Change** category or by hovering its bucket."
         },
         {
           "type": "subheading",
@@ -127,8 +128,8 @@
         {
           "type": "bullets",
           "items": [
-            "**Insulated Distillation Module:** Holds heat well. Attach a burner or thermal conduit to boil liquids into vapor.",
-            "**Condenser Distillation Module:** Sheds heat into the air (boost it with a [Cooling Fan](cooling_and_radiators)). Pipe hot gas in to condense it back into liquid - essential for capturing **Coal Tar** from a [Coke Oven](coke_oven_and_burner_reactor), **Methanol** from wood gas, or purifying **Trichlorosilane** for [silicon](silicon_pipeline)."
+            "**Insulated Distillation Module:** Holds heat well. Attach a burner or thermal conduit to any horizontal side (not top/bottom) to boil liquids into vapor.",
+            "**Condenser Distillation Module:** Sheds heat into the air (boost it with a [Cooling Fan](cooling_and_radiators)). Pipe hot gas in to condense it back into liquid for **Coal Tar**, **Methanol**, or pure **Trichlorosilane**."
           ]
         },
         {
@@ -138,9 +139,9 @@
         {
           "type": "bullets",
           "items": [
-            "**Top face:** Drains **gas**, accepts liquid.",
-            "**Side faces:** Drain **liquid**, accept gas and liquid.",
-            "**Bottom face:** Drains the **densest fluid** (residue), accepts gas and liquid."
+            "**Top face:** Drains **gas** (requires `>95%` purity in mixtures), accepts liquid.",
+            "**Side faces:** Drain **liquid** (requires `>95%` purity in mixtures), accept gas and liquid. Thermal ports also sit on horizontal sides only.",
+            "**Bottom face:** Drains a single-fluid densest **liquid phase** (residue), accepts gas and liquid."
           ]
         },
         {

@@ -162,6 +162,7 @@ class Eln2 {
         forgeEventBus.addListener(DynamicLightManager::render)
         forgeEventBus.addListener(GunClient::onClientTick)
         forgeEventBus.addListener(HandbookClient::onClientTick)
+        forgeEventBus.addListener(HandbookClient::onScreenKeyPressedPost)
         forgeEventBus.addListener(GunClient::onRenderTick)
         forgeEventBus.addListener(GunClient::onClick)
         forgeEventBus.addListener(VehicleClient::onClick)

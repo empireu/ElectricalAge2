@@ -78,7 +78,7 @@
           "items": [
             "**Exoskeleton:** Powered by [Power Cells](power_cells_and_tools) in your inventory. Boosts running speed by `+30%`, lets you step cleanly up ledges, boosts jump height, and absorbs fall damage using energy.",
             "**Miner's Helmet:** Hands-free headlamp for mining. Burns bottles of **Creosote** early on, or **Calcium Carbide** (from an [Arc Furnace](arc_furnace)) for full brightness and double burn time.",
-            "**Diving Helmet & Oxygen Tank:** Pipe **Oxygen** from [Electrolysis](electrolysis) into an [Iron Tank](pipes_and_tanks), then right-click the **top** of that tank with your Oxygen Tank to fill it. Wear both pieces for over `16 minutes` underwater."
+            "**Diving Helmet & Oxygen Tank:** Pipe **Oxygen** from [Electrolysis](electrolysis) into an [Iron Tank](pipes_and_tanks), then right-click that tank with your Oxygen Tank to fill it. Wear both pieces for over `16 minutes` underwater."
           ]
         },
         {
@@ -123,8 +123,8 @@
         {
           "type": "bullets",
           "items": [
-            "**Tesla Coil:** Charges up to `60 kJ` at `5 kW` and strikes hostile monsters within `10 blocks`, chaining up to `2` nearby targets. If no monsters are around, it discharges into nearby vanilla **Lightning Rods**.",
-            "**Transporter:** Links to any other Transporter, even in the Nether or End. Program a **Transporter Card** at your destination pad, insert it into the source console, charge the `3 MJ` buffer, and step onto the pad."
+            "**Tesla Coil:** Charges up to `60 kJ` at `5 kW` and strikes hostile monsters within `10 blocks`, chaining up to `2` nearby targets. If no monsters are around and charge is at least `95%`, it discharges into nearby vanilla **Lightning Rods**.",
+            "**Transporter:** Links to any other Transporter, even in the Nether or End. Wire `240 V` (`Left +`, `Right -`, optional `Back` signal) at **both** pads, program a **Transporter Card** at the destination pad, insert it into the source console, and step onto the pad. The destination pad must hold at least `50 kJ`, and each trip costs `100 kJ` base + `300 kJ/m^3` passenger volume + `50 J/m` distance."
           ]
         },
         {
@@ -186,7 +186,7 @@
           "type": "bullets",
           "items": [
             "**Coilgun:** Fires **Iron Nuggets** (`2 kJ` per shot). Flies flat for `40 blocks`, then drops, piercing up to `3 targets`.",
-            "**Railgun:** Fires **Tungsten Sabots** (`50 kJ` per shot) after a `0.95 s` charge cycle. Punches straight through [Armored Car](armored_car) steel, blasts through up to `6 targets`, and shatters blocks on impact.",
+            "**Railgun:** Fires **Tungsten Sabots** (`50 kJ` per shot) after a `0.95 s` charge cycle. Penetrates [Armored Car](armored_car) steel hull, pierces up to `6 targets`, and breaks blocks on impact.",
             "**Gun Table & Attachments:** Use a **Gun Table** to fit **Iron Sights**, a **Scope**, a **Gun Flashlight**, or a **Laser Sight**. Press the **Gun Attachments** key (check Controls) in-game to toggle your light or laser on and off."
           ]
         },

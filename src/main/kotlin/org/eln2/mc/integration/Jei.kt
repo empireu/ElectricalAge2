@@ -37,7 +37,6 @@ class Eln2Jei : IModPlugin {
     }
 
     private var entries = emptyList<Entry<*>>()
-    private var handbookCategory: HandbookJeiCategory? = null
 
     override fun getPluginUid() = resource("jei_plugin")
 
@@ -173,7 +172,6 @@ class Eln2Jei : IModPlugin {
         val guiHelper = registration.jeiHelpers.guiHelper
         entries = createPages(guiHelper)
         val handbook = HandbookJeiCategory(guiHelper)
-        handbookCategory = handbook
         registration.addRecipeCategories(*entries.map { it.page }.toTypedArray(), handbook)
     }
 

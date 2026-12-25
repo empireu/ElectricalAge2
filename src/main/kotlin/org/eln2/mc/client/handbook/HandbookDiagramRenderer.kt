@@ -134,14 +134,14 @@ object HandbookDiagramRenderer {
             }
 
             val textAvailW = if (hasIcon) {
-                max(16, nw - 22)
+                max(16, nw - 23)
             }
             else {
                 max(16, nw - 8)
             }
 
             val textCenterX = if (hasIcon) {
-                nx + 16 + (nw - 19) * 0.5f
+                nx + 18 + (nw - 21) * 0.5f
             }
             else {
                 nx + nw * 0.5f
@@ -155,7 +155,7 @@ object HandbookDiagramRenderer {
             }
 
             val rawTitleW = max(1, font.width(node.title))
-            val titleScale = min(0.74f, textAvailW.toFloat() / rawTitleW.toFloat()).coerceAtLeast(0.52f)
+            val titleScale = min(0.74f, textAvailW.toFloat() / rawTitleW.toFloat()).coerceAtLeast(0.42f)
 
             HandbookGraphics.drawScaledText(
                 graphics,
@@ -170,7 +170,7 @@ object HandbookDiagramRenderer {
 
             if (node.subtitle.isNotEmpty() && nh >= 20) {
                 val rawSubW = max(1, font.width(node.subtitle))
-                val subScale = min(0.66f, textAvailW.toFloat() / rawSubW.toFloat()).coerceAtLeast(0.48f)
+                val subScale = min(0.66f, textAvailW.toFloat() / rawSubW.toFloat()).coerceAtLeast(0.42f)
 
                 HandbookGraphics.drawScaledText(
                     graphics,
@@ -312,7 +312,7 @@ object HandbookDiagramRenderer {
 
         val plotLeft = x + 36
         val plotRight = x + width - 10
-        val plotTop = legendY + legendHeight + 10
+        val plotTop = legendY + legendHeight + 13
         val plotBottom = y + height - 22
         val plotWidth = max(20, plotRight - plotLeft)
         val plotHeight = max(20, plotBottom - plotTop)
@@ -496,7 +496,7 @@ object HandbookDiagramRenderer {
             font,
             plot.yLabel,
             (x + 4).toFloat(),
-            (plotTop - 7).toFloat(),
+            (plotTop - 10).toFloat(),
             0.68f,
             HandbookTheme.INK_SECONDARY
         )

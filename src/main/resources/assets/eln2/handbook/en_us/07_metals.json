@@ -24,22 +24,27 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "These four machines are the backbone of every ELN2 workshop. Early versions run on a spinning shaft (`Primitive Kinetic`); later versions run straight on electricity (`Brushed DC Motor`)."
+          "text": "Early versions run on a **Left/Right through-shaft** (`Primitive Kinetic Work Box`). Electric versions use a **Brushed DC Motor Work Box** rated for `50 V` / `750 W` on **Left** (`+`) and **Right** (`-`) - do not feed `240 V` directly."
         },
         {
           "type": "bullets",
           "items": [
-            "**Crusher:** Grinds raw ores into crushed ore or dust for better metal yield, and crushes coal, quartz, and salts for chemistry.",
-            "**Rolling Machine:** Flattens **hot** ingots into metal plates. Always heat ingots in a furnace first - cold metal will not roll.",
-            "**Extruder:** Pushes hot ingots through a die (such as the Wire Die) to draw copper, iron, tin, lead, and steel wire. The die is not consumed.",
-            "**Electrical Furnace:** Clean electric smelting that keeps ingots hot and feeds directly from your power grid instead of coal."
+            "**Crusher:** Grinds raw ores into crushed ore or dust for higher yield, and crushes coal, quartz, and salts for chemistry.",
+            "**Rolling Machine:** Flattens **hot** ingots into metal plates. Heat ingots in a furnace first; cold metal will not roll.",
+            "**Extruder:** Pushes ingots through a reusable die (such as the Wire Die) to draw wire. Copper, iron, and steel require **hot** ingots; tin and lead accept ordinary cold ingots.",
+            "**Electrical Furnace:** Electric smelting that keeps ingots hot and feeds from your power grid instead of coal."
           ]
+        },
+        {
+          "type": "specs",
+          "id": "workshop_machines",
+          "title": "Workshop Work Box Specs"
         },
         {
           "type": "callout",
           "kind": "note",
           "title": "Speed Scales With Power",
-          "text": "Kinetic workshop machines work faster when you spin them faster. Upgrade from a [Hand Crank](hand_crank_and_renewables) to a [Water Wheel](hand_crank_and_renewables) + gearbox or a [Variable-Speed Motor](motors_and_alternator) to fly through batches."
+          "text": "Kinetic workshop machines run faster at higher shaft speed. Upgrade from a [Hand Crank](hand_crank_and_renewables) to a [Water Wheel](hand_crank_and_renewables) + gearbox or a [Variable-Speed Motor](motors_and_alternator) for faster processing."
         },
         {
           "type": "items",
@@ -168,18 +173,18 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "You cannot bolt a pressure boiler or armored car together on a wooden crafting table. The **Heavy Assembly Station** welds structural steel frames, pressure vessels, and large machine bodies automatically."
+          "text": "The **Heavy Assembly Station** welds structural steel frames, pressure vessels, and large machine bodies automatically."
         },
         {
           "type": "model",
           "id": "heavy_assembly_station",
-          "caption": "Heavy Assembly Station. Wire 240 V to the cabinet sides, load Welding Rods, and select your blueprint."
+          "caption": "Heavy Assembly Station. Power connects on Left (+) and Right (-) of the cabinet; optional control signal on Back."
         },
         {
           "type": "steps",
           "title": "Running a Welding Job",
           "items": [
-            "Wire `240 V` power to the cabinet's **Left** (`+`) and **Right** (`-`) terminals (`3 kW` rated).",
+            "Wire `240 V` power (`3 kW` rated, `600 V` max) to the cabinet's **Left** (`+`) and **Right** (`-`) terminals; optional `0-100 V` control signal is on the **Back**.",
             "Open the station menu and choose the job you want to weld.",
             "Load the required parts plus **Welding Rods** (rods are consumed as the gantry welds).",
             "Wait for the automated gantry to finish - check JEI's **Welding** tab for exact rod counts and energy per recipe."
@@ -212,12 +217,12 @@
         {
           "type": "model",
           "id": "arc_furnace",
-          "caption": "Electric Arc Furnace. Feed heavy 240 V power to the transformer and keep 3 Graphite Electrodes loaded."
+          "caption": "Electric Arc Furnace. Wire Left (+) and Right (-) on the transformer cabinet (Back signal) and load 3 Graphite Electrodes."
         },
         {
           "type": "bullets",
           "items": [
-            "**Full-Yield Steel:** Turns `8 Iron + 1 Coke` into `8 Steel` - double the iron yield and quarter the coke of a Crucible Furnace.",
+            "**Full-Yield Steel:** Turns `8 Iron + 1 Coke` into `8 Steel` - double the iron yield and one-eighth the coke per steel compared to a Crucible Furnace.",
             "**1.5x Ore Smelting:** Gets `12 Ingots` out of `8` raw or crushed ores.",
             "**Advanced Materials:** Smelts **Raw Silicon** (quartz + coke), **Tungsten Carbide** (tungsten trioxide + coke), and **Calcium Carbide** (calcite/dripstone + coke for bright miner's lamps)."
           ]
@@ -250,20 +255,20 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Need steady diamonds for wafer saw blades and high-end components? The **Diamond Press** squeezes **4 Coke** (or Coke Dust) at `5 GPa` and `1700 K` for `3 minutes` to grow a real diamond."
+          "text": "The **Diamond Press** converts **4 Coke** (or Coke Dust) at `5 GPa` and `1700 K` into one diamond over `3 minutes` of accumulated pressing time."
         },
         {
           "type": "model",
           "id": "diamond_press",
-          "caption": "Diamond Press. Requires both 240 V electric heating and continuous high-torque shaft power at the same time."
+          "caption": "Diamond Press. Requires shaft power on Front, electric heating on Left (+) / Right (-), and optional Back signal."
         },
         {
           "type": "steps",
           "title": "Growing Diamonds",
           "items": [
-            "Wire `240 V` (`8 kW`) to power the internal capsule heater.",
-            "Connect a strong shaft (such as a [Variable-Speed Motor](motors_and_alternator) or geared engine) that can hold at least `3.2 rev/s` against `250 N m` of torque.",
-            "Load `4 Coke` and watch the pressure gauge needle - it must stay inside the **green zone** for the full `3 minutes`."
+            "Wire `240 V` (`8 kW`, `600 V` max) to **Left** (`+`) and **Right** (`-`) for the capsule heater (optional signal on **Back**).",
+            "Connect a shaft to the **Front** port holding at least `3.2 rev/s` against `250 N m` of torque.",
+            "Load `4 Coke`. Pressing advances while the gauge stays inside the **green zone** (`3 minutes` total; dropping out pauses progress instead of resetting it)."
           ]
         },
         {

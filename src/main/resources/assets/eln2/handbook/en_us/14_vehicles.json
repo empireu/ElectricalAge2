@@ -15,7 +15,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "ELN2 vehicles simulate suspension, tire traction, fuel burn, headlights, and per-part damage. Build [Asphalt](diesel_engine) roads between your outposts - vehicles fly on asphalt, slow down on grass, and bog down on sand."
+          "text": "ELN2 vehicles simulate suspension, tire traction, fuel burn, headlights, and per-part damage. Build [Asphalt](diesel_engine) roads between your outposts - vehicles reach top speed on asphalt, slow down on grass, and bog down on sand."
         },
         {
           "type": "schematic",
@@ -26,17 +26,18 @@
           "type": "steps",
           "title": "Getting on the Road",
           "items": [
-            "**Refuel:** Right-click any side of the vehicle with a bucket of **Diesel**.",
-            "**Open Dashboard:** Sit in the driver's seat and press the **Use** button (right-click) to open the **Dashboard**.",
+            "**Refuel:** Right-click the vehicle with a bucket of **Diesel**.",
+            "**Open Trunk:** **Sneak+Right-Click** the vehicle from outside to open its `27-slot` cargo trunk.",
+            "**Open Dashboard:** Sit in the driver's seat holding an empty hand (or an item with no right-click use action) and press **Use** (right-click) to open the **Dashboard**.",
             "**Start Up:** Flip the **Engine** ignition switch on the dashboard (and toggle **Headlights** for night driving). Watch the fuel, condition, and speed dials.",
-            "**Field Repairs:** Hold a [Wrench](hand_tools) with **Steel Plates** in your inventory and use it on the vehicle to patch damaged parts and blown tires."
+            "**Field Repairs & Pack-Up:** Use a [Wrench](hand_tools) with **Steel Plates** in your inventory to repair the worst damaged part (`1` Steel Plate per part). **Sneak+Right-Click with a Wrench** to pack the vehicle back into an item."
           ]
         },
         {
           "type": "callout",
           "kind": "caution",
           "title": "Protect Critical Parts",
-          "text": "Hits damage the exact part they strike. Each flat tire slows you down, and if your **Engine** or **Fuel Tank** hits zero health, the vehicle dies on the spot until repaired."
+          "text": "Hits damage the exact part they strike. Each flat tire slows you down, and if your **Body**, **Engine**, or **Fuel Tank** hits zero health, the vehicle stops on the spot until repaired."
         },
         {
           "type": "related",
@@ -66,7 +67,7 @@
           "type": "bullets",
           "items": [
             "**Passenger Combat:** The person in the passenger seat can fire [Coilguns](guns_and_attachments), bows, or [Railguns](guns_and_attachments) on the move.",
-            "**Open Frame Risk:** Shots fly straight through the gaps in the frame, so use speed and cover rather than tanking hits."
+            "**Light Panels:** Its `~1 mm` sheet panels and open roll-cage do not stop gunfire. [Coilgun](guns_and_attachments) slugs punch straight through both panels and gaps, so rely on speed and cover."
           ]
         },
         {
@@ -84,7 +85,7 @@
       "id": "armored_car",
       "title": "Armored Car",
       "subtitle": "Four-seat 110 kW steel-plated transport with armored glass",
-      "summary": "Heavy 4-seat Armored Car plated in 12 mm steel and 40 mm glass. Stops arrows and coilgun slugs; only railgun sabots punch through.",
+      "summary": "Heavy 4-seat Armored Car with a 12 mm steel cabin and 40 mm armored glass. Stops arrows and coilgun slugs at the cabin; railgun sabots punch through.",
       "icon": "armored_car",
       "items": ["armored_car"],
       "keywords": ["armored", "car", "armor", "glass", "steel", "4 seats", "sabot", "railgun"],
@@ -101,8 +102,8 @@
         {
           "type": "bullets",
           "items": [
-            "**Ballistic Protection:** Steel plates and thick glass stop arrows, mobs, and [Coilgun](guns_and_attachments) slugs cold.",
-            "**Only One Weakness:** A [Railgun](guns_and_attachments) tungsten sabot punches straight through the hull unless it hits at a steep grazing angle.",
+            "**Ballistic Cabin:** Its `12 mm` steel cabin plates and `40 mm` armored glass stop arrows, mobs, and [Coilgun](guns_and_attachments) slugs from reaching passengers.",
+            "**Vulnerable Bays & Railguns:** The **Engine** and **Fuel Tank** plates are only `1 mm` thick, so direct [Coilgun](guns_and_attachments) hits to those bays can disable the vehicle. A [Railgun](guns_and_attachments) tungsten sabot punches through the main hull unless deflected at a steep grazing angle.",
             "**Sealed Cabin:** Nobody can shoot out from inside the armored car, so stay moving or bring a Buggy escort."
           ]
         },

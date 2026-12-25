@@ -73,7 +73,7 @@
         {
           "type": "bullets",
           "items": [
-            "Spinning a fast machine from a slow [Water Wheel](hand_crank_and_renewables)? Connect the wheel to the **slow (back)** side to gear speed UP.",
+            "Spinning a fast machine from a slow [Water Wheel](hand_crank_and_renewables)? Connect the wheel to the **slow (back)** side to gear speed up.",
             "Driving a high-torque load like a [Pumpjack](oil_and_gas_prospecting) or [Diamond Press](diamond_press)? Connect your motor to the **fast (front)** side to multiply torque."
           ]
         },
@@ -83,7 +83,7 @@
         },
         {
           "type": "paragraph",
-          "text": "A **Friction Clutch** links its front and back shafts when it receives a `0-100 V` [signal](signal_basics) on its right side. Higher voltage presses the plates tighter, letting you smoothly engage heavy flywheels or turn machines on and off automatically."
+          "text": "A **Friction Clutch** links its front and back shafts when it receives a `0-100 V` [signal](signal_basics) on its **right** side. By default it is **normally disengaged** (unwired means zero torque). Right-click the clutch to toggle **normally engaged** mode, where a signal disengages it instead."
         },
         {
           "type": "items",
@@ -106,7 +106,7 @@
       "id": "flywheels",
       "title": "Iron & Steel Flywheels",
       "subtitle": "Store kinetic energy and smooth out jerky loads",
-      "summary": "Flywheels hold massive rotational energy in a one-ton spinning wheel. Steel flywheels safely store 3.6x more energy than iron.",
+      "summary": "Heavy spinning rotors that store rotational energy and smooth out uneven mechanical loads.",
       "icon": "steel_flywheel",
       "items": ["iron_flywheel", "steel_flywheel"],
       "keywords": ["flywheel", "burst", "shrapnel", "inertia", "energy", "overspeed"],
@@ -163,9 +163,9 @@
         {
           "type": "bullets",
           "items": [
-            "**Hand Crank:** Right-click repeatedly to turn it. Delivers up to `180 W` - great for crushing your first ores, starting a [Crucible Furnace](smelting_and_steel), or crank-starting a [Diesel Engine](diesel_engine).",
-            "**Water Wheel:** Place flowing or falling water against its paddles. Falling water hits harder than flat streams. It turns slowly with huge torque, so always gear it up.",
-            "**Basic Wind Turbine:** Mount it high with open sky around the blades. Output rises sharply in wind and storms, making it ideal paired with a [Battery](batteries_and_converters) or [Flywheel](flywheels)."
+            "**Hand Crank:** Right-click repeatedly to turn it. Delivers up to `180 W` on its **front** shaft - useful for crushing your first ores, blowing a [Crucible Furnace](smelting_and_steel), or crank-starting a [Diesel Engine](diesel_engine).",
+            "**Water Wheel:** Place flowing or falling water against its 12 paddle positions (radius 2 around the hub; still water gives zero torque). Shaft ports sit on **Front and Back**; gear it up with 1:4 gearboxes.",
+            "**Basic Wind Turbine:** Keep open air around the blades so nothing obstructs wind flow. Output rises sharply during wind and storms; pair it with a [Battery](batteries_and_converters) or [Flywheel](flywheels)."
           ]
         },
         {
@@ -188,14 +188,14 @@
       "id": "motors_and_alternator",
       "title": "Motors & Alternator",
       "subtitle": "Turn rotation into electricity and electricity back into rotation",
-      "summary": "Basic DC Motor for early shafts, Alternator for rock-steady 240 V generation, and Variable-Speed Motor for factory halls.",
+      "summary": "Basic DC Motor for early shafts, Alternator for regulated generation up to 400 V, and Variable-Speed Motor for factory halls.",
       "icon": "alternator",
       "items": ["basic_dc_motor", "alternator", "variable_speed_motor", "brushed_dc_motor"],
       "keywords": ["motor", "dc", "alternator", "generator", "variable speed", "240v", "overheat"],
       "blocks": [
         {
           "type": "paragraph",
-          "text": "These three machines bridge shafts and electricity. All three have their **shaft at the front** and **electrical terminals** on the left (`+`) and right (`-`). The Alternator and Variable-Speed Motor also accept a `0-100 V` control signal at the **back**."
+          "text": "These machines bridge shafts and electricity. Each has its **shaft at the front** and electrical terminals on **Left** (`+`) and **Right** (`-`). The Alternator and Variable-Speed Motor also take a `0-100 V` control signal at the **back**."
         },
         {
           "type": "model",
@@ -209,16 +209,16 @@
         {
           "type": "bullets",
           "items": [
-            "**Basic DC Motor:** Works both ways. Feed it electricity to spin a shaft, or spin its shaft to make electricity. Good for early builds, but it burns out quickly under heavy multi-kilowatt loads.",
-            "**Alternator:** Regulated industrial generator. Holds your chosen voltage (default `240 V`, tunable up to `400 V`) steady even as factory loads change. Easily carries a `40 kW` [Diesel Engine](diesel_engine) or half of a `200 kW` [Steam Turbine](steam_turbine).",
-            "**Variable-Speed Motor:** A `45 kW` solid-state drive that holds an exact shaft speed regardless of load. One motor can drive an entire hall of belts, lathes, and pumps."
+            "**Basic DC Motor:** Works both ways: drive a shaft from electricity, or spin its shaft to generate electricity. Good for early builds, but it has no thermal derating and burns out at `173 C` under multi-kilowatt loads.",
+            "**Alternator:** Regulated generator (`250 A` max). Holds `240 V` by default (`60 kW` max at `240 V`, enough for a [Diesel Engine](diesel_engine)). Use a [Screwdriver](hand_tools) to raise its voltage up to `400 V` (`100 kW` max each) when pairing two on a `200 kW` [Steam Turbine](steam_turbine).",
+            "**Variable-Speed Motor:** A `45 kW` drive (`600 N m` max torque, slight load slip) that holds your chosen shaft speed. One motor can drive a hall of belts, lathes, and pumps."
           ]
         },
         {
           "type": "callout",
           "kind": "caution",
           "title": "Cool Your Motors and Alternators",
-          "text": "Every motor and generator turns waste power into heat. Attach [Radiators](cooling_and_radiators) (and aim a [Cooling Fan](cooling_and_radiators) at heavy setups) or they will derate and melt past `155 C`."
+          "text": "Motors and generators turn waste power into heat. Attach [Radiators](cooling_and_radiators) (and aim a [Cooling Fan](cooling_and_radiators) at heavy setups). The Alternator and Variable-Speed Motor derate and melt past `155 C`; the Basic DC Motor melts at `173 C`."
         },
         {
           "type": "specs",

@@ -14,6 +14,12 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 object Handbook3DScenes {
+    private val FACE_LEFT = Vector3f(-1.0f, 0.0f, 0.0f)
+    private val FACE_RIGHT = Vector3f(1.0f, 0.0f, 0.0f)
+    private val FACE_TOP = Vector3f(0.0f, 1.0f, 0.0f)
+    private val FACE_FRONT = Vector3f(0.0f, 0.0f, 1.0f)
+    private val FACE_BACK = Vector3f(0.0f, 0.0f, -1.0f)
+
     private fun spinAroundX(pivotY: Double, pivotZ: Double, radiansPerSecond: Double): (PoseStack, Float) -> Unit {
         return { pose, seconds ->
             pose.translate(0.0, pivotY, pivotZ)
@@ -69,12 +75,12 @@ object Handbook3DScenes {
                     )
                 ),
                 callouts = listOf(
-                    HandbookPortCallout(-1.0f, 1.5f, -0.5f, HandbookDomain.Kinetic, "Shaft L", "Connect alternator or shaft on West side"),
-                    HandbookPortCallout(3.0f, 1.5f, -0.5f, HandbookDomain.Kinetic, "Shaft R", "Connect second alternator on East side"),
-                    HandbookPortCallout(-1.0f, 0.5f, -0.5f, HandbookDomain.Fluid, "Steam In", "High-pressure steam inlet from boiler"),
-                    HandbookPortCallout(3.0f, 0.5f, -0.5f, HandbookDomain.Fluid, "Water Out", "Condensed return water back to boiler"),
-                    HandbookPortCallout(1.5f, 0.5f, 1.0f, HandbookDomain.Fluid, "Coolant In", "Separate cold water supply pipe"),
-                    HandbookPortCallout(1.0f, 0.5f, -2.0f, HandbookDomain.Thermal, "Heat Out", "Two rear copper ports for radiators")
+                    HandbookPortCallout(-1.0f, 1.5f, -0.5f, HandbookDomain.Kinetic, "Shaft L", "Left shaft end (connect an alternator)", FACE_LEFT),
+                    HandbookPortCallout(3.0f, 1.5f, -0.5f, HandbookDomain.Kinetic, "Shaft R", "Right shaft end (connect second alternator)", FACE_RIGHT),
+                    HandbookPortCallout(-1.0f, 0.5f, -0.5f, HandbookDomain.Fluid, "Steam In", "High-pressure steam inlet at left bottom", FACE_LEFT),
+                    HandbookPortCallout(3.0f, 0.5f, -0.5f, HandbookDomain.Fluid, "Exhaust Out", "Drains return water and uncondensed steam", FACE_RIGHT),
+                    HandbookPortCallout(1.5f, 0.5f, 1.0f, HandbookDomain.Fluid, "Coolant In", "Separate cold water supply pipe at front", FACE_FRONT),
+                    HandbookPortCallout(1.0f, 0.5f, -2.0f, HandbookDomain.Thermal, "Heat Out", "Two rear copper ports for radiators", FACE_BACK)
                 ),
                 center = Vector3f(1.0f, 1.3f, -0.5f),
                 defaultYaw = -32.0f,
@@ -91,11 +97,11 @@ object Handbook3DScenes {
                     partial({ FlwModels.PRESSURE_BOILER_TUBES }, x = -1.0f, z = -3.0f, scale = 2.0f, r = 1.0f, g = 0.42f, b = 0.16f)
                 ),
                 callouts = listOf(
-                    HandbookPortCallout(0.5f, 3.0f, -1.5f, HandbookDomain.Fluid, "Steam Out", "Top center port outputs high-pressure steam"),
-                    HandbookPortCallout(0.5f, 0.5f, -4.0f, HandbookDomain.Fluid, "Water In", "Back port takes feedwater"),
-                    HandbookPortCallout(-1.0f, 0.5f, -1.5f, HandbookDomain.Thermal, "Burners L", "Place up to 4 Fuel Burners along this side"),
-                    HandbookPortCallout(2.0f, 0.5f, -1.5f, HandbookDomain.Thermal, "Burners R", "Place up to 4 Fuel Burners along this side"),
-                    HandbookPortCallout(0.5f, 0.6f, 1.0f, HandbookDomain.Signal, "Comparator", "Redstone comparator reads water level at front")
+                    HandbookPortCallout(0.5f, 3.0f, -1.5f, HandbookDomain.Fluid, "Steam Out", "Top center port outputs high-pressure steam", FACE_TOP),
+                    HandbookPortCallout(0.5f, 0.5f, -4.0f, HandbookDomain.Fluid, "Water In", "Rear port takes feedwater", FACE_BACK),
+                    HandbookPortCallout(-1.0f, 0.5f, -1.5f, HandbookDomain.Thermal, "Burners L", "Up to 5 Fuel Burners along this side", FACE_LEFT),
+                    HandbookPortCallout(2.0f, 0.5f, -1.5f, HandbookDomain.Thermal, "Burners R", "Up to 5 Fuel Burners along this side", FACE_RIGHT),
+                    HandbookPortCallout(0.5f, 0.6f, 1.0f, HandbookDomain.Signal, "Comparator", "Redstone comparator reads floor(fill * 15) at front", FACE_FRONT)
                 ),
                 center = Vector3f(0.5f, 1.3f, -1.5f),
                 defaultYaw = -38.0f,
@@ -111,12 +117,12 @@ object Handbook3DScenes {
             parts.add(partial({ FlwModels.PRESSURE_BOILER_BODY }, x = -1.0f, z = -3.0f, scale = 2.0f))
             parts.add(partial({ FlwModels.PRESSURE_BOILER_TUBES }, x = -1.0f, z = -3.0f, scale = 2.0f, r = 1.0f, g = 0.48f, b = 0.18f))
 
-            for (z in -3..0) {
+            for (z in -4..0) {
                 parts.add(Handbook3DPart.BlockModelPart(-2.0f, 0.0f, z.toFloat(), { Eln2HeatGenerators.FUEL_BURNER_BLOCK.block.get().defaultBlockState() }, yawDegrees = 90.0f))
                 parts.add(Handbook3DPart.BlockModelPart(2.0f, 0.0f, z.toFloat(), { Eln2HeatGenerators.FUEL_BURNER_BLOCK.block.get().defaultBlockState() }, yawDegrees = -90.0f))
             }
 
-            parts.add(partial({ FlwModels.STEAM_TURBINE_BODY }, x = -1.0f, z = -2.0f, scale = 2.0f, worldX = 5.0f))
+            parts.add(partial({ FlwModels.STEAM_TURBINE_BODY }, x = -1.0f, z = -2.0f, scale = 2.0f, worldX = 6.0f))
             parts.add(
                 partial(
                     { FlwModels.STEAM_TURBINE_ROTOR },
@@ -124,24 +130,26 @@ object Handbook3DScenes {
                     z = -2.0f,
                     scale = 2.0f,
                     animation = spinAroundX(1.5, -0.5, 4.5),
-                    worldX = 5.0f
+                    worldX = 6.0f
                 )
             )
-            parts.add(partial({ FlwModels.ALTERNATOR_BODY }, worldX = 8.0f, worldY = 1.0f, worldZ = -1.0f, yaw = -90.0f))
-            parts.add(partial({ FlwModels.ALTERNATOR_ROTOR }, worldX = 8.0f, worldY = 1.0f, worldZ = -1.0f, yaw = -90.0f, animation = spinAroundZ(0.5, 0.5, 4.5)))
+            parts.add(partial({ FlwModels.ALTERNATOR_BODY }, worldX = 4.0f, worldY = 1.0f, worldZ = -1.0f, yaw = 90.0f))
+            parts.add(partial({ FlwModels.ALTERNATOR_ROTOR }, worldX = 4.0f, worldY = 1.0f, worldZ = -1.0f, yaw = 90.0f, animation = spinAroundZ(0.5, 0.5, 4.5)))
+            parts.add(partial({ FlwModels.ALTERNATOR_BODY }, worldX = 9.0f, worldY = 1.0f, worldZ = -1.0f, yaw = -90.0f))
+            parts.add(partial({ FlwModels.ALTERNATOR_ROTOR }, worldX = 9.0f, worldY = 1.0f, worldZ = -1.0f, yaw = -90.0f, animation = spinAroundZ(0.5, 0.5, 4.5)))
 
             Handbook3DScene(
                 parts = parts,
                 callouts = listOf(
-                    HandbookPortCallout(-2.0f, 0.8f, -1.5f, HandbookDomain.Thermal, "8x Burners", "Four fuel burners on each long side of boiler"),
-                    HandbookPortCallout(0.5f, 3.0f, -1.5f, HandbookDomain.Fluid, "Steam Line", "Pipe top steam port to turbine West inlet"),
-                    HandbookPortCallout(6.0f, 2.2f, -0.5f, HandbookDomain.Kinetic, "Turbine", "Runs best at 1000 RPM (up to 200 kW)"),
-                    HandbookPortCallout(8.5f, 1.5f, -0.5f, HandbookDomain.Electrical, "Alternators", "Mount one alternator on each shaft end")
+                    HandbookPortCallout(-2.0f, 0.8f, -2.0f, HandbookDomain.Thermal, "Burners", "Up to 5 Fuel Burners along each side of the boiler"),
+                    HandbookPortCallout(0.5f, 3.0f, -1.5f, HandbookDomain.Fluid, "Boiler Steam", "Pipe top steam port to turbine left bottom inlet"),
+                    HandbookPortCallout(7.0f, 2.2f, -0.5f, HandbookDomain.Kinetic, "Turbine", "Up to 200 kW at 1000 RPM"),
+                    HandbookPortCallout(9.5f, 1.5f, -0.5f, HandbookDomain.Electrical, "2x Alternators", "One on each shaft end (400 V for full 200 kW)")
                 ),
-                center = Vector3f(3.0f, 1.2f, -1.2f),
+                center = Vector3f(3.5f, 1.2f, -1.5f),
                 defaultYaw = -34.0f,
                 defaultPitch = 28.0f,
-                defaultScale = 14.5f,
+                defaultScale = 13.5f,
                 height = 160
             )
         },
@@ -199,10 +207,6 @@ object Handbook3DScenes {
                         }
                     )
                 ),
-                callouts = listOf(
-                    HandbookPortCallout(1.2f, 0.5f, 0.5f, HandbookDomain.Kinetic, "Drive Shaft", "Connect kinetic power to left or right side"),
-                    HandbookPortCallout(0.5f, 0.5f, -2.5f, HandbookDomain.Fluid, "Wellhead", "Crude oil out; side port vents methane gas")
-                ),
                 center = Vector3f(0.5f, 1.7f, -1.0f),
                 defaultYaw = -48.0f,
                 defaultPitch = 20.0f,
@@ -218,10 +222,6 @@ object Handbook3DScenes {
                     partial({ FlwModels.GAS_WELLHEAD_SHAFT }, animation = spinAroundZ(0.5, 0.5, 2.4)),
                     partial({ FlwModels.GAS_WELLHEAD_TABLE }, animation = spinAroundY(0.5, 0.5, 1.2)),
                     partial({ FlwModels.GAS_WELLHEAD_NEEDLE })
-                ),
-                callouts = listOf(
-                    HandbookPortCallout(0.5f, 0.5f, 1.0f, HandbookDomain.Kinetic, "Drill Shaft", "Turn shaft while inserting Well Casings"),
-                    HandbookPortCallout(0.5f, 1.6f, 0.5f, HandbookDomain.Fluid, "Methane Out", "Flows on its own once gas rock is reached")
                 ),
                 center = Vector3f(0.5f, 1.0f, 0.5f),
                 defaultYaw = -35.0f,
@@ -240,9 +240,6 @@ object Handbook3DScenes {
                     partial({ FlwModels.FLARE_STACK_TIP }, y = 3.0f),
                     partial({ FlwModels.FLARE_STACK_FLAME_OUTER }, y = 3.0f, r = 1.0f, g = 0.55f, b = 0.15f),
                     partial({ FlwModels.FLARE_STACK_FLAME_INNER }, y = 3.0f, r = 1.0f, g = 0.9f, b = 0.5f)
-                ),
-                callouts = listOf(
-                    HandbookPortCallout(0.5f, 0.4f, 1.0f, HandbookDomain.Fluid, "Gas Inlet", "Pipe unwanted methane or fuel gas here")
                 ),
                 center = Vector3f(0.5f, 2.1f, 0.5f),
                 defaultYaw = -30.0f,
@@ -269,9 +266,9 @@ object Handbook3DScenes {
                 parts = parts,
                 callouts = listOf(
                     HandbookPortCallout(-0.5f, 0.5f, 0.5f, HandbookDomain.Thermal, "Fuel Burner", "Heats the base block to boil crude oil"),
-                    HandbookPortCallout(0.5f, 0.5f, 1.0f, HandbookDomain.Fluid, "Base", "Crude oil in; heavy residue/bitumen drains here"),
-                    HandbookPortCallout(0.5f, 2.5f, 1.0f, HandbookDomain.Fluid, "3+ Trays", "Side cuts: lube oil, diesel, kerosene"),
-                    HandbookPortCallout(0.5f, 4.5f, 1.0f, HandbookDomain.Fluid, "Condenser", "Naphtha out sides; gas must leave at top"),
+                    HandbookPortCallout(0.5f, 0.5f, 0.5f, HandbookDomain.Fluid, "Base", "Crude oil in; heavy bitumen drains here"),
+                    HandbookPortCallout(0.5f, 2.5f, 0.5f, HandbookDomain.Fluid, "3+ Trays", "Side cuts: lube oil, diesel, kerosene"),
+                    HandbookPortCallout(0.5f, 4.5f, 0.5f, HandbookDomain.Fluid, "Condenser", "Naphtha out sides; gas must leave at top"),
                     HandbookPortCallout(1.8f, 4.5f, 0.5f, HandbookDomain.Thermal, "Cooling Fan", "Keeps top condenser cool for steady output")
                 ),
                 center = Vector3f(0.5f, 2.5f, 0.5f),
@@ -290,12 +287,6 @@ object Handbook3DScenes {
                     partial({ FlwModels.DIESEL_ENGINE_FLYWHEEL }, z = -1.0f, animation = spinAroundZ(0.5, 0.5, 6.0)),
                     partial({ FlwModels.DIESEL_ENGINE_FLAP }, z = -1.0f)
                 ),
-                callouts = listOf(
-                    HandbookPortCallout(0.5f, 0.5f, 1.0f, HandbookDomain.Kinetic, "Shaft", "Crank to start; drives 40 kW alternator"),
-                    HandbookPortCallout(-0.2f, 0.6f, 0.2f, HandbookDomain.Thermal, "Coolant", "Left side thermal port for radiators"),
-                    HandbookPortCallout(1.2f, 0.6f, 0.2f, HandbookDomain.Signal, "Throttle", "Right side 0-100 V throttle signal"),
-                    HandbookPortCallout(0.5f, 0.5f, -2.0f, HandbookDomain.Fluid, "Diesel In", "Rear fluid port accepts diesel fuel")
-                ),
                 center = Vector3f(0.5f, 0.8f, -0.5f),
                 defaultYaw = -38.0f,
                 defaultPitch = 22.0f,
@@ -309,10 +300,6 @@ object Handbook3DScenes {
                 parts = listOf(
                     partial({ FlwModels.STEAM_CRACKER_BODY }),
                     partial({ FlwModels.STEAM_CRACKER_COIL }, r = 1.0f, g = 0.45f, b = 0.15f)
-                ),
-                callouts = listOf(
-                    HandbookPortCallout(-0.1f, 0.5f, 0.5f, HandbookDomain.Thermal, "Heat L/R", "Heat sides to ~830 C with Fuel Burners"),
-                    HandbookPortCallout(0.5f, 1.5f, 0.5f, HandbookDomain.Fluid, "Steam + Feed", "Pipe steam and gas/naphtha/methane")
                 ),
                 center = Vector3f(0.5f, 1.0f, 0.5f),
                 defaultYaw = -35.0f,
@@ -337,11 +324,6 @@ object Handbook3DScenes {
                         }
                     ),
                     partial({ FlwModels.ARC_FURNACE_GLOW }, y = 0.0f, z = -2.0f, r = 1.0f, g = 0.72f, b = 0.3f)
-                ),
-                callouts = listOf(
-                    HandbookPortCallout(-0.1f, 0.6f, 0.5f, HandbookDomain.Electrical, "240 V +", "30 kW electrical feed (Left + / Right -)"),
-                    HandbookPortCallout(0.5f, 0.6f, 1.1f, HandbookDomain.Signal, "Signal", "Optional back signal input"),
-                    HandbookPortCallout(0.5f, 1.8f, -1.5f, HandbookDomain.Item, "3 Electrodes", "Load 3 Graphite Electrodes inside")
                 ),
                 center = Vector3f(0.5f, 1.1f, -0.7f),
                 defaultYaw = -40.0f,
@@ -372,10 +354,6 @@ object Handbook3DScenes {
                         }
                     )
                 ),
-                callouts = listOf(
-                    HandbookPortCallout(-0.1f, 0.5f, 0.5f, HandbookDomain.Electrical, "240 V", "Left (+) and Right (-) electrical input"),
-                    HandbookPortCallout(0.5f, 0.6f, -1.0f, HandbookDomain.Item, "Weld Table", "Pick job in menu, load parts + welding rods")
-                ),
                 center = Vector3f(0.5f, 0.9f, -0.5f),
                 defaultYaw = -42.0f,
                 defaultPitch = 26.0f,
@@ -399,10 +377,6 @@ object Handbook3DScenes {
                     partial({ FlwModels.DIAMOND_PRESS_CAPSULE }, r = 1.0f, g = 0.52f, b = 0.16f),
                     partial({ FlwModels.DIAMOND_PRESS_NEEDLE })
                 ),
-                callouts = listOf(
-                    HandbookPortCallout(0.5f, 0.5f, 1.0f, HandbookDomain.Kinetic, "Shaft", "Hold >= 3.2 rev/s against 250 N m"),
-                    HandbookPortCallout(-0.1f, 0.6f, 0.5f, HandbookDomain.Electrical, "8 kW Heater", "240 V power heats capsule to 1700 K")
-                ),
                 center = Vector3f(0.5f, 1.0f, 0.5f),
                 defaultYaw = -34.0f,
                 defaultPitch = 22.0f,
@@ -418,9 +392,6 @@ object Handbook3DScenes {
                     partial({ FlwModels.CRUCIBLE_FURNACE_FAN }, animation = spinAroundZ(0.5, 0.5, 6.0)),
                     partial({ FlwModels.CRUCIBLE_FURNACE_FIRE }, r = 1.0f, g = 0.5f, b = 0.12f),
                     partial({ FlwModels.CRUCIBLE_FURNACE_MELT }, r = 1.0f, g = 0.68f, b = 0.25f)
-                ),
-                callouts = listOf(
-                    HandbookPortCallout(0.5f, 0.5f, 1.0f, HandbookDomain.Kinetic, "Blower Shaft", "Turn with hand crank or motor to blast air")
                 ),
                 center = Vector3f(0.5f, 0.6f, 0.5f),
                 defaultYaw = -36.0f,
@@ -438,10 +409,6 @@ object Handbook3DScenes {
                     partial({ FlwModels.STIRRED_REACTOR_IMPELLER }, animation = spinAroundY(0.5, 0.5, 4.0)),
                     partial({ FlwModels.STIRRED_REACTOR_CHARGE }, translucent = true, r = 0.35f, g = 0.72f, b = 0.9f)
                 ),
-                callouts = listOf(
-                    HandbookPortCallout(0.5f, 0.5f, 1.0f, HandbookDomain.Kinetic, "Stirrer Shaft", "Needs steady rotation to mix reactants"),
-                    HandbookPortCallout(-0.1f, 0.5f, 0.5f, HandbookDomain.Thermal, "Heat L/R", "Heat from left or right to reaction temp")
-                ),
                 center = Vector3f(0.5f, 0.6f, 0.5f),
                 defaultYaw = -36.0f,
                 defaultPitch = 25.0f,
@@ -457,10 +424,6 @@ object Handbook3DScenes {
                     partial({ FlwModels.CONTROLLED_ATMOSPHERE_FURNACE_TUBE }, r = 1.0f, g = 0.48f, b = 0.2f),
                     partial({ FlwModels.CONTROLLED_ATMOSPHERE_FURNACE_CHARGE }),
                     partial({ FlwModels.CONTROLLED_ATMOSPHERE_FURNACE_FLOAT })
-                ),
-                callouts = listOf(
-                    HandbookPortCallout(-0.1f, 0.5f, 0.5f, HandbookDomain.Electrical, "8 kW Power", "Left (+) and Right (-) 240 V"),
-                    HandbookPortCallout(0.5f, 0.8f, 0.5f, HandbookDomain.Fluid, "Gas Loop", "Feed TCS + H2; pipe returned HCl back")
                 ),
                 center = Vector3f(0.5f, 0.55f, 0.5f),
                 defaultYaw = -35.0f,
@@ -479,10 +442,6 @@ object Handbook3DScenes {
                     partial({ FlwModels.CRYSTAL_PULLER_SHOULDER }, animation = spinAroundY(0.5, 0.5, 1.5)),
                     partial({ FlwModels.CRYSTAL_PULLER_ROD }, animation = spinAroundY(0.5, 0.5, 1.5))
                 ),
-                callouts = listOf(
-                    HandbookPortCallout(-0.1f, 0.5f, 0.5f, HandbookDomain.Electrical, "240 V", "Needs uninterrupted 7 kW for 2 minutes"),
-                    HandbookPortCallout(0.5f, 1.3f, 0.5f, HandbookDomain.Item, "Crystal", "Pulls 1 pure Silicon Boule per run")
-                ),
                 center = Vector3f(0.5f, 0.9f, 0.5f),
                 defaultYaw = -35.0f,
                 defaultPitch = 20.0f,
@@ -498,10 +457,6 @@ object Handbook3DScenes {
                     partial({ FlwModels.IRON_FLYWHEEL_ROTOR }, worldX = -0.6f, animation = spinAroundZ(0.5, 0.5, 5.0)),
                     partial({ FlwModels.IRON_FLYWHEEL_BODY }, worldX = 0.7f),
                     partial({ FlwModels.STEEL_FLYWHEEL_ROTOR }, worldX = 0.7f, animation = spinAroundZ(0.5, 0.5, 9.0))
-                ),
-                callouts = listOf(
-                    HandbookPortCallout(-0.1f, 0.95f, 0.5f, HandbookDomain.Kinetic, "Iron (50 rev/s)", "Bursts above 3000 RPM"),
-                    HandbookPortCallout(1.2f, 0.95f, 0.5f, HandbookDomain.Kinetic, "Steel (95 rev/s)", "Holds 3.6x more energy before bursting")
                 ),
                 center = Vector3f(0.55f, 0.55f, 0.5f),
                 defaultYaw = -30.0f,
@@ -520,11 +475,6 @@ object Handbook3DScenes {
                     partial({ FlwModels.ALTERNATOR_ROTOR }, animation = spinAroundZ(0.5, 0.45, 7.0)),
                     partial({ FlwModels.VARIABLE_SPEED_MOTOR_BODY }, worldX = 1.2f),
                     partial({ FlwModels.VARIABLE_SPEED_MOTOR_ROTOR }, worldX = 1.2f, animation = spinAroundZ(0.5, 0.45, 6.0))
-                ),
-                callouts = listOf(
-                    HandbookPortCallout(-0.7f, 0.85f, 0.5f, HandbookDomain.Electrical, "DC Motor", "Simple motor or light generator"),
-                    HandbookPortCallout(0.5f, 0.85f, 0.5f, HandbookDomain.Electrical, "Alternator", "Regulated 240 V up to 40+ kW"),
-                    HandbookPortCallout(1.7f, 0.85f, 0.5f, HandbookDomain.Kinetic, "VS Motor", "45 kW regulated shaft drive")
                 ),
                 center = Vector3f(0.5f, 0.5f, 0.5f),
                 defaultYaw = -26.0f,
@@ -547,11 +497,6 @@ object Handbook3DScenes {
                         }
                     )
                 ),
-                callouts = listOf(
-                    HandbookPortCallout(0.5f, 0.5f, 1.0f, HandbookDomain.Kinetic, "Shaft Out", "Front mechanical shaft output"),
-                    HandbookPortCallout(-0.1f, 0.5f, 0.5f, HandbookDomain.Thermal, "Hot Side", "Connect burner or thermal conduit"),
-                    HandbookPortCallout(1.1f, 0.5f, 0.5f, HandbookDomain.Thermal, "Cold Side", "Attach radiator for bigger temp drop")
-                ),
                 center = Vector3f(0.5f, 0.5f, 0.5f),
                 defaultYaw = -35.0f,
                 defaultPitch = 24.0f,
@@ -566,10 +511,6 @@ object Handbook3DScenes {
                     partial({ FlwModels.COOLING_FAN_STAND }),
                     partial({ FlwModels.COOLING_FAN_HEAD }),
                     partial({ FlwModels.COOLING_FAN_BLADES }, animation = spinAroundZ(0.5, 8.5 / 16.0, 12.0))
-                ),
-                callouts = listOf(
-                    HandbookPortCallout(-0.1f, 0.35f, 0.5f, HandbookDomain.Electrical, "1 kW Power", "Left (+) and Right (-) 240 V"),
-                    HandbookPortCallout(0.5f, 0.55f, 1.0f, HandbookDomain.Thermal, "Air Stream", "6x cooling up to 5 blocks ahead")
                 ),
                 center = Vector3f(0.5f, 0.55f, 0.5f),
                 defaultYaw = -32.0f,
@@ -586,10 +527,6 @@ object Handbook3DScenes {
                     partial({ FlwModels.CENTRIFUGAL_PUMP_ROTOR }, animation = spinAroundZ(0.5, 0.5, 8.0)),
                     partial({ FlwModels.CENTRIFUGAL_PUMP_HOSE }, y = -1.0f),
                     partial({ FlwModels.CENTRIFUGAL_PUMP_STRAINER }, y = -1.0f)
-                ),
-                callouts = listOf(
-                    HandbookPortCallout(0.5f, 0.5f, 1.0f, HandbookDomain.Kinetic, "Drive Shaft", "Rated at 8 rev/s (480 RPM)"),
-                    HandbookPortCallout(0.5f, -0.5f, 0.5f, HandbookDomain.Fluid, "Suction Hose", "Lifts water up to 8 blocks from below")
                 ),
                 center = Vector3f(0.5f, 0.1f, 0.5f),
                 defaultYaw = -36.0f,
@@ -617,9 +554,6 @@ object Handbook3DScenes {
                             pose.translate(0.18 * sin(seconds * 1.4), 0.0, 0.0)
                         }
                     )
-                ),
-                callouts = listOf(
-                    HandbookPortCallout(0.5f, 0.6f, 0.5f, HandbookDomain.Item, "Cutting Tool", "Carbide cuts 2x faster; diamond saw cuts wafers")
                 ),
                 center = Vector3f(0.5f, 0.55f, 0.5f),
                 defaultYaw = -34.0f,
@@ -649,10 +583,6 @@ object Handbook3DScenes {
                         }
                     )
                 ),
-                callouts = listOf(
-                    HandbookPortCallout(-0.1f, 0.5f, 0.5f, HandbookDomain.Electrical, "2 kW Power", "Left (+) and Right (-) 240 V"),
-                    HandbookPortCallout(0.5f, 0.7f, -0.5f, HandbookDomain.Item, "Auto-Crafter", "Lay out recipe, press Set, feed with belts")
-                ),
                 center = Vector3f(0.5f, 0.8f, -0.2f),
                 defaultYaw = -40.0f,
                 defaultPitch = 24.0f,
@@ -679,10 +609,6 @@ object Handbook3DScenes {
                         animation = spinAroundY(0.5, 0.5, 4.0)
                     )
                 ),
-                callouts = listOf(
-                    HandbookPortCallout(-0.1f, 0.5f, 0.5f, HandbookDomain.Electrical, "5 kW Power", "240 V feed powers drill head"),
-                    HandbookPortCallout(0.5f, 2.0f, 0.5f, HandbookDomain.Item, "5-Block Radius", "Drills vertically and mines ores around well")
-                ),
                 center = Vector3f(0.5f, 1.8f, 0.5f),
                 defaultYaw = -35.0f,
                 defaultPitch = 20.0f,
@@ -699,10 +625,6 @@ object Handbook3DScenes {
                     partial({ FlwModels.HARVESTER_HEAD }, animation = spinAroundY(0.5, 0.5, 0.7)),
                     partial({ FlwModels.HARVESTER_TRUSS }, animation = spinAroundY(0.5, 0.5, 0.7)),
                     partial({ FlwModels.HARVESTER_REEL }, animation = spinAroundY(0.5, 0.5, 0.7))
-                ),
-                callouts = listOf(
-                    HandbookPortCallout(0.5f, 0.4f, 1.0f, HandbookDomain.Kinetic, "Drive Shaft", "64 shaft turns per full boom sweep"),
-                    HandbookPortCallout(1.2f, 0.5f, 0.5f, HandbookDomain.Item, "Output Right", "Drops harvest on right side for a belt")
                 ),
                 center = Vector3f(0.5f, 0.8f, 0.5f),
                 defaultYaw = -38.0f,
@@ -731,10 +653,6 @@ object Handbook3DScenes {
                         }
                     )
                 ),
-                callouts = listOf(
-                    HandbookPortCallout(-0.1f, 0.5f, 0.5f, HandbookDomain.Electrical, "4 kW Power", "Left (+) and Right (-) 240 V"),
-                    HandbookPortCallout(0.5f, 0.8f, -0.5f, HandbookDomain.Fluid, "H2 + Acid", "Pipe Hydrogen and Dilute Sulfuric Acid")
-                ),
                 center = Vector3f(0.5f, 0.8f, -0.2f),
                 defaultYaw = -40.0f,
                 defaultPitch = 24.0f,
@@ -752,11 +670,6 @@ object Handbook3DScenes {
                     partial({ FlwModels.BUGGY_WHEEL }, x = 0.1f, y = 0.0f, z = 0.8f, scale = scale),
                     partial({ FlwModels.BUGGY_WHEEL }, x = -0.95f, y = 0.0f, z = -0.8f, scale = scale),
                     partial({ FlwModels.BUGGY_WHEEL }, x = 0.1f, y = 0.0f, z = -0.8f, scale = scale)
-                ),
-                callouts = listOf(
-                    HandbookPortCallout(0.35f, 0.7f, -0.1f, HandbookDomain.Neutral, "Driver", "Right-click to open Dashboard"),
-                    HandbookPortCallout(-0.35f, 0.7f, -0.1f, HandbookDomain.Neutral, "Passenger", "Can shoot while riding"),
-                    HandbookPortCallout(0.0f, 0.85f, -1.0f, HandbookDomain.Fluid, "Engine & Tank", "Fill with diesel bucket on any side")
                 ),
                 center = Vector3f(0.0f, 0.7f, 0.0f),
                 defaultYaw = -40.0f,
@@ -777,10 +690,6 @@ object Handbook3DScenes {
                     partial({ FlwModels.ARMORED_CAR_WHEEL }, x = -1.1f, y = 0.0f, z = -0.8f, scale = scale),
                     partial({ FlwModels.ARMORED_CAR_WHEEL }, x = 0.2f, y = 0.0f, z = -0.8f, scale = scale)
                 ),
-                callouts = listOf(
-                    HandbookPortCallout(0.0f, 1.35f, 0.3f, HandbookDomain.Neutral, "40 mm Glass", "Stops arrows and coilgun slugs"),
-                    HandbookPortCallout(-0.8f, 1.0f, -0.5f, HandbookDomain.Neutral, "12 mm Steel", "Repair damaged plates with wrench + steel")
-                ),
                 center = Vector3f(0.0f, 1.0f, 0.0f),
                 defaultYaw = -42.0f,
                 defaultPitch = 20.0f,
@@ -794,10 +703,6 @@ object Handbook3DScenes {
                 parts = listOf(
                     partial({ FlwModels.COILGUN }, x = -0.7f, y = 0.25f, z = 0.0f, scale = 1.25f),
                     partial({ FlwModels.RAILGUN }, x = 0.35f, y = -0.25f, z = 0.0f, scale = 1.25f)
-                ),
-                callouts = listOf(
-                    HandbookPortCallout(-0.2f, 0.75f, 0.4f, HandbookDomain.Electrical, "Coilgun", "2 kJ/shot, iron nuggets, pierces 3 targets"),
-                    HandbookPortCallout(0.85f, 0.2f, 0.4f, HandbookDomain.Electrical, "Railgun", "50 kJ/shot, tungsten sabots, punches armor")
                 ),
                 center = Vector3f(0.3f, 0.45f, 0.35f),
                 defaultYaw = -65.0f,
@@ -814,10 +719,6 @@ object Handbook3DScenes {
                     partial({ FlwModels.TRANSPORTER_CONSOLE }, x = 1.0f, y = 0.0f, z = 0.0f),
                     partial({ FlwModels.TRANSPORTER_PAD }, x = 1.0f, y = 0.0f, z = -1.5f)
                 ),
-                callouts = listOf(
-                    HandbookPortCallout(-0.6f, 1.8f, 0.5f, HandbookDomain.Electrical, "Tesla Coil", "Zaps monsters within 10 blocks"),
-                    HandbookPortCallout(1.5f, 1.0f, 0.5f, HandbookDomain.Electrical, "Transporter", "Insert destination card, stand on pad")
-                ),
                 center = Vector3f(0.4f, 1.0f, -0.3f),
                 defaultYaw = -34.0f,
                 defaultPitch = 22.0f,
@@ -831,11 +732,6 @@ object Handbook3DScenes {
                 parts = listOf(
                     partial({ FlwModels.ELECTROLYSIS })
                 ),
-                callouts = listOf(
-                    HandbookPortCallout(-0.3f, 0.5f, 0.5f, HandbookDomain.Electrical, "240 V + / -", "Electrical terminals on Left and Right"),
-                    HandbookPortCallout(1.3f, 0.7f, 0.5f, HandbookDomain.Fluid, "Anode Gas", "Check side pipes when using separator"),
-                    HandbookPortCallout(-0.3f, 0.7f, 0.5f, HandbookDomain.Fluid, "Cathode Gas", "Hydrogen / Alkali side")
-                ),
                 center = Vector3f(0.5f, 0.6f, 0.5f),
                 defaultYaw = -30.0f,
                 defaultPitch = 24.0f,
@@ -848,10 +744,6 @@ object Handbook3DScenes {
             Handbook3DScene(
                 parts = listOf(
                     partial({ FlwModels.COKING_OVEN })
-                ),
-                callouts = listOf(
-                    HandbookPortCallout(0.5f, 1.4f, 0.5f, HandbookDomain.Fluid, "Coke Gas Out", "Cool gas in a condenser to capture Coal Tar"),
-                    HandbookPortCallout(0.5f, 0.6f, 1.0f, HandbookDomain.Item, "Coal / Logs", "Bakes coal -> coke or logs -> methanol gas")
                 ),
                 center = Vector3f(0.5f, 0.9f, 0.5f),
                 defaultYaw = -36.0f,
@@ -868,10 +760,6 @@ object Handbook3DScenes {
                     partial({ FlwModels.VULCANIZING_AUTOCLAVE_DOOR }),
                     partial({ FlwModels.VULCANIZING_AUTOCLAVE_INCANDESCENT }, r = 1.0f, g = 0.45f, b = 0.15f)
                 ),
-                callouts = listOf(
-                    HandbookPortCallout(0.5f, 0.5f, -0.6f, HandbookDomain.Thermal, "Thermal In", "Rear heat port; stay in recipe temperature band"),
-                    HandbookPortCallout(0.5f, 0.6f, 1.0f, HandbookDomain.Item, "Chamber", "Cures rubber, Bakelite, and circuit boards")
-                ),
                 center = Vector3f(0.5f, 0.6f, 0.2f),
                 defaultYaw = -36.0f,
                 defaultPitch = 24.0f,
@@ -884,9 +772,6 @@ object Handbook3DScenes {
             Handbook3DScene(
                 parts = listOf(
                     partial({ FlwModels.WATER_WHEEL }, animation = spinAroundZ(0.5, 0.5, 1.4))
-                ),
-                callouts = listOf(
-                    HandbookPortCallout(0.5f, 0.5f, 1.0f, HandbookDomain.Kinetic, "Center Hub", "Slow, massive torque; gear up with gearboxes")
                 ),
                 center = Vector3f(0.5f, 0.5f, 0.5f),
                 defaultYaw = -32.0f,
@@ -902,9 +787,6 @@ object Handbook3DScenes {
                     partial({ FlwModels.BASIC_WIND_TURBINE_BASE }),
                     partial({ FlwModels.BASIC_WIND_TURBINE_ROTOR }, animation = spinAroundZ(0.5, 0.5, 2.2))
                 ),
-                callouts = listOf(
-                    HandbookPortCallout(0.5f, 0.3f, 0.5f, HandbookDomain.Kinetic, "Shaft Out", "Produces more power in high wind and storms")
-                ),
                 center = Vector3f(0.5f, 0.6f, 0.5f),
                 defaultYaw = -35.0f,
                 defaultPitch = 16.0f,
@@ -916,10 +798,6 @@ object Handbook3DScenes {
 
     fun hasNamedScene(id: String): Boolean {
         return scenes.containsKey(id)
-    }
-
-    fun allNamedSceneIds(): Set<String> {
-        return scenes.keys
     }
 
     fun resolve(id: String, itemLookup: HandbookItemLookup): Handbook3DScene {

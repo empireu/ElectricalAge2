@@ -15,12 +15,12 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Put chemistry to work on your fields. The **Fertilizer Plant** synthesizes **Fertilizer** straight from **Hydrogen**, **Dilute Sulfuric Acid**, and air (`4 kW` at `240 V`)."
+          "text": "The **Fertilizer Plant** synthesizes **Fertilizer** from **Hydrogen**, **Dilute Sulfuric Acid**, and air (`4 kW` at `240 V`)."
         },
         {
           "type": "model",
           "id": "fertilizer_plant",
-          "caption": "Fertilizer Plant. Wire 240 V on the sides and pipe Hydrogen + Dilute Sulfuric Acid in."
+          "caption": "Fertilizer Plant. Wire 240 V to Left (+) and Right (-), optional signal to Back, and pipe Hydrogen and Dilute Sulfuric Acid into the two rear fluid hatches."
         },
         {
           "type": "subheading",
@@ -28,7 +28,7 @@
         },
         {
           "type": "paragraph",
-          "text": "Pipe water from a [Centrifugal Pump](centrifugal_pump) into a **Sprinkler** to keep an `11x11` field permanently hydrated. Load **Fertilizer** into the sprinkler and crops in range grow **three times faster**."
+          "text": "Pipe water from a [Centrifugal Pump](centrifugal_pump) into the **sides or bottom** of a **Sprinkler** (the top face does not accept water) to keep an `11x11` field permanently hydrated. Load **Fertilizer** into the sprinkler to grow crops in range **three times faster**."
         },
         {
           "type": "specs",
@@ -61,18 +61,18 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Place a **Harvester** in the center of a circular crop field and spin its shaft. Its sweeping boom cuts every ripe crop within `5.5 blocks`, replants the seeds automatically, and spits the harvest out its **right side** straight onto a [Conveyor Belt](belts_and_elevators)."
+          "text": "Place a **Harvester** in the center of a circular crop field at the **same Y level** as the crops and spin its shaft. Its sweeping boom cuts every ripe crop within `5.5 blocks`, replants when seeds drop, buffers drops in `18` internal slots, and outputs out its **right side** onto a [Conveyor Belt](belts_and_elevators)."
         },
         {
           "type": "model",
           "id": "harvester",
-          "caption": "Harvester. Keep the air space above your crops clear so the boom sweeps freely."
+          "caption": "Harvester. Sweeps crops at its own Y level and outputs harvested items on its right side."
         },
         {
           "type": "callout",
           "kind": "note",
-          "title": "Pair With a Sprinkler Underneath or Nearby",
-          "text": "Keep the space directly above the crops free of solid blocks so the boom never clips anything. Pair a Harvester with a [Fertilizer-fed Sprinkler](fertilizer_and_sprinkler) for nonstop automated harvests."
+          "title": "Clearance and Irrigation",
+          "text": "Keep the air space directly above the crops free of solid blocks so the boom sweeps freely. Place a [Fertilizer-fed Sprinkler](fertilizer_and_sprinkler) underneath or beside the field for continuous automated harvests."
         },
         {
           "type": "related",

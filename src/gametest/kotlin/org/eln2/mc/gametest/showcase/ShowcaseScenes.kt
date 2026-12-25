@@ -920,6 +920,9 @@ object ShowcaseScenes {
             },
             Shot("jei_welding_button", Vec3(2.0, 3.0, 8.0), Vec3(2.0, 0.0, 2.0), 20) {
                 ShowcaseJeiPlugin.showRecipesFor(ItemStack(Eln2Kinetic.ALTERNATOR_PART.item.get()))
+            },
+            Shot("jei_smelting_button", Vec3(2.0, 3.0, 8.0), Vec3(2.0, 0.0, 2.0), 20) {
+                ShowcaseJeiPlugin.showRecipesFor(ItemStack(Eln2Processing.GRAPHITE_ELECTRODE.get()))
             }
         )
     ) {

@@ -1,20 +1,12 @@
 package org.eln2.mc.client.handbook
 
-import org.ageseries.libage.data.AMPERE
-import org.ageseries.libage.data.CELSIUS
 import org.ageseries.libage.data.JOULE
-import org.ageseries.libage.data.KELVIN
-import org.ageseries.libage.data.KILO
-import org.ageseries.libage.data.NEWTON_METER
 import org.ageseries.libage.data.Quantity
-import org.ageseries.libage.data.REVOLUTION_PER_SECOND
 import org.ageseries.libage.data.Temperature
 import org.ageseries.libage.data.VOLT
-import org.ageseries.libage.data.WATT
 import org.ageseries.libage.data.WATT_HOUR
 import org.ageseries.libage.data.classify
 import org.eln2.mc.Eln2Config
-import org.eln2.mc.common.content.processing.LeadChamberBlockEntity
 import org.eln2.mc.common.content.modules.Eln2HeatGenerators
 import org.eln2.mc.common.content.modules.Eln2InventoryPower
 import org.eln2.mc.common.content.modules.Eln2Kinetic
@@ -25,6 +17,8 @@ import org.eln2.mc.common.content.modules.Eln2SteamTurbine
 import org.eln2.mc.common.content.modules.Eln2Tools
 import org.eln2.mc.common.content.modules.Eln2Vehicles
 import org.eln2.mc.common.content.processing.HydrogenReductionFurnaceBlockEntity
+import org.eln2.mc.common.content.processing.LeadChamberBlockEntity
+import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.roundToInt
 
@@ -42,7 +36,7 @@ object HandbookSpecs {
 
     private fun revPerSec(radPerSec: Double): String {
         val value = radPerSec / (2.0 * PI)
-        return "%.1f rev/s (%s)".format(value, rpm(radPerSec))
+        return String.format(Locale.ROOT, "%.1f rev/s (%s)", value, rpm(radPerSec))
     }
 
     private val providers: Map<String, () -> List<HandbookSpecRow>> = mapOf(
@@ -51,13 +45,13 @@ object HandbookSpecs {
             val turbine = Eln2SteamTurbine.STEAM_TURBINE_MODEL
 
             listOf(
-                HandbookSpecRow("Hand Crank", "~180 W", "Manual, works anywhere"),
-                HandbookSpecRow("Water Wheel", "Up to ~2 kW", "High torque, very slow shaft"),
+                HandbookSpecRow("Hand Crank", "~180 W", "Manual, front shaft"),
+                HandbookSpecRow("Water Wheel", "Up to ~2 kW", "High torque, slow front/back shaft"),
                 HandbookSpecRow("Wind Turbine", "Weather-dependent", "Peaks during storms"),
-                HandbookSpecRow("Stirling Engine", "Heat-driven", "Runs directly off a burner"),
+                HandbookSpecRow("Stirling Engine", "Heat-driven", "Runs off a burner and radiator"),
                 HandbookSpecRow(
                     "Diesel Engine",
-                    "~40 kW",
+                    "~40-44 kW",
                     "Governed at ${rpm(!diesel.governedAngularVelocity)}"
                 ),
                 HandbookSpecRow(
@@ -69,18 +63,19 @@ object HandbookSpecs {
         },
 
         "flywheels" to {
-            val ironBurst = 50.0 * 2.0 * PI
-            val steelBurst = 95.0 * 2.0 * PI
-            val inertia = 0.5 * 1000.0 * 0.44 * 0.44
-            val ironEnergy = Quantity(0.5 * inertia * ironBurst * ironBurst, JOULE)
-            val steelEnergy = Quantity(0.5 * inertia * steelBurst * steelBurst, JOULE)
+            val iron = Eln2Kinetic.IRON_FLYWHEEL_OPTIONS
+            val steel = Eln2Kinetic.STEEL_FLYWHEEL_OPTIONS
+            val ironBurst = !iron.burstAngularVelocity
+            val steelBurst = !steel.burstAngularVelocity
+            val ironEnergy = Quantity(0.5 * !iron.inertia * ironBurst * ironBurst, JOULE)
+            val steelEnergy = Quantity(0.5 * !steel.inertia * steelBurst * steelBurst, JOULE)
 
             listOf(
-                HandbookSpecRow("Rotor Mass", "1000 kg", "Same moment of inertia for both"),
-                HandbookSpecRow("Iron Burst Speed", "50 rev/s (3000 RPM)", "Max stored: ${ironEnergy.classify()}"),
-                HandbookSpecRow("Steel Burst Speed", "95 rev/s (5700 RPM)", "Max stored: ${steelEnergy.classify()}"),
-                HandbookSpecRow("Steel Advantage", "3.6x energy", "Safe up to much faster shafts"),
-                HandbookSpecRow("Max Shaft Torque", Quantity(6000.0, NEWTON_METER).classify(), "Inline front/back shaft")
+                HandbookSpecRow("Rotor Mass", iron.mass.classify(), "Same moment of inertia for both"),
+                HandbookSpecRow("Iron Burst Speed", revPerSec(ironBurst), "Max stored: ${ironEnergy.classify()}"),
+                HandbookSpecRow("Steel Burst Speed", revPerSec(steelBurst), "Max stored: ${steelEnergy.classify()}"),
+                HandbookSpecRow("Steel Advantage", "3.6x energy", "Higher safe shaft speed"),
+                HandbookSpecRow("Max Shaft Torque", iron.maxTorque.classify(), "Inline front/back shaft")
             )
         },
 
@@ -89,10 +84,10 @@ object HandbookSpecs {
 
             listOf(
                 HandbookSpecRow("Hand Crank", "~180 W peak", "Front shaft output"),
-                HandbookSpecRow("Water Wheel Max Torque", wheel.maxWaterTorque.classify(), "Strong but slow"),
+                HandbookSpecRow("Water Wheel Max Torque", wheel.maxWaterTorque.classify(), "Front/back shaft; needs flowing water"),
                 HandbookSpecRow("Water Wheel Burst", revPerSec(!wheel.breakdownAngularVelocity), "Gear up with gearboxes"),
-                HandbookSpecRow("Water Wheel Radius", wheel.paddleRadius.classify(), "Use falling or flowing water"),
-                HandbookSpecRow("Wind Turbine", "Height & weather", "Clear space around blades")
+                HandbookSpecRow("Water Wheel Radius", wheel.paddleRadius.classify(), "12 paddle blocks around hub"),
+                HandbookSpecRow("Wind Turbine", "Clearance & weather", "Keep air around blades clear")
             )
         },
 
@@ -101,12 +96,16 @@ object HandbookSpecs {
             val motor = Eln2Kinetic.VARIABLE_SPEED_MOTOR_OPTIONS
 
             listOf(
-                HandbookSpecRow("Alternator Default Voltage", alternator.defaultPotential.classify(), "Adjustable up to ${alternator.maxPotential.classify()}"),
-                HandbookSpecRow("Alternator Max Current", alternator.maxCurrent.classify(), "Carries full 40 kW diesel output"),
-                HandbookSpecRow("Alternator Thermal Limit", temp(alternator.breakdownTemperature), "Add radiators and fan"),
-                HandbookSpecRow("Variable-Speed Motor Power", motor.load.ratedPower.classify(), "600 V max input"),
-                HandbookSpecRow("Variable-Speed Motor Torque", motor.maxTorque.classify(), "Default ${rpm(!motor.defaultAngularVelocity)}"),
-                HandbookSpecRow("Variable-Speed Derate / Stop", "${temp(motor.deratingTemperature)} / ${temp(motor.shutdownTemperature)}", "Melts at ${temp(motor.breakdownTemperature)}")
+                HandbookSpecRow(
+                    "Alternator Output",
+                    "60 kW @ ${alternator.defaultPotential.classify()} / 100 kW @ ${alternator.maxPotential.classify()}",
+                    "Max ${alternator.maxCurrent.classify()}; adjust voltage with Screwdriver"
+                ),
+                HandbookSpecRow("Alternator Thermal Limit", temp(alternator.breakdownTemperature), "Add radiators and cooling fan"),
+                HandbookSpecRow("Basic DC Motor", "Bi-directional, melts at 173 C", "No derate curve; light early loads"),
+                HandbookSpecRow("Variable-Speed Motor", "${motor.load.ratedPower.classify()}, ${motor.maxTorque.classify()} max", "600 V max, default ${rpm(!motor.defaultAngularVelocity)}, has slip"),
+                HandbookSpecRow("VS Motor Derate / Stop", "${temp(motor.deratingTemperature)} / ${temp(motor.shutdownTemperature)}", "Melts at ${temp(motor.breakdownTemperature)}"),
+                HandbookSpecRow("Ports (All Three)", "Front shaft, Left (+), Right (-)", "Back signal on Alternator and VS Motor")
             )
         },
 
@@ -122,11 +121,11 @@ object HandbookSpecs {
 
         "batteries_and_solar" to {
             listOf(
-                HandbookSpecRow("Lead-Acid Battery (Part)", "12 V, ${Quantity(840.0, WATT_HOUR).classify()}", "Max 100 A, 23 mOhm internal"),
+                HandbookSpecRow("Lead-Acid Battery (Part)", "12 V, ${Quantity(840.0, WATT_HOUR).classify()}", "Front (+), Back (-); max 100 A, 23 mOhm"),
                 HandbookSpecRow("Micro-Grid Battery (Spec)", "12 V, ${Quantity(80.0, WATT_HOUR).classify()}", "Max 10 A, compact substrate"),
                 HandbookSpecRow("Photovoltaic Panel", "${Quantity(32.0, VOLT).classify()} open-circuit", "1 m^2 active sunlight area"),
                 HandbookSpecRow("DC-DC Converter (Spec)", "Up to 800 W", "Steps voltage up or down"),
-                HandbookSpecRow("Primitive DC-DC Converter", "Block-scale", "Set output ratio with screwdriver")
+                HandbookSpecRow("Primitive DC-DC Converter", "5 - 300 V setpoint", "Set output voltage with Screwdriver; 4 terminals")
             )
         },
 
@@ -134,11 +133,11 @@ object HandbookSpecs {
             val fuel = Eln2HeatGenerators.FUEL_BURNER_OPTIONS
 
             listOf(
+                HandbookSpecRow("Primitive Burner", "Coal only", "Light with flint & steel; Back heat; Screwdriver draft"),
+                HandbookSpecRow("Advanced Coal Burner", "Coal & coke", "All side heat ports; Screwdriver PID temp"),
                 HandbookSpecRow("Fuel Burner Rated Power", fuel.ratedPower.classify(), "Flame temp ${temp(fuel.flameTemperature)}"),
-                HandbookSpecRow("Thermostat Range", "${temp(fuel.minSetpoint)} - ${temp(fuel.maxSetpoint)}", "Default ${temp(fuel.defaultSetpoint)}"),
-                HandbookSpecRow("Fuel Burner Tank", "${fuel.tankCapacity} mB", "Accepts fuel gas, oil, tar, etc."),
-                HandbookSpecRow("Fuel Burner Melt Temp", temp(fuel.breakdownTemperature), "Controlled by signal or thermostat"),
-                HandbookSpecRow("Primitive / Adv. Coal Burner", "Solid coal & coke", "Airflow controlled via door or signal")
+                HandbookSpecRow("Fuel Burner Thermostat", "${temp(fuel.minSetpoint)} - ${temp(fuel.maxSetpoint)}", "Default ${temp(fuel.defaultSetpoint)}; set with Screwdriver"),
+                HandbookSpecRow("Fuel Burner Ports & Tank", "Front/Left/Right heat, Back signal", "${fuel.tankCapacity} mB tank; melts at ${temp(fuel.breakdownTemperature)}")
             )
         },
 
@@ -146,10 +145,10 @@ object HandbookSpecs {
             val fan = Eln2PowerDevices.COOLING_FAN_OPTIONS
 
             listOf(
-                HandbookSpecRow("Rated Power", fan.load.ratedPower.classify(), "240 V nominal, ${fan.load.breakdownPotential.classify()} max"),
-                HandbookSpecRow("Cooling Factor", "${fan.coolingFactor.roundToInt()}x heat loss", "Boosts radiators and hot machines"),
-                HandbookSpecRow("Cooling Reach", "${fan.coolingReach} blocks", "Air push reaches ${fan.reach} blocks"),
-                HandbookSpecRow("Spin-Up Time", fan.spinUpTime.classify(), "Signal controls speed (0-100 V)")
+                HandbookSpecRow("Rated Power", fan.load.ratedPower.classify(), "Up to ${fan.load.breakdownPotential.classify()} (240 V standard)"),
+                HandbookSpecRow("Cooling Boost", "${fan.coolingFactor.roundToInt()}x at 1 block -> 1.2x at ${fan.coolingReach} blocks", "Straight, unobstructed air stream"),
+                HandbookSpecRow("Air Push Reach", "${fan.reach} blocks", "Right-click with empty hand to tilt"),
+                HandbookSpecRow("Ports & Spin-Up", "Left (+), Right (-), Back signal", "Spin-up time ${fan.spinUpTime.classify()}")
             )
         },
 
@@ -157,10 +156,10 @@ object HandbookSpecs {
             val stirling = Eln2Kinetic.STIRLING_ENGINE_OPTIONS
 
             listOf(
-                HandbookSpecRow("Min Temp Difference", "${stirling.minDifference.roundToInt()} K", "Between hot and cold thermal ports"),
+                HandbookSpecRow("Min Temp Difference", "${stirling.minDifference.roundToInt()} K", "Between Left (hot) and Right (cold) ports"),
                 HandbookSpecRow("Max Thermal Temp", temp(stirling.breakdownTemperature), "Do not overheat hot side"),
                 HandbookSpecRow("Max Shaft Speed", revPerSec(!stirling.breakdownAngularVelocity), "Max torque ${stirling.maxTorque.classify()}"),
-                HandbookSpecRow("Relative Efficiency", "${(stirling.relativeEfficiency * 100.0).roundToInt()}% of Carnot", "Cool the cold side for more power")
+                HandbookSpecRow("Ports & Efficiency", "Front shaft, Left hot, Right cold", "${(stirling.relativeEfficiency * 100.0).roundToInt()}% of Carnot")
             )
         },
 
@@ -168,12 +167,12 @@ object HandbookSpecs {
             val boiler = Eln2SteamTurbine.PRESSURE_BOILER_OPTIONS
 
             listOf(
-                HandbookSpecRow("Working Pressure", boiler.workingPressure.classify(), "Produces high-pressure steam"),
+                HandbookSpecRow("Reference Pressure", boiler.workingPressure.classify(), "Rises exponentially with water temperature"),
+                HandbookSpecRow("Heat Ports", "Up to 10 Fuel Burners (5 per long side)", "8 burners at 830 C tested to ~188 kW"),
                 HandbookSpecRow("Water / Steam Tanks", "${boiler.waterCapacity.roundToInt()} mB / ${boiler.steamCapacity.roundToInt()} mB", "Keep fill above ${(boiler.coveredFill * 100).roundToInt()}%"),
-                HandbookSpecRow("Safety Valve Opens", "${temp(boiler.safetyValveTemperature)} - ${temp(boiler.safetyValveOpenTemperature)}", "Vents excess steam automatically"),
-                HandbookSpecRow("Tube Softening Temp", temp(boiler.softeningTemperature), "Tubes weaken above this point"),
-                HandbookSpecRow("Thermal Shock Temp", temp(boiler.shockTemperature), "Cold water bursts glowing tubes"),
-                HandbookSpecRow("Tube Melting / Burst", "${temp(boiler.meltingTemperature)} / ${boiler.burstPressure.classify()}", "Blast radius up to ${boiler.maxBlastRadius.roundToInt()} blocks")
+                HandbookSpecRow("Ports & Comparator", "Back water in, Top steam out", "Front comparator reads floor(fill * 15)"),
+                HandbookSpecRow("Safety Valve / Softening", "${temp(boiler.safetyValveTemperature)} / ${temp(boiler.softeningTemperature)}", "Vents excess steam; tubes weaken above softening"),
+                HandbookSpecRow("Thermal Shock / Melting", "${temp(boiler.shockTemperature)} / ${temp(boiler.meltingTemperature)}", "Water added below 5% fill above shock temp cracks boiler in 1.5 s")
             )
         },
 
@@ -181,21 +180,21 @@ object HandbookSpecs {
             val model = Eln2SteamTurbine.STEAM_TURBINE_MODEL
 
             listOf(
-                HandbookSpecRow("Best Speed (Peak Power)", revPerSec(!model.ratedAngularVelocity), "Up to ~200 kW with 8 fuel burners"),
-                HandbookSpecRow("Max Steam Flow", "${model.maxFlowRate.roundToInt()} mB/s", "High-pressure steam in at West bottom"),
-                HandbookSpecRow("Standstill Torque", model.maxTorque.classify(), "Drops linearly to 0 at 2x best speed"),
-                HandbookSpecRow("Governor Band", "${rpm(!model.governorOpenAngularVelocity)} - ${rpm(!model.governorClosedAngularVelocity)}", "Throttles inlet to stop runaway"),
-                HandbookSpecRow("Condenser Cooling Band", "${temp(model.regulatorOpenTemperature)} - ${temp(model.regulatorClosedTemperature)}", "Needs cooling water + radiators"),
-                HandbookSpecRow("Breakdown Limits", "${revPerSec(!model.breakdownAngularVelocity)} / ${temp(model.breakdownTemperature)}", "Explosion radius ${model.breakdownExplosionRadius} blocks")
+                HandbookSpecRow("Best Speed (Peak Power)", revPerSec(!model.ratedAngularVelocity), "Up to ~200 kW; set dual Alternators to 400 V"),
+                HandbookSpecRow("Max Steam Flow", "${model.maxFlowRate.roundToInt()} mB/s", "Steam in at Left bottom delegate"),
+                HandbookSpecRow("Exhaust Drain", "Right bottom delegate", "Drains water and uncondensed steam; throttles >75% full"),
+                HandbookSpecRow("Shaft & Torque Cap", "Left and Right shafts", "Max torque ${model.maxTorque.classify()}"),
+                HandbookSpecRow("Governor & Condenser", "${rpm(!model.governorOpenAngularVelocity)}-${rpm(!model.governorClosedAngularVelocity)} / ${temp(model.regulatorOpenTemperature)}-${temp(model.regulatorClosedTemperature)}", "Front coolant pipe + 2 rear copper heat ports"),
+                HandbookSpecRow("Breakdown Limits", "${revPerSec(!model.breakdownAngularVelocity)} / ${temp(model.breakdownTemperature)}", "Blast radius ${model.breakdownExplosionRadius} blocks")
             )
         },
 
         "pipes" to {
             listOf(
-                HandbookSpecRow("Pipe Pull Rate (Liquid)", "20 mB/s (1 mB/tick)", "Per connected input face"),
-                HandbookSpecRow("Pipe Pull Rate (Gas)", "2000 mB/s (100 mB/tick)", "Per connected input face"),
-                HandbookSpecRow("Machine Push Rate", "Unlimited", "Pumps push without pipe cap"),
-                HandbookSpecRow("Valves", "Extraction / Insertion", "Install directly on pipe faces")
+                HandbookSpecRow("Default Connections", "Pull & push automatically", "Valves are optional directional gates"),
+                HandbookSpecRow("Auto Pull Rate (Liquid)", "20 mB/s (1 mB/tick)", "Per connected source endpoint"),
+                HandbookSpecRow("Auto Pull Rate (Gas)", "2000 mB/s (100 mB/tick)", "Scaled by fluid expansion factor"),
+                HandbookSpecRow("Machine Push Rate", "Unlimited", "Extraction blocks in; Insertion blocks pull & push out")
             )
         },
 
@@ -204,9 +203,17 @@ object HandbookSpecs {
 
             listOf(
                 HandbookSpecRow("Rated Speed", revPerSec(!pump.ratedAngularVelocity), "Front shaft input"),
-                HandbookSpecRow("Rated Flow", "${pump.ratedFlow.roundToInt()} mB/tick", "${(pump.ratedFlow * TICKS_PER_SECOND).roundToInt()} mB/s water"),
-                HandbookSpecRow("Rated Head / Lift", "${pump.ratedHead.classify()} / ${pump.maxSuctionLift} blocks", "Hose drops down to water below"),
-                HandbookSpecRow("Internal Tank", "${pump.tankCapacity.roundToInt()} mB", "Max speed ${revPerSec(!pump.breakdownAngularVelocity)}")
+                HandbookSpecRow("Rated Flow", "${pump.ratedFlow.roundToInt()} mB/s", "Drops as suction lift increases"),
+                HandbookSpecRow("Rated Head / Lift", "${pump.ratedHead.classify()} / ${pump.maxSuctionLift} blocks", "Hose drops straight down to water"),
+                HandbookSpecRow("Outlets & Tank", "Top and Back faces", "${pump.tankCapacity.roundToInt()} mB tank; max ${revPerSec(!pump.breakdownAngularVelocity)}")
+            )
+        },
+
+        "workshop_machines" to {
+            listOf(
+                HandbookSpecRow("Primitive Kinetic Box", "Left / Right through-shaft", "Crusher, Rolling Machine, Extruder, Lathe"),
+                HandbookSpecRow("Brushed DC Motor Box", "50 V nominal, 750 W", "Left (+) / Right (-); do not feed 240 V"),
+                HandbookSpecRow("Hot Ingots", "Rolling & Copper/Iron/Steel extruding", "Tin and Lead wire extrude cold ingots")
             )
         },
 
@@ -215,8 +222,8 @@ object HandbookSpecs {
 
             listOf(
                 HandbookSpecRow("Working Temperature", temp(crucible.workingTemperature), "Peak blast ${temp(crucible.blastTemperature)}"),
-                HandbookSpecRow("Blower Shaft Speed", revPerSec(!crucible.ratedAngularVelocity), "Even a hand crank gets it hot"),
-                HandbookSpecRow("Blower Torque", crucible.blowerTorque.classify(), "Front kinetic port"),
+                HandbookSpecRow("Blower Shaft Speed", revPerSec(!crucible.ratedAngularVelocity), "Front kinetic port; hand crank works"),
+                HandbookSpecRow("Blower Torque", crucible.blowerTorque.classify(), "Higher speed heats faster"),
                 HandbookSpecRow("Early Steel Recipe", "4 Iron + 2 Coke -> 2 Steel", "Half the iron burns off as slag")
             )
         },
@@ -225,9 +232,9 @@ object HandbookSpecs {
             val welder = Eln2Processing.HEAVY_ASSEMBLY_STATION_OPTIONS
 
             listOf(
-                HandbookSpecRow("Rated Power", welder.load.ratedPower.classify(), "240 V nominal, ${welder.load.breakdownPotential.classify()} max"),
+                HandbookSpecRow("Rated Power", welder.load.ratedPower.classify(), "Up to ${welder.load.breakdownPotential.classify()} (240 V standard)"),
                 HandbookSpecRow("Energy per Welding Rod", welder.energyPerRod.classify(), "Welding rods are consumed"),
-                HandbookSpecRow("Electrical Ports", "Left (+) / Right (-)", "Control signal on Back")
+                HandbookSpecRow("Ports", "Left (+), Right (-), Back signal", "Select job in menu, load parts + rods")
             )
         },
 
@@ -235,10 +242,11 @@ object HandbookSpecs {
             val arc = Eln2Processing.ARC_FURNACE_OPTIONS
 
             listOf(
-                HandbookSpecRow("Rated Power", arc.load.ratedPower.classify(), "240 V nominal, ${arc.load.breakdownPotential.classify()} max"),
+                HandbookSpecRow("Rated Power", arc.load.ratedPower.classify(), "Up to ${arc.load.breakdownPotential.classify()} (125 A at 240 V)"),
                 HandbookSpecRow("Working Temperature", temp(arc.workingTemperature), "Melts steel, silicon, and carbide"),
-                HandbookSpecRow("Graphite Electrodes", "3 required", "Life: ${arc.electrodeLife.classify()} each"),
-                HandbookSpecRow("Steel / Ore Yield", "8 Iron + 1 Coke -> 8 Steel", "8 Ore -> 12 Ingots (1.5x)")
+                HandbookSpecRow("Graphite Electrodes", "3 required in GUI", "Life: ${arc.electrodeLife.classify()} each"),
+                HandbookSpecRow("Steel / Ore Yield", "8 Iron + 1 Coke -> 8 Steel", "1/8 coke per steel vs Crucible; 8 Ore -> 12 Ingots"),
+                HandbookSpecRow("Ports", "Left (+), Right (-), Back signal", "On the transformer cabinet block")
             )
         },
 
@@ -246,11 +254,11 @@ object HandbookSpecs {
             val press = Eln2Processing.DIAMOND_PRESS_OPTIONS
 
             listOf(
-                HandbookSpecRow("Input & Time", "${press.cokePerDiamond} Coke -> 1 Diamond", "Pressing time: ${press.pressingTime.classify()}"),
+                HandbookSpecRow("Input & Time", "${press.cokePerDiamond} Coke -> 1 Diamond", "Pressing time: ${press.pressingTime.classify()} (pauses if cold/low)"),
                 HandbookSpecRow("Working Pressure", press.workingPressure.classify(), "Relief valve at ${press.reliefPressure.classify()}"),
                 HandbookSpecRow("Working Temperature", temp(press.workingTemperature), "Regulated around ${temp(press.regulatedTemperature)}"),
-                HandbookSpecRow("Heater Power", press.load.ratedPower.classify(), "240 V nominal"),
-                HandbookSpecRow("Min Shaft Speed & Torque", "${revPerSec(!press.minimumAngularVelocity)}", "Up to ${press.ratedTorque.classify()} load")
+                HandbookSpecRow("Heater Power", press.load.ratedPower.classify(), "Up to ${press.load.breakdownPotential.classify()} (240 V standard)"),
+                HandbookSpecRow("Shaft & Ports", "${revPerSec(!press.minimumAngularVelocity)}, ${press.ratedTorque.classify()}", "Front shaft, Left (+), Right (-), Back signal")
             )
         },
 
@@ -260,8 +268,9 @@ object HandbookSpecs {
 
             listOf(
                 HandbookSpecRow("Reaction", "SO2 + Steam -> Dilute H2SO4", "Needs NO2 catalyst gas"),
-                HandbookSpecRow("Max Rate per Block", "%.1f mB/min".format(rate), "Build larger chambers for more"),
-                HandbookSpecRow("Optimal Catalyst Share", "$catalyst% NO2", "Catalyst is not consumed")
+                HandbookSpecRow("Max Rate per Block", String.format(Locale.ROOT, "%.1f mB/min", rate), "Build larger chambers for more"),
+                HandbookSpecRow("Optimal Catalyst Share", "$catalyst% NO2", "Caps at $catalyst%; catalyst is not consumed"),
+                HandbookSpecRow("Fluid Ports", "Acid exits Bottom face only", "All other faces are input-only")
             )
         },
 
@@ -280,9 +289,10 @@ object HandbookSpecs {
             val flow = HydrogenReductionFurnaceBlockEntity.HYDROGEN_FLOW_RATE * TICKS_PER_SECOND
 
             listOf(
-                HandbookSpecRow("Hydrogen Flow Rate", "%.0f mB/s".format(flow), "Pipe H2 from electrolysis"),
-                HandbookSpecRow("Primary Use", "Tungsten Trioxide -> Filament", "Key early step before vacuum tubes"),
-                HandbookSpecRow("Heating", "Electric (240 V)", "Works faster at optimal temperature")
+                HandbookSpecRow("Heating Element", "Low-Voltage Iron (required, slot 4)", "Max 1100 C; burns out if overheated or given raw 240 V"),
+                HandbookSpecRow("Hydrogen Supply", String.format(Locale.ROOT, "%.0f mB/s", flow), "5000 mB H2 per tungsten filament"),
+                HandbookSpecRow("Temperature Band", "750 C min / 900 C optimal", "Lower voltage or thermostat control protects element"),
+                HandbookSpecRow("Primary Use", "Filament Paste -> Tungsten Filament", "No steel or circuits required")
             )
         },
 
@@ -293,9 +303,9 @@ object HandbookSpecs {
 
             listOf(
                 HandbookSpecRow("Pumpjack Stroke Output", "${pumpjack.strokeVolume.roundToInt()} mB Oil + ${(pumpjack.strokeVolume * pumpjack.gasPerOil).roundToInt()} mB CH4", "${pumpjack.shaftTurnsPerStroke} shaft turns per stroke"),
-                HandbookSpecRow("Drilling Torque", pumpjack.drillingTorque.classify(), "Feed Well Casings until rock reached"),
-                HandbookSpecRow("Gas Wellhead Flow", "Up to ${wellhead.maxFlowRate.roundToInt()} mB/s CH4", "Self-pressurized after drilling"),
-                HandbookSpecRow("Flare Stack Capacity", "Full flame at ${flare.fullFlamePower.classify()}", "Burns excess gas so pumpjack stays running")
+                HandbookSpecRow("Drilling Torque", pumpjack.drillingTorque.classify(), "Feed Well Casings until reservoir rock"),
+                HandbookSpecRow("Gas Wellhead", "Up to ${wellhead.maxFlowRate.roundToInt()} mB/s CH4", "Front drill shaft; methane exits horizontal Left/Right sides"),
+                HandbookSpecRow("Flare Stack Capacity", "Full flame at ${flare.fullFlamePower.classify()}", "Burns excess gas so wells keep running")
             )
         },
 
@@ -303,7 +313,7 @@ object HandbookSpecs {
             val frac = Eln2Processing.FRACTIONATION_OPTIONS
 
             listOf(
-                HandbookSpecRow("Column Layout", "Base + 3 to ${frac.maxTrays} Trays + Condenser", "More trays = more cuts and higher speed"),
+                HandbookSpecRow("Column Layout", "Base + 0 to ${frac.maxTrays} Trays + Condenser", "Forms with 0+ trays (trays + 1 cuts); 3+ for full crude split"),
                 HandbookSpecRow("Base & Condenser Tanks", "${frac.baseTankCapacity.roundToInt()} mB / ${frac.productTankCapacity.roundToInt()} mB", "Gas headspace ${frac.gasTankCapacity.roundToInt()} mB"),
                 HandbookSpecRow("Bypass / Melt Temp", "${temp(frac.bypassTemperature)} / ${temp(frac.breakdownTemperature)}", "Heat base with Fuel Burner, cool top with Fan"),
                 HandbookSpecRow("Crude Cuts (Top to Bottom)", "Gas, Naphtha, Kerosene, Diesel, Lube, Bitumen", "Top gas must always have an outlet")
@@ -314,11 +324,11 @@ object HandbookSpecs {
             val diesel = Eln2Petroleum.DIESEL_ENGINE_OPTIONS
 
             listOf(
-                HandbookSpecRow("Output Power", "~40 kW", "Peak torque ${diesel.peakTorque.classify()} at ${rpm(!diesel.peakTorqueAngularVelocity)}"),
-                HandbookSpecRow("Crank / Idle Speed", "${rpm(!diesel.ignitionAngularVelocity)} / ${rpm(!diesel.idleAngularVelocity)}", "Spin shaft above crank speed to start"),
+                HandbookSpecRow("Output Power", "~40-44 kW", "Peak torque ${diesel.peakTorque.classify()} at ${rpm(!diesel.peakTorqueAngularVelocity)}"),
+                HandbookSpecRow("Crank / Idle Speed", "${rpm(!diesel.ignitionAngularVelocity)} / ${rpm(!diesel.idleAngularVelocity)}", "Spin Back shaft above crank speed to start"),
                 HandbookSpecRow("Governed / Cutoff", "${rpm(!diesel.governedAngularVelocity)} / ${rpm(!diesel.cutoffAngularVelocity)}", "Matches Alternator operating speed"),
                 HandbookSpecRow("Cooling Limit", "Derates ${temp(diesel.regulatorOpenTemperature)} - ${temp(diesel.regulatorClosedTemperature)}", "Breaks at ${temp(diesel.breakdownTemperature)}"),
-                HandbookSpecRow("Fuel Tank", "${diesel.tankCapacity} mB Diesel", "Fuel port at rear; throttle signal on right")
+                HandbookSpecRow("Ports & Tank", "Back shaft, Left coolant, Right throttle", "${diesel.tankCapacity} mB Diesel at rear port block")
             )
         },
 
@@ -326,9 +336,9 @@ object HandbookSpecs {
             val cracker = Eln2Processing.STEAM_CRACKER_OPTIONS
 
             listOf(
-                HandbookSpecRow("Operating Temp", "~830 C (~1100 K)", "Heat from Left/Right with Fuel Burner"),
+                HandbookSpecRow("Operating Temp", "~830 C (1070 - 1130 K)", "Heat Left and Right sides with Fuel Burners"),
                 HandbookSpecRow("Breakdown Temp", temp(cracker.breakdownTemperature), "Do not exceed coil limit"),
-                HandbookSpecRow("Tank Capacity", "${cracker.tankCapacity} mB", "Feedstock + Steam in -> Cracked products out")
+                HandbookSpecRow("Fluid Ports", "Facing feed in; CCW & CW products out", "Top face has no fluid port; ${cracker.tankCapacity} mB tank")
             )
         },
 
@@ -336,9 +346,9 @@ object HandbookSpecs {
             val furnace = Eln2Processing.CONTROLLED_ATMOSPHERE_FURNACE_OPTIONS
 
             listOf(
-                HandbookSpecRow("Heater Power", furnace.heater.load.ratedPower.classify(), "240 V nominal, ${furnace.heater.load.breakdownPotential.classify()} max"),
-                HandbookSpecRow("Gas Tank Capacity", "${furnace.tankCapacity} mB", "Feeds trichlorosilane + H2, returns HCl"),
-                HandbookSpecRow("Ports", "Left (+), Right (-), Front (Signal)", "Pipes connect for gas supply and return")
+                HandbookSpecRow("Heater Power", furnace.heater.load.ratedPower.classify(), "Up to ${furnace.heater.load.breakdownPotential.classify()} (240 V standard)"),
+                HandbookSpecRow("Polysilicon Recipe", "1 Si + 900 mB TCS + 900 mB H2 -> 2 Poly-Si", "Returns 2700 mB HCl; 15 s at 1300 - 1450 K"),
+                HandbookSpecRow("Ports & Tank", "Left (+), Right (-), Front signal", "${furnace.tankCapacity} mB gas tank")
             )
         },
 
@@ -346,9 +356,10 @@ object HandbookSpecs {
             val puller = Eln2Processing.CRYSTAL_PULLER_OPTIONS
 
             listOf(
-                HandbookSpecRow("Max Heater Power", puller.heater.load.ratedPower.classify(), "Draws ~7 kW steady during pull"),
-                HandbookSpecRow("Pull Duration", "~2 minutes continuous", "Produces 1 Silicon Boule per run"),
-                HandbookSpecRow("Power Outage Limit", "2 seconds max", "Back up with a battery or dedicated feed")
+                HandbookSpecRow("Heater Power", "${puller.heater.load.ratedPower.classify()} rated (~7 kW holding)", "Up to ${puller.heater.load.breakdownPotential.classify()} (240 V standard)"),
+                HandbookSpecRow("Recipe", "8 Polysilicon + 1 Phosphorus Dust -> 1 Boule", "Phosphorus dust is consumed; 120 s at 1687 - 1737 K"),
+                HandbookSpecRow("Interruption Rule", "Immediate progress reset", "Any drop outside 1687 - 1737 K ruins the pull"),
+                HandbookSpecRow("Ports", "Left (+), Right (-), Front signal", "Back up with batteries to prevent dips")
             )
         },
 
@@ -359,8 +370,9 @@ object HandbookSpecs {
 
             listOf(
                 HandbookSpecRow("Conveyor Belt Travel", "${belt.travelPerRevolution.classify()} per shaft turn", "Adjacent belts share rotation automatically"),
+                HandbookSpecRow("Sorting Belt", "Diverts filtered item Right (Left fallback)", "Needs an adjacent belt or inventory on the side"),
                 HandbookSpecRow("Bucket Elevator Max Height", "${elevator.maxHeight} blocks", "Extend with Bucket Elevator Frames"),
-                HandbookSpecRow("Suction Collector", "${collector.load.ratedPower.classify()}, ${collector.reach.roundToInt()}-block reach", "Pulls loose items off the ground")
+                HandbookSpecRow("Suction Collector", "${collector.load.ratedPower.classify()}, ${collector.reach.roundToInt()}-block reach", "Left (+), Right (-), Back signal; outputs Facing")
             )
         },
 
@@ -368,9 +380,9 @@ object HandbookSpecs {
             val assembler = Eln2Processing.ASSEMBLER_OPTIONS
 
             listOf(
-                HandbookSpecRow("Rated Power", assembler.load.ratedPower.classify(), "240 V nominal, ${assembler.load.breakdownPotential.classify()} max"),
+                HandbookSpecRow("Rated Power", assembler.load.ratedPower.classify(), "Up to ${assembler.load.breakdownPotential.classify()} (240 V standard)"),
                 HandbookSpecRow("Energy per Craft", assembler.energyPerProduct.classify(), "Press Set after laying out a crafting recipe"),
-                HandbookSpecRow("Automation", "Conveyor belt compatible", "Feeds parts in and outputs crafted items")
+                HandbookSpecRow("Ports & Belts", "Left (+), Right (-), Back signal", "Clockwise side is output-only; other sides accept inputs")
             )
         },
 
@@ -378,9 +390,11 @@ object HandbookSpecs {
             val rig = Eln2Processing.MINING_RIG_OPTIONS
 
             listOf(
-                HandbookSpecRow("Rated Power", rig.load.ratedPower.classify(), "240 V nominal, ${rig.load.breakdownPotential.classify()} max"),
-                HandbookSpecRow("Mining Radius", "${rig.radius} blocks around shaft", "Drills down, then extracts surrounding ores"),
-                HandbookSpecRow("Energy per Block", "${rig.baseEnergy.classify()} + hardness & depth", "Retraction costs ${rig.retractionEnergy.classify()}/block")
+                HandbookSpecRow("Rated Power", rig.load.ratedPower.classify(), "Up to ${rig.load.breakdownPotential.classify()} (240 V standard)"),
+                HandbookSpecRow("Well Casings", "1 per drilled block (required)", "Stops with Needs Casing when empty"),
+                HandbookSpecRow("Mining Area", "${rig.radius * 2 + 1}x${rig.radius * 2 + 1} square at bore bottom", "Extracts ores on bore Y layer; stops on reservoir rock"),
+                HandbookSpecRow("Energy per Block", "${rig.baseEnergy.classify()} + hardness & depth", "Retraction costs ${rig.retractionEnergy.classify()}/block"),
+                HandbookSpecRow("Ports & Controls", "Left (+), Right (-), Back signal, Facing out", "Right-click collects; Shift+Right-click toggles retract")
             )
         },
 
@@ -390,9 +404,9 @@ object HandbookSpecs {
             val harvester = Eln2Kinetic.HARVESTER_OPTIONS
 
             listOf(
-                HandbookSpecRow("Fertilizer Plant", "${plant.hydrogen} mB H2 + ${plant.acid} mB Acid -> ${plant.fertilizer} Fertilizer", "${plant.load.ratedPower.classify()} (${plant.energy.classify()}/batch)"),
-                HandbookSpecRow("Sprinkler Coverage", "${sprinkler.radius * 2 + 1}x${sprinkler.radius * 2 + 1} blocks", "3x crop growth with fertilizer (${sprinkler.waterPerCycle} mB/s water)"),
-                HandbookSpecRow("Harvester Radius", "${harvester.radius} blocks", "${harvester.shaftTurnsPerBoomTurn.roundToInt()} shaft turns per boom turn; outputs right")
+                HandbookSpecRow("Fertilizer Plant", "${plant.hydrogen} mB H2 + ${plant.acid} mB Acid -> ${plant.fertilizer} Fertilizer", "${plant.load.ratedPower.classify()} (${plant.energy.classify()}/batch); Left (+), Right (-), rear fluids"),
+                HandbookSpecRow("Sprinkler Coverage", "${sprinkler.radius * 2 + 1}x${sprinkler.radius * 2 + 1} blocks", "3x growth with fertilizer; pipe sides/bottom (not top)"),
+                HandbookSpecRow("Harvester Radius", "${harvester.radius} blocks (own Y level)", "${harvester.shaftTurnsPerBoomTurn.roundToInt()} turns/sweep; 18-slot buffer; outputs right")
             )
         },
 
@@ -400,11 +414,11 @@ object HandbookSpecs {
             val buggy = Eln2Vehicles.BUGGY_OPTIONS
 
             listOf(
-                HandbookSpecRow("Seats & Cargo", "2 seats + trunk", "Passenger can shoot from the buggy"),
+                HandbookSpecRow("Seats & Cargo", "2 seats + 27-slot trunk", "Sneak+Right-click opens trunk; passenger can shoot"),
                 HandbookSpecRow("Engine Power & Mass", "${buggy.enginePower.classify()} / ${buggy.mass.classify()}", "Fast acceleration on asphalt"),
-                HandbookSpecRow("Fuel Tank", "${buggy.vehicle.tankCapacity} mB Diesel", "Use diesel bucket on any side"),
+                HandbookSpecRow("Fuel Tank", "${buggy.vehicle.tankCapacity} mB Diesel", "Use diesel bucket on vehicle"),
                 HandbookSpecRow("Headlights", "2 lamps, ${buggy.vehicle.headlights.range.roundToInt()} m range", "Toggle from driver dashboard"),
-                HandbookSpecRow("Armor", "Open frame", "Bullets pass through gaps; wrench + steel plates repair")
+                HandbookSpecRow("Protection & Repairs", "~1 mm panels (coilguns penetrate)", "Wrench + Steel Plate repairs 1 part; Sneak+Wrench packs up")
             )
         },
 
@@ -413,10 +427,10 @@ object HandbookSpecs {
 
             listOf(
                 HandbookSpecRow("Seats", "4 enclosed seats", "Occupants cannot shoot out"),
-                HandbookSpecRow("Engine Power & Mass", "${car.enginePower.classify()} / ${car.mass.classify()}", "Heavy, steady, great off-road momentum"),
-                HandbookSpecRow("Fuel Tank", "${car.vehicle.tankCapacity} mB Diesel", "Use diesel bucket on any side"),
-                HandbookSpecRow("Protection", "12 mm steel + 40 mm glass", "Stops arrows and coilgun slugs; railgun sabots penetrate"),
-                HandbookSpecRow("Headlights", "2 lamps, ${car.vehicle.headlights.range.roundToInt()} m range", "Toggle from driver dashboard")
+                HandbookSpecRow("Engine Power & Mass", "${car.enginePower.classify()} / ${car.mass.classify()}", "Heavy, steady off-road momentum"),
+                HandbookSpecRow("Fuel Tank", "${car.vehicle.tankCapacity} mB Diesel", "Use diesel bucket on vehicle"),
+                HandbookSpecRow("Protection", "12 mm hull + 40 mm glass", "Engine/fuel plates are 1 mm; railgun sabots penetrate hull"),
+                HandbookSpecRow("Headlights & Repairs", "2 lamps, ${car.vehicle.headlights.range.roundToInt()} m range", "Body, Engine, and Fuel Tank are critical; Sneak+Wrench packs up")
             )
         },
 
@@ -444,9 +458,9 @@ object HandbookSpecs {
 
             listOf(
                 HandbookSpecRow("Exoskeleton Power", "${exo.walkingPower.classify()} walk / ${exo.sprintingPower.classify()} sprint", "+${(exo.speedBonus * 100).roundToInt()}% speed, absorbs fall damage"),
-                HandbookSpecRow("Oxygen Tank", "${oxy.capacity} mB O2", "%.1f min underwater with Diving Helmet".format(diveMinutes)),
-                HandbookSpecRow("Miner's Helmet (Carbide)", "%.0f min per calcium carbide".format(carbideMin), "Full brightness, ${lamp.range.roundToInt()} m beam"),
-                HandbookSpecRow("Miner's Helmet (Creosote)", "%.0f min per creosote bottle".format(creosoteMin), "${(lamp.creosoteBrightness * 100).roundToInt()}% brightness")
+                HandbookSpecRow("Oxygen Tank", "${oxy.capacity} mB O2", String.format(Locale.ROOT, "%.1f min underwater with Diving Helmet", diveMinutes)),
+                HandbookSpecRow("Miner's Helmet (Carbide)", String.format(Locale.ROOT, "%.0f min per calcium carbide", carbideMin), "Full brightness, ${lamp.range.roundToInt()} m beam"),
+                HandbookSpecRow("Miner's Helmet (Creosote)", String.format(Locale.ROOT, "%.0f min per creosote bottle", creosoteMin), "${(lamp.creosoteBrightness * 100).roundToInt()}% brightness")
             )
         },
 
@@ -456,9 +470,9 @@ object HandbookSpecs {
 
             listOf(
                 HandbookSpecRow("Tesla Coil Power", "${tesla.charge.load.ratedPower.classify()} charge, ${tesla.strikeEnergy.classify()}/zap", "Reaches ${tesla.reach.roundToInt()} blocks, jumps up to ${tesla.maxJumps}x"),
-                HandbookSpecRow("Tesla Damage", "${tesla.damage.roundToInt()} HP primary", "Hits lightning rods when no monsters are near"),
-                HandbookSpecRow("Transporter Buffer", "${tp.charge.capacity.classify()} (${tp.charge.load.ratedPower.classify()} charge)", "240 V nominal, 600 V max"),
-                HandbookSpecRow("Teleport Cost", "${tp.baseEnergy.classify()} base + ${tp.energyPerMeter.classify()}/m", "Cross-dimension adds ${tp.dimensionDistance.roundToInt()} m equivalent")
+                HandbookSpecRow("Tesla Damage & Rods", "${tesla.damage.roundToInt()} HP primary", "Strikes lightning rods at >=95% charge when no monsters are near"),
+                HandbookSpecRow("Transporter Buffer", "${tp.charge.capacity.classify()} (${tp.charge.load.ratedPower.classify()} charge)", "Left (+), Right (-), Back signal; 600 V max"),
+                HandbookSpecRow("Teleport Cost", "${tp.baseEnergy.classify()} + ${tp.energyPerCubicMeter.classify()}/m^3 + ${tp.energyPerMeter.classify()}/m", "Destination must hold >= ${tp.receptionEnergy.classify()}; cross-dimension +${tp.dimensionDistance.roundToInt()} m")
             )
         },
 
@@ -468,8 +482,8 @@ object HandbookSpecs {
 
             listOf(
                 HandbookSpecRow("Coilgun", "${coil.shotEnergy.classify()}/shot, ${coil.ballistics.damage.roundToInt()} dmg", "Ammo: Iron Nuggets, flat ${coil.ballistics.flatDistance.classify()}, pierces ${coil.ballistics.maximumTargets}"),
-                HandbookSpecRow("Railgun", "${rail.shotEnergy.classify()}/shot, ${rail.ballistics.damage.roundToInt()} dmg", "Ammo: Tungsten Sabot, ${"%.2f".format(rail.sequenceTicks / TICKS_PER_SECOND)} s charge, breaks blocks"),
-                HandbookSpecRow("Armor Penetration", "Coilgun ${coil.ballistics.penetration.classify()} / Railgun ${rail.ballistics.penetration.classify()}", "Railgun punches through Armored Car plates"),
+                HandbookSpecRow("Railgun", "${rail.shotEnergy.classify()}/shot, ${rail.ballistics.damage.roundToInt()} dmg", String.format(Locale.ROOT, "Ammo: Tungsten Sabot, %.2f s charge, breaks blocks", rail.sequenceTicks / TICKS_PER_SECOND)),
+                HandbookSpecRow("Armor Penetration", "Coilgun ${coil.ballistics.penetration.classify()} / Railgun ${rail.ballistics.penetration.classify()}", "Railgun penetrates Armored Car hull; coilgun penetrates 1 mm plates"),
                 HandbookSpecRow("Attachments (Gun Table)", "Sight + Side Rail", "Iron Sights, Scope, Flashlight, Laser Sight")
             )
         }
@@ -477,10 +491,6 @@ object HandbookSpecs {
 
     fun hasSpecTable(id: String): Boolean {
         return providers.containsKey(id)
-    }
-
-    fun allSpecTableIds(): Set<String> {
-        return providers.keys
     }
 
     fun evaluate(id: String): List<HandbookSpecRow> {

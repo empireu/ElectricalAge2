@@ -4,15 +4,24 @@ import org.ageseries.libage.data.CELSIUS
 import org.ageseries.libage.data.KELVIN
 import org.ageseries.libage.data.Quantity
 import org.eln2.mc.Eln2Config
+import org.eln2.mc.LOG
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
+import org.eln2.mc.common.content.modules.Eln2Kinetic
 import org.eln2.mc.common.content.modules.Eln2Petroleum
 import org.eln2.mc.common.content.modules.Eln2SteamTurbine
 import org.eln2.mc.common.fluids.foundation.FluidTransformationManager
+import org.ageseries.libage.mathematics.smoothstep
+import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 object HandbookDiagrams {
+    private fun risingRamp(value: Double, start: Double, end: Double): Double {
+        return smoothstep((value - start) / (end - start))
+    }
+
     private val schematics: Map<String, () -> HandbookSchematic> = mapOf(
         "progression_roadmap" to {
             HandbookSchematic(
@@ -20,7 +29,7 @@ object HandbookDiagrams {
                 height = 124,
                 nodes = listOf(
                     SchematicNode(2f, 14f, 20f, 34f, "1. Kinetic", "Crank, Crusher", HandbookDomain.Kinetic, "hand_crank"),
-                    SchematicNode(28f, 14f, 20f, 34f, "2. Early Power", "Plates, Wires, TEG", HandbookDomain.Electrical, "electrical_heat_engine"),
+                    SchematicNode(28f, 14f, 20f, 34f, "2. Power", "Wires & TEG", HandbookDomain.Electrical, "electrical_heat_engine"),
                     SchematicNode(54f, 14f, 20f, 34f, "3. Steel & Oil", "Crucible, Lathe", HandbookDomain.Thermal, "crucible_furnace"),
                     SchematicNode(80f, 14f, 18f, 34f, "4. Refining", "Pumpjack, Column", HandbookDomain.Fluid, "fractionating_base"),
                     SchematicNode(28f, 62f, 22f, 32f, "5. Chemistry", "Bakelite, Circuits", HandbookDomain.Signal, "primitive_circuit"),
@@ -45,7 +54,7 @@ object HandbookDiagrams {
                 height = 104,
                 nodes = listOf(
                     SchematicNode(2f, 24f, 19f, 44f, "Source", "Wheel / Engine", HandbookDomain.Kinetic, "water_wheel"),
-                    SchematicNode(26f, 24f, 18f, 44f, "Gearbox", "Speed <-> Torque", HandbookDomain.Kinetic, "iron_gearbox_4"),
+                    SchematicNode(26f, 24f, 18f, 44f, "Gearbox", "Speed / Torque", HandbookDomain.Kinetic, "iron_gearbox_4"),
                     SchematicNode(49f, 24f, 16f, 44f, "Flywheel", "Smooths Load", HandbookDomain.Kinetic, "iron_flywheel"),
                     SchematicNode(70f, 24f, 14f, 44f, "Clutch", "Signal Gate", HandbookDomain.Signal, "friction_clutch"),
                     SchematicNode(88f, 24f, 11f, 44f, "Load", "Machine", HandbookDomain.Item)
@@ -105,18 +114,18 @@ object HandbookDiagrams {
                 title = "Closed-Loop High-Pressure Steam Plant",
                 height = 128,
                 nodes = listOf(
-                    SchematicNode(2f, 12f, 22f, 34f, "8x Burners", "830 C Heat", HandbookDomain.Thermal, "fuel_burner"),
-                    SchematicNode(30f, 12f, 24f, 34f, "Pressure Boiler", "4 MPa Steam", HandbookDomain.Thermal, "pressure_boiler"),
-                    SchematicNode(62f, 12f, 26f, 34f, "Steam Turbine", "200 kW @ 1000 RPM", HandbookDomain.Kinetic, "steam_turbine"),
-                    SchematicNode(62f, 62f, 26f, 30f, "2x Alternators", "Left + Right Shaft", HandbookDomain.Electrical, "alternator"),
-                    SchematicNode(14f, 64f, 28f, 28f, "Water Pump", "Separate Coolant", HandbookDomain.Fluid, "centrifugal_pump")
+                    SchematicNode(2f, 12f, 22f, 34f, "8-10 Burners", "830 C Setpoint", HandbookDomain.Thermal, "fuel_burner"),
+                    SchematicNode(30f, 12f, 24f, 34f, "Pressure Boiler", "HP Steam", HandbookDomain.Thermal, "pressure_boiler"),
+                    SchematicNode(62f, 12f, 26f, 34f, "Steam Turbine", "Up to 200 kW", HandbookDomain.Kinetic, "steam_turbine"),
+                    SchematicNode(62f, 62f, 26f, 30f, "2x Alternators", "400 V for 200 kW", HandbookDomain.Electrical, "alternator"),
+                    SchematicNode(8f, 64f, 28f, 28f, "Water Pump", "Cold Water", HandbookDomain.Fluid, "centrifugal_pump")
                 ),
                 edges = listOf(
                     SchematicEdge(listOf(24f to 29f, 30f to 29f), HandbookDomain.Thermal, label = "Heat", labelX = 27f, labelY = 12f),
                     SchematicEdge(listOf(54f to 26f, 62f to 26f), HandbookDomain.Fluid, label = "HP Steam", labelX = 58f, labelY = 14f),
                     SchematicEdge(listOf(75f to 46f, 75f to 62f), HandbookDomain.Kinetic, label = "Shaft", labelX = 83f, labelY = 54f),
                     SchematicEdge(listOf(62f to 38f, 42f to 52f, 42f to 46f), HandbookDomain.Fluid, label = "Return Water", labelX = 50f, labelY = 54f),
-                    SchematicEdge(listOf(42f to 76f, 56f to 76f, 56f to 42f, 62f to 42f), HandbookDomain.Fluid, label = "Cooling Pipe", labelX = 48f, labelY = 89f, dashed = true)
+                    SchematicEdge(listOf(36f to 76f, 56f to 76f, 56f to 42f, 62f to 42f), HandbookDomain.Fluid, label = "Cooling Pipe", labelX = 47f, labelY = 89f, dashed = true)
                 ),
                 legendDomains = listOf(HandbookDomain.Thermal, HandbookDomain.Fluid, HandbookDomain.Kinetic, HandbookDomain.Electrical)
             )
@@ -124,13 +133,13 @@ object HandbookDiagrams {
 
         "pipe_network" to {
             HandbookSchematic(
-                title = "Fluid Pipes, Valves, and Flow Rates",
+                title = "Fluid Pipes and Optional Direction Valves",
                 height = 104,
                 nodes = listOf(
                     SchematicNode(2f, 22f, 20f, 46f, "Iron Tank", "Source", HandbookDomain.Fluid, "iron_tank"),
-                    SchematicNode(28f, 28f, 16f, 34f, "Extract", "Valve", HandbookDomain.Item, "fluid_pipe_extraction_valve"),
+                    SchematicNode(28f, 28f, 16f, 34f, "Extract", "Optional Gate", HandbookDomain.Item, "fluid_pipe_extraction_valve"),
                     SchematicNode(50f, 28f, 18f, 34f, "Fluid Pipe", "20 / 2000 mB/s", HandbookDomain.Fluid, "fluid_pipe"),
-                    SchematicNode(74f, 22f, 24f, 46f, "Machine", "Insert Valve", HandbookDomain.Fluid, "fluid_pipe_insertion_valve")
+                    SchematicNode(74f, 22f, 24f, 46f, "Machine", "Insert Gate", HandbookDomain.Fluid, "fluid_pipe_insertion_valve")
                 ),
                 edges = listOf(
                     SchematicEdge(listOf(22f to 45f, 28f to 45f), HandbookDomain.Fluid),
@@ -143,18 +152,18 @@ object HandbookDiagrams {
 
         "electrolysis_flow" to {
             HandbookSchematic(
-                title = "Separated Electrolysis Cell Flow",
+                title = "Electrolysis Cell Ports (Two Side Port Blocks)",
                 height = 114,
                 nodes = listOf(
-                    SchematicNode(2f, 32f, 21f, 36f, "240 V Power", "+ / - Supply", HandbookDomain.Electrical, "alternator"),
-                    SchematicNode(29f, 18f, 28f, 60f, "Electrolysis", "Asbestos Sep.", HandbookDomain.Fluid, "electrolysis"),
-                    SchematicNode(68f, 12f, 29f, 32f, "Anode Output", "O2 or Chlorine", HandbookDomain.Thermal),
-                    SchematicNode(68f, 54f, 29f, 32f, "Cathode Output", "H2 (+ Lye/Brine)", HandbookDomain.Fluid)
+                    SchematicNode(2f, 32f, 22f, 36f, "DC Power", "Resistive Load", HandbookDomain.Electrical, "alternator"),
+                    SchematicNode(29f, 18f, 29f, 60f, "Electrolysis", "2x Graphite + Sep.", HandbookDomain.Fluid, "electrolysis"),
+                    SchematicNode(67f, 12f, 31f, 32f, "Top Face (UP)", "Gas Out (H2 / O2 / Cl2)", HandbookDomain.Thermal),
+                    SchematicNode(67f, 54f, 31f, 32f, "Front / Back / Down", "Liquid In/Out & Solids", HandbookDomain.Fluid)
                 ),
                 edges = listOf(
-                    SchematicEdge(listOf(23f to 50f, 29f to 50f), HandbookDomain.Electrical),
-                    SchematicEdge(listOf(57f to 34f, 68f to 28f), HandbookDomain.Thermal, label = "Right Side", labelX = 63f, labelY = 18f),
-                    SchematicEdge(listOf(57f to 62f, 68f to 70f), HandbookDomain.Fluid, label = "Left Side", labelX = 63f, labelY = 82f)
+                    SchematicEdge(listOf(24f to 50f, 29f to 50f), HandbookDomain.Electrical),
+                    SchematicEdge(listOf(58f to 34f, 67f to 28f), HandbookDomain.Thermal, label = "Top", labelX = 63f, labelY = 18f),
+                    SchematicEdge(listOf(58f to 62f, 67f to 70f), HandbookDomain.Fluid, label = "Sides", labelX = 63f, labelY = 82f)
                 ),
                 legendDomains = listOf(HandbookDomain.Electrical, HandbookDomain.Fluid, HandbookDomain.Thermal)
             )
@@ -165,7 +174,7 @@ object HandbookDiagrams {
                 title = "Bakelite & Circuit Board Synthesis",
                 height = 122,
                 nodes = listOf(
-                    SchematicNode(2f, 10f, 22f, 32f, "8 Logs -> Coke", "Methanol Gas", HandbookDomain.Thermal, "coke_oven"),
+                    SchematicNode(2f, 10f, 22f, 32f, "8 Logs -> Charcoal", "Wood Gas -> MeOH", HandbookDomain.Thermal, "coke_oven"),
                     SchematicNode(30f, 10f, 24f, 32f, "Formaldehyde", "From Methanol", HandbookDomain.Fluid),
                     SchematicNode(2f, 58f, 22f, 32f, "Creosote + Lye", "From Coal/Brine", HandbookDomain.Fluid),
                     SchematicNode(30f, 58f, 24f, 32f, "Phenol", "Stirred Reactor", HandbookDomain.Fluid, "stirred_reactor"),
@@ -217,8 +226,8 @@ object HandbookDiagrams {
                     SchematicNode(27f, 12f, 22f, 32f, "Reactor", "Si + HCl -> TCS", HandbookDomain.Fluid, "stirred_reactor"),
                     SchematicNode(54f, 12f, 20f, 32f, "Distill TCS", "Purify Gas", HandbookDomain.Thermal, "insulated_distillation_module"),
                     SchematicNode(78f, 12f, 20f, 32f, "CA Furnace", "Polysilicon", HandbookDomain.Electrical, "controlled_atmosphere_furnace"),
-                    SchematicNode(72f, 62f, 26f, 30f, "Crystal Puller", "2 min @ 7 kW", HandbookDomain.Electrical, "crystal_puller"),
-                    SchematicNode(38f, 62f, 28f, 30f, "Lathe + Wafer", "Dope & Pattern", HandbookDomain.Kinetic, "silicon_wafer"),
+                    SchematicNode(72f, 62f, 26f, 30f, "Crystal Puller", "8 Si + P Dust, 2m", HandbookDomain.Electrical, "crystal_puller"),
+                    SchematicNode(38f, 62f, 28f, 30f, "Lathe + Wafer", "Clean & Dope", HandbookDomain.Kinetic, "silicon_wafer"),
                     SchematicNode(4f, 62f, 28f, 30f, "MOSFET Module", "Endgame Power", HandbookDomain.Signal, "power_module")
                 ),
                 edges = listOf(
@@ -262,7 +271,7 @@ object HandbookDiagrams {
                     SchematicNode(2f, 24f, 22f, 44f, "Fuel Tank", "Diesel Bucket", HandbookDomain.Fluid),
                     SchematicNode(30f, 24f, 22f, 44f, "Engine", "Critical Part", HandbookDomain.Thermal, "diesel_engine"),
                     SchematicNode(58f, 12f, 20f, 32f, "4x Tires", "Flat = Slower", HandbookDomain.Kinetic),
-                    SchematicNode(58f, 52f, 20f, 32f, "Body / Glass", "Stops Shots", HandbookDomain.Neutral, "armored_car"),
+                    SchematicNode(58f, 52f, 20f, 32f, "Body / Glass", "Critical Hull", HandbookDomain.Neutral, "armored_car"),
                     SchematicNode(82f, 24f, 16f, 44f, "Repair", "Wrench+Steel", HandbookDomain.Item, "wrench")
                 ),
                 edges = listOf(
@@ -285,7 +294,7 @@ object HandbookDiagrams {
             val govOpenRpm = !model.governorOpenAngularVelocity * 60.0 / (2.0 * PI)
             val govClosedRpm = !model.governorClosedAngularVelocity * 60.0 / (2.0 * PI)
             val maxTorque = !model.maxTorque
-            val peakPowerKw = (maxTorque * 0.5 * ratedSpeed) / 1000.0
+            val referenceSteamPowerWatts = 200_000.0
 
             val torquePoints = ArrayList<PlotPoint>()
             val powerPoints = ArrayList<PlotPoint>()
@@ -294,19 +303,19 @@ object HandbookDiagrams {
             for (step in 0..steps) {
                 val rpm = maxRpm * step / steps.toDouble()
                 val omega = rpm * 2.0 * PI / 60.0
-                val gov = 1.0 - ((omega - !model.governorOpenAngularVelocity) / (!model.governorClosedAngularVelocity - !model.governorOpenAngularVelocity)).coerceIn(0.0, 1.0)
-                val share = model.torqueShare(omega)
-                val torque = (maxTorque * 0.5) * share * gov
+                val gov = 1.0 - risingRamp(omega, !model.governorOpenAngularVelocity, !model.governorClosedAngularVelocity)
+                val availablePower = referenceSteamPowerWatts * gov
+                val torque = min(availablePower * model.torqueShare(omega) / ratedSpeed, maxTorque)
                 val powerKw = (torque * omega) / 1000.0
 
                 torquePoints.add(PlotPoint(rpm, (torque / maxTorque) * 100.0))
-                powerPoints.add(PlotPoint(rpm, (powerKw / max(1.0, peakPowerKw)) * 100.0))
+                powerPoints.add(PlotPoint(rpm, (powerKw / 200.0) * 100.0))
             }
 
             HandbookPlot.LinePlot(
-                title = "Steam Turbine Performance vs Shaft Speed",
+                title = "Steam Turbine Performance (at 200 kW Steam Supply)",
                 xLabel = "Shaft Speed (RPM)",
-                yLabel = "% of Peak",
+                yLabel = "% of Rated",
                 xMin = 0.0,
                 xMax = maxRpm,
                 yMin = 0.0,
@@ -314,51 +323,52 @@ object HandbookDiagrams {
                 xFormatter = { "${it.roundToInt()} RPM" },
                 yFormatter = { "${it.roundToInt()}%" },
                 series = listOf(
-                    PlotSeries("Power (~200 kW peak)", HandbookDomain.Electrical.color, powerPoints),
-                    PlotSeries("Torque (${maxTorque.roundToInt()} N m max)", HandbookDomain.Kinetic.color, torquePoints, dashed = true)
+                    PlotSeries("Power (200 kW ref)", HandbookDomain.Electrical.color, powerPoints),
+                    PlotSeries("Torque (${maxTorque.roundToInt()} N m cap)", HandbookDomain.Kinetic.color, torquePoints, dashed = true)
                 ),
                 markers = listOf(
                     PlotMarker(ratedRpm, "Best ${ratedRpm.roundToInt()} RPM", HandbookDomain.Signal.color),
                     PlotMarker(govOpenRpm, "Governor", HandbookDomain.Thermal.color)
                 ),
                 bands = listOf(
-                    PlotBand(ratedRpm * 0.85, ratedRpm * 1.15, "Sweet Spot", 0x24178566),
-                    PlotBand(govOpenRpm, govClosedRpm, "Throttle", 0x24C43A2B)
+                    PlotBand(ratedRpm * 0.85, ratedRpm * 1.15, "Sweet Spot", 0x242F6E5B),
+                    PlotBand(govOpenRpm, govClosedRpm, "Throttle", 0x24A6362B)
                 ),
-                height = 144
+                height = 148
             )
         },
 
         "pressure_boiler_envelope" to {
             val boiler = Eln2SteamTurbine.PRESSURE_BOILER_OPTIONS
+            val workingSteamTemp = Quantity(250.0, CELSIUS)
             val bars = listOf(
                 PlotBar(
                     "Working Steam",
-                    250.0,
-                    Eln2Config.clientConfig.classifyWithOverride(Quantity(250.0, CELSIUS)),
+                    !workingSteamTemp,
+                    Eln2Config.clientConfig.classifyWithOverride(workingSteamTemp),
                     HandbookDomain.Fluid.color
                 ),
                 PlotBar(
                     "Safety Valve",
-                    !boiler.safetyValveTemperature - 273.15,
+                    !boiler.safetyValveTemperature,
                     Eln2Config.clientConfig.classifyWithOverride(boiler.safetyValveTemperature),
                     HandbookDomain.Signal.color
                 ),
                 PlotBar(
                     "Tubes Soften",
-                    !boiler.softeningTemperature - 273.15,
+                    !boiler.softeningTemperature,
                     Eln2Config.clientConfig.classifyWithOverride(boiler.softeningTemperature),
                     HandbookDomain.Electrical.color
                 ),
                 PlotBar(
                     "Thermal Shock",
-                    !boiler.shockTemperature - 273.15,
+                    !boiler.shockTemperature,
                     Eln2Config.clientConfig.classifyWithOverride(boiler.shockTemperature),
                     0xFFB84928.toInt()
                 ),
                 PlotBar(
                     "Tubes Melt",
-                    !boiler.meltingTemperature - 273.15,
+                    !boiler.meltingTemperature,
                     Eln2Config.clientConfig.classifyWithOverride(boiler.meltingTemperature),
                     0xFF9C2B23.toInt()
                 )
@@ -367,8 +377,8 @@ object HandbookDiagrams {
             HandbookPlot.BarPlot(
                 title = "Pressure Boiler Tube Temperature Limits",
                 axisLabel = "Temperature",
-                minValue = 0.0,
-                maxValue = 950.0,
+                minValue = 273.15,
+                maxValue = !boiler.meltingTemperature + 50.0,
                 bars = bars,
                 height = 114
             )
@@ -419,25 +429,26 @@ object HandbookDiagrams {
                     PlotMarker(governedRpm, "1000 RPM", HandbookDomain.Signal.color)
                 ),
                 bands = listOf(
-                    PlotBand(idleRpm, governedRpm, "Working Band", 0x20178566)
+                    PlotBand(idleRpm, governedRpm, "Working Band", 0x202F6E5B)
                 )
             )
         },
 
         "crude_boiling_ladder" to {
             val candidates = listOf(
-                Triple("Naphtha", { Eln2ForgeFluids.NAPHTHA.get() }, 370.0),
+                Triple("Crude Oil (Start)", { Eln2ForgeFluids.CRUDE_OIL.get() }, 333.15),
+                Triple("Naphtha", { Eln2ForgeFluids.NAPHTHA.get() }, 350.0),
                 Triple("Water", { net.minecraft.world.level.material.Fluids.WATER }, 373.15),
-                Triple("Kerosene", { Eln2ForgeFluids.KEROSENE.get() }, 470.0),
-                Triple("Diesel", { Eln2ForgeFluids.DIESEL.get() }, 560.0),
-                Triple("Lubricating Oil", { Eln2ForgeFluids.LUBRICATING_OIL.get() }, 650.0),
-                Triple("Crude Oil (Start)", { Eln2ForgeFluids.CRUDE_OIL.get() }, 345.0)
+                Triple("Kerosene", { Eln2ForgeFluids.KEROSENE.get() }, 425.0),
+                Triple("Diesel", { Eln2ForgeFluids.DIESEL.get() }, 450.0),
+                Triple("Lubricating Oil", { Eln2ForgeFluids.LUBRICATING_OIL.get() }, 600.0)
             )
 
             val bars = candidates.map { (name, fluidSupplier, fallbackKelvin) ->
                 val kelvin = try {
                     val fluid = fluidSupplier()
                     val boiling = FluidTransformationManager.transformationsByFluid[fluid]?.boiling?.temperature
+
                     if (boiling != null) {
                         !boiling
                     }
@@ -445,13 +456,14 @@ object HandbookDiagrams {
                         fallbackKelvin
                     }
                 }
-                catch (_: Throwable) {
+                catch (exception: Throwable) {
+                    LOG.debug("Boiling point lookup fell back for {}: {}", name, exception.message)
                     fallbackKelvin
                 }
 
                 PlotBar(
                     name,
-                    kelvin - 273.15,
+                    kelvin,
                     Eln2Config.clientConfig.classifyWithOverride(Quantity(kelvin, KELVIN)),
                     when (name) {
                         "Naphtha" -> 0xFF3E78A3.toInt()
@@ -464,13 +476,13 @@ object HandbookDiagrams {
                 )
             }.sortedBy { it.value }
 
-            val maxC = max(450.0, (bars.maxOfOrNull { it.value } ?: 450.0) * 1.1)
+            val maxKelvin = max(700.0, (bars.maxOfOrNull { it.value } ?: 700.0) + 40.0)
 
             HandbookPlot.BarPlot(
                 title = "Boiling Points of Refinery Cuts",
                 axisLabel = "Boiling Temp",
-                minValue = 0.0,
-                maxValue = maxC,
+                minValue = 273.15,
+                maxValue = maxKelvin,
                 bars = bars,
                 height = 128
             )
@@ -479,7 +491,6 @@ object HandbookDiagrams {
         "cable_power_loss" to {
             val loadPowerWatts = 24000.0
             val cableResistance = 0.05
-            val currentPoints = ArrayList<PlotPoint>()
             val lossPoints = ArrayList<PlotPoint>()
             val steps = 40
 
@@ -487,65 +498,70 @@ object HandbookDiagrams {
                 val volts = 60.0 + 480.0 * step / steps.toDouble()
                 val amps = loadPowerWatts / volts
                 val lossKw = (amps * amps * cableResistance) / 1000.0
-                currentPoints.add(PlotPoint(volts, (amps / 400.0) * 100.0))
-                lossPoints.add(PlotPoint(volts, (lossKw / 8.0) * 100.0))
+                lossPoints.add(PlotPoint(volts, lossKw))
             }
 
             HandbookPlot.LinePlot(
-                title = "Why Higher Voltage Saves Cables (24 kW Load)",
+                title = "Cable Heat Loss vs Voltage (24 kW Load, 0.05 Ohm Line)",
                 xLabel = "Line Voltage (V)",
-                yLabel = "Relative %",
+                yLabel = "Loss (kW)",
                 xMin = 60.0,
                 xMax = 540.0,
                 yMin = 0.0,
-                yMax = 120.0,
+                yMax = 8.4,
                 xFormatter = { "${it.roundToInt()} V" },
-                yFormatter = { "${it.roundToInt()}%" },
+                yFormatter = { String.format(Locale.ROOT, "%.2f kW", it) },
                 series = listOf(
-                    PlotSeries("Cable Heat Loss (I^2 R)", HandbookDomain.Thermal.color, lossPoints),
-                    PlotSeries("Cable Current (I = P / V)", HandbookDomain.Electrical.color, currentPoints, dashed = true)
+                    PlotSeries("Cable Heat Loss (I^2 R)", HandbookDomain.Thermal.color, lossPoints)
                 ),
                 markers = listOf(
-                    PlotMarker(240.0, "240 V Standard", HandbookDomain.Signal.color)
+                    PlotMarker(120.0, "120 V (2.0 kW)", HandbookDomain.Electrical.color),
+                    PlotMarker(240.0, "240 V (0.5 kW)", HandbookDomain.Signal.color)
                 )
             )
         },
 
         "flywheel_energy" to {
-            val inertia = 0.5 * 1000.0 * 0.44 * 0.44
+            val ironOptions = Eln2Kinetic.IRON_FLYWHEEL_OPTIONS
+            val steelOptions = Eln2Kinetic.STEEL_FLYWHEEL_OPTIONS
+            val ironBurstRps = !ironOptions.burstAngularVelocity / (2.0 * PI)
+            val steelBurstRps = !steelOptions.burstAngularVelocity / (2.0 * PI)
+            val ironInertia = !ironOptions.inertia
+            val steelInertia = !steelOptions.inertia
             val ironPoints = ArrayList<PlotPoint>()
             val steelPoints = ArrayList<PlotPoint>()
 
             for (step in 0..50) {
-                val rps = 95.0 * step / 50.0
+                val rps = steelBurstRps * step / 50.0
                 val omega = rps * 2.0 * PI
-                val megaJoules = (0.5 * inertia * omega * omega) / 1_000_000.0
-                steelPoints.add(PlotPoint(rps, megaJoules))
+                val steelMj = (0.5 * steelInertia * omega * omega) / 1_000_000.0
+                steelPoints.add(PlotPoint(rps, steelMj))
 
-                if (rps <= 50.0) {
-                    ironPoints.add(PlotPoint(rps, megaJoules))
+                if (rps <= ironBurstRps) {
+                    val ironMj = (0.5 * ironInertia * omega * omega) / 1_000_000.0
+                    ironPoints.add(PlotPoint(rps, ironMj))
                 }
             }
 
-            val maxMj = (steelPoints.last().y * 1.08)
+            val maxMj = (steelPoints.last().y * 1.12)
 
             HandbookPlot.LinePlot(
                 title = "Flywheel Stored Energy vs Speed",
                 xLabel = "Speed (rev/s)",
                 yLabel = "MJ Stored",
                 xMin = 0.0,
-                xMax = 96.0,
+                xMax = steelBurstRps + 1.0,
                 yMin = 0.0,
                 yMax = maxMj,
                 xFormatter = { "${it.roundToInt()} rev/s" },
-                yFormatter = { "%.1f MJ".format(it) },
+                yFormatter = { String.format(Locale.ROOT, "%.1f MJ", it) },
                 series = listOf(
                     PlotSeries("Steel Flywheel", HandbookDomain.Electrical.color, steelPoints),
                     PlotSeries("Iron Flywheel", HandbookDomain.Kinetic.color, ironPoints, dashed = true)
                 ),
                 markers = listOf(
-                    PlotMarker(50.0, "Iron Bursts", HandbookDomain.Thermal.color),
-                    PlotMarker(95.0, "Steel Bursts", 0xFF9C2B23.toInt())
+                    PlotMarker(ironBurstRps, "Iron Bursts", HandbookDomain.Thermal.color),
+                    PlotMarker(steelBurstRps, "Steel Bursts", 0xFF9C2B23.toInt())
                 )
             )
         }
@@ -553,10 +569,6 @@ object HandbookDiagrams {
 
     fun hasSchematic(id: String): Boolean {
         return schematics.containsKey(id)
-    }
-
-    fun allSchematicIds(): Set<String> {
-        return schematics.keys
     }
 
     fun resolveSchematic(id: String): HandbookSchematic {
@@ -568,10 +580,6 @@ object HandbookDiagrams {
 
     fun hasPlot(id: String): Boolean {
         return plots.containsKey(id)
-    }
-
-    fun allPlotIds(): Set<String> {
-        return plots.keys
     }
 
     fun resolvePlot(id: String): HandbookPlot {

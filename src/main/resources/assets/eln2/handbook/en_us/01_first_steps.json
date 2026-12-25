@@ -7,7 +7,7 @@
     {
       "id": "welcome",
       "title": "Welcome to Electrical Age",
-      "subtitle": "How Electrical Age works and how to use this handbook",
+      "subtitle": "Physical simulation overview, progression path, and port rules",
       "summary": "Overview of ELN2's physical simulation, progression roadmap, and handbook shortcuts.",
       "icon": "handbook",
       "items": ["handbook"],
@@ -34,10 +34,18 @@
           "type": "bullets",
           "items": [
             "**Search anytime:** Click the search bar or press `/` to find any machine, fluid, or problem.",
-            "**Inspect in the world:** Hold the Handbook and **Shift+Right-Click** any placed machine or part to open its page, or press `H` while looking at it.",
+            "**Inspect in world or GUI:** Hold the Handbook and **Shift+Right-Click** any placed machine to open its page, or press `H` while looking at a machine or hovering an item in JEI or an inventory.",
             "**Jump from JEI:** Click the book button on any JEI recipe or crafting screen to open the matching page. Press `Esc` to return to JEI.",
             "**Units:** Tables and graphs follow your unit settings (`/eln2 units`)."
           ]
+        },
+        {
+          "type": "subheading",
+          "text": "Machine Facing and Port Sides"
+        },
+        {
+          "type": "paragraph",
+          "text": "When this handbook says **Front**, it means the direction you looked when placing the block (the far side of a multiblock). **Back** is the side facing you. **Left** and **Right** follow the block's own frame, and most powered machines use **Left** (`+`) and **Right** (`-`)."
         },
         {
           "type": "callout",

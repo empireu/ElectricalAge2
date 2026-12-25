@@ -64,9 +64,9 @@
         {
           "type": "bullets",
           "items": [
-            "**Primitive Burner:** Burns coal, charcoal, or wood. Great for early distillation, [Thermoelectric Generators](heat_engines), and [Stirling Engines](heat_engines).",
-            "**Advanced Burner:** Bigger solid-fuel firebox with stronger draft and higher heat output.",
-            "**Fuel Burner:** Burns liquid and gas fuels (fuel gas, methane, coal tar, creosote, diesel, heavy oil) up to `150 kW` and holds your target temperature with a built-in thermostat. Ideal for [Pressure Boilers](pressure_boiler), [Fractionating Columns](fractionating_column), and [Steam Crackers](steam_cracker)."
+            "**Primitive Burner:** Right-click with **coal** (coal only) and light it with **flint and steel**. Outputs heat from the **Back** face only; adjust draft with a [Screwdriver](hand_tools).",
+            "**Advanced Coal Burner:** Burns coal and coke, outputs heat on all four horizontal sides, and holds a target temperature set with a [Screwdriver](hand_tools).",
+            "**Fuel Burner:** Burns liquid and gas fuels (fuel gas, methane, coal tar, creosote, diesel, heavy oil) up to `150 kW`. Outputs heat on **Front, Left, and Right**, takes a `0-100 V` signal on **Back**, and holds your thermostat temperature set with a [Screwdriver](hand_tools)."
           ]
         },
         {
@@ -78,7 +78,7 @@
           "type": "callout",
           "kind": "note",
           "title": "Setting the Fuel Burner Thermostat",
-          "text": "Use a [Screwdriver](hand_tools) or the Fuel Burner menu to set its target temperature (for example, `830 C` for a full-power Pressure Boiler or Steam Cracker)."
+          "text": "Use a [Screwdriver](hand_tools) (right-click in air to enter a value, then Shift+Right-Click or Shift+Scroll on the burner) to set its target temperature, such as `830 C` for a Pressure Boiler or Steam Cracker."
         },
         {
           "type": "items",
@@ -99,7 +99,7 @@
       "id": "cooling_and_radiators",
       "title": "Radiators & Cooling Fans",
       "subtitle": "Keep engines, motors, and condensers from overheating",
-      "summary": "Thermal Radiators dump waste heat into the air. A powered Cooling Fan multiplies cooling 6x up to 5 blocks away.",
+      "summary": "Thermal Radiators dump waste heat into the air. A powered Cooling Fan adds up to 6x extra heat loss right in front, fading across 5 blocks.",
       "icon": "cooling_fan",
       "items": ["thermal_radiator", "cooling_fan"],
       "keywords": ["radiator", "fan", "cool", "cooling", "overheat", "heatsink", "updraft"],
@@ -111,14 +111,14 @@
         {
           "type": "model",
           "id": "cooling_fan",
-          "caption": "Cooling Fan. Wire 240 V power to the sides and aim it at radiators, alternators, or column condensers."
+          "caption": "Cooling Fan. Wire Left (+) and Right (-) power, optional Back signal, and aim directly at radiators or condensers."
         },
         {
           "type": "bullets",
           "items": [
             "**Thermal Radiator:** Attach radiators directly to the thermal port of an engine, alternator, motor, or condenser, or link several via thermal conduits.",
-            "**Cooling Fan:** Runs on `1 kW` at `240 V` and boosts cooling **6x** on every radiator and machine within `5 blocks` in front of it.",
-            "**Updraft:** Tilt a Cooling Fan straight up and step onto it to ride its `8-block` air column upward."
+            "**Cooling Fan:** Draws `1 kW` (`Left +`, `Right -`, optional `Back` speed signal). Adds `6x` heat loss right in front, tapering linearly down to `1.2x` at `5 blocks` along a straight, unobstructed air stream.",
+            "**Updraft:** Right-click a Cooling Fan with an **empty hand** to tilt it upward and ride its `8-block` air column."
           ]
         },
         {
@@ -151,18 +151,18 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Both the **Thermoelectric Generator (TEG)** and the **Stirling Engine** run on temperature **difference**, not just heat. Heating one side works much better when you actively cool the other side with a [Radiator](cooling_and_radiators)."
+          "text": "The **Thermoelectric Generator (TEG)** turns heat into early electricity, and the **Stirling Engine** turns a temperature gap between its two thermal ports into shaft rotation."
         },
         {
           "type": "model",
           "id": "stirling_engine",
-          "caption": "Stirling Engine. Connect a burner to the hot side, a radiator to the cold side, and take shaft power from the front."
+          "caption": "Stirling Engine. Connect heat to the Left port, a radiator to the Right port, and take shaft power from the Front."
         },
         {
           "type": "bullets",
           "items": [
-            "**Thermoelectric Generator (TEG):** Solid-state early generator with no moving shafts. Heat its hot side (front), cool its cold side (back), and draw electric power from left (`+`) and right (`-`).",
-            "**Stirling Engine:** Clean, quiet mechanical drive that starts spinning as soon as the hot-to-cold gap passes `40 K`. Great for running early workshop machines or pumps off a simple coal burner."
+            "**Thermoelectric Generator (TEG):** Solid-state early generator with no moving shafts. Connect a burner or thermal conduit to its **Front** hot port and draw electric power from **Left** (`+`) and **Right** (`-`). Its cold side sheds heat to the air internally (no rear thermal port).",
+            "**Stirling Engine:** Quiet mechanical drive that starts spinning once the gap between its **Left (hot)** and **Right (cold)** thermal ports exceeds `40 K`. Attach a [Radiator](cooling_and_radiators) on the cold side and take shaft power from the **Front**."
           ]
         },
         {

@@ -35,7 +35,7 @@
           "type": "steps",
           "title": "Drilling an Oil or Gas Well",
           "items": [
-            "Place a **Pumpjack** over an oil seep, or a **Gas Wellhead** over a gas seep.",
+            "Place a **Pumpjack** over an oil seep, or a **Gas Wellhead** over a gas seep (the Gas Wellhead drill shaft is on its **Front**, and methane exits its horizontal **Left** and **Right** sides).",
             "Connect a strong shaft (needs `60 N m` drilling torque) to spin the drill bit.",
             "Load **Well Casings** into the machine (one casing for every block down to the reservoir rock).",
             "Once the drill reaches Oil-Bearing Rock, keep turning the Pumpjack to draw Crude Oil and Methane. A Gas Wellhead flows Methane by itself under reservoir pressure once drilled."
@@ -50,7 +50,7 @@
         {
           "type": "model",
           "id": "gas_wellhead",
-          "caption": "Gas Wellhead. Only needs shaft power while drilling down; afterwards natural pressure pushes gas up automatically."
+          "caption": "Gas Wellhead. Drive the Front shaft while drilling down; afterwards natural pressure pushes Methane out the horizontal Left and Right sides automatically."
         },
         {
           "type": "model",
@@ -72,7 +72,7 @@
       "id": "fractionating_column",
       "title": "Fractionating Column",
       "subtitle": "Split crude oil into every cut continuously without manual tuning",
-      "summary": "Stack a Base, 3 to 8 Trays, and a Condenser. Heat the base with a Fuel Burner, cool the top with a Cooling Fan, and collect every oil cut.",
+      "summary": "Stack a Base, 0 to 8 Trays (3 or more for all crude cuts), and a Condenser. Heat the base with a Fuel Burner, cool the top with a Cooling Fan, and collect every oil cut.",
       "icon": "fractionating_tray",
       "items": [
         "fractionating_base",
@@ -83,7 +83,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Boiling crude oil one pot at a time works in a pinch, but a **Fractionating Column** separates every cut automatically in a single vertical tower - no PID regulator needed."
+          "text": "A **Fractionating Column** separates crude oil into every cut continuously in a single vertical tower, without separate distillation pots or a PID regulator."
         },
         {
           "type": "model",
@@ -100,7 +100,7 @@
           "title": "Building a Working Column",
           "items": [
             "Place a **Fractionating Column Base** at the bottom and attach a [Fuel Burner](burners) directly to its side.",
-            "Stack at least **3 Trays** directly on top of the base (up to `8 Trays` for more cuts and faster throughput).",
+            "Stack **0 to 8 Trays** directly on top of the base (`trays + 1` cuts total). Use at least **3 Trays** to collect all middle crude cuts, or up to `8 Trays` for finer cuts and higher throughput.",
             "Cap the tower with a **Fractionating Column Condenser** and aim a [Cooling Fan](cooling_and_radiators) at it.",
             "Pipe Crude Oil into the Base, collect heavy **Bitumen** at the Base, middle cuts (**Lube Oil**, **Diesel**, **Kerosene**) from the Trays, **Naphtha** from the Condenser side, and **Gas** from the Condenser top."
           ]
@@ -130,20 +130,20 @@
     {
       "id": "diesel_engine",
       "title": "Diesel Engine & Asphalt Roads",
-      "subtitle": "40 kW diesel power and asphalt roads",
-      "summary": "Crank-started 40 kW Diesel Engine tuned to pair directly with an Alternator at 1000 RPM, plus Asphalt crafted from bitumen.",
+      "subtitle": "40-44 kW diesel power and asphalt roads",
+      "summary": "Crank-started 40-44 kW Diesel Engine tuned to pair directly with an Alternator at 1000 RPM, plus Asphalt crafted from bitumen.",
       "icon": "diesel_engine",
       "items": ["diesel_engine", "asphalt", "marked_asphalt"],
       "keywords": ["diesel", "engine", "40kw", "crank", "start", "governor", "asphalt", "bitumen", "road"],
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The **Diesel Engine** is a huge milestone: `40 kW` of steady, reliable shaft power that runs for hours on a single bucket of diesel. Pair it straight with an [Alternator](motors_and_alternator) to jumpstart heavy industry."
+          "text": "The **Diesel Engine** delivers `40-44 kW` of steady shaft power on diesel fuel. Pair it directly with an [Alternator](motors_and_alternator) to power mid-game and remote builds."
         },
         {
           "type": "model",
           "id": "diesel_engine",
-          "caption": "Diesel Engine ports: rear fuel inlet, front/back shaft, left thermal coolant port, right 0-100 V throttle signal."
+          "caption": "Diesel Engine ports: Back shaft only, rear fuel inlet block, Left thermal coolant port, Right 0-100 V throttle signal."
         },
         {
           "type": "steps",
@@ -152,7 +152,7 @@
             "Pipe **Diesel** into the rear fluid port.",
             "Attach [Radiators](cooling_and_radiators) (and a [Cooling Fan](cooling_and_radiators) for sustained full load) to the **left** coolant port.",
             "Leave the **right** throttle signal open for full power, or wire a `0-100 V` [signal](signal_basics) to throttle it smoothly.",
-            "Give the shaft a quick spin with a [Hand Crank](hand_crank_and_renewables) or starter motor above `115 RPM` - the engine catches, roars to life, and governs itself cleanly near `1000 RPM`."
+            "Spin the **Back** shaft above `115 RPM` with a [Hand Crank](hand_crank_and_renewables) or starter motor. The engine catches and governs itself near `1000 RPM`."
           ]
         },
         {
@@ -171,7 +171,7 @@
         },
         {
           "type": "paragraph",
-          "text": "Mix leftover **Bitumen** from the bottom of your refinery column with sand and gravel to pave **Asphalt** and **Marked Asphalt** roads. Both your boots and your [Buggy / Armored Car](vehicle_operation) move dramatically faster on asphalt."
+          "text": "Mix leftover **Bitumen** from the bottom of your refinery column with sand and gravel to pave **Asphalt** and **Marked Asphalt** roads. Both your boots and your [Buggy / Armored Car](vehicle_operation) move much faster on asphalt."
         },
         {
           "type": "related",
@@ -195,14 +195,14 @@
         {
           "type": "model",
           "id": "steam_cracker",
-          "caption": "Steam Cracker. Heat its sides with Fuel Burners and pipe Steam plus your hydrocarbon feed."
+          "caption": "Steam Cracker. Pipe Steam and hydrocarbon feed into the Facing side, collect the two cracked products from the counter-clockwise and clockwise sides (top has no fluid port), and heat it with Fuel Burners."
         },
         {
           "type": "bullets",
           "items": [
-            "**Petroleum Gas + Steam -> Ethylene:** Feed Ethylene plus a little Oxygen into a [Stirred Reactor](stirred_reactor) to make **Polyethylene** (high-grade wire and capacitor insulation).",
-            "**Naphtha + Steam -> Butadiene:** Feed Butadiene into a [Stirred Reactor](stirred_reactor) with **Rock Salt Dust** as a catalyst to produce **Synthetic Rubber** without tapping rubber trees.",
-            "**Methane + Steam -> Hydrogen + Carbon Monoxide:** An industrial source of Hydrogen without running rows of electrolysis cells."
+            "**Petroleum Gas + Steam (produces Ethylene and Hydrogen):** Feed Ethylene plus Oxygen into a [Stirred Reactor](stirred_reactor) to make **Polyethylene** for high-grade wire and capacitor insulation.",
+            "**Naphtha + Steam (produces Butadiene and Methane):** Feed Butadiene into a [Stirred Reactor](stirred_reactor) with **Rock Salt Dust** as a catalyst to produce **Synthetic Rubber** without tapping rubber trees.",
+            "**Methane + Steam (produces Hydrogen and Carbon Monoxide):** Industrial source of Hydrogen without running rows of electrolysis cells."
           ]
         },
         {

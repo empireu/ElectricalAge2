@@ -29,9 +29,9 @@
             "Melt **Quartz + Coke** in the [Electric Arc Furnace](arc_furnace) for **Raw Silicon**.",
             "Burn **Hydrogen + Chlorine** in a [Stirred Reactor](stirred_reactor) to make **HCl**, then react Raw Silicon with HCl to produce liquid **Crude Trichlorosilane**.",
             "Distill Crude Trichlorosilane in [Distillation Modules](distillation_modules) to remove impurities.",
-            "Deposit ultra-pure **Polysilicon** in the [Controlled Atmosphere Furnace](controlled_atmosphere_furnace) (pipe its returned HCl back to Step 2).",
-            "Melt Polysilicon in the [Crystal Puller](crystal_puller) for `2 minutes` straight to grow a single **Silicon Boule**.",
-            "Slice the boule on a [Lathe](lathe) with a diamond saw, clean with lye, and dope/pattern wafers into diodes, solar cells, and [Power MOSFETs](wafers_and_circuits)."
+            "Deposit **Polysilicon** in the [Controlled Atmosphere Furnace](controlled_atmosphere_furnace) from `1` Raw Silicon + Trichlorosilane + Hydrogen (pipe its returned HCl back to Step 2).",
+            "Load `8` Polysilicon + `1` **Phosphorus Dust** into the [Crystal Puller](crystal_puller) and hold `1687-1737 K` for `2 minutes` straight to grow a single **Silicon Boule**.",
+            "Slice the boule on a [Lathe](lathe) into `8` rough wafers with a diamond saw, then clean `4` rough wafers at a time with `20 mB` **Lye** in a [Stirred Reactor](stirred_reactor). Dope and pattern clean wafers into diodes, solar cells, and [Power MOSFETs](wafers_and_circuits)."
           ]
         },
         {
@@ -51,12 +51,12 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The **Controlled Atmosphere Furnace** heats solids inside exact gas mixtures at up to `8 kW`. It handles both **Polysilicon deposition** and later **wafer oxidation / doping** steps."
+          "text": "The **Controlled Atmosphere Furnace** heats solids inside controlled gas mixtures at up to `8 kW`. Polysilicon deposition reacts `1` Silicon + `900 mB` Trichlorosilane + `900 mB` Hydrogen at `1300-1450 K` (`15 s`) into `2` Polysilicon + `2700 mB` HCl. It also handles wafer oxidation and doping."
         },
         {
           "type": "model",
           "id": "controlled_atmosphere_furnace",
-          "caption": "Controlled Atmosphere Furnace. Wire 240 V on Left/Right, control signal in front, and gas pipes for supply and HCl return."
+          "caption": "Controlled Atmosphere Furnace. Wire 240 V on Left (+) and Right (-), optional 0-100 V control signal on Front, and gas pipes for supply and HCl return."
         },
         {
           "type": "callout",
@@ -78,26 +78,26 @@
     {
       "id": "crystal_puller",
       "title": "Crystal Puller",
-      "subtitle": "Czochralski single-crystal silicon furnace - never let power blink",
-      "summary": "Melts polysilicon and pulls a single Silicon Boule over 2 minutes at ~7 kW. A power interruption over 2 seconds ruins the crystal.",
+      "subtitle": "Czochralski single-crystal silicon furnace requiring uninterrupted heat",
+      "summary": "Melts 8 Polysilicon + 1 Phosphorus Dust at 1687-1737 K for 2 minutes (12 kW rated heater, ~7 kW holding) to pull a Silicon Boule. Leaving the temperature window resets progress immediately.",
       "icon": "crystal_puller",
       "items": ["crystal_puller", "silicon_boule"],
-      "keywords": ["crystal", "puller", "boule", "czochralski", "7kw", "battery", "backup", "polysilicon"],
+      "keywords": ["crystal", "puller", "boule", "czochralski", "12kw", "7kw", "battery", "backup", "polysilicon", "phosphorus"],
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The **Crystal Puller** melts pure polysilicon in a glowing crucible and slowly draws a single-crystal **Silicon Boule** upward while spinning it."
+          "text": "The **Crystal Puller** melts `8` Polysilicon with `1` **Phosphorus Dust** (consumed as dopant) using a `12 kW` heater (`~7 kW` to hold temperature) and slowly draws a single-crystal **Silicon Boule** upward while spinning it."
         },
         {
           "type": "model",
           "id": "crystal_puller",
-          "caption": "Crystal Puller. Draws ~7 kW continuously for 2 minutes; wire 240 V to Left (+) and Right (-)."
+          "caption": "Crystal Puller. Wire 240 V to Left (+) and Right (-), with an optional 0-100 V control signal on Front."
         },
         {
           "type": "callout",
           "kind": "warning",
-          "title": "2-Second Power Failure Ruins the Crystal",
-          "text": "The puller must hold molten temperature continuously for `2 full minutes`. If power drops for more than **2 seconds**, the melt freezes unevenly and your polysilicon batch is lost. Put a [Lead-Acid Battery](batteries_and_converters) bank or dedicated generator on its line."
+          "title": "Any Temperature Drop Resets the Pull",
+          "text": "The crucible must hold `1687-1737 K` continuously for `2 full minutes`. The moment temperature leaves that window, pull progress resets to zero and the crystal is lost. Keep a [Lead-Acid Battery](batteries_and_converters) bank or dedicated generator on its line."
         },
         {
           "type": "specs",
@@ -157,10 +157,10 @@
           "type": "steps",
           "title": "Wafer Fabrication Steps",
           "items": [
-            "Slice a [Silicon Boule](crystal_puller) on a [Lathe](lathe) with a diamond saw blade, then clean the rough wafers with **Lye**.",
+            "Slice a [Silicon Boule](crystal_puller) on a [Lathe](lathe) with a diamond saw blade (`8` rough wafers per boule), then clean `4` rough wafers at a time with `20 mB` **Lye** in a [Stirred Reactor](stirred_reactor).",
             "For **Diodes** and **Solar Cells**: dope clean wafers with **Borax** and **Oxygen** to create **Junction Wafers**.",
             "For **Power MOSFETs**: oxidize a wafer in the [Controlled Atmosphere Furnace](controlled_atmosphere_furnace), print the circuit pattern with photoresist and a **Photomask**, dope with borax, and add gold contacts.",
-            "Package MOSFET dies into **Power Modules** - the solid-state heart of the [Variable-Speed Motor](motors_and_alternator), [Railgun](guns_and_attachments), [Exoskeleton](wearables), and [Transporter](tesla_coil_and_transporter)."
+            "Package MOSFET dies into **Power Modules** for the [Variable-Speed Motor](motors_and_alternator), [Railgun](guns_and_attachments), [Exoskeleton](wearables), and [Transporter](tesla_coil_and_transporter)."
           ]
         },
         {

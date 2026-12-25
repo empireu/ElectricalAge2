@@ -111,6 +111,10 @@ class HandbookJeiButtonWidget(
     }
 
     override fun handleInput(mouseX: Double, mouseY: Double, input: IJeiUserInput): Boolean {
+        if (mouseX < x || mouseX >= x + width || mouseY < y || mouseY >= y + height) {
+            return false
+        }
+
         val key = input.key
 
         if (key.type != InputConstants.Type.MOUSE || key.value != 0) {
@@ -227,10 +231,10 @@ class HandbookJeiCategory(guiHelper: IGuiHelper) : IRecipeCategory<HandbookJeiEn
             HandbookTheme.INK_SECONDARY
         )
 
-        val title = trimBoldText(recipe.page.title, WIDTH - 34)
+        val title = HandbookGraphics.trimBoldToWidth(font, recipe.page.title, WIDTH - 34)
         guiGraphics.drawString(font, Component.literal(title).withStyle(ChatFormatting.BOLD), 27, 16, HandbookTheme.INK_PRIMARY, false)
 
-        val summaryLines = font.split(Component.literal(recipe.page.summary), WIDTH - 14).take(4)
+        val summaryLines = wrapSummary(font, recipe.page.summary, WIDTH - 14, 4)
         var lineY = 34
 
         for (line in summaryLines) {
@@ -239,21 +243,48 @@ class HandbookJeiCategory(guiHelper: IGuiHelper) : IRecipeCategory<HandbookJeiEn
         }
     }
 
-    private fun trimBoldText(text: String, maxWidth: Int): String {
-        val font = Minecraft.getInstance().font
+    private fun wrapSummary(font: net.minecraft.client.gui.Font, text: String, maxWidth: Int, maxLines: Int): List<String> {
+        val words = text.split(' ')
+        val lines = ArrayList<String>()
+        val current = StringBuilder()
+        var overflowed = false
 
-        if (font.width(Component.literal(text).withStyle(ChatFormatting.BOLD)) <= maxWidth) {
-            return text
+        for (word in words) {
+            val candidate = if (current.isEmpty()) {
+                word
+            }
+            else {
+                "$current $word"
+            }
+
+            if (current.isNotEmpty() && font.width(candidate) > maxWidth) {
+                if (lines.size == maxLines - 1) {
+                    overflowed = true
+                    break
+                }
+
+                lines.add(current.toString())
+                current.clear()
+                current.append(word)
+            }
+            else {
+                current.clear()
+                current.append(candidate)
+            }
         }
 
-        val ellipsis = "..."
-        var end = text.length
+        if (current.isNotEmpty()) {
+            val lastLine = if (overflowed) {
+                font.plainSubstrByWidth(current.toString(), maxWidth - font.width("...")) + "..."
+            }
+            else {
+                current.toString()
+            }
 
-        while (end > 1 && font.width(Component.literal(text.substring(0, end) + ellipsis).withStyle(ChatFormatting.BOLD)) > maxWidth) {
-            end--
+            lines.add(lastLine)
         }
 
-        return text.substring(0, end) + ellipsis
+        return lines
     }
 
     companion object {
@@ -421,11 +452,6 @@ object HandbookJeiRuntimeHook {
             runtime.recipesGui.show(focus)
         }
 
-        HandbookJeiBridge.showUsesForItem = { stack ->
-            val focus = runtime.jeiHelpers.focusFactory.createFocus(RecipeIngredientRole.INPUT, VanillaTypes.ITEM_STACK, stack)
-            runtime.recipesGui.show(focus)
-        }
-
         HandbookJeiBridge.getIngredientUnderMouse = {
             runtime.recipesGui.getIngredientUnderMouse(VanillaTypes.ITEM_STACK).orElse(null)
                 ?: runtime.ingredientListOverlay.getIngredientUnderMouse(VanillaTypes.ITEM_STACK)
@@ -435,7 +461,6 @@ object HandbookJeiRuntimeHook {
 
     fun detach() {
         HandbookJeiBridge.showRecipesForItem = null
-        HandbookJeiBridge.showUsesForItem = null
         HandbookJeiBridge.getIngredientUnderMouse = null
     }
 }

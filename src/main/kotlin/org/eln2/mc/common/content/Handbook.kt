@@ -15,14 +15,14 @@ import net.minecraft.world.phys.BlockHitResult
 import net.minecraftforge.api.distmarker.Dist
 import net.minecraftforge.fml.DistExecutor
 import org.eln2.mc.MODID
-import org.eln2.mc.client.screens.HandbookScreen
+import org.eln2.mc.client.handbook.HandbookClient
 
 class HandbookItem : Item(Properties().stacksTo(1)) {
     override fun use(pLevel: Level, pPlayer: Player, pUsedHand: InteractionHand): InteractionResultHolder<ItemStack> {
         if (pLevel.isClientSide) {
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT) {
                 Runnable {
-                    HandbookScreen.open()
+                    HandbookClient.openHandbook()
                 }
             }
         }
@@ -45,9 +45,7 @@ class HandbookItem : Item(Properties().stacksTo(1)) {
 
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT) {
                 Runnable {
-                    if (!HandbookScreen.openForBlockHit(level, hit, player)) {
-                        HandbookScreen.open()
-                    }
+                    HandbookClient.openForBlockHit(level, hit, player)
                 }
             }
         }

@@ -1,7 +1,7 @@
 {
   "id": "troubleshooting",
   "title": "Troubleshooting",
-  "subtitle": "Fast fixes when circuits go dead, pipes stall, or machines go boom",
+  "subtitle": "Fast fixes for dead circuits, stalled pipes, overheating, and machine failures",
   "icon": "burnt_fuse",
   "pages": [
     {
@@ -15,7 +15,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Something stopped running - or left a smoking hole in the floor? Run through this checklist before tearing down your build."
+          "text": "If a machine stops running or fails unexpectedly, run through this checklist before rebuilding."
         },
         {
           "type": "subheading",
@@ -38,8 +38,8 @@
           "type": "bullets",
           "items": [
             "Attach [Thermal Radiators](cooling_and_radiators) to motors, alternators, and diesel engines.",
-            "Aim a powered [Cooling Fan](cooling_and_radiators) at heavy radiators for **6x** faster cooling.",
-            "On a [Steam Turbine](steam_turbine), make sure the **front** cooling water port has its own cold water supply AND the rear thermal ports have radiators."
+            "Aim a powered [Cooling Fan](cooling_and_radiators) straight at heavy radiators (`6x` cooling `1 block` away, tapering across `5 blocks` with clear line of sight).",
+            "On a [Steam Turbine](steam_turbine), make sure the **front** cooling water port has its own cold water supply and the rear thermal ports have radiators."
           ]
         },
         {
@@ -61,7 +61,7 @@
         {
           "type": "bullets",
           "items": [
-            "Make sure you installed **Extraction** and **Insertion Valves** on the [Fluid Pipes](pipes_and_tanks).",
+            "Default [Fluid Pipes](pipes_and_tanks) pull and push automatically without valves; if you installed Extraction or Insertion Valves, check their direction. Also check port faces (Sprinkler top is blocked, Lead Chamber acid is bottom-only, Electrolysis gas is top-only, Coke Oven gas is upper front/back, and Steam Cracker feed is Facing with products on CCW/CW sides).",
             "Check if an **exhaust gas** is full. Both the [Pumpjack](oil_and_gas_prospecting) (methane) and [Fractionating Column](fractionating_column) (top gas) stop if nothing drains their gas.",
             "Keep [Pressure Boiler](pressure_boiler) feedwater and [Steam Turbine](steam_turbine) cooling water on **separate pipes** so return condensate does not back up."
           ]

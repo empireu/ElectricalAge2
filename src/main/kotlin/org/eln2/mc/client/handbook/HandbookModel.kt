@@ -45,7 +45,8 @@ data class HandbookPortCallout(
     val z: Float,
     val domain: HandbookDomain,
     val label: String,
-    val detail: String
+    val detail: String,
+    val normal: Vector3f? = null
 )
 
 sealed interface Handbook3DPart {

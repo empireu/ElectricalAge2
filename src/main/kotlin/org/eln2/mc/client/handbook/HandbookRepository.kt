@@ -78,10 +78,6 @@ object HandbookRepository : ResourceManagerReloadListener, HandbookItemLookup {
         categoryToPageId = DEFAULT_CATEGORY_PAGE_MAP
     }
 
-    fun pageById(pageId: String): HandbookPage? {
-        return document.pagesById[pageId]
-    }
-
     fun defaultPage(): HandbookPage {
         val last = lastOpenedPageId?.let { document.pagesById[it] }
 
@@ -331,7 +327,8 @@ object HandbookRepository : ResourceManagerReloadListener, HandbookItemLookup {
         val minecraft = try {
             Minecraft.getInstance()
         }
-        catch (_: Throwable) {
+        catch (exception: Throwable) {
+            LOG.debug("Minecraft client unavailable; loading handbook from classpath: {}", exception.message)
             null
         }
 

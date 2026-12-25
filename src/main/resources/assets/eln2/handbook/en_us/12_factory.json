@@ -27,9 +27,9 @@
           "type": "bullets",
           "items": [
             "**Conveyor Belt:** Spin **any single belt** in a connected line with a shaft and the entire line runs together.",
-            "**Sorting Belt:** Set a filter item to peel that exact item out of a mixed belt line cleanly.",
+            "**Sorting Belt:** Set a filter item to divert matching items onto an adjacent belt or inventory on its **Right** side by default (**Left** fallback if Right cannot accept). Non-matching items continue straight.",
             "**Bucket Elevator:** Lifts items straight up to `32 blocks` high. Right-click it with **Bucket Elevator Frames** to extend its tower taller.",
-            "**Suction Collector:** Electric vacuum (`1 kW`, `240 V`) that pulls dropped items within `8 blocks` straight into its output."
+            "**Suction Collector:** Electric vacuum (`1 kW`, `240 V`, `Left +` / `Right -` / `Back` signal) that pulls dropped items within `8 blocks` (requires line of sight) and outputs them on its **Facing** side. Right-click to collect stored items manually."
           ]
         },
         {
@@ -65,20 +65,20 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Tired of hand-crafting stacks of circuit parts, bullets, or gears? The **Assembler** automates standard crafting recipes right on your belt line."
+          "text": "The **Assembler** automates standard crafting recipes directly on your belt line at `2 kW`."
         },
         {
           "type": "model",
           "id": "assembler",
-          "caption": "Assembler. Wire 240 V to Left/Right, lay out a recipe, click Set, and let belts feed it."
+          "caption": "Assembler. Wire 240 V to Left (+) and Right (-), optional signal to Back, feed ingredients into any non-clockwise side, and collect outputs from the Clockwise side."
         },
         {
           "type": "steps",
           "title": "Setting Up an Assembler",
           "items": [
-            "Wire `240 V` power (`2 kW` rated) to its Left (`+`) and Right (`-`) electrical terminals.",
+            "Wire `240 V` power (`2 kW` rated) to Left (`+`) and Right (`-`), and optional `0-100 V` control signal to **Back**.",
             "Open the menu, arrange your crafting recipe in the grid (or transfer it from JEI), and press **Set**.",
-            "Run [Conveyor Belts](belts_and_elevators) into it with ingredients and out of it to collect finished items."
+            "Feed ingredients into any side except the **Clockwise** side, and collect finished items from the **Clockwise** side (output only) with a [Conveyor Belt](belts_and_elevators) or chest."
           ]
         },
         {
@@ -96,19 +96,29 @@
       "id": "mining_rig",
       "title": "Mining Rig",
       "subtitle": "Automated 5 kW vertical drill tower that mines ores around its bore",
-      "summary": "Drills straight down through rock and harvests ores within a 5-block radius around the well at 5 kW.",
+      "summary": "Drills straight down using Well Casings and mines every ore block in an 11x11 square at bore-bottom depth at 5 kW.",
       "icon": "mining_rig",
       "items": ["mining_rig"],
-      "keywords": ["mining", "rig", "drill", "quarry", "ore", "5kw", "tower"],
+      "keywords": ["mining", "rig", "drill", "quarry", "ore", "5kw", "tower", "casing", "retract"],
       "blocks": [
         {
           "type": "paragraph",
-          "text": "When hand-mining stops keeping up with your [Arc Furnace](arc_furnace), set up a **Mining Rig**. It drives a drill string straight down to bedrock and extracts every ore block within a `5-block` radius around the shaft."
+          "text": "The **Mining Rig** drives a vertical drill string down to bedrock (or reservoir rock) and extracts every ore block in an `11x11` horizontal square centered on the bore bottom. It consumes `1` **Well Casing** per drilled depth block and pauses (`Needs Casing`) if its casing slot runs dry."
         },
         {
           "type": "model",
           "id": "mining_rig",
-          "caption": "Mining Rig. Wire 240 V (5 kW) and hook up a chest or belt line for the mined ore."
+          "caption": "Mining Rig. Wire 240 V (5 kW) to Left (+) and Right (-), optional signal to Back, load Well Casings, and attach output on the Facing side."
+        },
+        {
+          "type": "steps",
+          "title": "Operating a Mining Rig",
+          "items": [
+            "Wire `240 V` (`5 kW`) to **Left** (`+`) and **Right** (`-`), with an optional `0-100 V` control signal on **Back**.",
+            "Load **Well Casings** into the rig (`1` consumed per depth block drilled).",
+            "Place a chest or [Conveyor Belt](belts_and_elevators) on the **Facing** side to receive mined ore, or right-click the rig to collect items manually.",
+            "**Shift+Right-Click** the rig to retract the drill string before picking it up."
+          ]
         },
         {
           "type": "specs",

@@ -8,7 +8,7 @@
       "id": "steam_overview",
       "title": "The Closed Steam Loop",
       "subtitle": "How to build a 200 kW steam power plant safely",
-      "summary": "Pair a Pressure Boiler heated by 8 Fuel Burners with a Steam Turbine and two Alternators for up to 200 kW of continuous power.",
+      "summary": "Pair a Pressure Boiler heated by 8 to 10 Fuel Burners with a Steam Turbine and two 400 V Alternators for up to 200 kW.",
       "icon": "steam_turbine",
       "items": [],
       "keywords": ["steam", "plant", "power plant", "loop", "200kw", "closed loop", "setup"],
@@ -25,18 +25,18 @@
         {
           "type": "model",
           "id": "steam_plant_setup",
-          "caption": "8 Fuel Burners along the Pressure Boiler, feeding the Steam Turbine and dual Alternators."
+          "caption": "Fuel Burners along both sides of the Pressure Boiler, feeding the Steam Turbine and dual Alternators."
         },
         {
           "type": "steps",
           "title": "Startup Checklist",
           "items": [
-            "Place the [Pressure Boiler](pressure_boiler) and line up **8 Fuel Burners** along its two long sides (4 per side, set to `830 C`).",
-            "Fill the boiler with water through its **back** port BEFORE lighting the burners.",
-            "Pipe **High-Pressure Steam** from the top of the boiler to the West bottom inlet of the [Steam Turbine](steam_turbine).",
-            "Pipe condensed return water from the East bottom of the turbine back into the boiler's back port.",
-            "Run a **separate** cold water pipe from a [Centrifugal Pump](centrifugal_pump) or tank into the turbine's front cooling port.",
-            "Mount an [Alternator](motors_and_alternator) on **both** ends of the turbine shaft (with radiators and cooling fans)."
+            "Place the [Pressure Boiler](pressure_boiler) and line up **8 to 10 Fuel Burners** along its two long sides (up to 5 per side, set to `830 C` thermostat). Boiling water keeps the boiler tubes cool near `250 C` as long as the boiler stays filled.",
+            "Fill the boiler with water through its **back** port before lighting the burners.",
+            "Pipe **High-Pressure Steam** from the top center of the boiler to the **Left bottom** inlet of the [Steam Turbine](steam_turbine).",
+            "Pipe return water/steam from the **Right bottom** exhaust of the turbine back into the boiler's back port.",
+            "Run a **separate** cold water pipe from a [Centrifugal Pump](centrifugal_pump) or tank into the turbine's **front** cooling port.",
+            "Mount an [Alternator](motors_and_alternator) on **both** ends of the turbine shaft (with radiators and cooling fans). Set both Alternators to `400 V` with a [Screwdriver](hand_tools) to carry the full `200 kW` (`240 V` caps them at `120 kW` combined)."
           ]
         },
         {
@@ -54,26 +54,26 @@
     {
       "id": "pressure_boiler",
       "title": "Pressure Boiler",
-      "subtitle": "Generates high-pressure steam at 4 MPa - respect the water level",
-      "summary": "Heats feedwater into high-pressure steam using up to 8 Fuel Burners. Never feed cold water into dry glowing tubes.",
+      "subtitle": "Generates high-pressure steam with up to 10 Fuel Burners",
+      "summary": "Heats feedwater into high-pressure steam using up to 10 Fuel Burners (5 per side). Never add water to a dry glowing boiler.",
       "icon": "pressure_boiler",
       "items": ["pressure_boiler"],
       "keywords": ["boiler", "pressure", "steam", "explode", "dry", "comparator", "tubes", "shock"],
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The **Pressure Boiler** produces **High-Pressure Steam** (`3.98 MPa`), which does far more mechanical work in a turbine than atmospheric steam."
+          "text": "The **Pressure Boiler** produces **High-Pressure Steam** (`3.98 MPa` reference pressure at boiling point, rising exponentially with water temperature), which does far more mechanical work in a turbine than atmospheric steam."
         },
         {
           "type": "model",
           "id": "pressure_boiler",
-          "caption": "Pressure Boiler ports. Feed water at the back, take steam on top, heat along both long sides."
+          "caption": "Pressure Boiler ports. Feed water at the rear, take steam on top, place up to 5 burners on each long side."
         },
         {
           "type": "callout",
           "kind": "warning",
-          "title": "Never Feed Cold Water Into a Dry Hot Boiler",
-          "text": "If the boiler runs dry while heated, its internal tubes glow red-hot past `650 C`. Pumping cold water onto glowing tubes triggers thermal shock and explodes the boiler. Turn off the burners and let the tubes cool down first. The fuller the boiler when it bursts, the bigger the crater."
+          "title": "Never Add Water to a Dry Hot Boiler",
+          "text": "If fill drops below `5%` while heated, internal tubes glow red-hot past `650 C`. Adding any water to glowing tubes starts a `1.5 s` thermal-shock crack fuse and explodes the boiler. Shut off the burners and let the tubes cool down first."
         },
         {
           "type": "plot",
@@ -89,7 +89,7 @@
           "type": "callout",
           "kind": "note",
           "title": "Automate Low-Water Shutoff",
-          "text": "Place a vanilla Redstone Comparator at the **front** of the boiler to read its water level. Wire it through a [Redstone Receiver](displays_radios_and_redstone) to shut off your Fuel Burners or sound a [Siren](displays_radios_and_redstone) before water runs low."
+          "text": "Place a vanilla Redstone Comparator at the **front** of the boiler to read water fill (`floor(fill * 15)`). Wire it through a [Redstone Receiver](displays_radios_and_redstone) to shut off your Fuel Burners or sound a [Siren](displays_radios_and_redstone) before water runs low."
         },
         {
           "type": "related",
@@ -118,7 +118,7 @@
         {
           "type": "plot",
           "id": "steam_turbine_curve",
-          "caption": "Torque and power vs shaft speed. Peak power is at 1000 RPM."
+          "caption": "Torque and power vs shaft speed at 200 kW steam supply, showing the 1000 RPM peak and smoothstep governor."
         },
         {
           "type": "subheading",
@@ -127,9 +127,9 @@
         {
           "type": "bullets",
           "items": [
-            "**Load both shafts:** One [Alternator](motors_and_alternator) cannot absorb `200 kW` alone without cooking. Mount one on the West shaft and one on the East shaft.",
+            "**Load both shafts:** Mount an [Alternator](motors_and_alternator) on both the **Left** and **Right** shafts. At `240 V` default they carry `60 kW` each; raise both to `400 V` with a Screwdriver to absorb the full `200 kW`.",
             "**Cool the condenser:** Connect cold water to the **front** cooling port and attach [Radiators](cooling_and_radiators) to the two copper **rear** thermal ports. If the condenser overheats above `120 C`, the turbine throttles itself.",
-            "**Watch the exhaust drain:** Always pipe return water out the East bottom port. If the condensate tank fills up, steam flow chokes."
+            "**Drain both exhaust water and steam:** The **Right bottom** outlet drains both condensed water and uncondensed steam. If either exhaust tank passes `75%` full, steam intake begins throttling."
           ]
         },
         {

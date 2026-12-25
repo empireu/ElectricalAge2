@@ -31,7 +31,7 @@
           "type": "callout",
           "kind": "note",
           "title": "Unwired Means Full Throttle",
-          "text": "Almost every controllable machine (burners, diesel engines, motors, clutches, fans) runs at **100% power** when its signal port is left unconnected. You only need to wire a signal when you want to regulate or switch it."
+          "text": "Almost every controllable machine (burners, diesel engines, motors, fans) runs at **100% power** when its signal port is left unconnected. The main exception is the [Friction Clutch](joints_and_gearboxes), which defaults to disengaged when unwired unless you right-click it to switch to normally-engaged mode."
         },
         {
           "type": "items",
@@ -117,7 +117,7 @@
           "type": "bullets",
           "items": [
             "**Signal Reference:** Outputs a constant target voltage (your setpoint) that you dial in with a [Screwdriver](hand_tools).",
-            "**PID Controller:** Compares a sensor reading against your setpoint and smoothly adjusts its output to hold the target rock-steady. Tune `Kp` (immediate reaction), `Ki` (clears steady offset), and `Kd` (damps overshoot).",
+            "**PID Controller:** Compares a sensor reading against your setpoint and smoothly adjusts its output to hold the target steady. Tune `Kp` (immediate reaction), `Ki` (clears steady offset), and `Kd` (damps overshoot).",
             "**Signal Op-Amp:** Amplifies or subtracts signals with adjustable gain.",
             "**Signal Clamper:** Keeps a signal safely inside a minimum and maximum voltage window so an actuator never drops below idle or exceeds safe limits."
           ]

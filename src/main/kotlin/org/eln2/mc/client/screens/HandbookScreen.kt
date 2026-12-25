@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
 import net.minecraft.world.phys.BlockHitResult
 import org.eln2.mc.ClientOnly
+import org.eln2.mc.LOG
 import org.eln2.mc.MODID
 import org.eln2.mc.client.handbook.Handbook3DRenderer
 import org.eln2.mc.client.handbook.Handbook3DScene
@@ -97,10 +98,6 @@ class HandbookScreen(
         return HandbookRepository.defaultPage()
     }
 
-    fun currentPageId(): String {
-        return currentPage.id
-    }
-
     fun scrollTo(offset: Double) {
         contentScroll = offset.coerceAtLeast(0.0)
     }
@@ -151,14 +148,14 @@ class HandbookScreen(
     }
 
     private fun computeLayout() {
-        windowWidth = min(width - 18, 560).coerceAtLeast(min(width - 6, 360))
-        windowHeight = min(height - 16, 344).coerceAtLeast(min(height - 6, 210))
+        windowWidth = min(width - 18, 560).coerceAtLeast(min(width - 6, 300))
+        windowHeight = min(height - 16, 344).coerceAtLeast(min(height - 6, 200))
         windowLeft = (width - windowWidth) / 2
         windowTop = (height - windowHeight) / 2
-        sidebarWidth = (windowWidth * 0.30f).toInt().coerceIn(112, 166)
+        sidebarWidth = (windowWidth * 0.30f).toInt().coerceIn(88, min(166, windowWidth / 2))
         contentLeft = windowLeft + sidebarWidth + 1
         scrollbarX = windowLeft + windowWidth - SCROLLBAR_WIDTH - 4
-        contentWidth = max(120, scrollbarX - contentLeft - CONTENT_PADDING_X * 2)
+        contentWidth = max(60, scrollbarX - contentLeft - CONTENT_PADDING_X * 2)
         bodyTop = windowTop + HEADER_HEIGHT + BREADCRUMB_HEIGHT
         bodyBottom = windowTop + windowHeight - 4
     }
@@ -201,10 +198,6 @@ class HandbookScreen(
         }
 
         if (box != null && box.isFocused) {
-            if (box.keyPressed(pKeyCode, pScanCode, pModifiers)) {
-                return true
-            }
-
             if (pKeyCode == KEY_ENTER) {
                 val results = HandbookRepository.search(searchQuery)
 
@@ -214,6 +207,10 @@ class HandbookScreen(
                     setFocused(null)
                 }
 
+                return true
+            }
+
+            if (box.keyPressed(pKeyCode, pScanCode, pModifiers)) {
                 return true
             }
 
@@ -552,14 +549,6 @@ class HandbookScreen(
         graphics.fill(x, y + HEADER_HEIGHT - 1, x + windowWidth, y + HEADER_HEIGHT, HandbookTheme.HEADER_RULE)
 
         HandbookGraphics.drawBookGlyph(graphics, x + 7, y + 3, false)
-        graphics.drawString(
-            font,
-            Component.literal(document.title).withStyle(ChatFormatting.BOLD),
-            x + 24,
-            y + 6,
-            HandbookTheme.HEADER_TEXT,
-            false
-        )
 
         var cursorRight = x + windowWidth - 6
         val buttonY = y + 3
@@ -639,6 +628,17 @@ class HandbookScreen(
         addHeaderButton("<", "Back (Alt+Left)", enabled = backHistory.isNotEmpty(), accent = false) {
             navigateBack()
         }
+
+        val titleMaxW = max(24, cursorRight - (x + 24) - 4)
+        val headerTitle = HandbookGraphics.trimBoldToWidth(font, document.title, titleMaxW)
+        graphics.drawString(
+            font,
+            Component.literal(headerTitle).withStyle(ChatFormatting.BOLD),
+            x + 24,
+            y + 6,
+            HandbookTheme.HEADER_TEXT,
+            false
+        )
 
         return tooltip
     }
@@ -1059,6 +1059,18 @@ class HandbookScreen(
                     )
 
                     if (y + figureHeight > bodyTop && y < bodyBottom) {
+                        val clippedControls = result.controls.mapNotNull { control ->
+                            val cTop = max(control.y, bodyTop)
+                            val cBottom = min(control.y + control.height, bodyBottom)
+
+                            if (cBottom <= cTop) {
+                                null
+                            }
+                            else {
+                                control.copy(y = cTop, height = cBottom - cTop)
+                            }
+                        }
+
                         viewportHits.add(
                             ViewportRegion(
                                 key = key,
@@ -1068,7 +1080,7 @@ class HandbookScreen(
                                 height = min(y + figureHeight, bodyBottom) - max(y, bodyTop),
                                 scene = scene,
                                 state = state,
-                                controls = result.controls.filter { it.y + it.height > bodyTop && it.y < bodyBottom }
+                                controls = clippedControls
                             )
                         )
                     }
@@ -1178,7 +1190,7 @@ class HandbookScreen(
         }
 
         val titleMaxW = width - (textX - x)
-        val titleText = trimBoldToWidth(page.title, titleMaxW)
+        val titleText = HandbookGraphics.trimBoldToWidth(font, page.title, titleMaxW)
         graphics.drawString(
             font,
             Component.literal(titleText).withStyle(ChatFormatting.BOLD),
@@ -1845,21 +1857,6 @@ class HandbookScreen(
         return font.plainSubstrByWidth(text, target) + ellipsis
     }
 
-    private fun trimBoldToWidth(text: String, maxWidth: Int): String {
-        if (maxWidth <= 8 || font.width(Component.literal(text).withStyle(ChatFormatting.BOLD)) <= maxWidth) {
-            return text
-        }
-
-        val ellipsis = "..."
-        var end = text.length
-
-        while (end > 1 && font.width(Component.literal(text.substring(0, end) + ellipsis).withStyle(ChatFormatting.BOLD)) > maxWidth) {
-            end--
-        }
-
-        return text.substring(0, end) + ellipsis
-    }
-
     private fun drawMiniItem(graphics: GuiGraphics, stack: ItemStack, x: Int, y: Int, scale: Float) {
         val pose = graphics.pose()
         pose.pushPose()
@@ -1963,7 +1960,8 @@ class HandbookScreen(
             val cloned = try {
                 state.getCloneItemStack(hitResult, level, pos, player)
             }
-            catch (_: Throwable) {
+            catch (exception: Throwable) {
+                LOG.debug("Handbook block inspect failed to clone item stack for {}: {}", state, exception.message)
                 ItemStack.EMPTY
             }
 

@@ -20,14 +20,14 @@
         {
           "type": "model",
           "id": "coke_oven",
-          "caption": "Coke Oven. Pipe hot gas out of the top into a Condenser Module to capture coal tar or methanol."
+          "caption": "Coke Oven. Pipe hot gas out the Front or Back face of the upper side/back blocks into a Condenser Module."
         },
         {
           "type": "bullets",
           "items": [
-            "**Coking Coal:** Produces **Coke** (needed for steel, silicon, carbide, and diamonds) plus **Coke Gas**. Cool Coke Gas in a [Condenser Module](distillation_modules) to recover **Coal Tar**, then distill Coal Tar into **Creosote** and **Pitch**.",
-            "**Coking Wood:** Bake `8 Logs` and cool the resulting Wood Gas to obtain **Methanol** - the starting point for **Formaldehyde** and [Bakelite](autoclave_and_plastics).",
-            "**Burner Reactor:** Burns chemical feedstocks like sulfur or saltpeter with air to produce hot process gases (**Sulfur Dioxide**, **Nitrogen Dioxide**) for your [Lead Chamber](lead_chamber)."
+            "**Coking Coal:** Produces **Coke** (for steel, silicon, carbide, and diamonds) plus **Coke Gas**. Cool Coke Gas in a [Condenser Module](distillation_modules) to recover **Coal Tar**, then distill Coal Tar into **Creosote** and **Pitch**.",
+            "**Coking Wood:** Bake `8 Logs` into `6 Charcoal` and `4000 mB` Wood Gas, then condense the gas into **Methanol** for **Formaldehyde** and [Bakelite](autoclave_and_plastics).",
+            "**Burner Reactor:** Burns chemical feedstocks to produce process gases (no piped air needed). Sulfur dust makes **Sulfur Dioxide**; coal-equivalent + potassium nitrate dust + sand make **Nitrogen Dioxide** for your [Lead Chamber](lead_chamber)."
           ]
         },
         {
@@ -49,30 +49,32 @@
       "id": "electrolysis",
       "title": "Electrolysis Device",
       "subtitle": "Split water into H2/O2 and brine into lye, chlorine, and hydrogen",
-      "summary": "Uses electric current, electrodes, and an optional Asbestos Separator to split water or salt brine into pure gases and industrial chemicals.",
+      "summary": "Resistive electrolytic cell using two Graphite Electrodes (and optional Asbestos Separator) to split water or brine.",
       "icon": "electrolysis",
       "items": ["electrolysis", "electrolysis_main", "asbestos_separator"],
-      "keywords": ["electrolysis", "hydrogen", "oxygen", "chlorine", "lye", "brine", "anode", "cathode", "separator"],
+      "keywords": ["electrolysis", "hydrogen", "oxygen", "chlorine", "lye", "brine", "anode", "cathode", "separator", "graphite"],
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The **Electrolysis Device** uses electricity to split liquids apart chemically. Load two electrodes inside, and add an **Asbestos Separator** whenever a recipe produces two different gases that must stay separate."
+          "text": "The **Electrolysis Device** splits liquids with DC current. Load **two Graphite Electrodes** inside (same electrodes used in the [Arc Furnace](arc_furnace)). Add an **Asbestos Separator** whenever a recipe must keep two output gases apart."
         },
         {
           "type": "model",
           "id": "electrolysis",
-          "caption": "Electrolysis Device. Connect 240 V power to the sides and pipe gases out each end."
+          "caption": "Electrolysis Device. Power wires connect Left (+) and Right (-) on the center block; fluids and solids use the two side port blocks."
         },
         {
           "type": "schematic",
           "id": "electrolysis_flow",
-          "caption": "Separated cell outputs. Anode gas exits on the right end; cathode gas exits on the left end (facing the machine)."
+          "caption": "Port faces on each side port block: gas exits Top (UP), liquid enters Front (facing), liquid exits Back (opposite), solids exit Bottom (DOWN)."
         },
         {
           "type": "bullets",
           "items": [
-            "**Water Electrolysis:** Splits water into **Hydrogen** (for [Hydrogen Reduction](vacuum_and_filaments), [Fertilizer](fertilizer_and_sprinkler), and [Silicon](silicon_pipeline)) and **Oxygen** (for [Diving Gear](wearables) and plastics).",
-            "**Brine Electrolysis:** Dissolve Rock Salt (Halite) in water and electrolyze it to make **Sodium Hydroxide (Lye)**, **Chlorine**, and **Hydrogen**."
+            "**Electrical load:** Acts as an unpolarized resistor (`processResistance * 36` cells; `10.8 ohm` for separated water, drawing `~5.3 kW / 22 A` at `240 V`, or `~6.4 kW / 26.7 A` for brine). Higher voltage speeds up production (`P = V^2 / R`).",
+            "**Water Electrolysis:** With an Asbestos Separator and water fed to **both** side blocks, produces separate **Hydrogen** and **Oxygen** out the **Top** faces. Without a separator, it produces mixed **HHO** gas.",
+            "**Brine Electrolysis:** Requires an Asbestos Separator. Feed **Brine** into the anode side and **fresh water** into the cathode side to produce **Chlorine** (anode top), **Hydrogen** (cathode top), and **Sodium Hydroxide / Lye** (cathode liquid out).",
+            "**Side layout note:** When facing the cell, the anode port block is on the right side and the cathode port block is on the left side."
           ]
         },
         {
@@ -106,8 +108,8 @@
           "items": [
             "Build a connected room or block cluster of **Lead Chamber** blocks - every block adds reaction capacity.",
             "Pipe in **Sulfur Dioxide** (from burning sulfur in a [Burner Reactor](coke_oven_and_burner_reactor)) and **Steam**.",
-            "Inject **Nitrogen Dioxide** catalyst until it fills about `10%` of the chamber volume. The catalyst is NOT consumed.",
-            "Pipe **Dilute Sulfuric Acid** out to storage tanks or your [Fertilizer Plant](fertilizer_and_sprinkler)."
+            "Inject **Nitrogen Dioxide** catalyst until it reaches `5%` of chamber volume (rate caps at `5%`, and catalyst is not consumed).",
+            "Pipe **Dilute Sulfuric Acid** out through the **Bottom** face (all other faces are input-only)."
           ]
         },
         {
@@ -142,7 +144,7 @@
         {
           "type": "bullets",
           "items": [
-            "**Needs BOTH shaft and heat:** The reaction stalls if the stirrer spins below `20%` of rated speed OR if vessel temperature leaves the recipe's window.",
+            "**Needs both shaft and heat:** The reaction stalls if the stirrer spins below `20%` of rated speed or if vessel temperature leaves the recipe's window.",
             "**Watch reaction heat:** Some reactions release heat on their own (exothermic). Keep an eye on vessel temperature so you stay under the `1100 K` breakdown limit.",
             "**Check JEI Reacting:** Every Stirred Reactor recipe in JEI shows exact temperature range, catalyst (not consumed), and heat released."
           ]
@@ -181,28 +183,37 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Insulation and electronics need real polymers. Early on you tap natural latex and synthesize **Bakelite**; later you can mass-produce **Synthetic Rubber** and **Polyethylene** from [oil cracking](steam_cracker)."
+          "text": "Early insulation and electronics use natural latex and **Bakelite**; later you can make **Synthetic Rubber** and **Polyethylene** in bulk from [oil cracking](steam_cracker)."
         },
         {
           "type": "model",
           "id": "autoclave",
-          "caption": "Autoclave. Heat it through the rear thermal port and keep temperature inside the recipe's band."
+          "caption": "Autoclave. Heat via the rear thermal port block (Front face of that block) and keep temperature in the recipe band."
+        },
+        {
+          "type": "steps",
+          "title": "Operating the Autoclave",
+          "items": [
+            "Use a [Wrench](hand_tools) on the Autoclave to **open the door**.",
+            "Right-click by hand to load items one at a time (hoppers and belts cannot insert or extract).",
+            "Use the **Wrench** again to **close the door** so curing begins; opening the door mid-run interrupts the batch."
+          ]
         },
         {
           "type": "callout",
           "kind": "caution",
           "title": "Do Not Overheat the Autoclave",
-          "text": "Too cold and nothing cures. Too hot and your rubber compound chars into useless **Burnt Rubber**. Use a [Fuel Burner](burners) thermostat or a [Pyrometer + PID](controllers_and_math) to hold a steady temperature."
+          "text": "Too cold and nothing cures. Too hot and rubber compound chars into **Burnt Rubber**. Use a [Fuel Burner](burners) thermostat or a [Pyrometer + PID](controllers_and_math) to hold a steady temperature."
         },
         {
           "type": "schematic",
           "id": "chemistry_bakelite",
-          "caption": "Bakelite chain: coke logs for methanol to formaldehyde, react creosote + lye for phenol to phenolic resin, then cure in an Autoclave."
+          "caption": "Bakelite chain: coke logs for wood gas and methanol to formaldehyde, react creosote + lye for phenol to phenolic resin, then cure in an Autoclave."
         },
         {
           "type": "bullets",
           "items": [
-            "**Tree Tap:** Stick a Tree Tap onto a living tree trunk (not placed logs) to drip raw latex slowly over time.",
+            "**Tree Tap:** Attach a Tree Tap to a tree trunk (needs at least 5 connected logs and 5 leaves; works on player-built trees too) to drip raw latex over time.",
             "**Circuit Boards:** Combine phenolic resin, paper, and copper foil, then cure the board in the Autoclave to build [Primitive Circuits](wafers_and_circuits)."
           ]
         },
@@ -235,10 +246,10 @@
           "type": "steps",
           "title": "Making Your First Vacuum Tubes & Bulbs",
           "items": [
-            "Split water in an [Electrolysis Device](electrolysis) and pipe **Hydrogen** into the **Hydrogen Reduction Furnace**.",
-            "Power the furnace (`240 V`) and reduce shaped tungsten trioxide paste into **Tungsten Filaments**.",
-            "Assemble unsealed light bulbs, nixie tubes, or vacuum tubes on a workbench.",
-            "Run them through the **Vacuum Sealing Station** to pump out the air and seal the glass permanently."
+            "Split water in an [Electrolysis Device](electrolysis) and pipe **Hydrogen** (`5000 mB` per filament) into the **Hydrogen Reduction Furnace**.",
+            "Install a **Low-Voltage Iron Heating Element** in slot 4 (without an element the furnace will not heat). Supply low voltage or regulated power to hold `750 C` to `900 C` without crossing the element's `1100 C` burnout limit (raw `240 V` will burn it out).",
+            "Reduce shaped filament paste into **Tungsten Filaments** and assemble unsealed light bulbs, nixie tubes, or vacuum tubes.",
+            "Run the unsealed glass items through the **Vacuum Sealing Station** (`50 V` / `750 W` Brushed DC work box, `60 s` per tube) to finish them."
           ]
         },
         {
