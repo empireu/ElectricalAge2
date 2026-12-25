@@ -1,14 +1,12 @@
 {
   "id": "metals",
-  "title": "Metals & Workshop",
-  "subtitle": "Ore processing, shaping, steelmaking, welding, and diamond pressing",
+  "title": "Metals and Workshop",
   "icon": "arc_furnace",
   "pages": [
     {
       "id": "ore_and_shaping",
-      "title": "Crusher, Rolling, Extruder & Furnace",
-      "subtitle": "Core metalworking machines in kinetic and electric variants",
-      "summary": "Crush ores for higher yield, roll hot ingots into plates, draw hot rods/wires through an extruder, and smelt cleanly in the Electrical Furnace.",
+      "title": "Crusher, Roller and Extruder",
+      "summary": "The first machines of a workshop. They crush ore, roll plates and draw wire.",
       "icon": "brushed_dc_motor_crusher",
       "items": [
         "primitive_kinetic_crusher",
@@ -17,268 +15,300 @@
         "brushed_dc_motor_rolling_machine",
         "primitive_kinetic_extruder",
         "brushed_dc_motor_extruder",
-        "electric_extruder",
+        "extruder_wire_die",
+        "extruder_rod_die",
+        "extruder_shaft_die",
+        "extruder_tube_die",
         "furnace"
       ],
-      "keywords": ["crusher", "rolling", "extruder", "furnace", "plate", "wire", "ore", "hot ingot", "die"],
+      "keywords": ["crusher", "rolling", "extruder", "furnace", "plate", "wire", "ore", "hot", "ingot", "die"],
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Early versions run on a **Left/Right through-shaft** (`Primitive Kinetic Work Box`). Electric versions use a **Brushed DC Motor Work Box** rated for `50 V` / `750 W` on **Left** (`+`) and **Right** (`-`) - do not feed `240 V` directly."
+          "text": "Each machine comes in two versions. The kinetic one is turned by a shaft that goes through it from left to right. The faster it turns, the faster the machine works. The electric one has a motor inside."
         },
         {
           "type": "bullets",
           "items": [
-            "**Crusher:** Grinds raw ores into crushed ore or dust for higher yield, and crushes coal, quartz, and salts for chemistry.",
-            "**Rolling Machine:** Flattens **hot** ingots into metal plates. Heat ingots in a furnace first; cold metal will not roll.",
-            "**Extruder:** Pushes ingots through a reusable die (such as the Wire Die) to draw wire. Copper, iron, and steel require **hot** ingots; tin and lead accept ordinary cold ingots.",
-            "**Electrical Furnace:** Electric smelting that keeps ingots hot and feeds from your power grid instead of coal."
+            "The **crusher** makes 2 crushed ores out of one. It also grinds coke, metals and minerals such as sulfur, saltpeter and borax into dust.",
+            "The **rolling machine** makes 3 plates out of one ingot. Copper, iron, bronze and steel must be hot. Tin and lead are soft enough to be rolled cold.",
+            "The **extruder** presses metal through a die. There are dies for wires, rods, shafts and tubes, and they don't wear out.",
+            "The **electrical furnace** smelts like a normal furnace, but with power instead of coal."
           ]
         },
         {
-          "type": "specs",
-          "id": "workshop_machines",
-          "title": "Workshop Work Box Specs"
+          "type": "callout",
+          "kind": "caution",
+          "title": "The electric versions run on 50 V",
+          "text": "They have a small motor of 750 W. Connect plus on the left and minus on the right, and use a [converter](batteries_and_converters) when your workshop has `240 V`."
         },
         {
           "type": "callout",
           "kind": "note",
-          "title": "Speed Scales With Power",
-          "text": "Kinetic workshop machines run faster at higher shaft speed. Upgrade from a [Hand Crank](hand_crank_and_renewables) to a [Water Wheel](hand_crank_and_renewables) + gearbox or a [Variable-Speed Motor](motors_and_alternator) for faster processing."
+          "title": "Hot ingots",
+          "text": "Smelt an ingot once more in any furnace to get a hot one."
         },
         {
           "type": "items",
-          "title": "Core Workshop Machines",
+          "title": "Machines",
           "items": [
-            {"id": "primitive_kinetic_crusher"},
-            {"id": "brushed_dc_motor_crusher"},
-            {"id": "primitive_kinetic_rolling_machine"},
-            {"id": "brushed_dc_motor_rolling_machine"},
-            {"id": "primitive_kinetic_extruder"},
-            {"id": "furnace"}
+            "primitive_kinetic_crusher",
+            "brushed_dc_motor_crusher",
+            "primitive_kinetic_rolling_machine",
+            "brushed_dc_motor_rolling_machine",
+            "primitive_kinetic_extruder",
+            "brushed_dc_motor_extruder",
+            "furnace"
           ]
         },
         {
           "type": "related",
-          "pages": ["getting_started", "smelting_and_steel", "lathe"]
+          "pages": ["getting_started", "hand_crank_and_renewables", "smelting_and_steel", "lathe"]
         }
       ]
     },
     {
       "id": "smelting_and_steel",
-      "title": "Alloying Smelter & Crucible Furnace",
-      "subtitle": "Bronze, solder, and your first batches of steel",
-      "summary": "Alloy copper and tin into bronze in the Alloying Smelter, then make early steel from iron and coke in the shaft-blown Crucible Furnace.",
+      "title": "Bronze and First Steel",
+      "summary": "The alloying smelter mixes metals. The crucible furnace makes steel, but wastes half of the iron.",
       "icon": "crucible_furnace",
-      "items": ["alloying_smelter", "crucible_furnace"],
+      "items": ["alloying_smelter", "crucible_furnace", "steel_ingot", "bronze_ingot"],
       "keywords": ["alloy", "alloying", "bronze", "solder", "steel", "crucible", "blower", "coke"],
       "blocks": [
         {
+          "type": "subheading",
+          "text": "Alloying smelter"
+        },
+        {
           "type": "paragraph",
-          "text": "Bronze is needed for bearings and gearboxes, solder builds circuits, and steel is the base for heavy machinery."
+          "text": "It burns coal like a furnace. 3 copper and 1 tin make 4 bronze, for bearings and gearboxes. 3 tin and 2 lead make 5 solder, for circuits."
+        },
+        {
+          "type": "subheading",
+          "text": "Crucible furnace"
         },
         {
           "type": "model",
           "id": "crucible_furnace",
-          "caption": "Crucible Furnace. Spin its front blower shaft to push fire temperature up to steelmaking heat."
+          "caption": "The shaft at the back turns the blower, which feeds the fire with air."
         },
         {
-          "type": "subheading",
-          "text": "Alloying Smelter"
-        },
-        {
-          "type": "paragraph",
-          "text": "Burns standard furnace fuel to combine metals. Mix **3 Copper + 1 Tin** for **Bronze**, or **Tin + Lead** for **Solder**."
-        },
-        {
-          "type": "subheading",
-          "text": "Crucible Furnace (Early Steel)"
-        },
-        {
-          "type": "paragraph",
-          "text": "Turns **4 Iron + 2 Coke** into **2 Steel** (half the iron burns away as slag). Connect any spinning shaft - even a [Hand Crank](hand_crank_and_renewables) - to its front blower port to force air through the fire and reach `1650 K`. Later, upgrade to the [Electric Arc Furnace](arc_furnace) for full 1:1 steel yield."
-        },
-        {
-          "type": "specs",
-          "id": "crucible_furnace",
-          "title": "Crucible Furnace Specs"
-        },
-        {
-          "type": "items",
-          "title": "Smelting & Alloying",
-          "items": [
-            {"id": "alloying_smelter"},
-            {"id": "crucible_furnace"}
+          "type": "ports",
+          "machine": "crucible_furnace",
+          "ports": [
+            { "sides": ["back"], "kind": "shaft", "text": "Blower" }
           ]
         },
         {
+          "type": "steps",
+          "items": [
+            "Put in 4 iron and 2 coke. They make 2 steel.",
+            "Turn the shaft. A [Hand Crank](hand_crank_and_renewables) is enough, and more speed makes the fire hotter.",
+            "Keep turning until it is done. Without air, the furnace is too cold for steel."
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Crucible furnace",
+          "rows": [
+            ["Steel needs", "{crucible.working_temperature}"],
+            ["Full air at", "{crucible.speed}"],
+            ["Torque of the blower", "{crucible.torque}"]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The first steel goes into a [Lathe](lathe) and a [Heavy Assembly Station](heavy_assembly_station). With an [Electric Arc Furnace](arc_furnace), no iron is wasted anymore."
+        },
+        {
           "type": "related",
-          "pages": ["lathe", "coke_oven_and_burner_reactor", "arc_furnace"]
+          "pages": ["coke_oven_and_burner_reactor", "lathe", "arc_furnace"]
         }
       ]
     },
     {
       "id": "lathe",
-      "title": "Lathe & Precision Parts",
-      "subtitle": "Turn steel shafts, gears, bearings, gun barrels, and silicon wafers",
-      "summary": "The Lathe cuts metal stock into precision parts using a cutting tool. Tungsten carbide cuts twice as fast as steel.",
+      "title": "Lathe",
+      "summary": "Cuts steel into gears, bearings, crankshafts and barrels, and crystals into wafers.",
       "icon": "brushed_dc_motor_lathe",
-      "items": [
-        "primitive_kinetic_lathe",
-        "brushed_dc_motor_lathe",
-        "carbide_cutting_tool",
-        "tungsten_carbide"
-      ],
-      "keywords": ["lathe", "turning", "carbide", "shaft", "gear", "bearing", "wafer", "saw"],
+      "items": ["primitive_kinetic_lathe", "brushed_dc_motor_lathe", "carbide_cutting_tool", "tungsten_carbide"],
+      "keywords": ["lathe", "turning", "carbide", "gear", "bearing", "wafer", "saw", "tool", "drill"],
       "blocks": [
-        {
-          "type": "paragraph",
-          "text": "Once you make steel in the [Crucible Furnace](smelting_and_steel), build a **Lathe**. It turns steel ingots and bars into gears, bearings, shafts, pistons, and gun barrels."
-        },
         {
           "type": "model",
           "id": "lathe",
-          "caption": "Lathe. Install a steel tool early, then upgrade to Tungsten Carbide for 2x cutting speed."
+          "caption": "The shaft goes through the lathe from left to right."
         },
         {
-          "type": "bullets",
-          "items": [
-            "**Cutting Tool Slot:** Load a steel cutting tool to get started. Once you have an [Arc Furnace](arc_furnace), smelt **Tungsten Carbide** to craft a carbide tool that cuts **twice as fast**.",
-            "**Silicon Wafers:** Later on, fit a diamond saw blade into the Lathe to slice pure [Silicon Boules](crystal_puller) into wafers."
+          "type": "paragraph",
+          "text": "A lathe needs a tool besides the material. The recipe in JEI shows which one."
+        },
+        {
+          "type": "table",
+          "title": "Tools",
+          "rows": [
+            ["Steel cutting tool", "Gears, races, blades", "The first one"],
+            ["Carbide cutting tool", "The same parts", "Cuts twice as fast"],
+            ["Drill bit", "Gun barrels"],
+            ["Diamond saw blade", "Wafers and dies", "Cuts silicon"]
           ]
         },
         {
-          "type": "items",
-          "title": "Lathes & Tooling",
-          "items": [
-            {"id": "primitive_kinetic_lathe"},
-            {"id": "brushed_dc_motor_lathe"},
-            {"id": "carbide_cutting_tool"}
-          ]
+          "type": "paragraph",
+          "text": "Carbide comes from tungsten and coke in an [Electric Arc Furnace](arc_furnace). The electric lathe has the same `50 V` motor as the other [workshop machines](ore_and_shaping)."
         },
         {
           "type": "related",
-          "pages": ["smelting_and_steel", "heavy_assembly_station", "wafers_and_circuits"]
+          "pages": ["smelting_and_steel", "ore_and_shaping", "wafers_and_circuits"]
         }
       ]
     },
     {
       "id": "heavy_assembly_station",
       "title": "Heavy Assembly Station",
-      "subtitle": "Electric arc welding for frames, pressure vessels, and big machines",
-      "summary": "Welds heavy industrial components and machine hulls from plates, parts, and consumable welding rods at 240 V.",
+      "summary": "Welds machine frames, pressure vessels and everything else that is too big for a crafting table.",
       "icon": "heavy_assembly_station",
       "items": ["heavy_assembly_station", "welding_rod", "welding_head"],
       "keywords": ["welder", "welding", "heavy", "assembly", "frame", "vessel", "rod"],
       "blocks": [
         {
-          "type": "paragraph",
-          "text": "The **Heavy Assembly Station** welds structural steel frames, pressure vessels, and large machine bodies automatically."
-        },
-        {
           "type": "model",
           "id": "heavy_assembly_station",
-          "caption": "Heavy Assembly Station. Power connects on Left (+) and Right (-) of the cabinet; optional control signal on Back."
+          "caption": "Power and signal connect to the console in front."
         },
         {
-          "type": "steps",
-          "title": "Running a Welding Job",
-          "items": [
-            "Wire `240 V` power (`3 kW` rated, `600 V` max) to the cabinet's **Left** (`+`) and **Right** (`-`) terminals; optional `0-100 V` control signal is on the **Back**.",
-            "Open the station menu and choose the job you want to weld.",
-            "Load the required parts plus **Welding Rods** (rods are consumed as the gantry welds).",
-            "Wait for the automated gantry to finish - check JEI's **Welding** tab for exact rod counts and energy per recipe."
+          "type": "ports",
+          "machine": "heavy_assembly_station",
+          "ports": [
+            { "sides": ["left"], "kind": "power", "text": "Plus, at the console" },
+            { "sides": ["right"], "kind": "power", "text": "Minus, at the console" },
+            { "sides": ["front"], "kind": "signal", "text": "Limits the power" },
+            { "sides": ["right"], "kind": "items", "text": "Finished work" }
           ]
         },
         {
-          "type": "specs",
-          "id": "heavy_assembly_station",
-          "title": "Heavy Assembly Station Specs"
+          "type": "steps",
+          "items": [
+            "Open the menu and choose a job.",
+            "Put in the parts and enough welding rods. JEI shows how many rods a job takes.",
+            "Give it `240 V` and wait."
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Ratings",
+          "rows": [
+            ["Power", "{welder.power}"],
+            ["Energy for each rod", "{welder.energy_per_rod}"],
+            ["Highest voltage", "{load.max_voltage}"]
+          ]
         },
         {
           "type": "related",
-          "pages": ["arc_furnace", "pressure_boiler", "armored_car"]
+          "pages": ["smelting_and_steel", "arc_furnace", "pressure_boiler"]
         }
       ]
     },
     {
       "id": "arc_furnace",
       "title": "Electric Arc Furnace",
-      "subtitle": "30 kW industrial smelter for high-yield steel, silicon, and carbide",
-      "summary": "Draws 30 kW through 3 graphite electrodes to make 8 steel from 8 iron + 1 coke, 12 ingots from 8 ores, raw silicon, and tungsten carbide.",
+      "summary": "Makes steel without wasting iron, and silicon and carbide too. It takes {arc_furnace.power}.",
       "icon": "arc_furnace",
       "items": ["arc_furnace", "graphite_electrode", "raw_graphite_electrode", "calcium_carbide"],
       "keywords": ["arc", "furnace", "30kw", "electrode", "graphite", "steel", "silicon", "carbide", "ore"],
       "blocks": [
         {
-          "type": "paragraph",
-          "text": "The **Electric Arc Furnace** strikes an electric arc through three graphite electrodes, reaching `1800 K` without burning off iron as slag."
-        },
-        {
           "type": "model",
           "id": "arc_furnace",
-          "caption": "Electric Arc Furnace. Wire Left (+) and Right (-) on the transformer cabinet (Back signal) and load 3 Graphite Electrodes."
+          "caption": "The arc burns between three graphite electrodes. Power and signal connect to the console in front."
         },
         {
-          "type": "bullets",
-          "items": [
-            "**Full-Yield Steel:** Turns `8 Iron + 1 Coke` into `8 Steel` - double the iron yield and one-eighth the coke per steel compared to a Crucible Furnace.",
-            "**1.5x Ore Smelting:** Gets `12 Ingots` out of `8` raw or crushed ores.",
-            "**Advanced Materials:** Smelts **Raw Silicon** (quartz + coke), **Tungsten Carbide** (tungsten trioxide + coke), and **Calcium Carbide** (calcite/dripstone + coke for bright miner's lamps)."
+          "type": "ports",
+          "machine": "arc_furnace",
+          "ports": [
+            { "sides": ["left"], "kind": "power", "text": "Plus, at the console" },
+            { "sides": ["right"], "kind": "power", "text": "Minus, at the console" },
+            { "sides": ["front"], "kind": "signal", "text": "Limits the power" }
           ]
         },
         {
-          "type": "callout",
-          "kind": "caution",
-          "title": "Size Your Power Feed for 30 kW",
-          "text": "At `240 V`, the Arc Furnace pulls `125 A`. Feed it directly from an [Alternator](motors_and_alternator) or [Steam Turbine](steam_turbine) over copper cables with a `150 A` fuse, or thin lines will melt."
+          "type": "table",
+          "title": "What it makes",
+          "rows": [
+            ["8 iron and 1 coke", "8 steel"],
+            ["8 raw or crushed ores", "12 ingots"],
+            ["Quartz and coke", "Raw silicon", "For [electronics](silicon_pipeline)"],
+            ["Tungsten trioxide and coke", "Tungsten carbide", "For tools and sabots"],
+            ["Dripstone or calcite, and coke", "Calcium carbide", "For the [miner's helmet](wearables)"]
+          ]
         },
         {
-          "type": "specs",
-          "id": "arc_furnace",
-          "title": "Electric Arc Furnace Specs"
+          "type": "steps",
+          "title": "Set it up",
+          "items": [
+            "Put in 3 graphite electrodes. They slowly burn away, so keep some more.",
+            "Give it `240 V` from a strong source, such as a [Diesel Engine](diesel_engine) with an alternator.",
+            "Use a power grid cable and a fuse of 150 A. The furnace takes 125 A."
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Ratings",
+          "rows": [
+            ["Power", "{arc_furnace.power}"],
+            ["Temperature", "{arc_furnace.working_temperature}"],
+            ["Electrodes", "{arc_furnace.electrode_life}", "Until one of them has burnt away"],
+            ["Highest voltage", "{load.max_voltage}"]
+          ]
         },
         {
           "type": "related",
-          "pages": ["smelting_and_steel", "silicon_pipeline", "motors_and_alternator"]
+          "pages": ["smelting_and_steel", "silicon_pipeline", "wires_and_grids"]
         }
       ]
     },
     {
       "id": "diamond_press",
       "title": "Diamond Press",
-      "subtitle": "Synthesize real diamonds from coke under extreme heat and pressure",
-      "summary": "Turns 4 Coke into 1 Diamond in 3 minutes by combining 8 kW electric heat with a 3.2+ rev/s, 250 N m shaft simultaneously.",
+      "summary": "Turns 4 coke into a diamond, with a strong shaft and a lot of heat.",
       "icon": "diamond_press",
       "items": ["diamond_press"],
-      "keywords": ["diamond", "press", "coke", "pressure", "green", "needle", "synthetic"],
+      "keywords": ["diamond", "press", "coke", "pressure", "green", "needle"],
       "blocks": [
-        {
-          "type": "paragraph",
-          "text": "The **Diamond Press** converts **4 Coke** (or Coke Dust) at `5 GPa` and `1700 K` into one diamond over `3 minutes` of accumulated pressing time."
-        },
         {
           "type": "model",
           "id": "diamond_press",
-          "caption": "Diamond Press. Requires shaft power on Front, electric heating on Left (+) / Right (-), and optional Back signal."
+          "caption": "The shaft builds up the pressure, and electricity heats the coke."
         },
         {
-          "type": "steps",
-          "title": "Growing Diamonds",
-          "items": [
-            "Wire `240 V` (`8 kW`, `600 V` max) to **Left** (`+`) and **Right** (`-`) for the capsule heater (optional signal on **Back**).",
-            "Connect a shaft to the **Front** port holding at least `3.2 rev/s` against `250 N m` of torque.",
-            "Load `4 Coke`. Pressing advances while the gauge stays inside the **green zone** (`3 minutes` total; dropping out pauses progress instead of resetting it)."
+          "type": "ports",
+          "machine": "diamond_press",
+          "ports": [
+            { "sides": ["back"], "kind": "shaft", "text": "Shaft" },
+            { "sides": ["left"], "kind": "power", "text": "Plus" },
+            { "sides": ["right"], "kind": "power", "text": "Minus" },
+            { "sides": ["front"], "kind": "signal", "text": "Limits the heater" },
+            { "sides": ["right"], "kind": "items", "text": "Diamonds, at the top" }
           ]
         },
         {
-          "type": "specs",
-          "id": "diamond_press",
-          "title": "Diamond Press Specs"
+          "type": "paragraph",
+          "text": "Both needles must stay in the green for {press.time} in total. When one of them leaves it, the work only pauses. The shaft needs a lot of torque, so connect it to the slow side of a [gearbox](joints_and_gearboxes)."
+        },
+        {
+          "type": "table",
+          "title": "Ratings",
+          "rows": [
+            ["Shaft", "{press.speed} or faster", "Against {press.torque}"],
+            ["Heater", "{press.power}", "At 240 V"],
+            ["Pressure", "{press.pressure}"],
+            ["Temperature", "{press.temperature}"],
+            ["Highest voltage", "{load.max_voltage}"]
+          ]
         },
         {
           "type": "related",
-          "pages": ["motors_and_alternator", "wafers_and_circuits", "coke_oven_and_burner_reactor"]
+          "pages": ["joints_and_gearboxes", "coke_oven_and_burner_reactor", "wafers_and_circuits"]
         }
       ]
     }

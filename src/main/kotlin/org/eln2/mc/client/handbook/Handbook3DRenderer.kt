@@ -3,29 +3,42 @@ package org.eln2.mc.client.handbook
 import com.mojang.blaze3d.platform.Lighting
 import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.blaze3d.vertex.PoseStack
+import com.mojang.blaze3d.vertex.VertexConsumer
 import com.mojang.math.Axis
+import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.renderer.LightTexture
+import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.Sheets
 import net.minecraft.client.renderer.texture.OverlayTexture
-import net.minecraft.world.item.ItemDisplayContext
+import net.minecraft.client.resources.model.BakedModel
+import net.minecraft.core.Direction
+import net.minecraft.network.chat.Component
+import net.minecraft.util.RandomSource
 import net.minecraftforge.client.model.data.ModelData
 import org.joml.Matrix4f
 import org.joml.Vector3f
 import org.lwjgl.opengl.GL11
+import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sin
+
+class SceneBounds(val center: Vector3f, val radius: Float, val halfHeight: Float)
 
 class ModelViewportState(scene: Handbook3DScene) {
+    var bounds: SceneBounds? = null
     var yaw: Float = scene.defaultYaw
     var pitch: Float = scene.defaultPitch
     var zoom: Float = 1.0f
     var showCallouts: Boolean = scene.callouts.isNotEmpty()
     var playing: Boolean = true
     var autoRotate: Boolean = scene.autoRotate
-    var dragging: Boolean = false
+    var isDragged: Boolean = false
+    var isHovered: Boolean = false
     var elapsedSeconds: Float = 0.0f
 
     fun reset(scene: Handbook3DScene) {
@@ -45,7 +58,7 @@ class ModelViewportState(scene: Handbook3DScene) {
         if (playing) {
             elapsedSeconds += deltaSeconds
 
-            if (autoRotate && !dragging) {
+            if (autoRotate && !isDragged && !isHovered) {
                 yaw = (yaw + deltaSeconds * AUTO_ROTATE_DEGREES_PER_SECOND) % 360.0f
             }
         }
@@ -67,49 +80,40 @@ class ModelViewportState(scene: Handbook3DScene) {
     }
 }
 
-data class ViewportControlHit(
-    val x: Int,
-    val y: Int,
-    val width: Int,
-    val height: Int,
-    val id: String,
-    val tooltip: String
-) {
+data class ViewportControlHit(val x: Int, val y: Int, val width: Int, val height: Int, val id: String) {
     fun contains(mouseX: Double, mouseY: Double): Boolean {
         return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height
     }
 }
 
-data class ViewportRenderResult(
-    val controls: List<ViewportControlHit>,
-    val hoveredTooltip: List<String>?
-)
-
 object Handbook3DRenderer {
     private const val CONTROL_HEIGHT = 13
     private const val CONTROL_GAP = 2
     private const val HUD_PADDING = 5
+    private const val TOOLBAR_HEIGHT = 16
+    private const val SCENE_MARGIN = 6.0f
+    private const val CALLOUT_MARGIN = 60.0f
+    private const val MIN_PIXELS_PER_BLOCK = 6.0f
+    private const val MAX_PIXELS_PER_BLOCK = 60.0f
+    private const val MEASURED_SECONDS = 4
+    private const val QUAD_VERTICES = 4
+
+    private val RANDOM = RandomSource.create()
+    private val MODEL_SIDES = Direction.values().toList() + null
 
     fun render(
-        graphics: GuiGraphics,
-        font: Font,
+        context: HandbookRenderContext,
         scene: Handbook3DScene,
         state: ModelViewportState,
         x: Int,
         y: Int,
         width: Int,
-        height: Int,
-        clipTop: Int,
-        clipBottom: Int,
-        mouseX: Int,
-        mouseY: Int
-    ): ViewportRenderResult {
-        val visibleTop = max(y, clipTop)
-        val visibleBottom = min(y + height, clipBottom)
-
-        if (visibleBottom <= visibleTop) {
-            return ViewportRenderResult(emptyList(), null)
-        }
+        height: Int
+    ): List<ViewportControlHit> {
+        val graphics = context.graphics
+        val font = context.font
+        val mouseX = context.mouseX
+        val mouseY = context.mouseY
 
         HandbookGraphics.drawFramedBox(
             graphics,
@@ -141,14 +145,12 @@ object Handbook3DRenderer {
             y + 1,
             width - 2,
             height - 2,
-            max(y + 1, clipTop),
-            min(y + height - 1, clipBottom)
+            max(y + 1, context.clipTop),
+            min(y + height - 1, context.clipBottom)
         )
 
-        var hoveredTooltip: List<String>? = null
-
         if (state.showCallouts && projectedCallouts.isNotEmpty()) {
-            hoveredTooltip = drawCallouts(
+            val hovered = drawCallouts(
                 graphics,
                 font,
                 projectedCallouts,
@@ -159,18 +161,16 @@ object Handbook3DRenderer {
                 mouseX,
                 mouseY
             )
-        }
 
-        val controls = drawToolbar(graphics, font, scene, state, x, y, width, mouseX, mouseY)
-
-        for (control in controls) {
-            if (control.contains(mouseX.toDouble(), mouseY.toDouble())) {
-                hoveredTooltip = listOf(control.tooltip)
-                break
+            if (hovered != null) {
+                context.tooltip = listOf(
+                    Component.literal(hovered.label),
+                    Component.literal(hovered.detail).withStyle(ChatFormatting.GRAY)
+                )
             }
         }
 
-        return ViewportRenderResult(controls, hoveredTooltip)
+        return drawToolbar(context, scene, state, x, y, width)
     }
 
     fun handleControlClick(controlId: String, scene: Handbook3DScene, state: ModelViewportState): Boolean {
@@ -233,9 +233,7 @@ object Handbook3DRenderer {
             return emptyList()
         }
 
-        val minecraft = Minecraft.getInstance()
-        val blockRenderer = minecraft.blockRenderer
-        val itemRenderer = minecraft.itemRenderer
+        val bounds = state.bounds ?: measure(scene).also { state.bounds = it }
 
         graphics.flush()
         graphics.enableScissor(x, scissorTop, x + width, scissorBottom)
@@ -246,32 +244,40 @@ object Handbook3DRenderer {
         val pose = graphics.pose()
         pose.pushPose()
 
-        val scaleFactor = min(width / 220.0f, height / 145.0f).coerceIn(0.65f, 1.35f)
-        val pixelsPerBlock = scene.defaultScale * state.zoom * scaleFactor
+        val sideMargin = if (scene.callouts.isEmpty()) {
+            SCENE_MARGIN
+        }
+        else {
+            CALLOUT_MARGIN
+        }
+
+        val pitch = Math.toRadians(scene.defaultPitch.toDouble()).toFloat()
+        val projectedHalfHeight = bounds.halfHeight * cos(pitch) + bounds.radius * sin(pitch)
+        val freeHeight = height - TOOLBAR_HEIGHT - SCENE_MARGIN
+
+        val fittingScale = min(
+            (width * 0.5f - sideMargin) / bounds.radius,
+            freeHeight * 0.5f / projectedHalfHeight
+        )
+
+        val pixelsPerBlock = fittingScale.coerceIn(MIN_PIXELS_PER_BLOCK, MAX_PIXELS_PER_BLOCK) * state.zoom
         val centerX = x + width * 0.5f
-        val centerY = y + height * 0.52f
+        val centerY = y + TOOLBAR_HEIGHT + freeHeight * 0.5f
 
         pose.translate(centerX, centerY, 220.0f)
         pose.mulPoseMatrix(Matrix4f().scaling(1.0f, -1.0f, 1.0f))
         pose.scale(pixelsPerBlock, pixelsPerBlock, pixelsPerBlock)
         pose.mulPose(Axis.XP.rotationDegrees(state.pitch))
         pose.mulPose(Axis.YP.rotationDegrees(state.yaw))
-        pose.translate(-scene.center.x, -scene.center.y, -scene.center.z)
+        pose.translate(-bounds.center.x, -bounds.center.y, -bounds.center.z)
 
         val worldToScreen = Matrix4f(pose.last().pose())
         val buffer = graphics.bufferSource()
-        val opaqueParts = scene.parts.filter { !isTranslucent(it) }
-        val translucentParts = scene.parts.filter { isTranslucent(it) }
+        val (translucentParts, opaqueParts) = scene.parts.partition { isTranslucent(it) }
 
-        for (part in opaqueParts) {
-            renderPart(part, pose, buffer, blockRenderer, itemRenderer, state.elapsedSeconds, false)
-        }
-
+        opaqueParts.forEach { renderPart(it, pose, buffer, state.elapsedSeconds) }
         graphics.flush()
-
-        for (part in translucentParts) {
-            renderPart(part, pose, buffer, blockRenderer, itemRenderer, state.elapsedSeconds, true)
-        }
+        translucentParts.forEach { renderPart(it, pose, buffer, state.elapsedSeconds) }
 
         graphics.flush()
         RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX)
@@ -305,77 +311,76 @@ object Handbook3DRenderer {
         return projected.sortedBy { it.depth }
     }
 
-    private fun isTranslucent(part: Handbook3DPart): Boolean {
-        return when (part) {
-            is Handbook3DPart.BlockModelPart -> part.translucent
-            is Handbook3DPart.PartialModelPart -> part.translucent
-            is Handbook3DPart.ItemModelPart -> false
+    private fun measure(scene: Handbook3DScene): SceneBounds {
+        val vertices = ArrayList<Vector3f>()
+        val pose = PoseStack()
+
+        repeat(MEASURED_SECONDS) { second ->
+            for (part in scene.parts) {
+                pose.pushPose()
+                applyTransform(part, pose, second.toFloat())
+                collectVertices(part, pose.last().pose(), vertices)
+                pose.popPose()
+            }
+        }
+
+        if (vertices.isEmpty()) {
+            return SceneBounds(Vector3f(0.5f, 0.5f, 0.5f), 0.7f, 0.5f)
+        }
+
+        val low = Vector3f(vertices.first())
+        val high = Vector3f(vertices.first())
+
+        for (vertex in vertices) {
+            low.min(vertex)
+            high.max(vertex)
+        }
+
+        val center = Vector3f(low).add(high).mul(0.5f)
+        val radius = vertices.maxOf { hypot(it.x - center.x, it.z - center.z) }
+
+        return SceneBounds(center, radius, (high.y - low.y) * 0.5f)
+    }
+
+    private fun collectVertices(part: Handbook3DPart, transform: Matrix4f, destination: MutableList<Vector3f>) {
+        val state = (part as? Handbook3DPart.BlockModelPart)?.stateProvider?.invoke()
+
+        val model = when (part) {
+            is Handbook3DPart.BlockModelPart -> Minecraft.getInstance().blockRenderer.getBlockModel(state!!)
+            is Handbook3DPart.PartialModelPart -> part.modelProvider().get() ?: return
+        }
+
+        for (side in MODEL_SIDES) {
+            for (quad in model.getQuads(state, side, RANDOM, ModelData.EMPTY, null)) {
+                val data = quad.vertices
+
+                for (offset in data.indices step data.size / QUAD_VERTICES) {
+                    val vertex = Vector3f(
+                        Float.fromBits(data[offset]),
+                        Float.fromBits(data[offset + 1]),
+                        Float.fromBits(data[offset + 2])
+                    )
+
+                    destination.add(transform.transformPosition(vertex))
+                }
+            }
         }
     }
 
-    private fun renderPart(
-        part: Handbook3DPart,
-        pose: PoseStack,
-        buffer: net.minecraft.client.renderer.MultiBufferSource.BufferSource,
-        blockRenderer: net.minecraft.client.renderer.block.BlockRenderDispatcher,
-        itemRenderer: net.minecraft.client.renderer.entity.ItemRenderer,
-        elapsedSeconds: Float,
-        translucent: Boolean
-    ) {
-        val renderType = if (translucent) {
-            Sheets.translucentCullBlockSheet()
-        }
-        else {
-            Sheets.cutoutBlockSheet()
-        }
+    private fun isTranslucent(part: Handbook3DPart) = part is Handbook3DPart.PartialModelPart && part.translucent
 
+    private fun applyTransform(part: Handbook3DPart, pose: PoseStack, elapsedSeconds: Float) {
         when (part) {
             is Handbook3DPart.BlockModelPart -> {
-                val state = part.stateProvider()
-                val bakedModel = blockRenderer.getBlockModel(state)
-
-                pose.pushPose()
                 pose.translate(part.x.toDouble(), part.y.toDouble(), part.z.toDouble())
 
-                if (part.yawDegrees != 0.0f || part.pitchDegrees != 0.0f) {
+                if (part.yawDegrees != 0.0f) {
                     pose.translate(0.5, 0.5, 0.5)
-
-                    if (part.yawDegrees != 0.0f) {
-                        pose.mulPose(Axis.YP.rotationDegrees(part.yawDegrees))
-                    }
-
-                    if (part.pitchDegrees != 0.0f) {
-                        pose.mulPose(Axis.XP.rotationDegrees(part.pitchDegrees))
-                    }
-
+                    pose.mulPose(Axis.YP.rotationDegrees(part.yawDegrees))
                     pose.translate(-0.5, -0.5, -0.5)
                 }
-
-                if (part.scale != 1.0f) {
-                    pose.scale(part.scale, part.scale, part.scale)
-                }
-
-                blockRenderer.modelRenderer.renderModel(
-                    pose.last(),
-                    buffer.getBuffer(renderType),
-                    state,
-                    bakedModel,
-                    1.0f,
-                    1.0f,
-                    1.0f,
-                    LightTexture.FULL_BRIGHT,
-                    OverlayTexture.NO_OVERLAY,
-                    ModelData.EMPTY,
-                    null
-                )
-                pose.popPose()
             }
             is Handbook3DPart.PartialModelPart -> {
-                val bakedModel = part.modelProvider().get()
-                    ?: return
-
-                pose.pushPose()
-
                 if (part.worldX != 0.0f || part.worldY != 0.0f || part.worldZ != 0.0f) {
                     pose.translate(part.worldX.toDouble(), part.worldY.toDouble(), part.worldZ.toDouble())
                 }
@@ -395,57 +400,67 @@ object Handbook3DRenderer {
                 if (part.scale != 1.0f) {
                     pose.scale(part.scale, part.scale, part.scale)
                 }
+            }
+        }
+    }
+
+    private fun renderPart(part: Handbook3DPart, pose: PoseStack, buffer: MultiBufferSource, elapsedSeconds: Float) {
+        val renderType = if (isTranslucent(part)) {
+            Sheets.translucentCullBlockSheet()
+        }
+        else {
+            Sheets.cutoutBlockSheet()
+        }
+
+        pose.pushPose()
+        applyTransform(part, pose, elapsedSeconds)
+
+        when (part) {
+            is Handbook3DPart.BlockModelPart -> {
+                val blockRenderer = Minecraft.getInstance().blockRenderer
+                val state = part.stateProvider()
 
                 blockRenderer.modelRenderer.renderModel(
                     pose.last(),
                     buffer.getBuffer(renderType),
-                    null,
-                    bakedModel,
-                    part.tintRed,
-                    part.tintGreen,
-                    part.tintBlue,
+                    state,
+                    blockRenderer.getBlockModel(state),
+                    1.0f,
+                    1.0f,
+                    1.0f,
                     LightTexture.FULL_BRIGHT,
                     OverlayTexture.NO_OVERLAY,
                     ModelData.EMPTY,
                     null
                 )
-                pose.popPose()
             }
-            is Handbook3DPart.ItemModelPart -> {
-                val stack = part.stackProvider()
-
-                if (stack.isEmpty) {
-                    return
+            is Handbook3DPart.PartialModelPart -> {
+                part.modelProvider().get()?.let {
+                    renderTintedModel(part, it, pose.last(), buffer.getBuffer(renderType))
                 }
+            }
+        }
 
-                val bakedModel = itemRenderer.getModel(stack, null, null, 0)
+        pose.popPose()
+    }
 
-                pose.pushPose()
-                pose.translate(part.x.toDouble(), part.y.toDouble(), part.z.toDouble())
-
-                if (part.yawDegrees != 0.0f) {
-                    pose.mulPose(Axis.YP.rotationDegrees(part.yawDegrees))
-                }
-
-                if (part.pitchDegrees != 0.0f) {
-                    pose.mulPose(Axis.XP.rotationDegrees(part.pitchDegrees))
-                }
-
-                if (part.scale != 1.0f) {
-                    pose.scale(part.scale, part.scale, part.scale)
-                }
-
-                itemRenderer.render(
-                    stack,
-                    ItemDisplayContext.FIXED,
-                    false,
+    private fun renderTintedModel(
+        part: Handbook3DPart.PartialModelPart,
+        model: BakedModel,
+        pose: PoseStack.Pose,
+        consumer: VertexConsumer
+    ) {
+        for (side in MODEL_SIDES) {
+            for (quad in model.getQuads(null, side, RANDOM, ModelData.EMPTY, null)) {
+                consumer.putBulkData(
                     pose,
-                    buffer,
+                    quad,
+                    part.tintRed,
+                    part.tintGreen,
+                    part.tintBlue,
                     LightTexture.FULL_BRIGHT,
-                    OverlayTexture.NO_OVERLAY,
-                    bakedModel
+                    OverlayTexture.NO_OVERLAY
                 )
-                pose.popPose()
             }
         }
     }
@@ -460,9 +475,9 @@ object Handbook3DRenderer {
         maxY: Int,
         mouseX: Int,
         mouseY: Int
-    ): List<String>? {
+    ): HandbookPortCallout? {
         val placedLabels = ArrayList<IntArray>()
-        var tooltip: List<String>? = null
+        var hoveredCallout: HandbookPortCallout? = null
         val midX = (minX + maxX) * 0.5f
 
         for (entry in projected) {
@@ -556,14 +571,11 @@ object Handbook3DRenderer {
             )
 
             if (hovered) {
-                tooltip = listOf(
-                    "${entry.callout.label} (${entry.callout.domain.label})",
-                    entry.callout.detail
-                )
+                hoveredCallout = entry.callout
             }
         }
 
-        return tooltip
+        return hoveredCallout
     }
 
     private fun overlapsAny(x: Int, y: Int, w: Int, h: Int, others: List<IntArray>): Boolean {
@@ -577,57 +589,61 @@ object Handbook3DRenderer {
     }
 
     private fun drawToolbar(
-        graphics: GuiGraphics,
-        font: Font,
+        context: HandbookRenderContext,
         scene: Handbook3DScene,
         state: ModelViewportState,
         x: Int,
         y: Int,
-        width: Int,
-        mouseX: Int,
-        mouseY: Int
+        width: Int
     ): List<ViewportControlHit> {
-        data class Spec(val id: String, val label: String, val tooltip: String, val active: Boolean = false)
+        class Button(val id: String, val label: String, val tooltip: String, val isActive: Boolean = false)
 
-        val buttons = ArrayList<Spec>()
-        buttons.add(Spec("iso", "ISO", "Reset isometric view"))
-        buttons.add(Spec("front", "F", "Front view"))
-        buttons.add(Spec("back", "B", "Back view"))
-        buttons.add(Spec("top", "T", "Top view"))
+        val graphics = context.graphics
+        val font = context.font
+        val buttons = ArrayList<Button>()
+        buttons.add(Button("iso", "ISO", "view.reset"))
+        buttons.add(Button("front", "F", "view.front"))
+        buttons.add(Button("back", "B", "view.back"))
+        buttons.add(Button("top", "T", "view.top"))
 
         if (scene.callouts.isNotEmpty()) {
-            buttons.add(Spec("ports", "P", "Toggle port callouts", state.showCallouts))
+            buttons.add(Button("ports", "P", "view.labels", state.showCallouts))
         }
 
-        buttons.add(Spec("play", if (state.playing) "||" else ">", if (state.playing) "Pause motion" else "Resume motion"))
-        buttons.add(Spec("zoom_in", "+", "Zoom in"))
-        buttons.add(Spec("zoom_out", "-", "Zoom out"))
+        if (state.playing) {
+            buttons.add(Button("play", "||", "view.pause"))
+        }
+        else {
+            buttons.add(Button("play", ">", "view.resume"))
+        }
+
+        buttons.add(Button("zoom_in", "+", "view.zoom_in"))
+        buttons.add(Button("zoom_out", "-", "view.zoom_out"))
 
         val hits = ArrayList<ViewportControlHit>(buttons.size)
         var cursorX = x + width - HUD_PADDING
         val buttonY = y + 4
 
-        for (spec in buttons.reversed()) {
-            val buttonWidth = max(13, (font.width(spec.label) * 0.75f).toInt() + 6)
+        for (button in buttons.reversed()) {
+            val buttonWidth = max(13, (font.width(button.label) * 0.75f).toInt() + 6)
             cursorX -= buttonWidth
 
-            val hovered = mouseX >= cursorX && mouseX < cursorX + buttonWidth &&
-                mouseY >= buttonY && mouseY < buttonY + CONTROL_HEIGHT
+            val isHovered = context.isMouseIn(cursorX, buttonY, buttonWidth, CONTROL_HEIGHT)
 
             val fill = when {
-                hovered -> HandbookTheme.BUTTON_HOVER
-                spec.active -> HandbookTheme.ACCENT_SOFT
+                isHovered -> HandbookTheme.BUTTON_HOVER
+                button.isActive -> HandbookTheme.ACCENT_SOFT
                 else -> HandbookTheme.PAPER_BG
             }
 
-            val border = if (spec.active || hovered) {
+            val border = if (button.isActive || isHovered) {
                 HandbookTheme.ACCENT
             }
             else {
                 HandbookTheme.PAPER_RULE_STRONG
             }
 
-            val ink = if (spec.active) {
+            val ink = if (button.isActive) {
                 HandbookTheme.ACCENT_HOVER
             }
             else {
@@ -638,7 +654,7 @@ object Handbook3DRenderer {
             HandbookGraphics.drawScaledText(
                 graphics,
                 font,
-                spec.label,
+                button.label,
                 cursorX + buttonWidth * 0.5f,
                 (buttonY + 3).toFloat(),
                 0.75f,
@@ -646,7 +662,11 @@ object Handbook3DRenderer {
                 centered = true
             )
 
-            hits.add(ViewportControlHit(cursorX, buttonY, buttonWidth, CONTROL_HEIGHT, spec.id, spec.tooltip))
+            if (isHovered) {
+                context.tooltip = listOf(HandbookText.component(button.tooltip))
+            }
+
+            hits.add(ViewportControlHit(cursorX - x, buttonY - y, buttonWidth, CONTROL_HEIGHT, button.id))
             cursorX -= CONTROL_GAP
         }
 

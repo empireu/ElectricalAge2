@@ -4,8 +4,10 @@ import dev.engine_room.flywheel.api.visualization.VisualizerRegistry
 import mezz.jei.api.IModPlugin
 import mezz.jei.api.JeiPlugin
 import mezz.jei.api.constants.VanillaTypes
+import mezz.jei.api.gui.IRecipeLayoutDrawable
 import mezz.jei.api.recipe.RecipeIngredientRole
 import mezz.jei.api.runtime.IJeiRuntime
+import mezz.jei.api.runtime.IRecipesGui
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.screens.Screen
@@ -61,6 +63,29 @@ class ShowcaseJeiPlugin : IModPlugin {
                 .mapNotNull { findProblem(runtime, it) }
 
             check(problems.isEmpty()) { problems.joinToString() }
+        }
+
+        fun checkIsOpen(minecraft: Minecraft) {
+            check(minecraft.screen is IRecipesGui) { "JEI is not open, but ${minecraft.screen}" }
+        }
+
+        private fun read(owner: Any, field: String, type: Class<*> = owner.javaClass): Any {
+            return checkNotNull(type.getDeclaredField(field).also { it.isAccessible = true }.get(owner))
+        }
+
+        fun firstRecipe(minecraft: Minecraft): IRecipeLayoutDrawable<*> {
+            checkIsOpen(minecraft)
+
+            val layouts = read(checkNotNull(minecraft.screen), "layouts")
+            val recipes = read(layouts, "recipeLayoutsWithButtons") as List<*>
+
+            return read(checkNotNull(recipes.firstOrNull()), "recipeLayout") as IRecipeLayoutDrawable<*>
+        }
+
+        fun processButtonPosition(minecraft: Minecraft): Pair<Int, Int> {
+            val page = firstRecipe(minecraft).recipeCategory as RecipePage<*>
+
+            return page.width / 2 + 12 to read(page, "machineTop", RecipePage::class.java) as Int + 1
         }
 
         private fun <T : Any> findProblem(runtime: IJeiRuntime, page: RecipePage<T>): String? {

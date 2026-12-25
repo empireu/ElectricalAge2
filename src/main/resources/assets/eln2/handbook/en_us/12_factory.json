@@ -1,52 +1,61 @@
 {
   "id": "factory",
-  "title": "Factory & Logistics",
-  "subtitle": "Conveyor belts, sorting, bucket elevators, assemblers, and mining rigs",
+  "title": "Factory",
   "icon": "assembler",
   "pages": [
     {
       "id": "belts_and_elevators",
-      "title": "Belts, Elevators & Suction Collector",
-      "subtitle": "Move, sort, lift, and gather items automatically across your hall",
-      "summary": "Shaft-driven Conveyor and Sorting Belts link machines together, Bucket Elevators lift items up to 32 blocks, and Suction Collectors grab loose drops.",
+      "title": "Belts and Elevators",
+      "summary": "Belts carry items to machines, elevators lift them, and collectors pick them up from the ground.",
       "icon": "conveyor_belt",
-      "items": [
-        "conveyor_belt",
-        "sorting_belt",
-        "bucket_elevator",
-        "bucket_elevator_frame",
-        "suction_collector"
-      ],
-      "keywords": ["conveyor", "belt", "sorting", "elevator", "bucket", "suction", "collector", "logistics"],
+      "items": ["conveyor_belt", "sorting_belt", "bucket_elevator", "bucket_elevator_frame", "suction_collector"],
+      "keywords": ["conveyor", "belt", "sorting", "elevator", "bucket", "suction", "collector", "filter"],
       "blocks": [
         {
+          "type": "subheading",
+          "text": "Conveyor belt"
+        },
+        {
           "type": "paragraph",
-          "text": "**Conveyor Belts** carry items directly into chests and machines at their end, and they carry players standing on them too."
+          "text": "Turn any belt of a line with a shaft at its left or right side, and all belts that touch it move too. A belt carries {belt.travel} for each turn. At its end it puts the items into a machine, a chest or the next belt. You can ride on it."
         },
         {
-          "type": "bullets",
+          "type": "subheading",
+          "text": "Sorting belt"
+        },
+        {
+          "type": "paragraph",
+          "text": "Use an item on it to choose what it sorts out. The chosen item goes to the side, and everything else goes straight on. When both sides have a belt or a machine, it goes to the right. Sneak and use an empty hand to clear the choice."
+        },
+        {
+          "type": "subheading",
+          "text": "Bucket elevator"
+        },
+        {
+          "type": "steps",
           "items": [
-            "**Conveyor Belt:** Spin **any single belt** in a connected line with a shaft and the entire line runs together.",
-            "**Sorting Belt:** Set a filter item to divert matching items onto an adjacent belt or inventory on its **Right** side by default (**Left** fallback if Right cannot accept). Non-matching items continue straight.",
-            "**Bucket Elevator:** Lifts items straight up to `32 blocks` high. Right-click it with **Bucket Elevator Frames** to extend its tower taller.",
-            "**Suction Collector:** Electric vacuum (`1 kW`, `240 V`, `Left +` / `Right -` / `Back` signal) that pulls dropped items within `8 blocks` (requires line of sight) and outputs them on its **Facing** side. Right-click to collect stored items manually."
+            "Place the elevator and use elevator frames on it to make it higher, up to {elevator.max_height} blocks.",
+            "Turn its shaft on the left or the right side, in either direction.",
+            "Put items in at the bottom, by belt, hopper or pipe. They come out at the top, at the back."
           ]
         },
         {
-          "type": "specs",
-          "id": "belts_and_elevators",
-          "title": "Logistics Hardware Specs"
+          "type": "subheading",
+          "text": "Suction collector"
         },
         {
-          "type": "items",
-          "title": "Factory Logistics",
-          "items": [
-            {"id": "conveyor_belt"},
-            {"id": "sorting_belt"},
-            {"id": "bucket_elevator"},
-            {"id": "bucket_elevator_frame"},
-            {"id": "suction_collector"}
+          "type": "ports",
+          "machine": "suction_collector",
+          "ports": [
+            { "sides": ["left"], "kind": "power", "text": "Plus" },
+            { "sides": ["right"], "kind": "power", "text": "Minus" },
+            { "sides": ["front"], "kind": "signal", "text": "Limits the power" },
+            { "sides": ["back"], "kind": "items", "text": "Items come out" }
           ]
+        },
+        {
+          "type": "paragraph",
+          "text": "It draws in items up to {collector.reach} away, if nothing is in between, and takes {collector.power}. Use it with an empty hand to take the items out."
         },
         {
           "type": "related",
@@ -57,34 +66,43 @@
     {
       "id": "assembler",
       "title": "Assembler",
-      "subtitle": "Automated 240 V crafting station fed by conveyor belts",
-      "summary": "Program any crafting recipe, click Set, feed ingredients via belts, and the Assembler crafts continuously at 2 kW.",
+      "summary": "Remembers one crafting recipe and crafts it as long as parts arrive.",
       "icon": "assembler",
       "items": ["assembler"],
       "keywords": ["assembler", "autocraft", "crafting", "set", "belt", "automation", "2kw"],
       "blocks": [
         {
-          "type": "paragraph",
-          "text": "The **Assembler** automates standard crafting recipes directly on your belt line at `2 kW`."
-        },
-        {
           "type": "model",
           "id": "assembler",
-          "caption": "Assembler. Wire 240 V to Left (+) and Right (-), optional signal to Back, feed ingredients into any non-clockwise side, and collect outputs from the Clockwise side."
+          "caption": "Parts come from the belts, and the finished items leave on the right."
         },
         {
-          "type": "steps",
-          "title": "Setting Up an Assembler",
-          "items": [
-            "Wire `240 V` power (`2 kW` rated) to Left (`+`) and Right (`-`), and optional `0-100 V` control signal to **Back**.",
-            "Open the menu, arrange your crafting recipe in the grid (or transfer it from JEI), and press **Set**.",
-            "Feed ingredients into any side except the **Clockwise** side, and collect finished items from the **Clockwise** side (output only) with a [Conveyor Belt](belts_and_elevators) or chest."
+          "type": "ports",
+          "machine": "assembler",
+          "ports": [
+            { "sides": ["left"], "kind": "power", "text": "Plus" },
+            { "sides": ["right"], "kind": "power", "text": "Minus" },
+            { "sides": ["front"], "kind": "signal", "text": "Limits the power" },
+            { "sides": ["left", "back", "front", "top", "bottom"], "kind": "items", "text": "Parts go in" },
+            { "sides": ["right"], "kind": "items", "text": "Products come out" }
           ]
         },
         {
-          "type": "specs",
-          "id": "assembler",
-          "title": "Assembler Specs"
+          "type": "steps",
+          "items": [
+            "Give it `240 V`.",
+            "Open the menu, lay out a recipe or take it over from JEI, and press **Set**.",
+            "Lead the parts in from any side but the right one."
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Ratings",
+          "rows": [
+            ["Power", "{assembler.power}"],
+            ["Energy for each product", "{assembler.energy_per_product}"],
+            ["Highest voltage", "{load.max_voltage}"]
+          ]
         },
         {
           "type": "related",
@@ -95,45 +113,53 @@
     {
       "id": "mining_rig",
       "title": "Mining Rig",
-      "subtitle": "Automated 5 kW vertical drill tower that mines ores around its bore",
-      "summary": "Drills straight down using Well Casings and mines every ore block in an 11x11 square at bore-bottom depth at 5 kW.",
+      "summary": "Drills straight down and brings up all ores around the well.",
       "icon": "mining_rig",
       "items": ["mining_rig"],
       "keywords": ["mining", "rig", "drill", "quarry", "ore", "5kw", "tower", "casing", "retract"],
       "blocks": [
         {
-          "type": "paragraph",
-          "text": "The **Mining Rig** drives a vertical drill string down to bedrock (or reservoir rock) and extracts every ore block in an `11x11` horizontal square centered on the bore bottom. It consumes `1` **Well Casing** per drilled depth block and pauses (`Needs Casing`) if its casing slot runs dry."
-        },
-        {
           "type": "model",
           "id": "mining_rig",
-          "caption": "Mining Rig. Wire 240 V (5 kW) to Left (+) and Right (-), optional signal to Back, load Well Casings, and attach output on the Facing side."
+          "caption": "The drill sits in the tower and goes down through the middle."
         },
         {
-          "type": "steps",
-          "title": "Operating a Mining Rig",
-          "items": [
-            "Wire `240 V` (`5 kW`) to **Left** (`+`) and **Right** (`-`), with an optional `0-100 V` control signal on **Back**.",
-            "Load **Well Casings** into the rig (`1` consumed per depth block drilled).",
-            "Place a chest or [Conveyor Belt](belts_and_elevators) on the **Facing** side to receive mined ore, or right-click the rig to collect items manually.",
-            "**Shift+Right-Click** the rig to retract the drill string before picking it up."
+          "type": "ports",
+          "machine": "mining_rig",
+          "ports": [
+            { "sides": ["left"], "kind": "power", "text": "Plus" },
+            { "sides": ["right"], "kind": "power", "text": "Minus" },
+            { "sides": ["front"], "kind": "signal", "text": "Limits the power" },
+            { "sides": ["back"], "kind": "items", "text": "Ores come out" }
           ]
         },
         {
-          "type": "specs",
-          "id": "mining_rig",
-          "title": "Mining Rig Specs"
+          "type": "steps",
+          "items": [
+            "Give it `240 V`. A [diesel engine](diesel_engine) and an [alternator](motors_and_alternator) work far from home.",
+            "Use well casings on it. It needs one for each block that it goes down, and stops when it runs out.",
+            "Put a chest or a [belt](belts_and_elevators) at the back, or take the ores out by hand.",
+            "Before you pick it up, sneak and use an empty hand on it to pull the casings back out."
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Ratings",
+          "rows": [
+            ["Power", "{mining_rig.power}"],
+            ["Reach", "{mining_rig.area}", "Around the bottom of the well"],
+            ["Highest voltage", "{load.max_voltage}"]
+          ]
         },
         {
           "type": "callout",
           "kind": "note",
-          "title": "Bring Mobile Power",
-          "text": "A [Diesel Engine](diesel_engine) + [Alternator](motors_and_alternator) fits right next to a Mining Rig in remote biomes, or string a [Power Grid Cable](wires_and_grids) from your main steam plant."
+          "title": "Where it stops",
+          "text": "The rig stops at bedrock and at rock that holds oil or gas."
         },
         {
           "type": "related",
-          "pages": ["wires_and_grids", "ore_and_shaping", "arc_furnace"]
+          "pages": ["wires_and_grids", "ore_and_shaping", "diesel_engine"]
         }
       ]
     }

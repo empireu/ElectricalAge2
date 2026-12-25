@@ -1,99 +1,93 @@
 {
   "id": "gear_and_guns",
-  "title": "Gear & Weapons",
-  "subtitle": "Power cells, electric tools, wearables, tesla coils, transporters, and railguns",
+  "title": "Gear and Guns",
   "icon": "railgun",
   "pages": [
     {
       "id": "power_cells_and_tools",
-      "title": "Power Cells, Drill, Chainsaw & Light",
-      "subtitle": "Portable electric tools that draw charge straight from your inventory",
-      "summary": "Charge Lead-Acid Power Cells in a Power Cell Charger to run the Electric Drill, Chainsaw, Flashlight, Exoskeleton, and electric guns.",
+      "title": "Power Cells and Tools",
+      "summary": "Power cells in your inventory run your drill, your chainsaw and your flashlight.",
       "icon": "lead_acid_power_cell",
-      "items": [
-        "lead_acid_power_cell",
-        "power_cell_charger",
-        "drill",
-        "chainsaw",
-        "flashlight"
-      ],
-      "keywords": ["power cell", "charger", "drill", "chainsaw", "flashlight", "tree", "3x3", "5x5"],
+      "items": ["lead_acid_power_cell", "power_cell_charger", "drill", "chainsaw", "flashlight"],
+      "keywords": ["power", "cell", "charger", "drill", "chainsaw", "flashlight", "tree", "3x3", "5x5"],
       "blocks": [
         {
-          "type": "paragraph",
-          "text": "Keep one or more **Lead-Acid Power Cells** in your inventory. Every electric handheld tool, gun, and exoskeleton automatically pulls energy from them as you use it."
+          "type": "steps",
+          "title": "Charge a power cell",
+          "items": [
+            "Place a power cell charger and give it `240 V`, plus on the left and minus on the right.",
+            "Put the cells in and wait until they are full.",
+            "Carry them in your inventory. Every tool, gun and [exoskeleton](wearables) takes what it needs from them."
+          ]
         },
         {
           "type": "bullets",
           "items": [
-            "**Power Cell Charger:** Wire `240 V` to its Left (`+`) and Right (`-`) sides and drop drained Power Cells inside to recharge them.",
-            "**Electric Drill:** Tears through stone and ore fast. Switch between `1x1`, `3x3`, and `5x5` mining modes (bigger areas draw `2x` power).",
-            "**Chainsaw:** Cuts down an entire connected tree (up to `160 logs`) when you cut one block, and leaves log cabins alone. Hold **Sneak** to cut just a single log.",
-            "**Flashlight:** Casts a `24 m` real dynamic light beam into pitch-black caves."
+            "The **drill** can mine a single block, 3x3 or 5x5 blocks at once. The larger areas take twice the power.",
+            "The **chainsaw** fells a whole tree, up to {chainsaw.max_logs} logs. Sneak to cut only one block. It leaves log houses alone.",
+            "The **flashlight** lights up everything within {flashlight.range}."
           ]
         },
         {
-          "type": "specs",
-          "id": "power_tools",
-          "title": "Power Cell & Handheld Tool Specs"
-        },
-        {
-          "type": "items",
-          "title": "Portable Power & Tools",
-          "items": [
-            {"id": "power_cell_charger"},
-            {"id": "lead_acid_power_cell"},
-            {"id": "drill"},
-            {"id": "chainsaw"},
-            {"id": "flashlight"}
+          "type": "table",
+          "title": "Ratings",
+          "rows": [
+            ["Power cell", "{power_cell.capacity}", "Gives up to {power_cell.power}"],
+            ["Drill", "{drill.power}"],
+            ["Chainsaw", "{chainsaw.energy_per_block}", "For each block"],
+            ["Flashlight", "{flashlight.power}"]
           ]
         },
         {
           "type": "related",
-          "pages": ["wearables", "guns_and_attachments", "electricity_basics"]
+          "pages": ["wearables", "guns_and_attachments", "batteries_and_converters"]
         }
       ]
     },
     {
       "id": "wearables",
-      "title": "Exoskeleton, Miner's Helmet & Diving",
-      "subtitle": "Powered mobility, hands-free caving lights, and 16-minute underwater gear",
-      "summary": "Sprint and survive falls in the Exoskeleton, light dark mines hands-free with the Miner's Helmet, and dive for 16 minutes with Oxygen Gear.",
+      "title": "Helmets and Exoskeleton",
+      "summary": "Light on your head, air under water, and legs that never get tired.",
       "icon": "exoskeleton",
-      "items": [
-        "exoskeleton",
-        "miners_helmet",
-        "carbide_lamp",
-        "diving_helmet",
-        "oxygen_tank"
-      ],
+      "items": ["exoskeleton", "miners_helmet", "carbide_lamp", "diving_helmet", "oxygen_tank"],
       "keywords": ["exoskeleton", "miner", "helmet", "carbide", "creosote", "diving", "oxygen", "underwater"],
       "blocks": [
         {
-          "type": "paragraph",
-          "text": "Upgrade your personal gear for deep mining, underwater building, and fast factory traversal."
+          "type": "subheading",
+          "text": "Miner's helmet"
         },
         {
-          "type": "bullets",
+          "type": "paragraph",
+          "text": "It lights your way and leaves both hands free, but not under water. The lamp burns creosote from [coal tar](coke_oven_and_burner_reactor), or calcium carbide from an [arc furnace](arc_furnace), which is brighter and lasts longer. Carry the fuel in your inventory."
+        },
+        {
+          "type": "subheading",
+          "text": "Diving helmet"
+        },
+        {
+          "type": "steps",
           "items": [
-            "**Exoskeleton:** Powered by [Power Cells](power_cells_and_tools) in your inventory. Boosts running speed by `+30%`, lets you step cleanly up ledges, boosts jump height, and absorbs fall damage using energy.",
-            "**Miner's Helmet:** Hands-free headlamp for mining. Burns bottles of **Creosote** early on, or **Calcium Carbide** (from an [Arc Furnace](arc_furnace)) for full brightness and double burn time.",
-            "**Diving Helmet & Oxygen Tank:** Pipe **Oxygen** from [Electrolysis](electrolysis) into an [Iron Tank](pipes_and_tanks), then right-click that tank with your Oxygen Tank to fill it. Wear both pieces for over `16 minutes` underwater."
+            "Lead oxygen from [Electrolysis](electrolysis) into an iron tank.",
+            "Use an oxygen tank on the top of the iron tank to fill it.",
+            "Wear the helmet and the tank. The air lasts for {oxygen_tank.minutes}."
           ]
         },
         {
-          "type": "specs",
-          "id": "wearables",
-          "title": "Wearable Gear Specs"
+          "type": "subheading",
+          "text": "Exoskeleton"
         },
         {
-          "type": "items",
-          "title": "Wearable Equipment",
-          "items": [
-            {"id": "exoskeleton"},
-            {"id": "miners_helmet"},
-            {"id": "diving_helmet"},
-            {"id": "oxygen_tank"}
+          "type": "paragraph",
+          "text": "It makes you {exoskeleton.speed} faster, lets you climb whole blocks, jump higher and land softly. Sneak to turn off the high steps and jumps for a moment. It takes its power from your [power cells](power_cells_and_tools)."
+        },
+        {
+          "type": "table",
+          "title": "Ratings",
+          "rows": [
+            ["Exoskeleton, walking", "{exoskeleton.walking_power}"],
+            ["Exoskeleton, sprinting", "{exoskeleton.sprinting_power}"],
+            ["One piece of carbide", "{carbide_lamp.carbide_minutes}"],
+            ["One bottle of creosote", "{carbide_lamp.creosote_minutes}"]
           ]
         },
         {
@@ -104,108 +98,112 @@
     },
     {
       "id": "tesla_coil_and_transporter",
-      "title": "Tesla Coil & Transporter",
-      "subtitle": "High-voltage perimeter defense and cross-dimension teleportation",
-      "summary": "The Tesla Coil zaps monsters within 10 blocks (or hits lightning rods for show), and Transporters teleport you anywhere via destination cards.",
+      "title": "Tesla Coil and Transporter",
+      "summary": "One strikes monsters with lightning, the other one takes you to another place in a moment.",
       "icon": "tesla_coil",
       "items": ["tesla_coil", "transporter", "transporter_card"],
       "keywords": ["tesla", "coil", "lightning", "defense", "transporter", "teleport", "card", "dimension"],
       "blocks": [
         {
-          "type": "paragraph",
-          "text": "High-voltage endgame hardware for base defense and instant travel across vast worlds."
-        },
-        {
           "type": "model",
           "id": "tesla_and_transporter",
-          "caption": "Tesla Coil (left) and Transporter Console + Pad (right). Both charge from 240 V power."
+          "caption": "The tesla coil is on the left, the transporter on the right."
         },
         {
-          "type": "bullets",
-          "items": [
-            "**Tesla Coil:** Charges up to `60 kJ` at `5 kW` and strikes hostile monsters within `10 blocks`, chaining up to `2` nearby targets. If no monsters are around and charge is at least `95%`, it discharges into nearby vanilla **Lightning Rods**.",
-            "**Transporter:** Links to any other Transporter, even in the Nether or End. Wire `240 V` (`Left +`, `Right -`, optional `Back` signal) at **both** pads, program a **Transporter Card** at the destination pad, insert it into the source console, and step onto the pad. The destination pad must hold at least `50 kJ`, and each trip costs `100 kJ` base + `300 kJ/m^3` passenger volume + `50 J/m` distance."
+          "type": "subheading",
+          "text": "Tesla coil"
+        },
+        {
+          "type": "ports",
+          "machine": "tesla_coil",
+          "ports": [
+            { "sides": ["left"], "kind": "power", "text": "Plus" },
+            { "sides": ["right"], "kind": "power", "text": "Minus" },
+            { "sides": ["front"], "kind": "signal", "text": "Limits the power" }
           ]
         },
         {
-          "type": "specs",
-          "id": "tesla_and_transporter",
-          "title": "Tesla Coil & Transporter Specs"
+          "type": "paragraph",
+          "text": "It charges with {tesla_coil.power} and strikes hostile creatures up to {tesla_coil.reach} away, if nothing is in between. It spares creatures with a name tag. When it is full and there is nothing to do, it strikes a lightning rod instead."
         },
         {
-          "type": "items",
-          "title": "High-Voltage Systems",
-          "items": [
-            {"id": "tesla_coil"},
-            {"id": "transporter"},
-            {"id": "transporter_card"}
+          "type": "subheading",
+          "text": "Transporter"
+        },
+        {
+          "type": "ports",
+          "machine": "transporter",
+          "ports": [
+            { "sides": ["left"], "kind": "power", "text": "Plus, at the console" },
+            { "sides": ["right"], "kind": "power", "text": "Minus, at the console" },
+            { "sides": ["front"], "kind": "signal", "text": "Starts it above 50 V, at the console" }
           ]
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Build two of them and give both `240 V`. They can be in different dimensions.",
+            "Use a transporter card on the one where you want to go. The card remembers it.",
+            "Use the card on the other one to choose the destination.",
+            "Stand on the pad and use the console with an empty hand. Everything on the pad travels with you."
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "Each trip takes a lot of energy",
+          "text": "A trip needs {transporter.base_energy}, and more for a large load and a long way. The other transporter needs a charge of {transporter.receiver_energy} as well."
         },
         {
           "type": "related",
-          "pages": ["wafers_and_circuits", "steam_overview"]
+          "pages": ["wafers_and_circuits", "wires_and_grids"]
         }
       ]
     },
     {
       "id": "guns_and_attachments",
-      "title": "Coilgun, Railgun & Gun Table",
-      "subtitle": "Electromagnetic firearms, ballistics, recoil, and attachments",
-      "summary": "Charge Coilguns and Railguns from inventory Power Cells, customize sights/lasers on a Gun Table, and master aiming sway and armor penetration.",
+      "title": "Coilgun and Railgun",
+      "summary": "Both shoot metal with magnetism and charge from the power cells in your inventory.",
       "icon": "railgun",
-      "items": [
-        "coilgun",
-        "railgun",
-        "tungsten_sabot",
-        "gun_table",
-        "iron_sights",
-        "scope",
-        "gun_flashlight",
-        "laser_sight"
-      ],
-      "keywords": ["gun", "coilgun", "railgun", "sabot", "nugget", "scope", "laser", "flashlight", "gun table", "aim"],
+      "items": ["coilgun", "railgun", "tungsten_sabot", "gun_table", "iron_sights", "scope", "gun_flashlight", "laser_sight"],
+      "keywords": ["gun", "coilgun", "railgun", "sabot", "nugget", "scope", "laser", "flashlight", "table", "aim"],
       "blocks": [
-        {
-          "type": "paragraph",
-          "text": "Both the **Coilgun** and **Railgun** charge automatically from [Power Cells](power_cells_and_tools) in your inventory while held. Left-click shoots; hold right-click to aim down sights."
-        },
         {
           "type": "model",
           "id": "guns",
-          "caption": "Coilgun (top) and Railgun (bottom). Mount optics and side attachments at a Gun Table."
-        },
-        {
-          "type": "subheading",
-          "text": "Accuracy & Aiming"
+          "caption": "Coilgun at the top, railgun below."
         },
         {
           "type": "paragraph",
-          "text": "Your shot lands inside the aiming circle. The circle pulses with your heartbeat and blooms wide when you walk, jump, turn fast, or fire rapidly. **Stand still, crouch, and aim** to shrink spread to a pinpoint."
+          "text": "The attack button shoots, and holding the use button aims. The shot lands somewhere in the circle. The circle pulses with your heart and grows when you walk, jump, turn or shoot. Stand still, sneak and aim to make it small."
         },
         {
           "type": "bullets",
           "items": [
-            "**Coilgun:** Fires **Iron Nuggets** (`2 kJ` per shot). Flies flat for `40 blocks`, then drops, piercing up to `3 targets`.",
-            "**Railgun:** Fires **Tungsten Sabots** (`50 kJ` per shot) after a `0.95 s` charge cycle. Penetrates [Armored Car](armored_car) steel hull, pierces up to `6 targets`, and breaks blocks on impact.",
-            "**Gun Table & Attachments:** Use a **Gun Table** to fit **Iron Sights**, a **Scope**, a **Gun Flashlight**, or a **Laser Sight**. Press the **Gun Attachments** key (check Controls) in-game to toggle your light or laser on and off."
+            "The **coilgun** shoots iron nuggets. They fly straight for {coilgun.flat_range}, then drop, and go through up to {coilgun.piercing} targets.",
+            "The **railgun** shoots tungsten sabots. It has to charge before each shot, goes through armor and up to {railgun.piercing} targets, and breaks blocks that it hits."
           ]
         },
         {
-          "type": "specs",
-          "id": "guns",
-          "title": "Coilgun & Railgun Ballistics"
+          "type": "table",
+          "title": "Energy for each shot",
+          "rows": [
+            ["Coilgun", "{coilgun.energy_per_shot}"],
+            ["Railgun", "{railgun.energy_per_shot}"]
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Attachments"
+        },
+        {
+          "type": "paragraph",
+          "text": "A gun table puts iron sights, a scope, a flashlight or a laser on a gun. Press `{key.gun_menu}` while you hold the gun to switch them on and off."
         },
         {
           "type": "items",
-          "title": "Weapons & Attachments",
-          "items": [
-            {"id": "coilgun"},
-            {"id": "railgun"},
-            {"id": "tungsten_sabot"},
-            {"id": "gun_table"},
-            {"id": "scope"},
-            {"id": "laser_sight"}
-          ]
+          "title": "Guns and attachments",
+          "items": ["coilgun", "railgun", "tungsten_sabot", "gun_table", "scope", "laser_sight"]
         },
         {
           "type": "related",

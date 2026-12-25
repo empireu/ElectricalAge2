@@ -1,131 +1,195 @@
 package org.eln2.mc
 
+import net.minecraft.resources.ResourceLocation
+import net.minecraft.server.packs.PackResources
+import net.minecraft.server.packs.resources.Resource
+import net.minecraft.server.packs.resources.ResourceManager
 import org.eln2.mc.client.handbook.Handbook3DScenes
 import org.eln2.mc.client.handbook.HandbookBlock
 import org.eln2.mc.client.handbook.HandbookDiagrams
+import org.eln2.mc.client.handbook.HandbookPage
 import org.eln2.mc.client.handbook.HandbookRepository
-import org.eln2.mc.client.handbook.HandbookSpecs
+import org.eln2.mc.client.handbook.HandbookValues
 import org.eln2.mc.client.handbook.InlineSpan
 import org.eln2.mc.client.handbook.InlineTextParser
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import java.util.Optional
+import java.util.function.Predicate
+import java.util.stream.Stream
 
 class HandbookTests {
+    private val document = HandbookRepository.reloadFromClasspath()
+
+    private fun textsOf(page: HandbookPage) =
+        listOf(page.title, page.summary) + page.blocks.flatMap(HandbookRepository::textsOf)
+
     @Test
-    fun `loads handbook document with valid links and bindings`() {
-        val document = HandbookRepository.reloadFromClasspath("en_us")
+    fun `pages are complete and unique`() {
+        val pages = document.allPages
 
-        assertTrue(document.sections.size >= 16, "Expected at least 16 sections")
-        assertTrue(document.allPages.size >= 50, "Expected at least 50 pages")
-
-        val seenPageIds = HashSet<String>()
-
-        for (page in document.allPages) {
-            assertTrue(seenPageIds.add(page.id), "Duplicate page id: ${page.id}")
-            assertFalse(page.title.isBlank(), "Blank title on ${page.id}")
-            assertFalse(page.summary.isBlank(), "Blank summary on ${page.id}")
-            assertTrue(page.blocks.isNotEmpty(), "Page ${page.id} has no blocks")
-
-            for (block in page.blocks) {
-                when (block) {
-                    is HandbookBlock.SpecTableRef -> {
-                        assertTrue(
-                            HandbookSpecs.hasSpecTable(block.id),
-                            "Page ${page.id} references missing spec table '${block.id}'"
-                        )
-                    }
-                    is HandbookBlock.ModelFigureRef -> {
-                        if (!block.id.startsWith("item:")) {
-                            assertTrue(
-                                Handbook3DScenes.hasNamedScene(block.id),
-                                "Page ${page.id} references missing 3D scene '${block.id}'"
-                            )
-                        }
-                    }
-                    is HandbookBlock.SchematicFigureRef -> {
-                        assertTrue(
-                            HandbookDiagrams.hasSchematic(block.id),
-                            "Page ${page.id} references missing schematic '${block.id}'"
-                        )
-                    }
-                    is HandbookBlock.PlotFigureRef -> {
-                        assertTrue(
-                            HandbookDiagrams.hasPlot(block.id),
-                            "Page ${page.id} references missing plot '${block.id}'"
-                        )
-                    }
-                    is HandbookBlock.RelatedLinks -> {
-                        for (target in block.pageIds) {
-                            assertNotNull(
-                                document.pagesById[target],
-                                "Page ${page.id} has broken related link '$target'"
-                            )
-                        }
-                    }
-                    is HandbookBlock.Paragraph -> validateInlineLinks(page.id, block.text, document.pagesById.keys)
-                    is HandbookBlock.Callout -> validateInlineLinks(page.id, block.text, document.pagesById.keys)
-                    is HandbookBlock.Steps -> {
-                        for (step in block.items) {
-                            validateInlineLinks(page.id, step, document.pagesById.keys)
-                        }
-                    }
-                    is HandbookBlock.Bullets -> {
-                        for (bullet in block.items) {
-                            validateInlineLinks(page.id, bullet, document.pagesById.keys)
-                        }
-                    }
-                    is HandbookBlock.Subheading -> Unit
-                    is HandbookBlock.ItemRow -> Unit
-                }
-            }
-        }
+        assertTrue(pages.size >= 50, "There are only ${pages.size} pages")
+        assertEquals(pages.size, pages.distinctBy { it.id }.size, "Some pages have the same id")
+        assertEquals(emptyList<String>(), pages.filter { it.summary.isBlank() || it.blocks.isEmpty() }.map { it.id })
     }
 
     @Test
-    fun `search finds key machines and concepts`() {
-        HandbookRepository.reloadFromClasspath("en_us")
+    fun `links lead to pages`() {
+        val broken = document.allPages.flatMap { page ->
+            val inlineTargets = textsOf(page)
+                .flatMap(InlineTextParser::parse)
+                .filterIsInstance<InlineSpan.Link>()
+                .map { it.pageId }
 
+            val relatedTargets = page.blocks.filterIsInstance<HandbookBlock.RelatedLinks>().flatMap { it.pageIds }
+
+            (inlineTargets + relatedTargets)
+                .filter { it !in document.pagesById || it == page.id }
+                .map { "${page.id} -> $it" }
+        }
+
+        assertEquals(emptyList<String>(), broken)
+    }
+
+    @Test
+    fun `every figure exists and is used`() {
+        val blocks = document.allPages.flatMap { it.blocks }
+
+        assertEquals(
+            Handbook3DScenes.sceneIds,
+            blocks.filterIsInstance<HandbookBlock.ModelFigureRef>().map { it.id }.toSet()
+        )
+        assertEquals(
+            HandbookDiagrams.schematicIds,
+            blocks.filterIsInstance<HandbookBlock.SchematicFigureRef>().map { it.id }.toSet()
+        )
+        assertEquals(
+            HandbookDiagrams.plotIds,
+            blocks.filterIsInstance<HandbookBlock.PlotFigureRef>().map { it.id }.toSet()
+        )
+    }
+
+    @Test
+    fun `every value exists and is used`() {
+        val placeholders = document.allPages.flatMap(::textsOf).flatMap(HandbookValues::placeholdersIn).toSet()
+
+        assertEquals(emptyList<String>(), placeholders.filter { !HandbookValues.isKnown(it) })
+        assertEquals(emptySet<String>(), HandbookValues.keys - placeholders)
+    }
+
+    @Test
+    fun `search finds machines and ideas`() {
         val queries = mapOf(
             "boiler" to "pressure_boiler",
             "pumpjack" to "oil_and_gas_prospecting",
             "railgun" to "guns_and_attachments",
             "pid" to "controllers_and_math",
             "diamond" to "diamond_press",
-            "fractionating" to "fractionating_column"
+            "fractionating" to "fractionating_column",
+            "  Steam   TURBINE " to "steam_turbine"
         )
 
         for ((query, expectedPageId) in queries) {
-            val results = HandbookRepository.search(query)
-            assertTrue(results.isNotEmpty(), "Expected search results for '$query'")
-            assertTrue(
-                results.take(3).any { it.id == expectedPageId },
-                "Expected '$expectedPageId' in top 3 results for '$query', got ${results.take(3).map { it.id }}"
-            )
+            val results = HandbookRepository.search(query).take(3).map { it.id }
+
+            assertTrue(expectedPageId in results, "Searching for '$query' finds $results")
         }
+
+        assertEquals(document.allPages, HandbookRepository.search("  "))
+        assertEquals(emptyList<HandbookPage>(), HandbookRepository.search("zzzz"))
     }
 
     @Test
     fun `inline parser handles bold code and links`() {
-        val spans = InlineTextParser.parse("Wire **240 V** to `Left (+)` and see [Pressure Boiler](pressure_boiler).")
+        val text = "Wire **240 V** to `Left (+)` and see [Pressure Boiler](pressure_boiler)."
+        val spans = InlineTextParser.parse(text)
 
         assertEquals(7, spans.size)
         assertEquals(InlineSpan.Bold("240 V"), spans[1])
         assertEquals(InlineSpan.Code("Left (+)"), spans[3])
         assertEquals(InlineSpan.Link("Pressure Boiler", "pressure_boiler"), spans[5])
-        assertEquals("Wire 240 V to Left (+) and see Pressure Boiler.", InlineTextParser.stripMarkup("Wire **240 V** to `Left (+)` and see [Pressure Boiler](pressure_boiler)."))
+        assertEquals("Wire 240 V to Left (+) and see Pressure Boiler.", InlineTextParser.stripMarkup(text))
     }
 
-    private fun validateInlineLinks(pageId: String, text: String, validPageIds: Set<String>) {
-        for (span in InlineTextParser.parse(text)) {
-            if (span is InlineSpan.Link) {
-                assertTrue(
-                    span.pageId in validPageIds,
-                    "Page '$pageId' has broken inline link '[${span.label}](${span.pageId})'"
-                )
+    @Test
+    fun `inline parser keeps unfinished markup as text`() {
+        val text = "2 ** 3, a [bracket] and a ` tick"
+
+        assertEquals(listOf(InlineSpan.Plain(text)), InlineTextParser.parse(text))
+    }
+
+    private class FakeResourceManager(private val files: Map<String, String>) : ResourceManager {
+        override fun getResource(pLocation: ResourceLocation): Optional<Resource> {
+            val text = files[pLocation.path]
+                ?: return Optional.empty()
+
+            return Optional.of(Resource(null) { text.byteInputStream() })
+        }
+
+        override fun getNamespaces() = setOf(MODID)
+
+        override fun getResourceStack(pLocation: ResourceLocation): List<Resource> = emptyList()
+
+        override fun listResources(
+            pPath: String,
+            pFilter: Predicate<ResourceLocation>
+        ): Map<ResourceLocation, Resource> = emptyMap()
+
+        override fun listResourceStacks(
+            pPath: String,
+            pFilter: Predicate<ResourceLocation>
+        ): Map<ResourceLocation, List<Resource>> = emptyMap()
+
+        override fun listPacks(): Stream<PackResources> = Stream.empty()
+    }
+
+    @Test
+    fun `translated handbook is used`() {
+        val section = """
+            {
+                "id": "start",
+                "title": "Anfang",
+                "pages": [
+                    {
+                        "id": "welcome",
+                        "title": "Willkommen",
+                        "summary": "Hallo.",
+                        "blocks": [{ "type": "paragraph", "text": "Hallo." }]
+                    }
+                ]
             }
+        """
+
+        val resourceManager = FakeResourceManager(
+            mapOf(
+                "handbook/de_de/manifest.json" to """{ "title": "Handbuch", "sections": ["start.json"] }""",
+                "handbook/de_de/start.json" to section
+            )
+        )
+
+        assertEquals("Handbuch", HandbookRepository.loadBestDocument(resourceManager, "de_de").title)
+        assertEquals(document, HandbookRepository.loadBestDocument(resourceManager, "fr_fr"))
+    }
+
+    @Test
+    fun `broken handbook falls back to the built-in one`() {
+        val brokenManifests = listOf(
+            "{",
+            "[]",
+            "{}",
+            """{ "title": "Handbuch", "sections": ["missing.json"] }"""
+        )
+
+        for (manifest in brokenManifests) {
+            val resourceManager = FakeResourceManager(
+                mapOf(
+                    "handbook/de_de/manifest.json" to manifest,
+                    "handbook/en_us/manifest.json" to manifest
+                )
+            )
+
+            assertEquals(document, HandbookRepository.loadBestDocument(resourceManager, "de_de"), manifest)
         }
     }
 }

@@ -109,6 +109,7 @@ object Showcase {
     private const val WORLD_NAME = "showcase"
     private const val SCENE_SPACING = 64
     private const val TICKS_AFTER_BUILDING = 10
+    private const val FRAMES_PER_SHOT = 2
     private const val MAX_TICKS = 20 * 60 * 5
     private const val EYE_HEIGHT = 1.62
     private const val FIELD_OF_VIEW = 50
@@ -127,6 +128,7 @@ object Showcase {
     private var state = State.Title
     private var totalTicks = 0
     private var ticksUntilShot = 0
+    private var framesOfShot = 0
     private var sceneIndex = 0
     private var shotIndex = 0
 
@@ -153,6 +155,14 @@ object Showcase {
         }
 
         serverUpdate?.invoke()
+    }
+
+    @SubscribeEvent
+    @JvmStatic
+    fun onRenderTick(event: TickEvent.RenderTickEvent) {
+        if (selection != null && event.phase == TickEvent.Phase.END) {
+            framesOfShot++
+        }
     }
 
     @SubscribeEvent
@@ -203,7 +213,7 @@ object Showcase {
             }
 
             State.Shooting -> {
-                if (ticksUntilShot-- <= 0) {
+                if (ticksUntilShot-- <= 0 && framesOfShot >= FRAMES_PER_SHOT) {
                     takeShot(minecraft)
                 }
             }
@@ -323,6 +333,7 @@ object Showcase {
         }
 
         ticksUntilShot = shot.delay
+        framesOfShot = 0
         state = State.Shooting
     }
 

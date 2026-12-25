@@ -1,14 +1,12 @@
 {
   "id": "oil",
-  "title": "Oil, Gas & Refining",
-  "subtitle": "Drilling, fractionating columns, diesel engines, and steam cracking",
+  "title": "Oil and Gas",
   "icon": "pumpjack",
   "pages": [
     {
       "id": "oil_and_gas_prospecting",
-      "title": "Pumpjack, Gas Wellhead & Flare",
-      "subtitle": "Find underground reservoirs, drill with casings, and handle excess gas",
-      "summary": "Locate dark oil seeps and pale gas seeps, drill down with Well Casings, pump crude oil and methane, and burn spare gas in a Flare Stack.",
+      "title": "Finding and Drilling",
+      "summary": "Patches on the ground show where to drill. A pumpjack brings up oil, and a gas wellhead brings up methane.",
       "icon": "pumpjack",
       "items": [
         "pumpjack",
@@ -20,106 +18,153 @@
         "gas_seep",
         "gas_bearing_rock"
       ],
-      "keywords": ["oil", "crude", "methane", "pumpjack", "wellhead", "casing", "seep", "flare", "drilling"],
+      "keywords": ["oil", "crude", "methane", "pumpjack", "wellhead", "casing", "seep", "flare", "drilling", "gas"],
       "blocks": [
         {
-          "type": "paragraph",
-          "text": "Explore the surface for stained patches of ground. **Dark, oily patches** mark underground **Oil-Bearing Rock**; **pale, cracked patches** mark pressurized **Gas-Bearing Rock**."
+          "type": "bullets",
+          "items": [
+            "**Dark, oily patches** on the ground lie above oil. Put a pumpjack there.",
+            "**Pale, cracked patches** lie above natural gas. Put a gas wellhead there."
+          ]
+        },
+        {
+          "type": "steps",
+          "title": "Drill a well",
+          "items": [
+            "Use well casings on the machine. It needs one for each block that it drills.",
+            "Turn its shaft. Drilling needs {pumpjack.drilling_torque} of torque.",
+            "When it reaches the rock that holds the oil or the gas, connect your pipes."
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Pumpjack"
         },
         {
           "type": "model",
           "id": "pumpjack",
-          "caption": "Pumpjack. Drive the side shaft, feed Well Casings while drilling, then collect Crude Oil and Methane at the wellhead."
+          "caption": "The well is under the horse head, at the back."
         },
         {
-          "type": "steps",
-          "title": "Drilling an Oil or Gas Well",
-          "items": [
-            "Place a **Pumpjack** over an oil seep, or a **Gas Wellhead** over a gas seep (the Gas Wellhead drill shaft is on its **Front**, and methane exits its horizontal **Left** and **Right** sides).",
-            "Connect a strong shaft (needs `60 N m` drilling torque) to spin the drill bit.",
-            "Load **Well Casings** into the machine (one casing for every block down to the reservoir rock).",
-            "Once the drill reaches Oil-Bearing Rock, keep turning the Pumpjack to draw Crude Oil and Methane. A Gas Wellhead flows Methane by itself under reservoir pressure once drilled."
+          "type": "ports",
+          "machine": "pumpjack",
+          "ports": [
+            { "sides": ["left", "right"], "kind": "shaft", "text": "Either side, at the front" },
+            { "sides": ["right"], "kind": "fluid", "text": "Methane, at the wellhead in the back" },
+            { "sides": ["back", "left"], "kind": "fluid", "text": "Crude oil, at the wellhead in the back" }
           ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Every {pumpjack.turns_per_stroke} turns of the shaft bring up {pumpjack.oil_per_stroke} of crude oil and {pumpjack.gas_per_stroke} of methane. The load goes up and down with each stroke, so a [flywheel](flywheels) helps."
         },
         {
           "type": "callout",
           "kind": "caution",
-          "title": "Pumpjack Stops When Methane Backs Up",
-          "text": "Every stroke of a Pumpjack brings up Methane out the **right side** of the wellhead alongside Crude Oil. If nothing takes the methane, the pump stops. Pipe it to a [Fuel Burner](burners), tank, or **Flare Stack**."
+          "title": "The methane has to go somewhere",
+          "text": "A pumpjack stops when its methane has nowhere to go. Burn it in a [Fuel Burner](burners), store it, or lead it to a flare stack."
+        },
+        {
+          "type": "subheading",
+          "text": "Gas wellhead"
         },
         {
           "type": "model",
           "id": "gas_wellhead",
-          "caption": "Gas Wellhead. Drive the Front shaft while drilling down; afterwards natural pressure pushes Methane out the horizontal Left and Right sides automatically."
+          "caption": "It only needs the shaft for drilling."
+        },
+        {
+          "type": "ports",
+          "machine": "gas_wellhead",
+          "ports": [
+            { "sides": ["back"], "kind": "shaft", "text": "Drill" },
+            { "sides": ["left", "right"], "kind": "fluid", "text": "Methane" }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The gas comes up by itself, at first with up to {gas_wellhead.max_flow}. The more gas is left in the rock, the faster it flows."
+        },
+        {
+          "type": "subheading",
+          "text": "Flare stack"
         },
         {
           "type": "model",
           "id": "flare_stack",
-          "caption": "Flare Stack. Burns off unwanted methane or refinery gas so upstream machines do not stall."
+          "caption": "Pipes connect to its foot."
         },
         {
-          "type": "specs",
-          "id": "oil_drilling",
-          "title": "Drilling & Flare Stack Specs"
+          "type": "paragraph",
+          "text": "A flare stack burns any gas that nobody needs. Don't stand near the flame."
         },
         {
           "type": "related",
-          "pages": ["fractionating_column", "diesel_engine", "steam_cracker"]
+          "pages": ["fractionating_column", "steam_cracker", "flywheels", "pipes_and_tanks"]
         }
       ]
     },
     {
       "id": "fractionating_column",
       "title": "Fractionating Column",
-      "subtitle": "Split crude oil into every cut continuously without manual tuning",
-      "summary": "Stack a Base, 0 to 8 Trays (3 or more for all crude cuts), and a Condenser. Heat the base with a Fuel Burner, cool the top with a Cooling Fan, and collect every oil cut.",
+      "summary": "Splits crude oil into gas, naphtha, kerosene, diesel, lubricating oil and bitumen, all at once.",
       "icon": "fractionating_tray",
-      "items": [
-        "fractionating_base",
-        "fractionating_tray",
-        "fractionating_condenser"
-      ],
-      "keywords": ["fractionator", "fractionating", "column", "tray", "condenser", "crude", "diesel", "naphtha", "kerosene", "bitumen", "lube"],
+      "items": ["fractionating_base", "fractionating_tray", "fractionating_condenser"],
+      "keywords": ["fractionator", "column", "tray", "condenser", "crude", "diesel", "naphtha", "kerosene", "bitumen", "lubricating", "refinery"],
       "blocks": [
         {
           "type": "paragraph",
-          "text": "A **Fractionating Column** separates crude oil into every cut continuously in a single vertical tower, without separate distillation pots or a PID regulator."
+          "text": "It is hot at the bottom and cool at the top. Vapor rises through the trays and condenses at the height where the temperature fits. You need no controller, only heat and cooling."
         },
         {
           "type": "model",
           "id": "fractionating_column",
-          "caption": "5-block Fractionating Column: Base, 3 Trays, and Condenser, heated below and fan-cooled on top."
-        },
-        {
-          "type": "schematic",
-          "id": "oil_fractionation",
-          "caption": "Petroleum refinery flow from Pumpjack through the Fractionating Column to Diesel, Asphalt, Plastics, and Flare."
+          "caption": "A base, three trays and a condenser. A burner heats the base, and a fan cools the top."
         },
         {
           "type": "steps",
-          "title": "Building a Working Column",
+          "title": "Build it",
           "items": [
-            "Place a **Fractionating Column Base** at the bottom and attach a [Fuel Burner](burners) directly to its side.",
-            "Stack **0 to 8 Trays** directly on top of the base (`trays + 1` cuts total). Use at least **3 Trays** to collect all middle crude cuts, or up to `8 Trays` for finer cuts and higher throughput.",
-            "Cap the tower with a **Fractionating Column Condenser** and aim a [Cooling Fan](cooling_and_radiators) at it.",
-            "Pipe Crude Oil into the Base, collect heavy **Bitumen** at the Base, middle cuts (**Lube Oil**, **Diesel**, **Kerosene**) from the Trays, **Naphtha** from the Condenser side, and **Gas** from the Condenser top."
+            "Place the base and put a [Fuel Burner](burners) against one of its sides.",
+            "Stack at least 3 trays on it. More trays, up to {column.max_trays}, make cleaner products and more of them.",
+            "Put the condenser on top and point a [Cooling Fan](cooling_and_radiators) at it.",
+            "Lead crude oil into the base, and put a pipe on every part."
+          ]
+        },
+        {
+          "type": "table",
+          "title": "What comes out",
+          "rows": [
+            ["Top of the condenser", "Petroleum gas"],
+            ["Sides of the condenser", "Naphtha"],
+            ["Trays, from top to bottom", "Kerosene, diesel, lubricating oil"],
+            ["Base", "Bitumen"]
           ]
         },
         {
           "type": "callout",
           "kind": "caution",
-          "title": "Always Pipe Gas Out the Top",
-          "text": "Light petroleum gas collects at the very top of the Condenser. If nothing drains it, the entire column stalls. Send it to a [Steam Cracker](steam_cracker), a [Fuel Burner](burners), or a [Flare Stack](oil_and_gas_prospecting)."
+          "title": "Lead the gas away",
+          "text": "When the gas at the top has nowhere to go, the whole column stops. The same happens when one of the products is full. Look at the column to see which one."
         },
         {
           "type": "plot",
           "id": "crude_boiling_ladder",
-          "caption": "Boiling points of crude oil refinery cuts."
+          "caption": "Boiling points of the products. The higher one of them is, the lower in the column it comes out."
         },
         {
-          "type": "specs",
-          "id": "fractionating_column",
-          "title": "Fractionating Column Specs"
+          "type": "schematic",
+          "id": "oil_fractionation",
+          "caption": "Where the products go."
+        },
+        {
+          "type": "table",
+          "title": "Ratings",
+          "rows": [
+            ["Tank of the base", "{column.base_tank}"],
+            ["Tank of each product", "{column.product_tank}"],
+            ["Base melts at", "{column.breakdown_temperature}"]
+          ]
         },
         {
           "type": "related",
@@ -129,86 +174,117 @@
     },
     {
       "id": "diesel_engine",
-      "title": "Diesel Engine & Asphalt Roads",
-      "subtitle": "40-44 kW diesel power and asphalt roads",
-      "summary": "Crank-started 40-44 kW Diesel Engine tuned to pair directly with an Alternator at 1000 RPM, plus Asphalt crafted from bitumen.",
+      "title": "Diesel Engine and Asphalt",
+      "summary": "Runs an alternator with 40 kW, or anything else with a shaft.",
       "icon": "diesel_engine",
       "items": ["diesel_engine", "asphalt", "marked_asphalt"],
-      "keywords": ["diesel", "engine", "40kw", "crank", "start", "governor", "asphalt", "bitumen", "road"],
+      "keywords": ["diesel", "engine", "40kw", "crank", "start", "governor", "asphalt", "bitumen", "road", "throttle"],
       "blocks": [
-        {
-          "type": "paragraph",
-          "text": "The **Diesel Engine** delivers `40-44 kW` of steady shaft power on diesel fuel. Pair it directly with an [Alternator](motors_and_alternator) to power mid-game and remote builds."
-        },
         {
           "type": "model",
           "id": "diesel_engine",
-          "caption": "Diesel Engine ports: Back shaft only, rear fuel inlet block, Left thermal coolant port, Right 0-100 V throttle signal."
+          "caption": "The flywheel and the shaft are at the front."
+        },
+        {
+          "type": "ports",
+          "machine": "diesel_engine",
+          "ports": [
+            { "sides": ["front"], "kind": "shaft", "text": "Shaft" },
+            { "sides": ["left"], "kind": "heat", "text": "For radiators" },
+            { "sides": ["right"], "kind": "signal", "text": "Throttle. Fully open without a signal" },
+            { "sides": ["back"], "kind": "fluid", "text": "Diesel" }
+          ]
         },
         {
           "type": "steps",
-          "title": "Starting and Cooling a Diesel Engine",
+          "title": "Start it",
           "items": [
-            "Pipe **Diesel** into the rear fluid port.",
-            "Attach [Radiators](cooling_and_radiators) (and a [Cooling Fan](cooling_and_radiators) for sustained full load) to the **left** coolant port.",
-            "Leave the **right** throttle signal open for full power, or wire a `0-100 V` [signal](signal_basics) to throttle it smoothly.",
-            "Spin the **Back** shaft above `115 RPM` with a [Hand Crank](hand_crank_and_renewables) or starter motor. The engine catches and governs itself near `1000 RPM`."
+            "Fill it with diesel, and put [radiators](cooling_and_radiators) on the left. Under full load it needs a fan as well.",
+            "Turn its shaft faster than {diesel.ignition_speed}, by hand with a [Hand Crank](hand_crank_and_renewables) or with a motor.",
+            "The engine takes over and stays near {diesel.governed_speed}. This is what an [alternator](motors_and_alternator) needs."
           ]
         },
         {
           "type": "plot",
           "id": "diesel_engine_curve",
-          "caption": "Diesel Engine torque and power vs RPM, showing cranking speed and the 1000 RPM governor."
+          "caption": "The governor closes the throttle above {diesel.governed_speed}, so the engine never races away."
         },
         {
-          "type": "specs",
-          "id": "diesel_engine",
-          "title": "Diesel Engine Ratings"
+          "type": "table",
+          "title": "Ratings",
+          "rows": [
+            ["Highest torque", "{diesel.max_torque}", "At {diesel.max_torque_speed}"],
+            ["Idles at", "{diesel.idle_speed}"],
+            ["Loses power from", "{diesel.derating_temperature}", "And stops at {diesel.shutdown_temperature}"],
+            ["Breaks at", "{diesel.breakdown_temperature}"],
+            ["Tank", "{diesel.tank}"]
+          ]
         },
         {
           "type": "subheading",
-          "text": "Using Leftover Bitumen"
+          "text": "Asphalt"
         },
         {
           "type": "paragraph",
-          "text": "Mix leftover **Bitumen** from the bottom of your refinery column with sand and gravel to pave **Asphalt** and **Marked Asphalt** roads. Both your boots and your [Buggy / Armored Car](vehicle_operation) move much faster on asphalt."
+          "text": "Bitumen, sand and gravel make asphalt, and white dye makes the markings. You walk and drive faster on it."
         },
         {
           "type": "related",
-          "pages": ["fractionating_column", "motors_and_alternator", "vehicle_operation", "steam_overview"]
+          "pages": ["fractionating_column", "motors_and_alternator", "cooling_and_radiators", "vehicle_operation"]
         }
       ]
     },
     {
       "id": "steam_cracker",
-      "title": "Steam Cracker & Petrochemicals",
-      "subtitle": "Crack oil gases into ethylene, butadiene, polyethylene, and synthetic rubber",
-      "summary": "Heats hydrocarbon feedstocks with steam at ~830 C to produce ethylene, butadiene, and syngas for modern plastics and synthetic rubber.",
+      "title": "Steam Cracker",
+      "summary": "Splits oil products with steam at {830 C} into the gases that plastics are made of.",
       "icon": "steam_cracker",
       "items": ["steam_cracker"],
-      "keywords": ["cracker", "steam cracker", "ethylene", "butadiene", "polyethylene", "synthetic rubber", "syngas"],
+      "keywords": ["cracker", "steam", "ethylene", "butadiene", "polyethylene", "synthetic", "rubber", "hydrogen", "plastic"],
       "blocks": [
-        {
-          "type": "paragraph",
-          "text": "Once your refinery is running, the **Steam Cracker** turns oil fractions and steam into modern petrochemical building blocks at roughly `830 C`."
-        },
         {
           "type": "model",
           "id": "steam_cracker",
-          "caption": "Steam Cracker. Pipe Steam and hydrocarbon feed into the Facing side, collect the two cracked products from the counter-clockwise and clockwise sides (top has no fluid port), and heat it with Fuel Burners."
+          "caption": "The coil inside glows while it works."
         },
         {
-          "type": "bullets",
-          "items": [
-            "**Petroleum Gas + Steam (produces Ethylene and Hydrogen):** Feed Ethylene plus Oxygen into a [Stirred Reactor](stirred_reactor) to make **Polyethylene** for high-grade wire and capacitor insulation.",
-            "**Naphtha + Steam (produces Butadiene and Methane):** Feed Butadiene into a [Stirred Reactor](stirred_reactor) with **Rock Salt Dust** as a catalyst to produce **Synthetic Rubber** without tapping rubber trees.",
-            "**Methane + Steam (produces Hydrogen and Carbon Monoxide):** Industrial source of Hydrogen without running rows of electrolysis cells."
+          "type": "ports",
+          "machine": "steam_cracker",
+          "ports": [
+            { "sides": ["back"], "kind": "fluid", "text": "Feed and steam" },
+            { "sides": ["left"], "kind": "fluid", "text": "One product, at the upper block" },
+            { "sides": ["right"], "kind": "fluid", "text": "The other product, at the upper block" },
+            { "sides": ["left", "right"], "kind": "heat", "text": "Burners, at the lower block" }
           ]
         },
         {
-          "type": "specs",
-          "id": "steam_cracker",
-          "title": "Steam Cracker Specs"
+          "type": "table",
+          "title": "What it splits",
+          "rows": [
+            ["Petroleum gas", "Ethylene and hydrogen", "For polyethylene"],
+            ["Naphtha", "Butadiene and methane", "For synthetic rubber"],
+            ["Methane", "Hydrogen and carbon monoxide", "Much cheaper than [electrolysis](electrolysis)"]
+          ]
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Put a [Fuel Burner](burners) on the left or the right and set it to {830 C}. The range is narrow, from {1070 K} to {1130 K}.",
+            "Lead steam and the feed into the back. Normal steam from any boiled water is enough.",
+            "Lead both products away. If one of them is full, the cracker stops."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "A [Stirred Reactor](stirred_reactor) makes polyethylene from ethylene and a little oxygen. Butadiene becomes synthetic rubber there, with rock salt dust as the catalyst."
+        },
+        {
+          "type": "table",
+          "title": "Ratings",
+          "rows": [
+            ["Tank for each fluid", "{cracker.tank}"],
+            ["Breaks at", "{cracker.breakdown_temperature}"]
+          ]
         },
         {
           "type": "related",

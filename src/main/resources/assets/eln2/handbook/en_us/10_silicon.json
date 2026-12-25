@@ -1,108 +1,128 @@
 {
   "id": "silicon",
-  "title": "Silicon & Electronics",
-  "subtitle": "Semiconductor purification, crystal pulling, wafers, circuits, and MOSFETs",
+  "title": "Circuits and Silicon",
   "icon": "power_mosfet",
   "pages": [
     {
       "id": "silicon_pipeline",
       "title": "From Quartz to Power Modules",
-      "subtitle": "The complete semiconductor chain from arc-furnace silicon to MOSFETs",
-      "summary": "Purify metallurgical silicon via trichlorosilane gas distillation, grow polysilicon, pull single crystals, slice wafers, and fabricate MOSFETs.",
+      "summary": "Silicon has to be very pure before it can switch power. This page shows the whole way.",
       "icon": "silicon_boule",
-      "items": [],
-      "keywords": ["silicon", "semiconductor", "trichlorosilane", "polysilicon", "boule", "wafer", "mosfet", "hcl"],
+      "items": ["silicon", "polysilicon"],
+      "keywords": ["silicon", "semiconductor", "trichlorosilane", "polysilicon", "boule", "wafer", "mosfet", "hcl", "quartz"],
       "blocks": [
-        {
-          "type": "paragraph",
-          "text": "Raw silicon from an [Arc Furnace](arc_furnace) is far too impure for power electronics. Getting semiconductor-grade silicon takes a real chemical purification loop - and recycling **Hydrogen Chloride (HCl)** saves huge amounts of chlorine."
-        },
         {
           "type": "schematic",
           "id": "silicon_refinement",
-          "caption": "Silicon purification and fabrication pipeline. The HCl output from the CA Furnace feeds back to the Stirred Reactor."
+          "caption": "The hydrogen chloride goes around in a circle, so you need little new chlorine."
         },
         {
           "type": "steps",
-          "title": "The Six Stages of Silicon",
           "items": [
-            "Melt **Quartz + Coke** in the [Electric Arc Furnace](arc_furnace) for **Raw Silicon**.",
-            "Burn **Hydrogen + Chlorine** in a [Stirred Reactor](stirred_reactor) to make **HCl**, then react Raw Silicon with HCl to produce liquid **Crude Trichlorosilane**.",
-            "Distill Crude Trichlorosilane in [Distillation Modules](distillation_modules) to remove impurities.",
-            "Deposit **Polysilicon** in the [Controlled Atmosphere Furnace](controlled_atmosphere_furnace) from `1` Raw Silicon + Trichlorosilane + Hydrogen (pipe its returned HCl back to Step 2).",
-            "Load `8` Polysilicon + `1` **Phosphorus Dust** into the [Crystal Puller](crystal_puller) and hold `1687-1737 K` for `2 minutes` straight to grow a single **Silicon Boule**.",
-            "Slice the boule on a [Lathe](lathe) into `8` rough wafers with a diamond saw, then clean `4` rough wafers at a time with `20 mB` **Lye** in a [Stirred Reactor](stirred_reactor). Dope and pattern clean wafers into diodes, solar cells, and [Power MOSFETs](wafers_and_circuits)."
+            "Melt 4 quartz and 2 coke in an [Electric Arc Furnace](arc_furnace). The silicon is still too dirty.",
+            "Let hydrogen and chlorine from [Electrolysis](electrolysis) react in a [Stirred Reactor](stirred_reactor). They become hydrogen chloride.",
+            "In a second reactor, let the silicon react with this gas. It becomes crude trichlorosilane, which is a liquid.",
+            "[Distill](distillation_modules) the liquid. The gas that boils off first is pure trichlorosilane.",
+            "Grow polysilicon from this gas and hydrogen in a [Controlled Atmosphere Furnace](controlled_atmosphere_furnace).",
+            "Melt 8 polysilicon in a [Crystal Puller](crystal_puller) and pull one large crystal.",
+            "Saw the crystal into wafers and turn them into [electronics](wafers_and_circuits)."
           ]
         },
         {
           "type": "related",
-          "pages": ["controlled_atmosphere_furnace", "crystal_puller", "wafers_and_circuits", "arc_furnace"]
+          "pages": ["arc_furnace", "stirred_reactor", "controlled_atmosphere_furnace", "crystal_puller", "wafers_and_circuits"]
         }
       ]
     },
     {
       "id": "controlled_atmosphere_furnace",
       "title": "Controlled Atmosphere Furnace",
-      "subtitle": "Chemical vapor deposition of pure polysilicon and wafer oxidation",
-      "summary": "Electrically heated 8 kW gas-treating furnace that grows pure polysilicon from distilled trichlorosilane and returns reusable HCl.",
+      "summary": "Heats silicon in a gas of your choice and holds the temperature by itself.",
       "icon": "controlled_atmosphere_furnace",
       "items": ["controlled_atmosphere_furnace"],
       "keywords": ["controlled", "atmosphere", "furnace", "polysilicon", "trichlorosilane", "hcl", "oxidation", "doping"],
       "blocks": [
         {
-          "type": "paragraph",
-          "text": "The **Controlled Atmosphere Furnace** heats solids inside controlled gas mixtures at up to `8 kW`. Polysilicon deposition reacts `1` Silicon + `900 mB` Trichlorosilane + `900 mB` Hydrogen at `1300-1450 K` (`15 s`) into `2` Polysilicon + `2700 mB` HCl. It also handles wafer oxidation and doping."
-        },
-        {
           "type": "model",
           "id": "controlled_atmosphere_furnace",
-          "caption": "Controlled Atmosphere Furnace. Wire 240 V on Left (+) and Right (-), optional 0-100 V control signal on Front, and gas pipes for supply and HCl return."
+          "caption": "The window shows how hot it is inside."
+        },
+        {
+          "type": "ports",
+          "machine": "controlled_atmosphere_furnace",
+          "ports": [
+            { "sides": ["left"], "kind": "power", "text": "Plus" },
+            { "sides": ["right"], "kind": "power", "text": "Minus" },
+            { "sides": ["back"], "kind": "signal", "text": "Can switch it off" },
+            { "sides": ["front", "top", "bottom"], "kind": "fluid", "text": "Gases and items" }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "What it makes",
+          "rows": [
+            ["Silicon, trichlorosilane, hydrogen", "2 polysilicon", "And gives back hydrogen chloride"],
+            ["Wafer, oxygen", "Oxidized wafer", "For MOSFETs"],
+            ["Wafer, oxygen, borax dust", "Junction wafer", "For diodes and solar cells"],
+            ["Patterned wafer, oxygen, borax dust", "Doped wafer", "For MOSFETs"]
+          ]
         },
         {
           "type": "callout",
           "kind": "note",
-          "title": "Close the HCl Loop",
-          "text": "Growing polysilicon gives back **Hydrogen Chloride** gas. Pipe that exhaust straight back into your [Stirred Reactor](stirred_reactor) so you barely have to top up chlorine again."
+          "title": "Reuse the hydrogen chloride",
+          "text": "Lead it back into the [reactor](stirred_reactor) that makes the trichlorosilane."
         },
         {
-          "type": "specs",
-          "id": "controlled_atmosphere_furnace",
-          "title": "Controlled Atmosphere Furnace Specs"
+          "type": "table",
+          "title": "Ratings",
+          "rows": [
+            ["Heater", "{gas_furnace.power}", "At 240 V"],
+            ["Tank for each gas", "{gas_furnace.tank}"],
+            ["Highest voltage", "{load.max_voltage}"]
+          ]
         },
         {
           "type": "related",
-          "pages": ["silicon_pipeline", "crystal_puller", "stirred_reactor"]
+          "pages": ["silicon_pipeline", "stirred_reactor", "wafers_and_circuits"]
         }
       ]
     },
     {
       "id": "crystal_puller",
       "title": "Crystal Puller",
-      "subtitle": "Czochralski single-crystal silicon furnace requiring uninterrupted heat",
-      "summary": "Melts 8 Polysilicon + 1 Phosphorus Dust at 1687-1737 K for 2 minutes (12 kW rated heater, ~7 kW holding) to pull a Silicon Boule. Leaving the temperature window resets progress immediately.",
+      "summary": "Pulls one large crystal out of molten silicon in two minutes, if the power never fails.",
       "icon": "crystal_puller",
       "items": ["crystal_puller", "silicon_boule"],
       "keywords": ["crystal", "puller", "boule", "czochralski", "12kw", "7kw", "battery", "backup", "polysilicon", "phosphorus"],
       "blocks": [
         {
-          "type": "paragraph",
-          "text": "The **Crystal Puller** melts `8` Polysilicon with `1` **Phosphorus Dust** (consumed as dopant) using a `12 kW` heater (`~7 kW` to hold temperature) and slowly draws a single-crystal **Silicon Boule** upward while spinning it."
-        },
-        {
           "type": "model",
           "id": "crystal_puller",
-          "caption": "Crystal Puller. Wire 240 V to Left (+) and Right (-), with an optional 0-100 V control signal on Front."
+          "caption": "The crystal turns while it slowly comes out of the melt."
+        },
+        {
+          "type": "ports",
+          "machine": "crystal_puller",
+          "ports": [
+            { "sides": ["left"], "kind": "power", "text": "Plus" },
+            { "sides": ["right"], "kind": "power", "text": "Minus" },
+            { "sides": ["back"], "kind": "signal", "text": "Can switch it off" }
+          ]
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Put in 8 polysilicon and 1 phosphorus dust. An [arc furnace](arc_furnace) makes the dust from bone meal, sand and coke.",
+            "Give it `240 V`. It takes {puller.power} to melt the silicon, and about 7 kW to keep it liquid.",
+            "Wait two minutes."
+          ]
         },
         {
           "type": "callout",
           "kind": "warning",
-          "title": "Any Temperature Drop Resets the Pull",
-          "text": "The crucible must hold `1687-1737 K` continuously for `2 full minutes`. The moment temperature leaves that window, pull progress resets to zero and the crystal is lost. Keep a [Lead-Acid Battery](batteries_and_converters) bank or dedicated generator on its line."
-        },
-        {
-          "type": "specs",
-          "id": "crystal_puller",
-          "title": "Crystal Puller Specs"
+          "title": "Two seconds without power",
+          "text": "The melt must stay between {1687 K} and {1737 K}. When the power fails, it freezes after about two seconds, and the crystal is lost. A [battery](batteries_and_converters) next to the puller keeps it safe."
         },
         {
           "type": "related",
@@ -112,9 +132,8 @@
     },
     {
       "id": "wafers_and_circuits",
-      "title": "Wafers, Circuits & MOSFETs",
-      "subtitle": "From vacuum-tube control units to solid-state power modules",
-      "summary": "Build Primitive Circuits and Control Units for mid-game automation, then fabricate Silicon Wafers, Power MOSFETs, and Power Modules for endgame tech.",
+      "title": "Circuits, Wafers and MOSFETs",
+      "summary": "The first circuits use vacuum tubes. Later ones are made of silicon.",
       "icon": "power_module",
       "items": [
         "primitive_circuit",
@@ -135,49 +154,60 @@
         "power_module",
         "laser_diode"
       ],
-      "keywords": ["wafer", "circuit", "control unit", "mosfet", "power module", "photomask", "borax", "gold", "solar cell"],
+      "keywords": ["wafer", "circuit", "control", "unit", "mosfet", "power", "module", "photomask", "borax", "gold", "solar"],
       "blocks": [
         {
-          "type": "paragraph",
-          "text": "Electronics advance in two clear tiers: early **vacuum-tube circuits** for factory automation, and late **silicon power modules** for endgame motors, railguns, and transporters."
-        },
-        {
           "type": "subheading",
-          "text": "Tier 1: Primitive Circuits & Control Units"
+          "text": "Control units"
         },
         {
           "type": "paragraph",
-          "text": "Cure resin, paper, and copper in the [Autoclave](autoclave_and_plastics) to make circuit boards. Add a [Vacuum Tube](vacuum_and_filaments) and tin-lead **Solder** to assemble a **Primitive Circuit**, then build **Control Units** for automated machines like the [Assembler](assembler) and [PID Controller](controllers_and_math)."
+          "text": "Machines that run by themselves need a control unit. It is built around a primitive circuit, which needs a [vacuum tube](vacuum_and_filaments), solder and a circuit board from the [autoclave](autoclave_and_plastics)."
         },
         {
           "type": "subheading",
-          "text": "Tier 2: Silicon Wafers, MOSFETs & Power Modules"
+          "text": "Wafers"
         },
         {
           "type": "steps",
-          "title": "Wafer Fabrication Steps",
           "items": [
-            "Slice a [Silicon Boule](crystal_puller) on a [Lathe](lathe) with a diamond saw blade (`8` rough wafers per boule), then clean `4` rough wafers at a time with `20 mB` **Lye** in a [Stirred Reactor](stirred_reactor).",
-            "For **Diodes** and **Solar Cells**: dope clean wafers with **Borax** and **Oxygen** to create **Junction Wafers**.",
-            "For **Power MOSFETs**: oxidize a wafer in the [Controlled Atmosphere Furnace](controlled_atmosphere_furnace), print the circuit pattern with photoresist and a **Photomask**, dope with borax, and add gold contacts.",
-            "Package MOSFET dies into **Power Modules** for the [Variable-Speed Motor](motors_and_alternator), [Railgun](guns_and_attachments), [Exoskeleton](wearables), and [Transporter](tesla_coil_and_transporter)."
+            "Saw a crystal into 8 rough wafers, in a [Lathe](lathe) with a diamond saw blade.",
+            "Clean 4 of them at a time with lye in a [Stirred Reactor](stirred_reactor).",
+            "With borax and oxygen, a wafer becomes a **junction wafer** in a [Controlled Atmosphere Furnace](controlled_atmosphere_furnace). Diodes and solar cells are made of it."
           ]
         },
         {
-          "type": "items",
-          "title": "Electronic Milestones",
+          "type": "subheading",
+          "text": "MOSFETs"
+        },
+        {
+          "type": "steps",
           "items": [
-            {"id": "primitive_circuit"},
-            {"id": "control_unit"},
-            {"id": "silicon_wafer"},
-            {"id": "photomask"},
-            {"id": "power_mosfet"},
-            {"id": "power_module"}
+            "Oxidize a clean wafer in the same furnace.",
+            "Print the pattern on it with photoresist and a photomask.",
+            "Dope it with borax and oxygen, and add 2 gold nuggets.",
+            "Saw it into 8 dies and pack them into MOSFETs."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Power modules made of MOSFETs run the strongest machines, such as the [variable-speed motor](motors_and_alternator), the [railgun](guns_and_attachments), the [exoskeleton](wearables) and the [transporter](tesla_coil_and_transporter)."
+        },
+        {
+          "type": "items",
+          "title": "Milestones",
+          "items": [
+            "primitive_circuit",
+            "control_unit",
+            "silicon_wafer",
+            "photomask",
+            "power_mosfet",
+            "power_module"
           ]
         },
         {
           "type": "related",
-          "pages": ["crystal_puller", "controlled_atmosphere_furnace", "guns_and_attachments", "tesla_coil_and_transporter"]
+          "pages": ["silicon_pipeline", "vacuum_and_filaments", "autoclave_and_plastics", "assembler"]
         }
       ]
     }

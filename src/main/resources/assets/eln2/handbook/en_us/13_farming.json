@@ -1,47 +1,58 @@
 {
   "id": "farming",
   "title": "Farming",
-  "subtitle": "Chemical fertilizer, irrigated sprinklers, and rotary crop harvesters",
   "icon": "harvester",
   "pages": [
     {
       "id": "fertilizer_and_sprinkler",
-      "title": "Fertilizer Plant & Sprinkler",
-      "subtitle": "Irrigate 11x11 fields and grow crops three times faster",
-      "summary": "Make Fertilizer from hydrogen and dilute sulfuric acid at 4 kW, then feed water and fertilizer to Sprinklers for 3x crop growth.",
+      "title": "Sprinkler and Fertilizer",
+      "summary": "A sprinkler keeps a field wet. With fertilizer in it, plants grow three times as fast.",
       "icon": "sprinkler",
       "items": ["fertilizer_plant", "sprinkler", "fertilizer"],
-      "keywords": ["fertilizer", "sprinkler", "farm", "crop", "water", "11x11", "growth"],
+      "keywords": ["fertilizer", "sprinkler", "farm", "crop", "water", "11x11", "growth", "field"],
       "blocks": [
-        {
-          "type": "paragraph",
-          "text": "The **Fertilizer Plant** synthesizes **Fertilizer** from **Hydrogen**, **Dilute Sulfuric Acid**, and air (`4 kW` at `240 V`)."
-        },
-        {
-          "type": "model",
-          "id": "fertilizer_plant",
-          "caption": "Fertilizer Plant. Wire 240 V to Left (+) and Right (-), optional signal to Back, and pipe Hydrogen and Dilute Sulfuric Acid into the two rear fluid hatches."
-        },
         {
           "type": "subheading",
           "text": "Sprinkler"
         },
         {
-          "type": "paragraph",
-          "text": "Pipe water from a [Centrifugal Pump](centrifugal_pump) into the **sides or bottom** of a **Sprinkler** (the top face does not accept water) to keep an `11x11` field permanently hydrated. Load **Fertilizer** into the sprinkler to grow crops in range **three times faster**."
-        },
-        {
-          "type": "specs",
-          "id": "farming",
-          "title": "Farming Machinery Specs"
-        },
-        {
-          "type": "items",
-          "title": "Irrigation & Fertilizer",
+          "type": "steps",
           "items": [
-            {"id": "fertilizer_plant"},
-            {"id": "sprinkler"},
-            {"id": "fertilizer"}
+            "Place it in the middle of the field and connect a water pipe to a side or to the bottom. The top takes no water.",
+            "It waters {sprinkler.area} and also puts out fires.",
+            "Put fertilizer in by hand or with a hopper. Each one lasts for a minute."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "A [Centrifugal Pump](centrifugal_pump) brings the water."
+        },
+        {
+          "type": "subheading",
+          "text": "Fertilizer plant"
+        },
+        {
+          "type": "model",
+          "id": "fertilizer_plant",
+          "caption": "The two blocks at the back are the reactor. The pipes connect there."
+        },
+        {
+          "type": "ports",
+          "machine": "fertilizer_plant",
+          "ports": [
+            { "sides": ["left"], "kind": "power", "text": "Plus" },
+            { "sides": ["right"], "kind": "power", "text": "Minus" },
+            { "sides": ["front"], "kind": "signal", "text": "Limits the power" },
+            { "sides": ["back"], "kind": "fluid", "text": "Hydrogen and sulfuric acid, into the reactor" },
+            { "sides": ["right"], "kind": "items", "text": "Fertilizer comes out" }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Ratings",
+          "rows": [
+            ["{fertilizer.hydrogen} of hydrogen", "{fertilizer.count} fertilizer", "And {fertilizer.acid} of [sulfuric acid](lead_chamber)"],
+            ["Power", "{fertilizer.power}", "At 240 V"]
           ]
         },
         {
@@ -53,26 +64,36 @@
     {
       "id": "harvester",
       "title": "Harvester",
-      "subtitle": "Shaft-driven rotary boom that cuts and replants ripe crops automatically",
-      "summary": "Sweeps a 5.5-block circular field, harvests ripe crops, replants them automatically, and outputs the harvest on its right side.",
+      "summary": "Its boom goes around, cuts ripe crops and plants them again.",
       "icon": "harvester",
       "items": ["harvester"],
-      "keywords": ["harvester", "boom", "crops", "replant", "farm", "belt"],
+      "keywords": ["harvester", "boom", "crops", "replant", "farm", "belt", "melon", "pumpkin"],
       "blocks": [
-        {
-          "type": "paragraph",
-          "text": "Place a **Harvester** in the center of a circular crop field at the **same Y level** as the crops and spin its shaft. Its sweeping boom cuts every ripe crop within `5.5 blocks`, replants when seeds drop, buffers drops in `18` internal slots, and outputs out its **right side** onto a [Conveyor Belt](belts_and_elevators)."
-        },
         {
           "type": "model",
           "id": "harvester",
-          "caption": "Harvester. Sweeps crops at its own Y level and outputs harvested items on its right side."
+          "caption": "The boom needs free space all around."
         },
         {
-          "type": "callout",
-          "kind": "note",
-          "title": "Clearance and Irrigation",
-          "text": "Keep the air space directly above the crops free of solid blocks so the boom sweeps freely. Place a [Fertilizer-fed Sprinkler](fertilizer_and_sprinkler) underneath or beside the field for continuous automated harvests."
+          "type": "ports",
+          "machine": "harvester",
+          "ports": [
+            { "sides": ["front", "back"], "kind": "shaft", "text": "Turns the boom" },
+            { "sides": ["right"], "kind": "items", "text": "The harvest comes out" }
+          ]
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Place it in the middle of the field, on the same level as the crops.",
+            "Keep the space above the crops free.",
+            "Turn the shaft. One round takes {harvester.turns} turns.",
+            "Put a [belt](belts_and_elevators) or a chest on the right."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "It reaches {harvester.radius} and also harvests melons and pumpkins. A [sprinkler](fertilizer_and_sprinkler) next to it keeps the field wet."
         },
         {
           "type": "related",

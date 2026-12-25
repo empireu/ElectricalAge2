@@ -3,7 +3,7 @@ package org.eln2.mc.client.handbook
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
 import dev.engine_room.flywheel.lib.model.baked.PartialModel
-import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.block.Block
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.common.content.PumpjackLinkage
 import org.eln2.mc.common.content.modules.Eln2HeatGenerators
@@ -59,7 +59,12 @@ object Handbook3DScenes {
         worldX: Float = 0.0f,
         worldY: Float = 0.0f,
         worldZ: Float = 0.0f
-    ) = Handbook3DPart.PartialModelPart(x, y, z, model, scale, yaw, translucent, r, g, b, animation, worldX, worldY, worldZ)
+    ) = Handbook3DPart.PartialModelPart(
+        x, y, z, model, scale, yaw, translucent, r, g, b, animation, worldX, worldY, worldZ
+    )
+
+    private fun block(x: Float, y: Float, z: Float, yaw: Float = 0.0f, block: () -> Block) =
+        Handbook3DPart.BlockModelPart(x, y, z, { block().defaultBlockState() }, yawDegrees = yaw)
 
     private val scenes: Map<String, () -> Handbook3DScene> = mapOf(
         "steam_turbine" to {
@@ -75,17 +80,27 @@ object Handbook3DScenes {
                     )
                 ),
                 callouts = listOf(
-                    HandbookPortCallout(-1.0f, 1.5f, -0.5f, HandbookDomain.Kinetic, "Shaft L", "Left shaft end (connect an alternator)", FACE_LEFT),
-                    HandbookPortCallout(3.0f, 1.5f, -0.5f, HandbookDomain.Kinetic, "Shaft R", "Right shaft end (connect second alternator)", FACE_RIGHT),
-                    HandbookPortCallout(-1.0f, 0.5f, -0.5f, HandbookDomain.Fluid, "Steam In", "High-pressure steam inlet at left bottom", FACE_LEFT),
-                    HandbookPortCallout(3.0f, 0.5f, -0.5f, HandbookDomain.Fluid, "Exhaust Out", "Drains return water and uncondensed steam", FACE_RIGHT),
-                    HandbookPortCallout(1.5f, 0.5f, 1.0f, HandbookDomain.Fluid, "Coolant In", "Separate cold water supply pipe at front", FACE_FRONT),
-                    HandbookPortCallout(1.0f, 0.5f, -2.0f, HandbookDomain.Thermal, "Heat Out", "Two rear copper ports for radiators", FACE_BACK)
+                    HandbookPortCallout(
+                        -1.0f, 1.5f, -0.5f, HandbookDomain.Kinetic, "Shaft", "Turns an alternator", FACE_LEFT
+                    ),
+                    HandbookPortCallout(
+                        3.0f, 1.5f, -0.5f, HandbookDomain.Kinetic, "Shaft", "Turns a second alternator", FACE_RIGHT
+                    ),
+                    HandbookPortCallout(
+                        -1.0f, 0.5f, -0.5f, HandbookDomain.Fluid, "Steam in", "High-pressure steam", FACE_LEFT
+                    ),
+                    HandbookPortCallout(
+                        3.0f, 0.5f, -0.5f, HandbookDomain.Fluid, "Water out", "Water and leftover steam", FACE_RIGHT
+                    ),
+                    HandbookPortCallout(
+                        1.5f, 0.5f, 1.0f, HandbookDomain.Fluid, "Cooling water", "Evaporates in the turbine", FACE_FRONT
+                    ),
+                    HandbookPortCallout(
+                        1.0f, 0.5f, -2.0f, HandbookDomain.Thermal, "Heat out", "Two ports for radiators", FACE_BACK
+                    )
                 ),
-                center = Vector3f(1.0f, 1.3f, -0.5f),
                 defaultYaw = -32.0f,
                 defaultPitch = 24.0f,
-                defaultScale = 26.0f,
                 height = 160
             )
         },
@@ -94,32 +109,59 @@ object Handbook3DScenes {
             Handbook3DScene(
                 parts = listOf(
                     partial({ FlwModels.PRESSURE_BOILER_BODY }, x = -1.0f, z = -3.0f, scale = 2.0f),
-                    partial({ FlwModels.PRESSURE_BOILER_TUBES }, x = -1.0f, z = -3.0f, scale = 2.0f, r = 1.0f, g = 0.42f, b = 0.16f)
+                    partial(
+                        { FlwModels.PRESSURE_BOILER_TUBES },
+                        x = -1.0f,
+                        z = -3.0f,
+                        scale = 2.0f,
+                        r = 1.0f,
+                        g = 0.42f,
+                        b = 0.16f
+                    )
                 ),
                 callouts = listOf(
-                    HandbookPortCallout(0.5f, 3.0f, -1.5f, HandbookDomain.Fluid, "Steam Out", "Top center port outputs high-pressure steam", FACE_TOP),
-                    HandbookPortCallout(0.5f, 0.5f, -4.0f, HandbookDomain.Fluid, "Water In", "Rear port takes feedwater", FACE_BACK),
-                    HandbookPortCallout(-1.0f, 0.5f, -1.5f, HandbookDomain.Thermal, "Burners L", "Up to 5 Fuel Burners along this side", FACE_LEFT),
-                    HandbookPortCallout(2.0f, 0.5f, -1.5f, HandbookDomain.Thermal, "Burners R", "Up to 5 Fuel Burners along this side", FACE_RIGHT),
-                    HandbookPortCallout(0.5f, 0.6f, 1.0f, HandbookDomain.Signal, "Comparator", "Redstone comparator reads floor(fill * 15) at front", FACE_FRONT)
+                    HandbookPortCallout(
+                        0.5f, 3.0f, -1.5f, HandbookDomain.Fluid, "Steam out", "High-pressure steam", FACE_TOP
+                    ),
+                    HandbookPortCallout(
+                        0.5f, 0.5f, -4.0f, HandbookDomain.Fluid, "Water in", "Pipe or pump", FACE_BACK
+                    ),
+                    HandbookPortCallout(
+                        -1.0f, 0.5f, -1.5f, HandbookDomain.Thermal, "Burners", "Up to 5 on this side", FACE_LEFT
+                    ),
+                    HandbookPortCallout(
+                        2.0f, 0.5f, -1.5f, HandbookDomain.Thermal, "Burners", "Up to 5 on this side", FACE_RIGHT
+                    ),
+                    HandbookPortCallout(
+                        0.5f, 0.6f, 1.0f, HandbookDomain.Signal, "Comparator", "Reads the water level", FACE_FRONT
+                    )
                 ),
-                center = Vector3f(0.5f, 1.3f, -1.5f),
                 defaultYaw = -38.0f,
                 defaultPitch = 24.0f,
-                defaultScale = 23.0f,
                 height = 160
             )
         },
 
         "steam_plant_setup" to {
             val parts = ArrayList<Handbook3DPart>()
+            val burner = { Eln2HeatGenerators.FUEL_BURNER_BLOCK.block.get() }
 
             parts.add(partial({ FlwModels.PRESSURE_BOILER_BODY }, x = -1.0f, z = -3.0f, scale = 2.0f))
-            parts.add(partial({ FlwModels.PRESSURE_BOILER_TUBES }, x = -1.0f, z = -3.0f, scale = 2.0f, r = 1.0f, g = 0.48f, b = 0.18f))
+            parts.add(
+                partial(
+                    { FlwModels.PRESSURE_BOILER_TUBES },
+                    x = -1.0f,
+                    z = -3.0f,
+                    scale = 2.0f,
+                    r = 1.0f,
+                    g = 0.48f,
+                    b = 0.18f
+                )
+            )
 
             for (z in -4..0) {
-                parts.add(Handbook3DPart.BlockModelPart(-2.0f, 0.0f, z.toFloat(), { Eln2HeatGenerators.FUEL_BURNER_BLOCK.block.get().defaultBlockState() }, yawDegrees = 90.0f))
-                parts.add(Handbook3DPart.BlockModelPart(2.0f, 0.0f, z.toFloat(), { Eln2HeatGenerators.FUEL_BURNER_BLOCK.block.get().defaultBlockState() }, yawDegrees = -90.0f))
+                parts.add(block(-2.0f, 0.0f, z.toFloat(), yaw = -90.0f, block = burner))
+                parts.add(block(2.0f, 0.0f, z.toFloat(), yaw = 90.0f, block = burner))
             }
 
             parts.add(partial({ FlwModels.STEAM_TURBINE_BODY }, x = -1.0f, z = -2.0f, scale = 2.0f, worldX = 6.0f))
@@ -133,23 +175,39 @@ object Handbook3DScenes {
                     worldX = 6.0f
                 )
             )
-            parts.add(partial({ FlwModels.ALTERNATOR_BODY }, worldX = 4.0f, worldY = 1.0f, worldZ = -1.0f, yaw = 90.0f))
-            parts.add(partial({ FlwModels.ALTERNATOR_ROTOR }, worldX = 4.0f, worldY = 1.0f, worldZ = -1.0f, yaw = 90.0f, animation = spinAroundZ(0.5, 0.5, 4.5)))
-            parts.add(partial({ FlwModels.ALTERNATOR_BODY }, worldX = 9.0f, worldY = 1.0f, worldZ = -1.0f, yaw = -90.0f))
-            parts.add(partial({ FlwModels.ALTERNATOR_ROTOR }, worldX = 9.0f, worldY = 1.0f, worldZ = -1.0f, yaw = -90.0f, animation = spinAroundZ(0.5, 0.5, 4.5)))
+
+            for ((x, yaw) in listOf(4.0f to 90.0f, 9.0f to -90.0f)) {
+                parts.add(partial({ FlwModels.ALTERNATOR_BODY }, worldX = x, worldY = 1.0f, worldZ = -1.0f, yaw = yaw))
+                parts.add(
+                    partial(
+                        { FlwModels.ALTERNATOR_ROTOR },
+                        worldX = x,
+                        worldY = 1.0f,
+                        worldZ = -1.0f,
+                        yaw = yaw,
+                        animation = spinAroundZ(0.5, 0.5, 4.5)
+                    )
+                )
+            }
 
             Handbook3DScene(
                 parts = parts,
                 callouts = listOf(
-                    HandbookPortCallout(-2.0f, 0.8f, -2.0f, HandbookDomain.Thermal, "Burners", "Up to 5 Fuel Burners along each side of the boiler"),
-                    HandbookPortCallout(0.5f, 3.0f, -1.5f, HandbookDomain.Fluid, "Boiler Steam", "Pipe top steam port to turbine left bottom inlet"),
-                    HandbookPortCallout(7.0f, 2.2f, -0.5f, HandbookDomain.Kinetic, "Turbine", "Up to 200 kW at 1000 RPM"),
-                    HandbookPortCallout(9.5f, 1.5f, -0.5f, HandbookDomain.Electrical, "2x Alternators", "One on each shaft end (400 V for full 200 kW)")
+                    HandbookPortCallout(
+                        -2.0f, 0.8f, -2.0f, HandbookDomain.Thermal, "Burners", "Their back faces the boiler"
+                    ),
+                    HandbookPortCallout(
+                        0.5f, 3.0f, -1.5f, HandbookDomain.Fluid, "Steam", "A pipe leads from here to the turbine"
+                    ),
+                    HandbookPortCallout(
+                        7.0f, 2.2f, -0.5f, HandbookDomain.Kinetic, "Turbine", "Steam enters on the left, at the bottom"
+                    ),
+                    HandbookPortCallout(
+                        9.5f, 1.5f, -0.5f, HandbookDomain.Electrical, "Alternators", "One at each end of the shaft"
+                    )
                 ),
-                center = Vector3f(3.5f, 1.2f, -1.5f),
                 defaultYaw = -34.0f,
                 defaultPitch = 28.0f,
-                defaultScale = 13.5f,
                 height = 160
             )
         },
@@ -207,10 +265,8 @@ object Handbook3DScenes {
                         }
                     )
                 ),
-                center = Vector3f(0.5f, 1.7f, -1.0f),
                 defaultYaw = -48.0f,
                 defaultPitch = 20.0f,
-                defaultScale = 22.0f,
                 height = 160
             )
         },
@@ -223,10 +279,8 @@ object Handbook3DScenes {
                     partial({ FlwModels.GAS_WELLHEAD_TABLE }, animation = spinAroundY(0.5, 0.5, 1.2)),
                     partial({ FlwModels.GAS_WELLHEAD_NEEDLE })
                 ),
-                center = Vector3f(0.5f, 1.0f, 0.5f),
                 defaultYaw = -35.0f,
                 defaultPitch = 22.0f,
-                defaultScale = 36.0f,
                 height = 148
             )
         },
@@ -241,40 +295,52 @@ object Handbook3DScenes {
                     partial({ FlwModels.FLARE_STACK_FLAME_OUTER }, y = 3.0f, r = 1.0f, g = 0.55f, b = 0.15f),
                     partial({ FlwModels.FLARE_STACK_FLAME_INNER }, y = 3.0f, r = 1.0f, g = 0.9f, b = 0.5f)
                 ),
-                center = Vector3f(0.5f, 2.1f, 0.5f),
                 defaultYaw = -30.0f,
                 defaultPitch = 18.0f,
-                defaultScale = 24.0f,
                 height = 152
             )
         },
 
         "fractionating_column" to {
             val parts = listOf(
-                Handbook3DPart.BlockModelPart(-1.0f, 0.0f, 0.0f, { Eln2HeatGenerators.FUEL_BURNER_BLOCK.block.get().defaultBlockState() }, yawDegrees = 90.0f),
-                Handbook3DPart.BlockModelPart(0.0f, 0.0f, 0.0f, { Eln2Processing.FRACTIONATING_BASE_BLOCK.block.get().defaultBlockState() }),
-                Handbook3DPart.BlockModelPart(0.0f, 1.0f, 0.0f, { Eln2Processing.FRACTIONATING_TRAY_BLOCK.block.get().defaultBlockState() }),
-                Handbook3DPart.BlockModelPart(0.0f, 2.0f, 0.0f, { Eln2Processing.FRACTIONATING_TRAY_BLOCK.block.get().defaultBlockState() }),
-                Handbook3DPart.BlockModelPart(0.0f, 3.0f, 0.0f, { Eln2Processing.FRACTIONATING_TRAY_BLOCK.block.get().defaultBlockState() }),
-                Handbook3DPart.BlockModelPart(0.0f, 4.0f, 0.0f, { Eln2Processing.FRACTIONATING_CONDENSER_BLOCK.block.get().defaultBlockState() }),
-                partial({ FlwModels.COOLING_FAN_STAND }, worldX = 1.5f, worldY = 4.0f, worldZ = 0.0f, yaw = -90.0f),
-                partial({ FlwModels.COOLING_FAN_HEAD }, worldX = 1.5f, worldY = 4.0f, worldZ = 0.0f, yaw = -90.0f),
-                partial({ FlwModels.COOLING_FAN_BLADES }, worldX = 1.5f, worldY = 4.0f, worldZ = 0.0f, yaw = -90.0f, animation = spinAroundZ(0.5, 8.5 / 16.0, 9.0))
+                block(-1.0f, 0.0f, 0.0f, yaw = -90.0f) { Eln2HeatGenerators.FUEL_BURNER_BLOCK.block.get() },
+                block(0.0f, 0.0f, 0.0f) { Eln2Processing.FRACTIONATING_BASE_BLOCK.block.get() },
+                block(0.0f, 1.0f, 0.0f) { Eln2Processing.FRACTIONATING_TRAY_BLOCK.block.get() },
+                block(0.0f, 2.0f, 0.0f) { Eln2Processing.FRACTIONATING_TRAY_BLOCK.block.get() },
+                block(0.0f, 3.0f, 0.0f) { Eln2Processing.FRACTIONATING_TRAY_BLOCK.block.get() },
+                block(0.0f, 4.0f, 0.0f) { Eln2Processing.FRACTIONATING_CONDENSER_BLOCK.block.get() },
+                partial({ FlwModels.COOLING_FAN_STAND }, worldX = 2.0f, worldY = 4.0f, yaw = 90.0f),
+                partial({ FlwModels.COOLING_FAN_HEAD }, worldX = 2.0f, worldY = 4.0f, yaw = 90.0f),
+                partial(
+                    { FlwModels.COOLING_FAN_BLADES },
+                    worldX = 2.0f,
+                    worldY = 4.0f,
+                    yaw = 90.0f,
+                    animation = spinAroundZ(0.5, 8.5 / 16.0, 9.0)
+                )
             )
 
             Handbook3DScene(
                 parts = parts,
                 callouts = listOf(
-                    HandbookPortCallout(-0.5f, 0.5f, 0.5f, HandbookDomain.Thermal, "Fuel Burner", "Heats the base block to boil crude oil"),
-                    HandbookPortCallout(0.5f, 0.5f, 0.5f, HandbookDomain.Fluid, "Base", "Crude oil in; heavy bitumen drains here"),
-                    HandbookPortCallout(0.5f, 2.5f, 0.5f, HandbookDomain.Fluid, "3+ Trays", "Side cuts: lube oil, diesel, kerosene"),
-                    HandbookPortCallout(0.5f, 4.5f, 0.5f, HandbookDomain.Fluid, "Condenser", "Naphtha out sides; gas must leave at top"),
-                    HandbookPortCallout(1.8f, 4.5f, 0.5f, HandbookDomain.Thermal, "Cooling Fan", "Keeps top condenser cool for steady output")
+                    HandbookPortCallout(
+                        -0.5f, 0.5f, 0.5f, HandbookDomain.Thermal, "Fuel burner", "Its back faces the base"
+                    ),
+                    HandbookPortCallout(
+                        0.5f, 0.5f, 0.5f, HandbookDomain.Fluid, "Base", "Crude oil goes in, bitumen comes out"
+                    ),
+                    HandbookPortCallout(
+                        0.5f, 2.5f, 0.5f, HandbookDomain.Fluid, "Trays", "Lubricating oil, diesel and kerosene"
+                    ),
+                    HandbookPortCallout(
+                        0.5f, 4.5f, 0.5f, HandbookDomain.Fluid, "Condenser", "Naphtha at the sides, gas at the top"
+                    ),
+                    HandbookPortCallout(
+                        2.5f, 4.5f, 0.5f, HandbookDomain.Thermal, "Cooling fan", "Its back faces the condenser"
+                    )
                 ),
-                center = Vector3f(0.5f, 2.5f, 0.5f),
                 defaultYaw = -30.0f,
                 defaultPitch = 16.0f,
-                defaultScale = 21.0f,
                 height = 164
             )
         },
@@ -287,10 +353,8 @@ object Handbook3DScenes {
                     partial({ FlwModels.DIESEL_ENGINE_FLYWHEEL }, z = -1.0f, animation = spinAroundZ(0.5, 0.5, 6.0)),
                     partial({ FlwModels.DIESEL_ENGINE_FLAP }, z = -1.0f)
                 ),
-                center = Vector3f(0.5f, 0.8f, -0.5f),
                 defaultYaw = -38.0f,
                 defaultPitch = 22.0f,
-                defaultScale = 34.0f,
                 height = 154
             )
         },
@@ -301,10 +365,8 @@ object Handbook3DScenes {
                     partial({ FlwModels.STEAM_CRACKER_BODY }),
                     partial({ FlwModels.STEAM_CRACKER_COIL }, r = 1.0f, g = 0.45f, b = 0.15f)
                 ),
-                center = Vector3f(0.5f, 1.0f, 0.5f),
                 defaultYaw = -35.0f,
                 defaultPitch = 22.0f,
-                defaultScale = 36.0f,
                 height = 148
             )
         },
@@ -325,10 +387,8 @@ object Handbook3DScenes {
                     ),
                     partial({ FlwModels.ARC_FURNACE_GLOW }, y = 0.0f, z = -2.0f, r = 1.0f, g = 0.72f, b = 0.3f)
                 ),
-                center = Vector3f(0.5f, 1.1f, -0.7f),
                 defaultYaw = -40.0f,
                 defaultPitch = 24.0f,
-                defaultScale = 27.0f,
                 height = 156
             )
         },
@@ -354,10 +414,8 @@ object Handbook3DScenes {
                         }
                     )
                 ),
-                center = Vector3f(0.5f, 0.9f, -0.5f),
                 defaultYaw = -42.0f,
                 defaultPitch = 26.0f,
-                defaultScale = 28.0f,
                 height = 152
             )
         },
@@ -377,10 +435,8 @@ object Handbook3DScenes {
                     partial({ FlwModels.DIAMOND_PRESS_CAPSULE }, r = 1.0f, g = 0.52f, b = 0.16f),
                     partial({ FlwModels.DIAMOND_PRESS_NEEDLE })
                 ),
-                center = Vector3f(0.5f, 1.0f, 0.5f),
                 defaultYaw = -34.0f,
                 defaultPitch = 22.0f,
-                defaultScale = 32.0f,
                 height = 152
             )
         },
@@ -393,10 +449,8 @@ object Handbook3DScenes {
                     partial({ FlwModels.CRUCIBLE_FURNACE_FIRE }, r = 1.0f, g = 0.5f, b = 0.12f),
                     partial({ FlwModels.CRUCIBLE_FURNACE_MELT }, r = 1.0f, g = 0.68f, b = 0.25f)
                 ),
-                center = Vector3f(0.5f, 0.6f, 0.5f),
                 defaultYaw = -36.0f,
                 defaultPitch = 24.0f,
-                defaultScale = 52.0f,
                 height = 142
             )
         },
@@ -409,10 +463,8 @@ object Handbook3DScenes {
                     partial({ FlwModels.STIRRED_REACTOR_IMPELLER }, animation = spinAroundY(0.5, 0.5, 4.0)),
                     partial({ FlwModels.STIRRED_REACTOR_CHARGE }, translucent = true, r = 0.35f, g = 0.72f, b = 0.9f)
                 ),
-                center = Vector3f(0.5f, 0.6f, 0.5f),
                 defaultYaw = -36.0f,
                 defaultPitch = 25.0f,
-                defaultScale = 52.0f,
                 height = 142
             )
         },
@@ -425,10 +477,8 @@ object Handbook3DScenes {
                     partial({ FlwModels.CONTROLLED_ATMOSPHERE_FURNACE_CHARGE }),
                     partial({ FlwModels.CONTROLLED_ATMOSPHERE_FURNACE_FLOAT })
                 ),
-                center = Vector3f(0.5f, 0.55f, 0.5f),
                 defaultYaw = -35.0f,
                 defaultPitch = 24.0f,
-                defaultScale = 52.0f,
                 height = 142
             )
         },
@@ -442,10 +492,8 @@ object Handbook3DScenes {
                     partial({ FlwModels.CRYSTAL_PULLER_SHOULDER }, animation = spinAroundY(0.5, 0.5, 1.5)),
                     partial({ FlwModels.CRYSTAL_PULLER_ROD }, animation = spinAroundY(0.5, 0.5, 1.5))
                 ),
-                center = Vector3f(0.5f, 0.9f, 0.5f),
                 defaultYaw = -35.0f,
                 defaultPitch = 20.0f,
-                defaultScale = 38.0f,
                 height = 150
             )
         },
@@ -458,10 +506,8 @@ object Handbook3DScenes {
                     partial({ FlwModels.IRON_FLYWHEEL_BODY }, worldX = 0.7f),
                     partial({ FlwModels.STEEL_FLYWHEEL_ROTOR }, worldX = 0.7f, animation = spinAroundZ(0.5, 0.5, 9.0))
                 ),
-                center = Vector3f(0.55f, 0.55f, 0.5f),
                 defaultYaw = -30.0f,
                 defaultPitch = 22.0f,
-                defaultScale = 44.0f,
                 height = 142
             )
         },
@@ -470,16 +516,18 @@ object Handbook3DScenes {
             Handbook3DScene(
                 parts = listOf(
                     partial({ FlwModels.BASIC_DC_MOTOR_BODY }, worldX = -1.2f),
-                    partial({ FlwModels.BASIC_DC_MOTOR_ROTOR }, worldX = -1.2f, animation = spinAroundZ(0.5, 0.45, 5.0)),
+                    partial({ FlwModels.BASIC_DC_MOTOR_ROTOR }, worldX = -1.2f, animation = spinAroundZ(0.5, 0.5, 5.0)),
                     partial({ FlwModels.ALTERNATOR_BODY }),
-                    partial({ FlwModels.ALTERNATOR_ROTOR }, animation = spinAroundZ(0.5, 0.45, 7.0)),
+                    partial({ FlwModels.ALTERNATOR_ROTOR }, animation = spinAroundZ(0.5, 0.5, 7.0)),
                     partial({ FlwModels.VARIABLE_SPEED_MOTOR_BODY }, worldX = 1.2f),
-                    partial({ FlwModels.VARIABLE_SPEED_MOTOR_ROTOR }, worldX = 1.2f, animation = spinAroundZ(0.5, 0.45, 6.0))
+                    partial(
+                        { FlwModels.VARIABLE_SPEED_MOTOR_ROTOR },
+                        worldX = 1.2f,
+                        animation = spinAroundZ(0.5, 0.5, 6.0)
+                    )
                 ),
-                center = Vector3f(0.5f, 0.5f, 0.5f),
                 defaultYaw = -26.0f,
                 defaultPitch = 24.0f,
-                defaultScale = 36.0f,
                 height = 142
             )
         },
@@ -497,10 +545,8 @@ object Handbook3DScenes {
                         }
                     )
                 ),
-                center = Vector3f(0.5f, 0.5f, 0.5f),
                 defaultYaw = -35.0f,
                 defaultPitch = 24.0f,
-                defaultScale = 54.0f,
                 height = 142
             )
         },
@@ -512,10 +558,8 @@ object Handbook3DScenes {
                     partial({ FlwModels.COOLING_FAN_HEAD }),
                     partial({ FlwModels.COOLING_FAN_BLADES }, animation = spinAroundZ(0.5, 8.5 / 16.0, 12.0))
                 ),
-                center = Vector3f(0.5f, 0.55f, 0.5f),
                 defaultYaw = -32.0f,
                 defaultPitch = 20.0f,
-                defaultScale = 54.0f,
                 height = 140
             )
         },
@@ -528,10 +572,8 @@ object Handbook3DScenes {
                     partial({ FlwModels.CENTRIFUGAL_PUMP_HOSE }, y = -1.0f),
                     partial({ FlwModels.CENTRIFUGAL_PUMP_STRAINER }, y = -1.0f)
                 ),
-                center = Vector3f(0.5f, 0.1f, 0.5f),
                 defaultYaw = -36.0f,
                 defaultPitch = 20.0f,
-                defaultScale = 40.0f,
                 height = 144
             )
         },
@@ -555,10 +597,8 @@ object Handbook3DScenes {
                         }
                     )
                 ),
-                center = Vector3f(0.5f, 0.55f, 0.5f),
                 defaultYaw = -34.0f,
                 defaultPitch = 24.0f,
-                defaultScale = 52.0f,
                 height = 142
             )
         },
@@ -583,10 +623,8 @@ object Handbook3DScenes {
                         }
                     )
                 ),
-                center = Vector3f(0.5f, 0.8f, -0.2f),
                 defaultYaw = -40.0f,
                 defaultPitch = 24.0f,
-                defaultScale = 34.0f,
                 height = 148
             )
         },
@@ -609,10 +647,8 @@ object Handbook3DScenes {
                         animation = spinAroundY(0.5, 0.5, 4.0)
                     )
                 ),
-                center = Vector3f(0.5f, 1.8f, 0.5f),
                 defaultYaw = -35.0f,
                 defaultPitch = 20.0f,
-                defaultScale = 23.0f,
                 height = 156
             )
         },
@@ -626,10 +662,8 @@ object Handbook3DScenes {
                     partial({ FlwModels.HARVESTER_TRUSS }, animation = spinAroundY(0.5, 0.5, 0.7)),
                     partial({ FlwModels.HARVESTER_REEL }, animation = spinAroundY(0.5, 0.5, 0.7))
                 ),
-                center = Vector3f(0.5f, 0.8f, 0.5f),
                 defaultYaw = -38.0f,
                 defaultPitch = 26.0f,
-                defaultScale = 26.0f,
                 height = 150
             )
         },
@@ -653,10 +687,8 @@ object Handbook3DScenes {
                         }
                     )
                 ),
-                center = Vector3f(0.5f, 0.8f, -0.2f),
                 defaultYaw = -40.0f,
                 defaultPitch = 24.0f,
-                defaultScale = 34.0f,
                 height = 148
             )
         },
@@ -671,10 +703,8 @@ object Handbook3DScenes {
                     partial({ FlwModels.BUGGY_WHEEL }, x = -0.95f, y = 0.0f, z = -0.8f, scale = scale),
                     partial({ FlwModels.BUGGY_WHEEL }, x = 0.1f, y = 0.0f, z = -0.8f, scale = scale)
                 ),
-                center = Vector3f(0.0f, 0.7f, 0.0f),
                 defaultYaw = -40.0f,
                 defaultPitch = 20.0f,
-                defaultScale = 28.0f,
                 height = 152
             )
         },
@@ -690,10 +720,8 @@ object Handbook3DScenes {
                     partial({ FlwModels.ARMORED_CAR_WHEEL }, x = -1.1f, y = 0.0f, z = -0.8f, scale = scale),
                     partial({ FlwModels.ARMORED_CAR_WHEEL }, x = 0.2f, y = 0.0f, z = -0.8f, scale = scale)
                 ),
-                center = Vector3f(0.0f, 1.0f, 0.0f),
                 defaultYaw = -42.0f,
                 defaultPitch = 20.0f,
-                defaultScale = 23.0f,
                 height = 156
             )
         },
@@ -704,10 +732,8 @@ object Handbook3DScenes {
                     partial({ FlwModels.COILGUN }, x = -0.7f, y = 0.25f, z = 0.0f, scale = 1.25f),
                     partial({ FlwModels.RAILGUN }, x = 0.35f, y = -0.25f, z = 0.0f, scale = 1.25f)
                 ),
-                center = Vector3f(0.3f, 0.45f, 0.35f),
                 defaultYaw = -65.0f,
                 defaultPitch = 14.0f,
-                defaultScale = 44.0f,
                 height = 148
             )
         },
@@ -719,10 +745,8 @@ object Handbook3DScenes {
                     partial({ FlwModels.TRANSPORTER_CONSOLE }, x = 1.0f, y = 0.0f, z = 0.0f),
                     partial({ FlwModels.TRANSPORTER_PAD }, x = 1.0f, y = 0.0f, z = -1.5f)
                 ),
-                center = Vector3f(0.4f, 1.0f, -0.3f),
                 defaultYaw = -34.0f,
                 defaultPitch = 22.0f,
-                defaultScale = 27.0f,
                 height = 152
             )
         },
@@ -732,10 +756,33 @@ object Handbook3DScenes {
                 parts = listOf(
                     partial({ FlwModels.ELECTROLYSIS })
                 ),
-                center = Vector3f(0.5f, 0.6f, 0.5f),
                 defaultYaw = -30.0f,
                 defaultPitch = 24.0f,
-                defaultScale = 36.0f,
+                height = 144
+            )
+        },
+
+        "lead_chamber" to {
+            val parts = ArrayList<Handbook3DPart>()
+
+            for (x in 0..2) {
+                for (y in 0..1) {
+                    parts.add(block(x.toFloat(), y.toFloat(), 0.0f) { Eln2Processing.LEAD_CHAMBER_BLOCK.block.get() })
+                }
+            }
+
+            Handbook3DScene(
+                parts = parts,
+                callouts = listOf(
+                    HandbookPortCallout(
+                        0.5f, 1.5f, 1.0f, HandbookDomain.Fluid, "Gases in", "Any side except the bottom", FACE_FRONT
+                    ),
+                    HandbookPortCallout(
+                        2.5f, 0.0f, 0.5f, HandbookDomain.Fluid, "Acid out", "Only at the bottom"
+                    )
+                ),
+                defaultYaw = -32.0f,
+                defaultPitch = 22.0f,
                 height = 144
             )
         },
@@ -745,10 +792,8 @@ object Handbook3DScenes {
                 parts = listOf(
                     partial({ FlwModels.COKING_OVEN })
                 ),
-                center = Vector3f(0.5f, 0.9f, 0.5f),
                 defaultYaw = -36.0f,
                 defaultPitch = 24.0f,
-                defaultScale = 30.0f,
                 height = 148
             )
         },
@@ -760,10 +805,8 @@ object Handbook3DScenes {
                     partial({ FlwModels.VULCANIZING_AUTOCLAVE_DOOR }),
                     partial({ FlwModels.VULCANIZING_AUTOCLAVE_INCANDESCENT }, r = 1.0f, g = 0.45f, b = 0.15f)
                 ),
-                center = Vector3f(0.5f, 0.6f, 0.2f),
                 defaultYaw = -36.0f,
                 defaultPitch = 24.0f,
-                defaultScale = 40.0f,
                 height = 144
             )
         },
@@ -773,10 +816,8 @@ object Handbook3DScenes {
                 parts = listOf(
                     partial({ FlwModels.WATER_WHEEL }, animation = spinAroundZ(0.5, 0.5, 1.4))
                 ),
-                center = Vector3f(0.5f, 0.5f, 0.5f),
                 defaultYaw = -32.0f,
                 defaultPitch = 18.0f,
-                defaultScale = 22.0f,
                 height = 152
             )
         },
@@ -785,44 +826,18 @@ object Handbook3DScenes {
             Handbook3DScene(
                 parts = listOf(
                     partial({ FlwModels.BASIC_WIND_TURBINE_BASE }),
-                    partial({ FlwModels.BASIC_WIND_TURBINE_ROTOR }, animation = spinAroundZ(0.5, 0.5, 2.2))
+                    partial({ FlwModels.BASIC_WIND_TURBINE_ROTOR }, animation = spinAroundY(0.0, 0.0, 2.2))
                 ),
-                center = Vector3f(0.5f, 0.6f, 0.5f),
                 defaultYaw = -35.0f,
                 defaultPitch = 16.0f,
-                defaultScale = 22.0f,
                 height = 152
             )
         }
     )
 
-    fun hasNamedScene(id: String): Boolean {
-        return scenes.containsKey(id)
-    }
+    val sceneIds: Set<String> get() = scenes.keys
 
-    fun resolve(id: String, itemLookup: HandbookItemLookup): Handbook3DScene {
-        val direct = scenes[id]
-
-        if (direct != null) {
-            return direct()
-        }
-
-        val itemId = id.removePrefix("item:")
-        val stack = itemLookup.resolveItemStack(itemId)
-
-        return itemPreviewScene(stack)
-    }
-
-    fun itemPreviewScene(stack: ItemStack): Handbook3DScene {
-        return Handbook3DScene(
-            parts = listOf(
-                Handbook3DPart.ItemModelPart(0.5f, 0.5f, 0.5f, { stack }, scale = 1.45f)
-            ),
-            center = Vector3f(0.5f, 0.5f, 0.5f),
-            defaultYaw = -32.0f,
-            defaultPitch = 24.0f,
-            defaultScale = 52.0f,
-            height = 128
-        )
+    fun resolve(id: String): Handbook3DScene {
+        return scenes[id]?.invoke() ?: error("Unknown handbook scene '$id'")
     }
 }

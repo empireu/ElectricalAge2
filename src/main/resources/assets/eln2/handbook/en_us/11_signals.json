@@ -1,47 +1,30 @@
 {
   "id": "signals",
-  "title": "Signals & Automation",
-  "subtitle": "0-100 V analog control loops, sensors, PID controllers, displays, and radios",
+  "title": "Signals",
   "icon": "signal_pid",
   "pages": [
     {
       "id": "signal_basics",
-      "title": "0-100 V Control Signals",
-      "subtitle": "How ELN2 machines talk to sensors, controllers, and each other",
-      "summary": "Signals are low-current 0 to 100 V voltages representing 0% to 100%. Leaving a machine's signal port unwired runs it at full power.",
+      "title": "How Signals Work",
+      "summary": "A signal is a voltage from 0 to 100 V that carries information instead of power.",
       "icon": "signal_wire",
-      "items": [
-        "signal_wire",
-        "signal_grid_cable",
-        "signal_grid_interface",
-        "signal_grid_anchor"
-      ],
+      "items": ["signal_wire", "signal_grid_cable", "signal_grid_interface", "signal_grid_anchor"],
       "keywords": ["signal", "100v", "control", "analog", "automation", "open", "wire"],
       "blocks": [
         {
           "type": "paragraph",
-          "text": "A **signal** is simply a tiny-current voltage between `0 V` (`0%`) and `100 V` (`100%`) carried on thin **Signal Wires** or hanging **Signal Grid Cables**. It carries measurements and commands instead of heavy power."
-        },
-        {
-          "type": "schematic",
-          "id": "signal_pid_loop",
-          "caption": "Closed control loop: a sensor measures the machine, the PID controller computes a 0-100 V command, and the machine responds."
+          "text": "Sensors make signals, and machines obey them. `0 V` means nothing, `100 V` means everything, and `50 V` is half. Signals need no return wire, but they need their own cables. Signal wires stick to surfaces, and signal grid cables hang freely."
         },
         {
           "type": "callout",
           "kind": "note",
-          "title": "Unwired Means Full Throttle",
-          "text": "Almost every controllable machine (burners, diesel engines, motors, fans) runs at **100% power** when its signal port is left unconnected. The main exception is the [Friction Clutch](joints_and_gearboxes), which defaults to disengaged when unwired unless you right-click it to switch to normally-engaged mode."
+          "title": "Without a cable",
+          "text": "Burners, engines, motors and most other machines run at full power when nothing is connected to their signal port. A [friction clutch](joints_and_gearboxes) is different, it stays disconnected."
         },
         {
-          "type": "items",
-          "title": "Signal Wiring",
-          "items": [
-            {"id": "signal_wire"},
-            {"id": "signal_grid_interface"},
-            {"id": "signal_grid_cable"},
-            {"id": "signal_grid_anchor"}
-          ]
+          "type": "schematic",
+          "id": "signal_pid_loop",
+          "caption": "A controller reads the sensor and turns the burner up or down until the temperature is right."
         },
         {
           "type": "related",
@@ -51,42 +34,49 @@
     },
     {
       "id": "sensors_and_probes",
-      "title": "Sensors & Electrical Probes",
-      "subtitle": "Read temperature, shaft speed, tank level, voltage, and current",
-      "summary": "Pyrometers, Tachometers, Level Sensors, Potential Probes, and Current Probes map real physical readings onto a 0-100 V signal.",
+      "title": "Sensors",
+      "summary": "They measure temperature, speed, level, voltage and current.",
       "icon": "pyrometer",
-      "items": [
-        "pyrometer",
-        "tachometer",
-        "level_sensor",
-        "potential_probe",
-        "current_probe"
-      ],
+      "items": ["pyrometer", "tachometer", "level_sensor", "potential_probe", "current_probe"],
       "keywords": ["pyrometer", "tachometer", "level", "sensor", "potential", "current", "probe", "measure", "knob"],
       "blocks": [
         {
-          "type": "paragraph",
-          "text": "Every sensor maps a physical range you choose (`Low` to `High`) onto `0 V` to `100 V`. Adjust the `Low` and `High` knobs with your [Screwdriver](hand_tools) (`Shift+Scroll` adjusts a knob directly)."
-        },
-        {
-          "type": "bullets",
-          "items": [
-            "**Pyrometer:** Measures temperature on a thermal conduit or machine port. Great for guarding autoclaves, boilers, and reactors.",
-            "**Tachometer:** Measures shaft speed. Use it to catch runaway [Flywheels](flywheels) or tune turbines.",
-            "**Level Sensor:** Reads fluid fill level on a tank or pipe.",
-            "**Potential Probe:** Reads electrical voltage without loading the circuit.",
-            "**Current Probe:** Reads amperes flowing through a power line so you can alarm or shed load before a fuse blows."
+          "type": "table",
+          "title": "Which one measures what",
+          "rows": [
+            ["Pyrometer", "Temperature", "Of the machine at its back"],
+            ["Tachometer", "Speed", "Of the shaft that goes through it"],
+            ["Level sensor", "Level", "Of a tank, a container or a battery, at its back or below it"],
+            ["Potential probe", "Voltage", "Between its back and its front"],
+            ["Current probe", "Current", "From its back to its front"]
           ]
         },
         {
-          "type": "items",
-          "title": "Measurement Sensors",
+          "type": "steps",
+          "title": "Set the range",
           "items": [
-            {"id": "pyrometer"},
-            {"id": "tachometer"},
-            {"id": "level_sensor"},
-            {"id": "potential_probe"},
-            {"id": "current_probe"}
+            "Every sensor has two knobs, for the lowest and the highest value.",
+            "Point at a knob with a [Screwdriver](hand_tools), sneak and scroll.",
+            "The lowest value gives `0 V` and the highest one `100 V`. Choose a narrow range around the values that matter."
+          ]
+        },
+        {
+          "type": "ports",
+          "machine": "tachometer",
+          "title": "Tachometer",
+          "ports": [
+            { "sides": ["front", "back"], "kind": "shaft", "text": "The shaft goes through" },
+            { "sides": ["left", "right"], "kind": "signal", "text": "Speed" }
+          ]
+        },
+        {
+          "type": "ports",
+          "machine": "potential_probe",
+          "title": "Potential probe",
+          "ports": [
+            { "sides": ["back"], "kind": "power", "text": "Plus" },
+            { "sides": ["front"], "kind": "power", "text": "Minus" },
+            { "sides": ["right"], "kind": "signal", "text": "Voltage" }
           ]
         },
         {
@@ -97,58 +87,56 @@
     },
     {
       "id": "controllers_and_math",
-      "title": "PID, Op-Amp, Clamper & Reference",
-      "subtitle": "Analog computing blocks that hold values steady automatically",
-      "summary": "Build automatic thermostats, speed governors, and safety trips with Signal References, PID Controllers, Op-Amps, and Clampers.",
+      "title": "Controllers",
+      "summary": "A PID controller holds a value steady. Three smaller parts add, compare and limit signals.",
       "icon": "signal_pid",
-      "items": [
-        "signal_pid",
-        "signal_opamp",
-        "signal_clamper",
-        "signal_reference"
-      ],
-      "keywords": ["pid", "opamp", "clamper", "reference", "kp", "ki", "kd", "thermostat", "governor"],
+      "items": ["signal_pid", "signal_opamp", "signal_clamper", "signal_reference"],
+      "keywords": ["pid", "opamp", "clamper", "reference", "kp", "ki", "kd", "thermostat", "governor", "controller"],
       "blocks": [
         {
-          "type": "paragraph",
-          "text": "Wire sensors into these four analog blocks to make your factory regulate itself."
+          "type": "subheading",
+          "text": "PID controller"
+        },
+        {
+          "type": "ports",
+          "machine": "signal_pid",
+          "ports": [
+            { "sides": ["left"], "kind": "signal", "text": "Measured value, from a sensor" },
+            { "sides": ["right"], "kind": "signal", "text": "Wanted value, from a signal reference" },
+            { "sides": ["back"], "kind": "signal", "text": "Output, to the machine" }
+          ]
+        },
+        {
+          "type": "steps",
+          "title": "Tune it",
+          "items": [
+            "Set `Ki` and `Kd` to 0. Raise `Kp` until the value gets close to what you want.",
+            "Raise `Ki` a little. It removes the rest of the difference over time.",
+            "When the value swings up and down, lower `Kp` or raise `Kd`."
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Smaller parts"
         },
         {
           "type": "bullets",
           "items": [
-            "**Signal Reference:** Outputs a constant target voltage (your setpoint) that you dial in with a [Screwdriver](hand_tools).",
-            "**PID Controller:** Compares a sensor reading against your setpoint and smoothly adjusts its output to hold the target steady. Tune `Kp` (immediate reaction), `Ki` (clears steady offset), and `Kd` (damps overshoot).",
-            "**Signal Op-Amp:** Amplifies or subtracts signals with adjustable gain.",
-            "**Signal Clamper:** Keeps a signal safely inside a minimum and maximum voltage window so an actuator never drops below idle or exceeds safe limits."
-          ]
-        },
-        {
-          "type": "callout",
-          "kind": "note",
-          "title": "Tuning a PID Controller",
-          "text": "Start with `Ki = 0` and `Kd = 0`. Raise `Kp` until the machine gets close to target. Then add a small `Ki` to erase the leftover gap, and add `Kd` only if the value oscillates."
-        },
-        {
-          "type": "items",
-          "title": "Analog Control Blocks",
-          "items": [
-            {"id": "signal_reference"},
-            {"id": "signal_pid"},
-            {"id": "signal_opamp"},
-            {"id": "signal_clamper"}
+            "A **signal reference** gives a fixed voltage on all sides. Use it as the wanted value.",
+            "An **op-amp** adds the signals on its left and right and multiplies the result by up to 10. Use it with an empty hand, and it subtracts the right one from the left one instead. The output is at the back.",
+            "A **clamper** keeps a signal between two limits. The signal goes in at the back and comes out at the front."
           ]
         },
         {
           "type": "related",
-          "pages": ["signal_basics", "sensors_and_probes", "displays_radios_and_redstone"]
+          "pages": ["signal_basics", "sensors_and_probes", "burners"]
         }
       ]
     },
     {
       "id": "displays_radios_and_redstone",
-      "title": "Nixie, Scopes, Sirens, Radios & Redstone",
-      "subtitle": "Displays, oscilloscopes, alarms, radios, and redstone bridges",
-      "summary": "Show numbers on Nixie Displays, graph signals on Oscilloscopes, transmit signals 512 blocks by Radio, and bridge to vanilla Redstone.",
+      "title": "Displays, Alarms and Radio",
+      "summary": "Show a signal, sound an alarm, send it far away or turn it into redstone.",
       "icon": "nixie_display",
       "items": [
         "nixie_display",
@@ -160,33 +148,35 @@
         "redstone_receiver",
         "redstone_emitter"
       ],
-      "keywords": ["nixie", "display", "oscilloscope", "scope", "siren", "alarm", "radio", "512", "redstone"],
+      "keywords": ["nixie", "display", "oscilloscope", "scope", "siren", "alarm", "radio", "512", "redstone", "channel"],
       "blocks": [
-        {
-          "type": "paragraph",
-          "text": "Build a control room with gauges, warning sirens, oscilloscopes, and wireless links back to your base."
-        },
         {
           "type": "bullets",
           "items": [
-            "**Nixie Display:** Shows any signal as a glowing numeric readout. Set its `Low` and `High` display range with a [Screwdriver](hand_tools) to show degrees, RPM, or volts.",
-            "**Oscilloscopes (1-Channel & 2-Channel):** Plot scrolling waveforms in the world to tune PID loops and spot power spikes.",
-            "**Siren:** Flashes and wails when triggered by a signal (wire it to boiler low water or high temperature).",
-            "**Radio Transmitter & Receiver:** Beam a signal wirelessly up to `512 blocks` on matching channels - monitor remote oil fields from home.",
-            "**Redstone Receiver & Emitter:** Convert vanilla `0-15` redstone strength into `0-100 V` ELN2 signals, or drive redstone lamps and doors from ELN2 sensors."
+            "A **nixie display** shows a signal as a number. Its knobs set the numbers for `0 V` and `100 V`, so it can show degrees or turns per minute.",
+            "An **oscilloscope** draws a signal over time. This helps you tune a controller.",
+            "A **siren** sounds above `50 V`. A screwdriver mutes it, and then only its light flashes.",
+            "A **radio transmitter** sends a signal to all receivers on its channel, up to 512 blocks away. If several send on one channel, the receiver takes the highest signal.",
+            "A **redstone receiver** turns redstone at its front into a signal, and a **redstone emitter** turns a signal into redstone at its back."
           ]
         },
         {
+          "type": "callout",
+          "kind": "note",
+          "title": "A useful alarm",
+          "text": "A redstone comparator at the front of a [Pressure Boiler](pressure_boiler) reads the water level. With a redstone receiver and a siren, you hear when the water runs low."
+        },
+        {
           "type": "items",
-          "title": "Control Room Hardware",
+          "title": "Control room",
           "items": [
-            {"id": "nixie_display"},
-            {"id": "basic_two_channel_oscilloscope"},
-            {"id": "siren"},
-            {"id": "radio_transmitter"},
-            {"id": "radio_receiver"},
-            {"id": "redstone_receiver"},
-            {"id": "redstone_emitter"}
+            "nixie_display",
+            "basic_two_channel_oscilloscope",
+            "siren",
+            "radio_transmitter",
+            "radio_receiver",
+            "redstone_receiver",
+            "redstone_emitter"
           ]
         },
         {

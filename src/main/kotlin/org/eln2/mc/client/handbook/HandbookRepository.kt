@@ -18,12 +18,15 @@ import org.eln2.mc.resource
 import java.io.InputStreamReader
 import java.nio.charset.StandardCharsets
 
-object HandbookRepository : ResourceManagerReloadListener, HandbookItemLookup {
+object HandbookRepository : ResourceManagerReloadListener {
     private const val DEFAULT_LANGUAGE = "en_us"
+
+    private val WHITESPACE = Regex("\\s+")
 
     private var cachedDocument: HandbookDocument? = null
     private var itemToPageId: Map<String, String> = emptyMap()
-    private var categoryToPageId: Map<String, String> = emptyMap()
+    private var searchIndex: List<IndexedPage>? = null
+    private var cachedSearch: Pair<String, List<HandbookPage>>? = null
 
     var lastOpenedPageId: String? = null
 
@@ -42,12 +45,7 @@ object HandbookRepository : ResourceManagerReloadListener, HandbookItemLookup {
         }
 
     override fun onResourceManagerReload(resourceManager: ResourceManager) {
-        val language = Minecraft.getInstance().languageManager.selected
-        val loaded = loadFromResourceManager(resourceManager, language)
-            ?: loadFromResourceManager(resourceManager, DEFAULT_LANGUAGE)
-            ?: loadFromClasspath(DEFAULT_LANGUAGE)
-
-        applyDocument(loaded)
+        applyDocument(loadBestDocument(resourceManager, Minecraft.getInstance().languageManager.selected))
     }
 
     fun reloadFromClasspath(language: String = DEFAULT_LANGUAGE): HandbookDocument {
@@ -63,19 +61,16 @@ object HandbookRepository : ResourceManagerReloadListener, HandbookItemLookup {
         val items = HashMap<String, String>()
 
         for (page in document.allPages) {
-            for (itemId in page.itemIds) {
-                items.putIfAbsent(normalizeItemId(itemId), page.id)
-            }
+            page.itemIds.forEach { items.putIfAbsent(normalizeItemId(it), page.id) }
+        }
 
-            val iconId = page.iconItemId
-
-            if (iconId != null) {
-                items.putIfAbsent(normalizeItemId(iconId), page.id)
-            }
+        for (page in document.allPages) {
+            page.iconItemId?.let { items.putIfAbsent(normalizeItemId(it), page.id) }
         }
 
         itemToPageId = items
-        categoryToPageId = DEFAULT_CATEGORY_PAGE_MAP
+        searchIndex = null
+        cachedSearch = null
     }
 
     fun defaultPage(): HandbookPage {
@@ -146,148 +141,133 @@ object HandbookRepository : ResourceManagerReloadListener, HandbookItemLookup {
             }
         }
 
-        val fallbackId = categoryToPageId[categoryUid.path]
+        val fallbackId = DEFAULT_CATEGORY_PAGE_MAP[categoryUid.path]
             ?: return null
 
         return document.pagesById[fallbackId]
     }
 
     fun search(query: String): List<HandbookPage> {
-        val trimmed = query.trim().lowercase()
+        val normalized = query.trim().lowercase()
 
-        if (trimmed.isEmpty()) {
+        if (normalized.isEmpty()) {
             return document.allPages
         }
 
-        val terms = trimmed.split(Regex("\\s+")).filter { it.isNotEmpty() }
-        val scored = ArrayList<Triple<Int, Int, HandbookPage>>()
+        val cached = cachedSearch
 
-        document.allPages.forEachIndexed { index, page ->
-            val score = scorePage(page, trimmed, terms)
-
-            if (score > 0) {
-                scored.add(Triple(score, index, page))
-            }
+        if (cached != null && cached.first == normalized) {
+            return cached.second
         }
 
-        scored.sortWith(compareByDescending<Triple<Int, Int, HandbookPage>> { it.first }.thenBy { it.second })
+        val index = searchIndex ?: document.allPages.map(::IndexedPage).also { searchIndex = it }
+        val terms = normalized.split(WHITESPACE)
+        val results = index
+            .map { it.page to it.score(normalized, terms) }
+            .filter { it.second > 0 }
+            .sortedByDescending { it.second }
+            .map { it.first }
 
-        return scored.map { it.third }
+        cachedSearch = normalized to results
+
+        return results
     }
 
-    private fun scorePage(page: HandbookPage, fullQuery: String, terms: List<String>): Int {
-        val titleLower = page.title.lowercase()
-        val subtitleLower = page.subtitle.lowercase()
-        val summaryLower = page.summary.lowercase()
-        val keywordsLower = page.keywords.joinToString(" ").lowercase()
-        val itemsLower = page.itemIds.joinToString(" ") { it.replace('_', ' ') }.lowercase()
-        val bodyLower = extractPlainBody(page).lowercase()
+    private class IndexedPage(val page: HandbookPage) {
+        private val title = page.title.lowercase()
+        private val summary = normalize(page.summary)
+        private val keywords = page.keywords.joinToString(" ").lowercase()
+        private val items = page.itemIds.joinToString(" ") { it.replace('_', ' ') }.lowercase()
+        private val body = normalize(page.blocks.flatMap(::textsOf).joinToString(" "))
 
-        var score = 0
+        fun score(query: String, terms: List<String>): Int {
+            var score = 0
 
-        if (titleLower == fullQuery) {
-            score += 200
-        }
-        else if (titleLower.contains(fullQuery)) {
-            score += 120
-        }
-
-        if (itemsLower.contains(fullQuery)) {
-            score += 90
-        }
-
-        if (keywordsLower.contains(fullQuery)) {
-            score += 70
-        }
-
-        if (summaryLower.contains(fullQuery)) {
-            score += 40
-        }
-
-        var matchedAll = true
-
-        for (term in terms) {
-            var termScore = 0
-
-            if (titleLower.contains(term)) {
-                termScore += 45
+            if (title == query) {
+                score += 200
+            }
+            else if (title.contains(query)) {
+                score += 120
             }
 
-            if (itemsLower.contains(term)) {
-                termScore += 35
+            if (items.contains(query)) {
+                score += 90
             }
 
-            if (keywordsLower.contains(term)) {
-                termScore += 25
+            if (keywords.contains(query)) {
+                score += 70
             }
 
-            if (subtitleLower.contains(term) || summaryLower.contains(term)) {
-                termScore += 18
+            if (summary.contains(query)) {
+                score += 40
             }
 
-            if (bodyLower.contains(term)) {
-                termScore += 8
+            for (term in terms) {
+                val termScore = scoreTerm(term)
+
+                if (termScore == 0) {
+                    return 0
+                }
+
+                score += termScore
             }
 
-            if (termScore == 0) {
-                matchedAll = false
-            }
-
-            score += termScore
+            return score
         }
 
-        if (!matchedAll && terms.size > 1) {
-            return 0
-        }
+        private fun scoreTerm(term: String): Int {
+            var score = 0
 
-        return score
+            if (title.contains(term)) {
+                score += 45
+            }
+
+            if (items.contains(term)) {
+                score += 35
+            }
+
+            if (keywords.contains(term)) {
+                score += 25
+            }
+
+            if (summary.contains(term)) {
+                score += 18
+            }
+
+            if (body.contains(term)) {
+                score += 8
+            }
+
+            return score
+        }
     }
 
-    private fun extractPlainBody(page: HandbookPage): String {
-        val builder = StringBuilder()
+    private fun normalize(text: String) = InlineTextParser.stripMarkup(HandbookValues.strip(text)).lowercase()
 
-        for (block in page.blocks) {
-            when (block) {
-                is HandbookBlock.Subheading -> builder.append(' ').append(block.text)
-                is HandbookBlock.Paragraph -> builder.append(' ').append(InlineTextParser.stripMarkup(block.text))
-                is HandbookBlock.Steps -> {
-                    if (block.title != null) {
-                        builder.append(' ').append(block.title)
-                    }
-
-                    for (item in block.items) {
-                        builder.append(' ').append(InlineTextParser.stripMarkup(item))
-                    }
-                }
-                is HandbookBlock.Bullets -> {
-                    for (item in block.items) {
-                        builder.append(' ').append(InlineTextParser.stripMarkup(item))
-                    }
-                }
-                is HandbookBlock.Callout -> {
-                    builder.append(' ').append(block.title).append(' ').append(InlineTextParser.stripMarkup(block.text))
-                }
-                is HandbookBlock.ModelFigureRef -> builder.append(' ').append(block.caption)
-                is HandbookBlock.SchematicFigureRef -> builder.append(' ').append(block.caption)
-                is HandbookBlock.PlotFigureRef -> builder.append(' ').append(block.caption)
-                is HandbookBlock.SpecTableRef -> {
-                    if (block.title != null) {
-                        builder.append(' ').append(block.title)
-                    }
-                }
-                is HandbookBlock.ItemRow -> {
-                    if (block.title != null) {
-                        builder.append(' ').append(block.title)
-                    }
-                }
-                is HandbookBlock.RelatedLinks -> Unit
-            }
+    fun textsOf(block: HandbookBlock): List<String> {
+        return when (block) {
+            is HandbookBlock.Subheading -> listOf(block.text)
+            is HandbookBlock.Paragraph -> listOf(block.text)
+            is HandbookBlock.Steps -> listOfNotNull(block.title) + block.items
+            is HandbookBlock.Bullets -> block.items
+            is HandbookBlock.Callout -> listOf(block.title, block.text)
+            is HandbookBlock.Table -> listOf(block.title) + block.rows.flatMap { listOf(it.label, it.value, it.note) }
+            is HandbookBlock.Ports -> listOfNotNull(block.title) + block.ports.map { it.text }
+            is HandbookBlock.ModelFigureRef -> listOf(block.caption)
+            is HandbookBlock.SchematicFigureRef -> listOf(block.caption)
+            is HandbookBlock.PlotFigureRef -> listOf(block.caption)
+            is HandbookBlock.ItemRow -> listOfNotNull(block.title)
+            is HandbookBlock.RelatedLinks -> emptyList()
         }
-
-        return builder.toString()
     }
 
-    override fun resolveItem(itemId: String): Item? {
+    fun iconOf(page: HandbookPage): ItemStack {
+        return (listOfNotNull(page.iconItemId) + page.itemIds)
+            .map(::resolveItemStack)
+            .firstOrNull { !it.isEmpty } ?: ItemStack.EMPTY
+    }
+
+    private fun resolveItem(itemId: String): Item? {
         val location = parseItemLocation(itemId)
         val item = ForgeRegistries.ITEMS.getValue(location)
 
@@ -298,7 +278,7 @@ object HandbookRepository : ResourceManagerReloadListener, HandbookItemLookup {
         return item
     }
 
-    override fun resolveItemStack(itemId: String): ItemStack {
+    fun resolveItemStack(itemId: String): ItemStack {
         val item = resolveItem(itemId)
             ?: return ItemStack.EMPTY
 
@@ -324,21 +304,23 @@ object HandbookRepository : ResourceManagerReloadListener, HandbookItemLookup {
     }
 
     private fun loadFromClientOrClasspath(): HandbookDocument {
-        val minecraft = try {
-            Minecraft.getInstance()
-        }
-        catch (exception: Throwable) {
-            LOG.debug("Minecraft client unavailable; loading handbook from classpath: {}", exception.message)
-            null
+        val minecraft: Minecraft? = Minecraft.getInstance()
+
+        if (minecraft == null) {
+            return loadFromClasspath(DEFAULT_LANGUAGE)
         }
 
-        if (minecraft != null) {
-            val language = minecraft.languageManager.selected
-            val fromResources = loadFromResourceManager(minecraft.resourceManager, language)
-                ?: loadFromResourceManager(minecraft.resourceManager, DEFAULT_LANGUAGE)
+        return loadBestDocument(minecraft.resourceManager, minecraft.languageManager.selected)
+    }
 
-            if (fromResources != null) {
-                return fromResources
+    fun loadBestDocument(resourceManager: ResourceManager, language: String): HandbookDocument {
+        for (candidate in linkedSetOf(language, DEFAULT_LANGUAGE)) {
+            try {
+                return loadFromResourceManager(resourceManager, candidate)
+                    ?: continue
+            }
+            catch (exception: Exception) {
+                LOG.error("The handbook for the language {} is broken and is not used", candidate, exception)
             }
         }
 
@@ -396,7 +378,8 @@ object HandbookRepository : ResourceManagerReloadListener, HandbookItemLookup {
             sections.add(parseSection(sectionJson))
         }
 
-        LOG.info("Loaded handbook '{}' with {} sections and {} pages", title, sections.size, sections.sumOf { it.pages.size })
+        val pageCount = sections.sumOf { it.pages.size }
+        LOG.info("Loaded handbook '{}' with {} sections and {} pages", title, sections.size, pageCount)
 
         return HandbookDocument(title, sections)
     }
@@ -404,7 +387,6 @@ object HandbookRepository : ResourceManagerReloadListener, HandbookItemLookup {
     private fun parseSection(json: JsonObject): HandbookSection {
         val id = json.get("id").asString
         val title = json.get("title").asString
-        val subtitle = json.get("subtitle")?.asString ?: ""
         val icon = json.get("icon")?.asString
         val pages = ArrayList<HandbookPage>()
 
@@ -412,13 +394,12 @@ object HandbookRepository : ResourceManagerReloadListener, HandbookItemLookup {
             pages.add(parsePage(element.asJsonObject, id, title))
         }
 
-        return HandbookSection(id, title, subtitle, icon, pages)
+        return HandbookSection(id, title, icon, pages)
     }
 
     private fun parsePage(json: JsonObject, sectionId: String, sectionTitle: String): HandbookPage {
         val id = json.get("id").asString
         val title = json.get("title").asString
-        val subtitle = json.get("subtitle")?.asString ?: ""
         val summary = json.get("summary").asString
         val icon = json.get("icon")?.asString
         val items = readStringList(json.get("items"))
@@ -434,7 +415,6 @@ object HandbookRepository : ResourceManagerReloadListener, HandbookItemLookup {
             sectionId = sectionId,
             sectionTitle = sectionTitle,
             title = title,
-            subtitle = subtitle,
             summary = summary,
             iconItemId = icon,
             itemIds = items,
@@ -452,22 +432,31 @@ object HandbookRepository : ResourceManagerReloadListener, HandbookItemLookup {
                 items = readStringList(json.get("items"))
             )
             "bullets" -> HandbookBlock.Bullets(readStringList(json.get("items")))
-            "callout" -> {
-                val kind = when (json.get("kind").asString.lowercase()) {
-                    "warning" -> HandbookCalloutKind.Warning
-                    "caution" -> HandbookCalloutKind.Caution
-                    else -> HandbookCalloutKind.Note
+            "callout" -> HandbookBlock.Callout(
+                kind = HandbookCalloutKind.parse(json.get("kind").asString),
+                title = json.get("title").asString,
+                text = json.get("text").asString
+            )
+            "table" -> HandbookBlock.Table(
+                title = json.get("title").asString,
+                rows = json.getAsJsonArray("rows").map { row ->
+                    val cells = readStringList(row)
+                    check(cells.size in 2..3) { "A table row needs 2 or 3 cells, but has $cells" }
+                    HandbookTableRow(cells[0], cells[1], cells.getOrElse(2) { "" })
                 }
+            )
+            "ports" -> HandbookBlock.Ports(
+                machine = json.get("machine").asString,
+                title = json.get("title")?.asString,
+                ports = json.getAsJsonArray("ports").map { element ->
+                    val port = element.asJsonObject
 
-                HandbookBlock.Callout(
-                    kind = kind,
-                    title = json.get("title").asString,
-                    text = json.get("text").asString
-                )
-            }
-            "specs" -> HandbookBlock.SpecTableRef(
-                id = json.get("id").asString,
-                title = json.get("title")?.asString
+                    HandbookPort(
+                        readStringList(port.get("sides")).map(HandbookSide::parse),
+                        HandbookDomain.parse(port.get("kind").asString),
+                        port.get("text").asString
+                    )
+                }
             )
             "model" -> HandbookBlock.ModelFigureRef(
                 id = json.get("id").asString,
@@ -481,21 +470,7 @@ object HandbookRepository : ResourceManagerReloadListener, HandbookItemLookup {
                 id = json.get("id").asString,
                 caption = json.get("caption")?.asString ?: ""
             )
-            "items" -> {
-                val entries = ArrayList<HandbookItemEntry>()
-
-                for (element in json.getAsJsonArray("items")) {
-                    if (element.isJsonPrimitive) {
-                        entries.add(HandbookItemEntry(element.asString))
-                    }
-                    else {
-                        val obj = element.asJsonObject
-                        entries.add(HandbookItemEntry(obj.get("id").asString, obj.get("label")?.asString))
-                    }
-                }
-
-                HandbookBlock.ItemRow(json.get("title")?.asString, entries)
-            }
+            "items" -> HandbookBlock.ItemRow(json.get("title")?.asString, readStringList(json.get("items")))
             "related" -> HandbookBlock.RelatedLinks(readStringList(json.get("pages")))
             else -> error("Unknown handbook block type '$type'")
         }

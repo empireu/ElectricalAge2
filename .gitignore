@@ -11,6 +11,7 @@ build
 */eclipse
 */run
 */logs
+/logs/
 */config
 */saves
 options.txt

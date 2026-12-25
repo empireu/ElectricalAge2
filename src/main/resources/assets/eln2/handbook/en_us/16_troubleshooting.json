@@ -1,80 +1,87 @@
 {
   "id": "troubleshooting",
-  "title": "Troubleshooting",
-  "subtitle": "Fast fixes for dead circuits, stalled pipes, overheating, and machine failures",
+  "title": "Trouble",
   "icon": "burnt_fuse",
   "pages": [
     {
       "id": "diagnostics_checklist",
-      "title": "Fault-Finding Checklist",
-      "subtitle": "Common problems and how to fix them",
-      "summary": "Quick checklist covering dead circuits, melted cables, overheating machines, slow shafts, stalled fluid pipes, and explosions.",
+      "title": "Finding the Fault",
+      "summary": "What to look for when a machine stops, gets hot or explodes.",
       "icon": "burnt_fuse",
       "items": ["burnt_heating_element"],
-      "keywords": ["trouble", "help", "broken", "exploded", "no power", "hot", "slow", "stuck", "debug", "fix"],
+      "keywords": ["trouble", "help", "broken", "exploded", "no", "power", "hot", "slow", "stuck", "stopped", "fix"],
       "blocks": [
         {
           "type": "paragraph",
-          "text": "If a machine stops running or fails unexpectedly, run through this checklist before rebuilding."
+          "text": "Look at the machine first. If Jade is installed, it shows what the machine is missing."
         },
         {
           "type": "subheading",
-          "text": "No Electrical Power?"
+          "text": "No power"
         },
         {
           "type": "bullets",
           "items": [
-            "Check for a **missing return path**: did you connect both `+` and `-`, or place a [Ground Pin](wires_and_grids) on both source and load?",
-            "Check for **swapped** `+` and `-` or a backwards [Diode](protection_and_switching).",
-            "Check your [Fuse Panel](protection_and_switching) for a **Burnt Fuse** - or check if a cable melted somewhere along the run.",
-            "Check if a machine's **heating element** burned out (replace it inside the machine)."
+            "Is there a way back for the current? Both sides of the machine need a wire or a [ground](electricity_basics).",
+            "Are plus and minus swapped, or is a [diode](protection_and_switching) the wrong way around?",
+            "Has a fuse burnt through, or a wire melted?",
+            "Is the heating element of the furnace burnt out? Put a new one in."
           ]
         },
         {
           "type": "subheading",
-          "text": "Machine Too Hot or Losing Power?"
+          "text": "Too hot"
         },
         {
           "type": "bullets",
           "items": [
-            "Attach [Thermal Radiators](cooling_and_radiators) to motors, alternators, and diesel engines.",
-            "Aim a powered [Cooling Fan](cooling_and_radiators) straight at heavy radiators (`6x` cooling `1 block` away, tapering across `5 blocks` with clear line of sight).",
-            "On a [Steam Turbine](steam_turbine), make sure the **front** cooling water port has its own cold water supply and the rear thermal ports have radiators."
+            "Alternators and motors need a [Cooling Fan](cooling_and_radiators) that blows on them from close by.",
+            "Diesel engines and Stirling engines need radiators at their heat port, and a fan helps those as well.",
+            "A [Steam Turbine](steam_turbine) needs cooling water at the front."
           ]
         },
         {
           "type": "subheading",
-          "text": "Shaft Crawling or Stalled?"
+          "text": "Shaft too slow"
         },
         {
           "type": "bullets",
           "items": [
-            "Check gearbox direction: **back** is slow/high-torque, **front** is fast/low-torque.",
-            "Grease long runs of [Iron Joints](joints_and_gearboxes) with creosote or lubricating oil.",
-            "Compare load torque against your source in [Shaft Basics](shaft_basics) - a Hand Crank cannot drive a Diamond Press."
+            "Does the source have enough [power](shaft_basics)? A hand crank can't turn a diamond press.",
+            "Is the [gearbox](joints_and_gearboxes) the right way around? The front turns slowly and has the torque.",
+            "Does the [clutch](joints_and_gearboxes) get a signal?"
           ]
         },
         {
           "type": "subheading",
-          "text": "Fluids Not Moving or Machine Stalled?"
+          "text": "Fluids don't move"
         },
         {
           "type": "bullets",
           "items": [
-            "Default [Fluid Pipes](pipes_and_tanks) pull and push automatically without valves; if you installed Extraction or Insertion Valves, check their direction. Also check port faces (Sprinkler top is blocked, Lead Chamber acid is bottom-only, Electrolysis gas is top-only, Coke Oven gas is upper front/back, and Steam Cracker feed is Facing with products on CCW/CW sides).",
-            "Check if an **exhaust gas** is full. Both the [Pumpjack](oil_and_gas_prospecting) (methane) and [Fractionating Column](fractionating_column) (top gas) stop if nothing drains their gas.",
-            "Keep [Pressure Boiler](pressure_boiler) feedwater and [Steam Turbine](steam_turbine) cooling water on **separate pipes** so return condensate does not back up."
+            "Is the pipe at the right side? The page of each machine shows its ports.",
+            "Is there a [valve](pipes_and_tanks) that blocks the way?",
+            "Is one of the outputs full? Machines stop when a product or a gas has nowhere to go.",
+            "Do the boiler and the cooling of the turbine share a pipe? [They need two](steam_overview)."
           ]
         },
         {
-          "type": "callout",
-          "kind": "warning",
-          "title": "Why Did It Explode?",
-          "text": "Machines explode for four reasons: **too fast** (flywheel or turbine overspeed), **too hot** (uncooled motor/engine), **too many volts** (above `600 V` on `240 V` gear), or **thermal shock** (cold water entering a dry glowing [Pressure Boiler](pressure_boiler))."
+          "type": "subheading",
+          "text": "It exploded"
+        },
+        {
+          "type": "table",
+          "title": "Usual reasons",
+          "rows": [
+            ["Too fast", "Flywheels, turbines, shafts", "Watch the speed with a [tachometer](sensors_and_probes)"],
+            ["Too hot", "Engines, motors, burners", "Cool them, or set them lower"],
+            ["Too many volts", "Most machines, above {load.max_voltage}", "Set the [alternator](motors_and_alternator) lower"],
+            ["Cold water on hot tubes", "[Pressure boiler](pressure_boiler)", "Never let it run dry"]
+          ]
         },
         {
           "type": "related",
-          "pages": ["electricity_basics", "shaft_basics", "pressure_boiler", "pipes_and_tanks"]
+          "pages": ["electricity_basics", "shaft_basics", "cooling_and_radiators", "pipes_and_tanks"]
         }
       ]
     }

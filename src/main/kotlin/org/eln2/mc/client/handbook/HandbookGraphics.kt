@@ -1,15 +1,12 @@
 package org.eln2.mc.client.handbook
 
-import com.mojang.blaze3d.systems.RenderSystem
-import com.mojang.blaze3d.vertex.DefaultVertexFormat
-import com.mojang.blaze3d.vertex.Tesselator
-import com.mojang.blaze3d.vertex.VertexFormat
 import net.minecraft.ChatFormatting
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphics
-import net.minecraft.client.renderer.GameRenderer
+import net.minecraft.client.renderer.RenderType
 import net.minecraft.network.chat.Component
-import org.joml.Matrix4f
+import net.minecraft.world.item.ItemStack
+import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -158,6 +155,19 @@ object HandbookGraphics {
         pose.popPose()
     }
 
+    fun drawScaledItem(graphics: GuiGraphics, stack: ItemStack, x: Float, y: Float, scale: Float) {
+        if (stack.isEmpty) {
+            return
+        }
+
+        val pose = graphics.pose()
+        pose.pushPose()
+        pose.translate(x, y, 0.0f)
+        pose.scale(scale, scale, 1.0f)
+        graphics.renderFakeItem(stack, 0, 0)
+        pose.popPose()
+    }
+
     fun drawLine(
         graphics: GuiGraphics,
         x1: Float,
@@ -177,10 +187,9 @@ object HandbookGraphics {
 
         val nx = -dy / length * (thickness * 0.5f)
         val ny = dx / length * (thickness * 0.5f)
-        val matrix = graphics.pose().last().pose()
 
         drawQuad(
-            matrix,
+            graphics,
             x1 + nx, y1 + ny,
             x2 + nx, y2 + ny,
             x2 - nx, y2 - ny,
@@ -238,13 +247,17 @@ object HandbookGraphics {
     ) {
         val angle = atan2((tipY - fromY).toDouble(), (tipX - fromX).toDouble())
         val spread = 0.52
-        val leftX = tipX - (cos(angle - spread) * size).toFloat()
-        val leftY = tipY - (sin(angle - spread) * size).toFloat()
-        val rightX = tipX - (cos(angle + spread) * size).toFloat()
-        val rightY = tipY - (sin(angle + spread) * size).toFloat()
-        val matrix = graphics.pose().last().pose()
 
-        drawTriangle(matrix, tipX, tipY, leftX, leftY, rightX, rightY, color)
+        drawTriangle(
+            graphics,
+            tipX,
+            tipY,
+            tipX - (cos(angle + spread) * size).toFloat(),
+            tipY - (sin(angle + spread) * size).toFloat(),
+            tipX - (cos(angle - spread) * size).toFloat(),
+            tipY - (sin(angle - spread) * size).toFloat(),
+            color
+        )
     }
 
     fun drawFilledCircle(
@@ -255,30 +268,21 @@ object HandbookGraphics {
         color: Int,
         segments: Int = 12
     ) {
-        val matrix = graphics.pose().last().pose()
-        val a = ((color ushr 24) and 0xFF) / 255.0f
-        val r = ((color ushr 16) and 0xFF) / 255.0f
-        val g = ((color ushr 8) and 0xFF) / 255.0f
-        val b = (color and 0xFF) / 255.0f
+        for (step in 0 until segments) {
+            val start = -step * 2.0 * PI / segments
+            val end = -(step + 1) * 2.0 * PI / segments
 
-        RenderSystem.enableBlend()
-        RenderSystem.defaultBlendFunc()
-        RenderSystem.setShader(GameRenderer::getPositionColorShader)
-
-        val tesselator = Tesselator.getInstance()
-        val buffer = tesselator.builder
-        buffer.begin(VertexFormat.Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_COLOR)
-        buffer.vertex(matrix, cx, cy, 0.0f).color(r, g, b, a).endVertex()
-
-        for (step in 0..segments) {
-            val theta = (step.toDouble() / segments.toDouble()) * Math.PI * 2.0
-            val px = cx + (cos(theta) * radius).toFloat()
-            val py = cy + (sin(theta) * radius).toFloat()
-            buffer.vertex(matrix, px, py, 0.0f).color(r, g, b, a).endVertex()
+            drawTriangle(
+                graphics,
+                cx,
+                cy,
+                cx + (cos(start) * radius).toFloat(),
+                cy + (sin(start) * radius).toFloat(),
+                cx + (cos(end) * radius).toFloat(),
+                cy + (sin(end) * radius).toFloat(),
+                color
+            )
         }
-
-        tesselator.end()
-        RenderSystem.disableBlend()
     }
 
     fun drawBookGlyph(graphics: GuiGraphics, x: Int, y: Int, hovered: Boolean) {
@@ -301,8 +305,21 @@ object HandbookGraphics {
         graphics.fill(x + 5, y + 7, x + 11, y + 8, page)
     }
 
+    private fun drawTriangle(
+        graphics: GuiGraphics,
+        x0: Float,
+        y0: Float,
+        x1: Float,
+        y1: Float,
+        x2: Float,
+        y2: Float,
+        color: Int
+    ) {
+        drawQuad(graphics, x0, y0, x1, y1, x2, y2, x2, y2, color)
+    }
+
     private fun drawQuad(
-        matrix: Matrix4f,
+        graphics: GuiGraphics,
         x0: Float,
         y0: Float,
         x1: Float,
@@ -313,53 +330,13 @@ object HandbookGraphics {
         y3: Float,
         color: Int
     ) {
-        val a = ((color ushr 24) and 0xFF) / 255.0f
-        val r = ((color ushr 16) and 0xFF) / 255.0f
-        val g = ((color ushr 8) and 0xFF) / 255.0f
-        val b = (color and 0xFF) / 255.0f
+        val matrix = graphics.pose().last().pose()
+        val buffer = graphics.bufferSource().getBuffer(RenderType.gui())
 
-        RenderSystem.enableBlend()
-        RenderSystem.defaultBlendFunc()
-        RenderSystem.setShader(GameRenderer::getPositionColorShader)
-
-        val tesselator = Tesselator.getInstance()
-        val buffer = tesselator.builder
-        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR)
-        buffer.vertex(matrix, x0, y0, 0.0f).color(r, g, b, a).endVertex()
-        buffer.vertex(matrix, x1, y1, 0.0f).color(r, g, b, a).endVertex()
-        buffer.vertex(matrix, x2, y2, 0.0f).color(r, g, b, a).endVertex()
-        buffer.vertex(matrix, x3, y3, 0.0f).color(r, g, b, a).endVertex()
-        tesselator.end()
-        RenderSystem.disableBlend()
-    }
-
-    private fun drawTriangle(
-        matrix: Matrix4f,
-        x0: Float,
-        y0: Float,
-        x1: Float,
-        y1: Float,
-        x2: Float,
-        y2: Float,
-        color: Int
-    ) {
-        val a = ((color ushr 24) and 0xFF) / 255.0f
-        val r = ((color ushr 16) and 0xFF) / 255.0f
-        val g = ((color ushr 8) and 0xFF) / 255.0f
-        val b = (color and 0xFF) / 255.0f
-
-        RenderSystem.enableBlend()
-        RenderSystem.defaultBlendFunc()
-        RenderSystem.setShader(GameRenderer::getPositionColorShader)
-
-        val tesselator = Tesselator.getInstance()
-        val buffer = tesselator.builder
-        buffer.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR)
-        buffer.vertex(matrix, x0, y0, 0.0f).color(r, g, b, a).endVertex()
-        buffer.vertex(matrix, x1, y1, 0.0f).color(r, g, b, a).endVertex()
-        buffer.vertex(matrix, x2, y2, 0.0f).color(r, g, b, a).endVertex()
-        tesselator.end()
-        RenderSystem.disableBlend()
+        buffer.vertex(matrix, x0, y0, 0.0f).color(color).endVertex()
+        buffer.vertex(matrix, x1, y1, 0.0f).color(color).endVertex()
+        buffer.vertex(matrix, x2, y2, 0.0f).color(color).endVertex()
+        buffer.vertex(matrix, x3, y3, 0.0f).color(color).endVertex()
     }
 
     fun trimBoldToWidth(font: Font, text: String, maxWidth: Int): String {
@@ -370,7 +347,10 @@ object HandbookGraphics {
         val ellipsis = "..."
         var end = text.length
 
-        while (end > 1 && font.width(Component.literal(text.substring(0, end) + ellipsis).withStyle(ChatFormatting.BOLD)) > maxWidth) {
+        fun shortenedWidth() =
+            font.width(Component.literal(text.substring(0, end) + ellipsis).withStyle(ChatFormatting.BOLD))
+
+        while (end > 1 && shortenedWidth() > maxWidth) {
             end--
         }
 

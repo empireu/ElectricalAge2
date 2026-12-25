@@ -1,41 +1,46 @@
 {
   "id": "shafts",
-  "title": "Shafts & Kinetics",
-  "subtitle": "Torque, shaft speed, drivetrains, flywheels, and motors",
+  "title": "Shafts",
   "icon": "iron_gearbox_4",
   "pages": [
     {
       "id": "shaft_basics",
-      "title": "Torque, Speed & Power",
-      "subtitle": "How mechanical rotation moves work across your factory",
-      "summary": "Mechanical power equals torque times angular speed. Compare every kinetic power source from Hand Crank to Steam Turbine.",
+      "title": "Torque, Speed and Power",
+      "summary": "A shaft carries torque and speed. Multiplied, they are its power.",
       "icon": "primitive_standard_iron_straight_joint",
       "items": [],
-      "keywords": ["kinetic", "torque", "rpm", "rotation", "power", "creosote", "friction"],
+      "keywords": ["kinetic", "torque", "rpm", "rotation", "power", "friction", "stall"],
       "blocks": [
         {
           "type": "paragraph",
-          "text": "A spinning shaft carries two things: **torque** (twisting push, in `N m`) and **speed** (in `rev/s` or `RPM`). Multiply them together and you get mechanical **power** (in `W` or `kW`)."
+          "text": "**Torque** is how hard a shaft pushes, measured in `Nm`. **Speed** is how fast it turns, measured in turns per minute (`RPM`) or per second (`rev/s`). Torque times speed is the **power** that the shaft carries."
         },
         {
           "type": "paragraph",
-          "text": "Heavy loads slow down weak sources. If a machine stalls or crawls, either gear down for more torque or hook up a stronger power source."
-        },
-        {
-          "type": "schematic",
-          "id": "kinetic_drivetrain",
-          "caption": "Typical mechanical power chain: source, speed/torque conversion, energy smoothing, and signal-controlled clutch."
-        },
-        {
-          "type": "specs",
-          "id": "power_sources",
-          "title": "Mechanical Power Sources"
+          "text": "A load that needs more torque than its source can give slows the shaft down until it stalls. A gearbox helps when the source has enough power but turns too fast. If the power itself is too low, only a stronger source helps."
         },
         {
           "type": "callout",
           "kind": "note",
-          "title": "Keep Joints Oiled",
-          "text": "Every shaft bearing loses a bit of energy to friction. Apply **creosote** (or lubricating oil later) to iron joints to cut friction and keep long lines turning smoothly."
+          "title": "Speed on the display",
+          "text": "Machines show their speed in `rad/s` when you look at them. Ten times that number is close to the turns per minute."
+        },
+        {
+          "type": "schematic",
+          "id": "kinetic_drivetrain",
+          "caption": "A typical drivetrain. The gearbox matches speed and torque, the flywheel evens out the load, and the clutch disconnects the machine on a signal."
+        },
+        {
+          "type": "table",
+          "title": "Sources of rotation",
+          "rows": [
+            ["Hand crank", "180 W", "Makes you hungry"],
+            ["Water wheel", "2 kW", "Very slow, with a lot of torque"],
+            ["Wind turbine", "Depends on the weather", "Most in a storm"],
+            ["Stirling engine", "Depends on the heat", "Needs a burner and something that cools it"],
+            ["Diesel engine", "40 kW", "Governed at {diesel.governed_speed}"],
+            ["Steam turbine", "200 kW", "Best at {turbine.speed}"]
+          ]
         },
         {
           "type": "related",
@@ -45,9 +50,8 @@
     },
     {
       "id": "joints_and_gearboxes",
-      "title": "Joints, Gearboxes & Clutches",
-      "subtitle": "Routing shafts, trading speed for torque, and switching loads",
-      "summary": "Connect distant machines with iron joints, change speed/torque ratios with 1:2 and 1:4 gearboxes, and gate shafts with friction clutches.",
+      "title": "Joints, Gears and Clutch",
+      "summary": "Joints carry a shaft further, gearboxes trade speed for torque, and a clutch disconnects it on a signal.",
       "icon": "iron_gearbox_2",
       "items": [
         "primitive_standard_iron_straight_joint",
@@ -60,41 +64,46 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Use **Iron Straight Joints** for clean straight shaft runs and **Iron Hub Joints** to turn corners or split power across up to five directions."
+          "text": "A **straight joint** passes rotation on from front to back. A **hub joint** also connects to the left, to the right and to the top, so it turns corners and splits a shaft. Every joint loses a little power to friction."
         },
         {
           "type": "subheading",
-          "text": "Gearboxes (1:2 and 1:4)"
+          "text": "Gearboxes"
         },
         {
           "type": "paragraph",
-          "text": "A gearbox trades speed for torque (or torque for speed) without changing total power. The **front** shaft turns faster; the **back** shaft turns slower with proportionally more torque."
+          "text": "The shaft at the **back** turns faster than the one at the front, 2 times or 4 times depending on the gearbox. The slow shaft has the torque that the fast one lacks. The power stays the same."
+        },
+        {
+          "type": "ports",
+          "machine": "iron_gearbox_2",
+          "ports": [
+            { "sides": ["back"], "kind": "shaft", "text": "Fast shaft, little torque" },
+            { "sides": ["front"], "kind": "shaft", "text": "Slow shaft, a lot of torque" }
+          ]
         },
         {
           "type": "bullets",
           "items": [
-            "Spinning a fast machine from a slow [Water Wheel](hand_crank_and_renewables)? Connect the wheel to the **slow (back)** side to gear speed up.",
-            "Driving a high-torque load like a [Pumpjack](oil_and_gas_prospecting) or [Diamond Press](diamond_press)? Connect your motor to the **fast (front)** side to multiply torque."
+            "A [Water Wheel](hand_crank_and_renewables) is slow. Connect it to the slow shaft, and your machines to the fast one.",
+            "A [Diamond Press](diamond_press) needs torque. Connect the motor to the fast shaft, and the press to the slow one."
           ]
         },
         {
           "type": "subheading",
-          "text": "Friction Clutch"
+          "text": "Friction clutch"
+        },
+        {
+          "type": "ports",
+          "machine": "friction_clutch",
+          "ports": [
+            { "sides": ["front", "back"], "kind": "shaft", "text": "The two shafts" },
+            { "sides": ["right"], "kind": "signal", "text": "Presses the plates together" }
+          ]
         },
         {
           "type": "paragraph",
-          "text": "A **Friction Clutch** links its front and back shafts when it receives a `0-100 V` [signal](signal_basics) on its **right** side. By default it is **normally disengaged** (unwired means zero torque). Right-click the clutch to toggle **normally engaged** mode, where a signal disengages it instead."
-        },
-        {
-          "type": "items",
-          "title": "Drivetrain Components",
-          "items": [
-            {"id": "primitive_standard_iron_straight_joint"},
-            {"id": "primitive_standard_iron_hub_joint"},
-            {"id": "iron_gearbox_2"},
-            {"id": "iron_gearbox_4"},
-            {"id": "friction_clutch"}
-          ]
+          "text": "Without a [signal](signal_basics) the two shafts are disconnected, and at `100 V` they are fully connected. Use the clutch with your hand to swap this, so that a signal disconnects them. A clutch that slips turns power into heat and burns out at {450 C}."
         },
         {
           "type": "related",
@@ -104,37 +113,48 @@
     },
     {
       "id": "flywheels",
-      "title": "Iron & Steel Flywheels",
-      "subtitle": "Store kinetic energy and smooth out jerky loads",
-      "summary": "Heavy spinning rotors that store rotational energy and smooth out uneven mechanical loads.",
+      "title": "Flywheels",
+      "summary": "A heavy wheel that stores energy in its rotation and evens out jerky loads.",
       "icon": "steel_flywheel",
       "items": ["iron_flywheel", "steel_flywheel"],
-      "keywords": ["flywheel", "burst", "shrapnel", "inertia", "energy", "overspeed"],
+      "keywords": ["flywheel", "burst", "inertia", "energy", "overspeed", "explode"],
       "blocks": [
         {
           "type": "paragraph",
-          "text": "A flywheel is a one-ton spinning metal wheel that stores rotational energy. Put one on a shaft line to smooth out sudden load spikes from crushers, pumpjacks, or intermittent engines."
+          "text": "Put a flywheel into a line of shafts that drives a [Pumpjack](oil_and_gas_prospecting) or a crusher. It takes up energy while the load is light and gives it back when the load gets heavy, so the speed stays steady."
         },
         {
           "type": "model",
           "id": "flywheels",
-          "caption": "Iron Flywheel (left) and Steel Flywheel (right). Inline shaft ports sit at Front and Back."
+          "caption": "Iron flywheel on the left, steel flywheel on the right."
+        },
+        {
+          "type": "ports",
+          "machine": "iron_flywheel",
+          "ports": [
+            { "sides": ["front", "back"], "kind": "shaft", "text": "Both ends of the same shaft" }
+          ]
         },
         {
           "type": "callout",
           "kind": "warning",
-          "title": "Overspeed Burst Hazard",
-          "text": "Stored energy rises with the square of speed. An **Iron Flywheel** bursts violently at `50 rev/s`, and a **Steel Flywheel** bursts at `95 rev/s`. Keep a [Tachometer](sensors_and_probes) or governor on fast lines, and do not stand next to an unguarded rotor."
+          "title": "A flywheel can burst",
+          "text": "Twice the speed stores four times the energy, and all of it is set free when the wheel bursts. Put a [Tachometer](sensors_and_probes) on fast shafts and keep your distance."
         },
         {
           "type": "plot",
           "id": "flywheel_energy",
-          "caption": "Stored kinetic energy vs shaft speed. Steel holds more than 3.6x the energy of iron before bursting."
+          "caption": "Stored energy at each speed. Both wheels weigh the same, but steel can turn faster before it bursts."
         },
         {
-          "type": "specs",
-          "id": "flywheels",
-          "title": "Flywheel Ratings"
+          "type": "table",
+          "title": "Ratings",
+          "rows": [
+            ["Mass", "{iron_flywheel.mass}"],
+            ["Iron bursts at", "{iron_flywheel.burst_speed}", "Stores {iron_flywheel.burst_energy}"],
+            ["Steel bursts at", "{steel_flywheel.burst_speed}", "Stores {steel_flywheel.burst_energy}"],
+            ["Highest torque", "{iron_flywheel.max_torque}"]
+          ]
         },
         {
           "type": "related",
@@ -144,86 +164,122 @@
     },
     {
       "id": "hand_crank_and_renewables",
-      "title": "Hand Crank, Water Wheel & Wind",
-      "subtitle": "Fuel-free mechanical power for early and remote sites",
-      "summary": "Turn machines by hand, harness flowing or falling water with a Water Wheel, or catch storms with a Basic Wind Turbine.",
+      "title": "Crank, Water and Wind",
+      "summary": "Rotation without fuel, from your own arm, from water and from the wind.",
       "icon": "water_wheel",
       "items": ["hand_crank", "water_wheel", "basic_wind_turbine"],
       "keywords": ["crank", "water", "wheel", "wind", "turbine", "renewable", "early"],
       "blocks": [
         {
+          "type": "subheading",
+          "text": "Hand crank"
+        },
+        {
           "type": "paragraph",
-          "text": "Before you have boilers or diesel engines, fuel-free sources keep your workshop running without burning through coal."
+          "text": "Use it again and again to turn the shaft at its **back**. Sneak to turn it the other way. It gives up to 180 W, which is enough for a [Crusher](ore_and_shaping), for the blower of a [Crucible Furnace](smelting_and_steel) and to start a [Diesel Engine](diesel_engine)."
+        },
+        {
+          "type": "subheading",
+          "text": "Water wheel"
         },
         {
           "type": "model",
           "id": "water_wheel",
-          "caption": "Water Wheel. High torque at very low speed; pair it with 1:4 gearboxes to run fast workshop machines."
+          "caption": "The wheel is 3 blocks wide and needs one more free block all around it."
         },
         {
           "type": "bullets",
           "items": [
-            "**Hand Crank:** Right-click repeatedly to turn it. Delivers up to `180 W` on its **front** shaft - useful for crushing your first ores, blowing a [Crucible Furnace](smelting_and_steel), or crank-starting a [Diesel Engine](diesel_engine).",
-            "**Water Wheel:** Place flowing or falling water against its 12 paddle positions (radius 2 around the hub; still water gives zero torque). Shaft ports sit on **Front and Back**; gear it up with 1:4 gearboxes.",
-            "**Basic Wind Turbine:** Keep open air around the blades so nothing obstructs wind flow. Output rises sharply during wind and storms; pair it with a [Battery](batteries_and_converters) or [Flywheel](flywheels)."
+            "Place it where the hub should be. The shaft comes out at the front and at the back.",
+            "Water that falls down beside the wheel turns it best. Water that flows above or below it works as well, but still water does nothing.",
+            "The wheel is slow. Use one or two gearboxes with a ratio of 4 to reach the speed that machines need."
           ]
+        },
+        {
+          "type": "subheading",
+          "text": "Wind turbine"
         },
         {
           "type": "model",
           "id": "wind_turbine",
-          "caption": "Basic Wind Turbine. Give the rotor plenty of clear air."
+          "caption": "The shaft comes out at the bottom, so the turbine stands on top of the shaft that it turns."
         },
         {
-          "type": "specs",
-          "id": "renewables",
-          "title": "Fuel-Free Source Specs"
+          "type": "paragraph",
+          "text": "Blocks and other turbines near the rotor take wind away from it, so build it in the open. The wind changes all the time and is strongest in a storm. [Batteries](batteries_and_converters) carry your machines through the calm."
+        },
+        {
+          "type": "table",
+          "title": "Ratings",
+          "rows": [
+            ["Hand crank", "180 W", "Turns up to 172 RPM"],
+            ["Water wheel", "{water_wheel.max_torque}", "Highest torque of the water"],
+            ["Water wheel breaks at", "{water_wheel.breakdown_speed}"]
+          ]
         },
         {
           "type": "related",
-          "pages": ["joints_and_gearboxes", "motors_and_alternator", "heat_engines"]
+          "pages": ["joints_and_gearboxes", "motors_and_alternator", "batteries_and_converters"]
         }
       ]
     },
     {
       "id": "motors_and_alternator",
-      "title": "Motors & Alternator",
-      "subtitle": "Turn rotation into electricity and electricity back into rotation",
-      "summary": "Basic DC Motor for early shafts, Alternator for regulated generation up to 400 V, and Variable-Speed Motor for factory halls.",
+      "title": "Motors and Alternator",
+      "summary": "An alternator turns rotation into electricity, and motors do the opposite.",
       "icon": "alternator",
       "items": ["basic_dc_motor", "alternator", "variable_speed_motor", "brushed_dc_motor"],
-      "keywords": ["motor", "dc", "alternator", "generator", "variable speed", "240v", "overheat"],
+      "keywords": ["motor", "dc", "alternator", "generator", "variable", "speed", "240v", "overheat"],
       "blocks": [
-        {
-          "type": "paragraph",
-          "text": "These machines bridge shafts and electricity. Each has its **shaft at the front** and electrical terminals on **Left** (`+`) and **Right** (`-`). The Alternator and Variable-Speed Motor also take a `0-100 V` control signal at the **back**."
-        },
         {
           "type": "model",
           "id": "motors_and_alternator",
-          "caption": "Left to right: Basic DC Motor, Alternator, and Variable-Speed Motor."
+          "caption": "From left to right: basic DC motor, alternator and variable-speed motor."
         },
         {
-          "type": "subheading",
-          "text": "Picking the Right Machine"
+          "type": "ports",
+          "machine": "alternator",
+          "ports": [
+            { "sides": ["back"], "kind": "shaft", "text": "Shaft" },
+            { "sides": ["left"], "kind": "power", "text": "Plus" },
+            { "sides": ["right"], "kind": "power", "text": "Minus" },
+            { "sides": ["front"], "kind": "signal", "text": "Lowers the voltage or the speed. Not on the DC motor" }
+          ]
         },
         {
           "type": "bullets",
           "items": [
-            "**Basic DC Motor:** Works both ways: drive a shaft from electricity, or spin its shaft to generate electricity. Good for early builds, but it has no thermal derating and burns out at `173 C` under multi-kilowatt loads.",
-            "**Alternator:** Regulated generator (`250 A` max). Holds `240 V` by default (`60 kW` max at `240 V`, enough for a [Diesel Engine](diesel_engine)). Use a [Screwdriver](hand_tools) to raise its voltage up to `400 V` (`100 kW` max each) when pairing two on a `200 kW` [Steam Turbine](steam_turbine).",
-            "**Variable-Speed Motor:** A `45 kW` drive (`600 N m` max torque, slight load slip) that holds your chosen shaft speed. One motor can drive a hall of belts, lathes, and pumps."
+            "**Basic DC motor:** The first motor, which also works as a generator. Nothing limits it when it gets hot, so don't ask for more than a few kilowatts.",
+            "**Alternator:** A generator that holds its voltage while the load changes. Set the voltage with a [Screwdriver](hand_tools). It must turn at {alternator.regulated_speed} or faster to hold it.",
+            "**Variable-speed motor:** Holds the speed that you set with a screwdriver. One of them drives a whole hall of belts, lathes and pumps."
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Alternator",
+          "rows": [
+            ["Voltage", "{alternator.voltage}", "Can be set up to {alternator.max_voltage}"],
+            ["Highest current", "{alternator.max_current}"],
+            ["Highest power", "{alternator.power}", "{alternator.max_power} when it is set to {alternator.max_voltage}"],
+            ["Breaks at", "{alternator.breakdown_temperature}", "or {alternator.breakdown_speed}"]
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Variable-speed motor",
+          "rows": [
+            ["Rated power", "{speed_motor.power}", "At up to {load.max_voltage}"],
+            ["Highest torque", "{speed_motor.max_torque}"],
+            ["Speed", "{speed_motor.speed}", "Unless you change it"],
+            ["Loses torque from", "{speed_motor.derating_temperature}", "And stops at {speed_motor.shutdown_temperature}"],
+            ["Breaks at", "{speed_motor.breakdown_temperature}"]
           ]
         },
         {
           "type": "callout",
           "kind": "caution",
-          "title": "Cool Your Motors and Alternators",
-          "text": "Motors and generators turn waste power into heat. Attach [Radiators](cooling_and_radiators) (and aim a [Cooling Fan](cooling_and_radiators) at heavy setups). The Alternator and Variable-Speed Motor derate and melt past `155 C`; the Basic DC Motor melts at `173 C`."
-        },
-        {
-          "type": "specs",
-          "id": "motors_and_alternator",
-          "title": "Alternator & Variable-Speed Motor Specs"
+          "title": "Both get hot",
+          "text": "A part of the power becomes heat. A [Cooling Fan](cooling_and_radiators) that blows on a motor or an alternator removes it. The alternator and the variable-speed motor have no port for a radiator. The basic DC motor burns out at {173 C}."
         },
         {
           "type": "related",

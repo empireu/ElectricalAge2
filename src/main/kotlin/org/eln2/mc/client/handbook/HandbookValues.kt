@@ -1,0 +1,343 @@
+package org.eln2.mc.client.handbook
+
+import org.ageseries.libage.data.AngularVelocity
+import org.ageseries.libage.data.CELSIUS
+import org.ageseries.libage.data.JOULE
+import org.ageseries.libage.data.KELVIN
+import org.ageseries.libage.data.Mass
+import org.ageseries.libage.data.Quantity
+import org.ageseries.libage.data.ScaleClassifier
+import org.ageseries.libage.data.Temperature
+import org.ageseries.libage.data.WATT
+import org.ageseries.libage.data.classify
+import org.eln2.mc.Eln2Config
+import org.eln2.mc.LOG
+import org.eln2.mc.client.guns.GunClient
+import org.eln2.mc.common.content.FlywheelOptions
+import org.eln2.mc.common.content.modules.Eln2HeatGenerators
+import org.eln2.mc.common.content.modules.Eln2HeatingElements
+import org.eln2.mc.common.content.modules.Eln2InventoryPower
+import org.eln2.mc.common.content.modules.Eln2Kinetic
+import org.eln2.mc.common.content.modules.Eln2Petroleum
+import org.eln2.mc.common.content.modules.Eln2PowerDevices
+import org.eln2.mc.common.content.modules.Eln2Processing
+import org.eln2.mc.common.content.modules.Eln2SteamTurbine
+import org.eln2.mc.common.content.modules.Eln2Tools
+import org.eln2.mc.common.content.modules.Eln2Vehicles
+import org.eln2.mc.common.content.processing.LeadChamberBlockEntity
+import java.util.Locale
+import kotlin.math.PI
+import kotlin.math.roundToInt
+
+object HandbookValues {
+    private const val TICKS_PER_SECOND = 20.0
+    private const val SECONDS_PER_MINUTE = 60.0
+    private const val MISSING_VALUE = "?"
+
+    private val PLACEHOLDER = Regex("\\{([^{}]+)}")
+    private val TEMPERATURE = Regex("(-?\\d+(?:\\.\\d+)?) ([CK])")
+    private val TRAILING_ZERO = Regex("\\.0(?= )")
+
+    private val values: Map<String, () -> String> = mapOf(
+        "key.handbook" to { HandbookClient.OPEN_HANDBOOK.translatedKeyMessage.string },
+        "key.gun_menu" to { GunClient.MENU.translatedKeyMessage.string },
+
+        "load.max_voltage" to { short(Eln2Processing.ASSEMBLER_OPTIONS.load.breakdownPotential) },
+
+        "iron_flywheel.mass" to { mass(Eln2Kinetic.IRON_FLYWHEEL_OPTIONS.mass) },
+        "iron_flywheel.max_torque" to { short(Eln2Kinetic.IRON_FLYWHEEL_OPTIONS.maxTorque) },
+        "iron_flywheel.burst_speed" to { speed(Eln2Kinetic.IRON_FLYWHEEL_OPTIONS.burstAngularVelocity) },
+        "iron_flywheel.burst_energy" to { burstEnergy(Eln2Kinetic.IRON_FLYWHEEL_OPTIONS) },
+        "steel_flywheel.burst_speed" to { speed(Eln2Kinetic.STEEL_FLYWHEEL_OPTIONS.burstAngularVelocity) },
+        "steel_flywheel.burst_energy" to { burstEnergy(Eln2Kinetic.STEEL_FLYWHEEL_OPTIONS) },
+
+        "water_wheel.max_torque" to { short(Eln2Kinetic.WATER_WHEEL_OPTIONS.maxWaterTorque) },
+        "water_wheel.breakdown_speed" to { speed(Eln2Kinetic.WATER_WHEEL_OPTIONS.breakdownAngularVelocity) },
+
+        "alternator.voltage" to { short(Eln2Kinetic.ALTERNATOR_OPTIONS.defaultPotential) },
+        "alternator.max_voltage" to { short(Eln2Kinetic.ALTERNATOR_OPTIONS.maxPotential) },
+        "alternator.max_current" to { short(Eln2Kinetic.ALTERNATOR_OPTIONS.maxCurrent) },
+        "alternator.power" to { short(Eln2Kinetic.ALTERNATOR_OPTIONS.nominalPower) },
+        "alternator.max_power" to {
+            val options = Eln2Kinetic.ALTERNATOR_OPTIONS
+            short(Quantity(!options.maxCurrent * !options.maxPotential, WATT))
+        },
+        "alternator.regulated_speed" to { speed(Eln2Kinetic.ALTERNATOR_OPTIONS.regulatedAngularVelocity) },
+        "alternator.breakdown_speed" to { speed(Eln2Kinetic.ALTERNATOR_OPTIONS.breakdownAngularVelocity) },
+        "alternator.breakdown_temperature" to { temperature(Eln2Kinetic.ALTERNATOR_OPTIONS.breakdownTemperature) },
+
+        "speed_motor.power" to { short(Eln2Kinetic.VARIABLE_SPEED_MOTOR_OPTIONS.load.ratedPower) },
+        "speed_motor.max_torque" to { short(Eln2Kinetic.VARIABLE_SPEED_MOTOR_OPTIONS.maxTorque) },
+        "speed_motor.speed" to { speed(Eln2Kinetic.VARIABLE_SPEED_MOTOR_OPTIONS.defaultAngularVelocity) },
+        "speed_motor.derating_temperature" to {
+            temperature(Eln2Kinetic.VARIABLE_SPEED_MOTOR_OPTIONS.deratingTemperature)
+        },
+        "speed_motor.shutdown_temperature" to {
+            temperature(Eln2Kinetic.VARIABLE_SPEED_MOTOR_OPTIONS.shutdownTemperature)
+        },
+        "speed_motor.breakdown_temperature" to {
+            temperature(Eln2Kinetic.VARIABLE_SPEED_MOTOR_OPTIONS.breakdownTemperature)
+        },
+
+        "fuel_burner.power" to { short(Eln2HeatGenerators.FUEL_BURNER_OPTIONS.ratedPower) },
+        "fuel_burner.min_temperature" to { temperature(Eln2HeatGenerators.FUEL_BURNER_OPTIONS.minSetpoint) },
+        "fuel_burner.max_temperature" to { temperature(Eln2HeatGenerators.FUEL_BURNER_OPTIONS.maxSetpoint) },
+        "fuel_burner.default_temperature" to { temperature(Eln2HeatGenerators.FUEL_BURNER_OPTIONS.defaultSetpoint) },
+        "fuel_burner.breakdown_temperature" to {
+            temperature(Eln2HeatGenerators.FUEL_BURNER_OPTIONS.breakdownTemperature)
+        },
+        "fuel_burner.tank" to { volume(Eln2HeatGenerators.FUEL_BURNER_OPTIONS.tankCapacity) },
+
+        "fan.power" to { short(Eln2PowerDevices.COOLING_FAN_OPTIONS.load.ratedPower) },
+        "fan.reach" to { "${Eln2PowerDevices.COOLING_FAN_OPTIONS.reach}" },
+        "fan.cooling_reach" to { "${Eln2PowerDevices.COOLING_FAN_OPTIONS.coolingReach}" },
+        "fan.cooling_factor" to { "${1 + Eln2PowerDevices.COOLING_FAN_OPTIONS.coolingFactor.roundToInt()}" },
+
+        "stirling.min_difference" to { "${Eln2Kinetic.STIRLING_ENGINE_OPTIONS.minDifference.roundToInt()} K" },
+        "stirling.max_torque" to { short(Eln2Kinetic.STIRLING_ENGINE_OPTIONS.maxTorque) },
+        "stirling.breakdown_speed" to { speed(Eln2Kinetic.STIRLING_ENGINE_OPTIONS.breakdownAngularVelocity) },
+        "stirling.breakdown_temperature" to { temperature(Eln2Kinetic.STIRLING_ENGINE_OPTIONS.breakdownTemperature) },
+
+        "boiler.water_capacity" to { volume(Eln2SteamTurbine.PRESSURE_BOILER_OPTIONS.waterCapacity.roundToInt()) },
+        "boiler.steam_capacity" to { volume(Eln2SteamTurbine.PRESSURE_BOILER_OPTIONS.steamCapacity.roundToInt()) },
+        "boiler.covered_fill" to { percent(Eln2SteamTurbine.PRESSURE_BOILER_OPTIONS.coveredFill) },
+        "boiler.safety_valve_temperature" to {
+            temperature(Eln2SteamTurbine.PRESSURE_BOILER_OPTIONS.safetyValveTemperature)
+        },
+        "boiler.softening_temperature" to {
+            temperature(Eln2SteamTurbine.PRESSURE_BOILER_OPTIONS.softeningTemperature)
+        },
+        "boiler.shock_temperature" to { temperature(Eln2SteamTurbine.PRESSURE_BOILER_OPTIONS.shockTemperature) },
+        "boiler.melting_temperature" to { temperature(Eln2SteamTurbine.PRESSURE_BOILER_OPTIONS.meltingTemperature) },
+
+        "turbine.speed" to { speed(Eln2SteamTurbine.STEAM_TURBINE_MODEL.ratedAngularVelocity) },
+        "turbine.max_torque" to { short(Eln2SteamTurbine.STEAM_TURBINE_MODEL.maxTorque) },
+        "turbine.max_flow" to { flow(Eln2SteamTurbine.STEAM_TURBINE_MODEL.maxFlowRate) },
+        "turbine.governor_open_speed" to { speed(Eln2SteamTurbine.STEAM_TURBINE_MODEL.governorOpenAngularVelocity) },
+        "turbine.governor_closed_speed" to {
+            speed(Eln2SteamTurbine.STEAM_TURBINE_MODEL.governorClosedAngularVelocity)
+        },
+        "turbine.breakdown_speed" to { speed(Eln2SteamTurbine.STEAM_TURBINE_MODEL.breakdownAngularVelocity) },
+        "turbine.throttle_temperature" to {
+            temperature(Eln2SteamTurbine.STEAM_TURBINE_MODEL.regulatorOpenTemperature)
+        },
+        "turbine.breakdown_temperature" to { temperature(Eln2SteamTurbine.STEAM_TURBINE_MODEL.breakdownTemperature) },
+
+        "pump.flow" to { flow(Eln2Kinetic.CENTRIFUGAL_PUMP_OPTIONS.ratedFlow) },
+        "pump.speed" to { speed(Eln2Kinetic.CENTRIFUGAL_PUMP_OPTIONS.ratedAngularVelocity) },
+        "pump.suction_lift" to { "${Eln2Kinetic.CENTRIFUGAL_PUMP_OPTIONS.maxSuctionLift}" },
+        "pump.tank" to { volume(Eln2Kinetic.CENTRIFUGAL_PUMP_OPTIONS.tankCapacity.roundToInt()) },
+        "pump.breakdown_speed" to { speed(Eln2Kinetic.CENTRIFUGAL_PUMP_OPTIONS.breakdownAngularVelocity) },
+
+        "crucible.working_temperature" to { temperature(Eln2Processing.CRUCIBLE_FURNACE_OPTIONS.workingTemperature) },
+        "crucible.speed" to { speed(Eln2Processing.CRUCIBLE_FURNACE_OPTIONS.ratedAngularVelocity) },
+        "crucible.torque" to { short(Eln2Processing.CRUCIBLE_FURNACE_OPTIONS.blowerTorque) },
+
+        "welder.power" to { short(Eln2Processing.HEAVY_ASSEMBLY_STATION_OPTIONS.load.ratedPower) },
+        "welder.energy_per_rod" to { short(Eln2Processing.HEAVY_ASSEMBLY_STATION_OPTIONS.energyPerRod) },
+
+        "arc_furnace.power" to { short(Eln2Processing.ARC_FURNACE_OPTIONS.load.ratedPower) },
+        "arc_furnace.working_temperature" to { temperature(Eln2Processing.ARC_FURNACE_OPTIONS.workingTemperature) },
+        "arc_furnace.electrode_life" to { short(Eln2Processing.ARC_FURNACE_OPTIONS.electrodeLife) },
+
+        "press.power" to { short(Eln2Processing.DIAMOND_PRESS_OPTIONS.load.ratedPower) },
+        "press.speed" to { speed(Eln2Processing.DIAMOND_PRESS_OPTIONS.minimumAngularVelocity) },
+        "press.torque" to { short(Eln2Processing.DIAMOND_PRESS_OPTIONS.ratedTorque) },
+        "press.pressure" to { short(Eln2Processing.DIAMOND_PRESS_OPTIONS.workingPressure) },
+        "press.temperature" to { temperature(Eln2Processing.DIAMOND_PRESS_OPTIONS.workingTemperature) },
+        "press.time" to { minutes(!Eln2Processing.DIAMOND_PRESS_OPTIONS.pressingTime) },
+
+        "lead_chamber.rate" to {
+            val rate = LeadChamberBlockEntity.LeadChamberSimulation.MAX_REACTION_RATE_MB_PER_TICK *
+                TICKS_PER_SECOND * SECONDS_PER_MINUTE
+
+            String.format(Locale.ROOT, "%.1f mB per minute", rate)
+        },
+        "lead_chamber.catalyst" to {
+            percent(LeadChamberBlockEntity.LeadChamberSimulation.MAX_CATALYST_FRACTION)
+        },
+
+        "reactor.speed" to { speed(Eln2Processing.STIRRED_REACTOR_OPTIONS.ratedAngularVelocity) },
+        "reactor.torque" to { short(Eln2Processing.STIRRED_REACTOR_OPTIONS.stirringTorque) },
+        "reactor.minimum_stirring" to { percent(Eln2Processing.STIRRED_REACTOR_OPTIONS.minimumStirring) },
+        "reactor.tank" to { volume(Eln2Processing.STIRRED_REACTOR_OPTIONS.tankCapacity) },
+        "reactor.breakdown_temperature" to { temperature(Eln2Processing.STIRRED_REACTOR_OPTIONS.breakdownTemperature) },
+
+        "hydrogen_furnace.element_temperature" to {
+            temperature(Eln2HeatingElements.LOW_VOLTAGE_IRON_HEATING_ELEMENT.get().maxTemperature)
+        },
+
+        "pumpjack.drilling_torque" to { short(Eln2Petroleum.PUMPJACK_OPTIONS.drillingTorque) },
+        "pumpjack.turns_per_stroke" to { "${Eln2Petroleum.PUMPJACK_OPTIONS.shaftTurnsPerStroke}" },
+        "pumpjack.oil_per_stroke" to { volume(Eln2Petroleum.PUMPJACK_OPTIONS.strokeVolume.roundToInt()) },
+        "pumpjack.gas_per_stroke" to {
+            val options = Eln2Petroleum.PUMPJACK_OPTIONS
+            volume((options.strokeVolume * options.gasPerOil).roundToInt())
+        },
+        "gas_wellhead.max_flow" to { flow(Eln2Petroleum.GAS_WELLHEAD_OPTIONS.maxFlowRate) },
+
+        "column.max_trays" to { "${Eln2Processing.FRACTIONATION_OPTIONS.maxTrays}" },
+        "column.base_tank" to { volume(Eln2Processing.FRACTIONATION_OPTIONS.baseTankCapacity.roundToInt()) },
+        "column.product_tank" to { volume(Eln2Processing.FRACTIONATION_OPTIONS.productTankCapacity.roundToInt()) },
+        "column.breakdown_temperature" to { temperature(Eln2Processing.FRACTIONATION_OPTIONS.breakdownTemperature) },
+
+        "diesel.max_torque" to { short(Eln2Petroleum.DIESEL_ENGINE_OPTIONS.peakTorque) },
+        "diesel.max_torque_speed" to { speed(Eln2Petroleum.DIESEL_ENGINE_OPTIONS.peakTorqueAngularVelocity) },
+        "diesel.ignition_speed" to { speed(Eln2Petroleum.DIESEL_ENGINE_OPTIONS.ignitionAngularVelocity) },
+        "diesel.idle_speed" to { speed(Eln2Petroleum.DIESEL_ENGINE_OPTIONS.idleAngularVelocity) },
+        "diesel.governed_speed" to { speed(Eln2Petroleum.DIESEL_ENGINE_OPTIONS.governedAngularVelocity) },
+        "diesel.derating_temperature" to {
+            temperature(Eln2Petroleum.DIESEL_ENGINE_OPTIONS.regulatorOpenTemperature)
+        },
+        "diesel.shutdown_temperature" to {
+            temperature(Eln2Petroleum.DIESEL_ENGINE_OPTIONS.regulatorClosedTemperature)
+        },
+        "diesel.breakdown_temperature" to { temperature(Eln2Petroleum.DIESEL_ENGINE_OPTIONS.breakdownTemperature) },
+        "diesel.tank" to { volume(Eln2Petroleum.DIESEL_ENGINE_OPTIONS.tankCapacity) },
+
+        "cracker.tank" to { volume(Eln2Processing.STEAM_CRACKER_OPTIONS.tankCapacity) },
+        "cracker.breakdown_temperature" to { temperature(Eln2Processing.STEAM_CRACKER_OPTIONS.breakdownTemperature) },
+
+        "gas_furnace.power" to { short(Eln2Processing.CONTROLLED_ATMOSPHERE_FURNACE_OPTIONS.heater.load.ratedPower) },
+        "gas_furnace.tank" to { volume(Eln2Processing.CONTROLLED_ATMOSPHERE_FURNACE_OPTIONS.tankCapacity) },
+        "puller.power" to { short(Eln2Processing.CRYSTAL_PULLER_OPTIONS.heater.load.ratedPower) },
+
+        "belt.travel" to { short(Eln2Kinetic.CONVEYOR_BELT_OPTIONS.travelPerRevolution) },
+        "elevator.max_height" to { "${Eln2Kinetic.BUCKET_ELEVATOR_OPTIONS.maxHeight}" },
+        "collector.power" to { short(Eln2PowerDevices.SUCTION_COLLECTOR_OPTIONS.load.ratedPower) },
+        "collector.reach" to { blocks(Eln2PowerDevices.SUCTION_COLLECTOR_OPTIONS.reach) },
+
+        "assembler.power" to { short(Eln2Processing.ASSEMBLER_OPTIONS.load.ratedPower) },
+        "assembler.energy_per_product" to { short(Eln2Processing.ASSEMBLER_OPTIONS.energyPerProduct) },
+        "mining_rig.power" to { short(Eln2Processing.MINING_RIG_OPTIONS.load.ratedPower) },
+        "mining_rig.area" to { area(Eln2Processing.MINING_RIG_OPTIONS.radius) },
+
+        "fertilizer.power" to { short(Eln2Processing.FERTILIZER_PLANT_OPTIONS.load.ratedPower) },
+        "fertilizer.hydrogen" to { volume(Eln2Processing.FERTILIZER_PLANT_OPTIONS.hydrogen) },
+        "fertilizer.acid" to { volume(Eln2Processing.FERTILIZER_PLANT_OPTIONS.acid) },
+        "fertilizer.count" to { "${Eln2Processing.FERTILIZER_PLANT_OPTIONS.fertilizer}" },
+        "sprinkler.area" to { area(Eln2Processing.SPRINKLER_OPTIONS.radius) },
+        "harvester.radius" to { blocks(Eln2Kinetic.HARVESTER_OPTIONS.radius) },
+        "harvester.turns" to { "${Eln2Kinetic.HARVESTER_OPTIONS.shaftTurnsPerBoomTurn.roundToInt()}" },
+
+        "buggy.engine_power" to { short(Eln2Vehicles.BUGGY_OPTIONS.enginePower) },
+        "buggy.mass" to { mass(Eln2Vehicles.BUGGY_OPTIONS.mass) },
+        "buggy.tank" to { volume(Eln2Vehicles.BUGGY_OPTIONS.vehicle.tankCapacity) },
+        "armored_car.engine_power" to { short(Eln2Vehicles.ARMORED_CAR_OPTIONS.enginePower) },
+        "armored_car.mass" to { mass(Eln2Vehicles.ARMORED_CAR_OPTIONS.mass) },
+        "armored_car.tank" to { volume(Eln2Vehicles.ARMORED_CAR_OPTIONS.vehicle.tankCapacity) },
+
+        "power_cell.capacity" to { short(Eln2InventoryPower.LEAD_ACID_POWER_CELL_MODEL.energyCapacity) },
+        "power_cell.power" to { short(Eln2InventoryPower.LEAD_ACID_POWER_CELL_MODEL.maxPowerOutput) },
+        "drill.power" to { short(Eln2Tools.DRILL_MODEL.powerDemand) },
+        "chainsaw.max_logs" to { "${Eln2Tools.CHAINSAW_OPTIONS.maximumLogs}" },
+        "chainsaw.energy_per_block" to { short(Eln2Tools.CHAINSAW_OPTIONS.energyPerBlock) },
+        "flashlight.power" to { short(Eln2Tools.FLASHLIGHT_MODEL.powerDemand) },
+        "flashlight.range" to { blocks(Eln2Tools.FLASHLIGHT_MODEL.nominalRange.toDouble()) },
+
+        "oxygen_tank.minutes" to {
+            val options = Eln2Tools.OXYGEN_TANK_OPTIONS
+            minutes(options.capacity * options.ticksPerMillibucket / TICKS_PER_SECOND)
+        },
+        "carbide_lamp.carbide_minutes" to {
+            minutes(Eln2Tools.CARBIDE_LAMP_OPTIONS.ticksPerCarbide / TICKS_PER_SECOND)
+        },
+        "carbide_lamp.creosote_minutes" to {
+            minutes(Eln2Tools.CARBIDE_LAMP_OPTIONS.ticksPerCreosote / TICKS_PER_SECOND)
+        },
+        "exoskeleton.speed" to { percent(Eln2Tools.EXOSKELETON_OPTIONS.speedBonus) },
+        "exoskeleton.walking_power" to { short(Eln2Tools.EXOSKELETON_OPTIONS.walkingPower) },
+        "exoskeleton.sprinting_power" to { short(Eln2Tools.EXOSKELETON_OPTIONS.sprintingPower) },
+
+        "tesla_coil.power" to { short(Eln2PowerDevices.TESLA_COIL_OPTIONS.charge.load.ratedPower) },
+        "tesla_coil.reach" to { blocks(Eln2PowerDevices.TESLA_COIL_OPTIONS.reach) },
+        "transporter.base_energy" to { short(Eln2PowerDevices.TRANSPORTER_OPTIONS.baseEnergy) },
+        "transporter.receiver_energy" to { short(Eln2PowerDevices.TRANSPORTER_OPTIONS.receptionEnergy) },
+
+        "coilgun.energy_per_shot" to { short(Eln2Tools.COILGUN_OPTIONS.shotEnergy) },
+        "coilgun.flat_range" to { blocks(!Eln2Tools.COILGUN_OPTIONS.ballistics.flatDistance) },
+        "coilgun.piercing" to { "${Eln2Tools.COILGUN_OPTIONS.ballistics.maximumTargets}" },
+        "railgun.energy_per_shot" to { short(Eln2Tools.RAILGUN_OPTIONS.shotEnergy) },
+        "railgun.piercing" to { "${Eln2Tools.RAILGUN_OPTIONS.ballistics.maximumTargets}" }
+    )
+
+    val keys: Set<String> get() = values.keys
+
+    fun isKnown(placeholder: String) = TEMPERATURE.matches(placeholder) || placeholder in values
+
+    fun placeholdersIn(text: String) = PLACEHOLDER.findAll(text).map { it.groupValues[1] }.toList()
+
+    fun resolve(text: String): String {
+        if (!text.contains('{')) {
+            return text
+        }
+
+        return PLACEHOLDER.replace(text) { Regex.escapeReplacement(evaluate(it.groupValues[1])) }
+    }
+
+    fun strip(text: String) = PLACEHOLDER.replace(text, "")
+
+    fun temperature(quantity: Quantity<Temperature>): String {
+        val override = Eln2Config.clientConfig.getScaleOverride(Temperature::class.java)
+            ?: return "${(!quantity).roundToInt()} K"
+
+        val symbol = override.annotations.filterIsInstance<ScaleClassifier>().firstOrNull()?.symbol
+            ?: return Eln2Config.clientConfig.classifyWithOverride(quantity)
+
+        return "${override.call().scale.map(!quantity).roundToInt()} $symbol"
+    }
+
+    private fun evaluate(placeholder: String): String {
+        val fixedTemperature = TEMPERATURE.matchEntire(placeholder)
+
+        if (fixedTemperature != null) {
+            val (value, unit) = fixedTemperature.destructured
+            val scale = if (unit == "C") {
+                CELSIUS
+            }
+            else {
+                KELVIN
+            }
+
+            return temperature(Quantity(value.toDouble(), scale))
+        }
+
+        val provider = values[placeholder]
+
+        if (provider == null) {
+            LOG.warn("The handbook refers to the unknown value {}", placeholder)
+            return MISSING_VALUE
+        }
+
+        return try {
+            provider()
+        }
+        catch (exception: Exception) {
+            LOG.error("Failed to look up the handbook value {}", placeholder, exception)
+            MISSING_VALUE
+        }
+    }
+
+    private inline fun <reified T> short(quantity: Quantity<T>) = quantity.classify().replace(TRAILING_ZERO, "")
+
+    fun rpm(quantity: Quantity<AngularVelocity>) = !quantity * SECONDS_PER_MINUTE / (2.0 * PI)
+
+    private fun speed(quantity: Quantity<AngularVelocity>) = "${rpm(quantity).roundToInt()} RPM"
+
+    private fun burstEnergy(options: FlywheelOptions) =
+        short(Quantity(0.5 * !options.inertia * !options.burstAngularVelocity * !options.burstAngularVelocity, JOULE))
+
+    private fun mass(quantity: Quantity<Mass>) = "${(!quantity).roundToInt()} kg"
+
+    private fun volume(milliBuckets: Int) = String.format(Locale.ROOT, "%,d mB", milliBuckets)
+
+    private fun flow(milliBucketsPerSecond: Double) = "${milliBucketsPerSecond.roundToInt()} mB/s"
+
+    private fun percent(fraction: Double) = "${(fraction * 100.0).roundToInt()}%"
+
+    private fun minutes(seconds: Double) = "${(seconds / SECONDS_PER_MINUTE).toInt()} minutes"
+
+    private fun area(radius: Int) = "${2 * radius + 1}x${2 * radius + 1} blocks"
+
+    private fun blocks(distance: Double) = "${distance.toString().removeSuffix(".0")} blocks"
+}

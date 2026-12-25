@@ -1,46 +1,36 @@
 {
   "id": "heat",
-  "title": "Heat & Cooling",
-  "subtitle": "Thermal conduits, burners, radiators, fans, and heat engines",
+  "title": "Heat and Cooling",
   "icon": "fuel_burner",
   "pages": [
     {
       "id": "heat_basics",
-      "title": "Heat Flow & Thermal Conduits",
-      "subtitle": "Move heat where you need it and dump heat where you do not",
-      "summary": "Heat flows from hot bodies to cool bodies through thermal conduits. Use insulated conduits for transport and uninsulated ones to shed heat.",
+      "title": "How Heat Moves",
+      "summary": "Heat flows from hot to cold. Conduits carry it to where you need it.",
       "icon": "standard_insulated_copper_thermal_wire",
       "items": [
         "standard_insulated_copper_thermal_wire",
         "standard_uninsulated_copper_thermal_wire"
       ],
-      "keywords": ["heat", "thermal", "conduit", "insulated", "uninsulated", "temperature", "kelvin"],
+      "keywords": ["heat", "thermal", "conduit", "insulated", "uninsulated", "temperature", "kelvin", "celsius"],
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Heat always flows downhill from hot objects to cooler ones. The bigger the temperature gap, the faster heat moves."
+          "text": "Heat always flows from the hotter side to the colder one, and it flows faster when the difference is larger. A burner that touches a machine heats it directly. This is the shortest way and loses nothing."
         },
         {
           "type": "bullets",
           "items": [
-            "**Insulated Thermal Conduit:** Carries heat between a burner and a machine (such as an autoclave, distillation column, or Stirling engine) with minimal loss to the air.",
-            "**Uninsulated Thermal Conduit:** Leaks heat into the surrounding air along its length. Useful when you actually want to cool a hot pipe or heatsink.",
-            "**Thermal Mass:** Heavy iron machines heat up and cool down slowly. Give boilers and kilns a minute to reach steady temperature before tuning."
+            "An **insulated conduit** carries heat over a distance and loses little of it. It melts at {700 C}.",
+            "An **uninsulated conduit** gives heat to the air on the way. It takes up to {800 C}.",
+            "Heavy machines take minutes to get hot. Wait until the temperature stands still before you change anything."
           ]
         },
         {
           "type": "callout",
-          "kind": "note",
-          "title": "Switch Temperature Units Anytime",
-          "text": "Prefer Celsius, Kelvin, or Fahrenheit? Run `/eln2 units set Temperature to C` (or `K` / `F`) in chat. Machine displays, JEI pages, and handbook tables all follow this setting."
-        },
-        {
-          "type": "items",
-          "title": "Thermal Conduits",
-          "items": [
-            {"id": "standard_insulated_copper_thermal_wire"},
-            {"id": "standard_uninsulated_copper_thermal_wire"}
-          ]
+          "kind": "warning",
+          "title": "Too hot for a conduit",
+          "text": "A burner for a boiler or a steam cracker runs at about {830 C} and melts every conduit. Put it directly against the machine."
         },
         {
           "type": "related",
@@ -50,88 +40,113 @@
     },
     {
       "id": "burners",
-      "title": "Coal & Fuel Burners",
-      "subtitle": "Reliable heat sources for chemistry, refining, and steam boilers",
-      "summary": "Primitive and Advanced Coal Burners burn solid fuel; the Fuel Burner burns fluid fuels and holds a set temperature automatically.",
+      "title": "Burners",
+      "summary": "Two burners take coal. The fuel burner takes liquids and gases and holds the temperature by itself.",
       "icon": "fuel_burner",
       "items": ["primitive_burner", "advanced_coal_burner", "fuel_burner"],
-      "keywords": ["burner", "coal", "fuel", "thermostat", "heat", "temperature"],
+      "keywords": ["burner", "coal", "fuel", "thermostat", "heat", "temperature", "flint", "draft"],
       "blocks": [
         {
-          "type": "paragraph",
-          "text": "Burners turn fuel into thermal power. Connect them straight to a machine's thermal port, or bridge them with insulated thermal conduits."
+          "type": "subheading",
+          "text": "Primitive burner"
         },
         {
-          "type": "bullets",
+          "type": "steps",
           "items": [
-            "**Primitive Burner:** Right-click with **coal** (coal only) and light it with **flint and steel**. Outputs heat from the **Back** face only; adjust draft with a [Screwdriver](hand_tools).",
-            "**Advanced Coal Burner:** Burns coal and coke, outputs heat on all four horizontal sides, and holds a target temperature set with a [Screwdriver](hand_tools).",
-            "**Fuel Burner:** Burns liquid and gas fuels (fuel gas, methane, coal tar, creosote, diesel, heavy oil) up to `150 kW`. Outputs heat on **Front, Left, and Right**, takes a `0-100 V` signal on **Back**, and holds your thermostat temperature set with a [Screwdriver](hand_tools)."
+            "Place it so that its **front** touches the machine. The heat comes out there.",
+            "Put coal in. It burns nothing else.",
+            "Light it with flint and steel.",
+            "Set the draft with a [Screwdriver](hand_tools). More draft burns the coal faster and hotter."
           ]
         },
         {
-          "type": "specs",
-          "id": "burners",
-          "title": "Burner Specifications"
+          "type": "subheading",
+          "text": "Advanced coal burner"
         },
         {
-          "type": "callout",
-          "kind": "note",
-          "title": "Setting the Fuel Burner Thermostat",
-          "text": "Use a [Screwdriver](hand_tools) (right-click in air to enter a value, then Shift+Right-Click or Shift+Scroll on the burner) to set its target temperature, such as `830 C` for a Pressure Boiler or Steam Cracker."
+          "type": "paragraph",
+          "text": "It burns coal, charcoal and coke, and heats on all four sides. Set its temperature with a screwdriver, and it feeds the fire as needed."
         },
         {
-          "type": "items",
-          "title": "Heat Generators",
-          "items": [
-            {"id": "primitive_burner"},
-            {"id": "advanced_coal_burner"},
-            {"id": "fuel_burner"}
+          "type": "subheading",
+          "text": "Fuel burner"
+        },
+        {
+          "type": "ports",
+          "machine": "fuel_burner",
+          "ports": [
+            { "sides": ["back", "left", "right"], "kind": "heat", "text": "Heats what it touches" },
+            { "sides": ["front"], "kind": "signal", "text": "Limits the power" },
+            { "sides": ["any"], "kind": "fluid", "text": "Fuel" }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "It burns methane, fuel gas, petroleum gas, coal tar, creosote, diesel and other fuels. When the machine is hot enough, it turns itself down and saves fuel."
+        },
+        {
+          "type": "table",
+          "title": "Fuel burner",
+          "rows": [
+            ["Heat", "{fuel_burner.power}"],
+            ["Temperature", "{fuel_burner.default_temperature}", "Can be set from {fuel_burner.min_temperature} to {fuel_burner.max_temperature}"],
+            ["Tank", "{fuel_burner.tank}"],
+            ["Breaks at", "{fuel_burner.breakdown_temperature}"]
           ]
         },
         {
           "type": "related",
-          "pages": ["pressure_boiler", "fractionating_column", "steam_cracker"]
+          "pages": ["heat_basics", "pressure_boiler", "fractionating_column", "steam_cracker"]
         }
       ]
     },
     {
       "id": "cooling_and_radiators",
-      "title": "Radiators & Cooling Fans",
-      "subtitle": "Keep engines, motors, and condensers from overheating",
-      "summary": "Thermal Radiators dump waste heat into the air. A powered Cooling Fan adds up to 6x extra heat loss right in front, fading across 5 blocks.",
+      "title": "Radiators and Fans",
+      "summary": "A radiator gives heat to the air, and a fan makes everything in front of it cool down faster.",
       "icon": "cooling_fan",
       "items": ["thermal_radiator", "cooling_fan"],
-      "keywords": ["radiator", "fan", "cool", "cooling", "overheat", "heatsink", "updraft"],
+      "keywords": ["radiator", "fan", "cool", "cooling", "overheat", "updraft", "air"],
       "blocks": [
         {
+          "type": "subheading",
+          "text": "Radiator"
+        },
+        {
           "type": "paragraph",
-          "text": "High-power machines produce serious waste heat. If you do not give that heat somewhere to go, engines lose power and electric motors melt."
+          "text": "Connect radiators to a machine with a heat port, directly or through a conduit. [Diesel engines](diesel_engine), [Stirling engines](heat_engines) and [steam turbines](steam_turbine) have one. Several radiators in a row share the heat."
+        },
+        {
+          "type": "subheading",
+          "text": "Cooling fan"
         },
         {
           "type": "model",
           "id": "cooling_fan",
-          "caption": "Cooling Fan. Wire Left (+) and Right (-) power, optional Back signal, and aim directly at radiators or condensers."
+          "caption": "The air leaves at the back, away from you when you place the fan. Stand behind the machine that you want to cool and place the fan toward it."
+        },
+        {
+          "type": "ports",
+          "machine": "cooling_fan",
+          "ports": [
+            { "sides": ["left"], "kind": "power", "text": "Plus" },
+            { "sides": ["right"], "kind": "power", "text": "Minus" },
+            { "sides": ["front"], "kind": "signal", "text": "Sets the speed" }
+          ]
         },
         {
           "type": "bullets",
           "items": [
-            "**Thermal Radiator:** Attach radiators directly to the thermal port of an engine, alternator, motor, or condenser, or link several via thermal conduits.",
-            "**Cooling Fan:** Draws `1 kW` (`Left +`, `Right -`, optional `Back` speed signal). Adds `6x` heat loss right in front, tapering linearly down to `1.2x` at `5 blocks` along a straight, unobstructed air stream.",
-            "**Updraft:** Right-click a Cooling Fan with an **empty hand** to tilt it upward and ride its `8-block` air column."
+            "A machine right in front of the fan loses heat {fan.cooling_factor} times as fast. At {fan.cooling_reach} blocks, little of that is left. Blocks in between stop the air.",
+            "A fan is the only way to cool an [alternator or a motor](motors_and_alternator).",
+            "Use the fan with an empty hand to tilt it up. Its air then lifts you up to {fan.reach} blocks."
           ]
         },
         {
-          "type": "specs",
-          "id": "cooling_fan",
-          "title": "Cooling Fan Specifications"
-        },
-        {
-          "type": "items",
-          "title": "Cooling Hardware",
-          "items": [
-            {"id": "thermal_radiator"},
-            {"id": "cooling_fan"}
+          "type": "table",
+          "title": "Cooling fan",
+          "rows": [
+            ["Power", "{fan.power}", "At 240 V"]
           ]
         },
         {
@@ -142,41 +157,61 @@
     },
     {
       "id": "heat_engines",
-      "title": "TEG & Stirling Engine",
-      "subtitle": "Convert a temperature difference directly into power or motion",
-      "summary": "The Thermoelectric Generator produces early electricity from heat; the Stirling Engine turns a hot-to-cold temperature gap into shaft rotation.",
+      "title": "Thermoelectric and Stirling",
+      "summary": "One makes electricity from heat, the other makes rotation. Both need a hot side and a cool one.",
       "icon": "stirling_engine",
       "items": ["electrical_heat_engine", "stirling_engine"],
-      "keywords": ["teg", "thermoelectric", "stirling", "heat engine", "hot", "cold", "early power"],
+      "keywords": ["teg", "thermoelectric", "stirling", "engine", "hot", "cold", "early", "generator"],
       "blocks": [
         {
+          "type": "subheading",
+          "text": "Thermoelectric generator"
+        },
+        {
           "type": "paragraph",
-          "text": "The **Thermoelectric Generator (TEG)** turns heat into early electricity, and the **Stirling Engine** turns a temperature gap between its two thermal ports into shaft rotation."
+          "text": "It has no moving parts and is the simplest source of electricity. Put a burner against its **back**. The other side cools itself in the air. The larger the difference between them, the more power it makes."
+        },
+        {
+          "type": "ports",
+          "machine": "heat_engine",
+          "ports": [
+            { "sides": ["back"], "kind": "heat", "text": "Hot side" },
+            { "sides": ["left"], "kind": "power", "text": "Plus" },
+            { "sides": ["right"], "kind": "power", "text": "Minus" }
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Stirling engine"
         },
         {
           "type": "model",
           "id": "stirling_engine",
-          "caption": "Stirling Engine. Connect heat to the Left port, a radiator to the Right port, and take shaft power from the Front."
+          "caption": "The side with the cooling fins is the cold one."
         },
         {
-          "type": "bullets",
-          "items": [
-            "**Thermoelectric Generator (TEG):** Solid-state early generator with no moving shafts. Connect a burner or thermal conduit to its **Front** hot port and draw electric power from **Left** (`+`) and **Right** (`-`). Its cold side sheds heat to the air internally (no rear thermal port).",
-            "**Stirling Engine:** Quiet mechanical drive that starts spinning once the gap between its **Left (hot)** and **Right (cold)** thermal ports exceeds `40 K`. Attach a [Radiator](cooling_and_radiators) on the cold side and take shaft power from the **Front**."
+          "type": "ports",
+          "machine": "stirling_engine",
+          "ports": [
+            { "sides": ["left"], "kind": "heat", "text": "Hot side, for a burner" },
+            { "sides": ["right"], "kind": "heat", "text": "Cold side, for a radiator" },
+            { "sides": ["back"], "kind": "shaft", "text": "Shaft" }
           ]
         },
         {
-          "type": "specs",
-          "id": "stirling_engine",
-          "title": "Stirling Engine Specifications"
+          "type": "table",
+          "title": "Stirling engine",
+          "rows": [
+            ["Starts at a difference of", "{stirling.min_difference}", "Between the hot and the cold side"],
+            ["Highest torque", "{stirling.max_torque}"],
+            ["Breaks at", "{stirling.breakdown_temperature}", "or {stirling.breakdown_speed}"]
+          ]
         },
         {
-          "type": "items",
-          "title": "Heat Engines",
-          "items": [
-            {"id": "electrical_heat_engine"},
-            {"id": "stirling_engine"}
-          ]
+          "type": "callout",
+          "kind": "caution",
+          "title": "Don't heat the wrong side",
+          "text": "With the burner on the side of the cooling fins, the engine turns backwards and wastes heat."
         },
         {
           "type": "related",

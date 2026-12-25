@@ -23,9 +23,7 @@ import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.navigation.ScreenPosition
 import net.minecraft.client.gui.navigation.ScreenRectangle
-import net.minecraft.client.resources.sounds.SimpleSoundInstance
 import net.minecraft.network.chat.Component
-import net.minecraft.sounds.SoundEvents
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.Recipe
 import net.minecraftforge.client.event.ScreenEvent
@@ -35,15 +33,18 @@ import org.eln2.mc.client.handbook.HandbookGraphics
 import org.eln2.mc.client.handbook.HandbookJeiBridge
 import org.eln2.mc.client.handbook.HandbookPage
 import org.eln2.mc.client.handbook.HandbookRepository
+import org.eln2.mc.client.handbook.HandbookText
 import org.eln2.mc.client.handbook.HandbookTheme
+import org.eln2.mc.client.handbook.HandbookValues
+import org.eln2.mc.client.handbook.InlineTextParser
 import org.eln2.mc.client.screens.HandbookScreen
 import org.eln2.mc.common.content.modules.Eln2Tools
 import org.eln2.mc.resource
 import org.joml.Vector4f
 
 class HandbookJeiButtonWidget(
-    private val x: Int,
-    private val y: Int,
+    x: Int,
+    y: Int,
     private val width: Int,
     private val height: Int,
     private val page: HandbookPage,
@@ -81,37 +82,18 @@ class HandbookJeiButtonWidget(
             guiGraphics.drawString(font, label, textX, (height - 8) / 2, HandbookTheme.HEADER_ON_ACCENT, false)
         }
         else {
-            val fill = if (hovered) {
-                HandbookTheme.ACCENT_SOFT
-            }
-            else {
-                HandbookTheme.PAPER_BG
-            }
-
-            val border = if (hovered) {
-                HandbookTheme.ACCENT
-            }
-            else {
-                HandbookTheme.PAPER_RULE_STRONG
-            }
-
-            HandbookGraphics.drawFramedBox(guiGraphics, 0, 0, width, height, fill, border)
-            HandbookGraphics.drawBookGlyph(guiGraphics, 0, 0, hovered)
+            drawIconButton(guiGraphics, 0, 0, hovered)
         }
     }
 
     override fun getTooltip(tooltip: ITooltipBuilder, mouseX: Double, mouseY: Double) {
-        if (!isInside(mouseX, mouseY)) {
-            return
+        if (isInside(mouseX, mouseY)) {
+            addPageTooltip(tooltip, page)
         }
-
-        tooltip.add(Component.translatable("jei.$MODID.handbook.open_button").withStyle(ChatFormatting.GOLD))
-        tooltip.add(Component.literal(page.title).withStyle(ChatFormatting.WHITE))
-        tooltip.add(Component.literal(page.sectionTitle).withStyle(ChatFormatting.GRAY))
     }
 
     override fun handleInput(mouseX: Double, mouseY: Double, input: IJeiUserInput): Boolean {
-        if (mouseX < x || mouseX >= x + width || mouseY < y || mouseY >= y + height) {
+        if (!isInside(mouseX, mouseY)) {
             return false
         }
 
@@ -137,9 +119,33 @@ class HandbookJeiButtonWidget(
         const val ICON_SIZE = 14
 
         fun openPageFromJei(pageId: String) {
-            val mc = Minecraft.getInstance()
-            mc.soundManager.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f))
-            HandbookScreen.open(pageId, mc.screen)
+            HandbookText.playClickSound()
+            HandbookScreen.open(pageId, Minecraft.getInstance().screen)
+        }
+
+        fun drawIconButton(guiGraphics: GuiGraphics, x: Int, y: Int, isHovered: Boolean) {
+            val fill = if (isHovered) {
+                HandbookTheme.ACCENT_SOFT
+            }
+            else {
+                HandbookTheme.PAPER_BG
+            }
+
+            val border = if (isHovered) {
+                HandbookTheme.ACCENT
+            }
+            else {
+                HandbookTheme.PAPER_RULE_STRONG
+            }
+
+            HandbookGraphics.drawFramedBox(guiGraphics, x, y, ICON_SIZE, ICON_SIZE, fill, border)
+            HandbookGraphics.drawBookGlyph(guiGraphics, x, y, isHovered)
+        }
+
+        fun addPageTooltip(tooltip: ITooltipBuilder, page: HandbookPage) {
+            tooltip.add(Component.translatable("jei.$MODID.handbook.open_button").withStyle(ChatFormatting.GOLD))
+            tooltip.add(Component.literal(page.title).withStyle(ChatFormatting.WHITE))
+            tooltip.add(Component.literal(page.sectionTitle).withStyle(ChatFormatting.GRAY))
         }
     }
 }
@@ -234,62 +240,17 @@ class HandbookJeiCategory(guiHelper: IGuiHelper) : IRecipeCategory<HandbookJeiEn
         val title = HandbookGraphics.trimBoldToWidth(font, recipe.page.title, WIDTH - 34)
         guiGraphics.drawString(font, Component.literal(title).withStyle(ChatFormatting.BOLD), 27, 16, HandbookTheme.INK_PRIMARY, false)
 
-        val summaryLines = wrapSummary(font, recipe.page.summary, WIDTH - 14, 4)
-        var lineY = 34
+        val summary = InlineTextParser.stripMarkup(HandbookValues.resolve(recipe.page.summary))
 
-        for (line in summaryLines) {
-            guiGraphics.drawString(font, line, 7, lineY, HandbookTheme.INK_SECONDARY, false)
-            lineY += 10
+        font.split(Component.literal(summary), WIDTH - 14).take(MAX_SUMMARY_LINES).forEachIndexed { index, line ->
+            guiGraphics.drawString(font, line, 7, 34 + index * font.lineHeight, HandbookTheme.INK_SECONDARY, false)
         }
-    }
-
-    private fun wrapSummary(font: net.minecraft.client.gui.Font, text: String, maxWidth: Int, maxLines: Int): List<String> {
-        val words = text.split(' ')
-        val lines = ArrayList<String>()
-        val current = StringBuilder()
-        var overflowed = false
-
-        for (word in words) {
-            val candidate = if (current.isEmpty()) {
-                word
-            }
-            else {
-                "$current $word"
-            }
-
-            if (current.isNotEmpty() && font.width(candidate) > maxWidth) {
-                if (lines.size == maxLines - 1) {
-                    overflowed = true
-                    break
-                }
-
-                lines.add(current.toString())
-                current.clear()
-                current.append(word)
-            }
-            else {
-                current.clear()
-                current.append(candidate)
-            }
-        }
-
-        if (current.isNotEmpty()) {
-            val lastLine = if (overflowed) {
-                font.plainSubstrByWidth(current.toString(), maxWidth - font.width("...")) + "..."
-            }
-            else {
-                current.toString()
-            }
-
-            lines.add(lastLine)
-        }
-
-        return lines
     }
 
     companion object {
         const val WIDTH = 166
         const val HEIGHT = 104
+        private const val MAX_SUMMARY_LINES = 5
 
         val RECIPE_TYPE: RecipeType<HandbookJeiEntry> = RecipeType(resource("handbook"), HandbookJeiEntry::class.java)
 
@@ -327,23 +288,7 @@ class HandbookRecipeDecorator<T : Recipe<*>>(
         val page = findTargetPage(recipeSlotsView)
             ?: return
 
-        val hovered = isInside(mouseX, mouseY)
-        val fill = if (hovered) {
-            HandbookTheme.ACCENT_SOFT
-        }
-        else {
-            HandbookTheme.PAPER_BG
-        }
-
-        val border = if (hovered) {
-            HandbookTheme.ACCENT
-        }
-        else {
-            HandbookTheme.PAPER_RULE_STRONG
-        }
-
-        HandbookGraphics.drawFramedBox(guiGraphics, buttonX, buttonY, SIZE, SIZE, fill, border)
-        HandbookGraphics.drawBookGlyph(guiGraphics, buttonX, buttonY, hovered)
+        HandbookJeiButtonWidget.drawIconButton(guiGraphics, buttonX, buttonY, isInside(mouseX, mouseY))
 
         val matrix = guiGraphics.pose().last().pose()
         val topLeft = Vector4f(buttonX.toFloat(), buttonY.toFloat(), 0.0f, 1.0f).mul(matrix)
@@ -371,9 +316,7 @@ class HandbookRecipeDecorator<T : Recipe<*>>(
         val page = findTargetPage(recipeSlotsView)
             ?: return
 
-        tooltip.add(Component.translatable("jei.$MODID.handbook.open_button").withStyle(ChatFormatting.GOLD))
-        tooltip.add(Component.literal(page.title).withStyle(ChatFormatting.WHITE))
-        tooltip.add(Component.literal(page.sectionTitle).withStyle(ChatFormatting.GRAY))
+        HandbookJeiButtonWidget.addPageTooltip(tooltip, page)
     }
 
     private fun findTargetPage(recipeSlotsView: IRecipeSlotsView): HandbookPage? {
@@ -447,9 +390,29 @@ object HandbookJeiClickTracker {
 
 object HandbookJeiRuntimeHook {
     fun attach(runtime: IJeiRuntime) {
-        HandbookJeiBridge.showRecipesForItem = { stack ->
-            val focus = runtime.jeiHelpers.focusFactory.createFocus(RecipeIngredientRole.OUTPUT, VanillaTypes.ITEM_STACK, stack)
-            runtime.recipesGui.show(focus)
+        HandbookJeiBridge.isRecipeScreen = { it is IRecipesGui }
+
+        HandbookJeiBridge.showRecipes = { stack, previousScreen ->
+            val focus = runtime.jeiHelpers.focusFactory.createFocus(
+                RecipeIngredientRole.OUTPUT,
+                VanillaTypes.ITEM_STACK,
+                stack
+            )
+
+            val hasRecipes = runtime.recipeManager
+                .createRecipeCategoryLookup()
+                .limitFocus(listOf(focus))
+                .get()
+                .findAny()
+                .isPresent
+
+            if (hasRecipes) {
+                if (previousScreen is IRecipesGui) {
+                    Minecraft.getInstance().setScreen(previousScreen)
+                }
+
+                runtime.recipesGui.show(focus)
+            }
         }
 
         HandbookJeiBridge.getIngredientUnderMouse = {
@@ -460,7 +423,8 @@ object HandbookJeiRuntimeHook {
     }
 
     fun detach() {
-        HandbookJeiBridge.showRecipesForItem = null
+        HandbookJeiBridge.showRecipes = null
         HandbookJeiBridge.getIngredientUnderMouse = null
+        HandbookJeiBridge.isRecipeScreen = { false }
     }
 }

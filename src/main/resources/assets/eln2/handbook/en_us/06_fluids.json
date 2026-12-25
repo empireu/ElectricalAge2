@@ -1,14 +1,12 @@
 {
   "id": "fluids",
-  "title": "Fluids & Piping",
-  "subtitle": "Pipes, valves, tanks, pumps, and phase-change distillation",
+  "title": "Fluids",
   "icon": "fluid_pipe",
   "pages": [
     {
       "id": "pipes_and_tanks",
-      "title": "Fluid Pipes, Valves & Tanks",
-      "subtitle": "Moving liquids and gases reliably without bottlenecks",
-      "summary": "Fluid pipes automatically pull and push fluids; optional Extraction and Insertion Valves restrict flow direction.",
+      "title": "Pipes, Valves and Tanks",
+      "summary": "Pipes pull fluids out of machines and push them into others. Valves allow only one of the two.",
       "icon": "fluid_pipe",
       "items": [
         "fluid_pipe",
@@ -17,48 +15,40 @@
         "iron_tank",
         "gas_release"
       ],
-      "keywords": ["pipe", "valve", "extraction", "insertion", "tank", "iron tank", "vent", "gas", "liquid", "flow"],
+      "keywords": ["pipe", "valve", "extraction", "insertion", "tank", "vent", "gas", "liquid", "flow"],
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Fluid pipes carry liquids and gases across your factory. Default connections pull from and push into adjacent machines automatically; add valves only when you need to enforce one-way flow."
+          "text": "A pipe connects to every tank and machine that it touches. It takes fluid out of all of them and offers it to all of them. That is fine for a simple line. As soon as a fluid flows the wrong way, put a valve on the connection."
         },
         {
           "type": "schematic",
           "id": "pipe_network",
-          "caption": "Fluid line with optional Extraction and Insertion Valves controlling flow direction."
+          "caption": "The valves make this pipe carry fluid from the tank to the machine, and never back."
         },
         {
           "type": "bullets",
           "items": [
-            "**Default Pipe Face:** Automatically pulls up to `20 mB/s` of liquid or `2000 mB/s` of gas (scaled by expansion factor) per source endpoint, and allows both pulling and pushing.",
-            "**Extraction Valve:** Blocks the pipe network from pushing fluid back into that machine face.",
-            "**Insertion Valve:** Blocks automatic extraction and direct machine push out of that face, making it input-only.",
-            "**Iron Tank:** Stores liquids and gases, and supports right-clicking with buckets, chemical bottles, or [Oxygen Tanks](wearables).",
-            "**Gas Vent:** Vents unwanted gases into the open air when a machine stalls from gas buildup (or burn combustible gases in a [Flare Stack](oil_and_gas_prospecting))."
+            "An **extraction valve** only lets the pipe take fluid out of the machine.",
+            "An **insertion valve** only lets the pipe put fluid into the machine.",
+            "An **iron tank** holds a liquid or a gas. Fill and empty it with buckets, bottles and [oxygen tanks](wearables).",
+            "A **gas vent** lets gas out into the air. Many machines stop when their gas has nowhere to go."
           ]
         },
         {
-          "type": "specs",
-          "id": "pipes",
-          "title": "Pipe Flow Rates"
+          "type": "table",
+          "title": "Flow through one connection",
+          "rows": [
+            ["Liquid", "20 mB/s", "Pulled out of a tank or a machine"],
+            ["Gas", "2000 mB/s", "Pulled out of a tank or a machine"],
+            ["Pumps", "No limit", "They push by themselves"]
+          ]
         },
         {
           "type": "callout",
           "kind": "note",
-          "title": "Need Faster Liquid Flow?",
-          "text": "A single pipe face pulls `20 mB/s` of liquid, but machines that push (like a [Centrifugal Pump](centrifugal_pump)) have no pipe limit. You can also connect multiple pipe faces to double pull throughput."
-        },
-        {
-          "type": "items",
-          "title": "Fluid Handling Hardware",
-          "items": [
-            {"id": "fluid_pipe"},
-            {"id": "fluid_pipe_extraction_valve"},
-            {"id": "fluid_pipe_insertion_valve"},
-            {"id": "iron_tank"},
-            {"id": "gas_release"}
-          ]
+          "title": "More flow",
+          "text": "Two connections to the same tank pull twice as much."
         },
         {
           "type": "related",
@@ -69,34 +59,42 @@
     {
       "id": "centrifugal_pump",
       "title": "Centrifugal Pump",
-      "subtitle": "Lifts water from lakes and wells into tanks and boilers",
-      "summary": "Shaft-driven water pump that drops a suction hose up to 8 blocks down and delivers up to 20 mB/s of water.",
+      "summary": "Lifts water from straight below, up to {pump.suction_lift} blocks deep.",
       "icon": "centrifugal_pump",
       "items": ["centrifugal_pump"],
-      "keywords": ["pump", "water", "suction", "lift", "hose", "head", "boiler"],
+      "keywords": ["pump", "water", "suction", "lift", "hose", "well"],
       "blocks": [
-        {
-          "type": "paragraph",
-          "text": "Place a **Centrifugal Pump** above a water source and spin its **front** shaft to lift water directly into your pipes. Rated flow is `20 mB/s` and drops as suction lift increases."
-        },
         {
           "type": "model",
           "id": "centrifugal_pump",
-          "caption": "Centrifugal Pump. Intake hose drops down to water up to 8 blocks below; fluid exits on Top and Back."
+          "caption": "The hose hangs straight down into the water."
         },
         {
-          "type": "steps",
-          "title": "Installing the Pump",
-          "items": [
-            "Place the pump directly above a water pool (within `8 blocks` vertically; keep the path below clear for its suction hose).",
-            "Connect a shaft to its **front** port (rated `8 rev/s` / `480 RPM`).",
-            "Connect a [Fluid Pipe](pipes_and_tanks) to its **Top** or **Back** outlet and route it to your [Iron Tank](pipes_and_tanks), [Steam Turbine](steam_turbine), or [Sprinkler](fertilizer_and_sprinkler)."
+          "type": "ports",
+          "machine": "centrifugal_pump",
+          "ports": [
+            { "sides": ["back"], "kind": "shaft", "text": "Shaft" },
+            { "sides": ["front", "top"], "kind": "fluid", "text": "Water comes out" },
+            { "sides": ["bottom"], "kind": "fluid", "text": "Hose" }
           ]
         },
         {
-          "type": "specs",
-          "id": "centrifugal_pump",
-          "title": "Centrifugal Pump Specs"
+          "type": "steps",
+          "items": [
+            "Place the pump above the water. The way down must be free.",
+            "Turn its shaft. The deeper the water, the faster it has to turn. A [Hand Crank](hand_crank_and_renewables) alone only lifts it by one block.",
+            "Connect a pipe to the front or to the top."
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Ratings",
+          "rows": [
+            ["Flow", "{pump.flow}", "At {pump.speed}, less when the water is deep"],
+            ["Deepest water", "{pump.suction_lift} blocks"],
+            ["Tank", "{pump.tank}"],
+            ["Breaks at", "{pump.breakdown_speed}"]
+          ]
         },
         {
           "type": "related",
@@ -106,62 +104,51 @@
     },
     {
       "id": "distillation_modules",
-      "title": "Distillation & Phase Change",
-      "subtitle": "Boil mixtures and condense gases back into pure liquids",
-      "summary": "Insulated and Condenser Distillation Modules boil and condense fluids by temperature. Learn what Top, Side, and Bottom ports drain.",
+      "title": "Distillation",
+      "summary": "One module boils a mixture, the other one turns the gas back into a liquid.",
       "icon": "condenser_distillation_module",
       "items": [
         "insulated_distillation_module",
         "condenser_distillation_module",
         "distillation_column"
       ],
-      "keywords": ["distill", "distillation", "boil", "condense", "phase change", "coal tar", "methanol", "trichlorosilane"],
+      "keywords": ["distill", "distillation", "boil", "condense", "phase", "coal", "tar", "methanol", "trichlorosilane"],
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Many process fluids in Electrical Age have boiling and condensation points (some pure fluids like chlorine, HCl, and brine do not change phase). Check any fluid's temperatures in JEI's **Phase Change** category or by hovering its bucket."
-        },
-        {
-          "type": "subheading",
-          "text": "Two Core Modules"
+          "text": "The parts of a mixture boil at different temperatures. Heat it just enough, and only one part turns into gas. Cool that gas in a second module, and you get it back as a pure liquid. The bucket of a fluid shows its boiling point, and the Phase Change pages in JEI list all of them."
         },
         {
           "type": "bullets",
           "items": [
-            "**Insulated Distillation Module:** Holds heat well. Attach a burner or thermal conduit to any horizontal side (not top/bottom) to boil liquids into vapor.",
-            "**Condenser Distillation Module:** Sheds heat into the air (boost it with a [Cooling Fan](cooling_and_radiators)). Pipe hot gas in to condense it back into liquid for **Coal Tar**, **Methanol**, or pure **Trichlorosilane**."
+            "The **insulated module** keeps its heat. Put a burner or a conduit at any of its four sides.",
+            "The **condenser module** gives its heat to the air. A [Cooling Fan](cooling_and_radiators) helps."
           ]
         },
         {
-          "type": "subheading",
-          "text": "Port Rules (Top, Side, Bottom)"
-        },
-        {
-          "type": "bullets",
-          "items": [
-            "**Top face:** Drains **gas** (requires `>95%` purity in mixtures), accepts liquid.",
-            "**Side faces:** Drain **liquid** (requires `>95%` purity in mixtures), accept gas and liquid. Thermal ports also sit on horizontal sides only.",
-            "**Bottom face:** Drains a single-fluid densest **liquid phase** (residue), accepts gas and liquid."
+          "type": "ports",
+          "machine": "insulated_module",
+          "title": "Both modules",
+          "ports": [
+            { "sides": ["front", "back", "left", "right"], "kind": "heat", "text": "Burners, conduits or radiators" },
+            { "sides": ["top"], "kind": "fluid", "text": "Gas comes out, liquid goes in" },
+            { "sides": ["front", "back", "left", "right"], "kind": "fluid", "text": "Liquid comes out, gas and liquid go in" },
+            { "sides": ["bottom"], "kind": "fluid", "text": "The heaviest liquid comes out, gas and liquid go in" }
           ]
         },
         {
           "type": "callout",
           "kind": "note",
-          "title": "Refining Crude Oil?",
-          "text": "You can boil crude oil step by step with individual distillation modules, or build a [Fractionating Column](fractionating_column) to split all cuts continuously in one tower."
+          "title": "Only pure fluids leave at the top and the sides",
+          "text": "A mixture stays inside until one part makes up more than 95% of it. Hold the temperature between two boiling points and wait."
         },
         {
-          "type": "items",
-          "title": "Distillation Hardware",
-          "items": [
-            {"id": "insulated_distillation_module"},
-            {"id": "condenser_distillation_module"},
-            {"id": "distillation_column"}
-          ]
+          "type": "paragraph",
+          "text": "Coal tar, methanol and trichlorosilane are made this way. For crude oil, a [Fractionating Column](fractionating_column) is easier. It splits all parts at once."
         },
         {
           "type": "related",
-          "pages": ["fractionating_column", "coke_oven_and_burner_reactor", "silicon_pipeline"]
+          "pages": ["fractionating_column", "coke_oven_and_burner_reactor", "autoclave_and_plastics", "silicon_pipeline"]
         }
       ]
     }
