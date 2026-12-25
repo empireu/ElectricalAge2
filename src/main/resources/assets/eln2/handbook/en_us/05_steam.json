@@ -120,7 +120,7 @@
         {
           "type": "model",
           "id": "steam_turbine",
-          "caption": "The steam flows through the blades from left to right and condenses in the lower half."
+          "caption": "Inside the casing, the steam flows from left to right and condenses in the lower half."
         },
         {
           "type": "ports",

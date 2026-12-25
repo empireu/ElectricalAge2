@@ -1,6 +1,6 @@
 """Models of the steam turbine, 4 blocks wide, 3 tall and 3 deep. It is drawn at half size and the game scales it up.
 
-The shaft lies along x at y = 12 and z = 12. The casing is cut open towards the front, so that the rotor is visible.
+The shaft lies along x at y = 12 and z = 12. The casing is closed, only the ends of the shaft are seen turning.
 Steam comes in at the bottom in the west, water leaves in the east. The cooling water comes in at the front.
 The copper plates at the back are the heat ports.
 
@@ -12,10 +12,9 @@ from studio import Model, Texture, item_model
 
 AXIS = (0, 12, 12)
 SECTIONS = ((8.0, 13.2, 5.4), (13.2, 17.2, 7.0), (17.2, 24.4, 9.4))
-STAGES = ((9.2, 10.4, 3.3), (11.4, 12.6, 4.1), (14.0, 15.4, 5.2), (18.4, 20.0, 6.6), (21.2, 23.0, 7.9))
 
 CASING = m.painted((60, 92, 106), grime=0.16, chips=0.04, rivets=8)
-INSIDE = m.metal((120, 116, 110), grime=0.22, edges=False, settle=0.0)
+GLASS = m.metal((92, 150, 176), grime=0.06, edges=False, settle=0.4)
 FLANGE = m.metal(m.IRON, grime=0.2)
 FRAME = m.metal(m.DARK_IRON, grime=0.2)
 CONDENSER = m.metal((126, 132, 136), grime=0.24, rivets=7)
@@ -24,7 +23,6 @@ STEEL = m.metal(m.STEEL, grime=0.14, edges=False, settle=0.0)
 SHAFT = m.brushed(m.STEEL, "x")
 RED = m.painted((168, 52, 40), chips=0.05, edges=False)
 BLUE = m.painted((52, 98, 158), chips=0.05, edges=False)
-BLADES = m.fins((196, 190, 176), 2, True, 0.42)
 
 
 def flange(model, name, center, axis, start, end, material):
@@ -36,48 +34,35 @@ def pipe(model, name, center, radius, start, end, axis, material):
     model.drum(name, center, radius, start, end, material, axis=axis, sides=8)
 
 
-def shell(model, name, start, end, radius):
-    """An eight sided casing without the plate that faces up and to the front."""
+def casing(model, name, start, end, radius):
+    """A closed section of the casing, split at the height of the shaft and bolted together there."""
     y, z = AXIS[1], AXIS[2]
-    half = radius * 0.4142 + 0.02
-    wall = 0.7
-    plates = {
-        "top": ((start, y + radius - wall, z - half), (end, y + radius, z + half), "down"),
-        "bottom": ((start, y - radius, z - half), (end, y - radius + wall, z + half), "up"),
-        "back": ((start, y - half, z - radius), (end, y + half, z - radius + wall), "south"),
-        "front": ((start, y - half, z + radius - wall), (end, y + half, z + radius), "north"),
-    }
+    model.drum(name, AXIS, radius, start, end, CASING, axis="x", sides=8, omit=("east", "west"))
 
-    for side, (low, high, inner) in plates.items():
-        material = m.by_face(CASING, **{inner: INSIDE})
-        model.box(f"{name}_{side}", low, high, material)
+    count = max(2, int((end - start) // 1.8))
+    spacing = (end - start - 0.4) / count
 
-        if side != "top":
-            model.box(f"{name}_{side}_corner", low, high, material, ("x", 45, (0, y, z)))
+    for side, low, bolt in (("front", z + radius - 0.3, z + radius + 0.05), ("back", z - radius - 0.7, z - radius - 0.55)):
+        model.box(f"{name}_flange_{side}", (start + 0.3, y - 0.6, low), (end - 0.1, y + 0.6, low + 1), FLANGE)
 
-    low, high, inner = plates["top"]
-    model.box(f"{name}_rib", (start + 0.05, y + radius - wall - 0.06, z + half - 0.7), (end - 0.05, y + radius + 0.27, z + half + 0.1), FLANGE)
+        for index in range(count):
+            x = start + 0.6 + spacing * index
+            model.box(f"{name}_bolt_{side}_{index}", (x, y + 0.6, bolt), (x + 0.5, y + 0.9, bolt + 0.5), STEEL, omit=("down",), share="bolt")
 
 
-def step(model, name, start, inner, outer):
-    """A ring that closes the casing where it gets wider, open towards the front like the shell."""
-    y, z = AXIS[1], AXIS[2]
-    half = outer * 0.4142
-    end = start + 0.4
-    sides = {
-        "top": ((y + inner, z - half), (y + outer, z + half)),
-        "bottom": ((y - outer, z - half), (y - inner, z + half)),
-        "back": ((y - half, z - outer), (y + half, z - inner)),
-        "front": ((y - half, z + inner), (y + half, z + outer)),
-    }
+def sight_glass(model, start, end, radius):
+    """A framed pane in the plate that faces up and to the front."""
+    y, z = AXIS[1] + radius, AXIS[2]
+    turn = ("x", 45, AXIS)
+    model.box("glass_pane", (start + 0.5, y - 0.2, z - 1.5), (end - 0.5, y + 0.2, z + 1.5), GLASS, turn)
 
-    for order, (side, (low, high)) in enumerate(sides.items()):
-        inset = 0.012 * order
-        model.box(f"{name}_{side}", (start + inset, *low), (end - inset, *high), FLANGE)
-
-        if side != "top":
-            inset += 0.048
-            model.box(f"{name}_{side}_corner", (start + inset, *low), (end - inset, *high), FLANGE, ("x", 45, (0, y, z)))
+    for side, low, high in (
+        ("west", (start, z - 2.0), (start + 0.5, z + 2.0)),
+        ("east", (end - 0.5, z - 2.0), (end, z + 2.0)),
+        ("top", (start + 0.5, z - 2.0), (end - 0.5, z - 1.5)),
+        ("bottom", (start + 0.5, z + 1.5), (end - 0.5, z + 2.0)),
+    ):
+        model.box(f"glass_frame_{side}", (low[0], y - 0.2, low[1]), (high[0], y + 0.5, high[1]), FRAME, turn)
 
 
 def body(texture):
@@ -89,15 +74,15 @@ def body(texture):
     model.box("saddle", (8.6, 6.4, 8), (13, 8, 16), FRAME)
 
     for index, (start, end, radius) in enumerate(SECTIONS):
-        shell(model, f"section_{index}", start, end, radius)
+        casing(model, f"section_{index}", start, end, radius)
 
-    step(model, "step_low", 13.0, 4.6, 7.2)
-    step(model, "step_high", 17.0, 6.2, 9.6)
+    sight_glass(model, 19, 22.8, SECTIONS[2][2])
+    walls = (("inlet_wall", 7.6, 0.6, 5.7), ("step_low", 13.0, 0.5, 7.4), ("step_high", 17.0, 0.5, 9.8), ("exhaust_wall", 24.2, 0.6, 9.8))
 
-    for name, x, radius in (("inlet_wall", 7.6, 5.7), ("exhaust_wall", 24.2, 9.6)):
+    for name, x, thickness, radius in walls:
         rings = [(1.6, 0.35), (2.2, 1.1), (radius - 0.9, 0.9), (radius, 1.1)]
         face = m.radial(AXIS, "x", rings, (84, 104, 114), rim=FLANGE)
-        model.drum(name, AXIS, radius, x, x + 0.6, face, axis="x", sides=8)
+        model.drum(name, AXIS, radius, x, x + thickness, face, axis="x", sides=8)
 
     for name, x in (("west", 2.2), ("east", 26.4)):
         model.box(f"pedestal_{name}", (x, 1.2, 8.2), (x + 3.6, 11, 15.8), FRAME, share="pedestal")
@@ -144,12 +129,6 @@ def rotor(texture):
     model.drum("shaft", AXIS, 1.3, 0, 32, face, axis="x", sides=8)
     model.box("key_west", (0.02, 13.2, 11.7), (2, 13.7, 12.3), FRAME, share="key")
     model.box("key_east", (30, 13.2, 11.7), (31.98, 13.7, 12.3), FRAME, share="key")
-    model.drum("hub", AXIS, 2.2, 8.6, 23.6, m.metal((150, 144, 134), grime=0.16, edges=False, settle=0.0), axis="x", sides=8)
-
-    for index, (start, end, radius) in enumerate(STAGES):
-        face = m.radial(AXIS, "x", [(1.6, 0.6), (radius * 0.55, 0.95), (radius, 0.7)], (176, 170, 158), spokes=20, spoke_color=(206, 200, 186), spoke_range=(radius * 0.55, radius), rim=BLADES)
-        model.drum(f"stage_{index}", AXIS, radius, start, end, face, axis="x", sides=16)
-
     return model
 
 
