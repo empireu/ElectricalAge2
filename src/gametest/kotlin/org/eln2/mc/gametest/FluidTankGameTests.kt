@@ -504,6 +504,51 @@ object FluidTankGameTests {
 
     @GameTest(template = ARENA)
     @JvmStatic
+    fun fractionalPurityTankShowsTheFluidItGivesOut(helper: GameTestHelper) {
+        val parent = fractionalTank(1000.0, DIESEL to 30.0, WATER to 870.0)
+        val tank = PurityBasedMultipleFractionalFluidTank(parent)
+        val shown = tank.getFractionalFluidInTank(0)
+
+        checkThat(shown.fluid == WATER) {
+            "The tank gives out water but shows ${shown.fluid}"
+        }
+
+        checkClose(870.0, shown.amount, 1e-9, "Shown water")
+        checkClose(970.0, tank.getFractionalTankCapacity(0), 1e-9, "Space for water")
+
+        parent.fillFractional(FractionalFluidStack(DIESEL, 100.0), FluidAction.EXECUTE)
+
+        checkThat(tank.getFractionalFluidInTank(0).isEmpty) {
+            "The mixture is not pure enough, but the tank shows ${tank.getFractionalFluidInTank(0).fluid}"
+        }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun voidingImpuritiesFreesTheSharedCapacity(helper: GameTestHelper) {
+        val liquid = fractionalTank(0.0)
+        val gas = fractionalTank(0.0)
+
+        FractionalFluidTankCapacityConstraint(100.0, arrayOf(liquid, gas))
+        liquid.fillFractional(FractionalFluidStack(WATER, 97.0), FluidAction.EXECUTE)
+        liquid.fillFractional(FractionalFluidStack(DIESEL, 3.0), FluidAction.EXECUTE)
+
+        val tank = PurityBasedMultipleFractionalFluidTank(liquid)
+
+        tank.drainFractional(50.0, FluidAction.EXECUTE)
+        checkClose(50.0, liquid.amount, 1e-9, "Liquid after a fractional drain")
+        checkClose(50.0, gas.remainingCapacity, 1e-9, "Space for gas after a fractional drain")
+
+        tank.drain(20, FluidAction.EXECUTE)
+        checkClose(30.0, liquid.amount, 1e-9, "Liquid after a discrete drain")
+        checkClose(70.0, gas.remainingCapacity, 1e-9, "Space for gas after a discrete drain")
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
     fun fractionalGravityTankExtractsTheDensestPhaseFirst(helper: GameTestHelper) {
         val parent = fractionalTank(1000.0, DIESEL to 300.5, WATER to 200.5)
         val tank = GravityBasedMultipleFractionalFluidTank(parent)
@@ -608,9 +653,13 @@ object FluidTankGameTests {
 
         override val ambientTemperature = Quantity(300.0, KELVIN)
 
+        var isBroken = false
+
         override fun getFluidStacks() = tank.fluids
 
-        override fun onMutated() {}
+        override fun onMutated() {
+            check(!isBroken) { "The tank is broken" }
+        }
     }
 
     private fun thermalTank(wrap: (MultipleFractionalFluidTank) -> IFractionalFluidHandler = { it }): ThermalTank {
@@ -622,6 +671,35 @@ object FluidTankGameTests {
         body.temperature = Quantity(300.0, KELVIN)
 
         return ThermalTank(wrap(tank), tank, body, material, mass)
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun failingTransferReleasesTheThermalBody(helper: GameTestHelper) {
+        val water = FractionalFluidStack(WATER, 10.0)
+
+        val transfers = listOf<Pair<String, (ThermalTank) -> Unit>>(
+            "Filling" to { it.fillThermal(water, OptionalDouble.wrap(400.0), FluidAction.EXECUTE) },
+            "Draining a fluid" to { it.drainThermal(water, FluidAction.EXECUTE) },
+            "Draining an amount" to { it.drainThermal(10.0, FluidAction.EXECUTE) }
+        )
+
+        transfers.forEach { (label, transfer) ->
+            val tank = thermalTank()
+
+            tank.fillThermal(FractionalFluidStack(WATER, 100.0), OptionalDouble.wrap(300.0), FluidAction.EXECUTE)
+            tank.isBroken = true
+
+            checkThat(runCatching { transfer(tank) }.isFailure) {
+                "$label did not fail"
+            }
+
+            checkThat(!tank.handle.lock.isLocked) {
+                "$label keeps the lock after it failed"
+            }
+        }
+
+        helper.succeed()
     }
 
     private fun waterCapacityPerMillibucket() = !PhysicalFluidManager.requireProperties(WATER).specificHeatCapacity

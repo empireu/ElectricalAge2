@@ -139,6 +139,8 @@ fun FluidStack.fractional() : FractionalFluidStack {
 interface IFractionalFluidHandler : IFluidHandler {
     val sharesCapacityBetweenTanks: Boolean get() = false
 
+    val storedAmount: Double get() = (0 until tanks).sumOf { getFractionalFluidInTank(it).amount }
+
     /**
      * Fractional variant of [IFluidHandler.getFluidInTank].
      * */

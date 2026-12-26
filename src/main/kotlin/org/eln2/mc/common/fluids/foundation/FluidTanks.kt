@@ -1269,6 +1269,21 @@ open class PurityBasedMultipleFractionalFluidTank(val parent: MultipleFractional
         return parent.fluids[index].quantized()
     }
 
+    override fun getFractionalFluidInTank(tank: Int): FractionalFluidStack {
+        val index = findRepresentativeIndex()
+
+        if(index == -1) {
+            return FractionalFluidStack.EMPTY
+        }
+
+        return parent.getFractionalFluidInTank(index)
+    }
+
+    override fun getFractionalTankCapacity(tank: Int) = getFractionalFluidInTank(tank).amount + parent.remainingCapacity
+
+    override fun getTankCapacity(tank: Int) =
+        floor(getFractionalTankCapacity(tank) + FractionalFluidStack.EPSILON).toInt()
+
     /**
      * Applies the extraction rule if the representative stack matches the [resource].
      * If applicable, it redirects to the other drain method.
@@ -1437,6 +1452,8 @@ open class PurityBasedMultipleFractionalFluidTank(val parent: MultipleFractional
                             iterator.remove()
                         }
                     }
+
+                    parent.incrementVersion()
                 }
             }
         }
@@ -1536,6 +1553,8 @@ open class PurityBasedMultipleFractionalFluidTank(val parent: MultipleFractional
                             iterator.remove()
                         }
                     }
+
+                    parent.incrementVersion()
                 }
             }
         }
@@ -1810,6 +1829,7 @@ interface FractionalFluidHandlerThermalExtension : IThermalFluidHandler {
     //#region Redirect
 
     override val sharesCapacityBetweenTanks get() = parent.sharesCapacityBetweenTanks
+    override val storedAmount get() = parent.storedAmount
     override fun getFractionalFluidInTank(tank: Int) = parent.getFractionalFluidInTank(tank)
     override fun getFractionalTankCapacity(tank: Int) = parent.getFractionalTankCapacity(tank)
     override fun getTanks() = parent.tanks
@@ -2020,6 +2040,18 @@ interface ThermalObjectBasedFractionalFluidHandlerThermalExpansion : FractionalF
         fun release() {
             lock.unlock()
         }
+
+        @OnServerThread
+        inline fun <Result> use(action: (ThermalMass) -> Result): Result {
+            val body = acquire()
+
+            try {
+                return action(body)
+            }
+            finally {
+                release()
+            }
+        }
     }
 
     /**
@@ -2080,12 +2112,12 @@ interface ThermalObjectBasedFractionalFluidHandlerThermalExpansion : FractionalF
             val energy = filled * !properties.specificHeatCapacity * incomingTemperature / properties.gasExpansionFactor
             val (newMaterial, newMass) = calculateDerivativeMaterialAndMass()
 
-            val thermalBody = handle.acquire()
-            thermalBody.energy += Quantity(energy, JOULE)
-            thermalBody.material = newMaterial
-            thermalBody.mass = newMass
-            onMutated()
-            handle.release()
+            handle.use { thermalBody ->
+                thermalBody.energy += Quantity(energy, JOULE)
+                thermalBody.material = newMaterial
+                thermalBody.mass = newMass
+                onMutated()
+            }
         }
 
         return filled
@@ -2098,21 +2130,21 @@ interface ThermalObjectBasedFractionalFluidHandlerThermalExpansion : FractionalF
             return null
         }
 
-        var exportTemperature: Double
-
-        if (action == IFluidHandler.FluidAction.EXECUTE) {
+        val exportTemperature = if (action == IFluidHandler.FluidAction.EXECUTE) {
             val (newMaterial, newMass) = calculateDerivativeMaterialAndMass()
 
-            val body = handle.acquire()
-            exportTemperature = !body.temperature
-            body.material = newMaterial
-            body.mass = newMass
-            body.temperature = Quantity(exportTemperature, KELVIN)
-            onMutated()
-            handle.release()
+            handle.use { body ->
+                val temperature = body.temperature
+                body.material = newMaterial
+                body.mass = newMass
+                body.temperature = temperature
+                onMutated()
+
+                !temperature
+            }
         }
         else {
-            exportTemperature = !handle.getTemperature()
+            !handle.getTemperature()
         }
 
         return ThermalFluidStack(drained, exportTemperature)
@@ -2125,21 +2157,21 @@ interface ThermalObjectBasedFractionalFluidHandlerThermalExpansion : FractionalF
             return null
         }
 
-        var exportTemperature: Double
-
-        if (action == IFluidHandler.FluidAction.EXECUTE) {
+        val exportTemperature = if (action == IFluidHandler.FluidAction.EXECUTE) {
             val (newMaterial, newMass) = calculateDerivativeMaterialAndMass()
 
-            val body = handle.acquire()
-            exportTemperature = !body.temperature
-            body.material = newMaterial
-            body.mass = newMass
-            body.temperature = Quantity(exportTemperature, KELVIN)
-            onMutated()
-            handle.release()
+            handle.use { body ->
+                val temperature = body.temperature
+                body.material = newMaterial
+                body.mass = newMass
+                body.temperature = temperature
+                onMutated()
+
+                !temperature
+            }
         }
         else {
-            exportTemperature = !handle.getTemperature()
+            !handle.getTemperature()
         }
 
         return ThermalFluidStack(drained, exportTemperature)

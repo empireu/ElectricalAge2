@@ -1420,6 +1420,8 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
 
         override val sharesCapacityBetweenTanks get() = currentInputLiquid().sharesCapacityBetweenTanks
 
+        override val storedAmount get() = currentInputLiquid().storedAmount
+
         override fun getTanks() = currentInputLiquid().tanks
 
         override fun getFluidInTank(tank: Int) = currentInputLiquid().getFluidInTank(tank)
@@ -1459,6 +1461,8 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
 
         override val sharesCapacityBetweenTanks get() = currentOutputLiquid().sharesCapacityBetweenTanks
 
+        override val storedAmount get() = currentOutputLiquid().storedAmount
+
         override fun getTanks() = currentOutputLiquid().tanks
 
         override fun getFluidInTank(tank: Int) = currentOutputLiquid().getFluidInTank(tank)
@@ -1497,6 +1501,8 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
         }
 
         override val sharesCapacityBetweenTanks get() = currentGas().sharesCapacityBetweenTanks
+
+        override val storedAmount get() = currentGas().storedAmount
 
         override fun getTanks() = currentGas().tanks
 
@@ -1540,6 +1546,10 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
     val rightOutputLiquidLazy: LazyOptional<IFractionalFluidHandler> = LazyOptional.of { SidedOutputLiquidHandler(fluidHandler, inventoryHandler, isLeft = false) }
     val leftGasLazy: LazyOptional<IFractionalFluidHandler> = LazyOptional.of { SidedGasHandler(fluidHandler, inventoryHandler, isLeft = true) }
     val rightGasLazy: LazyOptional<IFractionalFluidHandler> = LazyOptional.of { SidedGasHandler(fluidHandler, inventoryHandler, isLeft = false) }
+
+    init {
+        fluidHandler.constraint.tanks.forEach { it.onVersionChanged += this::setChanged }
+    }
 
     //#endregion
 

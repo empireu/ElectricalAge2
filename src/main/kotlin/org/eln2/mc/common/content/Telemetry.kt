@@ -492,7 +492,7 @@ object LevelMeasurement {
      * */
     private fun getFluidLevel(handler: IFluidHandler): Double? {
         if (handler is IFractionalFluidHandler && handler.sharesCapacityBetweenTanks) {
-            val amount = (0 until handler.tanks).sumOf { handler.getFractionalFluidInTank(it).amount }
+            val amount = handler.storedAmount
             val freeSpace = handler.getFractionalTankCapacity(0) - handler.getFractionalFluidInTank(0).amount
             val capacity = amount + freeSpace
 

@@ -136,6 +136,26 @@ object TelemetryGameTests {
 
     @GameTest(template = ARENA)
     @JvmStatic
+    fun levelSensorMeasuresAllFluidsOfAMixture(helper: GameTestHelper) {
+        val tankPosition = arenaPosition(4, 7)
+
+        helper.placeCellBlock(tankPosition, Eln2ForgeFluids.IRON_TANK.blockAndItem.block.get())
+
+        val tank = helper.getBlockEntity(tankPosition) as PhaseChangeModuleBlockEntity
+        val sensor = helper.placePart(4, 8, Eln2Signal.LEVEL_SENSOR_PART)
+
+        tank.liquidTank.fill(FluidStack(Fluids.WATER, 1600), IFluidHandler.FluidAction.EXECUTE)
+        tank.liquidTank.fill(FluidStack(Eln2ForgeFluids.DIESEL.get(), 2000), IFluidHandler.FluidAction.EXECUTE)
+
+        helper.startSequence()
+            .thenExecuteAfter(12) {
+                checkClose(100.0, sensor.signal(), 0.5, "Signal of a full tank with two liquids")
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
     fun levelSensorMeasuresTanksContainersAndBatteries(helper: GameTestHelper) {
         val tankPosition = arenaPosition(4, 7)
         val barrelPosition = arenaPosition(8, 8).below()
