@@ -112,7 +112,7 @@ object ContainerHelper {
             val result = pSkip(i)
 
             if(result) {
-                i++
+                i += dI
             }
 
             result
@@ -131,7 +131,7 @@ object ContainerHelper {
                 if ((slot.container == pPlayerInventory) == pMergeIntoPlayerInventory) {
                     val target = slot.item
 
-                    if (sourceStack.item == target.item) {
+                    if (slot.mayPlace(sourceStack) && ItemStack.isSameItemSameTags(sourceStack, target)) {
                         val targetMax = min(
                             slot.maxStackSize,
                             target.maxStackSize
