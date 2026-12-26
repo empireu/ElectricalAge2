@@ -50,6 +50,7 @@ import net.minecraftforge.common.util.LazyOptional
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.capability.IFluidHandler
 import net.minecraftforge.items.IItemHandler
+import net.minecraftforge.items.ItemHandlerHelper
 import net.minecraftforge.items.ItemStackHandler
 import org.ageseries.libage.data.JOULE
 import org.ageseries.libage.data.Quantity
@@ -1075,7 +1076,7 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
                 return
             }
 
-            if (!pLevel.isClientSide) {
+            if (!pLevel.isClientSide && pBlockEntity.hasCell) {
                 pBlockEntity.serverTick()
             }
         }
@@ -1158,6 +1159,17 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
 
         fun hasSeparator(): Boolean {
             return !getStackInSlot(SEPARATOR_SLOT).isEmpty
+        }
+
+        fun hasSpaceFor(slot: Int, product: ItemStack): Boolean {
+            val current = getStackInSlot(slot)
+
+            return current.isEmpty || (ItemHandlerHelper.canItemStacksStack(current, product) &&
+                current.count + product.count <= current.maxStackSize)
+        }
+
+        fun placeProduct(slot: Int, product: ItemStack) {
+            setStackInSlot(slot, product.copyWithCount(product.count + getStackInSlot(slot).count))
         }
 
         /**
@@ -1573,29 +1585,17 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
 
     /**
      * Checks if there is space in the output tanks and item slots for the given recipe's outputs.
-     * Gases are ignored (vented). Fluid space is checked via simulated fill; item space via simulated insertion.
+     * Gases are ignored (vented). Fluid space is checked via simulated fill.
      * */
     fun canExportOutputs(recipe: AqueousElectrolysisRecipe): Boolean {
-        if (recipe.anodeOutputItem != null) {
-            val remaining = inventoryHandler.insertItem(
-                ElectrolysisInventoryHandler.ANODE_OUTPUT_SLOT,
-                recipe.anodeOutputItem.copy(),
-                true,
-            )
-
-            if (!remaining.isEmpty) {
+        recipe.anodeOutputItem?.let { output ->
+            if (!inventoryHandler.hasSpaceFor(ElectrolysisInventoryHandler.ANODE_OUTPUT_SLOT, output)) {
                 return false
             }
         }
 
-        if (recipe.cathodeOutputItem != null) {
-            val remaining = inventoryHandler.insertItem(
-                ElectrolysisInventoryHandler.CATHODE_OUTPUT_SLOT,
-                recipe.cathodeOutputItem.copy(),
-                true,
-            )
-
-            if (!remaining.isEmpty) {
+        recipe.cathodeOutputItem?.let { output ->
+            if (!inventoryHandler.hasSpaceFor(ElectrolysisInventoryHandler.CATHODE_OUTPUT_SLOT, output)) {
                 return false
             }
         }
@@ -1683,11 +1683,11 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
      * */
     fun placeOutputs(recipe: AqueousElectrolysisRecipe) {
         recipe.anodeOutputItem?.let { output ->
-            inventoryHandler.insertItem(ElectrolysisInventoryHandler.ANODE_OUTPUT_SLOT, output.copy(), false)
+            inventoryHandler.placeProduct(ElectrolysisInventoryHandler.ANODE_OUTPUT_SLOT, output)
         }
 
         recipe.cathodeOutputItem?.let { output ->
-            inventoryHandler.insertItem(ElectrolysisInventoryHandler.CATHODE_OUTPUT_SLOT, output.copy(), false)
+            inventoryHandler.placeProduct(ElectrolysisInventoryHandler.CATHODE_OUTPUT_SLOT, output)
         }
 
         val anodeSide = fluidHandler.anode
@@ -1763,10 +1763,7 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
     private var savedOperationData: OperationLoadingData? = null
 
     @ServerOnly
-    private var lastAnodeInputLiquidVersion = -1
-
-    @ServerOnly
-    private var lastCathodeInputLiquidVersion = -1
+    private var lastLiquidVersions = emptyList<Int>()
 
     //#endregion
 
@@ -1787,23 +1784,22 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
 
     @ServerOnly
     fun serverTick() {
-        val anodeVersion = fluidHandler.anode.inputLiquidTank.version
-        val cathodeVersion = fluidHandler.cathode.inputLiquidTank.version
+        val liquidVersions = listOf(
+            fluidHandler.anode.inputLiquidTank.version,
+            fluidHandler.anode.outputLiquidTank.version,
+            fluidHandler.cathode.inputLiquidTank.version,
+            fluidHandler.cathode.outputLiquidTank.version
+        )
 
-        val inventoryChanged = inventoryHandler.wasChanged()
-        val inputLiquidChanged = anodeVersion != lastAnodeInputLiquidVersion ||
-            cathodeVersion != lastCathodeInputLiquidVersion
+        val contentsChanged = inventoryHandler.wasChanged() || liquidVersions != lastLiquidVersions
 
-        lastAnodeInputLiquidVersion = anodeVersion
-        lastCathodeInputLiquidVersion = cathodeVersion
-
-        val inputsChanged = inventoryChanged || inputLiquidChanged
+        lastLiquidVersions = liquidVersions
 
         if (operation != null) {
             val op = operation!!
             val recipe = op.recipe
 
-            if (inputsChanged) {
+            if (contentsChanged) {
                 val container = buildRecipeContainer()
                 val stillMatches = recipe.matches(container, level!!)
 
@@ -1826,7 +1822,7 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
                 }
             }
         } else {
-            if (inputsChanged) {
+            if (contentsChanged) {
                 val actualRecipe = searchForRecipe()
 
                 if (actualRecipe != null && canExportOutputs(actualRecipe)) {

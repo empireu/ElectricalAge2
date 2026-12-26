@@ -12,11 +12,15 @@ import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.capability.IFluidHandler
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
+import net.minecraftforge.items.ItemStackHandler
 import org.eln2.mc.MODID
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
+import org.eln2.mc.common.content.modules.Eln2Ingredients
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.processing.ElectrolysisMainBlockEntity
+import org.eln2.mc.common.content.processing.ElectrolysisMainBlockEntity.ElectrolysisInventoryHandler.Companion.ANODE_OUTPUT_SLOT
 import org.eln2.mc.common.content.processing.ElectrolysisProxyBlockEntity
+import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
 import org.eln2.mc.common.fluids.foundation.MultipleFractionalFluidTank
 import org.eln2.mc.mathematics.FacingDirection
 
@@ -97,6 +101,82 @@ object ElectrolysisGameTests {
                 checkClose(lye * 100.0, chlorine, 1e-6, "Chlorine")
                 checkClose(lye * 100.0, hydrogen, 1e-6, "Hydrogen")
                 checkClose(100.0 - lye, brine, 1e-6, "Brine")
+            }
+            .thenSucceed()
+    }
+
+    private fun GameTestHelper.startSplitting(cell: ElectrolysisMainBlockEntity, anodeFluid: Fluid) {
+        val inventory = cell.inventoryHandlerLazy.resolve().get()
+        val electrode = ItemStack(Eln2Processing.GRAPHITE_ELECTRODE.get())
+
+        inventory.insertItem(0, electrode.copy(), false)
+        inventory.insertItem(1, electrode.copy(), false)
+        inventory.insertItem(2, ItemStack(Eln2Processing.ASBESTOS_SEPARATOR.get()), false)
+
+        cell.fluidHandler.anode.inputLiquidTank.fillFractional(
+            FractionalFluidStack(anodeFluid, 100.0), IFluidHandler.FluidAction.EXECUTE
+        )
+        cell.fluidHandler.cathode.inputLiquidTank.fillFractional(
+            FractionalFluidStack(Fluids.WATER, 100.0), IFluidHandler.FluidAction.EXECUTE
+        )
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 600)
+    @JvmStatic
+    fun sodiumTungstateGivesTungsticAcid(helper: GameTestHelper) {
+        val cell = helper.placeCell()
+        val inventory = cell.inventoryHandlerLazy.resolve().get() as ItemStackHandler
+        val product = Eln2Ingredients.TUNGSTIC_ACID.get()
+
+        helper.startSplitting(cell, Eln2ForgeFluids.SODIUM_TUNGSTATE_SOLUTION.get())
+        inventory.setStackInSlot(ANODE_OUTPUT_SLOT, ItemStack(product, product.maxStackSize))
+
+        helper.startSequence()
+            .thenExecuteAfter(100) {
+                checkClose(
+                    100.0,
+                    cell.fluidHandler.anode.inputLiquidTank.amountOf(Eln2ForgeFluids.SODIUM_TUNGSTATE_SOLUTION.get()),
+                    1e-6,
+                    "Solution while the output is full"
+                )
+
+                inventory.setStackInSlot(ANODE_OUTPUT_SLOT, ItemStack.EMPTY)
+            }
+            .thenExecuteAfter(SPLITTING_TICKS) {
+                val output = inventory.getStackInSlot(ANODE_OUTPUT_SLOT)
+
+                checkThat(output.item == product && output.count >= 2) {
+                    "The cell made $output at ${cell.cell.lastPower} W"
+                }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 600)
+    @JvmStatic
+    fun fullCellContinuesAfterItsOutputIsDrained(helper: GameTestHelper) {
+        val cell = helper.placeCell()
+        val output = cell.fluidHandler.cathode.outputLiquidTank
+        val brine = Eln2ForgeFluids.BRINE.get()
+        val lye = Eln2ForgeFluids.SODIUM_HYDROXIDE_SOLUTION.get()
+
+        helper.startSplitting(cell, brine)
+        output.fillFractional(
+            FractionalFluidStack(lye, ElectrolysisMainBlockEntity.TANK_CAPACITY), IFluidHandler.FluidAction.EXECUTE
+        )
+
+        helper.startSequence()
+            .thenExecuteAfter(100) {
+                checkClose(100.0, cell.fluidHandler.anode.inputLiquidTank.amountOf(brine), 1e-6, "Brine while full")
+
+                output.drainFractional(1000.0, IFluidHandler.FluidAction.EXECUTE)
+            }
+            .thenExecuteAfter(SPLITTING_TICKS) {
+                val remaining = cell.fluidHandler.anode.inputLiquidTank.amountOf(brine)
+
+                checkThat(remaining < 99.0) {
+                    "The cell did not continue, it still has $remaining mB of brine"
+                }
             }
             .thenSucceed()
     }
