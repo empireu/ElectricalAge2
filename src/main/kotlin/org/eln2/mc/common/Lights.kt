@@ -572,6 +572,7 @@ object GhostLightServer {
 
                 override fun destroy() {
                     if (!isDestroyed) {
+                        isDestroyed = true
                         this@Cell.destroyHandle(this)
                     }
                 }
@@ -1603,7 +1604,13 @@ class LightBulbItem(
     }
 
     fun getLife(stack: ItemStack): Double {
-        return stack.tag?.getDouble(LIFE) ?: 0.0
+        val tag = stack.tag
+
+        return if (tag != null && tag.contains(LIFE)) {
+            tag.getDouble(LIFE)
+        } else {
+            1.0
+        }
     }
 
     override fun appendHoverText(

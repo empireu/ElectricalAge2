@@ -56,6 +56,8 @@ import org.eln2.mc.common.network.serverToClient.BulkMessageHandlerBlockEntity
 import org.eln2.mc.common.network.serverToClient.with
 import org.eln2.mc.common.parts.foundation.*
 import org.eln2.mc.PoleMap
+import org.eln2.mc.extensions.addItem
+import org.eln2.mc.extensions.eln2Consume
 import org.eln2.mc.extensions.enqueueBulkMessage
 import org.eln2.mc.extensions.evaluateDiffuseIrradianceFactor
 import org.eln2.mc.extensions.plus
@@ -211,6 +213,14 @@ abstract class LightCell(ci: CellCreateInfo, val lightVariantType: LightVariantT
         }
     }
 
+    @ServerOnly
+    @OnServerThread
+    fun dropBulb(level: ServerLevel, position: BlockPos) {
+        lightBulb?.also { bulb ->
+            level.addItem(position, bulb.createStack(life))
+        }
+    }
+
     override fun saveCellData() = lightBulb?.toNbtWithState(life)
 
     override fun loadCellData(tag: CompoundTag) {
@@ -284,6 +294,8 @@ abstract class PoweredLightPart<T : LightCell>(
             }
 
             LightLoadResult.AddNew -> {
+                stack.eln2Consume(context.player)
+                cell.setChanged()
                 InteractionResult.CONSUME
             }
 
@@ -340,15 +352,13 @@ abstract class PoweredLightPart<T : LightCell>(
     private fun onLightBurnedOut(event: LightBurnedOutEvent) {
         sendClientBrightness(0.0)
         instance().destroyCells()
-        placement.level.playLocalSound(
-            placement.position.x.toDouble(),
-            placement.position.y.toDouble(),
-            placement.position.z.toDouble(),
+        placement.level.playSound(
+            null,
+            placement.position,
             SoundEvents.FIRE_EXTINGUISH,
             SoundSource.BLOCKS,
             1.0f,
-            randomFloat(0.9f, 1.1f),
-            false
+            randomFloat(0.9f, 1.1f)
         )
     }
 
@@ -371,6 +381,16 @@ abstract class PoweredLightPart<T : LightCell>(
 
         if (!placement.level.isClientSide) {
             instance().destroyCells()
+        }
+    }
+
+    override fun onBroken() {
+        super.onBroken()
+
+        if (!placement.level.isClientSide && hasCell) {
+            cell.unbind()
+            Scheduler.remove(this)
+            cell.dropBulb(placement.level as ServerLevel, placement.position)
         }
     }
 
@@ -479,10 +499,6 @@ class SolarLightPart(
 
                 if(state) {
                     energy -= model.dischargeRate
-                }
-                else {
-                    isOn = false
-                    setSaveDirty()
                 }
             }
             else {
@@ -770,6 +786,12 @@ class LampPoleBlockEntity(pos: BlockPos, state: BlockState) :
         }
 
         super.setDestroyed()
+
+        if (hasCell) {
+            cell.unbind()
+            Scheduler.remove(this)
+            cell.dropBulb(level as ServerLevel, blockPos)
+        }
     }
 
     fun onUsedBy(player: Player, hand: InteractionHand): InteractionResult {
@@ -795,6 +817,8 @@ class LampPoleBlockEntity(pos: BlockPos, state: BlockState) :
             }
 
             LightLoadResult.AddNew -> {
+                stack.eln2Consume(player)
+                cell.setChanged()
                 InteractionResult.CONSUME
             }
 
@@ -853,15 +877,13 @@ class LampPoleBlockEntity(pos: BlockPos, state: BlockState) :
     private fun onLightBurnedOut(event: LightBurnedOutEvent) {
         sendClientBrightness(0.0)
         instance().destroyCells()
-        level?.playLocalSound(
-            blockPos.x.toDouble(),
-            blockPos.y.toDouble(),
-            blockPos.z.toDouble(),
+        level?.playSound(
+            null,
+            blockPos,
             SoundEvents.FIRE_EXTINGUISH,
             SoundSource.BLOCKS,
             1.0f,
-            randomFloat(0.9f, 1.1f),
-            false
+            randomFloat(0.9f, 1.1f)
         )
     }
 
