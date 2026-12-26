@@ -8,6 +8,7 @@ import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
 import org.ageseries.libage.data.JOULE
 import org.ageseries.libage.data.Quantity
+import org.eln2.mc.JOULES_PER_FE
 import org.eln2.mc.MODID
 import org.eln2.mc.common.content.PowerCellChargerBlockEntity
 import org.eln2.mc.common.content.PowerCellItem
@@ -49,6 +50,55 @@ object PowerCellGameTests {
 
         checkClose(1.0 / EFFICIENCY, !accepted, TOLERANCE, "Energy taken for the last 1 J")
         checkClose(CAPACITY, !POWER_CELL.getEnergy(stack), TOLERANCE, "Energy in the charged cell")
+        helper.succeed()
+    }
+
+    private fun forgeStorage(stack: ItemStack) = POWER_CELL.getStorage(stack)
+        ?: gameTestFail("The power cell has no energy storage")
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun otherModsDischargeAPowerCellInWholeFe(helper: GameTestHelper) {
+        val stack = powerCell(5.0)
+        val storage = forgeStorage(stack)
+
+        checkThat(storage.maxEnergyStored == 288000) { "A full power cell has ${storage.maxEnergyStored} FE" }
+        checkThat(storage.extractEnergy(100, true) == 1) { "5 J are offered as ${storage.extractEnergy(100, true)} FE" }
+        checkClose(5.0, !POWER_CELL.getEnergy(stack), TOLERANCE, "Energy after a simulated draw")
+        checkThat(storage.extractEnergy(100, false) == 1) { "The power cell did not give 1 FE" }
+        checkClose(5.0 - JOULES_PER_FE / EFFICIENCY, !POWER_CELL.getEnergy(stack), TOLERANCE, "Energy left in the cell")
+        checkThat(storage.extractEnergy(100, false) == 0) { "The power cell gave FE that it doesn't have" }
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun otherModsDischargeAPowerCellAtItsRatedPower(helper: GameTestHelper) {
+        val storage = forgeStorage(powerCell(CAPACITY))
+        val extracted = List(3) { storage.extractEnergy(3, false) }
+
+        checkThat(extracted == listOf(3, 1, 0)) { "The power cell gave $extracted FE in one tick" }
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun otherModsChargeAPowerCellCompletely(helper: GameTestHelper) {
+        val stack = powerCell(CAPACITY - 3.0)
+        val storage = forgeStorage(stack)
+
+        checkThat(storage.energyStored < storage.maxEnergyStored) { "The power cell is full already" }
+
+        val received = List(2) { storage.receiveEnergy(100, false) }
+        val paid = received.sum() * JOULES_PER_FE
+
+        checkThat(paid >= 3.0 / EFFICIENCY) { "3 J were stored for only $paid J" }
+        checkClose(CAPACITY, !POWER_CELL.getEnergy(stack), TOLERANCE, "Energy in the charged cell")
+
+        checkThat(storage.energyStored == storage.maxEnergyStored) {
+            "The charged cell shows ${storage.energyStored} of ${storage.maxEnergyStored} FE"
+        }
+
         helper.succeed()
     }
 

@@ -41,8 +41,8 @@ import org.ageseries.libage.sim.electrical.PowerConsumer
 import org.ageseries.libage.sim.electrical.Resistor
 import org.eln2.mc.ClientOnly
 import org.eln2.mc.Eln2Config
+import org.eln2.mc.JOULES_PER_FE
 import org.eln2.mc.MODID
-import org.eln2.mc.RF_PER_JOULE
 import org.eln2.mc.ServerOnly
 import org.eln2.mc.PoleMap
 import org.eln2.mc.client.screens.ProgressSupplierMenu
@@ -71,6 +71,8 @@ import org.eln2.mc.common.content.modules.Eln2InventoryPower
 import org.eln2.mc.extensions.constructMenuHelper2
 import org.eln2.mc.extensions.loadNbt
 import org.eln2.mc.extensions.saveNbt
+import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.min
 // P.S. Some of these methods have explicit unit names and are methods instead of properties to make potential mod integration easier (if they use java).
 
@@ -157,7 +159,7 @@ interface InventoryPowerProducer {
 
 /**
  * Extends Forge's [IEnergyStorage] with ELN2 energy view and power metadata.
- * The [IEnergyStorage] int methods convert to/from joules using [RF_PER_JOULE] and enforce power caps via [Scheduler.timeStamp].
+ * The [IEnergyStorage] int methods convert to/from joules using [JOULES_PER_FE] and enforce power caps via [Scheduler.timeStamp].
  * External mods see rate-capped FE; ELN2 code casts to [IEln2EnergyStorage] to read [maxPowerOutput] and use lossless transfer.
  * Energy stored lives in the [ItemStack] NBT; this interface is a view over it.
  * */
@@ -453,25 +455,33 @@ private class PowerCellCapabilityProvider(private val stack: ItemStack, private 
         item.setEnergy(stack, energy)
     }
 
+    private fun wholeFe(energy: Quantity<Energy>) =
+        floor(!energy / JOULES_PER_FE + FE_TOLERANCE).toInt().coerceAtLeast(0)
+
     override fun receiveEnergy(maxReceive: Int, simulate: Boolean): Int {
-        val joules = Quantity(maxReceive.toDouble() / RF_PER_JOULE, JOULE)
-        val accepted = receiveEnergyJoules(joules, simulate)
-        return (!accepted * RF_PER_JOULE.toDouble()).toInt().coerceAtLeast(0)
+        val accepted = receiveEnergyJoules(Quantity(maxReceive.coerceAtLeast(0) * JOULES_PER_FE, JOULE), simulate)
+
+        return ceil(!accepted / JOULES_PER_FE - FE_TOLERANCE).toInt().coerceAtLeast(0)
     }
 
     override fun extractEnergy(maxExtract: Int, simulate: Boolean): Int {
-        val joules = Quantity(maxExtract.toDouble() / RF_PER_JOULE, JOULE)
-        val extracted = extractEnergyJoules(joules, simulate)
-        return (!extracted * RF_PER_JOULE.toDouble()).toInt().coerceAtLeast(0)
+        val offered = extractEnergyJoules(
+            Quantity(maxExtract.coerceAtLeast(0) * JOULES_PER_FE, JOULE),
+            simulate = true
+        )
+
+        val extracted = wholeFe(offered)
+
+        if (!simulate && extracted > 0) {
+            extractEnergyJoules(Quantity(extracted * JOULES_PER_FE, JOULE), simulate = false)
+        }
+
+        return extracted
     }
 
-    override fun getEnergyStored(): Int {
-        return (!energyJoules * RF_PER_JOULE.toDouble()).toInt().coerceAtLeast(0)
-    }
+    override fun getEnergyStored() = wholeFe(energyJoules)
 
-    override fun getMaxEnergyStored(): Int {
-        return (!capacityJoules * RF_PER_JOULE.toDouble()).toInt().coerceAtLeast(0)
-    }
+    override fun getMaxEnergyStored() = wholeFe(capacityJoules)
 
     override fun canExtract(): Boolean = true
 
@@ -482,6 +492,10 @@ private class PowerCellCapabilityProvider(private val stack: ItemStack, private 
             return LazyOptional.of { this }.cast()
         }
         return LazyOptional.empty()
+    }
+
+    companion object {
+        private const val FE_TOLERANCE = 1e-6
     }
 }
 

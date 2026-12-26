@@ -92,11 +92,10 @@ val LOG: Logger = LogManager.getLogger()
 const val MODID = "eln2"
 
 /**
- * Conversion factor between Forge Energy (FE/RF) and ELN2 joules.
- * FE is integer-valued, so this factor is chosen large enough to keep quantization error small for typical per-tick transfers while staying within [Int.MAX_VALUE] for reasonable cell capacities.
- * A 840 Wh lead-acid cell stores ~30M FE.
+ * The energy of 1 Forge Energy (FE/RF) in joules.
+ * A 200 Wh power cell stores 288000 FE.
  * */
-const val RF_PER_JOULE = 10
+const val JOULES_PER_FE = 2.5
 
 @Mod(MODID)
 class Eln2 {
