@@ -252,6 +252,20 @@ interface BigBlockRepresentativeBlockEntity<Self> : MultiblockRepresentative whe
         )
     }*/
 
+    override fun onDelegateUse(
+        delegate: BlockEntity,
+        pPlayer: Player,
+        pHand: InteractionHand,
+        pHit: BlockHitResult,
+    ): InteractionResult = self.blockState.use(
+        checkNotNull(self.level) {
+            "Used $delegate before the level was set"
+        },
+        pPlayer,
+        pHand,
+        pHit.withPosition(self.blockPos)
+    )
+
     override fun onDelegateDestroyed(pDelegate: BlockEntity, suppressDrops: Boolean) {
         // Representative is destroyed first so that delegate onRemove calls find no representative and no-op, preventing reentrancy.
         self.level!!.destroyBlock(
@@ -804,14 +818,16 @@ open class BigBlockItem(val definition: MultiblockDelegateMap, representative: B
         )
 
         definition.delegates.keys.forEach { posMb ->
-            if(!pContext.level.getBlockState(transform(posMb)).isAir) {
+            val position = transform(posMb)
+
+            if(!pContext.level.isInWorldBounds(position) || !pContext.level.getBlockState(position).isAir) {
                 return InteractionResult.FAIL
             }
         }
 
         val result = super.place(pContext)
 
-        if(pContext.level.isClientSide) {
+        if(pContext.level.isClientSide || !result.consumesAction()) {
             return result
         }
 
@@ -847,7 +863,7 @@ open class BigBlockItem(val definition: MultiblockDelegateMap, representative: B
 
                 var delegateState = state
                 val b = state.block
-                enlistForValidation(block, delegatePosWorld)
+                enlistForValidation(b, delegatePosWorld)
 
                 if(b is MultiblockDelegateBlock || b is MultiblockDelegateUprightHorizontalDirectionCellBlock<*>) {
                     delegateState = delegateState.setValue(HorizontalDirectionalBlock.FACING, facing)
