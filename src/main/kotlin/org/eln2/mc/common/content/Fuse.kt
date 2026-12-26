@@ -333,6 +333,16 @@ class FusePanelPart(ci: PartCreateInfo) :
         cell.unbind()
     }
 
+    override fun onBroken() {
+        super.onBroken()
+
+        if (!placement.level.isClientSide && hasCell) {
+            cell.removeItem()?.also {
+                (placement.level as ServerLevel).addItem(placement.position, ItemStack(it))
+            }
+        }
+    }
+
     @ServerOnly
     override fun onUsedBy(context: PartUseInfo): InteractionResult {
         if (placement.level.isClientSide || context.hand != InteractionHand.MAIN_HAND) {
@@ -355,7 +365,7 @@ class FusePanelPart(ci: PartCreateInfo) :
 
             if(mainHandStack.item is FuseItem) {
                 cell.insertItem(mainHandStack.item as FuseItem)
-                mainHandStack.shrink(1)
+                mainHandStack.eln2Consume(context.player)
                 return InteractionResult.CONSUME
             }
 

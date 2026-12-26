@@ -19,6 +19,7 @@ import org.eln2.mc.LOG
 import org.eln2.mc.common.fluids.ForgeFluidRegistry
 import org.eln2.mc.common.fluids.foundation.appendThermalFluidTooltip
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
+import org.eln2.mc.extensions.eln2Consume
 
 /**
  * Bottle holding [volume] mB of fluid. This item can be emptied into tanks, giving a vanilla glass bottle.
@@ -87,7 +88,7 @@ class ChemicalBottleItem(
 
             level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0f, 1.0f)
 
-            itemInHand.shrink(1)
+            itemInHand.eln2Consume(event.entity)
             val filledBottle = ItemStack(bottleItem)
 
             if (itemInHand.isEmpty) {

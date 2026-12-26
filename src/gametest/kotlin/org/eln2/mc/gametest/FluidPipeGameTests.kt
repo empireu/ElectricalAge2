@@ -6,6 +6,7 @@ import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
 import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.material.Fluid
@@ -14,12 +15,14 @@ import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.Vec3
 import net.minecraftforge.common.capabilities.ForgeCapabilities
 import net.minecraftforge.common.util.FakePlayerFactory
+import net.minecraftforge.event.entity.player.PlayerInteractEvent
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.capability.IFluidHandler
 import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
 import org.eln2.mc.MODID
+import org.eln2.mc.common.content.fluid.ChemicalBottleItem
 import org.eln2.mc.common.content.fluid.FluidPipeBlockEntity
 import org.eln2.mc.common.content.fluid.FluidPipeBlockEntity.ModuleType
 import org.eln2.mc.common.content.fluid.FluidPipeNetwork
@@ -550,6 +553,94 @@ object FluidPipeGameTests {
 
                 checkRate(destination.total(), "Destination tank")
                 checkClose(total, source.total() + destination.total(), 1e-3, "Total fluid across real tanks")
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun brokenPipeDropsItsValves(helper: GameTestHelper) {
+        helper.placePipes(3, 3)
+        helper.pipeAt(3).modules[Direction.UP.get3DDataValue()] = ModuleType.ExtractionValve
+        helper.pipeAt(3).modules[Direction.NORTH.get3DDataValue()] = ModuleType.InsertionValve
+        helper.setBlock(arenaPosition(3, 6), Blocks.AIR)
+
+        val position = arenaPosition(3, 6)
+
+        helper.assertItemEntityCountIs(Eln2ForgeFluids.FLUID_PIPE_EXTRACTION_VALVE.get(), position, 2.0, 1)
+        helper.assertItemEntityCountIs(Eln2ForgeFluids.FLUID_PIPE_INSERTION_VALVE.get(), position, 2.0, 1)
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun valveStaysWhenThePlayerHasNoRoomForIt(helper: GameTestHelper) {
+        val east = Direction.EAST.get3DDataValue()
+        val player = helper.makeMockPlayer()
+        val target = helper.absolutePos(arenaPosition(3, 6))
+
+        helper.placeTank(arenaPosition(4, 6))
+        helper.placePipes(3, 3)
+        player.moveTo(target.x + 0.9, target.y + 1.5, target.z + 0.5, 0.0f, 90.0f)
+
+        for (slot in player.inventory.items.indices) {
+            player.inventory.items[slot] = ItemStack(Blocks.DIRT, 64)
+        }
+
+        player.setItemInHand(
+            InteractionHand.MAIN_HAND, ItemStack(Eln2ForgeFluids.FLUID_PIPE_INSERTION_VALVE.get(), 2)
+        )
+
+        helper.startSequence()
+            .thenExecuteAfter(SETTLE_TICKS) {
+                val pipe = helper.pipeAt(3)
+
+                pipe.modules[east] = ModuleType.ExtractionValve
+                pipe.moduleInteraction(player)
+
+                checkThat(pipe.modules[east] == ModuleType.ExtractionValve && player.mainHandItem.count == 2) {
+                    "The valve became ${pipe.modules[east]} and the player holds ${player.mainHandItem}"
+                }
+
+                player.inventory.items[player.inventory.items.lastIndex] = ItemStack.EMPTY
+                pipe.moduleInteraction(player)
+
+                checkThat(pipe.modules[east] == ModuleType.InsertionValve && player.mainHandItem.count == 1) {
+                    "With room the valve became ${pipe.modules[east]} and the player holds ${player.mainHandItem}"
+                }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun bottlesAreNotUsedUpInCreativeMode(helper: GameTestHelper) {
+        val position = arenaPosition(6, 6)
+        val fluid = Eln2ForgeFluids.CHEMICAL_BOTTLES_FOR_RESOLVE_AND_DATAGEN.keys.first().get()
+        val player = helper.makeMockPlayer().also { it.abilities.instabuild = true }
+
+        helper.placeTank(position)
+
+        helper.startSequence()
+            .thenExecuteAfter(SETTLE_TICKS) {
+                val absolute = helper.absolutePos(position)
+                val hit = BlockHitResult(Vec3.atCenterOf(absolute), Direction.EAST, absolute, false)
+                val tank = helper.tankHandler(position, Direction.EAST)
+
+                tank.fillFractional(FractionalFluidStack(fluid, 400.0), FluidAction.EXECUTE)
+                player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack(Items.GLASS_BOTTLE, 2))
+
+                ChemicalBottleItem.onRightClickBlockEvent(
+                    PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, absolute, hit)
+                )
+
+                checkThat(player.inventory.items.any { it.item is ChemicalBottleItem }) {
+                    "The player did not get a bottle from ${tank.total()} mB"
+                }
+
+                checkThat(player.mainHandItem.count == 2) {
+                    "The player holds ${player.mainHandItem} after filling a bottle in creative mode"
+                }
             }
             .thenSucceed()
     }

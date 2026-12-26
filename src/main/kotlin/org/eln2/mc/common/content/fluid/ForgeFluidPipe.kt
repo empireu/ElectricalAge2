@@ -1106,6 +1106,10 @@ class FluidPipeBlock : Block(eln2StandardBlockProperties().noOcclusion().dynamic
     @Deprecated("Deprecated in Java")
     override fun onRemove(pState: BlockState, pLevel: Level, pPos: BlockPos, pNewState: BlockState, pIsMoving: Boolean) {
         if (!pState.`is`(pNewState.block)) {
+            if (!pLevel.isClientSide) {
+                (pLevel.getBlockEntity(pPos) as? FluidPipeBlockEntity)?.dropModules()
+            }
+
             super.onRemove(pState, pLevel, pPos, pNewState, pIsMoving)
         }
     }
@@ -1513,7 +1517,9 @@ class FluidPipeBlockEntity(pPos: BlockPos, pState: BlockState) : BlockEntity(Eln
                 return InteractionResult.FAIL
             }
 
-            removeModule()
+            if (existingModule != ModuleType.None && !removeModule()) {
+                return InteractionResult.FAIL
+            }
 
             removeFromNetwork()
             modules[picked.pipe.get3DDataValue()] = targetModuleType
@@ -1523,6 +1529,15 @@ class FluidPipeBlockEntity(pPos: BlockPos, pState: BlockState) : BlockEntity(Eln
             onModuleChanged()
 
             return InteractionResult.CONSUME
+        }
+    }
+
+    @ServerOnly
+    fun dropModules() {
+        for (module in modules) {
+            if (module.item != null) {
+                Block.popResource(level!!, blockPos, ItemStack(module.item.get()))
+            }
         }
     }
 

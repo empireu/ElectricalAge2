@@ -2,6 +2,8 @@ package org.eln2.mc.gametest
 
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
+import net.minecraft.world.InteractionHand
+import net.minecraft.world.item.ItemStack
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
 import org.eln2.mc.MODID
@@ -11,6 +13,7 @@ import org.eln2.mc.common.content.FusePanelCell
 import org.eln2.mc.common.content.VoltageSourceCell
 import org.eln2.mc.common.content.modules.Eln2BasicComponents
 import org.eln2.mc.common.parts.foundation.Part
+import org.eln2.mc.common.parts.foundation.PartUseInfo
 import kotlin.math.abs
 
 @GameTestHolder(MODID)
@@ -198,5 +201,37 @@ object FuseGameTests {
                 checkClose(expected, circuit.sourceCurrent(), expected * 0.01, "Current through the new fuse")
             }
             .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun brokenPanelDropsItsFuse(helper: GameTestHelper) {
+        val circuit = helper.placeFuseCircuit()
+        val fuse = Eln2BasicComponents.TIN_FUSE_5A.get()
+
+        circuit.insert(fuse)
+        helper.breakPartAt(4, 7)
+        helper.assertItemEntityCountIs(fuse, arenaPosition(4, 7), 2.0, 1)
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun fusesAreNotUsedUpInCreativeMode(helper: GameTestHelper) {
+        val circuit = helper.placeFuseCircuit()
+        val player = helper.makeMockPlayer().also { it.abilities.instabuild = true }
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack(Eln2BasicComponents.TIN_FUSE_5A.get(), 2))
+        circuit.panel.onUsedBy(PartUseInfo(player, InteractionHand.MAIN_HAND))
+
+        checkThat(circuit.functionalState() != null) {
+            "The fuse was not installed"
+        }
+
+        checkThat(player.mainHandItem.count == 2) {
+            "The player holds ${player.mainHandItem} after installing a fuse in creative mode"
+        }
+
+        helper.succeed()
     }
 }
