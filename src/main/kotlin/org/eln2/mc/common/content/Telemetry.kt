@@ -8,7 +8,6 @@ import dev.engine_room.flywheel.lib.instance.TransformedInstance
 import dev.engine_room.flywheel.lib.model.Models
 import dev.engine_room.flywheel.lib.model.baked.PartialModel
 import dev.engine_room.flywheel.lib.material.SimpleMaterial
-import net.minecraft.Util
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.nbt.CompoundTag
@@ -25,6 +24,7 @@ import net.minecraftforge.registries.RegistryObject
 import org.ageseries.libage.data.*
 import org.ageseries.libage.mathematics.approxEq
 import org.eln2.mc.*
+import org.eln2.mc.client.ClientClock
 import org.eln2.mc.client.render.FlwMaterials
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.*
@@ -420,7 +420,7 @@ class SirenPartVisual(ctx: MultipartVisualizationContext, part: SirenPart) :
         wasActive = isActive
 
         val angle = if (isActive) {
-            2.0 * PI * (Util.getMillis() % PERIOD) / PERIOD
+            2.0 * PI * (ClientClock.milliseconds % PERIOD) / PERIOD
         }
         else {
             0.0

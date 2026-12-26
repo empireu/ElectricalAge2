@@ -30,6 +30,7 @@ import org.ageseries.libage.sim.kinetic.KineticDouble
 import org.ageseries.libage.sim.kinetic.KineticExtension
 import org.ageseries.libage.sim.kinetic.KineticNodeSet
 import org.eln2.mc.*
+import org.eln2.mc.client.ClientClock
 import org.eln2.mc.client.render.FlwMaterials
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.PartialModelHelper
@@ -547,6 +548,7 @@ class JointPart(
 
     class RenderState {
         var rotatingStates = MultiJointCell.KineticAndConnectivityReplicator.State.create()
+        var timeStamp = 0L
         var version = 0
     }
 
@@ -574,6 +576,7 @@ class JointPart(
         builder.withHandler<MultiJointCell.KineticAndConnectivityReplicator.State>(MultiJointCell.KineticAndConnectivityReplicator.State::deserialize) {
             val renderState = renderState!!
             renderState.rotatingStates = it
+            renderState.timeStamp = ClientClock.asLong
             renderState.version++
         }
     }
@@ -754,7 +757,7 @@ class JointPartVisual(visualizationContext: MultipartVisualizationContext, part:
                     shafts[i] = shaft
                 }
 
-                shaft.interpolator.applyServerState(angle, targetStates.velocities[i])
+                shaft.interpolator.applyServerState(angle, targetStates.velocities[i], renderState.timeStamp)
             }
         }
     }

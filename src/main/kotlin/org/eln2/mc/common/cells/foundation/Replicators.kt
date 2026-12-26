@@ -3,18 +3,21 @@ package org.eln2.mc.common.cells.foundation
 import it.unimi.dsi.fastutil.objects.Reference2DoubleArrayMap
 import kotlinx.serialization.Serializable
 import net.minecraft.network.FriendlyByteBuf
+import org.ageseries.libage.data.NANO
 import org.ageseries.libage.data.Quantity
+import org.ageseries.libage.data.SECOND
 import org.ageseries.libage.data.Temperature
 import org.ageseries.libage.mathematics.approxEq
 import org.ageseries.libage.mathematics.geometry.Rotation2d
 import org.ageseries.libage.sim.ThermalMass
 import org.ageseries.libage.sim.kinetic.KineticNode
 import org.ageseries.libage.sim.kinetic.KineticSimulation
-import org.ageseries.libage.utils.Stopwatch
 import org.eln2.mc.ClientOnly
 import org.eln2.mc.FramerateIndependentSmoother1dA
 import org.eln2.mc.OnServerThread
+import org.eln2.mc.client.ClientClock
 import java.util.concurrent.ConcurrentHashMap
+import java.util.function.LongSupplier
 import java.util.function.Supplier
 import kotlin.collections.set
 import kotlin.math.abs
@@ -379,43 +382,47 @@ class InternalKineticReplicatorBehavior(
  * Utility class for using updates sent by the [InternalKineticReplicatorBehavior] from the server for rendering on the client (per-frame).
  * */
 @ClientOnly
-class KineticInterpolatorClient(tau: Double = 1.0, val snapThreshold: Double = Math.toRadians(45.0)) {
+class KineticInterpolatorClient(
+    tau: Double = 1.0,
+    val snapThreshold: Double = Math.toRadians(45.0),
+    private val clock: LongSupplier = ClientClock
+) {
+    private var hasServerState = false
     private var serverRotation = Rotation2d.identity
     private var serverAngularVelocity = 0.0
+    private var serverTimeStamp = 0L
+    private var frameTimeStamp = clock.asLong
     private val errorInterpolator = FramerateIndependentSmoother1dA(tau)
 
     var clientRotation = Rotation2d.identity
 
-    private val watch = Stopwatch()
-
-    fun applyServerState(targetServerAngle: Double, targetServerAngularVelocity: Double) {
-        val targetServerRotation = Rotation2d.exp(targetServerAngle)
-
-        if(targetServerRotation.approxEq(serverRotation) && targetServerAngularVelocity == serverAngularVelocity) {
-            return
-        }
-
-        serverRotation = targetServerRotation
+    fun applyServerState(targetServerAngle: Double, targetServerAngularVelocity: Double, arrivalTimeStamp: Long) {
+        serverRotation = Rotation2d.exp(targetServerAngle)
         serverAngularVelocity = targetServerAngularVelocity
+        serverTimeStamp = arrivalTimeStamp
 
-        val error = (serverRotation.inverse * clientRotation).ln()
+        val serverPrediction = predictServerRotation(frameTimeStamp)
+        val error = (serverPrediction.inverse * clientRotation).ln()
 
-        if(abs(error) < snapThreshold) {
+        if(hasServerState && abs(error) < snapThreshold) {
             errorInterpolator.value = error
         }
         else {
             errorInterpolator.value = 0.0
-            clientRotation = serverRotation
+            clientRotation = serverPrediction
         }
 
-        watch.resetTotal()
+        hasServerState = true
     }
 
-    fun update() {
-        val dt = !watch.sample()
-        val serverPrediction = serverRotation + serverAngularVelocity * !watch.total
-        val displacement = errorInterpolator.update(dt, 0.0)
+    private fun predictServerRotation(timeStamp: Long) =
+        serverRotation + serverAngularVelocity * !Quantity((timeStamp - serverTimeStamp).toDouble(), NANO * SECOND)
 
-        clientRotation = serverPrediction + displacement
+    fun update() {
+        val timeStamp = clock.asLong
+
+        errorInterpolator.update(!Quantity((timeStamp - frameTimeStamp).toDouble(), NANO * SECOND), 0.0)
+        frameTimeStamp = timeStamp
+        clientRotation = predictServerRotation(timeStamp) + errorInterpolator.value
     }
 }

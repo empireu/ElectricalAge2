@@ -2525,6 +2525,7 @@ object ShowcaseScenes {
 
     val ALL = listOf(
         RotationAudit.SCENE,
+        RotationAudit.PAUSE_SCENE,
         DRIVETRAIN,
         WATER_WHEEL,
         PUMPJACK,

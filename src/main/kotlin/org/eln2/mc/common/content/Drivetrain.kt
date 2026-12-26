@@ -180,12 +180,12 @@ class RotorInstance(
         .createInstance()
 
     private val interpolator = KineticInterpolatorClient()
-    private var version = -1
+    private var version = 0
 
     fun update(state: BasicKineticPart.RenderState, axialDisplacement: Double = 0.0) {
         if (version != state.version) {
             version = state.version
-            interpolator.applyServerState(state.angle, state.angularVelocity)
+            interpolator.applyServerState(state.angle, state.angularVelocity, state.timeStamp)
         }
 
         interpolator.update()

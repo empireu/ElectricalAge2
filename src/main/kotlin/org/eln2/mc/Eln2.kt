@@ -39,6 +39,7 @@ import org.ageseries.libage.sim.ChemicalElement
 import org.ageseries.libage.utils.libageUseValidation
 import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Logger
+import org.eln2.mc.client.ClientClock
 import org.eln2.mc.client.guns.GunClient
 import org.eln2.mc.client.guns.GunEffects
 import org.eln2.mc.client.handbook.HandbookClient
@@ -163,6 +164,7 @@ class Eln2 {
         forgeEventBus.addListener(GunClient::onClientTick)
         forgeEventBus.addListener(HandbookClient::onClientTick)
         forgeEventBus.addListener(HandbookClient::onScreenKeyPressedPost)
+        forgeEventBus.addListener(ClientClock::onRenderTick)
         forgeEventBus.addListener(GunClient::onRenderTick)
         forgeEventBus.addListener(GunClient::onClick)
         forgeEventBus.addListener(VehicleClient::onClick)

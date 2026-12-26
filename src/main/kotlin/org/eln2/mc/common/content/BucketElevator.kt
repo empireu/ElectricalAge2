@@ -792,7 +792,7 @@ class BucketElevatorVisual(
     override fun pose() {
         val height = blockEntity.height
         val bucketCount = blockEntity.chain.size
-        val phase = blockEntity.phaseAt(Minecraft.getInstance().frameTime.toDouble())
+        val phase = blockEntity.phaseAt(Minecraft.getInstance().partialTick.toDouble())
 
         shaft.toMachineFrame()
             .translate(0.0, SHAFT_HEIGHT, 0.5)

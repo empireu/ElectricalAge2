@@ -59,6 +59,7 @@ import org.eln2.mc.LOG
 import org.eln2.mc.MODID
 import org.eln2.mc.OnClientThread
 import org.eln2.mc.ServerOnly
+import org.eln2.mc.client.ClientClock
 import org.eln2.mc.client.render.foundation.MyColor
 import org.eln2.mc.client.render.foundation.partOffsetTable
 import org.eln2.mc.common.blocks.foundation.AdditionalRenderingPart
@@ -516,10 +517,10 @@ class OscilloscopeTransferBuffer(
      * */
     val renderQueue = ArrayDeque<Pair<FloatArray, Double>>()
 
-    private val debufferWatch = Stopwatch()
+    private val debufferWatch = Stopwatch(ClientClock)
     private var debufferingTimeAccumulator = 0.0
 
-    private val extractionWatch = Stopwatch()
+    private val extractionWatch = Stopwatch(ClientClock)
     var extractionTimeAccumulator = 0.0
         private set
 

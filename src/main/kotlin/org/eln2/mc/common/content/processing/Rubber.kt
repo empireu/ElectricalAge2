@@ -45,6 +45,7 @@ import org.ageseries.libage.mathematics.map
 import org.ageseries.libage.sim.ThermalMassDefinition
 import org.ageseries.libage.utils.Stopwatch
 import org.eln2.mc.*
+import org.eln2.mc.client.ClientClock
 import org.eln2.mc.client.render.FlwMaterials
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.FlwModels.VULCANIZING_AUTOCLAVE_DOOR
@@ -1193,7 +1194,7 @@ class VulcanizingAutoclaveMainBlockEntityVisual(
 
     private var doorOpen = false
     private var doorOpenParameter = 0.0
-    private val stopwatch = Stopwatch()
+    private val stopwatch = Stopwatch(ClientClock)
 
     private var temperature = 0.0
 

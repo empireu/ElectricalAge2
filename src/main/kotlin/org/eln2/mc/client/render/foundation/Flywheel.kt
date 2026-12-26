@@ -45,6 +45,7 @@ import org.ageseries.libage.data.Temperature
 import org.ageseries.libage.mathematics.geometry.*
 import org.ageseries.libage.utils.putUnique
 import org.eln2.mc.*
+import org.eln2.mc.client.ClientClock
 import org.eln2.mc.client.render.FlwMaterials
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.PartWithKnobsVisual.Companion.createKnobList
@@ -776,6 +777,7 @@ interface BasicKineticPart {
         val version: Int
         val angle: Double
         val angularVelocity: Double
+        val timeStamp: Long
     }
 
     class RenderStateImpl : RenderState {
@@ -788,9 +790,13 @@ interface BasicKineticPart {
         override var angularVelocity = 0.0
             private set
 
+        override var timeStamp = 0L
+            private set
+
         fun load(packet: RotatingKineticState) {
             angle = packet.angle
             angularVelocity = packet.angularVelocity
+            timeStamp = ClientClock.asLong
             version++
         }
 
@@ -847,7 +853,7 @@ class BasicKineticPartVisual<P>(
         val targetVersion = renderState.version
         if(version != targetVersion) {
             version = targetVersion
-            interpolator.applyServerState(renderState.angle, renderState.angularVelocity)
+            interpolator.applyServerState(renderState.angle, renderState.angularVelocity, renderState.timeStamp)
         }
 
         interpolator.update()
@@ -959,7 +965,7 @@ class SingleNodeMultiShaftKineticPartVisual<P>(
         val targetVersion = renderState.version
         if(version != targetVersion) {
             version = targetVersion
-            interpolator.applyServerState(renderState.angle, renderState.angularVelocity)
+            interpolator.applyServerState(renderState.angle, renderState.angularVelocity, renderState.timeStamp)
         }
 
         interpolator.update()
@@ -1594,12 +1600,12 @@ class SimpleBigBlockEntityVisual<TBlockEntity>(
 
 class InterpolatedRotation(private val state: BasicKineticPart.RenderState) {
     private val interpolator = KineticInterpolatorClient()
-    private var version = -1
+    private var version = 0
 
     fun update(): Double {
         if (version != state.version) {
             version = state.version
-            interpolator.applyServerState(state.angle, state.angularVelocity)
+            interpolator.applyServerState(state.angle, state.angularVelocity, state.timeStamp)
         }
 
         interpolator.update()

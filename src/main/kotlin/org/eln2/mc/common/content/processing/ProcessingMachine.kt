@@ -56,6 +56,7 @@ import org.ageseries.libage.sim.kinetic.KineticDouble
 import org.ageseries.libage.sim.kinetic.KineticNodeSet
 import org.ageseries.libage.sim.kinetic.KineticSimulationForestBuilder
 import org.eln2.mc.*
+import org.eln2.mc.client.ClientClock
 import org.eln2.mc.client.render.FlwMaterials
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.PartialModelHelper
@@ -757,6 +758,8 @@ abstract class ProcessingMachineBlockEntity<C : ProcessingCell>(pPos: BlockPos, 
          * */
         var targetClientKineticState: RotatingKineticState = RotatingKineticState(0.0, 0.0)
 
+        var kineticStateTimeStamp = 0L
+
         var renderVersion = 0
 
         /**
@@ -767,7 +770,7 @@ abstract class ProcessingMachineBlockEntity<C : ProcessingCell>(pPos: BlockPos, 
         /**
          * Smoother updated in [clientTick] using [ClientState.targetClientSpeed], for **audio and particles effects only**.
          * */
-        val avSpeedSmoother = FramerateIndependentSmoother1d(0.2)
+        val avSpeedSmoother = FramerateIndependentSmoother1d(0.2, ClientClock)
 
         var processingDirection = ProcessingCell.ProcessingDirection.Forward
     }
@@ -869,6 +872,7 @@ abstract class ProcessingMachineBlockEntity<C : ProcessingCell>(pPos: BlockPos, 
         handler.withHandler<RotatingKineticState>(RotatingKineticState::deserialize) { state ->
             modifyState {
                 targetClientKineticState = state
+                kineticStateTimeStamp = ClientClock.asLong
             }
         }
     }
@@ -1202,7 +1206,7 @@ open class ProcessingMachineBlockEntityVisual<C : ProcessingCell, BE : Processin
      * Rotation and smoother for the [ProcessingMachineBlockEntity.ClientState.targetClientSpeed], which is used for the rotating elements in [ProcessingMachineCompositeModel.rotatingElements].
      * */
     var processRotation = Rotation2d.identity
-    val processSpeedSmoother = FramerateIndependentSmoother1d(0.1)
+    val processSpeedSmoother = FramerateIndependentSmoother1d(0.1, ClientClock)
 
     open fun executeFrame(dt: Double, renderState: ProcessingMachineBlockEntity.ClientState, processSpeed: Double) { }
 
@@ -1233,7 +1237,8 @@ open class ProcessingMachineBlockEntityVisual<C : ProcessingCell, BE : Processin
 
                 specificData.interpolator.applyServerState(
                     renderState.targetClientKineticState.angle,
-                    renderState.targetClientKineticState.angularVelocity
+                    renderState.targetClientKineticState.angularVelocity,
+                    renderState.kineticStateTimeStamp
                 )
             }
 

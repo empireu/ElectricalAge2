@@ -7,6 +7,7 @@ import org.ageseries.libage.data.SegmentTree
 import org.ageseries.libage.data.SegmentTreeBuilder
 import org.ageseries.libage.mathematics.geometry.*
 import org.ageseries.libage.utils.Stopwatch
+import java.util.function.LongSupplier
 import kotlin.math.*
 
 inline fun lerp(from: Double, to: Double, factor: Double) = (1.0 - factor) * from + factor * to
@@ -878,11 +879,11 @@ fun ArrayKDGridD.interpolator(): GridInterpolator {
     return GridInterpolator(this)
 }
 
-class FramerateIndependentSmoother1d(val tau: Double) {
+class FramerateIndependentSmoother1d(val tau: Double, clock: LongSupplier = LongSupplier(System::nanoTime)) {
     var value = 0.0
 
     private var initialized = false
-    private val watch = Stopwatch()
+    private val watch = Stopwatch(clock)
 
     fun reset() {
         initialized = false

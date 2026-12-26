@@ -21,6 +21,7 @@ import org.ageseries.libage.utils.Stopwatch
 import org.eln2.mc.ClientOnly
 import org.eln2.mc.CrossThreadAccess
 import org.eln2.mc.ServerOnly
+import org.eln2.mc.client.ClientClock
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.FlwModels.iterateVertexPositions
 import org.eln2.mc.client.render.foundation.partTransformation
@@ -255,7 +256,7 @@ class SwitchPartVisual(
 
     private var targetClosed = part.isClosed
     private var leverParameter = if (part.isClosed) 1.0 else 0.0
-    private val frameTimer = Stopwatch()
+    private val frameTimer = Stopwatch(ClientClock)
 
     private fun poseLever() {
         val pivot = leverPivot.value

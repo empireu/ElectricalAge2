@@ -3,6 +3,7 @@ package org.eln2.mc.gametest.showcase
 import dev.engine_room.flywheel.api.visualization.VisualizationManager
 import dev.engine_room.flywheel.lib.instance.TransformedInstance
 import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.screens.PauseScreen
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.world.item.Item
@@ -80,6 +81,7 @@ object RotationAudit {
     private var trials = emptyList<Trial>()
 
     private var before = emptyMap<BlockPos, Map<String, Quaternionf>>()
+    private var paused = emptyMap<BlockPos, Map<String, Quaternionf>>()
 
     private fun part(name: String, item: () -> PartRegistry.PartRegistryItem) = Subject(name, 0) { x, z, turned ->
         part(x, z, item(), if (turned) FacingDirection.EAST else FacingDirection.NORTH)
@@ -91,13 +93,37 @@ object RotationAudit {
         bigBlock(x, z, item(), clickedHeight, if (turned) -90.0f else 180.0f)
     }
 
+    private fun shot(name: String, delay: Int, action: ((Minecraft) -> Unit)? = null) =
+        Shot(name, Vec3(33.0, 42.0, 75.0), Vec3(33.0, 0.0, 36.0), delay, action)
+
     val SCENE = Scene(
         "rotation",
         listOf(
-            Shot("before", Vec3(33.0, 42.0, 75.0), Vec3(33.0, 0.0, 36.0), 1) { before = sample(it) },
-            Shot("after", Vec3(33.0, 42.0, 75.0), Vec3(33.0, 0.0, 36.0), 1) { compare(before, sample(it)) }
-        ).let { shots -> listOf(Shot("overview", shots[0].camera, shots[0].target, 60)) + shots }
+            shot("overview", 60),
+            shot("before", 1) { before = sample(it) },
+            shot("after", 1) { compare(before, sample(it)) }
+        )
     ) {
+        placeSubjects()
+    }
+
+    val PAUSE_SCENE = Scene(
+        "pause",
+        listOf(
+            shot("overview", 60),
+            shot("running", 1) { before = sample(it) },
+            shot("paused", 40) { it.setScreen(PauseScreen(true)) },
+            shot("still_paused", 40) { paused = sample(it) },
+            shot("resumed", 1) {
+                comparePaused(before, paused, sample(it))
+                it.setScreen(null)
+            }
+        )
+    ) {
+        placeSubjects()
+    }
+
+    private fun SceneBuilder.placeSubjects(): () -> Unit {
         val rows = (2 * SUBJECTS.size + COLUMNS - 1) / COLUMNS
 
         floor(COLUMNS * SPACING, rows * SPACING)
@@ -123,7 +149,7 @@ object RotationAudit {
 
         trials = result
 
-        return@Scene {
+        return {
             result.forEach { it.drive() }
         }
     }
@@ -282,6 +308,38 @@ object RotationAudit {
             val verdict = if (agrees) "SHOWCASE ROTATION OK" else "SHOWCASE FAILED ROTATION"
 
             LOG.info("$verdict ${trial.name} shaft ${describe(shaft)} machine ${describe(machine)}")
+        }
+    }
+
+    private fun findTurned(
+        trial: Trial,
+        first: Map<BlockPos, Map<String, Quaternionf>>,
+        second: Map<BlockPos, Map<String, Quaternionf>>
+    ) = listOf(trial.shaft, trial.machine).flatMap { position ->
+        second[position].orEmpty().filter { (path, rotation) ->
+            val previous = first[position]?.get(path)
+
+            previous != null && rotationBetween(previous, rotation).length() > MIN_ROTATION
+        }.keys
+    }
+
+    private fun comparePaused(
+        running: Map<BlockPos, Map<String, Quaternionf>>,
+        first: Map<BlockPos, Map<String, Quaternionf>>,
+        second: Map<BlockPos, Map<String, Quaternionf>>
+    ) {
+        trials.forEach { trial ->
+            val turnedBefore = findTurned(trial, running, first)
+            val turnedWhilePaused = findTurned(trial, first, second)
+
+            val verdict = if (turnedBefore.isNotEmpty() && turnedWhilePaused.isEmpty()) {
+                "SHOWCASE PAUSE OK"
+            }
+            else {
+                "SHOWCASE FAILED PAUSE"
+            }
+
+            LOG.info("$verdict ${trial.name} turned before ${turnedBefore.size} while paused $turnedWhilePaused")
         }
     }
 

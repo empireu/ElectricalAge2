@@ -23,6 +23,7 @@ import org.ageseries.libage.sim.ThermalMassDefinition
 import org.ageseries.libage.sim.electrical.ElectricalSimulation
 import org.ageseries.libage.utils.Stopwatch
 import org.eln2.mc.*
+import org.eln2.mc.client.ClientClock
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.*
 import org.eln2.mc.common.blocks.foundation.MultipartVisualizationContext
@@ -492,7 +493,7 @@ class ElectricalHeatEnginePartVisual(
     var flywheelRotation = Rotation2d.identity
     var flywheelVelocity = 0.0
     var interpolationState: RotationUpdateProfile2d? = null
-    val frameTimer = Stopwatch()
+    val frameTimer = Stopwatch(ClientClock)
 
     private fun poseFlywheels() {
         val y = flywheelsCenter.y

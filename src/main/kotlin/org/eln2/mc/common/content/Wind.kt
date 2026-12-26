@@ -992,7 +992,7 @@ class WindTurbineBlockEntityVisual(
         val targetVersion = renderState.version
         if(version != targetVersion) {
             version = targetVersion
-            interpolator.applyServerState(renderState.angle, renderState.angularVelocity)
+            interpolator.applyServerState(renderState.angle, renderState.angularVelocity, renderState.timeStamp)
         }
 
         interpolator.update()

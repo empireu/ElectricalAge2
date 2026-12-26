@@ -437,7 +437,7 @@ class FlareStackBlockEntityVisual(
     override fun pose() {
         shownFlame += (blockEntity.flame - shownFlame) * FLAME_SMOOTHING
 
-        val time = (level.gameTime % TIME_PERIOD + Minecraft.getInstance().frameTime) / 20.0
+        val time = (level.gameTime % TIME_PERIOD + Minecraft.getInstance().partialTick) / 20.0
 
         poseFlame(outerFlame, 1.0, time, 1.7)
         poseFlame(innerFlame, 0.62, time + 11.0, -2.6)

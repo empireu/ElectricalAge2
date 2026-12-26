@@ -4,7 +4,6 @@ package org.eln2.mc.common.content.processing
 
 import dev.engine_room.flywheel.api.visualization.VisualizationContext
 import net.minecraft.ChatFormatting
-import net.minecraft.Util
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.nbt.CompoundTag
@@ -35,6 +34,7 @@ import net.minecraftforge.items.ItemStackHandler
 import org.ageseries.libage.data.*
 import org.ageseries.libage.mathematics.FramerateIndependentSmoother1d
 import org.eln2.mc.*
+import org.eln2.mc.client.ClientClock
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.AnimatedBigBlockEntityVisual
 import org.eln2.mc.common.blocks.foundation.*
@@ -388,7 +388,7 @@ class FertilizerPlantBlockEntityVisual(
             }
         )
 
-        val phase = 2.0 * PI * (Util.getMillis() % PERIOD) / PERIOD
+        val phase = 2.0 * PI * (ClientClock.milliseconds % PERIOD) / PERIOD
 
         pistons.forEachIndexed { index, piston ->
             val stroke = activity.value * STROKE * sin(phase + index * PI)

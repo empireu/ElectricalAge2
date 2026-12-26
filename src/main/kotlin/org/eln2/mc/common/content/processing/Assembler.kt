@@ -6,7 +6,6 @@ import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
 import dev.engine_room.flywheel.api.visualization.VisualizationContext
 import net.minecraft.ChatFormatting
-import net.minecraft.Util
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.Button
 import net.minecraft.client.renderer.MultiBufferSource
@@ -51,6 +50,7 @@ import net.minecraftforge.items.SlotItemHandler
 import org.ageseries.libage.data.*
 import org.ageseries.libage.mathematics.FramerateIndependentSmoother1d
 import org.eln2.mc.*
+import org.eln2.mc.client.ClientClock
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.AnimatedBigBlockEntityVisual
 import org.eln2.mc.common.blocks.foundation.*
@@ -989,7 +989,7 @@ class AssemblerBlockEntityVisual(
             }
         )
 
-        val time = Util.getMillis() / 1000.0
+        val time = ClientClock.milliseconds / 1000.0
         val sweep = activity.value * SWEEP_DISTANCE * sin(2.0 * PI * time / SWEEP_PERIOD)
         val stroke = activity.value * STROKE_DISTANCE * max(0.0, sin(2.0 * PI * time / STROKE_PERIOD))
 

@@ -1152,7 +1152,7 @@ class HeavyAssemblyStationBlockEntityVisual(
 
     override fun pose() {
         val state = blockEntity.state
-        val phase = blockEntity.phaseAt(Minecraft.getInstance().frameTime.toDouble())
+        val phase = blockEntity.phaseAt(Minecraft.getInstance().partialTick.toDouble())
         val torch = TorchPosition.at(phase % 1.0)
 
         if (state.hasWork) {
