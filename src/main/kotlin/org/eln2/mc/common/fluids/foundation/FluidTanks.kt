@@ -1350,18 +1350,25 @@ open class PurityBasedMultipleFractionalFluidTank(val parent: MultipleFractional
     }
 
     /**
-     * Drains by purity, **without any internal rounding**; rounding is only applied to the result.
-     * If there is a representative stack based on purity, we drain some part of it and destroy part of all the rest of the fluid in the tank.
-     * The amounts to process are determined as follows:
-     * - the total amount of fluid to remove (including impurities) is `amountToDrain = min(`[maxDrain]`, total)` where `total` is the total fluid in [parent]
-     * - the amount of representative to drain is `floor(amountToDrain × purity)`, where `purity` is the actual purity of the representative (not the [purityThreshold]).
-     * - if the [maxDrain] is small, the amount of representative to drain can be `0`, and the method will not do anything if that's the case. Otherwise:
-     * - the amount of impurity removed will be what's remaining from `amountToDrain` (`amountToDrainVoid`)
-     *
-     * The result returned will be a stack with the amount of representative to drain, but some difficulty arises when trying to drain the impurities.
-     * Their amounts are integers, so the following algorithm is applied:
-     * - a first pass is done over all the stacks (except the representative), that voids `amountToVoid = floor((amount / totalImpurity) * amountToDrainVoid)`, where `totalImpurity` is the initial `amount` minus the representative to drain. This rounds down so it doesn't guarantee all `amountToDrainVoid` will be covered.
-     * - a second pass is done if `amountToDrainVoid` wasn't covered by the first pass. This picks the largest stacks and drains the remaining amount from them.
+     * Removes [amount] of the representative fluid at [index], and destroys the same share of all the other fluids in the tank.
+     * */
+    private fun removeWithImpurities(index: Int, amount: Double) {
+        val representativeStack = parent.fluids[index]
+        val remainingShare = (1.0 - amount / representativeStack.amount).coerceAtLeast(0.0)
+
+        parent.fluids.forEach { stack ->
+            if(stack !== representativeStack) {
+                stack.amount *= remainingShare
+            }
+        }
+
+        parent.removeAmount(index, amount)
+        parent.trim()
+    }
+
+    /**
+     * Drains whole millibuckets of the representative fluid, up to [maxDrain].
+     * The impurities are destroyed in proportion with [removeWithImpurities], in addition to the drained amount.
      * */
     override fun drain(maxDrain: Int, action: IFluidHandler.FluidAction): FluidStack {
         /**
@@ -1380,89 +1387,25 @@ open class PurityBasedMultipleFractionalFluidTank(val parent: MultipleFractional
             return FluidStack.EMPTY
         }
 
-        /**
-         * Fluid we are draining from:
-         * */
         val representativeStack = parent.fluids[index]
-        val initialRepresentativeAmount = representativeStack.amount
-        val totalVolume = parent.amount
+        val amountToDrain = min(maxDrain, representativeStack.roundedAmount)
 
-        /**
-         * The purity (in representative fluid) of the mixture we're removing:
-         * */
-        val actualPurity = initialRepresentativeAmount / totalVolume
-
-        /**
-         * The total fluid to remove from the tank (including voided impurities).
-         * */
-        val amountToDrain = min(maxDrain.toDouble(), totalVolume)
-
-        /**
-         * Amount of representative fluid to drain.
-         * Note: if the requested amount is ~1mB or very small, the amount we get here might be 0.
-         * */
-        val amountToDrainRepresentative = floor(amountToDrain * actualPurity).toInt()
-
-        /**
-         * Don't run the voiding if we don't end up extracting anything.
-         * This happens if the request is very small, and it got rounded down:
-         * */
-        if(amountToDrainRepresentative == 0) {
+        if(amountToDrain == 0) {
             return FluidStack.EMPTY
         }
 
-        /**
-         * Amount of everything else to drain:
-         * */
-        val amountToDrainVoid = amountToDrain - amountToDrainRepresentative
-
-        val result = FluidStack(representativeStack.fluid, amountToDrainRepresentative)
+        val result = FluidStack(representativeStack.fluid, amountToDrain)
 
         if(action == IFluidHandler.FluidAction.EXECUTE) {
-            /**
-             * Drains the representative:
-             * */
-            parent.drain(result, IFluidHandler.FluidAction.EXECUTE)
-
-            if(amountToDrainVoid > 0) {
-                val totalImpurity = totalVolume - initialRepresentativeAmount
-
-                if(totalImpurity > 0) {
-                    var remainingVoid = amountToDrainVoid
-
-                    /**
-                     * Single pass: drains the impurity and removes the stacks if their amount fell below epsilon:
-                     * */
-                    val iterator = parent.fluids.listIterator()
-                    while (remainingVoid > 0.0 && iterator.hasNext()) {
-                        val stack = iterator.next()
-
-                        if(stack.fluid == representativeStack.fluid) {
-                            continue
-                        }
-
-                        var amountToVoid = (stack.amount / totalImpurity) * amountToDrainVoid
-                        amountToVoid = min(amountToVoid, stack.amount)
-                        amountToVoid = min(amountToVoid, remainingVoid)
-
-                        stack.amount -= amountToVoid
-                        remainingVoid -= amountToVoid
-
-                        if (stack.amount < FractionalFluidStack.EPSILON) {
-                            iterator.remove()
-                        }
-                    }
-
-                    parent.incrementVersion()
-                }
-            }
+            removeWithImpurities(index, amountToDrain.toDouble())
         }
 
         return result
     }
 
     /**
-     * Fractional purity-based drain.
+     * Drains up to [maxDrain] of the representative fluid.
+     * The impurities are destroyed in proportion with [removeWithImpurities], in addition to the drained amount.
      * */
     override fun drainFractional(maxDrain: Double, action: IFluidHandler.FluidAction): FractionalFluidStack {
         /**
@@ -1481,82 +1424,17 @@ open class PurityBasedMultipleFractionalFluidTank(val parent: MultipleFractional
             return FractionalFluidStack.EMPTY
         }
 
-        /**
-         * Fluid we are draining from:
-         * */
         val representativeStack = parent.fluids[index]
-        val initialRepresentativeAmount = representativeStack.amount
-        val totalVolume = parent.amount
+        val amountToDrain = min(maxDrain, representativeStack.amount)
 
-        /**
-         * The purity (in representative fluid) of the mixture we're removing:
-         * */
-        val actualPurity = initialRepresentativeAmount / totalVolume
-
-        /**
-         * The total fluid to remove from the tank (including voided impurities).
-         * */
-        val amountToDrain = min(maxDrain, totalVolume)
-
-        /**
-         * Amount of representative fluid to drain.
-         * Note: if the requested amount is ~1mB or very small, the amount we get here might be 0.
-         * */
-        val amountToDrainRepresentative = amountToDrain * actualPurity
-
-        /**
-         * Don't run the voiding if we don't end up extracting anything.
-         * This happens if the request is very small, and it got rounded down:
-         * */
-        if(amountToDrainRepresentative.approxEq(0.0, FractionalFluidStack.EPSILON)) {
+        if(amountToDrain.approxEq(0.0, FractionalFluidStack.EPSILON)) {
             return FractionalFluidStack.EMPTY
         }
 
-        /**
-         * Amount of everything else to drain:
-         * */
-        val amountToDrainVoid = amountToDrain - amountToDrainRepresentative
-
-        val result = FractionalFluidStack(representativeStack.fluid, amountToDrainRepresentative)
+        val result = FractionalFluidStack(representativeStack.fluid, amountToDrain)
 
         if(action == IFluidHandler.FluidAction.EXECUTE) {
-            /**
-             * Drains the representative:
-             * */
-            parent.drainFractional(result, IFluidHandler.FluidAction.EXECUTE)
-
-            if(amountToDrainVoid > 0.0) {
-                val totalImpurity = totalVolume - initialRepresentativeAmount
-
-                if(totalImpurity > 0.0) {
-                    var remainingVoid = amountToDrainVoid
-
-                    /**
-                     * Single pass: drains the impurity and removes the stacks if their amount fell below epsilon:
-                     * */
-                    val iterator = parent.fluids.listIterator()
-                    while (remainingVoid > 0.0 && iterator.hasNext()) {
-                        val stack = iterator.next()
-
-                        if(stack.fluid == representativeStack.fluid) {
-                            continue
-                        }
-
-                        var amountToVoid = (stack.amount / totalImpurity) * amountToDrainVoid
-                        amountToVoid = min(amountToVoid, stack.amount)
-                        amountToVoid = min(amountToVoid, remainingVoid)
-
-                        stack.amount -= amountToVoid
-                        remainingVoid -= amountToVoid
-
-                        if (stack.amount < FractionalFluidStack.EPSILON) {
-                            iterator.remove()
-                        }
-                    }
-
-                    parent.incrementVersion()
-                }
-            }
+            removeWithImpurities(index, amountToDrain)
         }
 
         return result

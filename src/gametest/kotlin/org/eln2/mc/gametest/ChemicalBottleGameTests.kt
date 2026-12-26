@@ -112,8 +112,8 @@ object ChemicalBottleGameTests {
     @JvmStatic
     fun impurePitchIsNeitherBottledNorLost(helper: GameTestHelper) {
         val tank = helper.placeTank(
-            Eln2ForgeFluids.PITCH.get() to 970.0,
-            Eln2ForgeFluids.HEAVY_COAL_TAR.get() to 30.0
+            Eln2ForgeFluids.PITCH.get() to 940.0,
+            Eln2ForgeFluids.HEAVY_COAL_TAR.get() to 60.0
         )
         val player = helper.placeSurvivalPlayer()
 
@@ -123,6 +123,29 @@ object ChemicalBottleGameTests {
             }
 
             checkClose(1000.0, tank.amount(), 0.01, "Amount after trying to fill a bottle")
+        }
+        finally {
+            player.leave()
+        }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun almostPurePitchFillsABottle(helper: GameTestHelper) {
+        val tank = helper.placeTank(
+            Eln2ForgeFluids.PITCH.get() to 970.0,
+            Eln2ForgeFluids.HEAVY_COAL_TAR.get() to 30.0
+        )
+        val player = helper.placeSurvivalPlayer()
+
+        try {
+            checkThat(helper.click(player, Items.GLASS_BOTTLE) == Eln2ForgeFluids.PITCH.requireBottle().bottleItem.get()) {
+                "The bottle was not filled, the player holds ${player.mainHandItem}"
+            }
+
+            checkClose(1000.0 * 920.0 / 970.0, tank.amount(), 0.01, "Amount after filling a bottle")
         }
         finally {
             player.leave()

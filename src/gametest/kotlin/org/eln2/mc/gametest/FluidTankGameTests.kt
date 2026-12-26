@@ -496,9 +496,46 @@ object FluidTankGameTests {
             "Water should be drained"
         }
 
-        checkClose(97.0, drained.amount, 1e-9, "Drained water")
-        checkClose(873.0, parent.getAmountOf(WATER), 1e-9, "Remaining water")
-        checkClose(27.0, parent.getAmountOf(DIESEL), 1e-9, "Remaining diesel")
+        checkClose(100.0, drained.amount, 1e-9, "Drained water")
+        checkClose(870.0, parent.getAmountOf(WATER), 1e-9, "Remaining water")
+        checkClose(30.0 * 870.0 / 970.0, parent.getAmountOf(DIESEL), 1e-9, "Remaining diesel")
+        helper.succeed()
+    }
+
+    private fun checkSingleMillibuckets(name: String, parent: MultipleFractionalFluidTank, tank: IFractionalFluidHandler) {
+        parent.fillFractional(FractionalFluidStack(WATER, 97.0), FluidAction.EXECUTE)
+        parent.fillFractional(FractionalFluidStack(DIESEL, 3.0), FluidAction.EXECUTE)
+
+        val first = tank.drain(50, FluidAction.EXECUTE)
+
+        checkClose(97.0 - first.amount, parent.getAmountOf(WATER), 1e-9, "$name: water left after ${first.amount} mB")
+
+        var drained = first.amount
+
+        repeat(100) {
+            drained += tank.drain(1, FluidAction.EXECUTE).amount
+        }
+
+        checkThat(drained == 97) {
+            "$name: only $drained of 97 mB came out, the tank keeps ${parent.fluids}"
+        }
+
+        checkClose(0.0, parent.amount, 1e-6, "$name: fluid left in the tank")
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun impureTankCanBeEmptiedOneMillibucketAtATime(helper: GameTestHelper) {
+        val parent = fractionalTank(1000.0)
+        lateinit var thermalParent: MultipleFractionalFluidTank
+
+        val thermal = thermalTank {
+            thermalParent = it
+            PurityBasedMultipleFractionalFluidTank(it)
+        }
+
+        checkSingleMillibuckets("Tank", parent, PurityBasedMultipleFractionalFluidTank(parent))
+        checkSingleMillibuckets("Tank with a temperature", thermalParent, thermal)
         helper.succeed()
     }
 
@@ -538,12 +575,12 @@ object FluidTankGameTests {
         val tank = PurityBasedMultipleFractionalFluidTank(liquid)
 
         tank.drainFractional(50.0, FluidAction.EXECUTE)
-        checkClose(50.0, liquid.amount, 1e-9, "Liquid after a fractional drain")
-        checkClose(50.0, gas.remainingCapacity, 1e-9, "Space for gas after a fractional drain")
+        checkClose(100.0 * 47.0 / 97.0, liquid.amount, 1e-9, "Liquid after a fractional drain")
+        checkClose(100.0 - liquid.amount, gas.remainingCapacity, 1e-9, "Space for gas after a fractional drain")
 
         tank.drain(20, FluidAction.EXECUTE)
-        checkClose(30.0, liquid.amount, 1e-9, "Liquid after a discrete drain")
-        checkClose(70.0, gas.remainingCapacity, 1e-9, "Space for gas after a discrete drain")
+        checkClose(100.0 * 27.0 / 97.0, liquid.amount, 1e-9, "Liquid after a discrete drain")
+        checkClose(100.0 - liquid.amount, gas.remainingCapacity, 1e-9, "Space for gas after a discrete drain")
         helper.succeed()
     }
 
