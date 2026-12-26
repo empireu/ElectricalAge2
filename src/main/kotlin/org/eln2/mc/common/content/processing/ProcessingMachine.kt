@@ -65,6 +65,7 @@ import org.eln2.mc.common.blocks.foundation.ReplaceVanillaParticlesBlockExtensio
 import org.eln2.mc.common.blocks.foundation.UprightHorizontalDirectionCellBlock
 import org.eln2.mc.common.cells.CellRegistry
 import org.eln2.mc.common.cells.foundation.*
+import org.eln2.mc.common.containers.AutomationItemHandler
 import org.eln2.mc.common.containers.ProgressContainerData
 import org.eln2.mc.common.content.DcMotorOptions
 import org.eln2.mc.common.content.ThermalWireObject
@@ -945,7 +946,12 @@ abstract class SimpleProcessingMachineBlockEntity<C : ProcessingCell, R : Eln2Si
     //#region Capability
 
     val inventoryHandler = SimpleProcessingRecipeInventoryHandler.create(this, recipe, inventorySize, inputSlots)
-    val inventoryHandlerLazy: LazyOptional<SimpleProcessingRecipeInventoryHandler<R>> = LazyOptional.of { inventoryHandler }
+    val inventoryHandlerLazy: LazyOptional<AutomationItemHandler> = LazyOptional.of {
+        AutomationItemHandler(inventoryHandler) { it == OUTPUT_SLOT }
+    }
+
+    override val droppedInventory
+        get() = inventoryHandler
 
     override fun <T : Any?> getCapability(cap: Capability<T>, side: Direction?): LazyOptional<T> {
         if (cap == ForgeCapabilities.ITEM_HANDLER) {

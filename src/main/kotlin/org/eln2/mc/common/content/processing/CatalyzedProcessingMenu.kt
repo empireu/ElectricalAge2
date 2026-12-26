@@ -9,7 +9,6 @@ import net.minecraft.world.inventory.MenuType
 import net.minecraft.world.item.crafting.RecipeType
 import net.minecraft.world.level.Level
 import net.minecraftforge.items.ItemStackHandler
-import net.minecraftforge.items.SlotItemHandler
 import org.eln2.mc.ClientOnly
 import org.eln2.mc.ServerOnly
 import org.eln2.mc.client.screens.ProgressSupplierMenu
@@ -21,6 +20,7 @@ import org.eln2.mc.common.recipes.foundation.CATALYST_SLOT
 import org.eln2.mc.common.recipes.foundation.CatalyzedSimpleProcessingRecipe
 import org.eln2.mc.common.recipes.foundation.INPUT_SLOT
 import org.eln2.mc.common.recipes.foundation.OUTPUT_SLOT
+import org.eln2.mc.common.recipes.foundation.isCatalyst
 import org.eln2.mc.extensions.eln2StillValid
 import org.eln2.mc.extensions.recipeExists
 
@@ -98,7 +98,9 @@ abstract class CatalyzedProcessingMenu private constructor(
         )
 
         addSlot(
-            SlotItemHandler(handler, CATALYST_SLOT, catalystX, catalystY)
+            SlotItemHandlerWithPlacePredicate(handler, CATALYST_SLOT, catalystX, catalystY) {
+                level.isCatalyst(recipe, it)
+            }
         )
 
         addDataSlots(containerData)

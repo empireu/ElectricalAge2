@@ -48,6 +48,7 @@ import net.minecraftforge.fluids.capability.IFluidHandler
 import net.minecraftforge.fluids.capability.templates.FluidTank
 import net.minecraftforge.items.ItemStackHandler
 import org.eln2.mc.*
+import org.eln2.mc.common.containers.AutomationItemHandler
 import org.eln2.mc.common.content.fluid.FluidPipeBlock
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.extensions.eln2StandardBlockProperties
@@ -270,7 +271,7 @@ class SprinklerBlockEntity(pos: BlockPos, state: BlockState) :
         private set
 
     private val fluidLazy = LazyOptional.of { tank }
-    private val itemLazy = LazyOptional.of { inventory }
+    private val itemLazy = LazyOptional.of { AutomationItemHandler(inventory) }
 
     override fun <T> getCapability(cap: Capability<T>, side: Direction?): LazyOptional<T> = when {
         cap == ForgeCapabilities.FLUID_HANDLER && side != Direction.UP -> fluidLazy.cast()

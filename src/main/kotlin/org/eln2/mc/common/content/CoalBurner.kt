@@ -68,6 +68,7 @@ import org.eln2.mc.common.blocks.foundation.UprightHorizontalDirectionCellBlock
 import org.eln2.mc.common.cells.foundation.*
 import org.eln2.mc.common.content.modules.Eln2ConventionTags
 import org.eln2.mc.common.content.modules.Eln2HeatGenerators
+import org.eln2.mc.common.containers.AutomationItemHandler
 import org.eln2.mc.common.containers.ContainerHelper
 import org.eln2.mc.common.containers.ProgressContainerData
 import org.eln2.mc.common.containers.SlotItemHandlerWithPlacePredicate
@@ -1631,7 +1632,10 @@ class AdvancedCoalBurnerBlockEntity(pos: BlockPos, state: BlockState) :
     }
 
     val fuelHandler = FuelInventoryHandler(this)
-    val fuelHandlerLazy: LazyOptional<FuelInventoryHandler> = LazyOptional.of { fuelHandler }
+    val fuelHandlerLazy: LazyOptional<AutomationItemHandler> = LazyOptional.of { AutomationItemHandler(fuelHandler) }
+
+    override val droppedInventory
+        get() = fuelHandler
 
     override fun <T> getCapability(cap: Capability<T>, side: Direction?): LazyOptional<T> {
         if (cap == ForgeCapabilities.ITEM_HANDLER) {

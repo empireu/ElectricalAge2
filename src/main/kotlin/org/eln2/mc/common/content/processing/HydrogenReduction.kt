@@ -54,6 +54,7 @@ import org.eln2.mc.common.blocks.BlockRegistry
 import org.eln2.mc.common.blocks.foundation.CellBlockEntity
 import org.eln2.mc.common.blocks.foundation.UprightHorizontalDirectionCellBlock
 import org.eln2.mc.common.cells.foundation.*
+import org.eln2.mc.common.containers.AutomationItemHandler
 import org.eln2.mc.common.containers.ContainerHelper
 import org.eln2.mc.common.containers.MyAbstractContainerScreen
 import org.eln2.mc.common.containers.SlotItemHandlerWithPlacePredicate
@@ -665,7 +666,13 @@ class HydrogenReductionFurnaceBlockEntity(pos: BlockPos, state: BlockState) :
     }
 
     val inventoryHandler = InventoryHandler(this)
-    val inventoryHandlerLazy: LazyOptional<InventoryHandler> = LazyOptional.of { inventoryHandler }
+    val inventoryHandlerLazy: LazyOptional<AutomationItemHandler> = LazyOptional.of {
+        AutomationItemHandler(inventoryHandler) { it == InventoryHandler.OUTPUT_SLOT }
+    }
+
+    override val droppedInventory
+        get() = inventoryHandler
+
     val data = HydrogenFurnaceData()
 
     class HydrogenFluidHandler(val capacity: Double) : IFractionalFluidHandler {

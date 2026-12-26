@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.StateDefinition
 import net.minecraftforge.client.extensions.common.IClientBlockExtensions
+import net.minecraftforge.items.IItemHandler
 import org.ageseries.libage.data.LocatorBuilder
 import org.ageseries.libage.data.put
 import org.ageseries.libage.mathematics.geometry.BoundingBox3d
@@ -30,6 +31,7 @@ import org.eln2.mc.ServerOnly
 import org.eln2.mc.client.render.foundation.MyColor
 import org.eln2.mc.common.cells.CellRegistry
 import org.eln2.mc.common.cells.foundation.*
+import org.eln2.mc.common.containers.dropContents
 import org.eln2.mc.common.grids.*
 import org.eln2.mc.common.specs.foundation.SpecGeometry
 import org.eln2.mc.Locators
@@ -76,6 +78,10 @@ abstract class CellBlock<C : Cell>(p : Properties? = null) : Block(p ?: eln2Stan
         pMovedByPiston: Boolean,
     ) {
         if(!pState.`is`(pNewState.block)) {
+            if (!pLevel.isClientSide) {
+                (pLevel.getBlockEntity(pPos) as? CellBlockEntity<*>)?.droppedInventory?.dropContents(pLevel, pPos)
+            }
+
             markCellDestroyed(pLevel, pPos)
         }
 
@@ -201,6 +207,10 @@ open class CellBlockEntity<C : Cell>(pos: BlockPos, state: BlockState, targetTyp
     private var isSavedGraphMissing = false
 
     val hasCell get() = cellField != null
+
+    @ServerOnly
+    open val droppedInventory: IItemHandler?
+        get() = null
 
     @ServerOnly
     val cell: C get() = cellField ?: if(level == null) {

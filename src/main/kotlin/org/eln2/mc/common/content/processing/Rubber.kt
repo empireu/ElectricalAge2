@@ -455,6 +455,9 @@ class VulcanizingAutoclaveMainBlockEntity(pos: BlockPos, state: BlockState) :
     val inventoryHandler = InventoryHandler(this)
     val inventoryHandlerLazy: LazyOptional<InventoryHandler> = LazyOptional.of { inventoryHandler }
 
+    override val droppedInventory
+        get() = inventoryHandler
+
     override fun <T : Any?> getCapability(cap: Capability<T>, side: Direction?): LazyOptional<T> {
         if (cap == ForgeCapabilities.ITEM_HANDLER) {
             return inventoryHandlerLazy.cast()

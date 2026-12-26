@@ -59,9 +59,11 @@ import org.ageseries.libage.mathematics.map
 import org.eln2.mc.*
 import org.eln2.mc.client.screens.ProgressSupplierMenu
 import org.eln2.mc.common.cells.foundation.CellEnvironment
+import org.eln2.mc.common.containers.AutomationItemHandler
 import org.eln2.mc.common.containers.ContainerHelper
 import org.eln2.mc.common.containers.ProgressContainerData
 import org.eln2.mc.common.containers.SlotItemHandlerWithPlacePredicate
+import org.eln2.mc.common.containers.dropContents
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.fluids.foundation.*
 import org.eln2.mc.common.recipes.RecipeRegistry
@@ -346,6 +348,15 @@ class BurnerBlock :
         return pLevel.constructMenuHelper2<BurnerBlockEntity>(pPos, pPlayer, Component.translatable("menu.$MODID.burner_reactor"), ::BurnerMenu)
     }
 
+    @Suppress("OVERRIDE_DEPRECATION", "DEPRECATION")
+    override fun onRemove(pState: BlockState, pLevel: Level, pPos: BlockPos, pNewState: BlockState, pMovedByPiston: Boolean) {
+        if (!pState.`is`(pNewState.block) && !pLevel.isClientSide) {
+            (pLevel.getBlockEntity(pPos) as? BurnerBlockEntity)?.inventoryHandler?.dropContents(pLevel, pPos)
+        }
+
+        super.onRemove(pState, pLevel, pPos, pNewState, pMovedByPiston)
+    }
+
     override fun animateTick(pState: BlockState, pLevel: Level, pPos: BlockPos, pRandom: RandomSource) {
         if (pState.getValue(LIT)) {
             val d0 = pPos.x.toDouble() + 0.5
@@ -445,7 +456,9 @@ class BurnerBlockEntity(pPos: BlockPos, pState: BlockState) : BlockEntity(Eln2Pr
     }
 
     val inventoryHandler = InventoryHandler(this)
-    val inventoryHandlerLazy: LazyOptional<InventoryHandler> = LazyOptional.of { inventoryHandler }
+    val inventoryHandlerLazy: LazyOptional<AutomationItemHandler> = LazyOptional.of {
+        AutomationItemHandler(inventoryHandler) { it == inventoryHandler.outputSlot }
+    }
 
     val tank = EscapingMultipleFractionalFluidTank(
         20,

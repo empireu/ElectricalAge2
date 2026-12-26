@@ -1526,6 +1526,10 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
     // Convention: left is anode, right is cathode
     internal val inventoryHandler = ElectrolysisInventoryHandler(this)
     val inventoryHandlerLazy: LazyOptional<IItemHandler> = LazyOptional.of { inventoryHandler }
+
+    override val droppedInventory
+        get() = inventoryHandler
+
     val leftItemLazy: LazyOptional<SingleSlotExtractHandler> = LazyOptional.of { SingleSlotExtractHandler(inventoryHandler, ElectrolysisInventoryHandler.ANODE_OUTPUT_SLOT) }
     val rightItemLazy: LazyOptional<SingleSlotExtractHandler> = LazyOptional.of { SingleSlotExtractHandler(inventoryHandler, ElectrolysisInventoryHandler.CATHODE_OUTPUT_SLOT) }
 

@@ -73,9 +73,11 @@ import org.eln2.mc.common.blocks.foundation.MultiblockDelegateMap
 import org.eln2.mc.common.blocks.foundation.MultiblockTransformations
 import org.eln2.mc.common.blocks.foundation.ReplaceVanillaParticlesBlockExtension
 import org.eln2.mc.common.cells.foundation.CellEnvironment
+import org.eln2.mc.common.containers.AutomationItemHandler
 import org.eln2.mc.common.containers.ContainerHelper
 import org.eln2.mc.common.containers.ProgressContainerData
 import org.eln2.mc.common.containers.SlotItemHandlerWithPlacePredicate
+import org.eln2.mc.common.containers.dropContents
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.fluids.foundation.EscapingMultipleFractionalFluidTank
 import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
@@ -318,6 +320,7 @@ class CokeOvenMainBlock : HorizontalDirectionalBlock(eln2StandardBlockProperties
             if(!pLevel.isClientSide) {
                 val blockEntity = pLevel.getBlockEntity(pPos) as? CokeOvenMainBlockEntity
 
+                blockEntity?.inventoryHandler?.dropContents(pLevel, pPos)
                 blockEntity?.setDestroyed()
             }
         }
@@ -519,7 +522,9 @@ class CokeOvenMainBlockEntity(pPos: BlockPos, pState: BlockState) :
     }
 
     val inventoryHandler = InventoryHandler(this)
-    val inventoryHandlerLazy: LazyOptional<InventoryHandler> = LazyOptional.of { inventoryHandler }
+    val inventoryHandlerLazy: LazyOptional<AutomationItemHandler> = LazyOptional.of {
+        AutomationItemHandler(inventoryHandler) { it in inventoryHandler.outputRange }
+    }
 
     val tank = EscapingMultipleFractionalFluidTank(
         20,

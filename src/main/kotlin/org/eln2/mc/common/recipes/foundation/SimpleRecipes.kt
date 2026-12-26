@@ -449,6 +449,11 @@ interface ProcessingRecipeInventoryHandler<R : Eln2ProcessingLoopRecipe> {
     fun execute()
 }
 
+fun <R : Recipe<SimpleContainer>> Level.isCatalyst(recipeType: RecipeType<R>, stack: ItemStack) =
+    recipeManager.getAllRecipesFor(recipeType).any {
+        it is CatalyzedSimpleProcessingRecipe && it.catalyst.test(stack)
+    }
+
 class SimpleProcessingRecipeInventoryHandler<R>(
     val onChanged: Runnable,
     val levelSupplier: Supplier<Level>,
@@ -531,6 +536,9 @@ class SimpleProcessingRecipeInventoryHandler<R>(
             val copy = this.bindToSimpleContainer()
             copy.setItem(slot, stack)
             return levelSupplier.get().recipeExists(recipeType, copy)
+        }
+        else if (slot == CATALYST_SLOT) {
+            levelSupplier.get().isCatalyst(recipeType, stack)
         }
         else {
             true
