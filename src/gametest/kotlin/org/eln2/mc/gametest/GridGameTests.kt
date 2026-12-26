@@ -8,8 +8,10 @@ import org.eln2.mc.MODID
 import org.eln2.mc.common.cells.foundation.Cell
 import org.eln2.mc.common.content.GridInterfaceCell
 import org.eln2.mc.common.content.GridInterfacePart
+import org.eln2.mc.common.content.TerminalPoweredLightPart
 import org.eln2.mc.common.content.VoltageSourceCell
 import org.eln2.mc.common.content.modules.Eln2Grid
+import org.eln2.mc.common.content.modules.Eln2Lights
 import org.eln2.mc.common.grids.CellTerminal
 import org.eln2.mc.common.grids.GridConnection
 import org.eln2.mc.common.grids.GridConnectionCell
@@ -181,5 +183,25 @@ object GridGameTests {
                 checkClose(0.0, circuit.current(), 1e-3, "Current after breaking the interface")
             }
             .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun terminalsOfTheSamePartCannotBeConnected(helper: GameTestHelper) {
+        val lamp = helper.placePart(4, 6, Eln2Lights.LIGHT_PART_MICRO_GRID) as TerminalPoweredLightPart
+        val otherLamp = helper.placePart(8, 6, Eln2Lights.LIGHT_PART_MICRO_GRID) as TerminalPoweredLightPart
+        val negative = GridTerminalHandle.PartHandle(lamp.negative.get(), lamp)
+        val positive = GridTerminalHandle.PartHandle(lamp.positive.get(), lamp)
+        val other = GridTerminalHandle.PartHandle(otherLamp.positive.get(), otherLamp)
+
+        checkThat(negative.isSameContainer(positive) && positive.isSameContainer(negative)) {
+            "The two terminals of one lamp can be connected to each other"
+        }
+
+        checkThat(!negative.isSameContainer(other)) {
+            "The terminals of two lamps can't be connected"
+        }
+
+        helper.succeed()
     }
 }

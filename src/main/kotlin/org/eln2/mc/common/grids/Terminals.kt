@@ -45,13 +45,7 @@ abstract class GridTerminalHandle(val terminal: GridTerminal) {
     /**
      * Checks if the container handling this terminal is the same as the container handling [other].
      * */
-    fun isSameContainer(other: GridTerminalHandle) : Boolean {
-        if(this is SpecHandle && other is SpecHandle) {
-            return this.spec === other.spec
-        }
-
-        return false
-    }
+    fun isSameContainer(other: GridTerminalHandle) = gameObject === other.gameObject
 
     /**
      * Used to store all information necessary to get the [GridTerminal] from the world at a later time.

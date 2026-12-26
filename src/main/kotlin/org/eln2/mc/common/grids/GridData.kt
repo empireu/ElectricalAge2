@@ -647,6 +647,7 @@ object GridConnectionManagerServer {
                     }
 
                     validateUsage()
+                    isDestroyed = true
 
                     if(handles.removeBackward(this)) {
                         connection.cable.chunks.keys.forEach { chunk ->
@@ -671,7 +672,6 @@ object GridConnectionManagerServer {
                     pairMap.removePair(pair)
                     check(handlesByPair.remove(pair) === this)
                     cleanup()
-                    isDestroyed = true
                 }
             }
         }
