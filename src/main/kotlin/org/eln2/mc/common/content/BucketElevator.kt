@@ -60,6 +60,7 @@ import org.eln2.mc.client.render.foundation.InterpolatedRotation
 import org.eln2.mc.common.blocks.foundation.CellBlockEntity
 import org.eln2.mc.common.blocks.foundation.UprightHorizontalDirectionCellBlock
 import org.eln2.mc.common.cells.foundation.*
+import org.eln2.mc.common.containers.AutomationItemHandler
 import org.eln2.mc.common.content.modules.Eln2Kinetic
 import org.eln2.mc.common.network.serverToClient.BulkPacketHandlerBlockEntity
 import org.eln2.mc.common.network.serverToClient.ClientSidePacketHandlerBuilder
@@ -257,10 +258,20 @@ class BucketElevatorFrameBlock : Block(
                 return InteractionResult.PASS
             }
 
+            val base = position.mutable()
+
+            while (level.getBlockState(base).`is`(block)) {
+                base.move(Direction.DOWN)
+            }
+
             val top = position.above().mutable()
 
             while (level.getBlockState(top).`is`(block)) {
                 top.move(Direction.UP)
+            }
+
+            if (top.y - base.y > Eln2Kinetic.BUCKET_ELEVATOR_OPTIONS.maxHeight) {
+                return InteractionResult.PASS
             }
 
             if (level.isOutsideBuildHeight(top) || !level.getBlockState(top).canBeReplaced()) {
@@ -409,7 +420,7 @@ class BucketElevatorBlockEntity(pos: BlockPos, state: BlockState) :
         override fun onContentsChanged(slot: Int) = setChanged()
     }
 
-    private val itemLazy = LazyOptional.of { inventory }
+    private val itemLazy = LazyOptional.of { AutomationItemHandler(inventory) }
 
     private var ticksUntilScan = 0
 
@@ -494,6 +505,7 @@ class BucketElevatorBlockEntity(pos: BlockPos, state: BlockState) :
             if (!remainder.isEmpty) {
                 if (remainder.count != top.count) {
                     chain.setTop(remainder)
+                    sendContents()
                     setChanged()
                 }
 

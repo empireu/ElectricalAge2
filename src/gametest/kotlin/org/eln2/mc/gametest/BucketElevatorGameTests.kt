@@ -212,4 +212,29 @@ object BucketElevatorGameTests {
         helper.assertBlockPresent(Blocks.AIR, POSITION.above(4))
         helper.succeed()
     }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun framesAreNotPlacedAboveTheMaximumHeight(helper: GameTestHelper) {
+        helper.placeElevator(OPTIONS.maxHeight)
+
+        val player = helper.makeMockPlayer()
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack(FRAME.item.get(), 5))
+        BucketElevatorFrameBlock.extend(
+            helper.level, helper.absolutePos(POSITION), player, InteractionHand.MAIN_HAND
+        )
+
+        val isExtended = !helper.getBlockState(POSITION.above(OPTIONS.maxHeight + 1)).isAir
+
+        for (height in OPTIONS.maxHeight + 1 downTo 1) {
+            helper.setBlock(POSITION.above(height), Blocks.AIR)
+        }
+
+        checkThat(!isExtended && player.mainHandItem.count == 5) {
+            "A frame was placed above the maximum height, the player has ${player.mainHandItem.count} of 5 left"
+        }
+
+        helper.succeed()
+    }
 }

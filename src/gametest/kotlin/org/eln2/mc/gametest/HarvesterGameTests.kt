@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.FarmBlock
 import net.minecraft.world.level.block.NetherWartBlock
 import net.minecraft.world.level.block.entity.ChestBlockEntity
 import net.minecraft.world.level.block.state.BlockState
+import net.minecraftforge.common.capabilities.ForgeCapabilities
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
 import org.eln2.mc.MODID
@@ -244,5 +245,24 @@ object HarvesterGameTests {
                 }
             }
             .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun hoppersOnlyEmptyTheHarvester(helper: GameTestHelper) {
+        val harvester = helper.placeHarvester()
+        val items = harvester.getCapability(ForgeCapabilities.ITEM_HANDLER, null).resolve().get()
+
+        harvester.container.setItem(0, ItemStack(Items.WHEAT, 3))
+
+        checkThat((0 until items.slots).all { items.insertItem(it, ItemStack(Items.WHEAT), true).count == 1 }) {
+            "The harvester accepts items from outside"
+        }
+
+        checkThat(items.extractItem(0, 3, true).count == 3) {
+            "The harvest can't be taken out"
+        }
+
+        helper.succeed()
     }
 }

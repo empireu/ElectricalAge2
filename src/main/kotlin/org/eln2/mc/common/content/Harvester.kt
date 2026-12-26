@@ -50,6 +50,7 @@ import org.eln2.mc.client.render.foundation.BasicKineticPart
 import org.eln2.mc.client.render.foundation.InterpolatedRotation
 import org.eln2.mc.common.blocks.foundation.*
 import org.eln2.mc.common.cells.foundation.*
+import org.eln2.mc.common.containers.AutomationItemHandler
 import org.eln2.mc.common.content.modules.Eln2Kinetic
 import org.eln2.mc.common.network.serverToClient.BulkPacketHandlerBlockEntity
 import org.eln2.mc.common.network.serverToClient.ClientSidePacketHandlerBuilder
@@ -337,7 +338,7 @@ class HarvesterBlockEntity(pos: BlockPos, state: BlockState) :
     }
 
     private val items = InvWrapper(container)
-    private val itemLazy = LazyOptional.of { items }
+    private val itemLazy = LazyOptional.of { AutomationItemHandler(items, acceptsItems = false) { true } }
 
     val isFull
         get() = (0 until SLOT_COUNT).count { container.getItem(it).isEmpty } < MIN_FREE_SLOTS
