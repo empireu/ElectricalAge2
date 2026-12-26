@@ -162,7 +162,7 @@ class FurnaceBlockEntity(pos: BlockPos, state: BlockState) : CellBlockEntity<Fur
                 return
             }
 
-            if (!pLevel.isClientSide) {
+            if (!pLevel.isClientSide && pBlockEntity.hasCell) {
                 pBlockEntity.serverTick()
             }
         }

@@ -787,7 +787,7 @@ class PrimitiveBurnerBlock : UprightHorizontalDirectionCellBlock<PrimitiveBurner
         }
 
         return BlockEntityTicker { _, _, _, pBlockEntity ->
-            if (pBlockEntity is PrimitiveBurnerBlockEntity) {
+            if (pBlockEntity is PrimitiveBurnerBlockEntity && pBlockEntity.hasCell) {
                 pBlockEntity.serverTick()
             }
         }
@@ -1067,6 +1067,10 @@ class PrimitiveBurnerBlockEntity(pos: BlockPos, state: BlockState) :
     // onSyncSuggested
     @ServerOnly
     override fun getUpdateTag(): CompoundTag {
+        if (!hasCell) {
+            return super.getUpdateTag()
+        }
+
         sendBulkPacket(
             HullTemperaturePacket::serialize,
             HullTemperaturePacket(!cell.hull.thermalBody.temperature)
@@ -1474,7 +1478,7 @@ class AdvancedCoalBurnerBlock : UprightHorizontalDirectionCellBlock<AdvancedBurn
         }
 
         return BlockEntityTicker { _, _, _, pBlockEntity ->
-            if (pBlockEntity is AdvancedCoalBurnerBlockEntity) {
+            if (pBlockEntity is AdvancedCoalBurnerBlockEntity && pBlockEntity.hasCell) {
                 pBlockEntity.serverTick()
             }
         }
@@ -1601,13 +1605,6 @@ class AdvancedCoalBurnerBlockEntity(pos: BlockPos, state: BlockState) :
         destroyDelegates()
         super.setDestroyed()
     }
-
-    override fun onDelegateUse(
-        delegate: BlockEntity,
-        pPlayer: Player,
-        pHand: InteractionHand,
-        pHit: BlockHitResult
-    ) = AdvancedCoalBurnerBlock.constructMenu(level!!, blockPos, pPlayer)
 
     val cellProgressData = ProgressContainerData()
 
@@ -1827,6 +1824,10 @@ class AdvancedCoalBurnerBlockEntity(pos: BlockPos, state: BlockState) :
 
     @ServerOnly
     override fun getUpdateTag(): CompoundTag {
+        if (!hasCell) {
+            return super.getUpdateTag()
+        }
+
         sendBulkPacket(
             HullTemperaturePacket::serialize,
             HullTemperaturePacket(!cell.hull.thermalBody.temperature)

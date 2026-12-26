@@ -425,7 +425,7 @@ class VulcanizingAutoclaveMainBlockEntity(pos: BlockPos, state: BlockState) :
             if (pLevel.isClientSide) {
                 pBlockEntity.clientTick()
             }
-            else {
+            else if (pBlockEntity.hasCell) {
                 pBlockEntity.serverTick()
             }
         }
@@ -840,7 +840,7 @@ class VulcanizingAutoclaveMainBlockEntity(pos: BlockPos, state: BlockState) :
         sendBulkPacket(ChangeLoadMessage::serialize, ChangeLoadMessage(stateMachine.loadState.index))
         sendBulkPacket(IsProcessingPacket::serialize, IsProcessingPacket(stateMachine.isProcessing))
 
-        if(cell.isFormed) {
+        if(hasCell && cell.isFormed) {
             sendBulkPacket(InternalTemperaturePacket::serialize, InternalTemperaturePacket(!cell.heatPort.thermalWire.thermalBody.temperature))
         }
 

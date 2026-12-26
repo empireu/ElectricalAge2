@@ -660,7 +660,7 @@ class PowerCellChargerBlock : UprightHorizontalDirectionCellBlock<PowerCellCharg
         }
 
         return BlockEntityTicker { _, _, _, pBlockEntity ->
-            if (pBlockEntity is PowerCellChargerBlockEntity) {
+            if (pBlockEntity is PowerCellChargerBlockEntity && pBlockEntity.hasCell) {
                 pBlockEntity.serverTick()
             }
         }
@@ -697,7 +697,7 @@ class PowerCellChargerBlockEntity(pos: BlockPos, state: BlockState) : CellBlockE
                 return
             }
 
-            if (!pLevel.isClientSide) {
+            if (!pLevel.isClientSide && pBlockEntity.hasCell) {
                 pBlockEntity.serverTick()
             }
         }

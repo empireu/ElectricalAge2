@@ -1535,6 +1535,10 @@ class PhaseChangeModuleBlockEntity(pos: BlockPos, state: BlockState) :
 
     // onSyncSuggested
     override fun getUpdateTag(): CompoundTag {
+        if (!hasCell) {
+            return super.getUpdateTag()
+        }
+
         sendBulkPacket(
             InternalTemperatureReplicatorBehavior.InternalTemperaturePacket::serialize,
             InternalTemperatureReplicatorBehavior.InternalTemperaturePacket(!cell.wire.thermalBody.temperature)

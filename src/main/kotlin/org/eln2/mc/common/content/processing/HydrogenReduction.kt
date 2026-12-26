@@ -459,7 +459,7 @@ class HydrogenReductionFurnaceBlockEntity(pos: BlockPos, state: BlockState) :
 
             if (pLevel.isClientSide) {
                 pBlockEntity.clientTick()
-            } else {
+            } else if (pBlockEntity.hasCell) {
                 pBlockEntity.serverTick()
             }
         }

@@ -264,7 +264,12 @@ open class CellBlockEntity<C : Cell>(pos: BlockPos, state: BlockState, targetTyp
             return
         }
 
-        if (!hasCell && !isSavedGraphMissing) {
+        if (isSavedGraphMissing) {
+            pTag.putString("GraphID", savedGraphID.toString())
+            return
+        }
+
+        if (!hasCell) {
             return
         }
 
@@ -289,7 +294,7 @@ open class CellBlockEntity<C : Cell>(pos: BlockPos, state: BlockState, targetTyp
     override fun onChunkUnloaded() {
         super.onChunkUnloaded()
 
-        if (!level!!.isClientSide) {
+        if (hasCell) {
             cell.onContainerUnloading()
             cell.container = null
             cell.onContainerUnloaded()
