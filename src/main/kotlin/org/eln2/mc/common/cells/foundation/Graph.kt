@@ -151,6 +151,8 @@ class SimulationExecutionSubgraph(val graph: CellGraph) {
 
         var lastExecutionTime = Quantity<Time>(0.0)
 
+        private var hasFailed = false
+
         fun execute() {
             val synchronizationPoints = sortedPrimitives
 
@@ -161,6 +163,12 @@ class SimulationExecutionSubgraph(val graph: CellGraph) {
             try {
                 lastExecutionTime = measureDuration {
                     method.run()
+                }
+            }
+            catch (throwable: Throwable) {
+                if (!hasFailed) {
+                    hasFailed = true
+                    LOG.error("The simulation step of $solver failed", throwable)
                 }
             }
             finally {
@@ -185,6 +193,7 @@ class SimulationExecutionSubgraph(val graph: CellGraph) {
      * Re-builds the [subSolvers] list.
      * */
     fun rebuild() {
+        isRebuilt = true
         subSolvers.clear()
 
         requireIsOnServerThread {
@@ -269,6 +278,12 @@ class SimulationExecutionSubgraph(val graph: CellGraph) {
 
     private var isRunning = false
 
+    @Volatile
+    private var isRebuilt = false
+
+    @Volatile
+    private var isDestroyed = false
+
     // Not sure
     val isNotRunning get() = isPaused || !isRunning
 
@@ -345,6 +360,16 @@ class SimulationExecutionSubgraph(val graph: CellGraph) {
             lock.unlock()
             LOG.info("Resumed simulation for $graph")
         }
+    }
+
+    /**
+     * Ends the current frame without executing the remaining steps.
+     * */
+    @OnServerThread
+    fun destroy() {
+        isDestroyed = true
+        resume()
+        awaitCompletion()
     }
 
     //#endregion
@@ -490,41 +515,56 @@ class SimulationExecutionSubgraph(val graph: CellGraph) {
 
     private val workCompiler = ExecutionSubgroupCompiler()
 
+    private fun compileWork() {
+        isRebuilt = false
+        workCompiler.finish()
+
+        /**
+         * Sorts the sub-solvers:
+         * */
+        subSolvers.forEach { subSolver ->
+            priorityQueue.add(subSolver)
+        }
+
+        /**
+         * Compiles all the subgroups:
+         * */
+        var totalTime = 0.0
+        while (priorityQueue.isNotEmpty()) {
+            val subSolver = priorityQueue.remove()
+            workCompiler.insert(subSolver)
+
+            totalTime += !subSolver.lastExecutionTime
+
+            if(totalTime > !TIME_THRESHOLD) {
+                /**
+                 * Create a new work group:
+                 * */
+                workCompiler.markSplit()
+                totalTime = 0.0
+            }
+        }
+    }
+
     private fun executeSimulation() {
         val startTime = System.nanoTime()
 
         try {
-            /**
-             * Sorts the sub-solvers:
-             * */
-            subSolvers.forEach { subSolver ->
-                priorityQueue.add(subSolver)
-            }
-
-            /**
-             * Compiles all the subgroups:
-             * */
-            var totalTime = 0.0
-            while (priorityQueue.isNotEmpty()) {
-                val subSolver = priorityQueue.remove()
-                workCompiler.insert(subSolver)
-
-                totalTime += !subSolver.lastExecutionTime
-
-                if(totalTime > !TIME_THRESHOLD) {
-                    /**
-                     * Create a new work group:
-                     * */
-                    workCompiler.markSplit()
-                    totalTime = 0.0
-                }
-            }
+            compileWork()
 
             for (i in 0 until CellGraph.SUBSTEPS) {
                 /**
                  * Checks if a pause is requested and, if so, pauses the simulation.
                  * */
                 pauseBarrier()
+
+                if (isDestroyed) {
+                    break
+                }
+
+                if (isRebuilt) {
+                    compileWork()
+                }
 
                 /**
                  * Dispatches the pre-update sequentially:
@@ -1166,6 +1206,7 @@ class CellGraph(val id: UUID, val manager: CellGraphManager, val level: ServerLe
         clearRotationSimulation()
         manager.removeGraph(this)
         manager.setDirty()
+        executionGraph.destroy()
     }
 
     @OptIn(ExperimentalContracts::class)
