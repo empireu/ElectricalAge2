@@ -78,6 +78,13 @@ import kotlin.math.min
  * I could add a config option that disables it, and add a pump block which needs energy.
  * */
 private const val PUMP_RATE = 1
+
+/**
+ * The amount used to find out which fluid a source gives out.
+ * It is large enough that a source that rounds its result down still gives out something.
+ * */
+private const val PUMP_PROBE_AMOUNT = 100
+
 /**
  * Scales [PUMP_RATE] by the fluid's [org.eln2.mc.common.fluids.foundation.PhysicalFluid.gasExpansionFactor], so that gases transfer at an equal liquid-equivalent mass rate to liquids.
  * Falls back to [PUMP_RATE] for non-physical (non-thermal) fluids.
@@ -790,7 +797,8 @@ class FluidPipeNetwork(val repository: FluidPipeNetworkManager.Repository, val l
     /**
      * Tries to extract fluid from the endpoints and push it into the network.
      * The algorithm applied for every endpoint (source) works as follows:
-     * - An extraction of [PUMP_RATE] is simulated from the source
+     * - An extraction of [PUMP_PROBE_AMOUNT] is simulated from the source, to find the fluid it gives out
+     * - An extraction of that fluid is simulated with its rate from [pumpRateFor]
      * - A network fill is simulated with that result, to obtain the amount that can be filled
      * - The amount that can be filled is extracted from the endpoint
      * - The result of that extraction is then network filled
@@ -806,14 +814,26 @@ class FluidPipeNetwork(val repository: FluidPipeNetworkManager.Repository, val l
              * Fused logic for both dumb sources and thermal sources.
              * */
             if(fluidSource is IFractionalFluidHandler) {
-                val pumpRate = pumpRateFor(fluidSource.getFractionalFluidInTank(0).fluid)
+                val probe = if(fluidSource is IThermalFluidHandler) {
+                    fluidSource.drainThermal(PUMP_PROBE_AMOUNT.toDouble(), IFluidHandler.FluidAction.SIMULATE)?.packet
+                        ?: continue
+                }
+                else {
+                    fluidSource.drainFractional(PUMP_PROBE_AMOUNT.toDouble(), IFluidHandler.FluidAction.SIMULATE)
+                }
+
+                if(probe.isEmpty) {
+                    continue
+                }
+
+                val request = FractionalFluidStack(probe.fluid, pumpRateFor(probe.fluid))
 
                 val drainSimulation: FractionalFluidStack
                 val drainSimulationTemperature: OptionalDouble
 
                 if(fluidSource is IThermalFluidHandler) {
                     val thermalStack = fluidSource.drainThermal(
-                        pumpRate,
+                        request,
                         IFluidHandler.FluidAction.SIMULATE
                     ) ?: continue
 
@@ -821,7 +841,7 @@ class FluidPipeNetwork(val repository: FluidPipeNetworkManager.Repository, val l
                     drainSimulationTemperature = OptionalDouble.wrap(thermalStack.temperature)
                 }
                 else {
-                    drainSimulation = fluidSource.drainFractional(pumpRate, IFluidHandler.FluidAction.SIMULATE)
+                    drainSimulation = fluidSource.drainFractional(request, IFluidHandler.FluidAction.SIMULATE)
                     drainSimulationTemperature = OptionalDouble.EMPTY
                 }
 
@@ -896,13 +916,19 @@ class FluidPipeNetwork(val repository: FluidPipeNetworkManager.Repository, val l
              * Non-thermal source (thermal handlers are, by definition, fractional):
              * */
             else {
-                val pumpRate = pumpRateFor(fluidSource.getFluidInTank(0).fluid).toInt()
+                val probe = fluidSource.drain(PUMP_PROBE_AMOUNT, IFluidHandler.FluidAction.SIMULATE)
+
+                if(probe.isEmpty) {
+                    continue
+                }
+
+                val pumpRate = pumpRateFor(probe.fluid).toInt()
 
                 if(pumpRate <= 0) {
                     continue
                 }
 
-                val drainSimulation = fluidSource.drain(pumpRate, IFluidHandler.FluidAction.SIMULATE)
+                val drainSimulation = fluidSource.drain(FluidStack(probe, pumpRate), IFluidHandler.FluidAction.SIMULATE)
 
                 if(drainSimulation.isEmpty) {
                     continue
@@ -1353,11 +1379,13 @@ class FluidPipeBlockEntity(pPos: BlockPos, pState: BlockState) : BlockEntity(Eln
 
         val module get() = pipe.modules[side.get3DDataValue()]
 
+        private val acceptsFluid get() = pipe.whitelist.has(side) && module.machineCanPushIntoNetwork
+
         /**
          * Checks if the fluid is valid for any handler. Also makes sure the machine is allowed to push.
          * */
         override fun isFluidValid(tank: Int, stack: FluidStack) : Boolean {
-            if(!module.machineCanPushIntoNetwork) {
+            if(!acceptsFluid) {
                 return false
             }
 
@@ -1368,7 +1396,7 @@ class FluidPipeBlockEntity(pPos: BlockPos, pState: BlockState) : BlockEntity(Eln
          * If the machine is allowed to push, forwards the action to the network.
          * */
         override fun fill(resource: FluidStack, action: IFluidHandler.FluidAction): Int {
-            if(!module.machineCanPushIntoNetwork) {
+            if(!acceptsFluid) {
                 return 0
             }
 
@@ -1379,7 +1407,7 @@ class FluidPipeBlockEntity(pPos: BlockPos, pState: BlockState) : BlockEntity(Eln
          * If the machine is allowed to push, forwards the action to the network.
          * */
         override fun fillFractional(resource: FractionalFluidStack, action: IFluidHandler.FluidAction): Double {
-            if(!module.machineCanPushIntoNetwork) {
+            if(!acceptsFluid) {
                 return 0.0
             }
 
@@ -1387,7 +1415,7 @@ class FluidPipeBlockEntity(pPos: BlockPos, pState: BlockState) : BlockEntity(Eln
         }
 
         override fun fillThermal(resource: FractionalFluidStack, temperature: OptionalDouble, action: IFluidHandler.FluidAction): Double {
-            if(!module.machineCanPushIntoNetwork) {
+            if(!acceptsFluid) {
                 return 0.0
             }
 
@@ -1701,7 +1729,10 @@ class FluidPipeBlockEntity(pPos: BlockPos, pState: BlockState) : BlockEntity(Eln
     }
 
     private fun loadFromTag(pTag: CompoundTag) {
-        whitelist = pTag.getBase6Direction3dMask("pipeWhitelist")
+        if (pTag.contains("pipeWhitelist")) {
+            whitelist = pTag.getBase6Direction3dMask("pipeWhitelist")
+        }
+
         pTag.getIntArray("modules").forEachIndexed { idx, module ->
             modules[idx] = ModuleType.entries[module]
         }

@@ -21,16 +21,21 @@ import net.minecraftforge.fluids.capability.IFluidHandler
 import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
+import org.ageseries.libage.data.OptionalDouble
 import org.eln2.mc.MODID
 import org.eln2.mc.common.content.fluid.ChemicalBottleItem
 import org.eln2.mc.common.content.fluid.FluidPipeBlockEntity
 import org.eln2.mc.common.content.fluid.FluidPipeBlockEntity.ModuleType
 import org.eln2.mc.common.content.fluid.FluidPipeNetwork
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
+import org.eln2.mc.common.content.processing.ReactionTanks
 import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
 import org.eln2.mc.common.fluids.foundation.IFractionalFluidHandler
 import org.eln2.mc.common.fluids.foundation.MultipleFluidTank
 import org.eln2.mc.common.fluids.foundation.MultipleFractionalFluidTank
+import org.eln2.mc.common.fluids.foundation.fractional
+import org.eln2.mc.extensions.putBase6Direction3dMask
+import org.eln2.mc.mathematics.Base6Direction3dMask
 
 @GameTestHolder(MODID)
 @PrefixGameTestTemplate(false)
@@ -460,6 +465,114 @@ object FluidPipeGameTests {
                 }
 
                 pipe.modules[index] = ModuleType.None
+            }
+            .thenSucceed()
+    }
+
+    private fun checkPumpFollowsTheMovedFluid(
+        helper: GameTestHelper,
+        input: FluidStack,
+        output: FluidStack,
+        flow: Double
+    ) {
+        helper.placePipes(3, 4)
+        helper.placePipes(3, 4, z = 9)
+
+        val tanks = ReactionTanks(10000, { true }) {}
+        val fractionalSource = object : IFractionalFluidHandler by fractionalTank(
+            10000.0, output.amount.toDouble(), output.fluid
+        ) {
+            override fun getFractionalFluidInTank(tank: Int) = input.fractional()
+        }
+        val destination = fractionalTank(10000.0)
+        val fractionalDestination = fractionalTank(10000.0)
+
+        tanks.inputs[0].fluid = input
+        tanks.outputs[0].fluid = output
+
+        helper.startSequence()
+            .thenExecuteAfter(SETTLE_TICKS) {
+                helper.pipeAt(3).attach(tanks.pipeHandler, Direction.UP, ModuleType.ExtractionValve)
+                helper.pipeAt(4).attach(destination, Direction.UP, ModuleType.InsertionValve)
+                helper.pipeAt(3, 9).attach(fractionalSource, Direction.UP, ModuleType.ExtractionValve)
+                helper.pipeAt(4, 9).attach(fractionalDestination, Direction.UP, ModuleType.InsertionValve)
+            }
+            .thenExecuteAfter(FLOW_TICKS) {
+                checkRate(destination.getAmountOf(output.fluid) / flow, "Discrete source")
+                checkRate(fractionalDestination.getAmountOf(output.fluid) / flow, "Fractional source")
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun gasLeavesAMachineAtTheGasRateWhateverItsFirstTankHolds(helper: GameTestHelper) = checkPumpFollowsTheMovedFluid(
+        helper, FluidStack(WATER, 500), FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 8000), 100.0
+    )
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun liquidLeavesAMachineAtTheLiquidRateWhateverItsFirstTankHolds(helper: GameTestHelper) =
+        checkPumpFollowsTheMovedFluid(
+            helper, FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 500), FluidStack(WATER, 8000), 1.0
+        )
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun closedPipeSideRefusesFluid(helper: GameTestHelper) {
+        helper.placePipes(3, 4)
+
+        val destination = fractionalTank(1000.0)
+
+        helper.startSequence()
+            .thenExecuteAfter(SETTLE_TICKS) {
+                val pipe = helper.pipeAt(3)
+                val stack = FluidStack(WATER, 10)
+                val tag = pipe.saveWithoutMetadata()
+
+                helper.pipeAt(4).attach(destination, Direction.UP, ModuleType.InsertionValve)
+                tag.putBase6Direction3dMask("pipeWhitelist", Base6Direction3dMask.FULL - Direction.UP)
+                pipe.load(tag)
+
+                val closed = pipe.handlers[Direction.UP.get3DDataValue()]
+                val open = pipe.handlers[Direction.NORTH.get3DDataValue()]
+
+                checkThat(!closed.isFluidValid(0, stack) && closed.fill(stack, FluidAction.EXECUTE) == 0) {
+                    "The closed side takes discrete fluid"
+                }
+
+                checkClose(0.0, closed.fillFractional(stack.fractional(), FluidAction.EXECUTE), 0.0, "Fractional fill")
+
+                checkClose(
+                    0.0, closed.fillThermal(stack.fractional(), OptionalDouble.EMPTY, FluidAction.EXECUTE), 0.0,
+                    "Thermal fill"
+                )
+
+                checkThat(open.isFluidValid(0, stack) && open.fill(stack, FluidAction.EXECUTE) == 10) {
+                    "The open side does not take fluid"
+                }
+
+                checkClose(10.0, destination.amount, AMOUNT_TOLERANCE, "Destination amount")
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun pipeWithoutSavedSidesStaysOpen(helper: GameTestHelper) {
+        helper.placePipes(3, 3)
+
+        helper.startSequence()
+            .thenExecuteAfter(SETTLE_TICKS) {
+                val pipe = helper.pipeAt(3)
+                val tag = pipe.saveWithoutMetadata()
+
+                tag.remove("pipeWhitelist")
+                pipe.load(tag)
+
+                checkThat(pipe.whitelist == Base6Direction3dMask.FULL) {
+                    "Only ${pipe.whitelist.directionList} are open"
+                }
             }
             .thenSucceed()
     }
