@@ -15,8 +15,17 @@ class ShooterTracker {
     var aim = 0.0
         private set
 
+    val velocity: Vec3
+        get() {
+            if (positions.size < 2) {
+                return Vec3.ZERO
+            }
+
+            return positions.last().subtract(positions.first()).scale(1.0 / ((positions.size - 1) * TICK))
+        }
+
     private var gun: GunItem? = null
-    private var position: Vec3? = null
+    private val positions = ArrayDeque<Vec3>()
     private var yaw = 0.0f
     private var pitch = 0.0f
 
@@ -29,10 +38,10 @@ class ShooterTracker {
             aim = 0.0
         }
 
-        val previousPosition = position ?: player.position()
+        val previousPosition = positions.lastOrNull() ?: player.position()
         val turn = hypot(Mth.degreesDifference(yaw, player.yRot).toDouble(), (player.xRot - pitch).toDouble())
 
-        position = player.position()
+        trackPosition(player.position())
         yaw = player.yRot
         pitch = player.xRot
 
@@ -65,6 +74,20 @@ class ShooterTracker {
         )
     }
 
+    private fun trackPosition(position: Vec3) {
+        val previousPosition = positions.lastOrNull()
+
+        if (previousPosition != null && previousPosition.distanceTo(position) > TELEPORT_DISTANCE) {
+            positions.clear()
+        }
+
+        positions.addLast(position)
+
+        if (positions.size > MAXIMUM_POSITIONS) {
+            positions.removeFirst()
+        }
+    }
+
     private fun findSpeed(player: Player, previousPosition: Vec3): Double {
         val speed = min(player.position().distanceTo(previousPosition) / TICK, MAXIMUM_SPEED)
 
@@ -84,6 +107,8 @@ class ShooterTracker {
         private const val MAXIMUM_SPEED = 8.0
         private const val MAXIMUM_TURN = 30.0
         private const val PASSENGER_FACTOR = 0.3
+        private const val MAXIMUM_POSITIONS = 5
+        private const val TELEPORT_DISTANCE = 5.0
     }
 }
 

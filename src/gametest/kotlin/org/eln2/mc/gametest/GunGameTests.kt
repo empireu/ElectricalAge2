@@ -30,6 +30,7 @@ import org.eln2.mc.common.content.guns.BallisticFlight
 import org.eln2.mc.common.content.guns.GunAccuracyState
 import org.eln2.mc.common.content.guns.GunAttachments
 import org.eln2.mc.common.content.guns.GunItem
+import org.eln2.mc.common.content.guns.GunProjectiles
 import org.eln2.mc.common.content.guns.GunShooters
 import org.eln2.mc.common.content.guns.GunTableMenu
 import org.eln2.mc.common.content.guns.ShooterMotion
@@ -626,6 +627,36 @@ object GunGameTests {
         checkThat(!aim()) {
             "The player aims without a sight"
         }
+
+        shooter.leave()
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun projectilesInheritTheVelocityOfTheShooter(helper: GameTestHelper) {
+        val shooter = helper.placeShooter(COILGUN, 0.0)
+        val step = 0.3
+
+        fun move(distance: Double) {
+            shooter.setPos(shooter.x + distance, shooter.y, shooter.z)
+            shooter.live()
+        }
+
+        fun sidewaysSpeed(): Double {
+            val offset = GunProjectiles.launch(shooter, COILGUN, NORTH).position.subtract(shooter.eyePosition)
+
+            return !OPTIONS.ballistics.muzzleSpeed * offset.x / -offset.z
+        }
+
+        repeat(6) { move(0.0) }
+        checkClose(0.0, sidewaysSpeed(), 0.01, "Sideways speed from a standing shooter")
+
+        repeat(6) { move(step) }
+        checkClose(step * 20.0, sidewaysSpeed(), 0.6, "Sideways speed from a moving shooter")
+
+        move(-7.0)
+        checkClose(0.0, sidewaysSpeed(), 0.01, "Sideways speed from a teleported shooter")
 
         shooter.leave()
         helper.succeed()

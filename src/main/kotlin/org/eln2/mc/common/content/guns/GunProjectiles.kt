@@ -291,9 +291,9 @@ object GunProjectiles {
         val options = gun.options.ballistics
         val level = shooter.serverLevel()
         val variation = 1.0 + options.speedVariation * Random.asJavaRandom().nextGaussian().coerceIn(-2.5, 2.5)
-        val velocity = direction.scale(!options.muzzleSpeed * variation)
+        val velocity = direction.scale(!options.muzzleSpeed * variation).add(GunShooters.trackerOf(shooter).velocity)
         val projectile = GunProjectile(nextId++, gun, shooter, level, shooter.eyePosition, velocity)
-        val end = shooter.eyePosition.add(direction.scale(!options.maximumDistance))
+        val end = shooter.eyePosition.add(velocity.normalize().scale(!options.maximumDistance))
 
         sendToWitnesses(
             level, shooter.eyePosition, end,
