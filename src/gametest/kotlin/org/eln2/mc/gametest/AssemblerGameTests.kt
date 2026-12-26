@@ -373,6 +373,44 @@ object AssemblerGameTests {
         helper.succeed()
     }
 
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun shiftClickRespectsTheLimitOfASlot(helper: GameTestHelper) {
+        val assembler = helper.placeAssembler()
+        val player = helper.makeMockPlayer()
+        val menu = AssemblerMenu(assembler, 1, player.inventory)
+
+        fun shiftClick(count: Int): List<Int> {
+            player.inventory.setItem(9, ItemStack(Items.COAL, count))
+            menu.quickMoveStack(player, AssemblerMenu.FIRST_PLAYER_SLOT)
+
+            return assembler.partCounts().filter { it > 0 }
+        }
+
+        val spread = shiftClick(40)
+
+        checkThat(spread == listOf(16, 16, 8) && player.inventory.getItem(9).isEmpty) {
+            "40 pieces of coal went into the grid as $spread, the player keeps ${player.inventory.getItem(9)}"
+        }
+
+        repeat(AssemblerInventory.GRID_SIZE) {
+            assembler.inventory.setStackInSlot(it, ItemStack.EMPTY)
+        }
+
+        assembler.inventory.setStackInSlot(0, ItemStack(Items.COAL))
+        assembler.inventory.setStackInSlot(3, ItemStack(Items.STICK))
+        menu.clickMenuButton(player, AssemblerMenu.TOGGLE_BUTTON)
+        assembler.inventory.setStackInSlot(0, ItemStack.EMPTY)
+
+        val memorized = shiftClick(40)
+
+        checkThat(memorized == listOf(16, 1) && player.inventory.getItem(9).count == 24) {
+            "The grid holds $memorized and the player keeps ${player.inventory.getItem(9)}"
+        }
+
+        helper.succeed()
+    }
+
     @GameTest(template = ARENA, timeoutTicks = 200)
     @JvmStatic
     fun toppingUpAStackByShiftClickIsNoticed(helper: GameTestHelper) {

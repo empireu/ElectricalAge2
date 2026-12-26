@@ -159,7 +159,7 @@ object ContainerHelper {
         }
 
         i = start
-        while (loop()) {
+        while (sourceStack.count > 0 && loop()) {
             if(skip()) {
                 continue
             }
@@ -171,14 +171,15 @@ object ContainerHelper {
                 targetSlot.mayPlace(sourceStack)
 
             if (flag) {
-                targetSlot.set(sourceStack.copy())
-                pSourceSlot.set(ItemStack.EMPTY)
-                sourceStack.count = 0
-
-                return true
+                targetSlot.set(sourceStack.split(min(targetSlot.maxStackSize, sourceStack.maxStackSize)))
             }
 
             i += dI
+        }
+
+        if (sourceStack.count == 0) {
+            pSourceSlot.set(ItemStack.EMPTY)
+            return true
         }
 
         if (sourceStack.count != sourceSize) {
