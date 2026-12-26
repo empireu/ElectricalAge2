@@ -25,9 +25,9 @@ import java.util.SortedSet
  * center's destroy stage.
  *
  * No persistent state is mutated: [net.minecraft.client.renderer.LevelRenderer]'s `destroyingBlocks` and
- * `destructionProgress` are read-only here. The mining face is derived client-side from the player's eye position
- * relative to the center block via [DrillItem.pickMiningFace], so no extra networking is required. Works for the local
- * player and for other players (whose held-item NBT and entity position are already synced to this client).
+ * `destructionProgress` are read-only here. The neighbor blocks come from [DrillItem.findCrackedBlocks], which needs no
+ * extra networking. Works for the local player and for other players (whose held-item NBT and entity position are
+ * already synced to this client).
  * */
 @ClientOnly
 object DrillAreaBreakRenderer {
@@ -76,24 +76,14 @@ object DrillAreaBreakRenderer {
                 continue
             }
 
-            val face = DrillItem.pickMiningFace(center, player)
-            val positions = DrillItem.computeAreaPositions(center, face, mode.radius)
-
             val destroyType = ModelBakery.DESTROY_TYPES[stage]
 
-            for (pos in positions) {
-                if (pos == center) {
-                    continue
-                }
-
+            for (pos in DrillItem.findCrackedBlocks(player, center, mode)) {
                 if (destructionProgress.containsKey(pos.asLong())) {
                     continue
                 }
 
                 val state = level.getBlockState(pos)
-                if (state.isAir || state.getDestroySpeed(level, pos) < 0.0f) {
-                    continue
-                }
 
                 poseStack.pushPose()
                 poseStack.translate(pos.x.toDouble() - camX, pos.y.toDouble() - camY, pos.z.toDouble() - camZ)

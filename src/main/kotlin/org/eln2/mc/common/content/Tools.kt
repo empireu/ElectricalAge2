@@ -143,19 +143,17 @@ interface ScrewdriverScrollable {
 
 class ScrewdriverItem : Item(Properties().stacksTo(1)) {
     override fun useOn(pContext: UseOnContext): InteractionResult {
-        if(pContext.level.isClientSide) {
-            return InteractionResult.PASS
-        }
-
         val player = pContext.player ?: return InteractionResult.FAIL
 
         if(!player.isShiftKeyDown) {
             return InteractionResult.PASS
         }
 
-        val interactable = pickGameObject<ScrewdriverInteractable>(player)?.first ?: return InteractionResult.FAIL
-        val configValue = getConfigValue(pContext.itemInHand)
-        interactable.applyScrewdriver(this, pContext, configValue)
+        val interactable = pickGameObject<ScrewdriverInteractable>(player)?.first ?: return InteractionResult.PASS
+
+        if(!pContext.level.isClientSide) {
+            interactable.applyScrewdriver(this, pContext, getConfigValue(pContext.itemInHand))
+        }
 
         return InteractionResult.SUCCESS
     }
@@ -463,7 +461,11 @@ class DrillItem(val drillModel: DrillModel) : Item(Properties().stacksTo(1)) {
     override fun useOn(pContext: UseOnContext): InteractionResult {
         val player = pContext.player ?: return InteractionResult.PASS
 
-        if (player.isShiftKeyDown && !pContext.level.isClientSide) {
+        if (player.isShiftKeyDown) {
+            if (pContext.level.isClientSide) {
+                return InteractionResult.SUCCESS
+            }
+
             val stack = pContext.itemInHand
             val mode = getMode(stack)
             val next = mode.next()
@@ -740,6 +742,13 @@ class DrillItem(val drillModel: DrillModel) : Item(Properties().stacksTo(1)) {
             }
         }
 
+        @ClientOnly
+        fun findCrackedBlocks(player: Player, center: BlockPos, mode: DrillMode): List<BlockPos> {
+            val face = clientFace.takeIf { player == Minecraft.getInstance().player } ?: pickMiningFace(center, player)
+
+            return findAreaBlocks(player.level(), player, center, face, mode.radius)
+        }
+
         private fun findAreaBlocks(
             level: Level,
             player: Player,
@@ -762,7 +771,7 @@ class DrillItem(val drillModel: DrillModel) : Item(Properties().stacksTo(1)) {
             }
         }
 
-        internal fun computeAreaPositions(center: BlockPos, face: Direction, radius: Int): List<BlockPos> {
+        private fun computeAreaPositions(center: BlockPos, face: Direction, radius: Int): List<BlockPos> {
             val positions = ArrayList<BlockPos>()
 
             val (axisA, axisB) = when (face.axis) {
@@ -791,7 +800,7 @@ class DrillItem(val drillModel: DrillModel) : Item(Properties().stacksTo(1)) {
          * Picks the face of [center] that [player] is mining, derived from the player's eye position relative to the block center.
          * Only the axis matters for [computeAreaPositions], so the sign is irrelevant.
          * */
-        internal fun pickMiningFace(center: BlockPos, player: Player): Direction {
+        private fun pickMiningFace(center: BlockPos, player: Player): Direction {
             val eye = player.eyePosition
             return Direction.getNearest(
                 eye.x - (center.x + 0.5),

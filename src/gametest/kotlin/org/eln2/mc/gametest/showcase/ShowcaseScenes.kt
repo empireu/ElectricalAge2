@@ -2586,5 +2586,5 @@ object ShowcaseScenes {
         RECIPE_TRANSFER,
         ADVANCEMENTS,
         DEPOSIT
-    ) + GunScenes.ALL + VehicleScenes.ALL + MachineScenes.ALL + HandbookScenes.ALL
+    ) + GunScenes.ALL + VehicleScenes.ALL + MachineScenes.ALL + HandbookScenes.ALL + ToolScenes.ALL
 }
