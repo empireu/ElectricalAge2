@@ -40,7 +40,9 @@ public abstract class MixinEmbeddiumWorldSlice {
         cancellable = true
     )
     public void injectInLayer(LightLayer type, BlockPos pos, CallbackInfoReturnable<Integer> cir) {
-        ELN2$worldSliceLightOverrideHelper(cir, pos);
+        if (type == LightLayer.BLOCK) {
+            ELN2$worldSliceLightOverrideHelper(cir, pos);
+        }
     }
 
     @Inject(
