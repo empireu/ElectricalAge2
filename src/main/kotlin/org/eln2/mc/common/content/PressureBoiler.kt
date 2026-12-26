@@ -199,7 +199,11 @@ class PressureBoilerDrum(val options: PressureBoilerOptions) {
                 (!options.safetyValveOpenTemperature - !options.safetyValveTemperature)
         )
 
-        val vented = evaporate(properties, expansionFactor, options.safetyValveFlow * valve * dt)
+        val vented = evaporate(
+            properties,
+            expansionFactor,
+            min(boilingExcess(properties), options.safetyValveFlow * valve * dt)
+        )
 
         return Step(
             boilingHeat + made * properties.steamHeatCapacity * superheat,
@@ -264,6 +268,10 @@ class PressureBoilerDrum(val options: PressureBoilerOptions) {
         it.putDouble(WATER_TEMPERATURE, waterTemperature)
         it.putDouble(STEAM, steam)
         it.putDouble(STEAM_TEMPERATURE, steamTemperature)
+
+        if (isCracked) {
+            it.putDouble(FUSE, fuse)
+        }
     }
 
     fun load(tag: CompoundTag) {
@@ -271,6 +279,13 @@ class PressureBoilerDrum(val options: PressureBoilerOptions) {
         waterTemperature = tag.getDouble(WATER_TEMPERATURE)
         steam = tag.getDouble(STEAM)
         steamTemperature = tag.getDouble(STEAM_TEMPERATURE)
+
+        fuse = if (tag.contains(FUSE)) {
+            tag.getDouble(FUSE)
+        }
+        else {
+            Double.POSITIVE_INFINITY
+        }
     }
 
     companion object {
@@ -278,6 +293,7 @@ class PressureBoilerDrum(val options: PressureBoilerOptions) {
         private const val WATER_TEMPERATURE = "waterTemperature"
         private const val STEAM = "steam"
         private const val STEAM_TEMPERATURE = "steamTemperature"
+        private const val FUSE = "fuse"
         private const val MAX_EVAPORATED_SHARE = 0.5
         private const val BOILING_TOLERANCE = 2.0
 

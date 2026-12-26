@@ -201,6 +201,36 @@ class PressureBoilerTests {
     }
 
     @Test
+    fun safetyValveDoesNotCoolTheLastWaterBelowTheBoilingPoint() {
+        val drum = PressureBoilerDrum(options)
+
+        drum.addWater(0.5, 548.15, 0.0)
+        drum.load(drum.save().also { it.putDouble("steam", options.steamCapacity) })
+
+        val step = drum.update(steam, expansionFactor, 548.15, timeStep)
+
+        assertTrue(drum.waterTemperature > boilingPoint - 1.0) {
+            "The water is at ${drum.waterTemperature} K after venting ${step.waterVented} mB"
+        }
+    }
+
+    @Test
+    fun crackSurvivesSaving() {
+        val drum = PressureBoilerDrum(options)
+
+        drum.addWater(5.0, boilingPoint, 0.0)
+        assertFalse(PressureBoilerDrum(options).also { it.load(drum.save()) }.isCracked)
+        drum.addWater(100.0, 291.15, glowing)
+
+        val loaded = PressureBoilerDrum(options).also { it.load(drum.save()) }
+
+        assertTrue(loaded.isCracked)
+        assertFalse(loaded.isBursting(steam, boilingPoint))
+        repeat(40) { loaded.update(steam, expansionFactor, boilingPoint, timeStep) }
+        assertTrue(loaded.isBursting(steam, boilingPoint))
+    }
+
+    @Test
     fun moreHotWaterMakesALargerExplosion() {
         fun radius(water: Double, temperature: Double, tubes: Double) = PressureBoilerDrum(options)
             .also { it.addWater(water, temperature, 0.0) }
