@@ -19,6 +19,7 @@ import org.ageseries.libage.sim.ConnectionParameters
 import org.ageseries.libage.sim.ThermalMassDefinition
 import org.ageseries.libage.utils.Stopwatch
 import org.eln2.mc.ClientOnly
+import org.eln2.mc.CrossThreadAccess
 import org.eln2.mc.ServerOnly
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.FlwModels.iterateVertexPositions
@@ -26,6 +27,7 @@ import org.eln2.mc.client.render.foundation.partTransformation
 import org.eln2.mc.common.blocks.foundation.MultipartVisualizationContext
 import org.eln2.mc.common.cells.foundation.*
 import org.eln2.mc.common.events.AtomicUpdate
+import org.eln2.mc.common.events.runPre
 import org.eln2.mc.common.content.modules.Eln2BasicComponents
 import org.eln2.mc.common.parts.foundation.AbstractPartVisual
 import org.eln2.mc.common.parts.foundation.CellPart
@@ -44,6 +46,11 @@ data class SwitchOptions(
     val thermalBreakdown: Quantity<Temperature>,
     val dielectricBreakdown: Quantity<Potential>
 )
+
+interface SwitchEventConsumer {
+    @CrossThreadAccess
+    fun onSwitchStateChanged()
+}
 
 class SwitchCell(
     ci: CellCreateInfo,
@@ -88,6 +95,17 @@ class SwitchCell(
 
     private val closedUpdate = AtomicUpdate<Boolean>()
 
+    private var eventConsumer: SwitchEventConsumer? = null
+
+    fun bind(consumer: SwitchEventConsumer) {
+        require(eventConsumer == null)
+        eventConsumer = consumer
+    }
+
+    fun unbind() {
+        eventConsumer = null
+    }
+
     fun requestSetClosed(closed: Boolean) {
         closedUpdate.setLatest(closed)
     }
@@ -112,6 +130,7 @@ class SwitchCell(
             closedUpdate.consume {
                 isClosed = it
                 updateResistance()
+                eventConsumer?.onSwitchStateChanged()
             }
         )
     }
@@ -132,11 +151,27 @@ class SwitchCell(
 
 class SwitchPart(ci: PartCreateInfo) :
     CellPart<SwitchCell>(ci, Eln2BasicComponents.SWITCH_CELL.get()),
-    ComponentDisplay {
+    ComponentDisplay,
+    SwitchEventConsumer {
 
     @ClientOnly
     var isClosed = false
         private set
+
+    override fun onCellAcquired() {
+        cell.bind(this)
+    }
+
+    override fun onCellReleased() {
+        cell.unbind()
+    }
+
+    @CrossThreadAccess
+    override fun onSwitchStateChanged() {
+        runPre {
+            setSyncDirty()
+        }
+    }
 
     override fun onUsedBy(context: PartUseInfo): InteractionResult {
         if (placement.level.isClientSide) {
@@ -144,7 +179,6 @@ class SwitchPart(ci: PartCreateInfo) :
         }
 
         cell.requestSetClosed(!cell.isClosed)
-        setSyncDirty()
 
         return InteractionResult.SUCCESS
     }

@@ -169,6 +169,10 @@ class FlashlightItem(val flashlightModel: FlashlightModel) : Item(Properties().s
             if (heldLight == null || consumers[player.uuid]?.flashlight.let { it != null && it !== heldLight }) {
                 consumers.remove(player.uuid)?.let {
                     PlayerPowerManager.unregisterConsumer(player, it)
+
+                    if (heldLight == null) {
+                        Networking.sendToTrackingAndSelf(FlashlightPowerMessage(player.uuid, 0.0f), player)
+                    }
                 }
                 syncTickCounters.remove(player.uuid)
             }

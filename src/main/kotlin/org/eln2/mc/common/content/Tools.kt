@@ -22,6 +22,7 @@ import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.LevelEvent
+import net.minecraft.world.level.block.LiquidBlock
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.HitResult
 import net.minecraftforge.client.event.InputEvent
@@ -36,6 +37,7 @@ import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.data.WATT
 import org.ageseries.libage.mathematics.geometry.Vector3d
 import org.ageseries.libage.mathematics.approxEq
+import org.eln2.mc.ClientOnly
 import org.eln2.mc.LOG
 import org.eln2.mc.ServerOnly
 import org.eln2.mc.common.blocks.foundation.MultipartBlockEntity
@@ -213,6 +215,10 @@ class ScrewdriverItem : Item(Properties().stacksTo(1)) {
                     val sender = ctx.get().sender
                         ?: return@enqueueWork
 
+                    if (sender.mainHandItem.item !is ScrewdriverItem) {
+                        return@enqueueWork
+                    }
+
                     val interactable = pickGameObject<ScrewdriverScrollable>(sender)
                         ?: return@enqueueWork
 
@@ -237,6 +243,12 @@ class ScrewdriverItem : Item(Properties().stacksTo(1)) {
                         cooldowns[interactable] = COOLDOWN
                     }
                 }
+
+                ctx.get().packetHandled = true
+            }
+
+            fun clearCooldowns() {
+                cooldowns.clear()
             }
 
             fun tickCooldowns() {
@@ -281,6 +293,8 @@ class ScrewdriverItem : Item(Properties().stacksTo(1)) {
 
                     setConfigValue(stack, packet.value)
                 }
+
+                ctx.get().packetHandled = true
             }
         }
     }
@@ -551,7 +565,18 @@ class DrillItem(val drillModel: DrillModel) : Item(Properties().stacksTo(1)) {
             consumers.remove(uuid)
         }
 
+        @ClientOnly
+        private var clientFace: Direction? = null
+
         fun onLeftClickBlock(event: PlayerInteractEvent.LeftClickBlock) {
+            if (event.level.isClientSide) {
+                if (event.action == PlayerInteractEvent.LeftClickBlock.Action.START) {
+                    clientFace = event.face
+                }
+
+                return
+            }
+
             val player = event.entity as? ServerPlayer ?: return
             val stack = player.mainHandItem
             val drill = stack.item as? DrillItem ?: return
@@ -590,9 +615,8 @@ class DrillItem(val drillModel: DrillModel) : Item(Properties().stacksTo(1)) {
         fun onBreakSpeed(event: PlayerEvent.BreakSpeed) {
             val player = event.entity
             val stack = player.mainHandItem
-            if (stack.item !is DrillItem) {
-                return
-            }
+            val drill = stack.item as? DrillItem
+                ?: return
 
             val fraction = if (player.level().isClientSide) {
                 DrillPowerMessage.clientFraction
@@ -605,8 +629,39 @@ class DrillItem(val drillModel: DrillModel) : Item(Properties().stacksTo(1)) {
                 return
             }
 
-            if (fraction < 1.0f) {
-                event.newSpeed = event.originalSpeed * fraction
+            val areaFactor = event.position
+                .map { areaSpeedFactor(player, it, drill.getMode(stack)) }
+                .orElse(1.0f)
+
+            val factor = fraction * areaFactor
+
+            if (factor < 1.0f) {
+                event.newSpeed = event.originalSpeed * factor
+            }
+        }
+
+        private fun areaSpeedFactor(player: Player, center: BlockPos, mode: DrillMode): Float {
+            val level = player.level()
+            val hardness = level.getBlockState(center).getDestroySpeed(level, center)
+
+            val face = if (level.isClientSide) {
+                clientFace
+            } else {
+                consumers[player.uuid]?.face
+            }
+
+            if (mode == DrillMode.Single || face == null || hardness <= 0.0f) {
+                return 1.0f
+            }
+
+            val hardest = findAreaBlocks(level, player, center, face, mode.radius).maxOfOrNull {
+                level.getBlockState(it).getDestroySpeed(level, it)
+            }
+
+            return if (hardest == null || hardest <= hardness) {
+                1.0f
+            } else {
+                hardness / hardest
             }
         }
 
@@ -671,20 +726,10 @@ class DrillItem(val drillModel: DrillModel) : Item(Properties().stacksTo(1)) {
             face: Direction,
             radius: Int,
         ) {
-            val positions = computeAreaPositions(center, face, radius)
-
-            for (pos in positions) {
-                if (pos == center) {
-                    continue
-                }
-
+            for (pos in findAreaBlocks(level, player, center, face, radius)) {
                 val state = level.getBlockState(pos)
 
-                if (state.isAir || state.getDestroySpeed(level, pos) < 0.0f) {
-                    continue
-                }
-
-                if (!level.mayInteract(player, pos) || !player.gameMode.destroyBlock(pos)) {
+                if (state.isAir || !player.gameMode.destroyBlock(pos)) {
                     continue
                 }
 
@@ -692,6 +737,28 @@ class DrillItem(val drillModel: DrillModel) : Item(Properties().stacksTo(1)) {
                     ClientboundLevelEventPacket(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(state), false)
                 )
                 player.causeFoodExhaustion(0.02f)
+            }
+        }
+
+        private fun findAreaBlocks(
+            level: Level,
+            player: Player,
+            center: BlockPos,
+            face: Direction,
+            radius: Int,
+        ): List<BlockPos> {
+            val isInstant = level.getBlockState(center).getDestroySpeed(level, center) == 0.0f
+
+            return computeAreaPositions(center, face, radius).filter { position ->
+                val state = level.getBlockState(position)
+                val hardness = state.getDestroySpeed(level, position)
+
+                position != center &&
+                    !state.isAir &&
+                    state.block !is LiquidBlock &&
+                    hardness >= 0.0f &&
+                    (!isInstant || hardness == 0.0f) &&
+                    level.mayInteract(player, position)
             }
         }
 

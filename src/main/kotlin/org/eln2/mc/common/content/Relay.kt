@@ -10,6 +10,7 @@ import dev.engine_room.flywheel.lib.model.baked.PartialModel
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.item.context.UseOnContext
+import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
 import org.ageseries.libage.data.*
 import org.ageseries.libage.mathematics.geometry.Vector3d
@@ -354,6 +355,10 @@ class RelayPart(
     }
 
     override fun onUsedBy(context: PartUseInfo): InteractionResult {
+        if (context.hand != InteractionHand.MAIN_HAND || !context.player.mainHandItem.isEmpty) {
+            return InteractionResult.PASS
+        }
+
         if(placement.level.isClientSide) {
             return InteractionResult.SUCCESS
         }
