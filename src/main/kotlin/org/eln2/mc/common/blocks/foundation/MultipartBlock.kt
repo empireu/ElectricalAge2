@@ -831,7 +831,7 @@ class MultipartBlockEntity(var pos: BlockPos, state: BlockState) :
             "Tried to break part $part which was not present"
         }
 
-        if (part is PartWithCell<*>) {
+        if (part is PartWithCell<*> && part.hasCell) {
             part.cell.unbindGameObjects()
             CellConnections.destroy(part.cell, this)
         }
@@ -840,11 +840,12 @@ class MultipartBlockEntity(var pos: BlockPos, state: BlockState) :
             part.cellUnbindAndDestroySuggested()
         }
 
-        if (part is ItemPersistent && saveTag != null) {
+        if (part is ItemPersistent && saveTag != null && !isMissingCell(part)) {
             part.saveToItemNbt(saveTag)
         }
 
         removePart(part.placement.face)
+        rebuildCollider()
 
         if (!placementUpdates.removeIf { it.part === part }) {
             placementUpdates.add(PartUpdate(part, PartUpdateType.Remove))
@@ -899,7 +900,7 @@ class MultipartBlockEntity(var pos: BlockPos, state: BlockState) :
             collisionShape = Shapes.joinUnoptimized(collisionShape, part.modelShape, BooleanOp.OR)
         }
 
-        collisionShape.optimize()
+        collisionShape = collisionShape.optimize()
     }
 
     //#region Client Chunk Synchronization
@@ -917,7 +918,9 @@ class MultipartBlockEntity(var pos: BlockPos, state: BlockState) :
         saveParts(tag, SaveType.ClientData)
 
         partsInternal.values.forEach {
-            it.onSyncSuggested()
+            if (!isMissingCell(it)) {
+                it.onSyncSuggested()
+            }
         }
 
         return tag
@@ -1019,6 +1022,10 @@ class MultipartBlockEntity(var pos: BlockPos, state: BlockState) :
                 return@forEach
             }
 
+            if (isMissingCell(part)) {
+                return@forEach
+            }
+
             val syncTag = part.getSyncTag()
                 ?: return@forEach
 
@@ -1087,6 +1094,7 @@ class MultipartBlockEntity(var pos: BlockPos, state: BlockState) :
                         LOG.error("Client received broken part on $face, but there was no part present on the face!")
                     } else {
                         clientRemovePart(part)
+                        rebuildCollider()
                     }
                 }
             }
@@ -1180,7 +1188,11 @@ class MultipartBlockEntity(var pos: BlockPos, state: BlockState) :
                 loadParts(savedTag!!, SaveType.ServerData)
 
                 partsInternal.values.forEach { part ->
-                    part.onLoaded()
+                    try {
+                        part.onLoaded()
+                    } catch (exception: Exception) {
+                        LOG.error("Failed to load ${part.id} on the ${part.placement.face} face at $pos", exception)
+                    }
                 }
 
                 // GC reference tracking
@@ -1261,9 +1273,14 @@ class MultipartBlockEntity(var pos: BlockPos, state: BlockState) :
             val partsTag = tag.get("Parts") as ListTag
             partsTag.forEach { partTag ->
                 val partCompoundTag = partTag as CompoundTag
-                val part = unpackPart(partCompoundTag, type)
 
-                addPart(part.placement.face, part)
+                try {
+                    val part = unpackPart(partCompoundTag, type)
+
+                    addPart(part.placement.face, part)
+                } catch (exception: Exception) {
+                    LOG.error("Failed to load the part $partCompoundTag at $pos", exception)
+                }
             }
 
             rebuildCollider()
@@ -1316,7 +1333,7 @@ class MultipartBlockEntity(var pos: BlockPos, state: BlockState) :
         val results = ArrayList<Cell>()
 
         partsInternal.values.forEach { part ->
-            if (part is PartWithCell<*>) {
+            if (part is PartWithCell<*> && part.hasCell) {
                 results.add(part.cell)
             }
 
@@ -1350,7 +1367,7 @@ class MultipartBlockEntity(var pos: BlockPos, state: BlockState) :
                         val innerPart = partsInternal[innerFace]
                             ?: return
 
-                        if (innerPart !is PartWithCell<*>) {
+                        if (innerPart !is PartWithCell<*> || !innerPart.hasCell) {
                             return
                         }
 
@@ -1465,6 +1482,10 @@ class MultipartBlockEntity(var pos: BlockPos, state: BlockState) :
         val part = pickPart(player)
             ?: return InteractionResult.FAIL
 
+        if (!player.level().isClientSide && isMissingCell(part)) {
+            return InteractionResult.FAIL
+        }
+
         return part.onUsedBy(PartUseInfo(player, hand))
     }
 
@@ -1533,6 +1554,9 @@ class MultipartBlockEntity(var pos: BlockPos, state: BlockState) :
 
     companion object {
         private val DEFAULT_HORIZONTAL_FACING = FacingDirection.NORTH
+
+        @ServerOnly
+        private fun isMissingCell(part: Any) = part is PartWithCell<*> && !part.hasCell
 
         fun getHorizontalFacing(face: Direction, entity: Player) = if (face.isVertical()) {
             entity.direction.toHorizontalFacing()
@@ -1624,7 +1648,9 @@ class MultipartBlockEntity(var pos: BlockPos, state: BlockState) :
             }
             else {
                 entity.tickingParts.forEach {
-                    it.serverTick()
+                    if (!isMissingCell(it)) {
+                        it.serverTick()
+                    }
                 }
             }
 

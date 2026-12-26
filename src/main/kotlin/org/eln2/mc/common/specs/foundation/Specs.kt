@@ -475,13 +475,13 @@ class SpecContainerPart(ci: PartCreateInfo) : Part(ci), PartCellContainer {
         }
 
         if(!isContainerBreak) {
-            if (spec is SpecWithCell<*>) {
+            if (spec is SpecWithCell<*> && spec.hasCell) {
                 spec.cell.unbindGameObjects()
                 CellConnections.destroy(spec.cell, this)
             }
         }
 
-        if (spec is ItemPersistent && saveTag != null) {
+        if (spec is ItemPersistent && saveTag != null && !isMissingCell(spec)) {
             spec.saveToItemNbt(saveTag)
         }
 
@@ -515,8 +515,12 @@ class SpecContainerPart(ci: PartCreateInfo) : Part(ci), PartCellContainer {
 
         loadSpecs(tag, SaveType.ServerData)
 
-        specsInternal.values.forEach {
-            it.onLoaded()
+        specsInternal.values.forEach { spec ->
+            try {
+                spec.onLoaded()
+            } catch (exception: Exception) {
+                LOG.error("Failed to load ${spec.id} at ${placement.position}", exception)
+            }
         }
 
         rebuildCollider()
@@ -546,7 +550,9 @@ class SpecContainerPart(ci: PartCreateInfo) : Part(ci), PartCellContainer {
 
     override fun onSyncSuggested() {
         specsInternal.values.forEach {
-            it.onSyncSuggested()
+            if (!isMissingCell(it)) {
+                it.onSyncSuggested()
+            }
         }
     }
 
@@ -657,6 +663,10 @@ class SpecContainerPart(ci: PartCreateInfo) : Part(ci), PartCellContainer {
                 return@forEach
             }
 
+            if (isMissingCell(spec)) {
+                return@forEach
+            }
+
             val syncTag = spec.getSyncTag()
                 ?: return@forEach
 
@@ -743,9 +753,14 @@ class SpecContainerPart(ci: PartCreateInfo) : Part(ci), PartCellContainer {
             val partsTag = tag.get(SPECS) as ListTag
             partsTag.forEach { partTag ->
                 val specCompoundTag = partTag as CompoundTag
-                val part = unpackSpec(specCompoundTag, saveType)
 
-                addSpec(part)
+                try {
+                    val part = unpackSpec(specCompoundTag, saveType)
+
+                    addSpec(part)
+                } catch (exception: Exception) {
+                    LOG.error("Failed to load the spec $specCompoundTag at ${placement.position}", exception)
+                }
             }
         } else {
             LOG.error("Spec at ${placement.position} had no saved data")
@@ -832,6 +847,10 @@ class SpecContainerPart(ci: PartCreateInfo) : Part(ci), PartCellContainer {
 
         val intersection = pickSpec(ray)
             ?: return InteractionResult.FAIL
+
+        if (!placement.level.isClientSide && isMissingCell(intersection.second)) {
+            return InteractionResult.FAIL
+        }
 
         val specContext = SpecUseInfo(
             context.player,
@@ -938,7 +957,7 @@ class SpecContainerPart(ci: PartCreateInfo) : Part(ci), PartCellContainer {
 
     private inline fun forEachCellSpec(action: (SpecWithCell<*>) -> Unit) {
         specsInternal.values.forEach {
-            if(it is SpecWithCell<*>) {
+            if(it is SpecWithCell<*> && it.hasCell) {
                 action(it)
             }
         }
@@ -981,7 +1000,19 @@ class SpecContainerPart(ci: PartCreateInfo) : Part(ci), PartCellContainer {
         return spec
     }
 
-    override fun getCells() = specsInternal.values.mapNotNull { (it as? SpecWithCell<*>)?.cell }
+    override fun getCells(): List<Cell> {
+        val results = ArrayList<Cell>()
+
+        forEachCellSpec {
+            results.add(it.cell)
+        }
+
+        return results
+    }
+
+    @ServerOnly
+    private fun isMissingCell(spec: Spec) = spec is SpecWithCell<*> && !spec.hasCell
+
     override fun neighborScan(actualCell: Cell) = getCellSpec(actualCell).neighborScan()
     override fun onCellConnected(actualCell: Cell, remoteCell: Cell) = getCellSpec(actualCell).onConnected(remoteCell)
     override fun onCellDisconnected(actualCell: Cell, remoteCell: Cell) = getCellSpec(actualCell).onDisconnected(remoteCell)
@@ -2022,7 +2053,7 @@ abstract class CellSpec<C : Cell>(ci: SpecCreateInfo, final override val provide
      * Used by the loading procedures.
      * */
     @ServerOnly
-    private lateinit var loadGraphId: UUID
+    private var loadGraphId: UUID? = null
 
     @ServerOnly
     private var customSimulationData: CompoundTag? = null
@@ -2061,15 +2092,24 @@ abstract class CellSpec<C : Cell>(ci: SpecCreateInfo, final override val provide
     override fun getServerSaveTag(): CompoundTag? {
         val tag = super.getServerSaveTag() ?: CompoundTag()
 
-        if (!hasCell) {
-            LOG.fatal("Spec saving, but cell not initialized!")
-            return tag
+        val graphId = if (hasCell) {
+            cell.graph.id
+        } else {
+            loadGraphId
         }
 
-        tag.putUUID(GRAPH_ID, cell.graph.id)
+        val simulationData = if (hasCell) {
+            saveCustomSimData()
+        } else {
+            customSimulationData
+        }
 
-        saveCustomSimData()?.also {
-            tag.put(CUSTOM_SIMULATION_DATA, it)
+        if (graphId != null) {
+            tag.putUUID(GRAPH_ID, graphId)
+        }
+
+        if (simulationData != null) {
+            tag.put(CUSTOM_SIMULATION_DATA, simulationData)
         }
 
         return tag
@@ -2106,15 +2146,15 @@ abstract class CellSpec<C : Cell>(ci: SpecCreateInfo, final override val provide
             return
         }
 
-        cellField = if (!this::loadGraphId.isInitialized) {
-            LOG.fatal("Spec cell not initialized!")
-            // Should we blow up the game or make the cell fresh?
-            provider.create(locator, CellEnvironment.evaluate(placement.level, locator))
-        } else {
-            CellGraphManager.getFor(placement.level as ServerLevel)
-                .getGraph(loadGraphId)
-                .getCellByLocator(locator) as C
+        val graphManager = CellGraphManager.getFor(placement.level as ServerLevel)
+        val graphId = loadGraphId
+
+        if (graphId == null || !graphManager.contains(graphId)) {
+            LOG.error("$id at ${placement.blockPos} does not work, because its saved graph $graphId is missing")
+            return
         }
+
+        cellField = graphManager.getGraph(graphId).getCellByLocator(locator) as C
 
         cell.container = placement.part// Was set to the multipart before
         cell.onContainerLoaded()

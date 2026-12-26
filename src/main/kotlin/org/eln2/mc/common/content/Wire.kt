@@ -820,9 +820,6 @@ class WirePart<C : WireCell>(
         }
     }
 
-    @ServerOnly
-    override fun getClientSaveTag() = getSyncTag()
-
     @ClientOnly
     override fun loadClientSaveTag(tag: CompoundTag) = handleSyncTag(tag)
 
@@ -900,7 +897,7 @@ class WirePart<C : WireCell>(
                 val externalTemperatures = Int2DoubleOpenHashMap()
 
                 ExternalTemperatureReplicatorBehavior.scanNeighbors(cell) { remoteThermalObject, temperature ->
-                    val solution = getPartConnectionOrNull(this.cell.locator, remoteThermalObject.cell.locator)
+                    val solution = getPartConnectionAsContactSectionConnectionOrNull(cell, remoteThermalObject.cell)
                         ?: return@scanNeighbors
 
                     externalTemperatures.put(solution.value, !temperature)

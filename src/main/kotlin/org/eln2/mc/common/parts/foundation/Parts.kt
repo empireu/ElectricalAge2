@@ -407,7 +407,7 @@ abstract class Part(ci: PartCreateInfo) {
 
         Networking.sendToServer(
             DimensionMessageToServerPart(
-                placement.level.dimension().registry().id(),
+                placement.level.dimension().location().id(),
                 PartMessage(placement.position, placement.face, payload)
             )
         )
@@ -817,7 +817,7 @@ abstract class CellPart<C: Cell>(
      * Used by the loading procedures.
      * */
     @ServerOnly
-    private lateinit var loadGraphId: UUID
+    private var loadGraphId: UUID? = null
 
     @ServerOnly
     private var customSimulationData: CompoundTag? = null
@@ -849,20 +849,35 @@ abstract class CellPart<C: Cell>(
      * The saved data includes the Graph ID. This is used to fetch the cell after loading.
      * */
     override fun getServerSaveTag(): CompoundTag? {
-        if (!hasCell) {
-            LOG.fatal("Part saving, but cell not initialized!")
-            return null
-        }
-
         val tag = CompoundTag()
 
-        tag.putUUID(GRAPH_ID, cell.graph.id)
+        val graphId = if (hasCell) {
+            cell.graph.id
+        } else {
+            loadGraphId
+        }
 
-        saveCustomSimData()?.also {
-            tag.put(CUSTOM_SIMULATION_DATA, it)
+        val simulationData = if (hasCell) {
+            saveCustomSimData()
+        } else {
+            customSimulationData
+        }
+
+        if (graphId != null) {
+            tag.putUUID(GRAPH_ID, graphId)
+        }
+
+        if (simulationData != null) {
+            tag.put(CUSTOM_SIMULATION_DATA, simulationData)
         }
 
         return tag
+    }
+
+    override fun getClientSaveTag(): CompoundTag? = if (hasCell) {
+        super.getClientSaveTag()
+    } else {
+        null
     }
 
     /**
@@ -892,15 +907,15 @@ abstract class CellPart<C: Cell>(
             return
         }
 
-        cellField = if (!this::loadGraphId.isInitialized) {
-            LOG.fatal("Part cell not initialized!")
-            // Should we blow up the game or make the cell fresh?
-            provider.create(locator, CellEnvironment.evaluate(placement.level, locator))
-        } else {
-            CellGraphManager.getFor(placement.level as ServerLevel)
-                .getGraph(loadGraphId)
-                .getCellByLocator(locator) as C
+        val graphManager = CellGraphManager.getFor(placement.level as ServerLevel)
+        val graphId = loadGraphId
+
+        if (graphId == null || !graphManager.contains(graphId)) {
+            LOG.error("$id at ${placement.position} does not work, because its saved graph $graphId is missing")
+            return
         }
+
+        cellField = graphManager.getGraph(graphId).getCellByLocator(locator) as C
 
         cell.container = placement.multipart
         cell.onContainerLoaded()
