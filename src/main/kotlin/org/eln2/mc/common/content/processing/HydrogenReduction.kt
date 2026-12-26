@@ -229,9 +229,9 @@ class HydrogenReductionRecipe(
             val inputItems = Eln2WeightedItemRecipeRequirements.fromNetwork(pBuffer)
             val output = pBuffer.readItem()
             val hydrogenAmount = pBuffer.readInt()
-            val minimumTemperature = Quantity(pBuffer.readDouble(), CELSIUS)
+            val minimumTemperature = Quantity(pBuffer.readDouble(), KELVIN)
             val energyCost = pBuffer.readDouble()
-            val optimalTemperature = Quantity(pBuffer.readDouble(), CELSIUS)
+            val optimalTemperature = Quantity(pBuffer.readDouble(), KELVIN)
             return HydrogenReductionRecipe(this, pRecipeId, inputItems, output, hydrogenAmount, minimumTemperature, energyCost, optimalTemperature)
         }
 
@@ -675,7 +675,7 @@ class HydrogenReductionFurnaceBlockEntity(pos: BlockPos, state: BlockState) :
 
     val data = HydrogenFurnaceData()
 
-    class HydrogenFluidHandler(val capacity: Double) : IFractionalFluidHandler {
+    class HydrogenFluidHandler(val capacity: Double, private val onChanged: () -> Unit) : IFractionalFluidHandler {
         private val hydrogenFluid: Fluid get() = Eln2ForgeFluids.HYDROGEN.get()
 
         /**
@@ -704,6 +704,7 @@ class HydrogenReductionFurnaceBlockEntity(pos: BlockPos, state: BlockState) :
 
             if (action == IFluidHandler.FluidAction.EXECUTE) {
                 hydrogen += accepted
+                onChanged()
             }
 
             return accepted
@@ -736,7 +737,7 @@ class HydrogenReductionFurnaceBlockEntity(pos: BlockPos, state: BlockState) :
         override fun drain(maxDrain: Int, action: IFluidHandler.FluidAction): FluidStack = FluidStack.EMPTY
     }
 
-    val tank = HydrogenFluidHandler(1000.0)
+    val tank = HydrogenFluidHandler(1000.0, ::setChanged)
     val tankLazy: LazyOptional<HydrogenFluidHandler> = LazyOptional.of { tank }
 
     override fun <T> getCapability(cap: Capability<T>, side: Direction?): LazyOptional<T> {
@@ -853,7 +854,13 @@ class HydrogenReductionFurnaceBlockEntity(pos: BlockPos, state: BlockState) :
             val op = operation!!
             val recipe = op.recipe
 
-            cell.processMaxPower = HYDROGEN_FLOW_RATE * 20.0 * recipe.energyCost
+            cell.processMaxPower = if (tank.hydrogen > 0.0) {
+                HYDROGEN_FLOW_RATE * 20.0 * recipe.energyCost
+            }
+            else {
+                0.0
+            }
+
             cell.processMinTemperature = !recipe.minimumTemperature
             cell.processOptimalTemperature = !recipe.optimalTemperature
 

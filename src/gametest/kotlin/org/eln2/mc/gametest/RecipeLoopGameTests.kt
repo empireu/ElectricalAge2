@@ -1,14 +1,18 @@
 package org.eln2.mc.gametest
 
+import io.netty.buffer.ByteBufUtil
+import io.netty.buffer.Unpooled
 import net.minecraft.core.RegistryAccess
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
+import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.crafting.CraftingRecipe
 import net.minecraft.world.item.crafting.Ingredient
 import net.minecraft.world.item.crafting.Recipe
+import net.minecraft.world.item.crafting.RecipeSerializer
 import net.minecraftforge.common.Tags
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
@@ -242,6 +246,34 @@ object RecipeLoopGameTests {
 
         helper.assertTrue(recipes.size >= 3, "Only ${recipes.size} alloys were checked")
         helper.assertTrue(creating.isEmpty(), "These alloys create ingots: ${creating.keys.map { it.recipeId }}")
+        helper.succeed()
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun changesOnTheNetwork(recipe: Recipe<*>): Boolean {
+        val serializer = recipe.serializer as RecipeSerializer<Recipe<*>>
+        val sent = FriendlyByteBuf(Unpooled.buffer())
+        val sentAgain = FriendlyByteBuf(Unpooled.buffer())
+
+        serializer.toNetwork(sent, recipe)
+
+        val bytes = ByteBufUtil.getBytes(sent)
+        val received = serializer.fromNetwork(recipe.id, sent)
+            ?: return true
+
+        serializer.toNetwork(sentAgain, received)
+
+        return !bytes.contentEquals(ByteBufUtil.getBytes(sentAgain))
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun recipesArriveUnchangedOnTheClient(helper: GameTestHelper) {
+        val recipes = helper.level.recipeManager.recipes.filter { it.id.namespace == MODID }
+        val changed = recipes.filter { changesOnTheNetwork(it) }
+
+        helper.assertTrue(recipes.size > 100, "Only ${recipes.size} recipes were checked")
+        helper.assertTrue(changed.isEmpty(), "These recipes change on the way to the client: ${changed.map { it.id }}")
         helper.succeed()
     }
 

@@ -741,34 +741,39 @@ class VulcanizingAutoclaveMainBlockEntity(pos: BlockPos, state: BlockState) :
             val operation = stateMachine.operation
 
             if(operation != null) {
-                if(stateMachine.doorState == StateMachine.DoorState.Closed) {
-                    val temperature = cell.heatPort.thermalWire.thermalBody.temperature
+                val temperature = if(stateMachine.doorState == StateMachine.DoorState.Closed && cell.isFormed) {
+                    cell.heatPort.thermalWire.thermalBody.temperature
+                }
+                else {
+                    null
+                }
 
-                    /**
-                     * Tries to progress and finish the operation, if in the right thermal range:
-                     * */
-                    if(!temperature in operation.recipe.minTemperature..operation.recipe.maxTemperature) {
-                        stateMachine.isProcessing = true
-                        cell.isOperating = true
+                val isWorking = temperature != null &&
+                    !temperature in operation.recipe.minTemperature..operation.recipe.maxTemperature
 
-                        if(stateMachine.progressOperation()) {
-                            inventoryHandler.setStackInSlot(INPUT_SLOT, ItemStack.EMPTY)
-                            inventoryHandler.setStackInSlot(OUTPUT_SLOT, operation.recipe.output.copy())
-                            stateMachine.changeLoadState(StateMachine.LoadState.Results)
-                            hiss(HissType.VulcanizationSuccessful)
-                        }
-                    }
-                    /**
-                     * Destroys the ingredients and outputs the burnt result:
-                     * */
-                    else if(temperature > operation.recipe.maxTemperature) {
-                        stateMachine.clearOperation()
-                        stateMachine.isProcessing = false
+                stateMachine.isProcessing = isWorking
+                cell.isOperating = isWorking
+
+                /**
+                 * Tries to progress and finish the operation, if in the right thermal range:
+                 * */
+                if(isWorking) {
+                    if(stateMachine.progressOperation()) {
                         inventoryHandler.setStackInSlot(INPUT_SLOT, ItemStack.EMPTY)
-                        inventoryHandler.setStackInSlot(OUTPUT_SLOT, operation.recipe.burnOutput.copy())
-                        stateMachine.changeLoadState(StateMachine.LoadState.Burnt)
-                        hiss(HissType.Burnt)
+                        inventoryHandler.setStackInSlot(OUTPUT_SLOT, operation.recipe.output.copy())
+                        stateMachine.changeLoadState(StateMachine.LoadState.Results)
+                        hiss(HissType.VulcanizationSuccessful)
                     }
+                }
+                /**
+                 * Destroys the ingredients and outputs the burnt result:
+                 * */
+                else if(temperature != null && temperature > operation.recipe.maxTemperature) {
+                    stateMachine.clearOperation()
+                    inventoryHandler.setStackInSlot(INPUT_SLOT, ItemStack.EMPTY)
+                    inventoryHandler.setStackInSlot(OUTPUT_SLOT, operation.recipe.burnOutput.copy())
+                    stateMachine.changeLoadState(StateMachine.LoadState.Burnt)
+                    hiss(HissType.Burnt)
                 }
             }
             /**
