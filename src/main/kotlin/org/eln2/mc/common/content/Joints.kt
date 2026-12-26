@@ -254,10 +254,16 @@ class MultiJointObject(cell: MultiJointCell) : KineticObject<MultiJointCell>(cel
          * The cell pre-sets the mass in the always case, so we don't need any thermal logic.
          * */
         if(!cell.alwaysInstanceNodes) {
+            val shaftTemperature = if (nodeCount < nodeCountBeforeBuild) {
+                cell.thermal.thermalBody.temperature
+            } else {
+                cell.environmentData.ambientTemperature
+            }
+
             cell.thermal.thermalBody.mass = cell.baseThermalDef.mass + cell.shaftMass * nodeCount.toDouble()
 
             if(nodeCount != nodeCountBeforeBuild) {
-                val dE = !cell.baseThermalDef.material.specificHeat * !cell.shaftMass * !cell.environmentData.ambientTemperature * (nodeCount - nodeCountBeforeBuild)
+                val dE = !cell.baseThermalDef.material.specificHeat * !cell.shaftMass * !shaftTemperature * (nodeCount - nodeCountBeforeBuild)
                 cell.thermal.thermalBody.energy += Quantity(dE, JOULE)
                 cell.setChanged()
             }

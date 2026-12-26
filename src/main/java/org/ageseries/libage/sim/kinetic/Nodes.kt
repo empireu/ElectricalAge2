@@ -158,7 +158,8 @@ class LineShaft(val lineGraph: Array<KineticDouble>) : KineticNode(false), Kinet
                 0.0
             }
 
-            val neededImpulse = node.inertia * deltaOmega
+            val externalImpulse = (originalExternalTorque[i] + node.frictionTorque) * simulation.dt
+            val neededImpulse = node.inertia * deltaOmega - externalImpulse
 
             val c = coefficientForExtension(rightConstraint, rightExtension)
 

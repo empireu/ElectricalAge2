@@ -836,7 +836,7 @@ private const val WIND_TURBINE_REFERENCE_OMEGA = 10.0
 
 class WindTurbineBlockEntity(pos: BlockPos, state: BlockState) :
     CellBlockEntity<WindTurbineCell>(pos, state, Eln2Kinetic.WIND_TURBINE_BLOCK_ENTITY.get()),
-    BigBlockRepresentativeBlockEntity<LampPoleBlockEntity>,
+    BigBlockRepresentativeBlockEntity<WindTurbineBlockEntity>,
     InternalKineticStateConsumer,
     BulkPacketHandlerBlockEntity,
     ComponentDisplay

@@ -753,6 +753,33 @@ class KineticTests {
     }
 
     @Test
+    fun optimizedLineReportsInternalImpulsesWithTorqueAndFrictionOnItsShafts() {
+        fun run(optimize: Boolean): Line {
+            val line = buildLine(optimize) {
+                it.viscousDamping = 0.05
+                it.coulombFriction = 0.1
+            }
+
+            repeat(100) {
+                line.shafts[1].externalTorque = 50.0
+                line.shafts[3].externalTorque = -10.0
+                line.simulation.step()
+            }
+
+            return line
+        }
+
+        val separate = run(false)
+        val optimized = run(true)
+
+        for (index in 0 until separate.shafts.size - 1) {
+            assertEquals(separate.shafts[index].e2.impulse, optimized.shafts[index].e2.impulse, 1e-2) {
+                "Impulse at the joint after shaft $index"
+            }
+        }
+    }
+
+    @Test
     fun adjacentLinesAreJoinedAndBehaveLikeSeparateShafts() {
         fun run(optimize: Boolean): List<Double> {
             val light = List(3) { shaft(inertia = 1.0) }
@@ -787,6 +814,44 @@ class KineticTests {
 
         for (index in separate.indices) {
             assertEquals(separate[index], optimized[index], 1e-2)
+        }
+    }
+
+    @Test
+    fun optimizedRingNeverConstrainsAShaftToItself() {
+        (2..5).forEach { count ->
+            fun run(optimize: Boolean): Pair<List<KineticDouble>, KineticSimulation> {
+                val shafts = List(count) { shaft() }
+
+                val simulation = simulate(optimize) {
+                    shafts.forEach { add(it) }
+
+                    for (index in shafts.indices) {
+                        join(shafts[index].e2, shafts[(index + 1) % count].e1)
+                    }
+                }
+
+                repeat(50) {
+                    shafts[0].externalTorque = 10.0
+                    simulation.step()
+                }
+
+                return Pair(shafts, simulation)
+            }
+
+            val (separateShafts, _) = run(false)
+            val (optimizedShafts, simulation) = run(true)
+
+            assertTrue(simulation.rigidConstraints.none { it.a.node === it.b.node }) {
+                "A line of $count shafts is constrained to itself"
+            }
+
+            for (index in separateShafts.indices) {
+                assertEquals(
+                    separateShafts[index].angularVelocity, optimizedShafts[index].angularVelocity, 1e-3,
+                    "Speed of shaft $index of $count"
+                )
+            }
         }
     }
 

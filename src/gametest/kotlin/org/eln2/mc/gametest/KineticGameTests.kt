@@ -4,6 +4,8 @@ import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
+import org.ageseries.libage.data.KELVIN
+import org.ageseries.libage.data.Quantity
 import org.eln2.mc.MODID
 import org.eln2.mc.common.content.DcMotorCell
 import org.eln2.mc.common.content.MultiJointCell
@@ -206,6 +208,38 @@ object KineticGameTests {
                 checkClose(-motorSpeed, sideSpeed, abs(motorSpeed) * 0.02, "Speed on the side shaft")
             }
             .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun hotJointKeepsItsTemperatureWhenAShaftIsRemoved(helper: GameTestHelper) {
+        val hub = helper.placePart(4, 9, HUB_JOINT, FacingDirection.NORTH)
+        val straightOut = helper.placePart(4, 8, STRAIGHT_JOINT, FacingDirection.NORTH)
+        val sideOut = helper.placePart(3, 9, STRAIGHT_JOINT, FacingDirection.WEST)
+        val body = hub.cellAs<MultiJointCell>().thermal.thermalBody
+        val temperature = 700.0
+
+        checkConnected(hub, straightOut)
+        checkConnected(hub, sideOut)
+
+        hub.graph().runSuspended {
+            body.temperature = Quantity(temperature, KELVIN)
+        }
+
+        val mass = !body.mass
+
+        helper.breakPartAt(3, 9)
+
+        val (remainingMass, remainingTemperature) = hub.graph().runSuspended {
+            Pair(!body.mass, !body.temperature)
+        }
+
+        checkThat(remainingMass < mass) {
+            "The joint still weighs $remainingMass kg without the shaft"
+        }
+
+        checkClose(temperature, remainingTemperature, 5.0, "Temperature after removing a shaft")
+        helper.succeed()
     }
 
     @GameTest(template = ARENA, timeoutTicks = 300)

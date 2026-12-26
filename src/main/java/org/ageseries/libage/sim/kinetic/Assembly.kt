@@ -209,7 +209,13 @@ class KineticNetworkOptimizer(val originalNodes: Set<KineticNode>, val originalR
                 eligibleShafts.remove(it)
             }
 
-            lineGraphs.add(lineGraph)
+            if (getNeighborFromExtension(lineGraph.last().e2) === lineGraph.first()) {
+                lineGraph.removeAt(lineGraph.lastIndex)
+            }
+
+            if (lineGraph.size > 1) {
+                lineGraphs.add(lineGraph)
+            }
 
             visitedLeft.clear()
             visitedRight.clear()
