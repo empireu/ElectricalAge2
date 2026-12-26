@@ -24,11 +24,11 @@ import org.eln2.mc.common.content.modules.Eln2Wires
 object PersistenceGameTests {
     private val WIRE get() = Eln2Wires.STANDARD_INSULATED_COPPER_ELECTRICAL_WIRE.part
 
-    private fun assertLoadRejected(helper: GameTestHelper, tag: CompoundTag) {
+    private fun assertLoadRejected(helper: GameTestHelper, tag: CompoundTag): CellGraphLoadError {
         try {
             CellGraphManager.load(tag, helper.level)
         } catch (error: CellGraphLoadError) {
-            return
+            return error
         }
 
         gameTestFail("Loading was not rejected: $tag")
@@ -100,6 +100,47 @@ object PersistenceGameTests {
         manager.getList("graphs", 10).add(graphTag)
 
         assertLoadRejected(helper, manager)
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun machineWithUnreadableDataIsNamedAndRejected(helper: GameTestHelper) {
+        val wire = helper.placePart(5, 5, WIRE)
+        val graphTag = wire.graph().saved()
+
+        graphTag.getList("cells", 10).getCompound(0).getCompound("data").getCompound("cellData")
+            .putIntArray("blacklist", intArrayOf(12345))
+
+        val manager = CellGraphManager(helper.level).save(CompoundTag())
+
+        manager.getList("graphs", 10).add(graphTag)
+
+        val message = assertLoadRejected(helper, manager).message!!
+        val position = wire.placement.position
+        val coordinates = listOf(position.x, position.y, position.z)
+
+        checkThat(message.contains(wire.cell().id.toString()) && coordinates.all { message.contains("$it") }) {
+            "The message does not name the wire at $position: $message"
+        }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun machineWithoutSavedDataLoadsFresh(helper: GameTestHelper) {
+        val wire = helper.placePart(5, 5, WIRE)
+        val graphTag = wire.graph().saved()
+
+        graphTag.getList("cells", 10).getCompound(0).remove("data")
+
+        val restored = CellGraph.fromNbt(graphTag, CellGraphManager(helper.level), helper.level)
+
+        checkThat(restored.cellAtLocatorOf(wire.cell()).connections.isEmpty()) {
+            "The wire has connections"
+        }
+
         helper.succeed()
     }
 

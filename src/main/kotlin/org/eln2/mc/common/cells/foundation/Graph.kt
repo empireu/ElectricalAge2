@@ -1257,7 +1257,7 @@ class CellGraph(val id: UUID, val manager: CellGraphManager, val level: ServerLe
             try {
                 cellTag.put(NBT_CELL_DATA, cell.createTag())
             } catch (t: Throwable) {
-                LOG.fatal("CELL SAVE ERROR: $t")
+                LOG.error("Failed to save the data of ${cell.id} at ${cell.locator}, it will be lost", t)
             }
 
             cellListTag.add(cellTag)
@@ -1322,10 +1322,18 @@ class CellGraph(val id: UUID, val manager: CellGraphManager, val level: ServerLe
                 cell.connections = cellTag.getIntArray(NBT_CONNECTIONS).mapTo(ArrayList()) { loadedCells[it] }
                 cell.onUpdate(connectionsChanged = true, graphChanged = true)
 
+                if (!cellTag.contains(NBT_CELL_DATA)) {
+                    LOG.error("${cell.id} at ${cell.locator} has no saved data and starts fresh")
+                    return@forEachIndexed
+                }
+
                 try {
                     cell.loadTag(cellTag.getCompound(NBT_CELL_DATA))
                 } catch (t: Throwable) {
-                    LOG.error(DEBUGGER_BREAK("Cell loading exception: $t"))
+                    throw CellGraphLoadError(
+                        "Failed to load the data of ${cell.id} at ${cell.locator} in ${level.dimension().location()}: $t",
+                        t
+                    )
                 }
             }
 
@@ -1429,6 +1437,8 @@ class CellGraphManager(val level: ServerLevel) : SavedData() {
      * */
     fun getGraph(id: UUID) = graphs[id]
         ?: error(DEBUGGER_BREAK("Graph with id $id not found"))
+
+    override fun isDirty() = true
 
     fun serverStop() {
         graphs.values.forEach { it.serverStop() }
