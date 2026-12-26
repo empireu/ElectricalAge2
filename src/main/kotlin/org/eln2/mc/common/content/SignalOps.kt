@@ -782,6 +782,7 @@ class SignalPidElectricalObject(
         }
 
         cell.lastError = error
+        cell.setChanged()
 
         signalSource.signal = output
     }
