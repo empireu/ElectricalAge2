@@ -966,6 +966,13 @@ object OscilloscopeCopyManager {
     }
 
     @OnClientThread
+    fun clear() {
+        tasks.toList().forEach {
+            it.close()
+        }
+    }
+
+    @OnClientThread
     fun execute(event: RenderLevelStageEvent) {
         if(event.stage != RenderLevelStageEvent.Stage.AFTER_SOLID_BLOCKS) {
             return

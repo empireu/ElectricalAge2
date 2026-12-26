@@ -36,6 +36,7 @@ import net.minecraftforge.event.level.ChunkWatchEvent
 import net.minecraftforge.event.level.LevelEvent
 import net.minecraftforge.event.furnace.FurnaceFuelBurnTimeEvent
 import net.minecraftforge.event.server.ServerStartingEvent
+import net.minecraftforge.event.server.ServerStoppedEvent
 import net.minecraftforge.event.server.ServerStoppingEvent
 import net.minecraftforge.eventbus.api.EventPriority
 import net.minecraftforge.eventbus.api.SubscribeEvent
@@ -552,6 +553,15 @@ object ForgeEvents {
         GunProjectiles.clearAll()
     }
 
+    @SubscribeEvent @JvmStatic
+    fun onServerStopped(event: ServerStoppedEvent) {
+        Scheduler.clear()
+        BulkMessages.clear()
+        LeadChamberExecutionManager.clear()
+        PlayerPowerManager.clearAll()
+        ScrewdriverItem.Scroll.clearCooldowns()
+    }
+
     private fun scheduleWorldTrackingEventServer(event: BlockEvent, handler: (ServerLevel, BlockPos) -> Unit) {
         if(event.level.isClientSide || event.isCanceled) {
             return
@@ -593,6 +603,7 @@ object ForgeEvents {
             GunClient.clear()
             GunEffects.clear()
             DynamicLightManager.clear()
+            OscilloscopeCopyManager.clear()
         }
     }
 
@@ -638,9 +649,7 @@ object ForgeEvents {
 
     @SubscribeEvent @JvmStatic
     fun onLeftClickBlock(event: PlayerInteractEvent.LeftClickBlock) {
-        if (!event.level.isClientSide) {
-            DrillItem.onLeftClickBlock(event)
-        }
+        DrillItem.onLeftClickBlock(event)
     }
 
     @SubscribeEvent @JvmStatic

@@ -158,6 +158,20 @@ object Scheduler {
         }
     }
 
+    fun clear() {
+        workQueues.values.forEach {
+            it.queue.clear()
+        }
+
+        lock.write {
+            eventQueues.values.forEach {
+                it.valid = false
+            }
+
+            eventQueues.clear()
+        }
+    }
+
     private fun dispatchEvents() {
         // Todo: hold a list of dirty queues so we don't traverse the full set
 

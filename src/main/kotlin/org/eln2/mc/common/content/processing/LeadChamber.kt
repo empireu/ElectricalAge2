@@ -82,6 +82,10 @@ object LeadChamberExecutionManager {
         }
     }
 
+    fun clear() {
+        levels.clear()
+    }
+
     /**
      * Called on the server thread by [org.eln2.mc.common.ForgeEvents.onServerTick].
      * */

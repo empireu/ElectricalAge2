@@ -149,6 +149,10 @@ object PlayerPowerManager {
         states.remove(player.uuid)
     }
 
+    fun clearAll() {
+        states.clear()
+    }
+
     /**
      * Returns the total available energy across all of a player's producers.
      * Useful for HUD/tooltip display. Does not mutate state.
