@@ -62,6 +62,7 @@ import org.eln2.mc.common.cells.foundation.SimObject
 import org.eln2.mc.common.cells.foundation.addPost
 import org.eln2.mc.common.cells.foundation.addPre
 import org.eln2.mc.common.cells.foundation.addStart
+import org.eln2.mc.common.containers.AutomationItemHandler
 import org.eln2.mc.common.containers.ContainerHelper
 import org.eln2.mc.common.containers.ProgressContainerData
 import org.eln2.mc.common.containers.SlotItemHandlerWithPlacePredicate
@@ -413,7 +414,7 @@ private class PowerCellCapabilityProvider(private val stack: ItemStack, private 
     override fun receiveEnergyJoules(max: Quantity<Energy>, simulate: Boolean): Quantity<Energy> {
         val budget = tickEnergyBudget(maxPowerInput, IEln2EnergyStorage.NBT_TICK_RECEIVED, IEln2EnergyStorage.NBT_RECEIVED_THIS_TICK)
         val capacityRoom = (!capacityJoules - !energyJoules).coerceAtLeast(0.0)
-        val rawAccepted = min(min(!max, !budget), capacityRoom)
+        val rawAccepted = min(min(!max, !budget), capacityRoom / efficiency)
 
         if (rawAccepted.approxEq(0.0)) {
             return Quantity(0.0, JOULE)
@@ -431,7 +432,7 @@ private class PowerCellCapabilityProvider(private val stack: ItemStack, private 
 
     override fun extractEnergyJoules(max: Quantity<Energy>, simulate: Boolean): Quantity<Energy> {
         val budget = tickEnergyBudget(maxPowerOutput, IEln2EnergyStorage.NBT_TICK_EXTRACTED, IEln2EnergyStorage.NBT_EXTRACTED_THIS_TICK)
-        val available = !energyJoules
+        val available = !energyJoules * efficiency
         val rawDelivered = min(min(!max, !budget), available)
 
         if (rawDelivered.approxEq(0.0)) {
@@ -455,21 +456,21 @@ private class PowerCellCapabilityProvider(private val stack: ItemStack, private 
     override fun receiveEnergy(maxReceive: Int, simulate: Boolean): Int {
         val joules = Quantity(maxReceive.toDouble() / RF_PER_JOULE, JOULE)
         val accepted = receiveEnergyJoules(joules, simulate)
-        return (!accepted * RF_PER_JOULE.toDouble()).toLong().toInt().coerceAtLeast(0)
+        return (!accepted * RF_PER_JOULE.toDouble()).toInt().coerceAtLeast(0)
     }
 
     override fun extractEnergy(maxExtract: Int, simulate: Boolean): Int {
         val joules = Quantity(maxExtract.toDouble() / RF_PER_JOULE, JOULE)
         val extracted = extractEnergyJoules(joules, simulate)
-        return (!extracted * RF_PER_JOULE.toDouble()).toLong().toInt().coerceAtLeast(0)
+        return (!extracted * RF_PER_JOULE.toDouble()).toInt().coerceAtLeast(0)
     }
 
     override fun getEnergyStored(): Int {
-        return (!energyJoules * RF_PER_JOULE.toDouble()).toLong().toInt().coerceIn(0, Int.MAX_VALUE)
+        return (!energyJoules * RF_PER_JOULE.toDouble()).toInt().coerceAtLeast(0)
     }
 
     override fun getMaxEnergyStored(): Int {
-        return (!capacityJoules * RF_PER_JOULE.toDouble()).toLong().toInt().coerceIn(0, Int.MAX_VALUE)
+        return (!capacityJoules * RF_PER_JOULE.toDouble()).toInt().coerceAtLeast(0)
     }
 
     override fun canExtract(): Boolean = true
@@ -596,6 +597,7 @@ class PowerCellChargerCell(ci: CellCreateInfo, override val electricalMap: PoleM
         if (stack.isEmpty) {
             powerDemand = 0.0
             chargeFraction = 0.0
+            pendingChargeEnergy = 0.0
             return
         }
 
@@ -604,6 +606,7 @@ class PowerCellChargerCell(ci: CellCreateInfo, override val electricalMap: PoleM
         if (storage.isEmpty || storage.get() !is IEln2EnergyStorage) {
             powerDemand = 0.0
             chargeFraction = 0.0
+            pendingChargeEnergy = 0.0
             return
         }
 
@@ -616,6 +619,7 @@ class PowerCellChargerCell(ci: CellCreateInfo, override val electricalMap: PoleM
 
         if (current.approxEq(capacity)) {
             powerDemand = 0.0
+            pendingChargeEnergy = 0.0
             return
         }
 
@@ -713,10 +717,21 @@ class PowerCellChargerBlockEntity(pos: BlockPos, state: BlockState) : CellBlockE
         override fun onContentsChanged(slot: Int) {
             blockEntity.setChanged()
         }
+
+        fun isFullyCharged(slot: Int): Boolean {
+            val storage = getStackInSlot(slot).getCapability(ForgeCapabilities.ENERGY).resolve().orElse(null)
+
+            return storage is IEln2EnergyStorage && (!storage.energyJoules).approxEq(!storage.capacityJoules)
+        }
     }
 
     val inventoryHandler = InventoryHandler(this)
-    val inventoryHandlerLazy: LazyOptional<InventoryHandler> = LazyOptional.of { inventoryHandler }
+    val inventoryHandlerLazy: LazyOptional<AutomationItemHandler> = LazyOptional.of {
+        AutomationItemHandler(inventoryHandler, canExtract = inventoryHandler::isFullyCharged)
+    }
+
+    override val droppedInventory
+        get() = inventoryHandler
 
     val cellProgressData = ProgressContainerData()
 
