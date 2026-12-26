@@ -361,10 +361,14 @@ object TransporterGameTests {
                 checkThat(!nether.isLoaded(position)) {
                     "The destination is still loaded"
                 }
+
+                checkThat(cell.container == null) {
+                    "The cell at the destination is still bound to its block entity"
+                }
             }
             .thenExecute {
-                checkThat(cell.locator.requireLocator(Locators.BLOCK) == position && cell.container == null) {
-                    "The cell at the destination is still bound to its block entity"
+                checkThat(cell.locator.requireLocator(Locators.BLOCK) == position) {
+                    "The cell at the destination moved"
                 }
 
                 origin.activate()

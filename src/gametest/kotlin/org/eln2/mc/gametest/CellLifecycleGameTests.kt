@@ -31,6 +31,7 @@ object CellLifecycleGameTests {
     private const val GRAPH_ID = "GraphID"
 
     private const val STEP_MILLISECONDS = 2L
+    private const val SLOW_STEPS = 100
 
     private class ExceptionCapture(name: String) : AbstractAppender(name, null, null, true, Property.EMPTY_ARRAY) {
         private val rootLogger = LogManager.getRootLogger() as Logger
@@ -58,9 +59,14 @@ object CellLifecycleGameTests {
     private fun CellGraph.electricalSolvers() = electricalSubSolverSets.flatMap { it.solvers }
 
     private fun CellGraph.slowDown() {
+        var remainingSteps = SLOW_STEPS
+
         runSuspended {
             simulationThreadSubscribers.addPre { _, _ ->
-                Thread.sleep(STEP_MILLISECONDS)
+                if (remainingSteps > 0) {
+                    remainingSteps--
+                    Thread.sleep(STEP_MILLISECONDS)
+                }
             }
         }
     }
