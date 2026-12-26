@@ -3,7 +3,6 @@ package org.eln2.mc.client.guns
 import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.blaze3d.vertex.PoseStack
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap
-import net.minecraft.Util
 import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.client.player.AbstractClientPlayer
@@ -24,6 +23,7 @@ import net.minecraft.world.phys.Vec3
 import net.minecraftforge.client.event.RenderLevelStageEvent
 import org.ageseries.libage.mathematics.smoothstep
 import org.eln2.mc.ClientOnly
+import org.eln2.mc.client.ClientClock
 import org.eln2.mc.client.dynamicLight.DynamicLightManager
 import org.eln2.mc.client.dynamicLight.DynamicLightSource
 import org.eln2.mc.client.render.foundation.GlowColor
@@ -116,13 +116,14 @@ object GunEffects {
 
     private val level: ClientLevel? get() = Minecraft.getInstance().level
 
-    private fun secondsSince(time: Long) = (Util.getNanos() - time) * NANOSECOND
+    private fun secondsSince(time: Long) = (ClientClock.asLong - time) * NANOSECOND
 
     fun clear() {
         slugs.clear()
         tracers.clear()
         flashes.clear()
         sequences.clear()
+        lights.forEach { DynamicLightManager.removeLightSource(it.source) }
         lights.clear()
         sparks.clear()
         heldGlows.clear()
@@ -146,7 +147,7 @@ object GunEffects {
             GunSequenceSound(shooter, event.get()).also { Minecraft.getInstance().soundManager.play(it) }
         }
 
-        sequences[shooter.id] = Sequence(gun, Util.getNanos(), sound)
+        sequences[shooter.id] = Sequence(gun, ClientClock.asLong, sound)
     }
 
     fun onSequence(message: GunSequenceMessage) {
@@ -179,7 +180,7 @@ object GunEffects {
         val style = GunModels.of(gun).style
 
         endSequence(shooter.id, false)
-        flashes[shooter.id] = Flash(Util.getNanos(), Random.nextInt())
+        flashes[shooter.id] = Flash(ClientClock.asLong, Random.nextInt())
 
         val source = DynamicLightManager.createLightSource(
             poseUpdater = { Pair(muzzlePosition(shooter, it).subtract(direction.scale(0.4)), direction) },
@@ -193,7 +194,7 @@ object GunEffects {
 
         val power = 1.4f * style.flashSize.coerceAtMost(1.4f)
 
-        lights.add(FlashLight(source, Util.getNanos(), style.flashTime * 1.6, power))
+        lights.add(FlashLight(source, ClientClock.asLong, style.flashTime * 1.6, power))
 
         val range = if (style.leavesTracer) {
             10.0f
@@ -267,13 +268,13 @@ object GunEffects {
             showShot(shooter, message.gun, message.velocity.normalize())
         }
 
-        val muzzle = shooter?.let { muzzlePosition(it, minecraft.frameTime) } ?: message.start
+        val muzzle = shooter?.let { muzzlePosition(it, minecraft.partialTick) } ?: message.start
         val offset = muzzle.subtract(message.start)
 
         if (style.leavesTracer) {
             val end = findTracerEnd(level, message)
 
-            tracers.put(message.projectileId, Tracer(style, muzzle, end, Util.getNanos()))
+            tracers.put(message.projectileId, Tracer(style, muzzle, end, ClientClock.asLong))
 
             if (shooter !is LocalPlayer) {
                 boom(message.start, end)
@@ -348,7 +349,7 @@ object GunEffects {
             if (tracer != null) {
                 val end = message.position.add(message.velocity.normalize().scale(RICOCHET_TRACER_LENGTH))
 
-                tracers.put(-message.projectileId - 1, Tracer(style, message.position, end, Util.getNanos()))
+                tracers.put(-message.projectileId - 1, Tracer(style, message.position, end, ClientClock.asLong))
             }
         }
 
@@ -458,7 +459,7 @@ object GunEffects {
                 halfAngleDeg = 75.0f
             )
 
-            lights.add(FlashLight(source, Util.getNanos(), 0.6, 1.2f))
+            lights.add(FlashLight(source, ClientClock.asLong, 0.6, 1.2f))
         }
     }
 

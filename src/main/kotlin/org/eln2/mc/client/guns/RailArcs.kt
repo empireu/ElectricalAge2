@@ -1,7 +1,7 @@
 package org.eln2.mc.client.guns
 
-import net.minecraft.Util
 import org.eln2.mc.ClientOnly
+import org.eln2.mc.client.ClientClock
 import org.eln2.mc.client.render.foundation.GlowColor
 import org.eln2.mc.client.render.foundation.GlowPainter
 import org.joml.Vector3f
@@ -27,7 +27,7 @@ object RailArcs {
         view: (Float, Float, Float) -> Vector3f
     ) {
         val (breech, front) = model.rails ?: return
-        val random = Random(Util.getMillis() / FLICKER_TIME)
+        val random = Random(ClientClock.milliseconds / FLICKER_TIME)
         val strength = 0.35f + 0.65f * progress
         val count = 3 + (9 * progress).toInt()
 

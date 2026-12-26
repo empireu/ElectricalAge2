@@ -322,7 +322,7 @@ object GunClient {
     }
 
     @JvmStatic
-    fun mouseSensitivity(): Double = 1.0 / zoom(Minecraft.getInstance().frameTime.toDouble())
+    fun mouseSensitivity(): Double = 1.0 / zoom(Minecraft.getInstance().partialTick.toDouble())
 
     fun onComputeFieldOfView(event: ViewportEvent.ComputeFov) {
         if (!event.usedConfiguredFov()) {
