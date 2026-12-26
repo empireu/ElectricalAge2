@@ -13,7 +13,9 @@ import org.eln2.mc.common.cells.foundation.*
 import org.eln2.mc.common.parts.foundation.CellPart
 import org.eln2.mc.common.parts.foundation.PartCreateInfo
 import org.eln2.mc.Locators
+import org.eln2.mc.OnServerThread
 import org.eln2.mc.PoleMap
+import org.eln2.mc.ServerOnly
 import org.eln2.mc.extensions.celestialPass
 import org.eln2.mc.extensions.evaluateDiffuseIrradianceFactor
 import org.eln2.mc.integration.ComponentDisplay
@@ -44,6 +46,9 @@ class PhotovoltaicGeneratorObject(cell: PhotovoltaicGeneratorCell) : ElectricalO
     val powerSource = PowerSource()
     val bypassDiode = LinearDiode()
     val seriesResistor = Resistor()
+
+    @Volatile
+    private var irradiance = 0.0
 
     init {
         powerSource.maxPotential = !cell.model.openCircuitPotential
@@ -78,9 +83,17 @@ class PhotovoltaicGeneratorObject(cell: PhotovoltaicGeneratorCell) : ElectricalO
         subscribers.addPre(this::tick)
     }
 
-    private fun tick(dt: Double, phase: SimulationPhase) {
-        val irradiance = cell.irradianceFactor()
+    override fun subscribeServerThread(subscribers: SubscriberCollection<ServerPhase>) {
+        subscribers.addStart(this::updateIrradiance)
+    }
 
+    @ServerOnly
+    @OnServerThread
+    private fun updateIrradiance(dt: Double, phase: ServerPhase) {
+        irradiance = cell.irradianceFactor()
+    }
+
+    private fun tick(dt: Double, phase: SimulationPhase) {
         /**
          * Available power for conversion:
          * */
