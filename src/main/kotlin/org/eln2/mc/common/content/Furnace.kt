@@ -78,7 +78,11 @@ data class FurnaceOptions(
     var leakageParameters: ConnectionParameters,
 )
 
-class FurnaceCell(ci: CellCreateInfo, override val electricalMap: PoleMap) : Cell(ci), SidedElectricalMapped<FurnaceCell> {
+class FurnaceCell(ci: CellCreateInfo, override val electricalMap: PoleMap) :
+    Cell(ci),
+    SidedElectricalMapped<FurnaceCell>,
+    InternallyHeated
+{
     companion object {
         private const val TEMPERATURE = "temperature"
     }
@@ -119,6 +123,8 @@ class FurnaceCell(ci: CellCreateInfo, override val electricalMap: PoleMap) : Cel
 
         environmentData.connect(it, resistorThermalMass)
     }
+
+    override val internalTemperature get() = resistorThermalMass.temperature
 
     val isHot get() = resistorThermalMass.temperature >= options.temperatureThreshold
 

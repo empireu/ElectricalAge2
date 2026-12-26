@@ -131,6 +131,26 @@ object ArcFurnaceGameTests {
             .thenSucceed()
     }
 
+    @GameTest(template = ARENA, timeoutTicks = 500)
+    @JvmStatic
+    fun arcFurnaceNeverMeltsAnEmptyCharge(helper: GameTestHelper) {
+        val furnace = helper.placeFurnace()
+
+        helper.connectSource(furnace)
+        furnace.chargeSteel()
+
+        helper.startSequence()
+            .thenExecuteFor(350) {
+                if (furnace.inventory.inputs.all { it.isEmpty }) {
+                    furnace.checkStatus(ArcFurnaceStatus.NoCharge)
+                }
+            }
+            .thenExecute {
+                furnace.checkOutput(Eln2Ingredients.STEEL_INGOT.get(), 8)
+            }
+            .thenSucceed()
+    }
+
     @GameTest(template = ARENA, timeoutTicks = 200)
     @JvmStatic
     fun arcFurnaceHasToHeatUpFirst(helper: GameTestHelper) {

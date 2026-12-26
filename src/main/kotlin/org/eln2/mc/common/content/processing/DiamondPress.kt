@@ -48,6 +48,7 @@ import org.eln2.mc.client.render.foundation.InterpolatedRotation
 import org.eln2.mc.client.render.foundation.PartialModelHelper
 import org.eln2.mc.common.blocks.foundation.*
 import org.eln2.mc.common.cells.foundation.*
+import org.eln2.mc.common.content.InternallyHeated
 import org.eln2.mc.common.content.LoadFault
 import org.eln2.mc.common.content.RemoteControlledLoadCell
 import org.eln2.mc.common.content.RemoteControlledLoadOptions
@@ -164,7 +165,11 @@ class DiamondPressCell(
     signalMap: MonopoleMap,
     override val kineticMap: MonopoleMap,
     val options: DiamondPressOptions
-) : RemoteControlledLoadCell(ci, electricalMap, signalMap, options.load), SidedKineticMonoMapped<DiamondPressCell> {
+) :
+    RemoteControlledLoadCell(ci, electricalMap, signalMap, options.load),
+    SidedKineticMonoMapped<DiamondPressCell>,
+    InternallyHeated
+{
     override val kineticSize: KineticSize
         get() = KineticSize.Standard
 
@@ -184,6 +189,8 @@ class DiamondPressCell(
     val capsule = options.capsule().also {
         environmentData.loadTemperature(it)
     }
+
+    override val internalTemperature get() = capsule.temperature
 
     private val environmentSimulator = Simulator().also {
         it.add(capsule)

@@ -471,6 +471,10 @@ open class InstrumentPartVisual<P : InstrumentPart<*>>(
 
 data class PyrometerOptions(val reach: Int, val defaultRange: InstrumentRange)
 
+interface InternallyHeated {
+    val internalTemperature: Quantity<Temperature>
+}
+
 object Pyrometry {
     fun measure(level: ServerLevel, origin: BlockPos, direction: Direction, reach: Int): Measurement {
         for (distance in 1..reach) {
@@ -497,10 +501,11 @@ object Pyrometry {
     private fun getTemperature(level: ServerLevel, position: BlockPos): Quantity<Temperature>? {
         val blockEntity = level.getBlockEntity(position)
 
-        val temperatures = listOfNotNull(blockEntity, blockEntity?.let { findMultiblockRepresentative(level, it) })
-            .filterIsInstance<CellContainer>()
-            .flatMap { it.getCells() }
-            .mapNotNull { getTemperature(it) }
+        val machines = listOfNotNull(blockEntity, blockEntity?.let { findMultiblockRepresentative(level, it) })
+        val cells = machines.filterIsInstance<CellContainer>().flatMap { it.getCells() }
+
+        val temperatures = cells.mapNotNull { getTemperature(it) } +
+            (machines + cells).filterIsInstance<InternallyHeated>().map { it.internalTemperature }
 
         val hottest = temperatures.maxByOrNull { !it }
 

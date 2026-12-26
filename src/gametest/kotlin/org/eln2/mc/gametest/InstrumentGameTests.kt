@@ -19,6 +19,7 @@ import org.eln2.mc.common.cells.foundation.CellGraph
 import org.eln2.mc.common.cells.foundation.CellGraphManager
 import org.eln2.mc.common.content.DieselEngineBlockEntity
 import org.eln2.mc.common.content.FlywheelCell
+import org.eln2.mc.common.content.FurnaceBlockEntity
 import org.eln2.mc.common.content.InstrumentRange
 import org.eln2.mc.common.content.MAX_REDSTONE_LEVEL
 import org.eln2.mc.common.content.PyrometerCell
@@ -32,11 +33,16 @@ import org.eln2.mc.common.content.TachometerCell
 import org.eln2.mc.common.content.ThermalWireCell
 import org.eln2.mc.common.content.modules.Eln2Kinetic
 import org.eln2.mc.common.content.modules.Eln2Petroleum
+import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.modules.Eln2Signal
 import org.eln2.mc.common.content.modules.Eln2Wires
+import org.eln2.mc.common.content.processing.ArcFurnaceBlockEntity
+import org.eln2.mc.common.content.processing.CrucibleFurnaceBlockEntity
+import org.eln2.mc.common.content.processing.DiamondPressBlockEntity
 import org.eln2.mc.common.parts.foundation.Part
 import org.eln2.mc.mathematics.FacingDirection
 import kotlin.math.PI
+import kotlin.math.abs
 
 @GameTestHolder(MODID)
 @PrefixGameTestTemplate(false)
@@ -200,6 +206,53 @@ object InstrumentGameTests {
                 ?: gameTestFail("Measured $measurement at ${delegate.subtract(engine.blockPos)}")
 
             checkClose(400.0, !target.temperature, 1.0, "Temperature at ${delegate.subtract(engine.blockPos)}")
+        }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun pyrometerMeasuresTheHotPartOfFurnaces(helper: GameTestHelper) {
+        val arcFurnacePosition = arenaPosition(4, 12)
+        val pressPosition = arenaPosition(12, 12)
+        val furnacePosition = arenaPosition(4, 4)
+        val crucibleFurnacePosition = arenaPosition(12, 4)
+        val temperature = Quantity(900.0, KELVIN)
+
+        helper.placeBigBlockFacingNorth(arcFurnacePosition, Eln2Processing.ARC_FURNACE_BLOCK_ITEM.get())
+        helper.placeBigBlockFacingNorth(pressPosition, Eln2Processing.DIAMOND_PRESS_BLOCK_ITEM.get())
+
+        val arcFurnace = helper.getBlockEntity(arcFurnacePosition) as ArcFurnaceBlockEntity
+        val press = helper.getBlockEntity(pressPosition) as DiamondPressBlockEntity
+
+        val furnace = helper.placeCellBlock(
+            furnacePosition, Eln2Processing.FURNACE_BLOCK.block.get()
+        ) as FurnaceBlockEntity
+
+        val crucibleFurnace = helper.placeCellBlock(
+            crucibleFurnacePosition, Eln2Processing.CRUCIBLE_FURNACE_BLOCK.block.get()
+        ) as CrucibleFurnaceBlockEntity
+
+        val crucibleFurnaceTag = crucibleFurnace.saveWithoutMetadata()
+
+        crucibleFurnaceTag.putDouble("temperature", !temperature)
+        crucibleFurnace.load(crucibleFurnaceTag)
+        arcFurnace.cell.graph.runSuspended { arcFurnace.cell.hearth.temperature = temperature }
+        press.cell.graph.runSuspended { press.cell.capsule.temperature = temperature }
+        furnace.cell.graph.runSuspended { furnace.cell.resistorThermalMass.temperature = temperature }
+
+        val measurements = listOf(arcFurnace, press, furnace, crucibleFurnace).associate {
+            val name = it.javaClass.simpleName
+            val measurement = Pyrometry.measure(helper.level, it.blockPos.above(8), Direction.DOWN, 8)
+
+            name to (measurement as? Pyrometry.Measurement.Target)?.temperature?.let { measured -> !measured }
+        }
+
+        val wrong = measurements.filterValues { it == null || abs(it - !temperature) > 5.0 }
+
+        checkThat(wrong.isEmpty()) {
+            "The machines have ${!temperature} K, but the pyrometer measures $measurements"
         }
 
         helper.succeed()

@@ -60,6 +60,7 @@ import org.eln2.mc.common.blocks.foundation.*
 import org.eln2.mc.common.cells.foundation.*
 import org.eln2.mc.common.containers.ContainerHelper
 import org.eln2.mc.common.containers.MyAbstractContainerScreen
+import org.eln2.mc.common.content.InternallyHeated
 import org.eln2.mc.common.content.ShaftEndObject
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.network.serverToClient.BulkPacketHandlerBlockEntity
@@ -304,7 +305,8 @@ class CrucibleFurnaceBlock : UprightHorizontalDirectionCellBlock<CrucibleFurnace
 class CrucibleFurnaceBlockEntity(pos: BlockPos, state: BlockState) :
     CellBlockEntity<CrucibleFurnaceCell>(pos, state, Eln2Processing.CRUCIBLE_FURNACE_BLOCK_ENTITY.get()),
     BulkPacketHandlerBlockEntity,
-    ComponentDisplay
+    ComponentDisplay,
+    InternallyHeated
 {
     private val options get() = Eln2Processing.CRUCIBLE_FURNACE_OPTIONS
 
@@ -315,6 +317,8 @@ class CrucibleFurnaceBlockEntity(pos: BlockPos, state: BlockState) :
 
     var temperature = !STANDARD_TEMPERATURE
     var progress = 0.0
+
+    override val internalTemperature get() = Quantity(temperature, KELVIN)
 
     var status = CrucibleFurnaceStatus.NoCharge
         private set

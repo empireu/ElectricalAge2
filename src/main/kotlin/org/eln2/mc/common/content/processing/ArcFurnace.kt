@@ -64,6 +64,7 @@ import org.eln2.mc.common.blocks.foundation.*
 import org.eln2.mc.common.cells.foundation.*
 import org.eln2.mc.common.containers.ContainerHelper
 import org.eln2.mc.common.containers.MyAbstractContainerScreen
+import org.eln2.mc.common.content.InternallyHeated
 import org.eln2.mc.common.content.LoadFault
 import org.eln2.mc.common.content.RemoteControlledLoadCell
 import org.eln2.mc.common.content.RemoteControlledLoadOptions
@@ -153,10 +154,12 @@ class ArcFurnaceCell(
     electricalMap: PoleMap,
     signalMap: MonopoleMap,
     val options: ArcFurnaceOptions
-) : RemoteControlledLoadCell(ci, electricalMap, signalMap, options.load) {
+) : RemoteControlledLoadCell(ci, electricalMap, signalMap, options.load), InternallyHeated {
     val hearth = options.hearth().also {
         environmentData.loadTemperature(it)
     }
+
+    override val internalTemperature get() = hearth.temperature
 
     private val environmentSimulator = Simulator().also {
         it.add(hearth)
@@ -556,6 +559,7 @@ class ArcFurnaceBlockEntity(pos: BlockPos, state: BlockState) :
 
         inventory.convert(recipe)
         cell.discardMelt()
+        selectRecipe()
 
         val level = this.level as ServerLevel
         val center = vesselCenter
