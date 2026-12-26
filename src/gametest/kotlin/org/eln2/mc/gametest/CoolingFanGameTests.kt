@@ -5,6 +5,7 @@ import net.minecraft.core.Direction
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.level.GameType
 import net.minecraft.world.entity.item.ItemEntity
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
@@ -196,6 +197,35 @@ object CoolingFanGameTests {
 
                 players.forEach { it.leave() }
                 checkThat(ticks == listOf(0, 70)) { "The players are floating for $ticks ticks" }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    @JvmStatic
+    fun playersFallSoftlyIntoTheStreamUnlessTheySneak(helper: GameTestHelper) {
+        val fan = helper.placeFan()
+        val hovering = helper.placeServerPlayer(POSITION.above(3))
+        val sneaking = helper.placeServerPlayer(POSITION.above(3))
+        val players = listOf(hovering, sneaking)
+
+        fan.tilt()
+
+        players.forEach { it.setGameMode(GameType.SURVIVAL) }
+        sneaking.isShiftKeyDown = true
+
+        helper.startSequence()
+            .thenExecuteAfter(60) {
+                players.forEach { it.fallDistance = 20.0f }
+            }
+            .thenExecuteAfter(5) {
+                val distances = players.map { it.fallDistance }
+
+                players.forEach { it.leave() }
+
+                checkThat(distances == listOf(0.0f, 20.0f)) {
+                    "The hovering and the sneaking player still have a fall of $distances blocks"
+                }
             }
             .thenSucceed()
     }

@@ -14,6 +14,7 @@ import net.minecraft.core.SectionPos
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.network.chat.Component
+import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
@@ -34,6 +35,7 @@ import net.minecraftforge.common.capabilities.ForgeCapabilities
 import net.minecraftforge.common.util.LazyOptional
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.capability.IFluidHandler
+import net.minecraftforge.registries.ForgeRegistries
 import org.ageseries.libage.data.*
 import org.ageseries.libage.mathematics.approxEq
 import org.eln2.mc.*
@@ -473,10 +475,15 @@ class PumpIntake(private val blockEntity: CentrifugalPumpBlockEntity) {
 
     fun saveNbt() = CompoundTag().also {
         it.putDouble(PENDING_VOLUME, pendingVolume)
+        it.putString(FLUID, ForgeRegistries.FLUIDS.getKey(fluid).toString())
     }
 
     fun loadNbt(tag: CompoundTag) {
         pendingVolume = tag.getDouble(PENDING_VOLUME)
+
+        fluid = ResourceLocation.tryParse(tag.getString(FLUID))
+            ?.let { ForgeRegistries.FLUIDS.getValue(it) }
+            ?: Fluids.EMPTY
     }
 
     companion object {
@@ -484,6 +491,7 @@ class PumpIntake(private val blockEntity: CentrifugalPumpBlockEntity) {
         private const val SOURCE_VOLUME = 1000.0
         private const val TANK_FULL_MARGIN = 1.0
         private const val PENDING_VOLUME = "pendingVolume"
+        private const val FLUID = "fluid"
     }
 }
 

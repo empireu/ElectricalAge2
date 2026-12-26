@@ -369,11 +369,18 @@ class CoolingFanBlockEntity(pos: BlockPos, state: BlockState) :
 
         level!!.getEntitiesOfClass(ServerPlayer::class.java, stream).forEach {
             (it.connection as AccessorServerGamePacketListener).`eln2$setAboveGroundTickCount`(0)
+
+            if (canPush(it)) {
+                it.resetFallDistance()
+            }
         }
     }
 
+    private fun canPush(entity: Entity) =
+        !entity.isSpectator && (entity !is Player || !entity.abilities.flying && !entity.isShiftKeyDown)
+
     private fun push(entity: Entity, airflow: Double) {
-        if (entity.isSpectator || entity is Player && (entity.abilities.flying || entity.isShiftKeyDown)) {
+        if (!canPush(entity)) {
             return
         }
 

@@ -1600,6 +1600,8 @@ class AdvancedCoalBurnerBlockEntity(pos: BlockPos, state: BlockState) :
 {
     companion object {
         private const val FUEL_INVENTORY = "fuelInventory"
+        private const val MIN_SETPOINT = 300.0
+        private const val MAX_SETPOINT = 1500.0
     }
 
     @ServerOnly
@@ -1680,7 +1682,7 @@ class AdvancedCoalBurnerBlockEntity(pos: BlockPos, state: BlockState) :
     override fun scrollScrewdriver(player: ServerPlayer, delta: Double): Boolean {
         val current = !cell.targetTemperature
         val step = 5.0
-        val newTemp = (current + delta * step).coerceIn(300.0, 1100.0)
+        val newTemp = (current + delta * step).coerceIn(MIN_SETPOINT, MAX_SETPOINT)
 
         if (newTemp != current) {
             cell.setTargetTemperature(Quantity(newTemp, KELVIN))
@@ -1699,7 +1701,7 @@ class AdvancedCoalBurnerBlockEntity(pos: BlockPos, state: BlockState) :
             return
         }
 
-        val clamped = configValue.unwrap().coerceIn(300.0, 1500.0)
+        val clamped = configValue.unwrap().coerceIn(MIN_SETPOINT, MAX_SETPOINT)
 
         if (clamped != !cell.targetTemperature) {
             cell.setTargetTemperature(Quantity(clamped, KELVIN))

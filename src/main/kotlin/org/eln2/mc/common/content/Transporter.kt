@@ -600,14 +600,28 @@ class TransporterBlockEntity(pos: BlockPos, state: BlockState) :
             return
         }
 
-        if (passengers.any { !receiver.hasRoomFor(it, receiver.arrivalPosition(this, it)) }) {
+        val targets = passengers.associateWith { receiver.arrivalPosition(this, it) }
+
+        if (targets.any { (entity, target) -> !receiver.hasRoomFor(entity, target) }) {
             abort(TransporterOutcome.DestinationBlocked)
             return
         }
 
-        cell.store(-requiredEnergy(passengers, destination))
+        passengers.forEach { it.unRide() }
+
+        val departures = passengers
+            .filter { it.canChangeDimensions() }
+            .map { EntityTeleportEvent(it, targets[it]!!.x, targets[it]!!.y, targets[it]!!.z) }
+            .filter { !MinecraftForge.EVENT_BUS.post(it) }
+
+        if (departures.isEmpty()) {
+            abort(TransporterOutcome.Empty)
+            return
+        }
+
+        cell.store(-requiredEnergy(departures.map { it.entity }, destination))
         receiver.cell.store(-!options.receptionEnergy)
-        transport(passengers, receiver)
+        transport(departures, receiver)
         updateState()
     }
 
@@ -630,7 +644,7 @@ class TransporterBlockEntity(pos: BlockPos, state: BlockState) :
         level!!.noCollision(entity, entity.boundingBox.move(position - entity.position()))
 
     @ServerOnly
-    private fun transport(passengers: List<Entity>, receiver: TransporterBlockEntity) {
+    private fun transport(departures: List<EntityTeleportEvent>, receiver: TransporterBlockEntity) {
         val receiverLevel = receiver.level as ServerLevel
         val turn = receiver.turnFrom(this)
 
@@ -638,19 +652,8 @@ class TransporterBlockEntity(pos: BlockPos, state: BlockState) :
         play(Eln2PowerDevices.TRANSPORTER_RELEASE_SOUND.get())
         report(TransporterOutcome.Completed)
 
-        for (entity in passengers) {
-            entity.unRide()
-
-            if (!entity.canChangeDimensions()) {
-                continue
-            }
-
-            val target = receiver.arrivalPosition(this, entity)
-            val event = EntityTeleportEvent(entity, target.x, target.y, target.z)
-
-            if (MinecraftForge.EVENT_BUS.post(event)) {
-                continue
-            }
+        for (event in departures) {
+            val entity = event.entity
 
             entity.deltaMovement = Vec3.ZERO
             entity.resetFallDistance()

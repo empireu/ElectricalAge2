@@ -1,21 +1,29 @@
 package org.eln2.mc.gametest
 
+import net.minecraft.core.Direction
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
+import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.phys.BlockHitResult
+import net.minecraft.world.phys.Vec3
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
 import org.ageseries.libage.data.KILOGRAM
+import org.ageseries.libage.data.OptionalDouble
 import org.ageseries.libage.data.Quantity
 import org.eln2.mc.MODID
 import org.eln2.mc.common.cells.foundation.addPre
+import org.eln2.mc.common.content.AdvancedCoalBurnerBlockEntity
 import org.eln2.mc.common.content.CoalGradeRegistry
 import org.eln2.mc.common.content.PrimitiveBurnerBlockEntity
 import org.eln2.mc.common.content.PrimitiveBurnerCell
+import org.eln2.mc.common.content.ScrewdriverItem
 import org.eln2.mc.common.content.modules.Eln2HeatGenerators
+import org.eln2.mc.common.content.modules.Eln2Tools
 import java.util.concurrent.atomic.AtomicInteger
 
 @GameTestHolder(MODID)
@@ -132,6 +140,38 @@ object BurnerGameTests {
                 }
             }
             .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun scrollingContinuesFromTheConfiguredSetpoint(helper: GameTestHelper) {
+        val position = arenaPosition(8, 8)
+
+        helper.placeBigBlockFacingNorth(position, Eln2HeatGenerators.ADVANCED_COAL_BURNER_BLOCK_ITEM.get())
+
+        val burner = helper.getBlockEntity(position) as AdvancedCoalBurnerBlockEntity
+        val player = helper.placeServerPlayer(position.south(3))
+        val screwdriver = Eln2Tools.SCREWDRIVER.get() as ScrewdriverItem
+        val hit = BlockHitResult(Vec3.atCenterOf(burner.blockPos), Direction.UP, burner.blockPos, false)
+        val context = UseOnContext(player, InteractionHand.MAIN_HAND, hit)
+
+        burner.applyScrewdriver(screwdriver, context, OptionalDouble.wrap(5000.0))
+
+        val highest = !burner.cell.targetTemperature
+
+        burner.scrollScrewdriver(player, -1.0)
+
+        val lowered = !burner.cell.targetTemperature
+
+        burner.scrollScrewdriver(player, 1.0)
+        player.leave()
+
+        checkThat(lowered < highest && highest - lowered < 10.0) {
+            "One step lowers the setpoint from $highest K to $lowered K"
+        }
+
+        checkClose(highest, !burner.cell.targetTemperature, 1e-6, "Setpoint after scrolling back")
+        helper.succeed()
     }
 
     @GameTest(template = ARENA, timeoutTicks = 100)

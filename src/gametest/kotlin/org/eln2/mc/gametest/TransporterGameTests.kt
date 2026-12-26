@@ -19,7 +19,10 @@ import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.Vec3
+import net.minecraftforge.common.MinecraftForge
 import net.minecraftforge.common.util.FakePlayerFactory
+import net.minecraftforge.event.entity.EntityTeleportEvent
+import net.minecraftforge.eventbus.api.EventPriority
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
 import org.ageseries.libage.data.requireLocator
@@ -34,6 +37,7 @@ import org.eln2.mc.common.content.modules.Eln2PowerDevices
 import org.eln2.mc.common.content.modules.Eln2Signal
 import org.eln2.mc.extensions.minus
 import org.eln2.mc.mathematics.FacingDirection
+import java.util.function.Consumer
 
 @GameTestHolder(MODID)
 @PrefixGameTestTemplate(false)
@@ -155,6 +159,105 @@ object TransporterGameTests {
                     !OPTIONS.receptionEnergy, initialReceiverEnergy - receiver.energy, 2000.0,
                     "Energy used at the destination"
                 )
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 150)
+    @JvmStatic
+    fun passengersThatStayBehindCostNoEnergy(helper: GameTestHelper) {
+        val origin = helper.placeTransporter(ORIGIN)
+        val receiver = helper.placeTransporter(RECEIVER, charge = 0.5)
+        val staying = helper.placeCow(origin.deckPosition(-0.7, 0.0))
+        val leaving = helper.placeCow(origin.deckPosition(0.7, 0.0))
+        val initialEnergy = origin.energy
+
+        val refusal = Consumer<EntityTeleportEvent> {
+            if (it.entity === staying) {
+                it.isCanceled = true
+            }
+        }
+
+        MinecraftForge.EVENT_BUS.addListener(
+            EventPriority.NORMAL, false, EntityTeleportEvent::class.java, refusal
+        )
+
+        origin.leadTo(receiver)
+        origin.activate()
+
+        helper.startSequence()
+            .thenExecuteAfter(OPTIONS.duration + 5) {
+                MinecraftForge.EVENT_BUS.unregister(refusal)
+
+                checkPosition(staying, origin.deckPosition(-0.7, 0.0))
+                checkPosition(leaving, receiver.deckPosition(0.7, 0.0))
+
+                val volume = leaving.bbWidth.toDouble() * leaving.bbWidth * leaving.bbHeight
+                val expected = OPTIONS.transportEnergy(volume, 7.0)
+
+                checkClose(expected, initialEnergy - origin.energy, 2000.0, "Energy used for one of two cows")
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 150)
+    @JvmStatic
+    fun transportThatNobodyMayTakeCostsNoEnergy(helper: GameTestHelper) {
+        val origin = helper.placeTransporter(ORIGIN)
+        val receiver = helper.placeTransporter(RECEIVER, charge = 0.5)
+        val wither = EntityType.WITHER.create(helper.level)!!
+        val position = origin.deckPosition(0.0, 0.0)
+        val initialEnergies = listOf(origin.energy, receiver.energy)
+
+        wither.isNoAi = true
+        wither.moveTo(position.x, position.y, position.z, 0.0f, 0.0f)
+        helper.level.addFreshEntity(wither)
+        origin.leadTo(receiver)
+        origin.activate()
+
+        helper.startSequence()
+            .thenExecuteAfter(OPTIONS.duration + 5) {
+                val isAtOrigin = wither.position().closerThan(position, 0.5)
+
+                wither.discard()
+
+                checkThat(isAtOrigin) {
+                    "The wither was transported"
+                }
+
+                checkThat(origin.outcome != TransporterOutcome.Completed) {
+                    "The transporter reports that it is done"
+                }
+
+                checkClose(initialEnergies[0], origin.energy, 2000.0, "Energy at the origin")
+                checkClose(initialEnergies[1], receiver.energy, 2000.0, "Energy at the destination")
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 150)
+    @JvmStatic
+    fun ridersArriveTogetherWithTheirMounts(helper: GameTestHelper) {
+        val origin = helper.placeTransporter(ORIGIN)
+        val receiver = helper.placeTransporter(RECEIVER)
+        val mount = helper.placeCow(origin.deckPosition(0.0, 0.0))
+        val rider = helper.placeCow(origin.deckPosition(0.0, 0.0))
+
+        checkThat(rider.startRiding(mount, true)) {
+            "The cow does not ride the other cow"
+        }
+
+        origin.leadTo(receiver)
+        origin.activate()
+
+        helper.startSequence()
+            .thenExecuteAfter(OPTIONS.duration + 5) {
+                checkOutcome(origin, TransporterOutcome.Completed)
+                checkPosition(mount, receiver.deckPosition(0.0, 0.0))
+
+                checkThat(rider.position().closerThan(receiver.padCenter, 2.5)) {
+                    "The rider is at ${rider.position()} instead of ${receiver.padCenter}"
+                }
             }
             .thenSucceed()
     }

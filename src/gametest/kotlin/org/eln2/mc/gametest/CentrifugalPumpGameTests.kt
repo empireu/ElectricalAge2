@@ -15,6 +15,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate
 import org.eln2.mc.MODID
 import org.eln2.mc.common.content.CentrifugalPumpBlockEntity
 import org.eln2.mc.common.content.FlywheelCell
+import org.eln2.mc.common.content.PumpIntake
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2Kinetic
 import org.eln2.mc.common.content.processing.PhaseChangeModuleBlockEntity
@@ -375,6 +376,25 @@ object CentrifugalPumpGameTests {
 
         pump.pump(600.0)
         checkClose(2000.0, pump.tank.getAmountOf(Fluids.LAVA), 1e-6, "Lava after finishing the second block")
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun partlyDrawnBlockSurvivesAReload(helper: GameTestHelper) {
+        helper.placeBasin(1, Blocks.LAVA, 0 to 0)
+
+        val pump = helper.placePump()
+
+        pump.pump(400.0)
+        checkClose(400.0, pump.intake.pendingVolume, 1e-6, "Volume drawn from the block")
+
+        val restored = PumpIntake(pump)
+
+        restored.loadNbt(pump.intake.saveNbt())
+        restored.update(0.0)
+
+        checkClose(400.0, restored.pendingVolume, 1e-6, "Volume drawn from the block after loading")
         helper.succeed()
     }
 }
