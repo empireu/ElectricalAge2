@@ -51,8 +51,10 @@ import org.eln2.mc.LOG
 import org.eln2.mc.MODID
 import org.eln2.mc.ServerOnly
 import org.eln2.mc.client.screens.ProgressSupplierMenu
+import org.eln2.mc.common.containers.AutomationItemHandler
 import org.eln2.mc.common.containers.ContainerHelper
 import org.eln2.mc.common.containers.SlotItemHandlerWithPlacePredicate
+import org.eln2.mc.common.containers.dropContents
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.recipes.RecipeRegistry
 import org.eln2.mc.common.recipes.foundation.*
@@ -229,6 +231,15 @@ class AlloyingSmelterBlock :
         return pLevel.constructMenuHelper2<AlloyingSmelterBlockEntity>(pPos, pPlayer, Component.translatable("menu.$MODID.alloying_smelter"), ::AlloyingSmelterMenu)
     }
 
+    @Suppress("OVERRIDE_DEPRECATION", "DEPRECATION")
+    override fun onRemove(pState: BlockState, pLevel: Level, pPos: BlockPos, pNewState: BlockState, pMovedByPiston: Boolean) {
+        if (!pState.`is`(pNewState.block) && !pLevel.isClientSide) {
+            (pLevel.getBlockEntity(pPos) as? AlloyingSmelterBlockEntity)?.inventoryHandler?.dropContents(pLevel, pPos)
+        }
+
+        super.onRemove(pState, pLevel, pPos, pNewState, pMovedByPiston)
+    }
+
     override fun animateTick(pState: BlockState, pLevel: Level, pPos: BlockPos, pRandom: RandomSource) {
         if (pState.getValue(LIT)) {
             val d0 = pPos.x.toDouble() + 0.5
@@ -275,7 +286,6 @@ class AlloyingSmelterBlockEntity(pPos: BlockPos, pState: BlockState) :
 
     class InventoryHandler(val blockEntity: AlloyingSmelterBlockEntity) : ItemStackHandler(SLOT_COUNT) {
         private var inputChanged = false
-        val inputSlots = 0 until ALLOYING_INPUT_SLOT_COUNT
 
         override fun insertItem(slot: Int, stack: ItemStack, simulate: Boolean): ItemStack {
             if (slot == OUTPUT_SLOT) return stack
@@ -288,10 +298,7 @@ class AlloyingSmelterBlockEntity(pPos: BlockPos, pState: BlockState) :
         }
 
         override fun onContentsChanged(slot: Int) {
-            if (slot in inputSlots || slot == FUEL_SLOT) {
-                inputChanged = true
-            }
-
+            inputChanged = true
             blockEntity.setChanged()
         }
 
@@ -327,11 +334,19 @@ class AlloyingSmelterBlockEntity(pPos: BlockPos, pState: BlockState) :
         fun placeOutput(stack: ItemStack) {
             super.insertItem(OUTPUT_SLOT, stack, false)
         }
+
+        fun isProductOrRemainder(slot: Int) =
+            slot == OUTPUT_SLOT || (slot == FUEL_SLOT && !isItemValid(FUEL_SLOT, getStackInSlot(FUEL_SLOT)))
     }
 
     class Operation(val recipe: AlloyingRecipe, var progress: Int)
 
     val inventoryHandler = InventoryHandler(this)
+
+    private val inventoryHandlerLazy = LazyOptional.of {
+        AutomationItemHandler(inventoryHandler, canExtract = inventoryHandler::isProductOrRemainder)
+    }
+
     private var burnTime = 0
     private var burnDuration = 0
     private var operation: Operation? = null
@@ -340,11 +355,17 @@ class AlloyingSmelterBlockEntity(pPos: BlockPos, pState: BlockState) :
     val data = SimpleContainerData(4)
 
     override fun <T> getCapability(cap: Capability<T>, side: Direction?): LazyOptional<T> {
-        if (cap == ForgeCapabilities.ITEM_HANDLER) return LazyOptional.of { inventoryHandler }.cast()
+        if (cap == ForgeCapabilities.ITEM_HANDLER) {
+            return inventoryHandlerLazy.cast()
+        }
+
         return super.getCapability(cap, side)
     }
 
-    override fun invalidateCaps() { super.invalidateCaps() }
+    override fun invalidateCaps() {
+        super.invalidateCaps()
+        inventoryHandlerLazy.invalidate()
+    }
 
     override fun setLevel(pLevel: Level) {
         super.setLevel(pLevel)
@@ -364,6 +385,20 @@ class AlloyingSmelterBlockEntity(pPos: BlockPos, pState: BlockState) :
         val level = level ?: return null
         val container = inventoryHandler.buildInputContainer()
         return level.recipeManager.getRecipeFor(Eln2Processing.ALLOYING_RECIPE, container, level).orElse(null)
+    }
+
+    @ServerOnly
+    private fun consumeFuel(fuelStack: ItemStack) {
+        val remainder = fuelStack.craftingRemainingItem
+
+        fuelStack.shrink(1)
+
+        if (fuelStack.isEmpty) {
+            inventoryHandler.setStackInSlot(FUEL_SLOT, remainder)
+        }
+        else if (!remainder.isEmpty) {
+            Block.popResource(level!!, blockPos.above(), remainder)
+        }
     }
 
     @ServerOnly
@@ -401,7 +436,7 @@ class AlloyingSmelterBlockEntity(pPos: BlockPos, pState: BlockState) :
                     if (fuelValue > 0) {
                         burnDuration = fuelValue
                         burnTime = fuelValue
-                        fuelStack.shrink(1)
+                        consumeFuel(fuelStack)
                         setChanged()
                     }
                 }
@@ -413,7 +448,7 @@ class AlloyingSmelterBlockEntity(pPos: BlockPos, pState: BlockState) :
             }
         }
 
-        if (operation != null && burnTime > 0) {
+        if (operation != null && burnTime > 0 && inventoryHandler.hasSpaceForOutput(operation!!.recipe.output)) {
             val operation = operation!!
             operation.progress++
             setChanged()

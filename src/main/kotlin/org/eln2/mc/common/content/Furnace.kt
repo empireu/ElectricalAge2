@@ -5,10 +5,10 @@ package org.eln2.mc.common.content
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
-import net.minecraft.core.RegistryAccess
 import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
+import net.minecraft.resources.ResourceLocation
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.util.RandomSource
@@ -21,6 +21,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.ContainerLevelAccess
 import net.minecraft.world.inventory.SimpleContainerData
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.crafting.RecipeManager
 import net.minecraft.world.item.crafting.RecipeType
 import net.minecraft.world.item.crafting.SmeltingRecipe
 import net.minecraft.world.level.Level
@@ -52,6 +53,7 @@ import org.eln2.mc.client.render.foundation.MyColor
 import org.eln2.mc.common.blocks.foundation.UprightHorizontalDirectionCellBlock
 import org.eln2.mc.common.blocks.foundation.CellBlockEntity
 import org.eln2.mc.common.cells.foundation.*
+import org.eln2.mc.common.containers.AutomationItemHandler
 import org.eln2.mc.common.containers.ContainerHelper
 import org.eln2.mc.common.containers.MyAbstractContainerScreen
 import org.eln2.mc.common.containers.SlotItemHandlerWithPlacePredicate
@@ -150,6 +152,7 @@ class FurnaceBlockEntity(pos: BlockPos, state: BlockState) : CellBlockEntity<Fur
 
         private const val INVENTORY = "inventory"
         private const val BURN_TIME = "burnTime"
+        private const val RECIPE = "recipe"
 
         fun tick(pLevel: Level?, pPos: BlockPos?, pState: BlockState?, pBlockEntity: BlockEntity?) {
             if (pLevel == null || pBlockEntity == null) {
@@ -177,7 +180,15 @@ class FurnaceBlockEntity(pos: BlockPos, state: BlockState) : CellBlockEntity<Fur
             return super.insertItem(slot, stack, simulate)
         }
 
-        fun export(stack: ItemStack) = super.insertItem(OUTPUT_SLOT, stack, false) != stack
+        fun export(stack: ItemStack): Boolean {
+            if (!super.insertItem(OUTPUT_SLOT, stack, true).isEmpty) {
+                return false
+            }
+
+            super.insertItem(OUTPUT_SLOT, stack, false)
+
+            return true
+        }
 
         override fun isItemValid(slot: Int, stack: ItemStack): Boolean {
             return if(slot == INPUT_SLOT) {
@@ -209,45 +220,68 @@ class FurnaceBlockEntity(pos: BlockPos, state: BlockState) : CellBlockEntity<Fur
             set(value) { this.set(RESISTOR_TARGET_TEMPERATURE, value) }
 
         val resistorTemperatureProgress: Double
-            get() = (resistorTemperature.toDouble() / resistorTargetTemperature.toDouble()).coerceIn(0.0, 1.0)
+            get() = if (resistorTargetTemperature > 0) {
+                (resistorTemperature.toDouble() / resistorTargetTemperature.toDouble()).coerceIn(0.0, 1.0)
+            }
+            else {
+                0.0
+            }
 
         var smeltProgress: Double
             get() = (this.get(SMELT_PROGRESS) / 16384.0).coerceIn(0.0, 1.0)
             set(value) { this.set(SMELT_PROGRESS, (value * 16384).toInt().coerceIn(0, 16384)) }
     }
 
+    private val recipeCheck = RecipeManager.createCheck(RecipeType.SMELTING)
+    private var operationRecipeId: ResourceLocation? = null
     private var operationBurnTime = 0
 
     val inventoryHandler = InventoryHandler(this)
     val data = FurnaceData()
 
+    private val inventoryHandlerLazy = LazyOptional.of {
+        AutomationItemHandler(inventoryHandler) { it == OUTPUT_SLOT }
+    }
+
+    override val droppedInventory
+        get() = inventoryHandler
+
     override fun <T : Any?> getCapability(cap: Capability<T>, side: Direction?): LazyOptional<T> {
         if (cap == ForgeCapabilities.ITEM_HANDLER) {
-            return LazyOptional.of { inventoryHandler }.cast()
+            return inventoryHandlerLazy.cast()
         }
 
         return super.getCapability(cap, side)
     }
 
-    private fun loadOperation() {
-        data.smeltProgress = 0.0
-        operationBurnTime = 0
-
-        val inputStack = inventoryHandler.getStackInSlot(INPUT_SLOT)
-
-        cell.isActive = if (inputStack.isEmpty) {
-            false
-        } else {
-            recipe = level!!
-                .recipeManager
-                .getRecipeFor(RecipeType.SMELTING, SimpleContainer(inputStack), level!!)
-                .get()
-
-            true
-        }
+    override fun invalidateCaps() {
+        super.invalidateCaps()
+        inventoryHandlerLazy.invalidate()
     }
 
-    private var recipe: SmeltingRecipe? = null
+    private fun findRecipe(container: SimpleContainer): SmeltingRecipe? {
+        if (container.isEmpty) {
+            return null
+        }
+
+        return recipeCheck.getRecipeFor(container, level!!).orElse(null)
+    }
+
+    private fun smelt(recipe: SmeltingRecipe, container: SimpleContainer) {
+        if (operationBurnTime < BURN_TIME_TARGET) {
+            if (cell.isHot) {
+                operationBurnTime++
+                setChanged()
+            }
+
+            return
+        }
+
+        if (inventoryHandler.export(recipe.assemble(container, level!!.registryAccess()))) {
+            inventoryHandler.extractItem(INPUT_SLOT, 1, false)
+            operationBurnTime = 0
+        }
+    }
 
     fun serverTick() {
         data.resistorTemperature = cell.resistorThermalMass.temperature.value.toInt()
@@ -263,37 +297,22 @@ class FurnaceBlockEntity(pos: BlockPos, state: BlockState) : CellBlockEntity<Fur
             )
         }
 
-        if (!cell.isActive) {
-            loadOperation()
-            return
+        val container = SimpleContainer(inventoryHandler.getStackInSlot(INPUT_SLOT))
+        val recipe = findRecipe(container)
+
+        cell.isActive = recipe != null
+
+        if (recipe?.id != operationRecipeId) {
+            operationRecipeId = recipe?.id
+            operationBurnTime = 0
+            setChanged()
         }
 
-        // The saved data is always changing while we're smelting.
-        setChanged()
-
-        val inputStack = inventoryHandler.getStackInSlot(INPUT_SLOT)
-
-        if (inputStack.isEmpty) {
-            loadOperation()
-            return
+        if (recipe != null) {
+            smelt(recipe, container)
         }
 
-        if (operationBurnTime >= BURN_TIME_TARGET) {
-            val recipe = this.recipe ?: error("Burning without recipe available")
-
-            if (inventoryHandler.export(ItemStack(recipe.getResultItem(RegistryAccess.EMPTY).item, 1))) {
-                inventoryHandler.setStackInSlot(INPUT_SLOT, ItemStack(inputStack.item, inputStack.count - 1))
-                loadOperation()
-            } else {
-                LOG.error("Failed to export item $recipe")
-            }
-        } else {
-            if (isHot) {
-                operationBurnTime++
-            }
-
-            data.smeltProgress = (operationBurnTime / BURN_TIME_TARGET.toDouble()).coerceIn(0.0, 1.0)
-        }
+        data.smeltProgress = operationBurnTime / BURN_TIME_TARGET.toDouble()
     }
 
     override fun saveAdditional(pTag: CompoundTag) {
@@ -301,6 +320,10 @@ class FurnaceBlockEntity(pos: BlockPos, state: BlockState) : CellBlockEntity<Fur
 
         pTag.put(INVENTORY, inventoryHandler.serializeNBT())
         pTag.putInt(BURN_TIME, operationBurnTime)
+
+        operationRecipeId?.also {
+            pTag.putString(RECIPE, it.toString())
+        }
     }
 
     override fun load(pTag: CompoundTag) {
@@ -308,6 +331,13 @@ class FurnaceBlockEntity(pos: BlockPos, state: BlockState) : CellBlockEntity<Fur
 
         inventoryHandler.deserializeNBT(pTag.getCompound(INVENTORY))
         operationBurnTime = pTag.getInt(BURN_TIME)
+
+        operationRecipeId = if (pTag.contains(RECIPE)) {
+            ResourceLocation.tryParse(pTag.getString(RECIPE))
+        }
+        else {
+            null
+        }
     }
 
     override fun submitDisplay(builder: ComponentDisplayList) {
