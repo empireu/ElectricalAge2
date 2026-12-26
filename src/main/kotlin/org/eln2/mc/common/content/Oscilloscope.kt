@@ -899,6 +899,7 @@ class OscilloscopeParameters(var timeWindow: Int, val channelParameters: Array<C
         private const val DISPLAY_MIN = "displayMin"
         private const val DISPLAY_MAX = "displayMax"
         private const val UNIT = "unit"
+        private const val MAX_CHANNEL_COUNT = 64
 
         fun serialize(packet: OscilloscopeParameters, buffer: FriendlyByteBuf) {
             buffer.writeInt(packet.timeWindow)
@@ -915,6 +916,11 @@ class OscilloscopeParameters(var timeWindow: Int, val channelParameters: Array<C
         fun deserialize(buffer: FriendlyByteBuf) : OscilloscopeParameters {
             val timeWindow = buffer.readInt()
             val arraySize = buffer.readVarInt()
+
+            require(arraySize in 0..MAX_CHANNEL_COUNT) {
+                "Oscilloscope parameters with $arraySize channels"
+            }
+
             val array = Array(arraySize) {
                 val signalMin = buffer.readFloat()
                 val signalMax = buffer.readFloat()
