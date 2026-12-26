@@ -1033,6 +1033,10 @@ class PhaseChangeModuleCell(ci: CellCreateInfo, leakage: ConnectionParameters, v
                         }
                     }
 
+                    if (resource.isEmpty) {
+                        continue
+                    }
+
                     /**
                      * Execute energy transfer:
                      * */
@@ -1435,14 +1439,16 @@ class PhaseChangeModuleBlockEntity(pos: BlockPos, state: BlockState) :
      * */
     override fun applyWrench(wrench: WrenchItem, context: UseOnContext): InteractionResult {
         liquidTank.fluids.clear()
+        liquidTank.incrementVersion()
         gasTank.fluids.clear()
+        gasTank.incrementVersion()
 
-        val body = cell.handle.acquire()
-        val temperature = body.temperature
-        body.material = PhaseChangeModuleCell.HULL_MATERIAL
-        body.mass = PhaseChangeModuleCell.HULL_MASS
-        body.temperature = temperature
-        cell.handle.release()
+        cell.handle.use { body ->
+            val temperature = body.temperature
+            body.material = PhaseChangeModuleCell.HULL_MATERIAL
+            body.mass = PhaseChangeModuleCell.HULL_MASS
+            body.temperature = temperature
+        }
 
         setChanged()
 
