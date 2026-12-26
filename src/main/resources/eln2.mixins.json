@@ -7,12 +7,12 @@
     "AccessorServerGamePacketListener",
     "InvokerProjectile",
     "MixinBlockPlaceContext",
-    "MixinLightEngine",
-    "MixinRebuildTask",
-    "MixinRenderRegionCache"
+    "MixinLightEngine"
   ],
   "client": [
     "MixinDebugRenderer",
+    "MixinRebuildTask",
+    "MixinRenderRegionCache",
     "client.MixinItemInHandRenderer",
     "client.MixinLevelRenderer",
     "client.MixinLocalPlayer",

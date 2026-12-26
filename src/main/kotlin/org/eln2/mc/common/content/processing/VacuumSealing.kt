@@ -1,6 +1,5 @@
 package org.eln2.mc.common.content.processing
 
-import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.util.RandomSource
 import net.minecraft.core.BlockPos
 import net.minecraft.network.chat.Component

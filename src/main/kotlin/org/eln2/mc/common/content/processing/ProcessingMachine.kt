@@ -12,7 +12,6 @@ import dev.engine_room.flywheel.lib.model.baked.PartialModel
 import dev.engine_room.flywheel.lib.visual.AbstractBlockEntityVisual
 import dev.engine_room.flywheel.lib.visual.SimpleDynamicVisual
 import kotlinx.serialization.Serializable
-import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.nbt.CompoundTag
@@ -649,7 +648,7 @@ abstract class ProcessingMachineBlock<C : ProcessingCell, BE : ProcessingMachine
             if (pLevel.isClientSide) {
                 pBlockEntity.clientTick()
             }
-            else {
+            else if (pBlockEntity.hasCell) {
                 pBlockEntity.serverTick()
             }
         }
@@ -801,7 +800,7 @@ abstract class ProcessingMachineBlockEntity<C : ProcessingCell>(pPos: BlockPos, 
      * Method called by [clientTick], used to update A/V, if needed.
      * @param avSpeed The smoothed speed, from [ClientState.avSpeedSmoother].
      * */
-    open fun animateClientTick(dt: Double, state: ClientState, processingDirection: ProcessingCell.ProcessingDirection, avSpeed: Double, level: ClientLevel) { }
+    open fun animateClientTick(dt: Double, state: ClientState, processingDirection: ProcessingCell.ProcessingDirection, avSpeed: Double, level: Level) { }
 
     @ClientOnly
     fun clientTick() {
@@ -812,7 +811,7 @@ abstract class ProcessingMachineBlockEntity<C : ProcessingCell>(pPos: BlockPos, 
             return
         }
 
-        val level = level as? ClientLevel
+        val level = level
             ?: return
 
         if(clientState!!.soundInstance == null) {

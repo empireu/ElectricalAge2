@@ -6,7 +6,6 @@ import dev.engine_room.flywheel.lib.instance.InstanceTypes
 import dev.engine_room.flywheel.lib.instance.TransformedInstance
 import dev.engine_room.flywheel.lib.model.baked.PartialModel
 import net.minecraft.ChatFormatting
-import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.core.BlockPos
 import net.minecraft.core.particles.BlockParticleOption
 import net.minecraft.core.particles.ParticleTypes
@@ -132,7 +131,7 @@ class LatheBlockEntity<C : ProcessingCell>(pPos: BlockPos, pState: BlockState) :
         state: ClientState,
         processingDirection: ProcessingCell.ProcessingDirection,
         avSpeed: Double,
-        level: ClientLevel
+        level: Level
     ) {
         val random = level.random
 

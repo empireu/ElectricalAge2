@@ -1,6 +1,5 @@
 package org.eln2.mc.common.content.processing
 
-import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.particles.DustParticleOptions
@@ -121,7 +120,7 @@ class CrusherBlockEntity<C : ProcessingCell>(pPos: BlockPos, pState: BlockState)
     override val allowProcessingInReverse: Boolean
         get() = false
 
-    override fun animateClientTick(dt: Double, state: ClientState, processingDirection: ProcessingCell.ProcessingDirection, avSpeed: Double, level: ClientLevel) {
+    override fun animateClientTick(dt: Double, state: ClientState, processingDirection: ProcessingCell.ProcessingDirection, avSpeed: Double, level: Level) {
         if(processingDirection != ProcessingCell.ProcessingDirection.Forward) {
             return
         }
