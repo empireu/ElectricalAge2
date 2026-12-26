@@ -901,11 +901,15 @@ class Average {
 
     companion object {
         fun combine(a: Average, b: Average): Average {
-            val count = a.count + b.count
-            val kA = a.count / count
-            val kB = b.count / count
-
             val result = Average()
+            val count = a.count + b.count
+
+            if (count == 0) {
+                return result
+            }
+
+            val kA = a.count / count.toDouble()
+            val kB = b.count / count.toDouble()
 
             result.count = count
             result.value = a.value * kA + b.value * kB
@@ -957,11 +961,15 @@ class Average3d {
 
     companion object {
         fun combine(a: Average3d, b: Average3d): Average3d {
-            val count = a.count + b.count
-            val kA = a.count / count
-            val kB = b.count / count
-
             val result = Average3d()
+            val count = a.count + b.count
+
+            if (count == 0) {
+                return result
+            }
+
+            val kA = a.count / count.toDouble()
+            val kB = b.count / count.toDouble()
 
             result.count = count
             result.averageX = a.averageX * kA + b.averageX * kB

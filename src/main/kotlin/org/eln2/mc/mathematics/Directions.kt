@@ -412,7 +412,7 @@ value class Base6Direction3dMask(val value: Int) {
      * Gets the cached mask, rotated clockwise by the specified number of steps. Vertical directions are left unaffected.
      * */
     fun clockWise(steps: Int): Base6Direction3dMask {
-        return when (val remainder = steps % 4) {
+        return when (val remainder = steps.mod(4)) {
             0 -> this
             1 -> this.clockWise
             2 -> this.horizontalComponent.opposite + this.verticalComponent
@@ -425,7 +425,7 @@ value class Base6Direction3dMask(val value: Int) {
      * Gets the cached mask, rotated counterclockwise by the specified number of steps. Vertical directions are left unaffected.
      * */
     fun counterClockWise(steps: Int): Base6Direction3dMask {
-        return when (val remainder = steps % 4) {
+        return when (val remainder = steps.mod(4)) {
             0 -> this
             1 -> this.counterClockWise
             2 -> this.horizontalComponent.opposite + verticalComponent

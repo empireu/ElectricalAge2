@@ -2,6 +2,7 @@ import net.minecraft.core.Direction
 import org.eln2.mc.mathematics.Base6Direction3dMask
 import org.eln2.mc.mathematics.Base6Direction3d
 import org.eln2.mc.extensions.isHorizontal
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.fail
 
@@ -61,6 +62,16 @@ class Base6Direction3dMaskTests {
 
         stepTransform({mask, steps -> mask.clockWise(steps)}, {it.clockWise}, Base6Direction3dMask.ALL_MASKS)
         stepTransform({mask, steps -> mask.counterClockWise(steps)}, {it.counterClockWise}, Base6Direction3dMask.ALL_MASKS)
+    }
+
+    @Test
+    fun negativeStepsRotateTheOtherWay() {
+        Base6Direction3dMask.ALL_MASKS.forEach { mask ->
+            for (steps in 1..5) {
+                assertEquals(mask.counterClockWise(steps), mask.clockWise(-steps))
+                assertEquals(mask.clockWise(steps), mask.counterClockWise(-steps))
+            }
+        }
     }
 
     @Test

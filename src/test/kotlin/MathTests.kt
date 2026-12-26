@@ -343,6 +343,18 @@ class MathTests {
     }
 
     @Test
+    fun dualAtan2FollowsAPointThatMovesAroundTheOrigin() {
+        listOf(1.0 to 0.0, 0.6 to 0.8, 0.0 to 1.0, -0.6 to 0.8, -1.0 to 0.0, 0.0 to -1.0).forEach { (x, y) ->
+            val result = atan2(Dual.of(y, x, -y, -x), Dual.of(x, -y, -x, y))
+
+            assertEquals(kotlin.math.atan2(y, x), result[0], 1e-12)
+            assertEquals(1.0, result[1], 1e-9) { "First derivative at $x, $y" }
+            assertEquals(0.0, result[2], 1e-9) { "Second derivative at $x, $y" }
+            assertEquals(0.0, result[3], 1e-9) { "Third derivative at $x, $y" }
+        }
+    }
+
+    @Test
     fun dualApproxEqRespectsSizeAndTolerance() {
         assertTrue(Dual.of(1.0, 2.0).approxEq(Dual.of(1.0 + 1e-9, 2.0)))
         assertFalse(Dual.of(1.0, 2.0).approxEq(Dual.of(1.0)))

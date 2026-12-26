@@ -239,7 +239,7 @@ fun AABB.corners(): ArrayList<Vec3> {
  * */
 fun AABB.transformed(quaternion: Quaternionfc): AABB {
     var min = Vector3f(Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE)
-    var max = Vector3f(Float.MIN_VALUE, Float.MIN_VALUE, Float.MIN_VALUE)
+    var max = Vector3f(-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE)
 
     this.corners().forEach {
         val corner = quaternion.transform(it.toJoml())
@@ -256,7 +256,7 @@ fun AABB.transformed(quaternion: Quaternionfc): AABB {
  * */
 fun AABB.rotatedAround(pivot: Vector3f, rotation: Quaternionf): AABB {
     var min = Vector3f(Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE)
-    var max = Vector3f(Float.MIN_VALUE, Float.MIN_VALUE, Float.MIN_VALUE)
+    var max = Vector3f(-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE)
 
     this.corners().forEach { corner ->
         val point = corner.toJoml()

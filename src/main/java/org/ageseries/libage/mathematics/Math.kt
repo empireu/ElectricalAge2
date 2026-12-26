@@ -623,8 +623,8 @@ fun exp(x: Dual, base: Double): Dual = x.function({ base.pow(it) }) { exp(it, ba
 
 /**
  * Dual version of [kotlin.math.atan2]
- * The **value** is evaluated with [kotlin.math.atan2], and the **tail** is evaluated like *arctan(y / x)* normally.
- * This is justified because *arctan2(y, x)* is *arctan(y / x) + C*.
+ * The **value** is evaluated with [kotlin.math.atan2], and the **tail** is evaluated as *(x * y' - y * x') / (x^2 + y^2)*.
+ * This is the derivative of *arctan(y / x)*, but it also exists if *x* is 0.
  * */
 fun atan2(y: Dual, x: Dual) : Dual {
     require(y.size == x.size) {
@@ -637,9 +637,9 @@ fun atan2(y: Dual, x: Dual) : Dual {
         Dual.const(atan2(y.value, x.value))
     }
     else if(size > 1) {
-        val tangent = y / x
-        val head = tangent.head()
-        Dual(atan2(y.value, x.value), 1.0 / (head * head + 1.0) * tangent.tail())
+        val headX = x.head()
+        val headY = y.head()
+        Dual(atan2(y.value, x.value), (headX * y.tail() - headY * x.tail()) / (headX * headX + headY * headY))
     }
     else {
         Dual.empty

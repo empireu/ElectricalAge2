@@ -85,7 +85,7 @@ infix fun ByteBuffer.with(d: Double): ByteBuffer {
 }
 
 fun saveByteArrays(messages: List<ByteArray>): ByteBuffer {
-    val buffer = ByteBuffer.allocate(messages.sumOf { it.size } + messages.size * 4)
+    val buffer = ByteBuffer.allocate(4 + messages.sumOf { it.size } + messages.size * 4)
 
     buffer.putInt(messages.size)
 
@@ -212,7 +212,7 @@ abstract class BulkDimensionMessage<M : InWorldMessage>(val dim: Int, val messag
                             return@Runnable
                         }
 
-                        if (actualLevel.dimension().registry().id() != message.dim) {
+                        if (actualLevel.dimension().location().id() != message.dim) {
                             // Cheap check to make sure we don't get a badly timed packet
                             return@Runnable
                         }
@@ -398,6 +398,11 @@ object BulkMessages {
         .getOrPut(level, ::ConcurrentLinkedDeque)
         .add(msg)
 
+    fun clear() {
+        bulkBlockEntityMessages.clear()
+        bulkPartMessages.clear()
+    }
+
     fun flush() {
         blockMessagesPerTickAverage.addSample(
             flush(bulkBlockEntityMessages, ::BulkDimensionMessageBlockEntity).toDouble()
@@ -437,7 +442,7 @@ object BulkMessages {
             }
 
             val chunkMap = level.chunkSource.chunkMap
-            val dim = level.dimension().registry().id()
+            val dim = level.dimension().location().id()
 
             perChunkPackets.forEach { (chunkPos, packets) ->
                 total += packets.size
@@ -498,7 +503,7 @@ abstract class DimensionMessageToServer<M : InWorldMessage>(val dim: Int, val me
                 val sender = ctx.get().sender!!
                 val actualLevel = sender.level() as ServerLevel
 
-                if (actualLevel.dimension().registry().id() != message.dim) {
+                if (actualLevel.dimension().location().id() != message.dim) {
                     // Cheap check to make sure we don't get a badly timed packet
                     return@enqueueWork
                 }

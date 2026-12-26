@@ -364,6 +364,7 @@ data class MeshBuilder<Vertex, Primitive>(val vertices: ArrayList<Vertex>, val e
                     }
                 }
 
+                visits.remove(actualVert)
                 return
             }
 
@@ -584,10 +585,10 @@ value class MyColor(val data : Int) {
 
     constructor(a: Byte, r: Byte, g: Byte, b: Byte) : this(
         FastColor.ARGB32.color(
-            a.toInt(),
-            r.toInt(),
-            g.toInt(),
-            b.toInt()
+            a.toInt() and 0xFF,
+            r.toInt() and 0xFF,
+            g.toInt() and 0xFF,
+            b.toInt() and 0xFF
         )
     )
 
@@ -618,7 +619,7 @@ value class MyColor(val data : Int) {
         )
     )
 
-    constructor(r: Byte, g: Byte, b: Byte) : this(Byte.MAX_VALUE, r, g, b)
+    constructor(r: Byte, g: Byte, b: Byte) : this(255.toByte(), r, g, b)
     constructor(r: Int, g: Int, b: Int) : this(255, r, g, b)
     constructor(r: Float, g: Float, b: Float) : this(1f, r, g, b)
 
