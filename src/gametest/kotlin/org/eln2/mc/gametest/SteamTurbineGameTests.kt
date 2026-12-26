@@ -604,6 +604,44 @@ object SteamTurbineGameTests {
 
     @GameTest(template = ARENA)
     @JvmStatic
+    fun drainingWholeMillibucketsKeepsTheFraction(helper: GameTestHelper) {
+        val handler = helper.placeTurbine().fluidHandler
+        val output = handler.outputHandler
+
+        handler.outputWater = 2.5
+        handler.outputFluidEnergy = 2.5 * handler.waterCp * 320.0
+
+        val simulated = output.drain(10, IFluidHandler.FluidAction.SIMULATE)
+
+        checkClose(2.5, handler.outputWater, 1e-9, "Water after a simulation")
+
+        val water = output.drain(10, IFluidHandler.FluidAction.EXECUTE)
+
+        checkThat(simulated.amount == 2 && water.amount == 2) {
+            "The turbine promised ${simulated.amount} mB and gave ${water.amount} mB of 2.5 mB"
+        }
+
+        checkClose(0.5, handler.outputWater, 1e-9, "Water left")
+        checkClose(0.5 * handler.waterCp * 320.0, handler.outputFluidEnergy, 1e-6, "Energy left")
+
+        output.drain(FluidStack(handler.waterFluid, 10), IFluidHandler.FluidAction.EXECUTE)
+        checkClose(0.5, handler.outputWater, 1e-9, "Water left after asking for water")
+
+        handler.outputSteam = 5.25
+
+        val steam = output.drain(10, IFluidHandler.FluidAction.EXECUTE)
+
+        checkThat(steam.fluid == handler.steamFluid && steam.amount == 5) {
+            "The turbine gave ${steam.amount} mB of ${steam.fluid} instead of 5 mB of steam"
+        }
+
+        checkClose(0.25, handler.outputSteam, 1e-9, "Steam left")
+        checkClose(0.5, handler.outputWater, 1e-9, "Water left after draining steam")
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
     fun fluidHandlerKeepsItsContentsWhenSaved(helper: GameTestHelper) {
         val turbine = helper.placeTurbine()
         val handler = turbine.fluidHandler

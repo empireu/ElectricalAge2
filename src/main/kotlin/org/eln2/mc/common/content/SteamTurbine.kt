@@ -1120,7 +1120,13 @@ class SteamTurbineBlockEntity(pos: BlockPos, state: BlockState) :
                 return FluidStack.EMPTY
             }
 
-            return drainThermal(resource.fractional(), action)?.packet?.quantized() ?: FluidStack.EMPTY
+            val available = drainFractional(resource.fractional(), IFluidHandler.FluidAction.SIMULATE).quantized()
+
+            if (action == IFluidHandler.FluidAction.EXECUTE) {
+                drainFractional(available.fractional(), action)
+            }
+
+            return available
         }
 
         override fun drain(maxDrain: Int, action: IFluidHandler.FluidAction?): FluidStack {
@@ -1128,7 +1134,10 @@ class SteamTurbineBlockEntity(pos: BlockPos, state: BlockState) :
                 return FluidStack.EMPTY
             }
 
-            return drainThermal(maxDrain.toDouble(), action)?.packet?.quantized() ?: FluidStack.EMPTY
+            val available = (0 until tanks).map { getFluidInTank(it) }.firstOrNull { !it.isEmpty }
+                ?: return FluidStack.EMPTY
+
+            return drain(FluidStack(available, maxDrain), action)
         }
     }
 

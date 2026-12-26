@@ -370,7 +370,13 @@ class LeadChamberBlockEntity(pPos: BlockPos, pState: BlockState) : BlockEntity(E
                 return FluidStack.EMPTY
             }
 
-            return drainFractional(resource.fractional(), action).quantized()
+            val available = drainFractional(resource.fractional(), IFluidHandler.FluidAction.SIMULATE).quantized()
+
+            if (action == IFluidHandler.FluidAction.EXECUTE) {
+                drainFractional(available.fractional(), action)
+            }
+
+            return available
         }
 
         override fun drain(maxDrain: Int, action: IFluidHandler.FluidAction?): FluidStack {
@@ -378,7 +384,7 @@ class LeadChamberBlockEntity(pPos: BlockPos, pState: BlockState) : BlockEntity(E
                 return FluidStack.EMPTY
             }
 
-            return drainFractional(maxDrain.toDouble(), action).quantized()
+            return drain(FluidStack(sulfuricAcidFluid, maxDrain), action)
         }
 
         //#endregion

@@ -287,6 +287,25 @@ object MachineInventoryGameTests {
         helper.succeed()
     }
 
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun drainingALeadChamberKeepsTheFraction(helper: GameTestHelper) {
+        val tank = LeadChamberBlockEntity.FluidHandler(1000.0) { }
+
+        tank.sulfuricAcid = 2.5
+
+        val drained = tank.drain(10, FluidAction.EXECUTE)
+
+        checkThat(drained.amount == 2) {
+            "The chamber gave ${drained.amount} mB of 2.5 mB"
+        }
+
+        checkClose(0.5, tank.sulfuricAcid, 1e-9, "Acid left")
+        tank.drain(FluidStack(drained.fluid, 10), FluidAction.EXECUTE)
+        checkClose(0.5, tank.sulfuricAcid, 1e-9, "Acid left after asking for acid")
+        helper.succeed()
+    }
+
     @GameTest(template = ARENA, timeoutTicks = 200)
     @JvmStatic
     fun brokenMachinesInvalidateTheirItemHandlers(helper: GameTestHelper) = helper.checkEveryMachine { blockEntity, _ ->
