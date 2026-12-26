@@ -428,6 +428,7 @@ class SteamTurbineCell(ci: CellCreateInfo, val model: SteamTurbineGeneratorModel
 
         if (deltaSteamConsumed > 0.0 || deltaCoolingWater > 0.0) {
             setChanged()
+            handler.onChanged()
         }
 
         steamFlow = deltaSteamConsumed / dt
@@ -813,7 +814,10 @@ class SteamTurbineBlockEntity(pos: BlockPos, state: BlockState) :
 
     //#region Capability
 
-    class SteamTurbineFluidHandler(val ambientTemperature: () -> Quantity<Temperature>) {
+    class SteamTurbineFluidHandler(
+        val ambientTemperature: () -> Quantity<Temperature>,
+        val onChanged: () -> Unit
+    ) {
         companion object {
             const val INPUT_STEAM_CAPACITY = 640.0
             const val OUTPUT_WATER_CAPACITY = 128.0
@@ -994,6 +998,7 @@ class SteamTurbineBlockEntity(pos: BlockPos, state: BlockState) :
                 }
 
                 parent.addSteam(resource.fluid, accepted, incomingTemp)
+                parent.onChanged()
             }
 
             return accepted
@@ -1008,7 +1013,6 @@ class SteamTurbineBlockEntity(pos: BlockPos, state: BlockState) :
     }
 
     class SteamTurbineOutputFluidHandler(val parent: SteamTurbineFluidHandler) : IThermalFluidHandler {
-        // Pipes choose their pump rate by the fluid in the first tank, so the fuller tank comes first:
         private val isSteamFirst get() =
             parent.outputSteam / SteamTurbineFluidHandler.OUTPUT_STEAM_CAPACITY >
                 parent.outputWater / SteamTurbineFluidHandler.OUTPUT_WATER_CAPACITY
@@ -1079,6 +1083,7 @@ class SteamTurbineBlockEntity(pos: BlockPos, state: BlockState) :
             if (action == IFluidHandler.FluidAction.EXECUTE) {
                 parent.outputWater -= drained
                 parent.outputFluidEnergy -= drained * parent.waterCp * temp
+                parent.onChanged()
             }
 
             return ThermalFluidStack(FractionalFluidStack(parent.waterFluid, drained), temp)
@@ -1096,6 +1101,7 @@ class SteamTurbineBlockEntity(pos: BlockPos, state: BlockState) :
             if (action == IFluidHandler.FluidAction.EXECUTE) {
                 parent.outputSteam -= drained
                 parent.outputFluidEnergy -= drained * parent.steamCp * temp
+                parent.onChanged()
             }
 
             return ThermalFluidStack(FractionalFluidStack(parent.steamFluid, drained), temp)
@@ -1149,6 +1155,7 @@ class SteamTurbineBlockEntity(pos: BlockPos, state: BlockState) :
 
             if (action == IFluidHandler.FluidAction.EXECUTE) {
                 parent.coolingWater += accepted
+                parent.onChanged()
             }
 
             return accepted
@@ -1170,6 +1177,7 @@ class SteamTurbineBlockEntity(pos: BlockPos, state: BlockState) :
 
             if (action == IFluidHandler.FluidAction.EXECUTE) {
                 parent.coolingWater += accepted
+                parent.onChanged()
             }
 
             return accepted
@@ -1185,7 +1193,7 @@ class SteamTurbineBlockEntity(pos: BlockPos, state: BlockState) :
         override fun drain(maxDrain: Int, action: IFluidHandler.FluidAction): FluidStack = FluidStack.EMPTY
     }
 
-    val fluidHandler = SteamTurbineFluidHandler { cell.environmentData.ambientTemperature }
+    val fluidHandler = SteamTurbineFluidHandler({ cell.environmentData.ambientTemperature }, ::setChanged)
     val inputFluidLazy: LazyOptional<SteamTurbineInputFluidHandler> = LazyOptional.of { fluidHandler.inputHandler }
     val outputFluidLazy: LazyOptional<SteamTurbineOutputFluidHandler> = LazyOptional.of { fluidHandler.outputHandler }
     val coolingFluidLazy: LazyOptional<SteamTurbineCoolingFluidHandler> =

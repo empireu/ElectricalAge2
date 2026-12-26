@@ -1,5 +1,6 @@
 package org.eln2.mc.gametest
 
+import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
@@ -11,6 +12,8 @@ import net.minecraft.world.level.block.EntityBlock
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.phys.AABB
 import net.minecraftforge.common.capabilities.ForgeCapabilities
+import net.minecraftforge.fluids.FluidStack
+import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
 import net.minecraftforge.items.ItemStackHandler
@@ -23,11 +26,13 @@ import org.eln2.mc.common.content.GasWellheadBlockEntity
 import org.eln2.mc.common.content.PowerCellChargerBlockEntity
 import org.eln2.mc.common.content.PumpjackBlockEntity
 import org.eln2.mc.common.content.SprinklerBlockEntity
+import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.processing.AlloyingSmelterBlockEntity
 import org.eln2.mc.common.content.processing.BurnerBlockEntity
 import org.eln2.mc.common.content.processing.CokeOvenMainBlockEntity
 import org.eln2.mc.common.content.processing.ElectrolysisMainBlockEntity
 import org.eln2.mc.common.content.processing.HydrogenReductionFurnaceBlockEntity
+import org.eln2.mc.common.content.processing.LeadChamberBlockEntity
 import org.eln2.mc.common.content.processing.SimpleProcessingMachineBlockEntity
 import org.eln2.mc.common.content.processing.VulcanizingAutoclaveMainBlockEntity
 import org.eln2.mc.common.recipes.foundation.OUTPUT_SLOT
@@ -38,6 +43,10 @@ object MachineInventoryGameTests {
     private const val ALLOYING_OUTPUT_SLOT = 5
     private const val SEARCH_RADIUS = 6.0
     private const val MIN_MACHINE_COUNT = 18
+    private const val MIN_FLUID_MACHINE_COUNT = 15
+    private const val DELEGATE_RADIUS = 3.0
+    private const val FILLED_AMOUNT = 100
+    private const val DRAINED_AMOUNT = 10
     private val POSITION = arenaPosition(8, 8)
 
     private class Storage(val inventory: ItemStackHandler, val products: Set<Int> = emptySet())
@@ -159,6 +168,123 @@ object MachineInventoryGameTests {
         else {
             "lets hoppers take from the slots $reachable instead of ${storage.products}"
         }
+    }
+
+    private fun GameTestHelper.fluidHandlersAroundMachine() = BlockPos.betweenClosedStream(
+        AABB(absolutePos(POSITION)).inflate(DELEGATE_RADIUS)
+    )
+        .map { level.getBlockEntity(it) }
+        .toList()
+        .filterNotNull()
+        .flatMap { blockEntity ->
+            (Direction.entries + null).mapNotNull {
+                blockEntity.getCapability(ForgeCapabilities.FLUID_HANDLER, it).resolve().orElse(null)
+            }
+        }
+        .distinct()
+
+    private fun GameTestHelper.findUnsavedTransfer(): String? {
+        val chunk = level.getChunkAt(absolutePos(POSITION))
+
+        fun isSaved(transfer: () -> Boolean): Boolean {
+            chunk.isUnsaved = false
+
+            return !transfer() || chunk.isUnsaved
+        }
+
+        fluidHandlersAroundMachine().forEach { handler ->
+            val stack = ForgeRegistries.FLUIDS.values
+                .filter { it.isSource(it.defaultFluidState()) }
+                .map { FluidStack(it, FILLED_AMOUNT) }
+                .firstOrNull { handler.fill(it, FluidAction.SIMULATE) > 0 }
+
+            if (stack != null) {
+                val expectedFill = handler.fill(stack, FluidAction.SIMULATE)
+                var fill = 0
+
+                val isFillSaved = isSaved {
+                    fill = handler.fill(stack, FluidAction.EXECUTE)
+
+                    (0 until handler.tanks).any { !handler.getFluidInTank(it).isEmpty }
+                }
+
+                if (fill != expectedFill) {
+                    return "takes $fill mB of ${stack.displayName.string} instead of the promised $expectedFill mB"
+                }
+
+                if (!isFillSaved) {
+                    return "does not save ${stack.displayName.string} that flows in"
+                }
+            }
+
+            if (!isSaved { !handler.drain(DRAINED_AMOUNT, FluidAction.EXECUTE).isEmpty }) {
+                return "does not save what flows out"
+            }
+        }
+
+        return null
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 1000, batch = LONG_BATCH)
+    @JvmStatic
+    fun fluidTransfersMarkMachinesForSaving(helper: GameTestHelper) {
+        val machines = ForgeRegistries.ITEMS.values.filterIsInstance<BlockItem>()
+            .filter { ForgeRegistries.ITEMS.getKey(it)?.namespace == MODID && it.block is EntityBlock }
+        val problems = ArrayList<String>()
+        var filledMachines = 0
+        var sequence = helper.startSequence()
+
+        machines.forEach { item ->
+            sequence = sequence.thenExecuteAfter(1) {
+                helper.placeBigBlockFacingNorth(POSITION, item)
+
+                if (helper.fluidHandlersAroundMachine().isNotEmpty()) {
+                    filledMachines++
+                    helper.findUnsavedTransfer()?.also { problems.add("$item $it") }
+                }
+
+                helper.breakMachine()
+                helper.itemsAroundMachine().forEach { it.discard() }
+            }
+        }
+
+        sequence
+            .thenExecute {
+                checkThat(filledMachines >= MIN_FLUID_MACHINE_COUNT) {
+                    "Only $filledMachines machines with fluids were checked"
+                }
+
+                checkThat(problems.isEmpty()) {
+                    "${problems.size} problems in $filledMachines machines: $problems"
+                }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun reactionMarksALeadChamberForSaving(helper: GameTestHelper) {
+        helper.setBlock(POSITION, Eln2Processing.LEAD_CHAMBER_BLOCK.block.get())
+
+        val chamber = helper.getBlockEntity(POSITION) as LeadChamberBlockEntity
+        val chunk = helper.level.getChunkAt(helper.absolutePos(POSITION))
+
+        chamber.tank.steam = 1000.0
+        chamber.tank.sulfurDioxide = 1000.0
+        chamber.tank.nitrogenDioxide = 4000.0
+        chunk.isUnsaved = false
+        chamber.simulation.transformationReaction()
+        chamber.simulation.setChangedIfRequired()
+
+        checkThat(chamber.tank.sulfuricAcid > 0.0) {
+            "The chamber made no acid"
+        }
+
+        checkThat(chunk.isUnsaved) {
+            "The acid is not saved"
+        }
+
+        helper.succeed()
     }
 
     @GameTest(template = ARENA, timeoutTicks = 200)

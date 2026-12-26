@@ -194,7 +194,7 @@ class LeadChamberBlockEntity(pPos: BlockPos, pState: BlockState) : BlockEntity(E
      * Fluid handler for the chamber block. Handles dilute sulfuric acid, sulfur dioxide, steam, and nitrogen dioxide.
      * Allows insertion of all, and extraction of dilute sulfuric acid.
      * */
-    class FluidHandler(val capacity: Double) : IFractionalFluidHandler {
+    class FluidHandler(val capacity: Double, private val onChanged: () -> Unit) : IFractionalFluidHandler {
         companion object {
             private const val SULFURIC_ACID_INDEX = 0
             private const val SULFUR_DIOXIDE_INDEX = 1
@@ -271,7 +271,7 @@ class LeadChamberBlockEntity(pPos: BlockPos, pState: BlockState) : BlockEntity(E
 
             val fluid = resource.fluid
 
-            if (fluid == sulfuricAcidFluid) {
+            if (fluid != sulfurDioxideFluid && fluid != steamFluid && fluid != nitrogenDioxideFluid) {
                 return 0.0
             }
 
@@ -285,9 +285,10 @@ class LeadChamberBlockEntity(pPos: BlockPos, pState: BlockState) : BlockEntity(E
                 when (fluid) {
                     sulfurDioxideFluid -> sulfurDioxide += accepted
                     steamFluid -> steam += accepted
-                    nitrogenDioxideFluid -> nitrogenDioxide += accepted
-                    else -> return 0.0
+                    else -> nitrogenDioxide += accepted
                 }
+
+                onChanged()
             }
 
             return accepted
@@ -339,6 +340,7 @@ class LeadChamberBlockEntity(pPos: BlockPos, pState: BlockState) : BlockEntity(E
 
             if (action == IFluidHandler.FluidAction.EXECUTE) {
                 sulfuricAcid -= drained
+                onChanged()
             }
 
             return FractionalFluidStack(sulfuricAcidFluid, drained)
@@ -353,6 +355,7 @@ class LeadChamberBlockEntity(pPos: BlockPos, pState: BlockState) : BlockEntity(E
 
             if (action == IFluidHandler.FluidAction.EXECUTE) {
                 sulfuricAcid -= drained
+                onChanged()
             }
 
             return FractionalFluidStack(sulfuricAcidFluid, drained)
@@ -377,7 +380,7 @@ class LeadChamberBlockEntity(pPos: BlockPos, pState: BlockState) : BlockEntity(E
         //#endregion
     }
 
-    val tank = FluidHandler(40000.0)
+    val tank = FluidHandler(40000.0, ::setChanged)
     val tankLazy: LazyOptional<FluidHandler> = LazyOptional.of { tank }
 
     /**
@@ -514,6 +517,7 @@ class LeadChamberBlockEntity(pPos: BlockPos, pState: BlockState) : BlockEntity(E
                 tank.steam -= possibleAcid * STEAM_PER_ACID
                 tank.sulfurDioxide -= possibleAcid * SULFUR_DIOXIDE_PER_ACID
                 tank.sulfuricAcid += possibleAcid
+                hasChanged = true
             }
         }
 
@@ -540,7 +544,7 @@ class LeadChamberBlockEntity(pPos: BlockPos, pState: BlockState) : BlockEntity(E
         }
 
         private val outboundBuffers = TransferBuffers(DoubleArray(24))
-        private var hasTransferred = false
+        private var hasChanged = false
 
         private val tempSulfurDioxide = DoubleArray(6)
         private val tempSteam = DoubleArray(6)
@@ -760,16 +764,16 @@ class LeadChamberBlockEntity(pPos: BlockPos, pState: BlockState) : BlockEntity(E
                 }
 
                 if (dirty) {
-                    hasTransferred = true
-                    neighborSimulation.hasTransferred = true
+                    hasChanged = true
+                    neighborSimulation.hasChanged = true
                 }
             }
         }
 
         fun setChangedIfRequired() {
-            if (hasTransferred) {
+            if (hasChanged) {
                 blockEntity.setChanged()
-                hasTransferred = false
+                hasChanged = false
             }
         }
     }
