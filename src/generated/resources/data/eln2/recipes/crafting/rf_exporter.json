@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:redstone_block"
+    },
+    "C": {
+      "item": "eln2:copper_coil"
+    },
+    "K": {
+      "item": "eln2:capacitor"
+    },
+    "M": {
+      "item": "eln2:machine_frame"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "pattern": [
+    "CKC",
+    "RBR",
+    "PMP"
+  ],
+  "result": {
+    "item": "eln2:rf_exporter"
+  },
+  "show_notification": true
+}

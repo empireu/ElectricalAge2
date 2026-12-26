@@ -169,6 +169,7 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         val motor = obtain("motor", generator, item("brushed_dc_motor"))
 
         obtain("cooling_fan", motor, item("cooling_fan"))
+        obtain("rf_exporter", generator, item("rf_exporter"))
 
         val electrolysis = obtain("electrolysis", generator, item("electrolysis"))
         val filament = obtain("tungsten_filament", electrolysis, item("tungsten_filament"))

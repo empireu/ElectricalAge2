@@ -112,6 +112,7 @@ import org.eln2.mc.common.content.processing.PhaseChangeModuleBlockEntity
 import org.eln2.mc.common.content.vehicles.CarEntity
 import org.eln2.mc.common.content.vehicles.VehiclePartOptions
 import org.eln2.mc.common.content.vehicles.VehiclePose
+import org.eln2.mc.gametest.ENERGY_RECEIVER_BLOCK
 import org.eln2.mc.gametest.SECONDS_PER_TICK
 import org.eln2.mc.gametest.cellAs
 import org.eln2.mc.gametest.graph
@@ -1728,6 +1729,34 @@ object ShowcaseScenes {
         }
     }
 
+    private val RF_EXPORTER = Scene(
+        "rf_exporter",
+        listOf(
+            Shot("front", Vec3(7.4, 2.0, 8.2), Vec3(5.5, 0.5, 5.5), 80),
+            Shot("crystal", Vec3(5.9, 1.3, 7.2), Vec3(5.5, 0.5, 5.5), 20),
+            Shot("back", Vec3(11.3, 2.0, 3.0), Vec3(9.5, 0.5, 5.5), 20)
+        )
+    ) {
+        floor(15, 11)
+
+        for (x in listOf(5, 9)) {
+            cellBlock(x, 5, Eln2PowerDevices.RF_EXPORTER_BLOCK.block.get())
+        }
+
+        val source = part(3, 5, Eln2BasicComponents.VOLTAGE_SOURCE_PART, FacingDirection.EAST)
+
+        part(4, 5, WIRE)
+        part(6, 5, WIRE)
+        part(7, 5, Eln2BasicComponents.GROUND_PART)
+        level.setBlockAndUpdate(position(5, 0, 4), ENERGY_RECEIVER_BLOCK.defaultBlockState())
+
+        source.graph().runSuspended {
+            source.cellAs<VoltageSourceCell>().voltageSource.source.potential = 240.0
+        }
+
+        return@Scene null
+    }
+
     private val DIAMOND_PRESS = Scene(
         "diamond_press",
         listOf(
@@ -2563,6 +2592,7 @@ object ShowcaseScenes {
         COOLING_FAN,
         COOLING_FAN_LIFT,
         SUCTION_COLLECTOR,
+        RF_EXPORTER,
         DIAMOND_PRESS,
         CHAINSAW,
         MINERS_HELMET,

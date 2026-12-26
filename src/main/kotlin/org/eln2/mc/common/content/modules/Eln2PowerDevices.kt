@@ -47,6 +47,11 @@ import org.eln2.mc.common.content.DcToDcConverterSpec
 import org.eln2.mc.common.content.PrimitivePowerConverterBlock
 import org.eln2.mc.common.content.PrimitivePowerConverterBlockEntity
 import org.eln2.mc.common.content.RemoteControlledLoadOptions
+import org.eln2.mc.common.content.RfExporterBlock
+import org.eln2.mc.common.content.RfExporterBlockEntity
+import org.eln2.mc.common.content.RfExporterBlockEntityVisual
+import org.eln2.mc.common.content.RfExporterCell
+import org.eln2.mc.common.content.RfExporterOptions
 import org.eln2.mc.common.content.SuctionCollectorBlock
 import org.eln2.mc.common.content.SuctionCollectorBlockEntity
 import org.eln2.mc.common.content.SuctionCollectorBlockEntityVisual
@@ -110,6 +115,11 @@ object Eln2PowerDevices : ContentModule() {
             TRANSPORTER_BLOCK_ENTITY.get(),
             SimpleBlockEntityVisualizer(::TransporterBlockEntityVisual) { true }
         )
+
+        VisualizerRegistry.setVisualizer(
+            RF_EXPORTER_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::RfExporterBlockEntityVisual) { true }
+        )
     }
 
     override fun registerBlockEntityRenderers(event: EntityRenderersEvent.RegisterRenderers) {
@@ -135,6 +145,11 @@ object Eln2PowerDevices : ContentModule() {
 
         event.registerBlockEntityRenderer(
             TRANSPORTER_BLOCK_ENTITY.get(),
+            DummyBlockEntityRendererProvider()
+        )
+
+        event.registerBlockEntityRenderer(
+            RF_EXPORTER_BLOCK_ENTITY.get(),
             DummyBlockEntityRendererProvider()
         )
     }
@@ -386,6 +401,38 @@ object Eln2PowerDevices : ContentModule() {
 
     val TRANSPORTER_START_SOUND = soundEventVariableRange("transporter.start")
     val TRANSPORTER_RELEASE_SOUND = soundEventVariableRange("transporter.release")
+
+    //#endregion
+
+    //#region RF Exporter
+
+    val RF_EXPORTER_OPTIONS = RfExporterOptions(
+        charge = ChargeableLoadOptions(
+            load = RemoteControlledLoadOptions(
+                ratedPower = Quantity(10.0, KILO * WATT),
+                inputResistance = Quantity(0.05, OHM),
+                inputCapacitance = Quantity(0.01, FARAD),
+                minEquivalentResistance = Quantity(4.0, OHM),
+                breakdownPotential = Quantity(600.0, VOLT)
+            ),
+            capacity = Quantity(20.0, KILO * JOULE),
+            leakage = Quantity(0.0, WATT)
+        ),
+        efficiency = 0.9
+    )
+
+    val RF_EXPORTER_CELL = cellMemoize("rf_exporter") {
+        val electricalMap = directionPoleMapPlanar(Base6Direction3d.Left, Base6Direction3d.Right)
+        val signalMap = monopolarMapPlanar(Base6Direction3d.Back)
+
+        CellFactory {
+            RfExporterCell(it, electricalMap, signalMap, RF_EXPORTER_OPTIONS)
+        }
+    }
+
+    val RF_EXPORTER_BLOCK = blockAndItem("rf_exporter", ::RfExporterBlock).withSelfDrop()
+
+    val RF_EXPORTER_BLOCK_ENTITY = blockEntityOnly("rf_exporter", RF_EXPORTER_BLOCK, ::RfExporterBlockEntity)
 
     //#endregion
 

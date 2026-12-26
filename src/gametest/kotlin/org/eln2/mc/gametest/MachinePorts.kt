@@ -83,6 +83,7 @@ object MachinePorts {
         single("dc_to_dc_converter") { Eln2PowerDevices.PRIMITIVE_DC_TO_DC_CONVERTER_BLOCK.block.get() },
         single("cooling_fan") { Eln2PowerDevices.COOLING_FAN_BLOCK.block.get() },
         single("suction_collector") { Eln2PowerDevices.SUCTION_COLLECTOR_BLOCK.block.get() },
+        single("rf_exporter") { Eln2PowerDevices.RF_EXPORTER_BLOCK.block.get() },
         single("insulated_module") { Eln2Processing.INSULATED_DISTILLATION_MODULE_BLOCK.block.get() },
         single("condenser_module") { Eln2Processing.CONDENSER_DISTILLATION_MODULE_BLOCK.block.get() },
         single("fractionating_base") { Eln2Processing.FRACTIONATING_BASE_BLOCK.block.get() },

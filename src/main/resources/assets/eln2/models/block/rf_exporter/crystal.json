@@ -1,0 +1,21 @@
+{
+	"credit": "Made with modelstudio",
+	"texture_size": [256, 256],
+	"textures": {"0": "eln2:block/rf_exporter/rf_exporter", "particle": "eln2:block/rf_exporter/rf_exporter"},
+	"elements": [
+		{
+			"name": "crystal",
+			"from": [6.85, 6.85, 6.85],
+			"to": [9.15, 9.15, 9.15],
+			"faces": {
+				"north": {"uv": [2.8125, 5.8125, 3.25, 6.25], "texture": "#0"},
+				"south": {"uv": [3.25, 5.8125, 3.6875, 6.25], "texture": "#0"},
+				"west": {"uv": [4.125, 5.8125, 4.5625, 6.25], "texture": "#0"},
+				"east": {"uv": [2.375, 5.8125, 2.8125, 6.25], "texture": "#0"},
+				"up": {"uv": [3.6875, 5.8125, 4.125, 6.25], "texture": "#0"},
+				"down": {"uv": [1.9375, 5.8125, 2.375, 6.25], "texture": "#0"}
+			}
+		}
+	],
+	"display": {"thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "thirdperson_lefthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.4, 0.4, 0.4]}, "firstperson_lefthand": {"rotation": [0, 225, 0], "scale": [0.4, 0.4, 0.4]}, "ground": {"translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]}, "gui": {"rotation": [30, 225, 0], "scale": [0.625, 0.625, 0.625]}, "fixed": {"scale": [0.5, 0.5, 0.5]}}
+}

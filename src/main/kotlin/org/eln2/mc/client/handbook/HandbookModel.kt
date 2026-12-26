@@ -12,6 +12,7 @@ enum class HandbookDomain(private val id: String, val color: Int, val softFill: 
     Fluid("fluid", 0xFF27638C.toInt(), 0xFFEBF2F7.toInt()),
     Signal("signal", 0xFF2F6E5B.toInt(), 0xFFEBF3F0.toInt()),
     Item("items", 0xFF7D5834.toInt(), 0xFFF4EEE7.toInt()),
+    ForgeEnergy("fe", 0xFF8F1F46.toInt(), 0xFFF8EAF0.toInt()),
     Neutral("general", 0xFF4A525A.toInt(), 0xFFEFEFED.toInt());
 
     val label: String get() = HandbookText.translate("domain.$id")

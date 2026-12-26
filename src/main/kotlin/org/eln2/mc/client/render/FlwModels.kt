@@ -487,6 +487,12 @@ object FlwModels {
     val SUCTION_COLLECTOR_BODY = partialBlock("suction_collector/body")
     val SUCTION_COLLECTOR_FAN = partialBlock("suction_collector/fan")
 
+    val RF_EXPORTER_BODY = partialBlock("rf_exporter/body")
+    val RF_EXPORTER_CRYSTAL = partialBlock("rf_exporter/crystal")
+    val RF_EXPORTER_RING = partialBlock("rf_exporter/ring")
+    val RF_EXPORTER_CONDUITS = partialBlock("rf_exporter/conduits")
+    val RF_EXPORTER_GAUGE = partialBlock("rf_exporter/gauge")
+
     val DIAMOND_PRESS_BODY = partialBlock("diamond_press/body")
     val DIAMOND_PRESS_RAM = partialBlock("diamond_press/ram")
     val DIAMOND_PRESS_CAPSULE = partialBlock("diamond_press/capsule")

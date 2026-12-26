@@ -11,6 +11,7 @@ import org.ageseries.libage.data.Temperature
 import org.ageseries.libage.data.WATT
 import org.ageseries.libage.data.classify
 import org.eln2.mc.Eln2Config
+import org.eln2.mc.JOULES_PER_FE
 import org.eln2.mc.LOG
 import org.eln2.mc.client.guns.GunClient
 import org.eln2.mc.common.content.FlywheelOptions
@@ -206,6 +207,11 @@ object HandbookValues {
         "elevator.max_height" to { "${Eln2Kinetic.BUCKET_ELEVATOR_OPTIONS.maxHeight}" },
         "collector.power" to { short(Eln2PowerDevices.SUCTION_COLLECTOR_OPTIONS.load.ratedPower) },
         "collector.reach" to { blocks(Eln2PowerDevices.SUCTION_COLLECTOR_OPTIONS.reach) },
+
+        "rf_exporter.power" to { short(Eln2PowerDevices.RF_EXPORTER_OPTIONS.charge.load.ratedPower) },
+        "rf_exporter.output" to { "${Eln2PowerDevices.RF_EXPORTER_OPTIONS.ratedOutput} FE" },
+        "rf_exporter.efficiency" to { percent(Eln2PowerDevices.RF_EXPORTER_OPTIONS.efficiency) },
+        "rf_exporter.joules_per_fe" to { short(Quantity(JOULES_PER_FE, JOULE)) },
 
         "assembler.power" to { short(Eln2Processing.ASSEMBLER_OPTIONS.load.ratedPower) },
         "assembler.energy_per_product" to { short(Eln2Processing.ASSEMBLER_OPTIONS.energyPerProduct) },

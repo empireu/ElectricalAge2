@@ -239,7 +239,60 @@
         },
         {
           "type": "related",
-          "pages": ["electricity_basics", "protection_and_switching", "crystal_puller"]
+          "pages": ["electricity_basics", "protection_and_switching", "crystal_puller", "rf_exporter"]
+        }
+      ]
+    },
+    {
+      "id": "rf_exporter",
+      "title": "RF Exporter",
+      "summary": "Turns electricity into Redstone Flux, which the machines of many other mods run on.",
+      "icon": "rf_exporter",
+      "items": ["rf_exporter"],
+      "keywords": ["rf", "fe", "redstone", "flux", "forge", "energy", "exporter", "converter", "10kw", "mods"],
+      "blocks": [
+        {
+          "type": "ports",
+          "machine": "rf_exporter",
+          "ports": [
+            { "sides": ["left"], "kind": "power", "text": "Plus" },
+            { "sides": ["right"], "kind": "power", "text": "Minus" },
+            { "sides": ["front"], "kind": "signal", "text": "Limits the power" },
+            { "sides": ["back"], "kind": "fe", "text": "FE comes out" }
+          ]
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Give it `240 V`.",
+            "Put a machine or a cable of another mod at its back. The exporter fills it by itself.",
+            "Read the bar at the front. It is full when the exporter gives all it can."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Redstone Flux (RF) and Forge Energy (FE) are two names for the same thing. The exporter takes only as much power as the other machine uses. The crystal turns faster and glows brighter when more goes through."
+        },
+        {
+          "type": "table",
+          "title": "Ratings",
+          "rows": [
+            ["Power", "{rf_exporter.power}"],
+            ["Output", "{rf_exporter.output}", "For each tick, there are 20 in a second"],
+            ["Efficiency", "{rf_exporter.efficiency}"],
+            ["Energy of 1 FE", "{rf_exporter.joules_per_fe}", "Power cells use the same value"],
+            ["Highest voltage", "{load.max_voltage}"]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "More power",
+          "text": "Use several exporters when one is not enough. Connect them to the same two wires, plus to plus and minus to minus."
+        },
+        {
+          "type": "related",
+          "pages": ["electricity_basics", "batteries_and_converters", "motors_and_alternator"]
         }
       ]
     },
