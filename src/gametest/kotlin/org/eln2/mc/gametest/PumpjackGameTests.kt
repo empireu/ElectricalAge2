@@ -433,4 +433,31 @@ object PumpjackGameTests {
             helper.succeed()
         }
     }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun pumpjackDoesNotDrillThroughProtectedBlocks(helper: GameTestHelper) {
+        helper.placeColumn(Blocks.DIRT, Blocks.STONE, ROCK)
+
+        val pumpjack = helper.placePumpjack()
+
+        pumpjack.addCasings(5)
+
+        helper.withProtectedBlock(WELL_TOP.below()) {
+            pumpjack.work(6)
+        }
+
+        helper.assertBlockPresent(CASING, WELL_TOP)
+        helper.assertBlockPresent(Blocks.STONE, WELL_TOP.below())
+
+        checkThat(pumpjack.casings.getStackInSlot(0).count == 4) {
+            "The pumpjack has ${pumpjack.casings.getStackInSlot(0).count} of 5 casings left after one block"
+        }
+
+        checkThat(pumpjack.well.status == PumpjackWell.Status.Blocked) {
+            "The status over a protected block is ${pumpjack.well.status}"
+        }
+
+        helper.succeed()
+    }
 }

@@ -19,7 +19,10 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.Vec3
+import net.minecraftforge.common.MinecraftForge
 import net.minecraftforge.common.util.FakePlayerFactory
+import net.minecraftforge.event.level.BlockEvent
+import net.minecraftforge.eventbus.api.EventPriority
 import org.eln2.mc.common.blocks.BlockRegistry
 import org.eln2.mc.common.blocks.foundation.CellBlockEntity
 import org.eln2.mc.common.blocks.foundation.MultipartBlockEntity
@@ -31,6 +34,7 @@ import org.eln2.mc.common.parts.foundation.PartWithCell
 import org.eln2.mc.extensions.destroyPart
 import org.eln2.mc.mathematics.FacingDirection
 import java.util.UUID
+import java.util.function.Consumer
 import kotlin.math.abs
 
 const val ARENA = "arena"
@@ -134,6 +138,27 @@ fun GameTestHelper.placeCellBlock(position: BlockPos, block: Block): CellBlockEn
 
     return getBlockEntity(position) as? CellBlockEntity<*>
         ?: gameTestFail("There is no cell at $position")
+}
+
+fun GameTestHelper.withProtectedBlock(position: BlockPos, action: () -> Unit) {
+    val protected = absolutePos(position)
+
+    val protection = Consumer<BlockEvent.BreakEvent> {
+        if (it.pos == protected) {
+            it.isCanceled = true
+        }
+    }
+
+    MinecraftForge.EVENT_BUS.addListener(
+        EventPriority.HIGHEST, false, BlockEvent.BreakEvent::class.java, protection
+    )
+
+    try {
+        action()
+    }
+    finally {
+        MinecraftForge.EVENT_BUS.unregister(protection)
+    }
 }
 
 fun GameTestHelper.placeServerPlayer(position: BlockPos): ServerPlayer {

@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.Containers
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
@@ -46,6 +47,7 @@ import org.eln2.mc.client.render.foundation.BasicKineticPart
 import org.eln2.mc.client.render.foundation.InterpolatedRotation
 import org.eln2.mc.common.blocks.foundation.*
 import org.eln2.mc.common.cells.foundation.*
+import org.eln2.mc.common.containers.AutomationItemHandler
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2Kinetic
 import org.eln2.mc.common.content.modules.Eln2Petroleum
@@ -401,6 +403,7 @@ class PumpjackWell(private val blockEntity: PumpjackBlockEntity) {
     private var isScanned = false
     private var ticksUntilScan = 0
     private var bottom: BlockPos = BlockPos.ZERO
+    private var protectedPosition: BlockPos? = null
     private var remainingOil = 0.0
     private var reservoir = ArrayList<BlockPos>()
 
@@ -474,7 +477,7 @@ class PumpjackWell(private val blockEntity: PumpjackBlockEntity) {
             }
         }
 
-        if (!WellBore.isDrillable(level, bottom)) {
+        if (!WellBore.isDrillable(level, bottom) || bottom == protectedPosition) {
             return Status.Blocked
         }
 
@@ -536,6 +539,12 @@ class PumpjackWell(private val blockEntity: PumpjackBlockEntity) {
         }
 
         if (drillingProgress < 1.0) {
+            return
+        }
+
+        if (!BlockProtection.allowsBreaking(level as ServerLevel, bottom)) {
+            protectedPosition = bottom
+            requestScan()
             return
         }
 
@@ -691,7 +700,7 @@ class PumpjackBlockEntity(pos: BlockPos, state: BlockState) :
 
     private val fluidLazy = LazyOptional.of { DrainOnlyFluidHandler(tank) }
     private val gasLazy = LazyOptional.of { DrainOnlyFluidHandler(gasTank) }
-    private val itemLazy = LazyOptional.of { casings }
+    private val itemLazy = LazyOptional.of { AutomationItemHandler(casings) }
 
     @ClientOnly
     val rotations = Array(ROTATION_COUNT) { BasicKineticPart.RenderStateImpl() }

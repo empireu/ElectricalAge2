@@ -8,6 +8,7 @@ import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.network.chat.Component
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.Containers
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
@@ -35,6 +36,7 @@ import org.eln2.mc.client.render.foundation.InterpolatedRotation
 import org.eln2.mc.client.render.foundation.addScaledParticle
 import org.eln2.mc.common.blocks.foundation.*
 import org.eln2.mc.common.cells.foundation.*
+import org.eln2.mc.common.containers.AutomationItemHandler
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2Petroleum
 import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
@@ -216,6 +218,7 @@ class GasWell(private val blockEntity: GasWellheadBlockEntity) {
     private var isScanned = false
     private var ticksUntilScan = 0
     private var bottom: BlockPos = BlockPos.ZERO
+    private var protectedPosition: BlockPos? = null
     private var releasedGas = 0.0
     private var remainingLevels = 0
     private var reservoir = ArrayList<BlockPos>()
@@ -280,7 +283,7 @@ class GasWell(private val blockEntity: GasWellheadBlockEntity) {
             }
         }
 
-        if (!WellBore.isDrillable(level, bottom)) {
+        if (!WellBore.isDrillable(level, bottom) || bottom == protectedPosition) {
             return Status.Blocked
         }
 
@@ -346,6 +349,12 @@ class GasWell(private val blockEntity: GasWellheadBlockEntity) {
         }
 
         requestScan()
+
+        if (!BlockProtection.allowsBreaking(level as ServerLevel, bottom)) {
+            protectedPosition = bottom
+
+            return
+        }
 
         if (blockEntity.casings.extractItem(0, 1, false).isEmpty) {
             return
@@ -470,7 +479,7 @@ class GasWellheadBlockEntity(pos: BlockPos, state: BlockState) :
     val well = GasWell(this)
 
     private val fluidLazy = LazyOptional.of { DrainOnlyFluidHandler(tank) }
-    private val casingLazy = LazyOptional.of { casings }
+    private val casingLazy = LazyOptional.of { AutomationItemHandler(casings) }
     private var sentState = GasWellheadState.IDLE
 
     @ClientOnly

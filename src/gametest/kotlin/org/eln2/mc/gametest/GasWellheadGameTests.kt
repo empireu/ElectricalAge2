@@ -172,4 +172,28 @@ object GasWellheadGameTests {
             }
             .thenSucceed()
     }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun wellheadDoesNotDrillThroughProtectedBlocks(helper: GameTestHelper) {
+        helper.placeColumn(Blocks.DIRT, Blocks.STONE, ROCK)
+
+        val wellhead = helper.placeWellhead()
+
+        wellhead.addCasings(5)
+
+        helper.withProtectedBlock(WELL_TOP.below()) {
+            wellhead.work(6, PLENTY_OF_WORK)
+        }
+
+        helper.assertBlockPresent(Eln2Petroleum.WELL_CASING.get(), WELL_TOP)
+        helper.assertBlockPresent(Blocks.STONE, WELL_TOP.below())
+
+        checkThat(wellhead.casings.getStackInSlot(0).count == 4) {
+            "The wellhead has ${wellhead.casings.getStackInSlot(0).count} of 5 casings left after one block"
+        }
+
+        wellhead.checkStatus(GasWell.Status.Blocked)
+        helper.succeed()
+    }
 }
