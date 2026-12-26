@@ -2,20 +2,27 @@ package org.eln2.mc.gametest
 
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
+import net.minecraft.world.InteractionHand
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.Blocks
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
 import org.ageseries.libage.data.KILOGRAM
 import org.ageseries.libage.data.Quantity
 import org.eln2.mc.MODID
+import org.eln2.mc.common.cells.foundation.addPre
 import org.eln2.mc.common.content.CoalGradeRegistry
 import org.eln2.mc.common.content.PrimitiveBurnerBlockEntity
 import org.eln2.mc.common.content.PrimitiveBurnerCell
 import org.eln2.mc.common.content.modules.Eln2HeatGenerators
+import java.util.concurrent.atomic.AtomicInteger
 
 @GameTestHolder(MODID)
 @PrefixGameTestTemplate(false)
 object BurnerGameTests {
+    private const val STEP_MILLISECONDS = 8L
+
     private fun GameTestHelper.placeBurner(): PrimitiveBurnerBlockEntity {
         val position = arenaPosition(6, 6)
 
@@ -80,6 +87,48 @@ object BurnerGameTests {
 
                 checkThat(temperature > ambient + 2.0) {
                     "The hull did not warm up, temperature $temperature K, ambient $ambient K"
+                }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 100)
+    @JvmStatic
+    fun coalIsNotAddedInTheMiddleOfASimulationStep(helper: GameTestHelper) {
+        val burner = helper.placeBurner()
+        val cell: PrimitiveBurnerCell = burner.cell
+        val player = helper.makeMockPlayer()
+        val tornSteps = AtomicInteger()
+
+        cell.graph.runSuspended {
+            cell.graph.simulationThreadSubscribers.addPre { _, _ ->
+                val massBefore = cell.totalMass
+
+                Thread.sleep(STEP_MILLISECONDS)
+
+                if (cell.totalMass != massBefore) {
+                    tornSteps.incrementAndGet()
+                }
+            }
+        }
+
+        helper.startSequence()
+            .thenIdle(2)
+            .thenExecuteFor(10) {
+                player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack(Items.COAL, 2))
+                burner.interact(player)
+            }
+            .thenExecute {
+                val mass = burner.coalMass()
+
+                helper.level.removeBlock(burner.blockPos, false)
+
+                checkThat(mass > 0.0) {
+                    "The burner did not take any coal"
+                }
+
+                checkThat(tornSteps.get() == 0) {
+                    "Coal was added in the middle of ${tornSteps.get()} simulation steps"
                 }
             }
             .thenSucceed()

@@ -503,6 +503,17 @@ abstract class BurnerCell(ci: CellCreateInfo, val burnerCellOptions: BurnerCellO
         setChanged()
     }
 
+    @OnServerThread
+    fun tryAddCoal(grade: BurnerSimulation.CoalGrade, amount: Quantity<Mass>) = graph.runSuspended {
+        if (canAddCoal(amount)) {
+            addCoal(grade, amount)
+            true
+        }
+        else {
+            false
+        }
+    }
+
     /**
      * The air inflow rate for the tick.
      * This is only the base value; if an [ignition] is present, more air may be inserted into the simulation.
@@ -887,14 +898,9 @@ class PrimitiveBurnerBlockEntity(pos: BlockPos, state: BlockState) :
                     return InteractionResult.SUCCESS
                 }
 
-                if(!cell.canAddCoal(COAL_ITEM_MASS)) {
+                if(!cell.tryAddCoal(CoalGradeRegistry.DEFAULT, COAL_ITEM_MASS)) {
                     return InteractionResult.FAIL
                 }
-
-                cell.addCoal(
-                    CoalGradeRegistry.DEFAULT,
-                    COAL_ITEM_MASS
-                )
 
                 stack.eln2Consume(player)
                 return InteractionResult.CONSUME
@@ -1711,14 +1717,8 @@ class AdvancedCoalBurnerBlockEntity(pos: BlockPos, state: BlockState) :
         if (cell.canAddCoal(COAL_ITEM_MASS)) {
             val fuelStack = fuelHandler.getStackInSlot(0)
 
-            if (!fuelStack.isEmpty) {
+            if (!fuelStack.isEmpty && cell.tryAddCoal(CoalGradeRegistry.DEFAULT, COAL_ITEM_MASS)) {
                 fuelHandler.extractItem(0, 1, false)
-
-                cell.addCoal(
-                    CoalGradeRegistry.DEFAULT,
-                    COAL_ITEM_MASS
-                )
-
                 setChanged()
             }
         }
