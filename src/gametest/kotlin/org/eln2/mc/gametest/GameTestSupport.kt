@@ -13,6 +13,7 @@ import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
 import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.GameType
 import net.minecraft.world.level.block.Block
@@ -176,6 +177,26 @@ fun GameTestHelper.placeServerPlayer(position: BlockPos): ServerPlayer {
 
 fun ServerPlayer.leave() {
     server.playerList.remove(this)
+}
+
+fun GameTestHelper.clickWithBucket(position: BlockPos, face: Direction): ItemStack {
+    val player = placeServerPlayer(position.above(3))
+    val target = absolutePos(position)
+    val hand = InteractionHand.MAIN_HAND
+
+    try {
+        player.setGameMode(GameType.SURVIVAL)
+        player.setItemInHand(hand, ItemStack(Items.BUCKET))
+
+        player.gameMode.useItemOn(
+            player, level, player.mainHandItem, hand, BlockHitResult(Vec3.atCenterOf(target), face, target, false)
+        )
+
+        return player.mainHandItem.copy()
+    }
+    finally {
+        player.leave()
+    }
 }
 
 fun GameTestHelper.multipartAt(position: BlockPos): MultipartBlockEntity =

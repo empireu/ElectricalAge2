@@ -55,6 +55,7 @@ import org.eln2.mc.common.blocks.foundation.*
 import org.eln2.mc.common.cells.foundation.*
 import org.eln2.mc.common.content.ShaftEndObject
 import org.eln2.mc.common.content.ThermalWireObject
+import org.eln2.mc.common.content.fluid.PlayerFluidHandlerProvider
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.network.serverToClient.BulkPacketHandlerBlockEntity
 import org.eln2.mc.common.network.serverToClient.ClientSidePacketHandlerBuilder
@@ -307,6 +308,7 @@ class StirredReactorBlock : UprightHorizontalDirectionCellBlock<StirredReactorCe
 class StirredReactorBlockEntity(pos: BlockPos, state: BlockState) :
     CellBlockEntity<StirredReactorCell>(pos, state, Eln2Processing.STIRRED_REACTOR_BLOCK_ENTITY.get()),
     BulkPacketHandlerBlockEntity,
+    PlayerFluidHandlerProvider,
     ComponentDisplay
 {
     private val options get() = Eln2Processing.STIRRED_REACTOR_OPTIONS
@@ -325,6 +327,7 @@ class StirredReactorBlockEntity(pos: BlockPos, state: BlockState) :
         private set
 
     val tanks = ReactionTanks(options.tankCapacity, ::isIngredient, ::markChanged)
+    override val playerFluidHandler get() = tanks.playerHandler
     val inventory = ReactionInventory({ recipes(level!!) }, ::markChanged)
     val menuData = ReactionMenuData()
 

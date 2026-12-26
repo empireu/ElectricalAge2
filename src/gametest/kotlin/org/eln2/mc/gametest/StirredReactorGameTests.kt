@@ -1,5 +1,6 @@
 package org.eln2.mc.gametest
 
+import net.minecraft.core.Direction
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.world.item.ItemStack
@@ -120,6 +121,26 @@ object StirredReactorGameTests {
 
         checkThat(reactor.tanks.playerHandler.drain(200, IFluidHandler.FluidAction.EXECUTE).amount == 200) {
             "A bucket can not empty the reactor"
+        }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun bucketTakesTheChargeOutOfTheReactor(helper: GameTestHelper) {
+        val reactor = helper.placeReactor()
+
+        reactor.fill(Eln2ForgeFluids.CREOSOTE.get(), 1500)
+
+        val held = helper.clickWithBucket(POSITION, Direction.NORTH)
+
+        checkThat(held.item == Eln2ForgeFluids.CREOSOTE.bucket.get()) {
+            "The player holds $held after using a bucket on the reactor"
+        }
+
+        checkThat(reactor.tanks.inputs[0].fluidAmount == 500) {
+            "There are ${reactor.tanks.inputs[0].fluidAmount} mB left in the reactor"
         }
 
         helper.succeed()

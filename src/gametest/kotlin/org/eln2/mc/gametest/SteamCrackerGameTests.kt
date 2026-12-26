@@ -92,6 +92,28 @@ object SteamCrackerGameTests {
             .thenSucceed()
     }
 
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun bucketTakesTheFeedOutOfTheCracker(helper: GameTestHelper) {
+        val petroleumGas = Eln2ForgeFluids.PETROLEUM_GAS
+        val cracker = helper.placeCracker()
+
+        helper.port(Direction.NORTH).fill(petroleumGas.get(), 2000)
+
+        val fromPort = helper.clickWithBucket(POSITION, Direction.NORTH)
+        val fromTop = helper.clickWithBucket(POSITION.above(), Direction.EAST)
+
+        checkThat(fromPort.item == petroleumGas.bucket.get() && fromTop.item == petroleumGas.bucket.get()) {
+            "The player holds $fromPort from the feed port and $fromTop from the upper block"
+        }
+
+        checkThat(cracker.tanks.contents.all { it.isEmpty }) {
+            "Something is left in the tanks"
+        }
+
+        helper.succeed()
+    }
+
     @GameTest(template = ARENA, timeoutTicks = 200)
     @JvmStatic
     fun steamCrackerCoolsDownWhileItCracks(helper: GameTestHelper) {

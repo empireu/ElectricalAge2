@@ -16,6 +16,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.item.context.UseOnContext
+import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.RedStoneWireBlock
@@ -219,7 +220,7 @@ abstract class RangedInstrumentCell(
 /**
  * Finds the machine that the [blockEntity] belongs to if it is one of the outer blocks of a multiblock.
  * */
-internal fun findMultiblockRepresentative(level: ServerLevel, blockEntity: BlockEntity): BlockEntity? {
+internal fun findMultiblockRepresentative(level: Level, blockEntity: BlockEntity): BlockEntity? {
     val position = when (blockEntity) {
         is MultiblockDelegateBlockEntity -> blockEntity.representativePos
         is MultiblockDelegateCellBlockEntity<*> -> blockEntity.representativePos

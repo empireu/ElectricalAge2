@@ -43,6 +43,7 @@ import org.eln2.mc.client.render.foundation.addScaledParticle
 import org.eln2.mc.common.blocks.foundation.*
 import org.eln2.mc.common.cells.foundation.*
 import org.eln2.mc.common.content.ThermalWireObject
+import org.eln2.mc.common.content.fluid.PlayerFluidHandlerProvider
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.network.serverToClient.BulkPacketHandlerBlockEntity
 import org.eln2.mc.common.network.serverToClient.ClientSidePacketHandlerBuilder
@@ -210,6 +211,7 @@ class SteamCrackerBlockEntity(pos: BlockPos, state: BlockState) :
     CellBlockEntity<SteamCrackerCell>(pos, state, Eln2Processing.STEAM_CRACKER_BLOCK_ENTITY.get()),
     BigBlockRepresentativeBlockEntity<SteamCrackerBlockEntity>,
     BulkPacketHandlerBlockEntity,
+    PlayerFluidHandlerProvider,
     ComponentDisplay
 {
     override val delegateMap: MultiblockDelegateMap
@@ -231,6 +233,7 @@ class SteamCrackerBlockEntity(pos: BlockPos, state: BlockState) :
         private set
 
     val tanks = ReactionTanks(options.tankCapacity, ::isIngredient, ::markChanged)
+    override val playerFluidHandler get() = tanks.playerHandler
 
     private val feedLazy = LazyOptional.of { tanks.feedHandler }
     private val productLazies = tanks.productHandlers.map { handler -> LazyOptional.of { handler } }
