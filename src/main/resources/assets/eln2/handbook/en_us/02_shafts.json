@@ -67,6 +67,10 @@
           "text": "A **straight joint** passes rotation on from front to back. A **hub joint** also connects to the left, to the right and to the top, so it turns corners and splits a shaft. Every joint loses a little power to friction."
         },
         {
+          "type": "paragraph",
+          "text": "You can put joints on floors, walls and ceilings. Two shafts connect when their ends point at each other. A shaft doesn't bend around the edge of a block, so place a hub joint at the corner."
+        },
+        {
           "type": "subheading",
           "text": "Gearboxes"
         },

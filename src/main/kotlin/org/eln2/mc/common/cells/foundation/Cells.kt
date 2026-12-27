@@ -19,6 +19,8 @@ import org.eln2.mc.common.cells.CellRegistry
 import org.eln2.mc.common.cells.foundation.CellLayer.*
 import org.eln2.mc.common.cells.foundation.SimulationObjectType.*
 import org.eln2.mc.common.grids.GridConnectionCell
+import org.eln2.mc.common.parts.foundation.CellPartConnectionMode
+import org.eln2.mc.common.parts.foundation.getPartConnectionOrNull
 import org.eln2.mc.extensions.*
 import java.util.*
 import java.util.concurrent.*
@@ -414,6 +416,10 @@ abstract class Cell(val locator: Locator, val id: ResourceLocation, val environm
     }
 
     protected open fun defaultKineticConnectionPredicate(remote: Cell) : Boolean {
+        if (getPartConnectionOrNull(locator, remote.locator)?.mode == CellPartConnectionMode.Wrapped) {
+            return false
+        }
+
         return !connectionSizeRejection<SidedKinetic<*>, KineticSize>(this, remote, KineticSize.compatibility) {
             int, dir, b -> int.getKineticSizeOnSide(dir, b)
         }
