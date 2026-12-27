@@ -862,6 +862,11 @@ class PrimitiveBurnerBlock : UprightHorizontalDirectionCellBlock<PrimitiveBurner
 }
 
 class PrimitiveBurnerBlockEntity(pos: BlockPos, state: BlockState) :
+@ServerOnly
+private fun BlockEntity.playIgnitionSound() {
+    level?.playSound(null, blockPos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0f, 1.0f)
+}
+
     CellBlockEntity<PrimitiveBurnerCell>(pos, state, Eln2HeatGenerators.PRIMITIVE_BURNER_BLOCK_ENTITY.get()),
     BulkPacketHandlerBlockEntity,
     InternalMultiThermalBodyTemperatureConsumer,
@@ -890,6 +895,7 @@ class PrimitiveBurnerBlockEntity(pos: BlockPos, state: BlockState) :
                 cell.ignite()
                 stack.takeDurability(player)
 
+                playIgnitionSound()
                 return InteractionResult.CONSUME_PARTIAL
             }
 
@@ -1672,6 +1678,7 @@ class AdvancedCoalBurnerBlockEntity(pos: BlockPos, state: BlockState) :
             cell.ignite()
             stack.takeDurability(player)
 
+            playIgnitionSound()
             return InteractionResult.CONSUME_PARTIAL
         }
 
