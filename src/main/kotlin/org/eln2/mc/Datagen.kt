@@ -132,6 +132,12 @@ class Eln2ItemTagsDatagen(output: PackOutput, lookupProvider: CompletableFuture<
 
             LOG.info("Registered item tag {} for {} ({})", tagKey, item, item.itemID)
         }
+
+        Eln2Tools.METAL_EQUIPMENT.forEach { equipment ->
+            equipment.tags.forEach { (tagKey, item) ->
+                tag(tagKey).add(ForgeRegistries.ITEMS.getResourceKey(item.get()).orElseThrow())
+            }
+        }
     }
 }
 
@@ -3355,6 +3361,31 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             LOG.info("Registered assembly and disassembly recipes for: {}", blockItem.itemID)
         }
 
+        Eln2Tools.METAL_EQUIPMENT.forEach { equipment ->
+            equipment.recipePatterns.forEach { (item, pattern) ->
+                val result = item.get()
+
+                val category = if (item in equipment.tools) {
+                    RecipeCategory.TOOLS
+                }
+                else {
+                    RecipeCategory.COMBAT
+                }
+
+                val builder = ShapedRecipeBuilder.shaped(category, result)
+                    .define('I', equipment.ingot)
+                    .unlockedBy("has_ingot", has(equipment.ingot))
+
+                pattern.forEach(builder::pattern)
+
+                if (pattern.any { 'S' in it }) {
+                    builder.define('S', Tags.Items.RODS_WOODEN)
+                }
+
+                builder.save(pWriter, resource("crafting/${result.itemID.path}"))
+            }
+        }
+
         sequentialForEach(Eln2Ingredients.HOT_INGOTS.itemsForRecipeDatagen, Eln2Ingredients.HOT_PLATES.itemsForRecipeDatagen) { obj ->
             val sourceItem = obj.sourceItemForVanillaHeating?.get() ?: return@sequentialForEach
             val hotItem = obj.info.get()
@@ -3710,6 +3741,19 @@ class Eln2ItemModelProviderDatagen(output: PackOutput, existingFileHelper: Exist
 
                 LOG.info("Registered {} model for {}", name, item.itemID)
             }
+        }
+
+        fun fromOwnTexture(source: Iterable<Supplier<out Item>>, parent: String) {
+            source.forEach { obj ->
+                val path = obj.get().itemID.path
+
+                singleTexture(path, mcLoc("item/$parent"), "layer0", modLoc("item/$path"))
+            }
+        }
+
+        Eln2Tools.METAL_EQUIPMENT.forEach {
+            fromOwnTexture(it.handheldItems, "handheld")
+            fromOwnTexture(it.armor, "generated")
         }
 
         fromBase(Eln2Ingredients.INGOTS.itemsForModelDatagen, "ingot_base", "ingot")

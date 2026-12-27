@@ -81,8 +81,8 @@
       "title": "Bronze and First Steel",
       "summary": "The alloying smelter mixes metals. The crucible furnace makes steel, but wastes half of the iron.",
       "icon": "crucible_furnace",
-      "items": ["alloying_smelter", "crucible_furnace", "steel_ingot", "bronze_ingot"],
-      "keywords": ["alloy", "alloying", "bronze", "solder", "steel", "crucible", "blower", "coke"],
+      "items": ["alloying_smelter", "crucible_furnace", "steel_ingot", "bronze_ingot", "bronze_pickaxe", "steel_pickaxe"],
+      "keywords": ["alloy", "alloying", "tools", "armor", "sword", "pickaxe", "bronze", "solder", "steel", "crucible", "blower", "coke"],
       "blocks": [
         {
           "type": "subheading",
@@ -124,6 +124,14 @@
             ["Full air at", "{crucible.speed}"],
             ["Torque of the blower", "{crucible.torque}"]
           ]
+        },
+        {
+          "type": "subheading",
+          "text": "Tools and armor"
+        },
+        {
+          "type": "paragraph",
+          "text": "Bronze and steel make the same tools and armor as iron, with the same recipes. Bronze is about as good as iron. Steel is halfway between iron and diamond, but it doesn't mine obsidian."
         },
         {
           "type": "paragraph",

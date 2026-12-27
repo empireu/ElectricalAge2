@@ -15,6 +15,7 @@ import net.minecraft.tags.BlockTags
 import net.minecraft.util.RandomSource
 import net.minecraft.world.Difficulty
 import net.minecraft.world.InteractionHand
+import net.minecraft.nbt.CompoundTag
 import net.minecraft.world.entity.ai.attributes.Attributes
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.EquipmentSlot
@@ -56,6 +57,7 @@ import org.eln2.mc.common.content.FlywheelCell
 import org.eln2.mc.common.content.FuelBurnerBlockEntity
 import org.eln2.mc.common.content.HandCrankCell
 import org.eln2.mc.common.content.InstrumentRange
+import org.eln2.mc.common.content.MetalEquipment
 import org.eln2.mc.common.content.MiningRigBlockEntity
 import org.eln2.mc.common.content.NixieDisplayCell
 import org.eln2.mc.common.content.Reservoir
@@ -1933,6 +1935,50 @@ object ShowcaseScenes {
         return@Scene null
     }
 
+    private val METAL_EQUIPMENT = Scene(
+        "metal_equipment",
+        listOf(
+            Shot("front", Vec3(4.5, 1.7, 8.6), Vec3(4.5, 1.0, 4.5), 40),
+            Shot("behind", Vec3(5.8, 1.9, 0.6), Vec3(4.5, 1.0, 4.5), 20)
+        )
+    ) {
+        floor(9, 9)
+
+        fun stand(x: Int, items: List<Item>) {
+            val stand = ArmorStand(EntityType.ARMOR_STAND, level)
+            val position = position(x, 0, 4)
+
+            stand.readAdditionalSaveData(CompoundTag().also { it.putBoolean("ShowArms", true) })
+            stand.moveTo(position.x + 0.5, position.y.toDouble(), position.z + 0.5, 0.0f, 0.0f)
+
+            items.zip(EquipmentSlot.entries).forEach { (item, slot) ->
+                stand.setItemSlot(slot, ItemStack(item))
+            }
+
+            level.addFreshEntity(stand)
+        }
+
+        fun stands(x: Int, equipment: MetalEquipment) {
+            val armor = listOf(equipment.boots, equipment.leggings, equipment.chestplate, equipment.helmet)
+
+            stand(x, (listOf(equipment.pickaxe, equipment.sword) + armor).map { it.get() })
+            stand(x + 1, (listOf(equipment.axe, equipment.shovel) + armor.take(2)).map { it.get() })
+        }
+
+        stands(2, Eln2Tools.BRONZE_EQUIPMENT)
+        stands(5, Eln2Tools.STEEL_EQUIPMENT)
+
+        stand(
+            4,
+            listOf(
+                Items.IRON_PICKAXE, Items.IRON_SWORD,
+                Items.IRON_BOOTS, Items.IRON_LEGGINGS, Items.IRON_CHESTPLATE, Items.IRON_HELMET
+            )
+        )
+
+        return@Scene null
+    }
+
     private val EXOSKELETON = Scene(
         "exoskeleton",
         listOf(
@@ -2588,6 +2634,7 @@ object ShowcaseScenes {
         HARVESTER,
         FRACTIONATION,
         EXOSKELETON,
+        METAL_EQUIPMENT,
         STIRLING_ENGINE,
         COOLING_FAN,
         COOLING_FAN_LIFT,

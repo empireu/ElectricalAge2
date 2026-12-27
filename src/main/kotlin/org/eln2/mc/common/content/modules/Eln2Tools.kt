@@ -4,9 +4,18 @@ package org.eln2.mc.common.content.modules
 
 import net.minecraft.client.gui.screens.MenuScreens
 import net.minecraft.tags.BlockTags
+import net.minecraft.tags.TagKey
+import net.minecraft.world.item.ArmorItem
+import net.minecraft.world.item.AxeItem
+import net.minecraft.world.item.HoeItem
+import net.minecraft.world.item.Item
 import net.minecraft.world.item.Items
+import net.minecraft.world.item.PickaxeItem
+import net.minecraft.world.item.ShovelItem
+import net.minecraft.world.item.SwordItem
 import net.minecraft.world.level.block.Block
 import org.ageseries.libage.data.*
+import org.ageseries.libage.utils.addUnique
 import org.eln2.mc.common.blocks.BlockRegistry.blockAndItem
 import org.eln2.mc.common.containers.ContainerRegistry.menu
 import org.eln2.mc.common.content.CarbideLampOptions
@@ -20,6 +29,10 @@ import org.eln2.mc.common.content.ExoskeletonOptions
 import org.eln2.mc.common.content.FlashlightItem
 import org.eln2.mc.common.content.FlashlightModel
 import org.eln2.mc.common.content.HandbookItem
+import org.eln2.mc.common.content.MetalArmorMaterial
+import org.eln2.mc.common.content.MetalArmorOptions
+import org.eln2.mc.common.content.MetalEquipment
+import org.eln2.mc.common.content.MetalToolOptions
 import org.eln2.mc.common.content.MinersHelmetItem
 import org.eln2.mc.common.content.OxygenTankItem
 import org.eln2.mc.common.content.OxygenTankOptions
@@ -268,6 +281,79 @@ object Eln2Tools : ContentModule() {
         ExoskeletonItem(EXOSKELETON_OPTIONS)
     }
 
+    //#region Metal Equipment
+
+    val METAL_EQUIPMENT = LinkedHashSet<MetalEquipment>()
+
+    private fun metalEquipment(
+        metal: String,
+        ingot: TagKey<Item>,
+        toolOptions: MetalToolOptions,
+        armorOptions: MetalArmorOptions
+    ): MetalEquipment {
+        val tier = toolOptions.createTier(ingot)
+        val armorMaterial = MetalArmorMaterial(metal, ingot, armorOptions)
+
+        val equipment = MetalEquipment(
+            ingot,
+            sword = item("${metal}_sword") { SwordItem(tier, 3, -2.4f, Item.Properties()) },
+            pickaxe = item("${metal}_pickaxe") { PickaxeItem(tier, 1, -2.8f, Item.Properties()) },
+            axe = item("${metal}_axe") {
+                AxeItem(tier, toolOptions.axeDamage - toolOptions.damageBonus, -3.1f, Item.Properties())
+            },
+            shovel = item("${metal}_shovel") { ShovelItem(tier, 1.5f, -3.0f, Item.Properties()) },
+            hoe = item("${metal}_hoe") { HoeItem(tier, -2, -1.0f, Item.Properties()) },
+            helmet = item("${metal}_helmet") {
+                ArmorItem(armorMaterial, ArmorItem.Type.HELMET, Item.Properties())
+            },
+            chestplate = item("${metal}_chestplate") {
+                ArmorItem(armorMaterial, ArmorItem.Type.CHESTPLATE, Item.Properties())
+            },
+            leggings = item("${metal}_leggings") {
+                ArmorItem(armorMaterial, ArmorItem.Type.LEGGINGS, Item.Properties())
+            },
+            boots = item("${metal}_boots") {
+                ArmorItem(armorMaterial, ArmorItem.Type.BOOTS, Item.Properties())
+            }
+        )
+
+        METAL_EQUIPMENT.addUnique(equipment)
+
+        return equipment
+    }
+
+    val BRONZE_EQUIPMENT = metalEquipment(
+        "bronze",
+        Eln2ConventionTags.INGOT_BRONZE,
+        MetalToolOptions(durability = 235, speed = 6.0f, damageBonus = 2.0f, enchantmentValue = 14),
+        MetalArmorOptions(
+            durabilityFactor = 14,
+            helmetDefense = 2,
+            chestplateDefense = 6,
+            leggingsDefense = 5,
+            bootsDefense = 2,
+            toughness = 0.0f,
+            enchantmentValue = 9
+        )
+    )
+
+    val STEEL_EQUIPMENT = metalEquipment(
+        "steel",
+        Eln2ConventionTags.INGOT_STEEL,
+        MetalToolOptions(durability = 900, speed = 7.0f, damageBonus = 2.5f, enchantmentValue = 12),
+        MetalArmorOptions(
+            durabilityFactor = 24,
+            helmetDefense = 3,
+            chestplateDefense = 7,
+            leggingsDefense = 6,
+            bootsDefense = 2,
+            toughness = 1.0f,
+            enchantmentValue = 9
+        )
+    )
+
+    //#endregion
+
     override fun setupScreens() {
         MenuScreens.register(GUN_TABLE_MENU.get(), ::GunTableScreen)
     }
@@ -280,5 +366,9 @@ object Eln2Tools : ContentModule() {
             GUN_TABLE.item,
             EXOSKELETON, DIVING_HELMET, OXYGEN_TANK, MINERS_HELMET
         )
+
+        METAL_EQUIPMENT.forEach {
+            assignCategory(ItemCategory.Gear, *it.items.toTypedArray())
+        }
     }
 }
