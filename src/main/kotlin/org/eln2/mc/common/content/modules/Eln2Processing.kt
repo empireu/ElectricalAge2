@@ -36,7 +36,6 @@ import org.eln2.mc.common.blocks.foundation.Eln2BlockItemWithCraftingRemainder
 import org.eln2.mc.common.cells.CellRegistry.cellImmediate
 import org.eln2.mc.common.cells.CellRegistry.cellMemoize
 import org.eln2.mc.common.cells.foundation.CellFactory
-import org.eln2.mc.common.cells.foundation.CellProvider
 import org.eln2.mc.common.cells.foundation.ElectricalSize
 import org.eln2.mc.common.cells.foundation.ThermalSize
 import org.eln2.mc.common.containers.ContainerRegistry.menu
@@ -89,7 +88,7 @@ object Eln2Processing : ContentModule() {
      * The constructor of the [ProcessingMachineBlock].
      * */
     fun interface ProcessingMachineBlockConstructor<C : ProcessingCell, BE : ProcessingMachineBlockEntity<C>> {
-        fun create(cellProvider: RegistryObject<CellProvider<C>>) : ProcessingMachineBlock<C, BE>
+        fun create(workBox: ProcessingCellRegistryItem<C>) : ProcessingMachineBlock<C, BE>
     }
 
     /**
@@ -168,7 +167,7 @@ object Eln2Processing : ContentModule() {
                      * */
                     Eln2BlockItemWithCraftingRemainder(box.item, block, Item.Properties())
                 },
-                { blockConstructor.create(box.cellProvider) }
+                { blockConstructor.create(box) }
             ).withSelfDrop()
 
         val blockEntity = BlockRegistry.blockEntityOnly(machineName, blockAndItem) { pPos, pState ->

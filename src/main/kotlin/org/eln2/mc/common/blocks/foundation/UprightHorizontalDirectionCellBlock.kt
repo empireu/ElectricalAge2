@@ -33,6 +33,7 @@ import org.eln2.mc.common.cells.CellRegistry
 import org.eln2.mc.common.cells.foundation.*
 import org.eln2.mc.common.containers.dropContents
 import org.eln2.mc.common.grids.*
+import org.eln2.mc.common.parts.foundation.incrementFromForwardUp
 import org.eln2.mc.common.specs.foundation.SpecGeometry
 import org.eln2.mc.Locators
 import org.eln2.mc.extensions.eln2StandardBlockProperties
@@ -164,10 +165,13 @@ abstract class UprightHorizontalDirectionCellBlock<C : Cell>(p : Properties? = n
         /**
          * This is the only data that changes:
          * */
-        builder.put(Locators.CONVENTIONAL_FACING, state.getValue(HorizontalDirectionalBlock.FACING).toHorizontalFacing())
+        val facing = state.getValue(HorizontalDirectionalBlock.FACING).toHorizontalFacing()
+        builder.put(Locators.CONVENTIONAL_FACING, facing)
 
         if (pipelikeMask != Base6Direction3dMask.EMPTY) {
-            builder.put(Locators.PIPELIKE_MASK, pipelikeMask)
+            builder.put(Locators.PIPELIKE_MASK, pipelikeMask.transformed { side ->
+                incrementFromForwardUp(facing, Direction.UP, side)
+            })
         }
     }
 

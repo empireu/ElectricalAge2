@@ -49,6 +49,7 @@ import org.eln2.mc.common.sounds.foundation.SoundInfo
 import org.eln2.mc.common.sounds.foundation.SoundInstanceTickEvent
 import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.integration.ComponentDisplayList
+import org.eln2.mc.mathematics.Base6Direction3dMask
 import org.joml.Quaternionf
 import kotlin.math.PI
 import kotlin.math.abs
@@ -387,6 +388,8 @@ class GasWell(private val blockEntity: GasWellheadBlockEntity) {
 //#region Block
 
 class GasWellheadBlock : UprightHorizontalDirectionCellBlock<GasWellheadCell>() {
+    override val pipelikeMask get() = Base6Direction3dMask.FRONT
+
     override fun getCellProvider() = Eln2Petroleum.GAS_WELLHEAD_CELL.get()
 
     override fun newBlockEntity(pPos: BlockPos, pState: BlockState) = GasWellheadBlockEntity(pPos, pState)

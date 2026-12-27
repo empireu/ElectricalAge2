@@ -63,6 +63,7 @@ import org.eln2.mc.common.sounds.foundation.SoundInfo
 import org.eln2.mc.common.sounds.foundation.SoundInstanceTickEvent
 import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.integration.ComponentDisplayList
+import org.eln2.mc.mathematics.Base6Direction3dMask
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.acos
@@ -604,6 +605,8 @@ class DrainOnlyFluidHandler(private val tank: MultipleFractionalFluidTank) : IFr
 }
 
 class PumpjackBlock : UprightHorizontalDirectionCellBlock<PumpjackCell>() {
+    override val pipelikeMask get() = Base6Direction3dMask.LEFT + Base6Direction3dMask.RIGHT
+
     override fun getCellProvider() = Eln2Petroleum.PUMPJACK_CELL.get()
 
     override fun newBlockEntity(pPos: BlockPos, pState: BlockState) = PumpjackBlockEntity(pPos, pState)

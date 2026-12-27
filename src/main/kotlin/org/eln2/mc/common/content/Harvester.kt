@@ -250,6 +250,8 @@ class HarvesterCell(
 //#region Block
 
 class HarvesterBlock : UprightHorizontalDirectionCellBlock<HarvesterCell>() {
+    override val pipelikeMask get() = Eln2Kinetic.INLINE_SHAFT_MASK
+
     override fun getCellProvider() = Eln2Kinetic.HARVESTER_CELL.get()
 
     override fun newBlockEntity(pPos: BlockPos, pState: BlockState) = HarvesterBlockEntity(pPos, pState)

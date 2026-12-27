@@ -29,14 +29,13 @@ import org.eln2.mc.MODID
 import org.eln2.mc.ServerOnly
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.PartialModelHelper
-import org.eln2.mc.common.cells.foundation.CellProvider
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.recipes.foundation.CATALYST_SLOT
 import org.eln2.mc.common.recipes.foundation.CatalyzedSimpleProcessingRecipe
 import org.eln2.mc.common.recipes.foundation.INPUT_SLOT
 import org.eln2.mc.extensions.transformFacingBlock
 
-class ExtruderBlock<C : ProcessingCell>(cell: RegistryObject<CellProvider<C>>) : ProcessingMachineBlock<C, ExtruderBlockEntity<C>>(cell) {
+class ExtruderBlock<C : ProcessingCell>(workBox: ProcessingCellRegistryItem<C>) : ProcessingMachineBlock<C, ExtruderBlockEntity<C>>(workBox) {
     init {
         registerDefaultState(defaultBlockState().setValue(WITH_DIE, false))
     }

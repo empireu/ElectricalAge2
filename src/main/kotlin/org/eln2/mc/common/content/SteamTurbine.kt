@@ -62,6 +62,7 @@ import org.eln2.mc.common.sounds.foundation.SoundInfo
 import org.eln2.mc.common.sounds.foundation.SoundInstanceTickEvent
 import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.integration.ComponentDisplayList
+import org.eln2.mc.mathematics.Base6Direction3dMask
 import java.util.function.Consumer
 import kotlin.math.abs
 import kotlin.math.floor
@@ -1311,6 +1312,8 @@ class SteamTurbineKineticDelegateBlock(val portLabel: String) : MultiblockDelega
     @Deprecated("Deprecated in Java")
     override fun skipRendering(pState: BlockState, pAdjacentState: BlockState, pDirection: Direction) = true
 
+    override val pipelikeMask get() = Base6Direction3dMask.LEFT + Base6Direction3dMask.RIGHT
+
     override fun getCellProvider() = Eln2SteamTurbine.STEAM_TURBINE_KINETIC_DELEGATE_CELL.get()
 
     override fun newBlockEntity(pPos: BlockPos, pState: BlockState) = SteamTurbineKineticDelegateBlockEntity(pPos, pState).also { it.portLabel = portLabel }
@@ -1327,6 +1330,7 @@ class SteamTurbineKineticDelegateBlock(val portLabel: String) : MultiblockDelega
 
         planarCellScan(level, cell, facing.clockWise, results::add)
         planarCellScan(level, cell, facing.counterClockWise, results::add)
+        pipelikeCellScan(level, cell, results::add)
 
         results.add(CellAndContainerHandle.captureInScope(representative.cell))
     }

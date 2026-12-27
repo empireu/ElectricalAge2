@@ -77,6 +77,7 @@ import org.eln2.mc.extensions.saveNbt
 import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.integration.ComponentDisplayList
 import org.eln2.mc.mathematics.Base6Direction3d
+import org.eln2.mc.mathematics.Base6Direction3dMask
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.PI
 import kotlin.math.abs
@@ -411,6 +412,8 @@ open class ConveyorBeltBlock : UprightHorizontalDirectionCellBlock<ConveyorBeltC
         @Suppress("LeakingThis")
         registerDefaultState(defaultBlockState().setValue(FRONT_END, true).setValue(BACK_END, true))
     }
+
+    override val pipelikeMask get() = Base6Direction3dMask.LEFT + Base6Direction3dMask.RIGHT
 
     override fun getCellProvider() = Eln2Kinetic.CONVEYOR_BELT_CELL.get()
 

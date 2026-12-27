@@ -333,6 +333,8 @@ class WaterWheelBlock : UprightHorizontalDirectionCellBlock<WaterWheelCell>(
         .mapColor(MapColor.WOOD)
         .sound(SoundType.WOOD)
 ) {
+    override val pipelikeMask get() = Eln2Kinetic.INLINE_SHAFT_MASK
+
     override fun getCellProvider() = Eln2Kinetic.WATER_WHEEL_CELL.get()
 
     override fun newBlockEntity(pPos: BlockPos, pState: BlockState) = WaterWheelBlockEntity(pPos, pState)

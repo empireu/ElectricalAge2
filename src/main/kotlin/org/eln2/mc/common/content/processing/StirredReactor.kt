@@ -68,6 +68,7 @@ import org.eln2.mc.extensions.constructMenuHelper2
 import org.eln2.mc.extensions.eln2StandardBlockProperties
 import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.integration.ComponentDisplayList
+import org.eln2.mc.mathematics.Base6Direction3dMask
 import org.joml.Quaternionf
 import kotlin.math.abs
 
@@ -228,6 +229,8 @@ class StirredReactorCell(
 class StirredReactorBlock : UprightHorizontalDirectionCellBlock<StirredReactorCell>(
     eln2StandardBlockProperties().noOcclusion()
 ) {
+    override val pipelikeMask get() = Base6Direction3dMask.FRONT
+
     override fun getCellProvider() = Eln2Processing.STIRRED_REACTOR_CELL.get()
 
     override fun newBlockEntity(pPos: BlockPos, pState: BlockState) = StirredReactorBlockEntity(pPos, pState)

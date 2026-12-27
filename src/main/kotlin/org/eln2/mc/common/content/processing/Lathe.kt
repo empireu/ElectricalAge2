@@ -35,7 +35,6 @@ import org.eln2.mc.client.render.FlwMaterials
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.PartialModelHelper
 import org.eln2.mc.client.render.foundation.addScaledParticle
-import org.eln2.mc.common.cells.foundation.CellProvider
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.recipes.foundation.CATALYST_SLOT
 import org.eln2.mc.common.recipes.foundation.CatalyzedSimpleProcessingRecipe
@@ -61,8 +60,8 @@ class CuttingToolItem(val speed: Double) : Item(Properties().stacksTo(1)) {
     }
 }
 
-class LatheBlock<C : ProcessingCell>(cell: RegistryObject<CellProvider<C>>) :
-    ProcessingMachineBlock<C, LatheBlockEntity<C>>(cell) {
+class LatheBlock<C : ProcessingCell>(workBox: ProcessingCellRegistryItem<C>) :
+    ProcessingMachineBlock<C, LatheBlockEntity<C>>(workBox) {
     init {
         registerDefaultState(defaultBlockState().setValue(HAS_TOOL, false).setValue(HAS_WORK, false))
     }

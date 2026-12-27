@@ -58,6 +58,7 @@ import org.eln2.mc.common.network.serverToClient.sendBulkPacket
 import org.eln2.mc.extensions.*
 import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.integration.ComponentDisplayList
+import org.eln2.mc.mathematics.Base6Direction3dMask
 import org.eln2.mc.mixin.AccessorServerGamePacketListener
 import kotlin.math.PI
 import kotlin.math.abs
@@ -349,6 +350,8 @@ class CoolingFanBlock : FanBlock<CoolingFanCell>(Eln2PowerDevices.COOLING_FAN_OP
 }
 
 class KineticCoolingFanBlock : FanBlock<KineticCoolingFanCell>(Eln2PowerDevices.KINETIC_COOLING_FAN_OPTIONS.stream) {
+    override val pipelikeMask get() = Base6Direction3dMask.LEFT + Base6Direction3dMask.RIGHT
+
     override fun getCellProvider() = Eln2PowerDevices.KINETIC_COOLING_FAN_CELL.get()
 
     override fun newBlockEntity(pPos: BlockPos, pState: BlockState) = KineticCoolingFanBlockEntity(pPos, pState)

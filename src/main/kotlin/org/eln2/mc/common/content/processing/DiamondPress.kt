@@ -61,6 +61,7 @@ import org.eln2.mc.common.network.serverToClient.ClientSidePacketHandlerBuilder
 import org.eln2.mc.common.network.serverToClient.sendBulkPacket
 import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.integration.ComponentDisplayList
+import org.eln2.mc.mathematics.Base6Direction3dMask
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.min
@@ -326,6 +327,8 @@ class DiamondPressItemHandler(private val inventory: DiamondPressInventory) : II
 }
 
 class DiamondPressBlock : UprightHorizontalDirectionCellBlock<DiamondPressCell>() {
+    override val pipelikeMask get() = Base6Direction3dMask.FRONT
+
     override fun getCellProvider() = Eln2Processing.DIAMOND_PRESS_CELL.get()
 
     override fun newBlockEntity(pPos: BlockPos, pState: BlockState) = DiamondPressBlockEntity(pPos, pState)

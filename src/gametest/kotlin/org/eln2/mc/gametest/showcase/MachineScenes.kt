@@ -6,6 +6,7 @@ import net.minecraft.world.InteractionHand
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.BlockHitResult
@@ -273,5 +274,43 @@ object MachineScenes {
         }
     }
 
-    val ALL = PORTS + REMADE + REMADE_PROCESSING + FITTINGS + HANGING_CONDUITS
+    private val WALL_SHAFTS = Scene(
+        "wall_shafts",
+        listOf(
+            Shot("fan", Vec3(5.2, 1.9, 7.2), Vec3(4.0, 0.5, 4.5), 40),
+            Shot("crusher", Vec3(9.2, 1.9, 7.2), Vec3(8.0, 0.5, 4.5), 10),
+            Shot("edge", Vec3(14.6, 2.6, 7.4), Vec3(13.0, 0.9, 4.5), 10),
+            Shot("corner", Vec3(19.6, 3.0, 7.4), Vec3(18.0, 1.1, 4.5), 10)
+        )
+    ) {
+        floor(22, 12)
+
+        val hubJoint = Eln2Kinetic.PRIMITIVE_STANDARD_IRON_HUB_JOINT.partInfo
+
+        fun glass(x: Int, y: Int, z: Int) {
+            level.setBlockAndUpdate(position(x, y, z), Blocks.GLASS.defaultBlockState())
+        }
+
+        glass(4, 0, 3)
+        cellBlock(3, 0, 4, Eln2PowerDevices.KINETIC_COOLING_FAN_BLOCK.block.get().defaultBlockState())
+        part(4, 4, hubJoint, face = Direction.SOUTH)
+
+        glass(8, 0, 3)
+        cellBlock(7, 0, 4, Eln2Processing.CRUSHER_PRIMITIVE_KINETIC.blockAndItem.block.get().defaultBlockState())
+        part(8, 4, hubJoint, face = Direction.SOUTH)
+
+        glass(12, 0, 4)
+        part(12, 4, hubJoint, y = 1)
+        part(13, 4, hubJoint, face = Direction.EAST)
+
+        glass(17, 0, 4)
+        glass(18, 1, 3)
+        part(17, 4, hubJoint, y = 1)
+        part(18, 4, hubJoint, face = Direction.EAST)
+        part(18, 4, hubJoint, y = 1, face = Direction.SOUTH)
+
+        return@Scene {}
+    }
+
+    val ALL = PORTS + REMADE + REMADE_PROCESSING + FITTINGS + HANGING_CONDUITS + WALL_SHAFTS
 }

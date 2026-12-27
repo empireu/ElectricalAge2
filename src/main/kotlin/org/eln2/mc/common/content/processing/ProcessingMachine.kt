@@ -84,6 +84,7 @@ import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.integration.ComponentDisplayList
 import org.eln2.mc.mathematics.Axis3d
 import org.eln2.mc.mathematics.Base6Direction3d
+import org.eln2.mc.mathematics.Base6Direction3dMask
 import java.util.function.Consumer
 import java.util.function.Supplier
 import kotlin.math.abs
@@ -623,8 +624,13 @@ class MotorProcessingCell private constructor(ci: CellCreateInfo, val options: M
 /**
  * @param C The work box cell, which abstracts away as a [ProcessingCell].
  * */
-abstract class ProcessingMachineBlock<C : ProcessingCell, BE : ProcessingMachineBlockEntity<C>>(val cell: RegistryObject<CellProvider<C>>) : UprightHorizontalDirectionCellBlock<C>() {
-    override fun getCellProvider() = cell.get()
+abstract class ProcessingMachineBlock<C : ProcessingCell, BE : ProcessingMachineBlockEntity<C>>(val workBox: ProcessingCellRegistryItem<C>) : UprightHorizontalDirectionCellBlock<C>() {
+    override val pipelikeMask get() = when (workBox.boxType) {
+        ProcessingCellType.Kinetic -> Base6Direction3dMask.LEFT + Base6Direction3dMask.RIGHT
+        ProcessingCellType.Electrical -> Base6Direction3dMask.EMPTY
+    }
+
+    override fun getCellProvider() = workBox.cellProvider.get()
 
     abstract fun getTitle() : Component
 

@@ -23,7 +23,6 @@ import org.eln2.mc.ClientOnly
 import org.eln2.mc.MODID
 import org.eln2.mc.ServerOnly
 import org.eln2.mc.client.screens.ProgressSupplierMenu
-import org.eln2.mc.common.cells.foundation.CellProvider
 import org.eln2.mc.common.containers.ContainerHelper
 import org.eln2.mc.common.containers.ProgressContainerData
 import org.eln2.mc.common.containers.SlotItemHandlerWithPlacePredicate
@@ -39,10 +38,10 @@ import org.joml.Vector3f
 import kotlin.math.ceil
 
 class CrusherBlock<C : ProcessingCell>(
-    cell: RegistryObject<CellProvider<C>>,
+    workBox: ProcessingCellRegistryItem<C>,
     val power: Quantity<Power>, val speed: Double, val tier: Int,
     val thermalCoefficient: Double
-) : ProcessingMachineBlock<C, CrusherBlockEntity<C>>(cell) {
+) : ProcessingMachineBlock<C, CrusherBlockEntity<C>>(workBox) {
     override fun getTitle(): Component = Component.translatable("menu.$MODID.crusher")
 
     override fun createMenu(pBlockEntity: CrusherBlockEntity<C>, pContainerId: Int, pPlayerInventory: Inventory) = CrusherMenu(pBlockEntity, pContainerId, pPlayerInventory)

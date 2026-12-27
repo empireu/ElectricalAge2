@@ -19,7 +19,6 @@ import org.eln2.mc.ClientOnly
 import org.eln2.mc.client.screens.ProgressSupplierMenu
 import org.eln2.mc.MODID
 import org.eln2.mc.ServerOnly
-import org.eln2.mc.common.cells.foundation.CellProvider
 import org.eln2.mc.common.containers.ContainerHelper
 import org.eln2.mc.common.containers.ProgressContainerData
 import org.eln2.mc.common.containers.SlotItemHandlerWithPlacePredicate
@@ -32,9 +31,9 @@ import org.eln2.mc.extensions.eln2StillValid
 import org.eln2.mc.extensions.recipeExists
 
 class VacuumSealingBlock<C : ProcessingCell>(
-    cell: RegistryObject<CellProvider<C>>,
+    workBox: ProcessingCellRegistryItem<C>,
     val power: Quantity<Power>, val speed: Double, val tier: Int
-) : ProcessingMachineBlock<C, VacuumSealingBlockEntity<C>>(cell) {
+) : ProcessingMachineBlock<C, VacuumSealingBlockEntity<C>>(workBox) {
     override fun getTitle(): Component = Component.translatable("menu.$MODID.vacuum_sealing")
 
     override fun createMenu(pBlockEntity: VacuumSealingBlockEntity<C>, pContainerId: Int, pPlayerInventory: Inventory) = VacuumSealingMenu(pBlockEntity, pContainerId, pPlayerInventory)

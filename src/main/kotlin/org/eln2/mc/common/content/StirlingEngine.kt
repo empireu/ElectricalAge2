@@ -47,6 +47,7 @@ import org.eln2.mc.common.sounds.foundation.SoundInfo
 import org.eln2.mc.common.sounds.foundation.SoundInstanceTickEvent
 import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.integration.ComponentDisplayList
+import org.eln2.mc.mathematics.Base6Direction3dMask
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.max
@@ -208,6 +209,8 @@ class StirlingHeaterReplicator(
 }
 
 class StirlingEngineBlock : UprightHorizontalDirectionCellBlock<StirlingEngineCell>() {
+    override val pipelikeMask get() = Base6Direction3dMask.FRONT
+
     override fun getCellProvider() = Eln2Kinetic.STIRLING_ENGINE_CELL.get()
 
     override fun newBlockEntity(pPos: BlockPos, pState: BlockState) = StirlingEngineBlockEntity(pPos, pState)

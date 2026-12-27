@@ -53,6 +53,7 @@ import org.eln2.mc.common.sounds.foundation.SoundInstanceTickEvent
 import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.integration.ComponentDisplayList
 import org.eln2.mc.mathematics.Base6Direction3d
+import org.eln2.mc.mathematics.Base6Direction3dMask
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.max
@@ -421,6 +422,8 @@ data class DieselCombustionState(val load: Double, val soot: Double) {
 //#region Block
 
 class DieselEngineBlock : UprightHorizontalDirectionCellBlock<DieselEngineCell>() {
+    override val pipelikeMask get() = Base6Direction3dMask.BACK
+
     override fun getCellProvider() = Eln2Petroleum.DIESEL_ENGINE_CELL.get()
 
     override fun newBlockEntity(pPos: BlockPos, pState: BlockState) = DieselEngineBlockEntity(pPos, pState)

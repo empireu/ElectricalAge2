@@ -73,6 +73,7 @@ import org.eln2.mc.extensions.constructMenuHelper2
 import org.eln2.mc.extensions.eln2StandardBlockProperties
 import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.integration.ComponentDisplayList
+import org.eln2.mc.mathematics.Base6Direction3dMask
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.pow
@@ -233,6 +234,8 @@ class CrucibleFurnaceBlock : UprightHorizontalDirectionCellBlock<CrucibleFurnace
         super.createBlockStateDefinition(pBuilder)
         pBuilder.add(BlockStateProperties.LIT)
     }
+
+    override val pipelikeMask get() = Base6Direction3dMask.FRONT
 
     override fun getCellProvider() = Eln2Processing.CRUCIBLE_FURNACE_CELL.get()
 

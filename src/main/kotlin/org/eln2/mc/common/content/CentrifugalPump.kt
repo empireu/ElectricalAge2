@@ -58,6 +58,7 @@ import org.eln2.mc.common.sounds.foundation.SoundInfo
 import org.eln2.mc.common.sounds.foundation.SoundInstanceTickEvent
 import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.integration.ComponentDisplayList
+import org.eln2.mc.mathematics.Base6Direction3dMask
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.min
@@ -501,6 +502,8 @@ class PumpIntake(private val blockEntity: CentrifugalPumpBlockEntity) {
 //#region Block
 
 class CentrifugalPumpBlock : UprightHorizontalDirectionCellBlock<CentrifugalPumpCell>() {
+    override val pipelikeMask get() = Base6Direction3dMask.FRONT
+
     override fun getCellProvider() = Eln2Kinetic.CENTRIFUGAL_PUMP_CELL.get()
 
     override fun newBlockEntity(pPos: BlockPos, pState: BlockState) = CentrifugalPumpBlockEntity(pPos, pState)

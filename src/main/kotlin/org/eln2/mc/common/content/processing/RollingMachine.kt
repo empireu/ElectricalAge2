@@ -18,7 +18,6 @@ import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.Shapes
 import net.minecraft.world.phys.shapes.VoxelShape
 import net.minecraftforge.items.ItemStackHandler
-import net.minecraftforge.registries.RegistryObject
 import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.data.WATT
 import org.ageseries.libage.mathematics.geometry.Vector3d
@@ -26,7 +25,6 @@ import org.eln2.mc.ClientOnly
 import org.eln2.mc.MODID
 import org.eln2.mc.ServerOnly
 import org.eln2.mc.client.screens.ProgressSupplierMenu
-import org.eln2.mc.common.cells.foundation.CellProvider
 import org.eln2.mc.common.containers.ContainerHelper
 import org.eln2.mc.common.containers.ProgressContainerData
 import org.eln2.mc.common.containers.SlotItemHandlerWithPlacePredicate
@@ -38,7 +36,7 @@ import org.eln2.mc.common.recipes.foundation.OUTPUT_SLOT
 import org.eln2.mc.extensions.eln2StillValid
 import org.eln2.mc.extensions.recipeExists
 
-class RollingMachineBlock<C : ProcessingCell>(cell: RegistryObject<CellProvider<C>>) : ProcessingMachineBlock<C, RollingMachineBlockEntity<C>>(cell) {
+class RollingMachineBlock<C : ProcessingCell>(workBox: ProcessingCellRegistryItem<C>) : ProcessingMachineBlock<C, RollingMachineBlockEntity<C>>(workBox) {
     companion object {
         private val size = Vector3d(16.0, 11.0, 16.0) / 32.0
 
