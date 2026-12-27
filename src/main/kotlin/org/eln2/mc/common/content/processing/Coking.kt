@@ -197,7 +197,11 @@ class CokingRecipe(
     }
 }
 
-class CokeOvenDelegateBlock(initialShapes: List<AABB>, val capabilityMaskLocal: Base6Direction3dMask) : MultiblockDelegateBlockWithCustomCollider(initialShapes = initialShapes) {
+class CokeOvenDelegateBlock(
+    initialShapes: List<AABB>,
+    val capabilityMaskLocal: Base6Direction3dMask,
+    val fluidMaskLocal: Base6Direction3dMask
+) : MultiblockDelegateBlockWithCustomCollider(initialShapes = initialShapes) {
     override fun newBlockEntity(pPos: BlockPos, pState: BlockState) = CokeOvenDelegateBlockEntity(pPos, pState)
 
     @Suppress("OVERRIDE_DEPRECATION", "DEPRECATION")
@@ -217,9 +221,19 @@ class CokeOvenDelegateBlockEntity(pPos: BlockPos, pBlockState: BlockState) : Mul
     override fun <T> getCapability(cap: Capability<T>, side: Direction?): LazyOptional<T> {
         if(side != null) {
             val sideLocal = MultiblockTransformations.rot(blockState.getValue(HorizontalDirectionalBlock.FACING))
+                .inverse()
                 .rotate(side)
 
-            if(!(blockState.block as CokeOvenDelegateBlock).capabilityMaskLocal.has(sideLocal)) {
+            val block = blockState.block as CokeOvenDelegateBlock
+
+            val mask = if (cap == ForgeCapabilities.FLUID_HANDLER) {
+                block.fluidMaskLocal
+            }
+            else {
+                block.capabilityMaskLocal
+            }
+
+            if(!mask.has(sideLocal)) {
                 /**
                  * Rejects the capability on that side:
                  * */
@@ -573,7 +587,12 @@ class CokeOvenMainBlockEntity(pPos: BlockPos, pState: BlockState) :
         }
 
         if (cap == ForgeCapabilities.FLUID_HANDLER) {
-            return fluidHandlerLazy.cast()
+            return if (side == null) {
+                fluidHandlerLazy.cast()
+            }
+            else {
+                LazyOptional.empty()
+            }
         }
 
         return super.getCapability(cap, side)

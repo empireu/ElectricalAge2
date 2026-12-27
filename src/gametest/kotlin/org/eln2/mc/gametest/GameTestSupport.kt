@@ -114,7 +114,10 @@ fun GameTestHelper.placePart(
     facing: FacingDirection = FacingDirection.NORTH
 ) = placePart(arenaPosition(x, z), partItem, Direction.UP, facing)
 
-fun GameTestHelper.placeBigBlockFacingNorth(position: BlockPos, item: Item) {
+fun GameTestHelper.placeBigBlockFacingNorth(position: BlockPos, item: Item) =
+    placeBigBlock(position, item, Direction.NORTH)
+
+fun GameTestHelper.placeBigBlock(position: BlockPos, item: Item, facing: Direction) {
     val absolute = absolutePos(position)
     val floor = absolute.below()
     val player = FakePlayerFactory.getMinecraft(level)
@@ -123,7 +126,7 @@ fun GameTestHelper.placeBigBlockFacingNorth(position: BlockPos, item: Item) {
         setBlock(position.below(), Blocks.STONE)
     }
 
-    player.moveTo(absolute.x + 0.5, absolute.y + 4.0, absolute.z + 0.5, 180.0f, 90.0f)
+    player.moveTo(absolute.x + 0.5, absolute.y + 4.0, absolute.z + 0.5, facing.toYRot(), 90.0f)
     player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack(item))
 
     val hit = BlockHitResult(Vec3.atCenterOf(floor).add(0.0, 0.5, 0.0), Direction.UP, floor, false)

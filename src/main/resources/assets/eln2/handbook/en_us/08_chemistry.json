@@ -18,7 +18,15 @@
         {
           "type": "model",
           "id": "coke_oven",
-          "caption": "Gas collects at the top of the oven."
+          "caption": "The oven from behind. Pipes connect only to the two flanges."
+        },
+        {
+          "type": "ports",
+          "machine": "coke_oven",
+          "ports": [
+            { "sides": ["back"], "kind": "fluid", "text": "Gas comes out at both flanges" },
+            { "sides": ["front", "back", "bottom"], "kind": "items", "text": "Items go in and out" }
+          ]
         },
         {
           "type": "table",
@@ -39,8 +47,8 @@
         {
           "type": "callout",
           "kind": "caution",
-          "title": "The gas has to go somewhere",
-          "text": "The oven stops when it is full of gas. Put a pipe on the front or the back, near the top."
+          "title": "Lead the gas away",
+          "text": "The oven also works without a pipe, but when it is full, new gas escapes and is lost."
         },
         {
           "type": "subheading",

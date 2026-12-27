@@ -501,11 +501,17 @@ object Eln2Processing : ContentModule() {
     }
 
     val COKE_OVEN_DELEGATE_MAP = defineDelegateMap("coke_oven") {
-        fun specialDelegate(minX: Double, minY: Double, minZ: Double, maxX: Double, maxY: Double, maxZ: Double, mask: Base6Direction3dMask) =
+        fun specialDelegate(
+            minX: Double, minY: Double, minZ: Double,
+            maxX: Double, maxY: Double, maxZ: Double,
+            mask: Base6Direction3dMask,
+            fluidMask: Base6Direction3dMask = Base6Direction3dMask.EMPTY
+        ) =
             blockOnly("${getDelegateId()}_io") {
                 CokeOvenDelegateBlock(
                     listOf(AABB(minX, minY, minZ, maxX, maxY, maxZ)),
-                    mask
+                    mask,
+                    fluidMask
                 )
             }
 
@@ -524,7 +530,8 @@ object Eln2Processing : ContentModule() {
         val bottomCenter = specialDelegate(
             0.0, 0.0, 0.0,
             1.0, 1.0, 1.0,
-            Base6Direction3d.Down + Base6Direction3d.Back + Base6Direction3d.Front
+            Base6Direction3d.Down + Base6Direction3d.Back + Base6Direction3d.Front,
+            Base6Direction3dMask.FRONT
         )
 
         val top = specialDelegate(
@@ -536,7 +543,8 @@ object Eln2Processing : ContentModule() {
         val topBack = specialDelegate(
             0.0, 0.0, 0.0,
             1.0, 1.0 - 4.0 / 16.0, 1.0,
-            Base6Direction3d.Back + Base6Direction3d.Front
+            Base6Direction3d.Back + Base6Direction3d.Front,
+            Base6Direction3dMask.FRONT
         )
 
         val leftTop = specialDelegate(

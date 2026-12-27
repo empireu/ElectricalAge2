@@ -792,6 +792,14 @@ object Handbook3DScenes {
                 parts = listOf(
                     partial({ FlwModels.COKING_OVEN })
                 ),
+                callouts = listOf(
+                    HandbookPortCallout(
+                        0.5f, 1.5f, 2.0f, HandbookDomain.Fluid, "Gas out", "Pipe to a condenser module", FACE_FRONT
+                    ),
+                    HandbookPortCallout(
+                        0.5f, 0.5f, 2.0f, HandbookDomain.Fluid, "Gas out", "Same gas as above", FACE_FRONT
+                    )
+                ),
                 defaultYaw = -36.0f,
                 defaultPitch = 24.0f,
                 height = 148
