@@ -5,6 +5,7 @@ import net.minecraft.core.Direction
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.world.InteractionHand
+import net.minecraft.world.InteractionResult
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.context.UseOnContext
@@ -24,10 +25,12 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate
 import org.ageseries.libage.data.OptionalDouble
 import org.eln2.mc.MODID
 import org.eln2.mc.common.content.fluid.ChemicalBottleItem
+import org.eln2.mc.common.content.fluid.FluidPipeBlock
 import org.eln2.mc.common.content.fluid.FluidPipeBlockEntity
 import org.eln2.mc.common.content.fluid.FluidPipeBlockEntity.ModuleType
 import org.eln2.mc.common.content.fluid.FluidPipeNetwork
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
+import org.eln2.mc.common.content.modules.Eln2Tools
 import org.eln2.mc.common.content.processing.ReactionTanks
 import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
 import org.eln2.mc.common.fluids.foundation.IFractionalFluidHandler
@@ -147,6 +150,91 @@ object FluidPipeGameTests {
 
                 checkThat(helper.pipeAt(3).network.pipes.size == 3) {
                     "Expected 3 pipes in the merged network, got ${helper.pipeAt(3).network.pipes.size}"
+                }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun placedPipesOnlyConnectToTheClickedBlock(helper: GameTestHelper) {
+        val player = helper.placeServerPlayer(arenaPosition(9, 9))
+
+        fun placeAgainst(position: BlockPos, face: Direction) {
+            val target = helper.absolutePos(position)
+            val hit = BlockHitResult(Vec3.atCenterOf(target).relative(face, 0.2), face, target, false)
+
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack(Eln2ForgeFluids.FLUID_PIPE_BLOCK.item.get()))
+            player.gameMode.useItemOn(player, helper.level, player.mainHandItem, InteractionHand.MAIN_HAND, hit)
+        }
+
+        fun wrench(x: Int, z: Int, face: Direction, distance: Double): InteractionResult {
+            val target = helper.absolutePos(arenaPosition(x, z))
+            val clicked = Vec3.atCenterOf(target).relative(face, distance)
+            val hit = BlockHitResult(clicked, Direction.UP, target, false)
+
+            player.moveTo(clicked.x, clicked.y + 1.5 - player.eyeHeight, clicked.z, 0.0f, 90.0f)
+
+            return helper.pipeAt(x, z).applyWrench(
+                Eln2Tools.WRENCH.get(), UseOnContext(player, InteractionHand.MAIN_HAND, hit)
+            )
+        }
+
+        helper.placePipes(3, 3)
+        helper.setBlock(arenaPosition(4, 7), Blocks.STONE)
+
+        helper.startSequence()
+            .thenExecuteAfter(SETTLE_TICKS) {
+                placeAgainst(arenaPosition(3, 6), Direction.EAST)
+                placeAgainst(arenaPosition(4, 6), Direction.EAST)
+                placeAgainst(arenaPosition(4, 7), Direction.EAST)
+            }
+            .thenExecuteAfter(SETTLE_TICKS) {
+                val network = helper.pipeAt(3).network
+
+                checkThat(helper.pipeAt(4).network === network && helper.pipeAt(5).network === network) {
+                    "Pipes that are placed against each other should connect"
+                }
+
+                checkThat(helper.pipeAt(5, 7).network !== network) {
+                    "The pipe connects to a pipe that was not clicked"
+                }
+
+                val masks = listOf(3, 4, 5).map { FluidPipeBlock.getMask(helper.pipeAt(it).blockState).value }
+                val expected = listOf(
+                    listOf(Direction.EAST), listOf(Direction.WEST, Direction.EAST), listOf(Direction.WEST)
+                ).map { sides -> Base6Direction3dMask.of(*sides.toTypedArray()).value }
+
+                checkThat(masks == expected) {
+                    "The pipes show the arms $masks instead of $expected"
+                }
+
+                val result = wrench(4, 6, Direction.WEST, 0.3)
+
+                checkThat(result.consumesAction()) {
+                    "The wrench does not close the connection"
+                }
+
+                checkThat(helper.pipeAt(3).network !== helper.pipeAt(4).network) {
+                    "The pipes are still connected after using the wrench"
+                }
+
+                checkThat(!helper.pipeAt(3).whitelist.has(Direction.EAST)) {
+                    "The wrench only closed one of the two pipes"
+                }
+            }
+            .thenExecuteAfter(SETTLE_TICKS) {
+                val pipe = helper.pipeAt(5, 7)
+                val target = pipe.blockPos
+                val clicked = Vec3.atCenterOf(target)
+                val hit = BlockHitResult(clicked, Direction.NORTH, target, false)
+
+                player.moveTo(clicked.x, clicked.y + 1.5 - player.eyeHeight, clicked.z, 0.0f, 90.0f)
+                pipe.applyWrench(Eln2Tools.WRENCH.get(), UseOnContext(player, InteractionHand.MAIN_HAND, hit))
+                player.leave()
+
+                checkThat(pipe.network === helper.pipeAt(5).network) {
+                    "One use of the wrench should connect both pipes"
                 }
             }
             .thenSucceed()

@@ -200,7 +200,7 @@ object Eln2ForgeFluids : ContentModule() {
 
     //#region Pipe
 
-    val FLUID_PIPE_BLOCK = blockAndItem("fluid_pipe", ::FluidPipeBlock)
+    val FLUID_PIPE_BLOCK = blockAndItem("fluid_pipe", ::FluidPipeBlockItem, ::FluidPipeBlock)
         .withSelfDrop()
 
     val FLUID_PIPE_BLOCK_ENTITY = blockEntityOnly(

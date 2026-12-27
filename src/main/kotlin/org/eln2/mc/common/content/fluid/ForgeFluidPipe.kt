@@ -23,9 +23,11 @@ import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.player.Player
+import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.TooltipFlag
+import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
@@ -1213,6 +1215,37 @@ class FluidPipeBlock : Block(eln2StandardBlockProperties().noOcclusion().dynamic
     }
 }
 
+class FluidPipeBlockItem(block: FluidPipeBlock) : BlockItem(block, Properties()) {
+    override fun placeBlock(pContext: BlockPlaceContext, pState: BlockState): Boolean {
+        if (!super.placeBlock(pContext, pState)) {
+            return false
+        }
+
+        val level = pContext.level
+
+        if (!level.isClientSide) {
+            val pipe = level.getBlockEntity(pContext.clickedPos) as? FluidPipeBlockEntity
+
+            pipe?.connectOnlyTo(pContext.clickedFace.opposite.takeIf { !pContext.replacingClickedOnBlock() })
+        }
+
+        return true
+    }
+
+    override fun appendHoverText(
+        pStack: ItemStack,
+        pLevel: Level?,
+        pTooltip: MutableList<Component>,
+        pFlag: TooltipFlag,
+    ) {
+        super.appendHoverText(pStack, pLevel, pTooltip, pFlag)
+
+        listOf("placement", "wrench").forEach { key ->
+            pTooltip.add(Component.translatable("tooltip.eln2.fluid_pipe.$key").withStyle(ChatFormatting.GRAY))
+        }
+    }
+}
+
 class FluidPipeModuleItem : Item(Properties())
 {
     override fun appendHoverText(
@@ -1328,7 +1361,7 @@ class FluidPipeBlockEntity(pPos: BlockPos, pState: BlockState) : BlockEntity(Eln
     }
 
     /**
-     * Whitelist of sides that allow pipe-pipe connections.
+     * Whitelist of sides that allow connections.
      * */
     var whitelist = Base6Direction3dMask.FULL
         private set
@@ -1578,8 +1611,56 @@ class FluidPipeBlockEntity(pPos: BlockPos, pState: BlockState) : BlockEntity(Eln
         this.setSyncDirty()
     }
 
+    @OnServerThread
+    private fun setSideOpen(side: Direction, isOpen: Boolean): Boolean {
+        if (whitelist.has(side) == isOpen) {
+            return false
+        }
+
+        val wasRegistered = networkInternal != null
+
+        removeFromNetwork()
+
+        if (isOpen) {
+            whitelist += side
+        }
+        else {
+            whitelist -= side
+        }
+
+        if (wasRegistered) {
+            registerIntoNetwork()
+        }
+
+        setChanged()
+
+        return true
+    }
+
+    @OnServerThread
+    private fun setJointOpen(side: Direction, isOpen: Boolean): Boolean {
+        val neighbor = level?.getBlockEntity(blockPos + side) as? FluidPipeBlockEntity
+        val isChanged = setSideOpen(side, isOpen)
+        val isNeighborChanged = neighbor?.setSideOpen(side.opposite, isOpen) ?: false
+
+        return isChanged || isNeighborChanged
+    }
+
+    @OnServerThread
+    fun connectOnlyTo(side: Direction?) {
+        Direction.entries.forEach {
+            if (it != side) {
+                setSideOpen(it, false)
+            }
+        }
+
+        if (side != null) {
+            setJointOpen(side, true)
+        }
+    }
+
     /**
-     * Removes a direction from the whitelist.
+     * Opens the clicked side of the center, or closes the clicked arm.
      * */
     override fun applyWrench(wrench: WrenchItem, context: UseOnContext): InteractionResult {
         val player = context.player
@@ -1592,44 +1673,19 @@ class FluidPipeBlockEntity(pPos: BlockPos, pState: BlockState) : BlockEntity(Eln
         val picked = pick(player)
             ?: return InteractionResult.FAIL
 
-        /**
-         * If we clicked the center, we will bring back a direction if it's not in the whitelist:
-         * */
-        if(picked.pipe == null) {
-            val face = context.clickedFace
-
-            if (whitelist.has(face)) {
-                /**
-                 * Ignored:
-                 * */
-                return InteractionResult.FAIL
-            }
-
-            removeFromNetwork()
-            whitelist += face
-            registerIntoNetwork()
-            setChanged()
-
-            return InteractionResult.SUCCESS
+        val isChanged = if (picked.pipe == null) {
+            setJointOpen(context.clickedFace, true)
+        }
+        else {
+            setJointOpen(picked.pipe, false)
         }
 
-        /**
-         * If we clicked a pipe, we will remove the direction from the whitelist:
-         * */
-        if(!whitelist.has(picked.pipe)) {
-            /**
-             * Ignored:
-             * */
-            return InteractionResult.FAIL
+        return if (isChanged) {
+            InteractionResult.SUCCESS
         }
-
-        removeFromNetwork()
-        whitelist -= picked.pipe
-        registerIntoNetwork()
-
-        setChanged()
-
-        return InteractionResult.SUCCESS
+        else {
+            InteractionResult.FAIL
+        }
     }
 
     //#endregion

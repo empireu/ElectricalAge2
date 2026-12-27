@@ -1612,6 +1612,8 @@
     "tooltip.eln2.separator.use": "Install in an electrolysis device",
 
     "tooltip.eln2.fluid.state": "State",
+    "tooltip.eln2.fluid_pipe.placement": "Connects to the block you place it against",
+    "tooltip.eln2.fluid_pipe.wrench": "Use a wrench on it to open or close a connection",
     "tooltip.eln2.fluid.gaseous": "Gas",
     "tooltip.eln2.fluid.liquid": "Liquid",
     "tooltip.eln2.fluid.specific_heat": "Specific heat",

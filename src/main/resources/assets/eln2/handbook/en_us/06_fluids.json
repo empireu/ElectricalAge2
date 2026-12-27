@@ -19,7 +19,11 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "A pipe connects to every tank and machine that it touches. It takes fluid out of all of them and offers it to all of them. That is fine for a simple line. As soon as a fluid flows the wrong way, put a valve on the connection."
+          "text": "A new pipe connects only to the block that you place it against. To open another side, use a wrench on the middle of the pipe, on the face that points there. To close a connection, use the wrench on that arm."
+        },
+        {
+          "type": "paragraph",
+          "text": "A pipe takes fluid out of every tank and machine that it is connected to, and offers it to all of them. That is fine for a simple line. As soon as a fluid flows the wrong way, put a valve on the connection."
         },
         {
           "type": "schematic",
