@@ -468,6 +468,18 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_blower", has(Eln2Ingredients.BLOWER.get()))
             .save(pWriter, resource("crafting/cooling_fan"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2PowerDevices.KINETIC_COOLING_FAN_BLOCK.item.get())
+            .pattern("BPB")
+            .pattern("GSG")
+            .pattern("BUB")
+            .define('B', Items.IRON_BARS)
+            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .define('G', Eln2Ingredients.IRON_GEAR.get())
+            .define('S', Eln2Ingredients.IRON_SHAFT.get())
+            .define('U', Eln2Ingredients.BLOWER.get())
+            .unlockedBy("has_blower", has(Eln2Ingredients.BLOWER.get()))
+            .save(pWriter, resource("crafting/kinetic_cooling_fan"))
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2PowerDevices.SUCTION_COLLECTOR_BLOCK.item.get())
             .pattern("BBB")
             .pattern("PMP")

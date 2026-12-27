@@ -90,9 +90,12 @@ object HandbookValues {
         "fuel_burner.tank" to { volume(Eln2HeatGenerators.FUEL_BURNER_OPTIONS.tankCapacity) },
 
         "fan.power" to { short(Eln2PowerDevices.COOLING_FAN_OPTIONS.load.ratedPower) },
-        "fan.reach" to { "${Eln2PowerDevices.COOLING_FAN_OPTIONS.reach}" },
-        "fan.cooling_reach" to { "${Eln2PowerDevices.COOLING_FAN_OPTIONS.coolingReach}" },
-        "fan.cooling_factor" to { "${1 + Eln2PowerDevices.COOLING_FAN_OPTIONS.coolingFactor.roundToInt()}" },
+        "fan.reach" to { "${Eln2PowerDevices.COOLING_FAN_OPTIONS.stream.reach}" },
+        "fan.cooling_reach" to { "${Eln2PowerDevices.COOLING_FAN_OPTIONS.stream.coolingReach}" },
+        "fan.cooling_factor" to { "${1 + Eln2PowerDevices.COOLING_FAN_OPTIONS.stream.coolingFactor.roundToInt()}" },
+
+        "kinetic_fan.power" to { short(Eln2PowerDevices.KINETIC_COOLING_FAN_OPTIONS.ratedPower) },
+        "kinetic_fan.speed" to { speed(Eln2PowerDevices.KINETIC_COOLING_FAN_OPTIONS.ratedAngularVelocity) },
 
         "stirling.min_difference" to { "${Eln2Kinetic.STIRLING_ENGINE_OPTIONS.minDifference.roundToInt()} K" },
         "stirling.max_torque" to { short(Eln2Kinetic.STIRLING_ENGINE_OPTIONS.maxTorque) },

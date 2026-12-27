@@ -4,6 +4,7 @@ package org.eln2.mc.common.content
 
 import dev.engine_room.flywheel.api.visualization.VisualizationContext
 import dev.engine_room.flywheel.lib.instance.TransformedInstance
+import dev.engine_room.flywheel.lib.model.baked.PartialModel
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet
 import it.unimi.dsi.fastutil.longs.LongSet
 import net.minecraft.ChatFormatting
@@ -45,6 +46,8 @@ import org.ageseries.libage.sim.ThermalMass
 import org.eln2.mc.*
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.AnimatedMachineVisual
+import org.eln2.mc.client.render.foundation.BasicKineticPart
+import org.eln2.mc.client.render.foundation.InterpolatedRotation
 import org.eln2.mc.common.blocks.foundation.CellBlockEntity
 import org.eln2.mc.common.blocks.foundation.UprightHorizontalDirectionCellBlock
 import org.eln2.mc.common.cells.foundation.*
@@ -67,19 +70,42 @@ import kotlin.math.sign
  * @param coolingReach The distance in blocks at which the air stream stops cooling.
  * @param coolingFactor How many times its natural heat loss a body loses additionally, right in front of the fan.
  * @param push The acceleration of entities right in front of the fan, in blocks per square tick.
- * @param spinUpTime The time in which the fan reaches most of its speed.
  * */
-data class CoolingFanOptions(
-    val load: RemoteControlledLoadOptions,
+data class AirStreamOptions(
     val reach: Int,
     val coolingReach: Int,
     val coolingFactor: Double,
-    val push: Double,
-    val spinUpTime: Quantity<Time>
+    val push: Double
 ) {
     fun coolingAt(distance: Int) = coolingFactor * (1.0 - (distance - 1.0) / coolingReach).coerceIn(0.0, 1.0)
 
     fun pushAt(distance: Double) = push * (1.0 - distance / (reach + 1.0)).coerceIn(0.0, 1.0)
+}
+
+/**
+ * @param spinUpTime The time in which the fan reaches most of its speed.
+ * */
+data class CoolingFanOptions(
+    val load: RemoteControlledLoadOptions,
+    val stream: AirStreamOptions,
+    val spinUpTime: Quantity<Time>
+)
+
+data class KineticCoolingFanOptions(
+    val node: FrictionNodeDescription,
+    val stream: AirStreamOptions,
+    val ratedAngularVelocity: Quantity<AngularVelocity>,
+    val ratedPower: Quantity<Power>,
+    val maxTorque: Quantity<Torque>,
+    val breakdownAngularVelocity: Quantity<AngularVelocity>
+) {
+    fun airflow(speed: Double) = min(abs(speed) / !ratedAngularVelocity, 1.0)
+
+    fun torque(speed: Double): Double {
+        val airflow = airflow(speed)
+
+        return !ratedPower / !ratedAngularVelocity * airflow * airflow
+    }
 }
 
 object AirStream {
@@ -157,14 +183,18 @@ object AirStream {
     }
 }
 
+interface AirflowSource {
+    val airflow: Double
+}
+
 class CoolingFanCell(
     ci: CellCreateInfo,
     electricalMap: PoleMap,
     signalMap: MonopoleMap,
     val options: CoolingFanOptions
-) : RemoteControlledLoadCell(ci, electricalMap, signalMap, options.load) {
+) : RemoteControlledLoadCell(ci, electricalMap, signalMap, options.load), AirflowSource {
     @CrossThreadAccess @Volatile
-    var airflow = 0.0
+    override var airflow = 0.0
         private set
 
     override val demandedPower: Double
@@ -182,15 +212,77 @@ class CoolingFanCell(
 
     @OnServerThread
     private fun serverEnd(dt: Double, phase: ServerPhase) {
-        (container as? CoolingFanBlockEntity)?.update(dt)
+        (container as? FanBlockEntity<*>)?.update(dt)
     }
 }
 
-class CoolingFanBlock : UprightHorizontalDirectionCellBlock<CoolingFanCell>() {
-    override fun getCellProvider() = Eln2PowerDevices.COOLING_FAN_CELL.get()
+class KineticCoolingFanCell(
+    ci: CellCreateInfo,
+    override val kineticMap: PoleMap,
+    val options: KineticCoolingFanOptions
+) : Cell(ci), SidedKineticMapped<KineticCoolingFanCell>, AirflowSource {
+    override val kineticSize: KineticSize
+        get() = KineticSize.Standard
 
-    override fun newBlockEntity(pPos: BlockPos, pState: BlockState) = CoolingFanBlockEntity(pPos, pState)
+    @SimObject
+    val kinetic = ThroughShaftObject(this, kineticMap, options.node, options.maxTorque)
 
+    @Behavior
+    val breakdown = KineticBreakdownBehavior.create(options.breakdownAngularVelocity, this) {
+        kinetic.node.angularVelocity
+    }
+
+    @Behavior
+    val stress = KineticStressBehavior.create(options.maxTorque, this, kinetic.node)
+
+    @CrossThreadAccess @Volatile
+    override var airflow = 0.0
+        private set
+
+    val inputPower: Quantity<Power>
+        get() {
+            val speed = abs(kinetic.node.angularVelocity)
+
+            return Quantity((kinetic.node.coulombFriction + kinetic.node.viscousDamping * speed) * speed)
+        }
+
+    @Replicator
+    fun replicator(target: KineticCoolingFanBlockEntity) = InternalKineticReplicatorBehavior(
+        RotatingKineticState.accessor(kinetic.node),
+        { target.sendRotation(it) },
+        this,
+        kinetic.node::simulation
+    )
+
+    override fun subscribe(subscribers: SubscriberCollection<SimulationPhase>) {
+        subscribers.addPre(this::simulationPre)
+    }
+
+    override fun subscribeServerThread(subscribers: SubscriberCollection<ServerPhase>) {
+        subscribers.addEnd(this::serverEnd)
+    }
+
+    private fun simulationPre(dt: Double, phase: SimulationPhase) {
+        val speed = kinetic.node.angularVelocity
+        val torque = options.torque(speed)
+        val friction = options.node.frictionDescription
+
+        airflow = options.airflow(speed)
+        kinetic.node.coulombFriction = !friction.coulombFriction + torque
+        kinetic.node.staticFriction = !friction.staticThreshold + torque
+
+        if (!speed.approxEq(0.0)) {
+            setChanged()
+        }
+    }
+
+    @OnServerThread
+    private fun serverEnd(dt: Double, phase: ServerPhase) {
+        (container as? FanBlockEntity<*>)?.update(dt)
+    }
+}
+
+abstract class FanBlock<C : Cell>(private val stream: AirStreamOptions) : UprightHorizontalDirectionCellBlock<C>() {
     @Deprecated("Deprecated in Java")
     override fun skipRendering(pState: BlockState, pAdjacentState: BlockState, pDirection: Direction) = true
 
@@ -205,7 +297,7 @@ class CoolingFanBlock : UprightHorizontalDirectionCellBlock<CoolingFanCell>() {
         pTooltip.add(
             Component.translatable(
                 "tooltip.$MODID.cooling_fan.cooling",
-                Eln2PowerDevices.COOLING_FAN_OPTIONS.coolingReach
+                stream.coolingReach
             ).withStyle(ChatFormatting.GRAY)
         )
 
@@ -225,7 +317,7 @@ class CoolingFanBlock : UprightHorizontalDirectionCellBlock<CoolingFanCell>() {
             return InteractionResult.PASS
         }
 
-        val fan = pLevel.getBlockEntity(pPos) as? CoolingFanBlockEntity
+        val fan = pLevel.getBlockEntity(pPos) as? FanBlockEntity<*>
             ?: return InteractionResult.PASS
 
         if (!pLevel.isClientSide) {
@@ -245,18 +337,50 @@ class CoolingFanBlock : UprightHorizontalDirectionCellBlock<CoolingFanCell>() {
         }
 
         return BlockEntityTicker { _, _, _, blockEntity ->
-            (blockEntity as? CoolingFanBlockEntity)?.clientTick()
+            (blockEntity as? FanBlockEntity<*>)?.clientTick()
         }
     }
 }
 
-class CoolingFanBlockEntity(pos: BlockPos, state: BlockState) :
-    CellBlockEntity<CoolingFanCell>(pos, state, Eln2PowerDevices.COOLING_FAN_BLOCK_ENTITY.get()),
+class CoolingFanBlock : FanBlock<CoolingFanCell>(Eln2PowerDevices.COOLING_FAN_OPTIONS.stream) {
+    override fun getCellProvider() = Eln2PowerDevices.COOLING_FAN_CELL.get()
+
+    override fun newBlockEntity(pPos: BlockPos, pState: BlockState) = CoolingFanBlockEntity(pPos, pState)
+}
+
+class KineticCoolingFanBlock : FanBlock<KineticCoolingFanCell>(Eln2PowerDevices.KINETIC_COOLING_FAN_OPTIONS.stream) {
+    override fun getCellProvider() = Eln2PowerDevices.KINETIC_COOLING_FAN_CELL.get()
+
+    override fun newBlockEntity(pPos: BlockPos, pState: BlockState) = KineticCoolingFanBlockEntity(pPos, pState)
+
+    override fun appendHoverText(
+        pStack: ItemStack,
+        pLevel: BlockGetter?,
+        pTooltip: MutableList<Component>,
+        pFlag: TooltipFlag
+    ) {
+        super.appendHoverText(pStack, pLevel, pTooltip, pFlag)
+
+        pTooltip.add(
+            Component.translatable(
+                "tooltip.$MODID.kinetic_cooling_fan.speed",
+                Eln2PowerDevices.KINETIC_COOLING_FAN_OPTIONS.ratedAngularVelocity.classify()
+            ).withStyle(ChatFormatting.GRAY)
+        )
+    }
+}
+
+abstract class FanBlockEntity<C>(
+    pos: BlockPos,
+    state: BlockState,
+    type: BlockEntityType<*>,
+    private val options: AirStreamOptions
+) :
+    CellBlockEntity<C>(pos, state, type),
     BulkPacketHandlerBlockEntity,
     ComponentDisplay
+    where C : Cell, C : AirflowSource
 {
-    private val options get() = Eln2PowerDevices.COOLING_FAN_OPTIONS
-
     val facing: Direction
         get() = blockState.getValue(HorizontalDirectionalBlock.FACING)
 
@@ -282,14 +406,6 @@ class CoolingFanBlockEntity(pos: BlockPos, state: BlockState) :
 
     @ClientOnly
     var airflow = 0.0
-        private set
-
-    @ClientOnly
-    var bladeAngle = 0.0
-        private set
-
-    @ClientOnly
-    var lastBladeAngle = 0.0
         private set
 
     @ServerOnly
@@ -429,15 +545,7 @@ class CoolingFanBlockEntity(pos: BlockPos, state: BlockState) :
     }
 
     @ClientOnly
-    fun clientTick() {
-        lastBladeAngle = bladeAngle
-        bladeAngle += airflow * BLADE_SPEED
-
-        if (bladeAngle > 2.0 * PI) {
-            bladeAngle -= 2.0 * PI
-            lastBladeAngle -= 2.0 * PI
-        }
-
+    open fun clientTick() {
         if (airflow < MIN_AIRFLOW) {
             return
         }
@@ -458,15 +566,6 @@ class CoolingFanBlockEntity(pos: BlockPos, state: BlockState) :
     override fun load(pTag: CompoundTag) {
         super.load(pTag)
         isUpright = pTag.getBoolean(UPRIGHT)
-    }
-
-    override fun submitDisplay(builder: ComponentDisplayList) {
-        cell.fault?.also {
-            builder.add(Component.translatable("waila.$MODID.load_fault.${it.translationKey}"))
-        }
-
-        builder.quantityInput(cell.inputPower)
-        builder.translateQuantityRow("fan_cooling_power", coolingPower)
     }
 
     private data class StatePacket(val airflow: Double, val isUpright: Boolean) {
@@ -490,26 +589,103 @@ class CoolingFanBlockEntity(pos: BlockPos, state: BlockState) :
         private const val AIRFLOW_TOLERANCE = 0.04
         private const val ITEM_INTERVAL = 3L
         private const val MAX_SPEED = 0.6
+    }
+}
+
+class CoolingFanBlockEntity(pos: BlockPos, state: BlockState) : FanBlockEntity<CoolingFanCell>(
+    pos, state, Eln2PowerDevices.COOLING_FAN_BLOCK_ENTITY.get(), Eln2PowerDevices.COOLING_FAN_OPTIONS.stream
+) {
+    @ClientOnly
+    var bladeAngle = 0.0
+        private set
+
+    @ClientOnly
+    var lastBladeAngle = 0.0
+        private set
+
+    @ClientOnly
+    override fun clientTick() {
+        lastBladeAngle = bladeAngle
+        bladeAngle += airflow * BLADE_SPEED
+
+        if (bladeAngle > 2.0 * PI) {
+            bladeAngle -= 2.0 * PI
+            lastBladeAngle -= 2.0 * PI
+        }
+
+        super.clientTick()
+    }
+
+    override fun submitDisplay(builder: ComponentDisplayList) {
+        cell.fault?.also {
+            builder.add(Component.translatable("waila.$MODID.load_fault.${it.translationKey}"))
+        }
+
+        builder.quantityInput(cell.inputPower)
+        builder.translateQuantityRow("fan_cooling_power", coolingPower)
+    }
+
+    companion object {
         private const val BLADE_SPEED = 1.3
     }
 }
 
-class CoolingFanBlockEntityVisual(
+class KineticCoolingFanBlockEntity(pos: BlockPos, state: BlockState) : FanBlockEntity<KineticCoolingFanCell>(
+    pos, state,
+    Eln2PowerDevices.KINETIC_COOLING_FAN_BLOCK_ENTITY.get(),
+    Eln2PowerDevices.KINETIC_COOLING_FAN_OPTIONS.stream
+) {
+    @ClientOnly
+    val rotation = BasicKineticPart.RenderStateImpl()
+
+    @ServerOnly
+    fun sendRotation(state: RotatingKineticState) {
+        sendBulkPacket(RotatingKineticState::serialize, state)
+    }
+
+    @ServerOnly
+    override fun getUpdateTag(): CompoundTag {
+        if (hasCell) {
+            sendRotation(RotatingKineticState.accessor(cell.kinetic.node).get())
+        }
+
+        return super.getUpdateTag()
+    }
+
+    @ClientOnly
+    override fun setupPacketsOnClient(handler: ClientSidePacketHandlerBuilder) {
+        super.setupPacketsOnClient(handler)
+
+        handler.withHandler<RotatingKineticState>(RotatingKineticState::deserialize) {
+            rotation.load(it)
+        }
+    }
+
+    override fun submitDisplay(builder: ComponentDisplayList) {
+        builder.quantity(cell.kinetic.node.angularVelocityQuantity)
+        builder.quantityInput(cell.inputPower)
+        builder.translateQuantityRow("fan_cooling_power", coolingPower)
+    }
+}
+
+abstract class FanVisual<BE : FanBlockEntity<*>>(
     ctx: VisualizationContext,
-    blockEntity: CoolingFanBlockEntity,
-    partialTick: Float
-) : AnimatedMachineVisual<CoolingFanBlockEntity>(ctx, blockEntity, partialTick) {
-    private val head = createInstance(FlwModels.COOLING_FAN_HEAD)
-    private val blades = createInstance(FlwModels.COOLING_FAN_BLADES)
+    blockEntity: BE,
+    partialTick: Float,
+    standModel: PartialModel,
+    headModel: PartialModel,
+    bladesModel: PartialModel,
+    private val pivotHeight: Double
+) : AnimatedMachineVisual<BE>(ctx, blockEntity, partialTick) {
+    private val stand = createInstance(standModel)
+    private val head = createInstance(headModel)
+    private val blades = createInstance(bladesModel)
     private val tilt = FramerateIndependentSmoother1d(TILT_SMOOTHING)
+
+    protected abstract fun bladeAngle(): Double
 
     override val facing: Direction
         get() = blockEntity.facing
-
-    init {
-        createInstance(FlwModels.COOLING_FAN_STAND).toMachineFrame().setChanged()
-        pose()
-    }
 
     override fun spannedSections(): LongSet {
         val result = LongOpenHashSet()
@@ -522,9 +698,9 @@ class CoolingFanBlockEntityVisual(
     }
 
     private fun TransformedInstance.toHeadFrame() = this.toMachineFrame()
-        .translate(0.5, PIVOT_HEIGHT, 0.5)
+        .translate(0.5, pivotHeight, 0.5)
         .rotateX(tilt.value.toFloat())
-        .translate(-0.5, -PIVOT_HEIGHT, -0.5)
+        .translate(-0.5, -pivotHeight, -0.5)
 
     override fun pose() {
         tilt.update(
@@ -536,20 +712,78 @@ class CoolingFanBlockEntityVisual(
             }
         )
 
-        val partialTick = Minecraft.getInstance().partialTick
-        val angle = blockEntity.lastBladeAngle + (blockEntity.bladeAngle - blockEntity.lastBladeAngle) * partialTick
-
+        stand.toMachineFrame().setChanged()
         head.toHeadFrame().setChanged()
 
         blades.toHeadFrame()
-            .translate(0.5, PIVOT_HEIGHT, 0.5)
-            .rotateZ(angle.toFloat())
-            .translate(-0.5, -PIVOT_HEIGHT, -0.5)
+            .translate(0.5, pivotHeight, 0.5)
+            .rotateZ(bladeAngle().toFloat())
+            .translate(-0.5, -pivotHeight, -0.5)
             .setChanged()
     }
 
     companion object {
-        private const val PIVOT_HEIGHT = 8.5 / 16.0
         private const val TILT_SMOOTHING = 0.25
+    }
+}
+
+class CoolingFanBlockEntityVisual(
+    ctx: VisualizationContext,
+    blockEntity: CoolingFanBlockEntity,
+    partialTick: Float
+) : FanVisual<CoolingFanBlockEntity>(
+    ctx, blockEntity, partialTick,
+    FlwModels.COOLING_FAN_STAND, FlwModels.COOLING_FAN_HEAD, FlwModels.COOLING_FAN_BLADES,
+    PIVOT_HEIGHT
+) {
+    init {
+        pose()
+    }
+
+    override fun bladeAngle(): Double {
+        val partialTick = Minecraft.getInstance().partialTick
+
+        return blockEntity.lastBladeAngle + (blockEntity.bladeAngle - blockEntity.lastBladeAngle) * partialTick
+    }
+
+    companion object {
+        private const val PIVOT_HEIGHT = 8.5 / 16.0
+    }
+}
+
+class KineticCoolingFanBlockEntityVisual(
+    ctx: VisualizationContext,
+    blockEntity: KineticCoolingFanBlockEntity,
+    partialTick: Float
+) : FanVisual<KineticCoolingFanBlockEntity>(
+    ctx, blockEntity, partialTick,
+    FlwModels.KINETIC_COOLING_FAN_STAND, FlwModels.KINETIC_COOLING_FAN_HEAD, FlwModels.KINETIC_COOLING_FAN_BLADES,
+    PIVOT_HEIGHT
+) {
+    private val shaftRotation = InterpolatedRotation(blockEntity.rotation)
+    private val shaft = createInstance(FlwModels.KINETIC_COOLING_FAN_SHAFT)
+    private var shaftAngle = 0.0
+
+    init {
+        pose()
+    }
+
+    override fun bladeAngle() = shaftAngle * GEAR_RATIO
+
+    override fun pose() {
+        shaftAngle = shaftRotation.update()
+
+        shaft.toMachineFrame()
+            .translate(0.5, PIVOT_HEIGHT, 0.5)
+            .rotateX(shaftAngle.toFloat())
+            .translate(-0.5, -PIVOT_HEIGHT, -0.5)
+            .setChanged()
+
+        super.pose()
+    }
+
+    companion object {
+        private const val PIVOT_HEIGHT = 0.5
+        private const val GEAR_RATIO = 3
     }
 }

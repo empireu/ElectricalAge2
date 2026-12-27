@@ -10,15 +10,20 @@ import org.ageseries.libage.data.FARAD
 import org.ageseries.libage.data.JOULE
 import org.ageseries.libage.data.KILO
 import org.ageseries.libage.data.KILOGRAM
+import org.ageseries.libage.data.KILOGRAM_METER2
 import org.ageseries.libage.data.MEGA
+import org.ageseries.libage.data.NEWTON_METER
 import org.ageseries.libage.data.OHM
 import org.ageseries.libage.data.Quantity
+import org.ageseries.libage.data.REVOLUTION_PER_SECOND
 import org.ageseries.libage.data.SECOND
 import org.ageseries.libage.data.VOLT
 import org.ageseries.libage.data.WATT
 import org.ageseries.libage.sim.ChemicalElement
 import org.ageseries.libage.sim.ConnectionParameters
 import org.ageseries.libage.sim.ThermalMassDefinition
+import org.eln2.mc.FrictionNodeDescription
+import org.eln2.mc.NodeFrictionDescription
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.directionPoleMapPlanar
 import org.eln2.mc.mathematics.Base6Direction3d
@@ -36,12 +41,18 @@ import org.eln2.mc.common.blocks.BlockRegistry.defineDelegateMap
 import org.eln2.mc.common.blocks.foundation.BigBlockItem
 import org.eln2.mc.common.cells.CellRegistry.cellMemoize
 import org.eln2.mc.common.cells.foundation.CellFactory
+import org.eln2.mc.common.content.AirStreamOptions
 import org.eln2.mc.common.content.ChargeableLoadOptions
 import org.eln2.mc.common.content.CoolingFanBlock
 import org.eln2.mc.common.content.CoolingFanBlockEntity
 import org.eln2.mc.common.content.CoolingFanBlockEntityVisual
 import org.eln2.mc.common.content.CoolingFanCell
 import org.eln2.mc.common.content.CoolingFanOptions
+import org.eln2.mc.common.content.KineticCoolingFanBlock
+import org.eln2.mc.common.content.KineticCoolingFanBlockEntity
+import org.eln2.mc.common.content.KineticCoolingFanBlockEntityVisual
+import org.eln2.mc.common.content.KineticCoolingFanCell
+import org.eln2.mc.common.content.KineticCoolingFanOptions
 import org.eln2.mc.common.content.DcToDcConverterModel
 import org.eln2.mc.common.content.DcToDcConverterSpec
 import org.eln2.mc.common.content.PrimitivePowerConverterBlock
@@ -107,6 +118,11 @@ object Eln2PowerDevices : ContentModule() {
         )
 
         VisualizerRegistry.setVisualizer(
+            KINETIC_COOLING_FAN_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::KineticCoolingFanBlockEntityVisual) { true }
+        )
+
+        VisualizerRegistry.setVisualizer(
             SUCTION_COLLECTOR_BLOCK_ENTITY.get(),
             SimpleBlockEntityVisualizer(::SuctionCollectorBlockEntityVisual) { true }
         )
@@ -135,6 +151,11 @@ object Eln2PowerDevices : ContentModule() {
 
         event.registerBlockEntityRenderer(
             COOLING_FAN_BLOCK_ENTITY.get(),
+            DummyBlockEntityRendererProvider()
+        )
+
+        event.registerBlockEntityRenderer(
+            KINETIC_COOLING_FAN_BLOCK_ENTITY.get(),
             DummyBlockEntityRendererProvider()
         )
 
@@ -279,6 +300,13 @@ object Eln2PowerDevices : ContentModule() {
 
     //#region Cooling Fan
 
+    private val FAN_STREAM_OPTIONS = AirStreamOptions(
+        reach = 8,
+        coolingReach = 5,
+        coolingFactor = 6.0,
+        push = 0.12
+    )
+
     val COOLING_FAN_OPTIONS = CoolingFanOptions(
         load = RemoteControlledLoadOptions(
             ratedPower = Quantity(1.0, KILO * WATT),
@@ -287,10 +315,7 @@ object Eln2PowerDevices : ContentModule() {
             minEquivalentResistance = Quantity(40.0, OHM),
             breakdownPotential = Quantity(600.0, VOLT)
         ),
-        reach = 8,
-        coolingReach = 5,
-        coolingFactor = 6.0,
-        push = 0.12,
+        stream = FAN_STREAM_OPTIONS,
         spinUpTime = Quantity(1.0, SECOND)
     )
 
@@ -306,6 +331,36 @@ object Eln2PowerDevices : ContentModule() {
     val COOLING_FAN_BLOCK = blockAndItem("cooling_fan", ::CoolingFanBlock).withSelfDrop()
 
     val COOLING_FAN_BLOCK_ENTITY = blockEntityOnly("cooling_fan", COOLING_FAN_BLOCK, ::CoolingFanBlockEntity)
+
+    val KINETIC_COOLING_FAN_OPTIONS = KineticCoolingFanOptions(
+        node = FrictionNodeDescription(
+            Quantity(1.0, KILOGRAM_METER2),
+            NodeFrictionDescription(
+                0.02,
+                Quantity(0.2, NEWTON_METER),
+                Quantity(0.3, NEWTON_METER)
+            )
+        ),
+        stream = FAN_STREAM_OPTIONS,
+        ratedAngularVelocity = Quantity(5.0, REVOLUTION_PER_SECOND),
+        ratedPower = Quantity(1.0, KILO * WATT),
+        maxTorque = Quantity(3000.0, NEWTON_METER),
+        breakdownAngularVelocity = Quantity(40.0, REVOLUTION_PER_SECOND)
+    )
+
+    val KINETIC_COOLING_FAN_CELL = cellMemoize("kinetic_cooling_fan") {
+        val map = directionPoleMapPlanar(Base6Direction3d.Right, Base6Direction3d.Left)
+
+        CellFactory {
+            KineticCoolingFanCell(it, map, KINETIC_COOLING_FAN_OPTIONS)
+        }
+    }
+
+    val KINETIC_COOLING_FAN_BLOCK = blockAndItem("kinetic_cooling_fan", ::KineticCoolingFanBlock).withSelfDrop()
+
+    val KINETIC_COOLING_FAN_BLOCK_ENTITY = blockEntityOnly(
+        "kinetic_cooling_fan", KINETIC_COOLING_FAN_BLOCK, ::KineticCoolingFanBlockEntity
+    )
 
     //#endregion
 

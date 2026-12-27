@@ -953,6 +953,8 @@
     "block.eln2.power_cell_charger": "Power Cell Charger",
     "block.eln2.primitive_dc_to_dc_converter": "Primitive DC-DC Converter",
     "block.eln2.cooling_fan": "Cooling Fan",
+    "block.eln2.kinetic_cooling_fan": "Kinetic Cooling Fan",
+    "tooltip.eln2.kinetic_cooling_fan.speed": "Driven by a shaft from left to right. It blows at full strength from %s",
     "tooltip.eln2.cooling_fan.cooling": "Takes the heat out of machines and radiators up to %s blocks in front of it",
     "tooltip.eln2.cooling_fan.tilt": "Use it with an empty hand to tilt it up. Strong enough to lift you",
     "waila.eln2.fan_cooling_power": "Removed Heat",

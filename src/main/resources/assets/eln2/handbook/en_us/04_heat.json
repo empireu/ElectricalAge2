@@ -105,8 +105,8 @@
       "title": "Radiators and Fans",
       "summary": "A radiator gives heat to the air, and a fan makes everything in front of it cool down faster.",
       "icon": "cooling_fan",
-      "items": ["thermal_radiator", "cooling_fan"],
-      "keywords": ["radiator", "fan", "cool", "cooling", "overheat", "updraft", "air"],
+      "items": ["thermal_radiator", "cooling_fan", "kinetic_cooling_fan"],
+      "keywords": ["radiator", "fan", "cool", "cooling", "overheat", "updraft", "air", "kinetic", "shaft"],
       "blocks": [
         {
           "type": "subheading",
@@ -135,8 +135,17 @@
           ]
         },
         {
+          "type": "ports",
+          "machine": "kinetic_cooling_fan",
+          "title": "Kinetic cooling fan",
+          "ports": [
+            { "sides": ["left", "right"], "kind": "shaft", "text": "One shaft goes through and can turn several fans" }
+          ]
+        },
+        {
           "type": "bullets",
           "items": [
+            "The **kinetic cooling fan** needs a shaft and no electricity. At {kinetic_fan.speed} it is as strong as the electric one, and at half the speed it is half as strong.",
             "A machine right in front of the fan loses heat {fan.cooling_factor} times as fast. At {fan.cooling_reach} blocks, little of that is left. Blocks in between stop the air.",
             "A fan is the only way to cool an [alternator or a motor](motors_and_alternator).",
             "Use the fan with an empty hand to tilt it up. Its air then lifts you up to {fan.reach} blocks."
@@ -144,9 +153,10 @@
         },
         {
           "type": "table",
-          "title": "Cooling fan",
+          "title": "Ratings",
           "rows": [
-            ["Power", "{fan.power}", "At 240 V"]
+            ["Cooling fan", "{fan.power}", "At 240 V"],
+            ["Kinetic cooling fan", "{kinetic_fan.power}", "At {kinetic_fan.speed}, much less when it turns slower"]
           ]
         },
         {

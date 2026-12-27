@@ -484,6 +484,11 @@ object FlwModels {
     val COOLING_FAN_HEAD = partialBlock("cooling_fan/head")
     val COOLING_FAN_BLADES = partialBlock("cooling_fan/blades")
 
+    val KINETIC_COOLING_FAN_STAND = partialBlock("kinetic_cooling_fan/stand")
+    val KINETIC_COOLING_FAN_SHAFT = partialBlock("kinetic_cooling_fan/shaft")
+    val KINETIC_COOLING_FAN_HEAD = partialBlock("kinetic_cooling_fan/head")
+    val KINETIC_COOLING_FAN_BLADES = partialBlock("kinetic_cooling_fan/blades")
+
     val SUCTION_COLLECTOR_BODY = partialBlock("suction_collector/body")
     val SUCTION_COLLECTOR_FAN = partialBlock("suction_collector/fan")
 

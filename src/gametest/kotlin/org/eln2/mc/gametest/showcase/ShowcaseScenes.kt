@@ -1647,6 +1647,35 @@ object ShowcaseScenes {
         return@Scene null
     }
 
+    private val KINETIC_COOLING_FAN = Scene(
+        "kinetic_cooling_fan",
+        listOf(
+            Shot("overview", Vec3(8.2, 2.8, 1.2), Vec3(4.8, 0.6, 5.0), 60),
+            Shot("shaft", Vec3(6.6, 1.5, 7.6), Vec3(4.5, 0.5, 5.5), 20),
+            Shot("front", Vec3(3.0, 1.2, 3.0), Vec3(4.6, 0.6, 5.5), 20)
+        )
+    ) {
+        floor(10, 10)
+
+        cellBlock(4, 5, Eln2PowerDevices.KINETIC_COOLING_FAN_BLOCK.block.get())
+        cellBlock(5, 5, Eln2PowerDevices.KINETIC_COOLING_FAN_BLOCK.block.get())
+
+        val flywheel = part(3, 5, Eln2Kinetic.IRON_FLYWHEEL_PART, FacingDirection.EAST).cellAs<FlywheelCell>()
+        val radiators = (2..4).map { part(5, it, Eln2Wires.THERMAL_RADIATOR_PART) }
+
+        return@Scene {
+            flywheel.graph.runSuspended {
+                flywheel.kinetic.node.angularVelocity = 32.0
+            }
+
+            radiators.forEach { radiator ->
+                radiator.graph().runSuspended {
+                    radiator.cellAs<ThermalWireCell>().thermalWire.thermalBody.temperature = Quantity(900.0, KELVIN)
+                }
+            }
+        }
+    }
+
     private var flyerMode = GameType.SPECTATOR
 
     private val COOLING_FAN_LIFT = Scene(
@@ -2638,6 +2667,7 @@ object ShowcaseScenes {
         STIRLING_ENGINE,
         COOLING_FAN,
         COOLING_FAN_LIFT,
+        KINETIC_COOLING_FAN,
         SUCTION_COLLECTOR,
         RF_EXPORTER,
         DIAMOND_PRESS,

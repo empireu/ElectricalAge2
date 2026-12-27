@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:iron_bars"
+    },
+    "G": {
+      "item": "eln2:iron_gear"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    },
+    "S": {
+      "item": "eln2:iron_shaft"
+    },
+    "U": {
+      "item": "eln2:blower"
+    }
+  },
+  "pattern": [
+    "BPB",
+    "GSG",
+    "BUB"
+  ],
+  "result": {
+    "item": "eln2:kinetic_cooling_fan"
+  },
+  "show_notification": true
+}

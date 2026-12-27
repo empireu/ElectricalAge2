@@ -25,6 +25,7 @@
     "eln2:tesla_coil_delegate_0",
     "eln2:tesla_coil_delegate_1",
     "eln2:cooling_fan",
+    "eln2:kinetic_cooling_fan",
     "eln2:suction_collector",
     "eln2:transporter",
     "eln2:transporter_delegate_0",
