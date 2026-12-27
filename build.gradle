@@ -80,9 +80,12 @@ minecraft {
         // gradlew runGameTestServer -PgameTestShard=short_1
         // gradlew runGameTestServer -PgameTestShard=short_2
         // gradlew runGameTestServer -PgameTestShard=long
+        // Only the test methods with these names:
+        // gradlew runGameTestServer -PgameTestShard=only -PgameTestNames=conduitsCarryHeatUpThroughTheAir,joinedConduitsAreSavedWithTheirClosedSides
         gameTestServer {
             workingDirectory project.file(gameTestDirectory)
             property 'eln2.gameTestShard', gameTestShard
+            property 'eln2.gameTestNames', project.findProperty('gameTestNames') ?: ''
             property 'forge.enabledGameTestNamespaces', project.hasProperty('gameTestPhase') ? "${mod_id}_${project.property('gameTestPhase')}" : mod_id
         }
 

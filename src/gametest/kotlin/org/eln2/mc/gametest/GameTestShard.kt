@@ -12,6 +12,7 @@ import org.eln2.mc.MODID
 @Mod.EventBusSubscriber(modid = MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
 object GameTestShard {
     private const val PROPERTY = "eln2.gameTestShard"
+    private const val NAMES_PROPERTY = "eln2.gameTestNames"
 
     @SubscribeEvent @JvmStatic
     fun onLoadComplete(event: FMLLoadCompleteEvent) {
@@ -20,6 +21,7 @@ object GameTestShard {
             "short_1" -> { test -> !isLong(test) && isInFirstHalf(test) }
             "short_2" -> { test -> !isLong(test) && !isInFirstHalf(test) }
             "long" -> ::isLong
+            "only" -> ::isNamed
             "all" -> return
             else -> error("Unknown game test shard $shard")
         }
@@ -32,6 +34,9 @@ object GameTestShard {
     }
 
     private fun isLong(test: TestFunction) = test.batchName == LONG_BATCH
+
+    private fun isNamed(test: TestFunction) =
+        System.getProperty(NAMES_PROPERTY, "").split(',').any { it.equals(test.testName, ignoreCase = true) }
 
     private fun isInFirstHalf(test: TestFunction) = test.testName.hashCode() % 2 == 0
 }
