@@ -24,6 +24,7 @@ import net.minecraftforge.registries.RegistryObject
 import org.ageseries.libage.data.BoundingBoxTree3d
 import org.ageseries.libage.data.Distance
 import org.ageseries.libage.data.LocatorBuilder
+import org.ageseries.libage.data.METER_PER_SECOND
 import org.ageseries.libage.data.NEWTON_METER
 import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.data.put
@@ -913,7 +914,7 @@ class WindTurbineBlockEntity(pos: BlockPos, state: BlockState) :
         }
         else {
             builder.debugInIDE { "Factor: ${handle.clearanceFactor.rounded(4)}" }
-            builder.debugInIDE { "Wind speed: ${handle.windSpeed.rounded(4)}" }
+            builder.translateQuantityRow("wind_speed", Quantity(handle.windSpeed, METER_PER_SECOND))
         }
 
         builder.quantity(cell.kinetic.node.angularVelocityQuantity)

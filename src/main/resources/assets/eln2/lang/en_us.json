@@ -1225,6 +1225,7 @@
     "tooltip.eln2.conveyor_belt.drive": "Turned by a shaft at the side of any belt. Belts that touch move together",
     "tooltip.eln2.conveyor_belt.ends": "Puts items into the machine or onto the belt at its end, or drops them",
     "waila.eln2.centrifugal_pump_status": "Status",
+    "waila.eln2.wind_speed": "Wind Speed",
     "waila.eln2.centrifugal_pump_status.pumping": "Pumping",
     "waila.eln2.centrifugal_pump_status.stopped": "Stopped",
     "waila.eln2.centrifugal_pump_status.too_slow": "Turning too slowly to lift the fluid",

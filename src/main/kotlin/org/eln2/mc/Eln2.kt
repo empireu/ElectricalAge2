@@ -21,6 +21,7 @@ import net.minecraftforge.fml.ModLoadingContext
 import net.minecraftforge.fml.common.Mod
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext
+import net.minecraftforge.fml.loading.FMLEnvironment
 import net.minecraftforge.registries.ForgeRegistries
 import org.ageseries.libage.data.AUXILIARY_CLASSIFIERS
 import org.ageseries.libage.data.DIMENSION_TYPES
@@ -225,7 +226,7 @@ fun getResourceBinary(location: ResourceLocation) : ByteArray {
 fun getResourceString(location: ResourceLocation, charset: Charset = Charset.defaultCharset()) : String =
     getResourceBinary(location).toString(charset)
 
-val ELN2_DEBUG get() = true
+val ELN2_DEBUG get() = !FMLEnvironment.production
 val ELN2_LOG_STATS get() = false
 
 fun getResourceStringHelper(resource: String) : String =

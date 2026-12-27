@@ -55,6 +55,7 @@ import net.minecraftforge.items.ItemStackHandler
 import org.ageseries.libage.data.JOULE
 import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.data.Temperature
+import org.ageseries.libage.data.WATT
 import org.ageseries.libage.data.requireLocator
 import org.ageseries.libage.mathematics.geometry.Vector2di
 import org.ageseries.libage.mathematics.rounded
@@ -1936,7 +1937,7 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
             return
         }
 
-        builder.debugInIDE { "Power: ${cell.lastPower.rounded()}" }
+        builder.quantityInput(Quantity(cell.lastPower, WATT))
     }
 }
 

@@ -910,11 +910,11 @@ abstract class ProcessingMachineBlockEntity<C : ProcessingCell>(pPos: BlockPos, 
 
         if(cell is KineticProcessingCell) {
             cell.kinetic.subSolvers?.debugInIDE(builder)
-            builder.debugInIDE { "Angular velocity: ${cell.kinetic.node.angularVelocity.rounded()}" }
+            builder.quantity(cell.kinetic.node.angularVelocityQuantity)
             builder.quantity(cell.thermalWire.thermalBody.temperature)
         }
         else if(cell is MotorProcessingCell) {
-            builder.debugInIDE { "Angular velocity: ${cell.motor.node.angularVelocity.rounded()}" }
+            builder.quantity(cell.motor.node.angularVelocityQuantity)
             builder.debugInIDE { "Speed: ${cell.processingSpeed.rounded()}" }
             builder.debugInIDE { "Back-EMF: ${cell.motor.potentialSource.potential.rounded()}" }
             builder.debugInIDE { "Resistor power: ${cell.motor.armatureResistor.power.rounded()}"}

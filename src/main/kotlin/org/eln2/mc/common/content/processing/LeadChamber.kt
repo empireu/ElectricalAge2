@@ -877,9 +877,10 @@ class LeadChamberBlockEntity(pPos: BlockPos, pState: BlockState) : BlockEntity(E
     }
 
     override fun submitDisplay(builder: ComponentDisplayList) {
-        builder.debugInIDE { "Acid: ${tank.sulfuricAcid.rounded()}" }
-        builder.debugInIDE { "Sulfur Dioxide: ${tank.sulfurDioxide.rounded()}" }
-        builder.debugInIDE { "Steam: ${tank.steam.rounded()}" }
-        builder.debugInIDE { "Nitrogen Dioxide: ${tank.nitrogenDioxide.rounded()}" }
+        for (index in 0 until tank.tanks) {
+            val content = tank.getFractionalFluidInTank(index)
+
+            builder.add(content.fluid.fluidType.description.copy().append(": ${content.amount.rounded()} mB"))
+        }
     }
 }
