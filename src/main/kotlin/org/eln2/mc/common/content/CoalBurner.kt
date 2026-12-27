@@ -1750,7 +1750,7 @@ class AdvancedCoalBurnerBlockEntity(pos: BlockPos, state: BlockState) :
         builder.debugInIDE { "Output gas temperature: ${cell.lastOutputGasTemperature.classify()}" }
         builder.debugInIDE { "Output flow rate O2: ${(cell.lastOutputOxygenMassFlowRate * 1000.0).rounded()} g/s" }
         builder.quantity(cell.hull.thermalBody.temperature)
-        builder.quantity(cell.targetTemperature)
+        builder.quantitySetpoint(cell.targetTemperature)
         builder.quantity(Quantity(cell.totalMass, KILOGRAM))
     }
 

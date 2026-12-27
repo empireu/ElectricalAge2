@@ -898,8 +898,8 @@ class ClutchPart(
         builder.translateBoolean("clutch_normally_engaged", cell.normallyEngaged)
         builder.translatePercent("clutch_pressure", cell.kinetic.prototype.pressure)
         builder.translateBoolean("clutch_locked", cell.kinetic.prototype.locked)
-        builder.quantity(cell.kinetic.front.angularVelocityQuantity)
-        builder.quantity(cell.kinetic.back.angularVelocityQuantity)
+        builder.translateQuantityRow("clutch_front_speed", cell.kinetic.front.angularVelocityQuantity)
+        builder.translateQuantityRow("clutch_back_speed", cell.kinetic.back.angularVelocityQuantity)
         builder.quantity(Quantity<Power>(cell.slipPower, WATT), ComponentDisplayList.Domain.Thermal)
         builder.quantity(cell.thermal.thermalBody.temperature)
     }

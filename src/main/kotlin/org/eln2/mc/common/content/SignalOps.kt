@@ -282,8 +282,8 @@ class SignalOpAmpPart(ci: PartCreateInfo, provider: CellProvider<SignalOpAmpCell
     override fun submitDisplay(builder: ComponentDisplayList) {
         builder.translateRow("opamp_mode", if (cell.subtractMode) "A - B" else "A + B")
         builder.translateRow("opamp_gain", cell.gain.rounded().toString())
-        builder.signalInput(cell.opamp.inputAResistor.potential)
-        builder.signalInput(cell.opamp.inputBResistor.potential)
+        builder.translateQuantityRow("opamp_input_a", Quantity(cell.opamp.inputAResistor.potential, VOLT))
+        builder.translateQuantityRow("opamp_input_b", Quantity(cell.opamp.inputBResistor.potential, VOLT))
         builder.signalOutput(cell.opamp.signalSource.signal)
     }
 
@@ -864,8 +864,8 @@ class SignalPidCell(
         builder.translateRow("pid_kP", String.format("%.3f", kP))
         builder.translateRow("pid_kI", String.format("%.3f", kI))
         builder.translateRow("pid_kD", String.format("%.3f", kD))
-        builder.signalInput(pid.inputResistor.potential)
-        builder.signalInput(pid.referenceResistor.potential)
+        builder.translateQuantityRow("pid_input", Quantity(pid.inputResistor.potential, VOLT))
+        builder.translateQuantityRow("pid_reference", Quantity(pid.referenceResistor.potential, VOLT))
         builder.signalOutput(pid.signalSource.signal)
     }
 }
