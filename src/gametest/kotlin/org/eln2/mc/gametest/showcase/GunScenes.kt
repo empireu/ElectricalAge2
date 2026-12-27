@@ -2,6 +2,7 @@ package org.eln2.mc.gametest.showcase
 
 import com.mojang.authlib.GameProfile
 import net.minecraft.client.CameraType
+import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.client.player.RemotePlayer
 import net.minecraft.client.resources.sounds.SoundInstance
@@ -9,9 +10,11 @@ import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.ai.attributes.Attributes
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
 import net.minecraft.world.level.GameType
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.Vec3
+import org.eln2.mc.LOG
 import org.eln2.mc.client.guns.GunChargingSound
 import org.eln2.mc.client.guns.GunClient
 import org.eln2.mc.client.guns.GunMenuScreen
@@ -31,6 +34,8 @@ object GunScenes {
     private val FAR_TARGET = Vec3(4.5, 7.0, -103.0)
     private const val FAR_RENDER_DISTANCE = 14
     private const val NEAR_RENDER_DISTANCE = 6
+    private const val CLICKING_TICKS = 400
+    private const val KICK_THRESHOLD = 0.04f
 
     private enum class Setup {
         IronSights,
@@ -41,6 +46,10 @@ object GunScenes {
 
     @Volatile
     private var setup = Setup.IronSights
+
+    private var isTriggerClicked = false
+    private var wasKicked = false
+    private var kicks = 0
 
     private fun look(minecraft: Minecraft, camera: CameraType = CameraType.FIRST_PERSON, isAiming: Boolean = false) {
         minecraft.setScreen(null)
@@ -263,5 +272,61 @@ object GunScenes {
         )
     ) { buildLaserCourse() }
 
-    val ALL = listOf(COILGUN, RAILGUN, LASER)
+    private fun clickTrigger(minecraft: Minecraft) {
+        if (isTriggerClicked) {
+            KeyMapping.click(minecraft.options.keyAttack.key)
+        }
+
+        val isKicked = GunClient.heldView(1.0f, true).kickback > KICK_THRESHOLD
+
+        if (isKicked && !wasKicked) {
+            kicks++
+        }
+
+        wasKicked = isKicked
+    }
+
+    private fun checkKicks(minecraft: Minecraft) {
+        val player = checkNotNull(minecraft.singleplayerServer).playerList.players.first()
+        val shots = Items.IRON_NUGGET.maxStackSize - player.inventory.countItem(Items.IRON_NUGGET)
+        val verdict = if (shots > 0 && kicks == shots) "SHOWCASE GUN OK" else "SHOWCASE FAILED GUN"
+
+        LOG.info("$verdict trigger clicked in every tick: $shots shots, $kicks kicks")
+    }
+
+    private val COILGUN_CLICKS = Scene(
+        "coilgun_clicks",
+        listOf(
+            lane("ready", 40) { look(it) },
+            lane("clicking", CLICKING_TICKS) {
+                look(it)
+                kicks = 0
+                isTriggerClicked = true
+            },
+            lane("released", 30) {
+                look(it)
+                isTriggerClicked = false
+            },
+            lane("counted", 1, ::checkKicks)
+        )
+    ) {
+        val equipGun = buildRange(Eln2Tools.COILGUN.get())
+
+        player.setGameMode(GameType.SURVIVAL)
+        player.inventory.setItem(9, ItemStack(Items.IRON_NUGGET, Items.IRON_NUGGET.maxStackSize))
+
+        return@Scene {
+            val gun = player.mainHandItem
+
+            equipGun()
+
+            if (Eln2Tools.COILGUN.get().getEnergy(gun) < 0.4 * !Eln2Tools.COILGUN_OPTIONS.storeCapacity) {
+                Eln2Tools.COILGUN.get().setEnergy(gun, !Eln2Tools.COILGUN_OPTIONS.storeCapacity)
+            }
+
+            Minecraft.getInstance().let { it.execute { clickTrigger(it) } }
+        }
+    }
+
+    val ALL = listOf(COILGUN, COILGUN_CLICKS, RAILGUN, LASER)
 }

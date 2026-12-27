@@ -199,11 +199,15 @@ object GunClient {
     )
 
     private fun fire(player: LocalPlayer, gun: GunItem) {
+        send(player, false)
+        player.cooldowns.addCooldown(gun, gun.options.cooldownTicks)
+        GunEffects.predictShot(player, gun)
+        kick(player, gun)
+    }
+
+    fun kick(player: LocalPlayer, gun: GunItem) {
         val options = gun.options
 
-        send(player, false)
-        player.cooldowns.addCooldown(gun, options.cooldownTicks)
-        GunEffects.predictShot(player, gun)
         tracker.accuracy.addShot(options.accuracy)
 
         val crouching = if (player.isCrouching) {

@@ -266,6 +266,10 @@ object GunEffects {
         }
         else if (shooter != null) {
             showShot(shooter, message.gun, message.velocity.normalize())
+
+            if (shooter is LocalPlayer) {
+                GunClient.kick(shooter, message.gun)
+            }
         }
 
         val muzzle = shooter?.let { muzzlePosition(it, minecraft.partialTick) } ?: message.start
