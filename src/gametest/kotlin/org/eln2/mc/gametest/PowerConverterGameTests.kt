@@ -17,18 +17,10 @@ import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.data.VOLT
 import org.ageseries.libage.sim.MassConnection
 import org.eln2.mc.MODID
-import org.eln2.mc.common.content.GridInterfacePart
 import org.eln2.mc.common.content.PrimitivePowerConverterBlockEntity
 import org.eln2.mc.common.content.TerminalDcToDcConverterCell
-import org.eln2.mc.common.content.modules.Eln2Grid
 import org.eln2.mc.common.content.modules.Eln2PowerDevices
-import org.eln2.mc.common.grids.CellTerminal
-import org.eln2.mc.common.grids.GridConnection
 import org.eln2.mc.common.grids.GridConnectionCell
-import org.eln2.mc.common.grids.GridConnectionDescription
-import org.eln2.mc.common.grids.GridEndpointPair
-import org.eln2.mc.common.grids.GridTerminalHandle
-import org.eln2.mc.common.grids.RemoteTerminalConnection
 import org.eln2.mc.common.parts.foundation.Part
 import org.eln2.mc.mathematics.FacingDirection
 import kotlin.math.abs
@@ -44,9 +36,6 @@ object PowerConverterGameTests {
     private const val INPUT_POSITIVE_TERMINAL = 1
     private const val OUTPUT_NEGATIVE_TERMINAL = 2
     private const val OUTPUT_POSITIVE_TERMINAL = 3
-
-    private val POWER_INTERFACE get() = Eln2Grid.POWER_GRID_INTERFACE_PART
-    private val POWER_CABLE get() = Eln2Grid.POWER_GRID_CONNECT_COPPER.item.get()
 
     private class ConverterCircuit(
         val blockEntity: PrimitivePowerConverterBlockEntity,
@@ -74,46 +63,6 @@ object PowerConverterGameTests {
 
         return getBlockEntity(position) as? PrimitivePowerConverterBlockEntity
             ?: gameTestFail("Could not place a converter at $position")
-    }
-
-    private fun GameTestHelper.connect(
-        firstTerminal: CellTerminal,
-        firstHandle: GridTerminalHandle,
-        secondTerminal: CellTerminal,
-        secondHandle: GridTerminalHandle
-    ): GridConnection {
-        val pair = GridEndpointPair.create(firstTerminal.gridEndpointInfo, secondTerminal.gridEndpointInfo)
-        val connection = GridConnection.create(pair, POWER_CABLE.material)
-        val description = GridConnectionDescription(connection.material, connection.resistance)
-
-        firstTerminal.beginConnectStaging(RemoteTerminalConnection(secondHandle, description))
-        secondTerminal.beginConnectStaging(RemoteTerminalConnection(firstHandle, description))
-        GridConnectionCell.beginStaging(firstTerminal, secondTerminal, level, connection)
-        firstTerminal.addConnection()
-        secondTerminal.addConnection()
-        GridConnectionCell.endStaging(firstTerminal, secondTerminal)
-        firstTerminal.endConnectStaging()
-        secondTerminal.endConnectStaging()
-
-        return connection
-    }
-
-    private fun GameTestHelper.connectTerminal(
-        blockEntity: PrimitivePowerConverterBlockEntity,
-        terminalIndex: Int,
-        part: Part
-    ) {
-        val interfacePart = part as GridInterfacePart
-        val converterTerminal = blockEntity.gridTerminalSystem.instances[terminalIndex] as? CellTerminal
-            ?: gameTestFail("Converter terminal $terminalIndex is missing")
-        val partTerminal = interfacePart.terminal.get() as CellTerminal
-
-        connect(
-            converterTerminal,
-            GridTerminalHandle.BlockEntityHandle(converterTerminal, blockEntity),
-            partTerminal,
-            GridTerminalHandle.PartHandle(partTerminal, interfacePart)
-        )
     }
 
     private fun GameTestHelper.placeConverterWithInput(): ConverterCircuit {
@@ -377,6 +326,36 @@ object PowerConverterGameTests {
 
                     checkClose(120.0, !converter.setpointPotential, 1e-9, "Setpoint after loading")
                     checkClose(buffer, converter.energyBuffer, 1e-9, "Buffer after loading")
+                }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    @JvmStatic
+    fun converterBlocksPowerThatFlowsIntoItsOutput(helper: GameTestHelper) {
+        val circuit = helper.placeConverterWithInput()
+
+        helper.groundOutputNegative(circuit.blockEntity)
+
+        val outputPositive = helper.placePart(9, 4, POWER_INTERFACE)
+        val wire = helper.placePart(10, 4, ELECTRICAL_WIRE_ITEM)
+        val bus = helper.placePart(11, 4, VOLTAGE_SOURCE_ITEM, FacingDirection.WEST)
+
+        checkConnected(outputPositive, wire)
+        checkConnected(wire, bus)
+        helper.connectTerminal(circuit.blockEntity, OUTPUT_POSITIVE_TERMINAL, outputPositive)
+        bus.setSourcePotential(240.0)
+
+        circuit.read {
+            converter.setpointPotential = Quantity(MIN_POTENTIAL, VOLT)
+        }
+
+        helper.startSequence()
+            .thenExecuteAfter(40) {
+                circuit.read {
+                    checkClose(240.0, converter.outputSource.potential, 1.0, "Output potential")
+                    checkClose(0.0, converter.outputSource.power, 0.5, "Power into the output")
                 }
             }
             .thenSucceed()

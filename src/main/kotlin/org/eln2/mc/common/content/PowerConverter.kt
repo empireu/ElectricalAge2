@@ -221,13 +221,21 @@ abstract class DcToDcConverterObject<C : Cell>(
          * */
         val maxInstantaneousPower = (energyBuffer / dt) * model.eta
 
-        outputSource.targetPower = min(maxInstantaneousPower, !model.powerRating)
-
-        outputSource.maxPotential = if(signalConnected) {
+        val maxPotential = if(signalConnected) {
             val mapped = map(signalResistor!!.potential, 0.0, MAX_SIGNAL, 0.0, !model.potentialRating)
             mapped.coerceIn(!model.minPotentialRating, !model.potentialRating)
         } else {
             (!setpointPotential).coerceAtLeast(!model.minPotentialRating)
+        }
+
+        outputSource.maxPotential = maxPotential
+
+        // Without this, the source would absorb power when something else holds the output above the set potential.
+        outputSource.targetPower = if (outputSource.potential > maxPotential * (1.0 + BLOCKING_TOLERANCE)) {
+            0.0
+        }
+        else {
+            min(maxInstantaneousPower, !model.powerRating)
         }
     }
 
@@ -312,6 +320,7 @@ abstract class DcToDcConverterObject<C : Cell>(
         private const val ENERGY_BUFFER = "energyBuffer"
         private const val CAPACITOR = "capacitor"
         private const val SETPOINT = "setpoint"
+        private const val BLOCKING_TOLERANCE = 0.005
     }
 }
 
