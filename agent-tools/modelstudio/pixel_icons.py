@@ -1027,8 +1027,8 @@ VALVE_PIPE = [
 ]
 
 
-@pixel_icon("fluid_pipe_insertion_valve")
-def fluid_pipe_insertion_valve():
+@pixel_icon("fluid_pipe_extraction_valve")
+def fluid_pipe_extraction_valve():
     return pixels([
         "......kkkk......",
         "......kcbk......",
@@ -1042,8 +1042,8 @@ def fluid_pipe_insertion_valve():
     ], **METAL, y="9a7124", z="f7dd86", c="6db4f0", b="3478c0", a="1c4a86")
 
 
-@pixel_icon("fluid_pipe_extraction_valve")
-def fluid_pipe_extraction_valve():
+@pixel_icon("fluid_pipe_insertion_valve")
+def fluid_pipe_insertion_valve():
     return pixels([
         ".......kk.......",
         "......kcbk......",
@@ -1054,7 +1054,7 @@ def fluid_pipe_extraction_valve():
         "......kcbk......",
         "......kkkk......",
         *VALVE_PIPE,
-    ], **METAL, y="9a7124", z="f7dd86", c="ff8a64", b="dc3c26", a="96200f")
+    ], **METAL, y="9a7124", z="f7dd86", c="f5a65c", b="ce7022", a="8a4614")
 
 
 # Raw materials
