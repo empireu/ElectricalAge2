@@ -180,6 +180,15 @@ Dynamic components (inductor, capacitor, power devices) are modeled as a fixed c
 
 All physics configs and parameters use `Quantity<T>` (in `data/Quantity.kt`). It is a value class wrapping a `Double` which holds a quantity in SI base units and offers convenient conversion and display APIs. Dimensions are marker interfaces (`Mass`, `Potential`, `Resistance`, `Temperature`, ...). Client config allows unit overrides (e.g. `/eln2 units set Temperature to Rk`). When writing properties/fields/variables holding `Quantity` values or methods returning `Quantity` values, don't also suffix/prefix the name with the SI unit (e.g. `val energy: Quantity<Energy>` is enough; don't write `val energyJoules: Quantity<Energy>`).
 
+### Fluids
+
+IMPORTANT: Always use the fractional and thermal fluid handlers of ELN2 (`common/fluids/foundation`). Never give a block a Forge `FluidTank` or a plain `IFluidHandler`, because they only move whole millibuckets, so small flows get stuck or are split unevenly.
+
+- **Storage**: use `MultipleFractionalFluidTank`, or a custom `IFractionalFluidHandler` if the machine needs its own rules. Amounts are `Double` or `FractionalFluidStack`, also in the options of the machine.
+- **Ports**: expose an `IFractionalFluidHandler`. If the fluid exchanges heat with the machine, expose an `IThermalFluidHandler`. Inputs must refuse to be drained, otherwise pipes pull the fluid back out.
+- **Transfers**: when pushing into or pulling from another block, check for `IThermalFluidHandler` first, then for `IFractionalFluidHandler`. Use the whole millibucket methods of `IFluidHandler` only for blocks of other mods.
+- **Exceptions**: items such as buckets, bottles and worn tanks, and vehicles, which are filled through the item handlers of Forge.
+
 ### Networking
 
 Single `SimpleChannel` (`eln2:main`, protocol `"1"`). Messages registered in `Networking.setup()`. Bulk state replication (temperature, rotation, ...) via `BulkData.kt` (flushed at END server tick). `send(msg, player)` for S→C, `sendToServer(msg)` for C→S.
