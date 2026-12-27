@@ -68,6 +68,7 @@ import org.eln2.mc.client.overlays.HoverDetailSupplier
 import org.eln2.mc.mathematics.Base6Direction3dMask
 import java.util.function.Consumer
 import java.util.function.Supplier
+import kotlin.math.floor
 import kotlin.math.min
 
 /**
@@ -753,6 +754,80 @@ class PhaseChangeModuleCell(ci: CellCreateInfo, leakage: ConnectionParameters, v
             phaseChangeVisited.clear()
         }
 
+        @OnServerThread
+        fun getBoilingAmount(fluid: Fluid, liquidTank: MultipleFractionalFluidTank, gasTank: MultipleFractionalFluidTank): Double {
+            val body = cell.wire.thermalBody
+            val heatCapacity = !body.mass * !body.material.specificHeat
+            var temperature = !body.temperature
+            var remainingEvaporation = MAX_PHASE_CHANGE_RATE
+            var remainingSpace = gasTank.remainingCapacity
+
+            val candidates = liquidTank.fluids
+                .mapNotNull { stack ->
+                    FluidTransformationManager.getTransformations(stack.fluid)?.boiling?.let { stack to it }
+                }
+                .sortedBy { (_, boiling) -> !boiling.temperature }
+
+            for ((stack, boiling) in candidates) {
+                val gasPerLiquid = boiling.resultGasProportion / 1000.0 *
+                    PhysicalFluidManager.requireProperties(boiling.resultGas).gasExpansionFactor
+
+                val amount = minOf(
+                    stack.amount,
+                    remainingEvaporation,
+                    (temperature - !boiling.temperature) * heatCapacity / !boiling.enthalpy,
+                    remainingSpace / gasPerLiquid
+                ).coerceAtLeast(0.0)
+
+                if (stack.fluid == fluid) {
+                    return amount
+                }
+
+                temperature -= amount * !boiling.enthalpy / heatCapacity
+                remainingEvaporation -= amount
+                remainingSpace -= amount * gasPerLiquid
+            }
+
+            return 0.0
+        }
+
+        @OnServerThread
+        fun getCondensingAmount(fluid: Fluid, liquidTank: MultipleFractionalFluidTank, gasTank: MultipleFractionalFluidTank): Double {
+            val body = cell.wire.thermalBody
+            val heatCapacity = !body.mass * !body.material.specificHeat
+            var temperature = !body.temperature
+            var remainingCondensation = MAX_PHASE_CHANGE_RATE
+            var remainingSpace = liquidTank.remainingCapacity
+
+            val candidates = gasTank.fluids
+                .mapNotNull { stack ->
+                    FluidTransformationManager.getTransformations(stack.fluid)?.condensation?.let { stack to it }
+                }
+                .sortedByDescending { (_, condensation) -> !condensation.temperature }
+
+            for ((stack, condensation) in candidates) {
+                val gasExpansionFactor = PhysicalFluidManager.requireProperties(stack.fluid).gasExpansionFactor
+                val liquidProportion = condensation.resultLiquidProportion / 1000.0
+
+                val condensed = minOf(
+                    stack.amount / gasExpansionFactor,
+                    remainingCondensation,
+                    (!condensation.temperature - temperature) * heatCapacity / !condensation.enthalpy,
+                    remainingSpace / liquidProportion
+                ).coerceAtLeast(0.0)
+
+                if (stack.fluid == fluid) {
+                    return condensed * gasExpansionFactor
+                }
+
+                temperature += condensed * !condensation.enthalpy / heatCapacity
+                remainingCondensation -= condensed
+                remainingSpace -= condensed * liquidProportion
+            }
+
+            return 0.0
+        }
+
         /**
          * Executes evaporation and condensation.
          * */
@@ -1268,7 +1343,7 @@ class PhaseChangeModuleBlockEntity(pos: BlockPos, state: BlockState) :
      *
      * If you're reading this as a reference (heh, another contributor?), then the idea here is this:
      * - We implement normal [IFractionalFluidHandler]s for the faces (that have whatever filtering logic we need).
-     * They could be [PurityBasedMultipleFractionalFluidTank] or [GravityBasedMultipleFractionalFluidTank].
+     * They could be [PhaseChangeOutlet] or [GravityBasedMultipleFractionalFluidTank].
      * In our case, [BottomFaceHandler], [SideHandler], [TopFaceHandler].
      * - Pass an instance of that as the [parent].
      *
@@ -1321,12 +1396,100 @@ class PhaseChangeModuleBlockEntity(pos: BlockPos, state: BlockState) :
     val bottomFaceHandler = ThermalLayer(this, BottomFaceHandler(liquidTank, gasTank))
     val bottomFaceHandlerLazy: LazyOptional<ThermalLayer<BottomFaceHandler>> = LazyOptional.of { bottomFaceHandler }
 
+    abstract class PhaseChangeOutlet(
+        protected val blockEntity: PhaseChangeModuleBlockEntity,
+        private val outletTank: MultipleFractionalFluidTank
+    ) : IFractionalFluidHandler by outletTank {
+        protected abstract fun getTransformingAmount(simulation: PhaseChangeModuleCell.PhaseChangeSimulation, fluid: Fluid): Double
+
+        private fun getAvailable(stack: FractionalFluidStack): FractionalFluidStack {
+            val transformingAmount = if (blockEntity.hasCell) {
+                getTransformingAmount(blockEntity.cell.distillation, stack.fluid)
+            }
+            else {
+                0.0
+            }
+
+            val availableAmount = stack.amount - transformingAmount
+
+            if (availableAmount < FractionalFluidStack.EPSILON) {
+                return FractionalFluidStack.EMPTY
+            }
+
+            return FractionalFluidStack(stack.fluid, availableAmount)
+        }
+
+        private fun findAvailable() = outletTank.fluids
+            .map { getAvailable(it) }
+            .maxByOrNull { it.amount }
+            ?: FractionalFluidStack.EMPTY
+
+        private fun findAvailable(fluid: Fluid) = outletTank.fluids
+            .firstOrNull { it.fluid == fluid }
+            ?.let { getAvailable(it) }
+            ?: FractionalFluidStack.EMPTY
+
+        override fun getTanks() = 1
+
+        override fun getFractionalFluidInTank(tank: Int) = findAvailable()
+
+        override fun getFluidInTank(tank: Int): FluidStack = findAvailable().quantized()
+
+        override fun getFractionalTankCapacity(tank: Int) = findAvailable().amount + outletTank.remainingCapacity
+
+        override fun getTankCapacity(tank: Int) =
+            floor(getFractionalTankCapacity(tank) + FractionalFluidStack.EPSILON).toInt()
+
+        override fun drainFractional(
+            resource: FractionalFluidStack,
+            action: IFluidHandler.FluidAction
+        ): FractionalFluidStack {
+            val available = findAvailable(resource.fluid)
+
+            return outletTank.drainFractional(
+                available.copyWithAmount(min(resource.amount, available.amount)),
+                action
+            )
+        }
+
+        override fun drainFractional(maxDrain: Double, action: IFluidHandler.FluidAction): FractionalFluidStack {
+            val available = findAvailable()
+
+            return outletTank.drainFractional(available.copyWithAmount(min(maxDrain, available.amount)), action)
+        }
+
+        override fun drain(resource: FluidStack, action: IFluidHandler.FluidAction): FluidStack {
+            val available = findAvailable(resource.fluid).quantized()
+
+            if (available.isEmpty) {
+                return FluidStack.EMPTY
+            }
+
+            return outletTank.drain(FluidStack(available.fluid, min(resource.amount, available.amount)), action)
+        }
+
+        override fun drain(maxDrain: Int, action: IFluidHandler.FluidAction): FluidStack {
+            val available = findAvailable().quantized()
+
+            if (available.isEmpty) {
+                return FluidStack.EMPTY
+            }
+
+            return outletTank.drain(FluidStack(available.fluid, min(maxDrain, available.amount)), action)
+        }
+    }
+
     /**
      * Fluid handler for the top face:
-     * - Allows extraction of gas via [PurityBasedMultipleFluidTank]
+     * - Allows extraction of gas via [PhaseChangeOutlet]
      * - Allows insertion of liquid
      * */
-    class TopFaceHandler(val liquidTank: MultipleFractionalFluidTank, gasTank: MultipleFractionalFluidTank) : PurityBasedMultipleFractionalFluidTank(gasTank) {
+    class TopFaceHandler(blockEntity: PhaseChangeModuleBlockEntity) : PhaseChangeOutlet(blockEntity, blockEntity.gasTank) {
+        private val liquidTank get() = blockEntity.liquidTank
+
+        override fun getTransformingAmount(simulation: PhaseChangeModuleCell.PhaseChangeSimulation, fluid: Fluid) =
+            simulation.getCondensingAmount(fluid, blockEntity.liquidTank, blockEntity.gasTank)
+
         override fun fill(resource: FluidStack, action: IFluidHandler.FluidAction): Int {
             val thermalFluid = PhysicalFluidManager.getProperties(resource.fluid)
                 ?: return 0
@@ -1352,16 +1515,22 @@ class PhaseChangeModuleBlockEntity(pos: BlockPos, state: BlockState) :
 
     }
 
-    val topFaceHandler = ThermalLayer(this, TopFaceHandler(liquidTank, gasTank))
+    val topFaceHandler = ThermalLayer(this, TopFaceHandler(this))
     val topFaceHandlerLazy: LazyOptional<ThermalLayer<TopFaceHandler>> = LazyOptional.of { topFaceHandler }
 
     /**
      * Fluid handler for the 4 sides:
-     * - Allows extraction of liquids via [PurityBasedMultipleFluidTank]
+     * - Allows extraction of liquids via [PhaseChangeOutlet]
      * - Allows insertion of liquids
      * - Allows insertion of gas
      * */
-    class SideHandler(val liquidTank: MultipleFractionalFluidTank, val gasTank: MultipleFractionalFluidTank) : PurityBasedMultipleFractionalFluidTank(liquidTank) {
+    class SideHandler(blockEntity: PhaseChangeModuleBlockEntity) : PhaseChangeOutlet(blockEntity, blockEntity.liquidTank) {
+        private val liquidTank get() = blockEntity.liquidTank
+        private val gasTank get() = blockEntity.gasTank
+
+        override fun getTransformingAmount(simulation: PhaseChangeModuleCell.PhaseChangeSimulation, fluid: Fluid) =
+            simulation.getBoilingAmount(fluid, blockEntity.liquidTank, blockEntity.gasTank)
+
         override fun fill(resource: FluidStack, action: IFluidHandler.FluidAction): Int {
             val thermalFluid = PhysicalFluidManager.getProperties(resource.fluid)
                 ?: return 0
@@ -1387,7 +1556,7 @@ class PhaseChangeModuleBlockEntity(pos: BlockPos, state: BlockState) :
         }
     }
 
-    val sideHandler = ThermalLayer(this, SideHandler(liquidTank, gasTank))
+    val sideHandler = ThermalLayer(this, SideHandler(this))
     val sideHandlerLazy: LazyOptional<ThermalLayer<SideHandler>> = LazyOptional.of { sideHandler }
 
     override fun <T> getCapability(cap: Capability<T>, side: Direction?): LazyOptional<T?> {
