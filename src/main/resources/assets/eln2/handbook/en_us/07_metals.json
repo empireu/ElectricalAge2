@@ -37,6 +37,15 @@
           ]
         },
         {
+          "type": "ports",
+          "machine": "kinetic_crusher",
+          "title": "Kinetic crusher, rolling machine and extruder",
+          "ports": [
+            { "sides": ["left", "right"], "kind": "shaft", "text": "One shaft goes through" },
+            { "sides": ["back"], "kind": "items", "text": "Pushes the product into a container or onto a belt, also in the electric version" }
+          ]
+        },
+        {
           "type": "callout",
           "kind": "caution",
           "title": "The electric versions run on 50 V",

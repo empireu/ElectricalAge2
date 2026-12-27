@@ -120,6 +120,9 @@ class CrusherBlockEntity<C : ProcessingCell>(pPos: BlockPos, pState: BlockState)
     override val allowProcessingInReverse: Boolean
         get() = false
 
+    override val outletSide: Direction
+        get() = blockState.getValue(HorizontalDirectionalBlock.FACING)
+
     override fun animateClientTick(dt: Double, state: ClientState, processingDirection: ProcessingCell.ProcessingDirection, avSpeed: Double, level: Level) {
         if(processingDirection != ProcessingCell.ProcessingDirection.Forward) {
             return

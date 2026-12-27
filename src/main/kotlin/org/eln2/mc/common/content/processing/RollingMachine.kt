@@ -1,6 +1,7 @@
 package org.eln2.mc.common.content.processing
 
 import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
 import net.minecraft.network.chat.Component
 import net.minecraft.world.SimpleContainer
 import net.minecraft.world.entity.player.Inventory
@@ -10,6 +11,7 @@ import net.minecraft.world.inventory.ContainerLevelAccess
 import net.minecraft.world.item.crafting.RecipeType
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
+import net.minecraft.world.level.block.HorizontalDirectionalBlock
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.shapes.CollisionContext
@@ -58,6 +60,9 @@ class RollingMachineBlock<C : ProcessingCell>(cell: RegistryObject<CellProvider<
 class RollingMachineBlockEntity<C : ProcessingCell>(pPos: BlockPos, pState: BlockState) : SimpleProcessingMachineBlockEntity<C, DirectSimpleProcessingRecipe>(pPos, pState, 2) {
     override val recipe: RecipeType<DirectSimpleProcessingRecipe>
         get() = Eln2Processing.ROLLING_RECIPE
+
+    override val outletSide: Direction
+        get() = blockState.getValue(HorizontalDirectionalBlock.FACING)
 
     override fun loadSettings() {
         super.loadSettings()

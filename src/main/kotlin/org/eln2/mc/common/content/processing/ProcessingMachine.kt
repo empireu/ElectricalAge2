@@ -70,6 +70,7 @@ import org.eln2.mc.common.containers.AutomationItemHandler
 import org.eln2.mc.common.containers.ProgressContainerData
 import org.eln2.mc.common.content.DcMotorOptions
 import org.eln2.mc.common.content.ThermalWireObject
+import org.eln2.mc.common.content.deliverItems
 import org.eln2.mc.common.items.ItemRegistry
 import org.eln2.mc.common.network.serverToClient.BulkPacketHandlerBlockEntity
 import org.eln2.mc.common.network.serverToClient.ClientSidePacketHandlerBuilder
@@ -947,6 +948,9 @@ abstract class SimpleProcessingMachineBlockEntity<C : ProcessingCell, R : Eln2Si
     open val allowProcessingInReverse: Boolean
         get() = true
 
+    open val outletSide: Direction?
+        get() = null
+
     //#region Capability
 
     val inventoryHandler = SimpleProcessingRecipeInventoryHandler.create(this, recipe, inventorySize, inputSlots)
@@ -1051,6 +1055,12 @@ abstract class SimpleProcessingMachineBlockEntity<C : ProcessingCell, R : Eln2Si
         }
 
         tickRecipe()
+
+        val outletSide = this.outletSide
+
+        if (outletSide != null && level!!.gameTime % DELIVERY_INTERVAL == 0L) {
+            inventoryHandler.deliverItems(level!!, blockPos.relative(outletSide), outletSide, OUTLET_SLOTS)
+        }
     }
 
     //#endregion
@@ -1072,6 +1082,11 @@ abstract class SimpleProcessingMachineBlockEntity<C : ProcessingCell, R : Eln2Si
     }
 
     //#endregion
+
+    companion object {
+        private const val DELIVERY_INTERVAL = 4L
+        private val OUTLET_SLOTS = listOf(OUTPUT_SLOT)
+    }
 }
 
 /**

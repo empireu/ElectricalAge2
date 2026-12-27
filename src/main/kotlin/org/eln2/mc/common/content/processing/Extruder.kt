@@ -5,6 +5,7 @@ import dev.engine_room.flywheel.lib.instance.InstanceTypes
 import dev.engine_room.flywheel.lib.instance.TransformedInstance
 import dev.engine_room.flywheel.lib.material.Materials
 import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.sounds.SoundEvent
@@ -12,6 +13,7 @@ import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.item.crafting.RecipeType
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.HorizontalDirectionalBlock
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.StateDefinition
 import net.minecraft.world.level.block.state.properties.BooleanProperty
@@ -73,6 +75,9 @@ class ExtruderBlockEntity<C : ProcessingCell>(pPos: BlockPos, pState: BlockState
 
     override val sound: RegistryObject<SoundEvent>
         get() = Eln2Processing.EXTRUDER_SOUND
+
+    override val outletSide: Direction
+        get() = blockState.getValue(HorizontalDirectionalBlock.FACING)
 
     override fun loadSettings() {
         super.loadSettings()
