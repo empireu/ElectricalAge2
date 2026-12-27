@@ -15,9 +15,7 @@ build
 */config
 */saves
 options.txt
-run-gametest/
-run-gametest-short/
-run-gametest-long/
+run-gametest*/
 */out
 */classes
 */obj/

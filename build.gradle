@@ -77,6 +77,8 @@ minecraft {
         // gradlew runGameTestServer -PgameTestPhase=load
         // The short and the long tests can run side by side, each in its own directory:
         // gradlew runGameTestServer -PgameTestShard=short
+        // gradlew runGameTestServer -PgameTestShard=short_1
+        // gradlew runGameTestServer -PgameTestShard=short_2
         // gradlew runGameTestServer -PgameTestShard=long
         gameTestServer {
             workingDirectory project.file(gameTestDirectory)
