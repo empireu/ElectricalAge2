@@ -122,6 +122,7 @@ class ServerConfig(builder: Builder) {
     val simulationThreadCount : ConfigValue<Int>
     val explodeWhenHot : ConfigValue<Boolean>
     val hotRadiatesLight : ConfigValue<Boolean>
+    val batteryWearMultiplier : ConfigValue<Double>
 
     init {
         simulationThreadCount = builder
@@ -135,6 +136,10 @@ class ServerConfig(builder: Builder) {
         hotRadiatesLight = builder
             .comment("If true, hot things (wires, etc) will emit light")
             .define("hot_radiates_light", false)
+
+        batteryWearMultiplier = builder
+            .comment("How many times faster than in reality batteries wear out")
+            .defineInRange("battery_wear_multiplier", 10.0, 0.0, 1000.0)
     }
 }
 

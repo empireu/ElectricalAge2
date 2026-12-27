@@ -30,6 +30,7 @@ import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.*
 import org.eln2.mc.common.blocks.foundation.MultipartVisualizationContext
 import org.eln2.mc.common.cells.foundation.*
+import org.eln2.mc.common.content.battery.BatteryCell
 import org.eln2.mc.common.content.modules.Eln2Signal
 import org.eln2.mc.common.fluids.foundation.IFractionalFluidHandler
 import org.eln2.mc.common.parts.foundation.*
@@ -532,8 +533,9 @@ object LevelMeasurement {
         listOfNotNull(blockEntity, findMultiblockRepresentative(level, blockEntity))
             .filterIsInstance<CellContainer>()
             .flatMap { it.getCells() }
-            .filterIsInstance<BatteryView>()
+            .filterIsInstance<BatteryCell>()
             .firstOrNull()
+            ?.simulation
             ?.charge
 }
 

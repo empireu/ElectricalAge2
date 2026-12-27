@@ -642,6 +642,7 @@ val SIEMENS = standardScale<ElectricalConductance>()
 
 @DimensionClassifier("C") interface ElectricalCharge
 val COULOMB = standardScale<ElectricalCharge>()
+@ScaleClassifier("Ah") val AMPERE_HOUR = COULOMB sourceAmplify 3600.0
 
 @DimensionClassifier("H") interface Inductance
 val HENRY = standardScale<Inductance>()

@@ -2,13 +2,13 @@
 
 package org.eln2.mc.common.content.modules
 
-import org.ageseries.libage.data.AMPERE
+import org.ageseries.libage.data.AMPERE_HOUR
 import org.ageseries.libage.data.KILOGRAM
-import org.ageseries.libage.data.METER2
-import org.ageseries.libage.data.MILLI
-import org.ageseries.libage.data.OHM
 import org.ageseries.libage.data.Quantity
-import org.ageseries.libage.data.WATT_HOUR
+import org.ageseries.libage.data.WATT_PER_KELVIN
+import org.ageseries.libage.sim.ConnectionParameters
+import org.ageseries.libage.sim.ThermalMassDefinition
+import org.eln2.mc.Datasets
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.BasicPartVisual
 import org.eln2.mc.client.render.foundation.BasicSpecVisual
@@ -17,11 +17,15 @@ import org.eln2.mc.client.render.foundation.FlwVisualizerRegistry.setSpecVisuali
 import org.eln2.mc.common.cells.CellRegistry.cellMemoize
 import org.eln2.mc.common.cells.foundation.CellFactory
 import org.eln2.mc.common.cells.foundation.ElectricalSize
-import org.eln2.mc.common.content.BatteryModels
-import org.eln2.mc.common.content.BatteryPart
-import org.eln2.mc.common.content.BatterySpec
-import org.eln2.mc.common.content.PolarBatteryCell
-import org.eln2.mc.common.content.TerminalBatteryCell
+import org.eln2.mc.common.content.battery.BatteryChemistries
+import org.eln2.mc.common.content.battery.BatteryMaterials
+import org.eln2.mc.common.content.battery.BatteryModel
+import org.eln2.mc.common.content.battery.BatteryPart
+import org.eln2.mc.common.content.battery.BatterySpec
+import org.eln2.mc.common.content.battery.OpenCircuitPotential
+import org.eln2.mc.common.content.battery.PolarBatteryCell
+import org.eln2.mc.common.content.battery.TerminalBatteryCell
+import org.eln2.mc.common.content.battery.leadAcidOpenCircuitPotential
 import org.eln2.mc.common.parts.PartRegistry.partImmediateBB
 import org.eln2.mc.common.specs.SpecRegistry.specImmediateBB
 import org.eln2.mc.directionPoleMapPlanar
@@ -48,40 +52,52 @@ object Eln2Batteries : ContentModule() {
         }
     }
 
+    private const val INITIAL_CHARGE = 0.9
+
+    private val leadAcidDataset by lazy { leadAcidOpenCircuitPotential(Datasets.LEAD_ACID_VOLTAGE) }
+
+    private val leadAcidPotential = OpenCircuitPotential { charge, temperature ->
+        leadAcidDataset.evaluate(charge, temperature)
+    }
+
     val LEAD_ACID_BATTERY_CELL_12V_840Wh = cellMemoize("lead_acid_battery_12v_840wh") {
-        val model = BatteryModels.leadAcid12v(
-            Quantity(840.0, WATT_HOUR),
-            Quantity(23.0, MILLI * OHM),
-            Quantity(12.0, KILOGRAM),
-            Quantity(0.1, METER2),
-            1e-7,
-            Quantity(100.0, AMPERE)
+        val model = BatteryModel(
+            chemistry = BatteryChemistries.blockLeadAcid(leadAcidPotential),
+            cellCount = 6,
+            capacity = Quantity(70.0, AMPERE_HOUR),
+            thermal = ThermalMassDefinition(
+                BatteryMaterials.LEAD_ACID_BATTERY,
+                mass = Quantity(21.0, KILOGRAM)
+            ),
+            leakage = ConnectionParameters(conductance = Quantity(2.5, WATT_PER_KELVIN)),
+            blastRadius = 1.2
         )
 
         val plusDir = Base6Direction3d.Front
         val minusDir = Base6Direction3d.Back
 
         CellFactory {
-            val cell = PolarBatteryCell(it, model, directionPoleMapPlanar(plusDir, minusDir), ElectricalSize.Standard)
-            cell.energy = cell.model.energyCapacity * 0.9
-            cell
+            PolarBatteryCell(
+                it, model, INITIAL_CHARGE, directionPoleMapPlanar(plusDir, minusDir), ElectricalSize.Standard
+            )
         }
     }
 
     val GRID_LEAD_ACID_BATTERY_CELL_12V_80Wh = cellMemoize("lead_acid_battery_12v_80wh") {
-        val model = BatteryModels.leadAcid12v(
-            Quantity(80.0, WATT_HOUR),
-            Quantity(26.0, MILLI * OHM),
-            Quantity(2.6, KILOGRAM),
-            Quantity(0.0006, METER2),
-            1e-6,
-            Quantity(10.0, AMPERE)
+        val model = BatteryModel(
+            chemistry = BatteryChemistries.blockLeadAcid(leadAcidPotential),
+            cellCount = 6,
+            capacity = Quantity(6.7, AMPERE_HOUR),
+            thermal = ThermalMassDefinition(
+                BatteryMaterials.LEAD_ACID_BATTERY,
+                mass = Quantity(2.6, KILOGRAM)
+            ),
+            leakage = ConnectionParameters(conductance = Quantity(0.5, WATT_PER_KELVIN)),
+            blastRadius = 0.6
         )
 
         CellFactory {
-            val cell = TerminalBatteryCell(it, model)
-            cell.energy = cell.model.energyCapacity * 0.9
-            cell
+            TerminalBatteryCell(it, model, INITIAL_CHARGE)
         }
     }
 

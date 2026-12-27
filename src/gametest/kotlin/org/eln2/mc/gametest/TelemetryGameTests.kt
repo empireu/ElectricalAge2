@@ -14,7 +14,6 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate
 import org.eln2.mc.MODID
 import org.eln2.mc.common.cells.foundation.CellGraph
 import org.eln2.mc.common.cells.foundation.CellGraphManager
-import org.eln2.mc.common.content.BatteryCell
 import org.eln2.mc.common.content.InstrumentRange
 import org.eln2.mc.common.content.LevelSensorCell
 import org.eln2.mc.common.content.NixieDisplayCell
@@ -26,6 +25,7 @@ import org.eln2.mc.common.content.RangedInstrument
 import org.eln2.mc.common.content.SignalOutputCell
 import org.eln2.mc.common.content.SignalReferenceCell
 import org.eln2.mc.common.content.SirenCell
+import org.eln2.mc.common.content.battery.BatteryCell
 import org.eln2.mc.common.content.modules.Eln2Batteries
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2Signal
@@ -180,7 +180,7 @@ object TelemetryGameTests {
         repeat(9) { barrel.setItem(it, ItemStack(Items.IRON_INGOT, 64)) }
 
         battery.read {
-            batteryCell.energy = batteryCell.model.energyCapacity * 0.4
+            batteryCell.setCharge(0.4)
         }
 
         helper.startSequence()

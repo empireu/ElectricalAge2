@@ -88,8 +88,9 @@ private fun loadCsvSpline(name: String, keyIndex: Int, valueIndex: Int): Spline1
     return builder.buildCubic()
 }
 
-private fun loadCsvGrid2(name: String): MappedGridInterpolator {
-    val csv = readCsvNumbers(name)
+private fun loadCsvGrid2(name: String) = createCsvGrid2(readCsvNumbers(name))
+
+fun createCsvGrid2(csv: NumericCsvFile): MappedGridInterpolator {
 
     var xSize = 0
     var ySize = 0
