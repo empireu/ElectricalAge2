@@ -22,6 +22,7 @@ import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.processing.StirredReactorBlockEntity
 import org.eln2.mc.common.content.processing.ReactionInventory
 import org.eln2.mc.common.content.processing.StirredReactorStatus
+import org.eln2.mc.common.fluids.foundation.fractional
 import org.eln2.mc.mathematics.FacingDirection
 
 @GameTestHolder(MODID)
@@ -79,10 +80,10 @@ object StirredReactorGameTests {
             }
             .thenExecuteFor(REACTING_TICKS) { crank.push(false) }
             .thenExecute {
-                val methanol = reactor.tanks.inputs.sumOf { it.fluidAmount }
-                val formaldehyde = reactor.tanks.outputs.sumOf { it.fluidAmount }
+                val methanol = reactor.tanks.inputs.sumOf { it.amount }
+                val formaldehyde = reactor.tanks.outputs.sumOf { it.amount }
 
-                checkThat(formaldehyde >= 10 && methanol + formaldehyde == 100) {
+                checkThat(formaldehyde >= 10 && methanol + formaldehyde == 100.0) {
                     "$methanol mB of methanol and $formaldehyde mB of formaldehyde, ${reactor.status}, " +
                         "progress ${reactor.progress}"
                 }
@@ -107,8 +108,8 @@ object StirredReactorGameTests {
         reactor.fill(Eln2ForgeFluids.SODIUM_HYDROXIDE_SOLUTION.get(), 50)
         reactor.fill(Eln2ForgeFluids.CREOSOTE.get(), 100)
 
-        checkThat(reactor.tanks.inputs.map { it.fluidAmount } == listOf(200, 50)) {
-            "The tanks hold ${reactor.tanks.inputs.map { it.fluidAmount }}"
+        checkThat(reactor.tanks.inputs.map { it.amount } == listOf(200.0, 50.0)) {
+            "The tanks hold ${reactor.tanks.inputs.map { it.amount }}"
         }
 
         checkThat(reactor.fill(Eln2ForgeFluids.METHANOL.get(), 100) == 0) {
@@ -136,8 +137,8 @@ object StirredReactorGameTests {
         fun port(side: Direction) = reactor.getCapability(ForgeCapabilities.FLUID_HANDLER, side).resolve().orElse(null)
             ?: gameTestFail("The reactor has no port at $side")
 
-        reactor.tanks.outputs[0].fluid = liquid.copy()
-        reactor.tanks.outputs[1].fluid = gas.copy()
+        reactor.tanks.outputs[0].content = liquid.fractional()
+        reactor.tanks.outputs[1].content = gas.fractional()
 
         listOf(Direction.UP to gas, Direction.DOWN to liquid, Direction.NORTH to liquid).forEach { (side, expected) ->
             val given = port(side).drain(10, IFluidHandler.FluidAction.SIMULATE)
@@ -175,8 +176,8 @@ object StirredReactorGameTests {
             "The player holds $held after using a bucket on the reactor"
         }
 
-        checkThat(reactor.tanks.inputs[0].fluidAmount == 500) {
-            "There are ${reactor.tanks.inputs[0].fluidAmount} mB left in the reactor"
+        checkThat(reactor.tanks.inputs[0].amount == 500.0) {
+            "There are ${reactor.tanks.inputs[0].amount} mB left in the reactor"
         }
 
         helper.succeed()

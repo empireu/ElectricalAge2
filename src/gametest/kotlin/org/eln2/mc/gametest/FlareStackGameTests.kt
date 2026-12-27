@@ -61,7 +61,7 @@ object FlareStackGameTests {
             }
             .thenExecuteAfter(260) {
                 checkThat(flareStack.tank.isEmpty && !isLit()) {
-                    "${flareStack.tank.fluidAmount} mB are left, the flame has ${flareStack.power} W"
+                    "${flareStack.tank.amount} mB are left, the flame has ${flareStack.power} W"
                 }
             }
             .thenSucceed()

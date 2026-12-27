@@ -191,7 +191,7 @@ object Eln2Petroleum : ContentModule() {
             mass = Quantity(150.0, KILOGRAM)
         ),
         leakage = ConnectionParameters(conductance = Quantity(20.0, WATT_PER_KELVIN)),
-        tankCapacity = 1000
+        tankCapacity = 1000.0
     )
 
     val DIESEL_ENGINE_CELL = cellMemoize("diesel_engine") {
@@ -270,7 +270,7 @@ object Eln2Petroleum : ContentModule() {
     //#region Flare Stack
 
     val FLARE_STACK_OPTIONS = FlareStackOptions(
-        tankCapacity = 4000,
+        tankCapacity = 4000.0,
         burnedShare = 0.05,
         fullFlamePower = Quantity(60.0, KILO * WATT)
     )

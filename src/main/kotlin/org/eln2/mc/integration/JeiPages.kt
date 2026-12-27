@@ -576,8 +576,8 @@ class FertilizerPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePa
     override fun describe(recipe: FertilizerProduction, page: PageContent) {
         val options = Eln2Processing.FERTILIZER_PLANT_OPTIONS
 
-        page.input(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), options.hydrogen))
-        page.input(FluidStack(Eln2ForgeFluids.DILUTE_SULFURIC_ACID.get(), options.acid))
+        page.input(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), options.hydrogen.toInt()))
+        page.input(FluidStack(Eln2ForgeFluids.DILUTE_SULFURIC_ACID.get(), options.acid.toInt()))
         page.output(ItemStack(Eln2Processing.FERTILIZER.get(), options.fertilizer))
         page.time(!options.energy / !options.load.ratedPower, "time_full_power")
         page.fact(FactIcon.Energy, options.energy.classify(), "energy")

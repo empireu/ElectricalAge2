@@ -1300,7 +1300,7 @@ object Eln2Processing : ContentModule() {
         leakage = ConnectionParameters(conductance = Quantity(3.0, WATT_PER_KELVIN)),
         breakdownTemperature = Quantity(1100.0, KELVIN),
         minimumStirring = 0.2,
-        tankCapacity = 4000
+        tankCapacity = 4000.0
     )
 
     val STIRRED_REACTOR_CELL = cellMemoize("stirred_reactor") {
@@ -1343,7 +1343,7 @@ object Eln2Processing : ContentModule() {
             leakage = Quantity(3.5, WATT_PER_KELVIN),
             gain = Quantity(120.0, WATT_PER_KELVIN)
         ),
-        tankCapacity = 8000
+        tankCapacity = 8000.0
     )
 
     val CONTROLLED_ATMOSPHERE_FURNACE_CELL = cellMemoize("controlled_atmosphere_furnace") {
@@ -1390,7 +1390,7 @@ object Eln2Processing : ContentModule() {
             leakage = Quantity(5.0, WATT_PER_KELVIN),
             gain = Quantity(200.0, WATT_PER_KELVIN)
         ),
-        tankCapacity = 0
+        tankCapacity = 0.0
     )
 
     val CRYSTAL_PULLER_CELL = cellMemoize("crystal_puller") {
@@ -1435,7 +1435,7 @@ object Eln2Processing : ContentModule() {
         ),
         leakage = ConnectionParameters(conductance = Quantity(4.0, WATT_PER_KELVIN)),
         breakdownTemperature = Quantity(1400.0, KELVIN),
-        tankCapacity = 16000
+        tankCapacity = 16000.0
     )
 
     val STEAM_CRACKER_CELL = cellMemoize("steam_cracker") {
@@ -1638,11 +1638,11 @@ object Eln2Processing : ContentModule() {
             breakdownPotential = Quantity(600.0, VOLT)
         ),
         energy = Quantity(40.0, KILO * JOULE),
-        hydrogen = 250,
-        acid = 10,
+        hydrogen = 250.0,
+        acid = 10.0,
         fertilizer = 4,
-        hydrogenCapacity = 4000,
-        acidCapacity = 1000
+        hydrogenCapacity = 4000.0,
+        acidCapacity = 1000.0
     )
 
     val FERTILIZER_PLANT_CELL = cellMemoize("fertilizer_plant") {
@@ -1674,8 +1674,8 @@ object Eln2Processing : ContentModule() {
     val SPRINKLER_OPTIONS = SprinklerOptions(
         radius = 5,
         depth = 3,
-        tankCapacity = 200,
-        waterPerCycle = 2,
+        tankCapacity = 200.0,
+        waterPerCycle = 2.0,
         cycleTicks = 20,
         growthRate = 2.0,
         ticksPerFertilizer = 1200

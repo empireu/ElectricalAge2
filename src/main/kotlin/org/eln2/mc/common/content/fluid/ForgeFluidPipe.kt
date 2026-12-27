@@ -789,6 +789,10 @@ class FluidPipeNetwork(val repository: FluidPipeNetworkManager.Repository, val l
                 remainingCandidates--
             }
 
+            if (action == IFluidHandler.FluidAction.EXECUTE) {
+                Collections.rotate(endpointList, 1)
+            }
+
             return totalFilled
         }
         finally {

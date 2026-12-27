@@ -28,7 +28,6 @@ import net.minecraftforge.common.capabilities.Capability
 import net.minecraftforge.common.capabilities.ForgeCapabilities
 import net.minecraftforge.common.util.LazyOptional
 import net.minecraftforge.fluids.capability.IFluidHandler
-import net.minecraftforge.fluids.capability.templates.FluidTank
 import org.ageseries.libage.data.*
 import org.ageseries.libage.mathematics.FramerateIndependentSmoother1d
 import org.ageseries.libage.mathematics.approxEq
@@ -42,9 +41,12 @@ import org.eln2.mc.common.UnitPreferences
 import org.eln2.mc.common.blocks.foundation.CellBlockEntity
 import org.eln2.mc.common.blocks.foundation.UprightHorizontalDirectionCellBlock
 import org.eln2.mc.common.cells.foundation.*
+import org.eln2.mc.common.content.fluid.PlayerFluidHandlerProvider
 import org.eln2.mc.common.content.modules.Eln2HeatGenerators
+import org.eln2.mc.common.fluids.foundation.FillOnlyFluidHandler
 import org.eln2.mc.common.fluids.foundation.FluidFuel
 import org.eln2.mc.common.fluids.foundation.FluidFuelManager
+import org.eln2.mc.common.fluids.foundation.SingleFractionalFluidTank
 import org.eln2.mc.common.sounds.foundation.SimpleLoopingBlockEntitySoundInstance
 import org.eln2.mc.common.sounds.foundation.SoundInfo
 import org.eln2.mc.common.sounds.foundation.SoundInstanceTickEvent
@@ -55,7 +57,6 @@ import org.eln2.mc.extensions.putQuantity
 import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.integration.ComponentDisplayList
 import org.eln2.mc.mathematics.Base6Direction3d
-import kotlin.math.ceil
 import kotlin.math.min
 import kotlin.math.round
 
@@ -64,7 +65,7 @@ data class BasicFuelBurnerOptions(
     val breakdownTemperature: Quantity<Temperature>,
     val hullDefinition: ThermalMassDefinition,
     val leakage: ConnectionParameters,
-    val tankCapacity: Int
+    val tankCapacity: Double
 ) {
     fun fullPower(fuel: FluidFuel) = Quantity<Power>(!fuel.liquidHeatingValue * liquidFuelFlow)
 
@@ -90,7 +91,7 @@ data class FuelBurnerOptions(
     val breakdownTemperature: Quantity<Temperature>,
     val hullDefinition: ThermalMassDefinition,
     val leakage: ConnectionParameters,
-    val tankCapacity: Int
+    val tankCapacity: Double
 ) {
     fun thermostatOpening(temperature: Double, setpoint: Double) =
         ((setpoint - temperature) / !thermostatBand).coerceIn(0.0, 1.0)
@@ -195,8 +196,8 @@ abstract class FluidBurnerCell(
         blockEntity.updateFlame(isBurning)
     }
 
-    private fun refuel(tank: IFluidHandler) {
-        val fuel = FluidFuelManager.getFuel(tank.getFluidInTank(0).fluid)
+    private fun refuel(tank: SingleFractionalFluidTank) {
+        val fuel = FluidFuelManager.getFuel(tank.fluid)
             ?: return
 
         val missing = !fullPower(fuel) * FUEL_RESERVE_DURATION - !fuelEnergy
@@ -205,12 +206,9 @@ abstract class FluidBurnerCell(
             return
         }
 
-        val amount = tank.drain(
-            ceil(missing / !fuel.heatingValue).toInt(),
-            IFluidHandler.FluidAction.EXECUTE
-        ).amount
+        val amount = tank.drainFractional(missing / !fuel.heatingValue, IFluidHandler.FluidAction.EXECUTE).amount
 
-        if (amount > 0) {
+        if (amount > 0.0) {
             fuelEnergy += Quantity(!fuel.heatingValue * amount)
             onRefueled(fuel)
             setChanged()
@@ -485,20 +483,19 @@ abstract class FluidBurnerBlockEntity<C : FluidBurnerCell>(
     pos: BlockPos,
     state: BlockState,
     type: BlockEntityType<*>,
-    tankCapacity: Int
+    tankCapacity: Double
 ) :
     CellBlockEntity<C>(pos, state, type),
     ScrewdriverScrollable,
     ScrewdriverInteractable,
+    PlayerFluidHandlerProvider,
     ComponentDisplay
 {
-    val tank: FluidTank = object : FluidTank(tankCapacity, { FluidFuelManager.getFuel(it.fluid) != null }) {
-        override fun onContentsChanged() {
-            setChanged()
-        }
-    }
+    val tank = SingleFractionalFluidTank(tankCapacity, { FluidFuelManager.getFuel(it) != null }, ::setChanged)
 
-    private val fluidLazy = LazyOptional.of { tank }
+    override val playerFluidHandler get() = tank
+
+    private val fluidLazy = LazyOptional.of { FillOnlyFluidHandler(tank) }
 
     override fun <T> getCapability(cap: Capability<T>, side: Direction?): LazyOptional<T> =
         if (cap == ForgeCapabilities.FLUID_HANDLER) {
@@ -554,12 +551,12 @@ abstract class FluidBurnerBlockEntity<C : FluidBurnerCell>(
 
     override fun saveAdditional(pTag: CompoundTag) {
         super.saveAdditional(pTag)
-        pTag.put(TANK, tank.writeToNBT(CompoundTag()))
+        pTag.put(TANK, tank.toNbt())
     }
 
     override fun load(pTag: CompoundTag) {
         super.load(pTag)
-        tank.readFromNBT(pTag.getCompound(TANK))
+        tank.loadNbt(pTag.getCompound(TANK))
     }
 
     protected abstract fun submitControls(builder: ComponentDisplayList)
@@ -575,10 +572,8 @@ abstract class FluidBurnerBlockEntity<C : FluidBurnerCell>(
         submitControls(builder)
         builder.quantityOutput(cell.heatOutput)
 
-        val fluid = tank.fluid
-
-        if (!fluid.isEmpty) {
-            builder.add(fluid.displayName.copy().append(": ${fluid.amount} / ${tank.capacity} mB"))
+        if (!tank.isEmpty) {
+            builder.add(tank.fluid.fluidType.description.copy().append(": ${tank.describeAmount()}"))
         }
     }
 

@@ -1,10 +1,12 @@
 package org.eln2.mc.gametest
 
+import net.minecraft.core.Direction
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.world.level.material.Fluid
 import net.minecraft.world.level.material.Fluids
+import net.minecraftforge.common.capabilities.ForgeCapabilities
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.capability.IFluidHandler
 import net.minecraftforge.gametest.GameTestHolder
@@ -90,6 +92,30 @@ object FuelBurnerGameTests {
 
     @GameTest(template = ARENA)
     @JvmStatic
+    fun pipesCannotTakeFuelOutOfABurnerButBucketsCan(helper: GameTestHelper) {
+        val burner = helper.placeBurner(amount = 2000)
+
+        Direction.entries.forEach { side ->
+            val port = burner.getCapability(ForgeCapabilities.FLUID_HANDLER, side).resolve().get()
+
+            checkThat(port.drain(1000, IFluidHandler.FluidAction.SIMULATE).isEmpty) {
+                "The burner gives fuel back on its $side side"
+            }
+
+            checkThat(port.fill(FluidStack(HEAVY_OIL, 10), IFluidHandler.FluidAction.SIMULATE) == 10) {
+                "The burner takes no fuel on its $side side"
+            }
+        }
+
+        checkThat(helper.clickWithBucket(POSITION, Direction.NORTH).item == Eln2ForgeFluids.HEAVY_OIL.bucket.get()) {
+            "A bucket got no fuel out of the burner"
+        }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
     fun refiningDoesNotAddFuelEnergy(helper: GameTestHelper) {
         val feeds = ForgeRegistries.FLUIDS.values.filter { FluidFuelManager.getFuel(it) != null }
 
@@ -113,7 +139,7 @@ object FuelBurnerGameTests {
         val ambient = !burner.cell.environmentData.ambientTemperature
         val body = burner.cell.thermal.thermalBody
 
-        fun fuelLeft() = burner.read { !it.fuelEnergy } + burner.tank.fluidAmount * heatingValue
+        fun fuelLeft() = burner.read { !it.fuelEnergy } + burner.tank.amount * heatingValue
 
         burner.setTemperature(ambient)
 
@@ -286,7 +312,7 @@ object FuelBurnerGameTests {
                 }
 
                 checkClose(fullPower, fuelPower, 1.0, "Fuel power")
-                checkClose(1000.0 - 5.0 * 2.5, burner.tank.fluidAmount.toDouble(), 3.0, "Gas left after five seconds")
+                checkClose(1000.0 - 5.0 * 2.5, burner.tank.amount, 3.0, "Gas left after five seconds")
 
                 checkThat(heatOutput() > 0.9 * fullPower) {
                     "A cold burner gives ${heatOutput()} W of $fullPower W"
@@ -336,8 +362,8 @@ object FuelBurnerGameTests {
         burner.tank.drain(4000, IFluidHandler.FluidAction.EXECUTE)
         burner.load(tag)
 
-        checkThat(burner.tank.fluid.fluid == HEAVY_OIL && burner.tank.fluidAmount > 1230) {
-            "The tank holds ${burner.tank.fluidAmount} mB"
+        checkThat(burner.tank.fluid == HEAVY_OIL && burner.tank.amount > 1230) {
+            "The tank holds ${burner.tank.amount} mB"
         }
 
         val restored = CellGraph.fromNbt(graphTag, CellGraphManager(helper.level), helper.level)

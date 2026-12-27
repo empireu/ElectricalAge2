@@ -45,12 +45,15 @@ import net.minecraftforge.common.capabilities.Capability
 import net.minecraftforge.common.capabilities.ForgeCapabilities
 import net.minecraftforge.common.util.LazyOptional
 import net.minecraftforge.fluids.capability.IFluidHandler
-import net.minecraftforge.fluids.capability.templates.FluidTank
 import net.minecraftforge.items.ItemStackHandler
 import org.eln2.mc.*
 import org.eln2.mc.common.containers.AutomationItemHandler
 import org.eln2.mc.common.content.fluid.FluidPipeBlock
+import org.eln2.mc.common.content.fluid.PlayerFluidHandlerProvider
 import org.eln2.mc.common.content.modules.Eln2Processing
+import org.eln2.mc.common.fluids.foundation.FillOnlyFluidHandler
+import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
+import org.eln2.mc.common.fluids.foundation.SingleFractionalFluidTank
 import org.eln2.mc.extensions.eln2StandardBlockProperties
 import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.integration.ComponentDisplayList
@@ -114,8 +117,8 @@ class FertilizerItem : Item(Properties()) {
 data class SprinklerOptions(
     val radius: Int,
     val depth: Int,
-    val tankCapacity: Int,
-    val waterPerCycle: Int,
+    val tankCapacity: Double,
+    val waterPerCycle: Double,
     val cycleTicks: Int,
     val growthRate: Double,
     val ticksPerFertilizer: Int
@@ -249,13 +252,14 @@ class SprinklerBlock : Block(eln2StandardBlockProperties().noOcclusion()), Entit
 
 class SprinklerBlockEntity(pos: BlockPos, state: BlockState) :
     BlockEntity(Eln2Processing.SPRINKLER_BLOCK_ENTITY.get(), pos, state),
+    PlayerFluidHandlerProvider,
     ComponentDisplay
 {
     private val options get() = Eln2Processing.SPRINKLER_OPTIONS
 
-    val tank = object : FluidTank(options.tankCapacity, { it.fluid.isSame(Fluids.WATER) }) {
-        override fun onContentsChanged() = setChanged()
-    }
+    val tank = SingleFractionalFluidTank(options.tankCapacity, { it.isSame(Fluids.WATER) }, ::setChanged)
+
+    override val playerFluidHandler get() = tank
 
     val inventory = object : ItemStackHandler(1) {
         override fun onContentsChanged(slot: Int) = setChanged()
@@ -270,7 +274,7 @@ class SprinklerBlockEntity(pos: BlockPos, state: BlockState) :
     var fertilizedTicks = 0
         private set
 
-    private val fluidLazy = LazyOptional.of { tank }
+    private val fluidLazy = LazyOptional.of { FillOnlyFluidHandler(tank) }
     private val itemLazy = LazyOptional.of { AutomationItemHandler(inventory) }
 
     override fun <T> getCapability(cap: Capability<T>, side: Direction?): LazyOptional<T> = when {
@@ -285,6 +289,8 @@ class SprinklerBlockEntity(pos: BlockPos, state: BlockState) :
         itemLazy.invalidate()
     }
 
+    private val hasWater get() = tank.amount + FractionalFluidStack.EPSILON >= options.waterPerCycle
+
     @ServerOnly
     fun serverTick() {
         val level = this.level as ServerLevel
@@ -293,14 +299,14 @@ class SprinklerBlockEntity(pos: BlockPos, state: BlockState) :
             return
         }
 
-        val isWorking = tank.fluidAmount >= options.waterPerCycle
+        val isWorking = hasWater
 
         if (blockState.getValue(BlockStateProperties.ENABLED) != isWorking) {
             level.setBlockAndUpdate(blockPos, blockState.setValue(BlockStateProperties.ENABLED, isWorking))
         }
 
         if (isWorking) {
-            tank.drain(options.waterPerCycle, IFluidHandler.FluidAction.EXECUTE)
+            tank.drainFractional(options.waterPerCycle, IFluidHandler.FluidAction.EXECUTE)
             sprinkle(level)
         }
     }
@@ -418,14 +424,14 @@ class SprinklerBlockEntity(pos: BlockPos, state: BlockState) :
 
     override fun saveAdditional(pTag: CompoundTag) {
         super.saveAdditional(pTag)
-        pTag.put(TANK, tank.writeToNBT(CompoundTag()))
+        pTag.put(TANK, tank.toNbt())
         pTag.put(INVENTORY, inventory.serializeNBT())
         pTag.putInt(FERTILIZED_TICKS, fertilizedTicks)
     }
 
     override fun load(pTag: CompoundTag) {
         super.load(pTag)
-        tank.readFromNBT(pTag.getCompound(TANK))
+        tank.loadNbt(pTag.getCompound(TANK))
         inventory.deserializeNBT(pTag.getCompound(INVENTORY))
         fertilizedTicks = pTag.getInt(FERTILIZED_TICKS)
     }
@@ -434,14 +440,14 @@ class SprinklerBlockEntity(pos: BlockPos, state: BlockState) :
         builder.add(
             Component.translatable(
                 when {
-                    tank.fluidAmount < options.waterPerCycle -> "waila.$MODID.sprinkler_dry"
+                    !hasWater -> "waila.$MODID.sprinkler_dry"
                     fertilizedTicks > 0 || !inventory.getStackInSlot(0).isEmpty -> "waila.$MODID.sprinkler_fertilizing"
                     else -> "waila.$MODID.sprinkler_watering"
                 }
             )
         )
 
-        builder.translateRow("sprinkler_water", "${tank.fluidAmount} / ${tank.capacity} mB")
+        builder.translateRow("sprinkler_water", tank.describeAmount())
         builder.translateRow("sprinkler_fertilizer", inventory.getStackInSlot(0).count.toString())
     }
 

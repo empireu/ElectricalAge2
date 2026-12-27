@@ -21,14 +21,13 @@ import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.level.material.Fluid
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraftforge.common.capabilities.Capability
 import net.minecraftforge.common.capabilities.ForgeCapabilities
 import net.minecraftforge.common.util.LazyOptional
-import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.capability.IFluidHandler
-import net.minecraftforge.fluids.capability.templates.FluidTank
 import net.minecraftforge.items.ItemHandlerHelper
 import net.minecraftforge.items.ItemStackHandler
 import org.ageseries.libage.data.*
@@ -45,6 +44,9 @@ import org.eln2.mc.common.content.RemoteControlledLoadOptions
 import org.eln2.mc.common.content.deliverItems
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2Processing
+import org.eln2.mc.common.fluids.foundation.FillOnlyFluidHandler
+import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
+import org.eln2.mc.common.fluids.foundation.SingleFractionalFluidTank
 import org.eln2.mc.common.network.serverToClient.BulkPacketHandlerBlockEntity
 import org.eln2.mc.common.network.serverToClient.ClientSidePacketHandlerBuilder
 import org.eln2.mc.common.network.serverToClient.sendBulkPacket
@@ -59,11 +61,11 @@ import kotlin.math.sin
 data class FertilizerPlantOptions(
     val load: RemoteControlledLoadOptions,
     val energy: Quantity<Energy>,
-    val hydrogen: Int,
-    val acid: Int,
+    val hydrogen: Double,
+    val acid: Double,
     val fertilizer: Int,
-    val hydrogenCapacity: Int,
-    val acidCapacity: Int
+    val hydrogenCapacity: Double,
+    val acidCapacity: Double
 )
 
 enum class FertilizerPlantStatus(val translationKey: String) {
@@ -84,26 +86,6 @@ enum class FertilizerPlantStatus(val translationKey: String) {
             LoadFault.ReversedPolarity -> ReversedPolarity
         }
     }
-}
-
-/**
- * Fills each fluid into the tank that accepts it.
- * */
-class FillOnlyTankGroup(private val tanks: List<FluidTank>) : IFluidHandler {
-    override fun getTanks() = tanks.size
-
-    override fun getFluidInTank(tank: Int): FluidStack = tanks[tank].fluid
-
-    override fun getTankCapacity(tank: Int) = tanks[tank].capacity
-
-    override fun isFluidValid(tank: Int, stack: FluidStack) = tanks[tank].isFluidValid(stack)
-
-    override fun fill(resource: FluidStack, action: IFluidHandler.FluidAction) =
-        tanks.firstOrNull { it.isFluidValid(resource) }?.fill(resource, action) ?: 0
-
-    override fun drain(resource: FluidStack, action: IFluidHandler.FluidAction): FluidStack = FluidStack.EMPTY
-
-    override fun drain(maxDrain: Int, action: IFluidHandler.FluidAction): FluidStack = FluidStack.EMPTY
 }
 
 class FertilizerPlantBlock : UprightHorizontalDirectionCellBlock<BatchLoadCell>() {
@@ -177,8 +159,8 @@ class FertilizerPlantBlockEntity(pos: BlockPos, state: BlockState) :
     override val delegateMap: MultiblockDelegateMap
         get() = Eln2Processing.FERTILIZER_PLANT_DELEGATE_MAP.value
 
-    val hydrogenTank = createTank(options.hydrogenCapacity) { it.fluid.isSame(Eln2ForgeFluids.HYDROGEN.get()) }
-    val acidTank = createTank(options.acidCapacity) { it.fluid.isSame(Eln2ForgeFluids.DILUTE_SULFURIC_ACID.get()) }
+    val hydrogenTank = createTank(options.hydrogenCapacity) { it.isSame(Eln2ForgeFluids.HYDROGEN.get()) }
+    val acidTank = createTank(options.acidCapacity) { it.isSame(Eln2ForgeFluids.DILUTE_SULFURIC_ACID.get()) }
 
     val inventory = object : ItemStackHandler(1) {
         override fun onContentsChanged(slot: Int) = setChanged()
@@ -195,15 +177,13 @@ class FertilizerPlantBlockEntity(pos: BlockPos, state: BlockState) :
     var isWorking = false
         private set
 
-    private val fluidLazy = LazyOptional.of { FillOnlyTankGroup(listOf(hydrogenTank, acidTank)) }
+    private val fluidLazy = LazyOptional.of { FillOnlyFluidHandler(hydrogenTank, acidTank) }
     private val itemLazy = LazyOptional.of { inventory }
 
     private val outputSide get() = representativeFacing.clockWise
 
-    private fun createTank(capacity: Int, validator: (FluidStack) -> Boolean) =
-        object : FluidTank(capacity, validator) {
-            override fun onContentsChanged() = setChanged()
-        }
+    private fun createTank(capacity: Double, isAccepted: (Fluid) -> Boolean) =
+        SingleFractionalFluidTank(capacity, isAccepted, ::setChanged)
 
     override fun <T> getCapability(cap: Capability<T>, side: Direction?): LazyOptional<T> = when (cap) {
         ForgeCapabilities.FLUID_HANDLER -> fluidLazy.cast()
@@ -242,8 +222,8 @@ class FertilizerPlantBlockEntity(pos: BlockPos, state: BlockState) :
     override fun update() {
         val obstacle = when {
             !hasSpace -> FertilizerPlantStatus.OutputFull
-            hydrogenTank.fluidAmount < options.hydrogen -> FertilizerPlantStatus.NoHydrogen
-            acidTank.fluidAmount < options.acid -> FertilizerPlantStatus.NoAcid
+            hydrogenTank.amount + FractionalFluidStack.EPSILON < options.hydrogen -> FertilizerPlantStatus.NoHydrogen
+            acidTank.amount + FractionalFluidStack.EPSILON < options.acid -> FertilizerPlantStatus.NoAcid
             else -> null
         }
 
@@ -270,8 +250,8 @@ class FertilizerPlantBlockEntity(pos: BlockPos, state: BlockState) :
     }
 
     private fun finishBatch() {
-        hydrogenTank.drain(options.hydrogen, IFluidHandler.FluidAction.EXECUTE)
-        acidTank.drain(options.acid, IFluidHandler.FluidAction.EXECUTE)
+        hydrogenTank.drainFractional(options.hydrogen, IFluidHandler.FluidAction.EXECUTE)
+        acidTank.drainFractional(options.acid, IFluidHandler.FluidAction.EXECUTE)
 
         inventory.setStackInSlot(
             0,
@@ -315,15 +295,15 @@ class FertilizerPlantBlockEntity(pos: BlockPos, state: BlockState) :
 
     override fun saveAdditional(pTag: CompoundTag) {
         super.saveAdditional(pTag)
-        pTag.put(HYDROGEN, hydrogenTank.writeToNBT(CompoundTag()))
-        pTag.put(ACID, acidTank.writeToNBT(CompoundTag()))
+        pTag.put(HYDROGEN, hydrogenTank.toNbt())
+        pTag.put(ACID, acidTank.toNbt())
         pTag.put(INVENTORY, inventory.serializeNBT())
     }
 
     override fun load(pTag: CompoundTag) {
         super.load(pTag)
-        hydrogenTank.readFromNBT(pTag.getCompound(HYDROGEN))
-        acidTank.readFromNBT(pTag.getCompound(ACID))
+        hydrogenTank.loadNbt(pTag.getCompound(HYDROGEN))
+        acidTank.loadNbt(pTag.getCompound(ACID))
         inventory.deserializeNBT(pTag.getCompound(INVENTORY))
     }
 
@@ -332,7 +312,7 @@ class FertilizerPlantBlockEntity(pos: BlockPos, state: BlockState) :
         builder.quantityInput(cell.inputPower)
 
         listOf(hydrogenTank, acidTank).filter { !it.isEmpty }.forEach {
-            builder.add(it.fluid.displayName.copy().append(": ${it.fluidAmount} / ${it.capacity} mB"))
+            builder.add(it.fluid.fluidType.description.copy().append(": ${it.describeAmount()}"))
         }
 
         if (status == FertilizerPlantStatus.Working) {

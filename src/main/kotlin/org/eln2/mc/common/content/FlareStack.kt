@@ -4,6 +4,7 @@ import dev.engine_room.flywheel.api.visualization.VisualizationContext
 import dev.engine_room.flywheel.lib.instance.InstanceTypes
 import dev.engine_room.flywheel.lib.instance.TransformedInstance
 import dev.engine_room.flywheel.lib.model.baked.PartialModel
+import kotlin.math.max
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.core.BlockPos
@@ -29,14 +30,13 @@ import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.StateDefinition
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
+import net.minecraft.world.level.material.Fluid
 import net.minecraft.world.phys.Vec3
 import net.minecraftforge.client.extensions.common.IClientBlockExtensions
 import net.minecraftforge.common.capabilities.Capability
 import net.minecraftforge.common.capabilities.ForgeCapabilities
 import net.minecraftforge.common.util.LazyOptional
-import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.capability.IFluidHandler
-import net.minecraftforge.fluids.capability.templates.FluidTank
 import org.ageseries.libage.data.*
 import org.ageseries.libage.mathematics.approxEq
 import org.eln2.mc.*
@@ -49,8 +49,10 @@ import org.eln2.mc.common.blocks.foundation.BigBlockRepresentativeBlockEntity
 import org.eln2.mc.common.blocks.foundation.MultiblockDelegateMap
 import org.eln2.mc.common.blocks.foundation.ReplaceVanillaParticlesBlockExtension
 import org.eln2.mc.common.content.modules.Eln2Petroleum
+import org.eln2.mc.common.fluids.foundation.FillOnlyFluidHandler
 import org.eln2.mc.common.fluids.foundation.FluidFuelManager
 import org.eln2.mc.common.fluids.foundation.PhysicalFluidManager
+import org.eln2.mc.common.fluids.foundation.SingleFractionalFluidTank
 import org.eln2.mc.common.network.serverToClient.BulkPacketHandlerBlockEntity
 import org.eln2.mc.common.network.serverToClient.ClientSidePacketHandlerBuilder
 import org.eln2.mc.common.network.serverToClient.sendBulkPacket
@@ -62,27 +64,26 @@ import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.integration.ComponentDisplayList
 import org.joml.Quaternionf
 import java.util.function.Consumer
-import kotlin.math.ceil
 import kotlin.math.pow
 import kotlin.math.sin
 
 //#region Model
 
 data class FlareStackOptions(
-    val tankCapacity: Int,
+    val tankCapacity: Double,
     val burnedShare: Double,
     val fullFlamePower: Quantity<Power>
 ) {
-    fun burnedAmount(stored: Int) = ceil(stored * burnedShare).toInt().coerceAtMost(stored)
+    fun burnedAmount(stored: Double) = max(stored * burnedShare, MIN_BURNED_AMOUNT).coerceAtMost(stored)
 
     fun flameSize(power: Double) = (power / !fullFlamePower).coerceIn(0.0, 1.0).pow(FLAME_EXPONENT)
 
     companion object {
         private const val FLAME_EXPONENT = 0.4
+        private const val MIN_BURNED_AMOUNT = 1.0
 
-        fun isBurnable(fluid: FluidStack) = !fluid.isEmpty &&
-            PhysicalFluidManager.getPropertiesWithFallback(fluid.fluid).isGaseous &&
-            FluidFuelManager.getFuel(fluid.fluid) != null
+        fun isBurnable(fluid: Fluid) = PhysicalFluidManager.getPropertiesWithFallback(fluid).isGaseous &&
+            FluidFuelManager.getFuel(fluid) != null
     }
 }
 
@@ -194,19 +195,9 @@ class FlareStackBlockEntity(pos: BlockPos, state: BlockState) :
 
     private val options get() = Eln2Petroleum.FLARE_STACK_OPTIONS
 
-    val tank = object : FluidTank(options.tankCapacity, FlareStackOptions::isBurnable) {
-        override fun onContentsChanged() {
-            setChanged()
-        }
-    }
+    val tank = SingleFractionalFluidTank(options.tankCapacity, FlareStackOptions::isBurnable, ::setChanged)
 
-    private val fluidLazy = LazyOptional.of { FillOnlyHandler(tank) }
-
-    private class FillOnlyHandler(private val tank: FluidTank) : IFluidHandler by tank {
-        override fun drain(resource: FluidStack, action: IFluidHandler.FluidAction): FluidStack = FluidStack.EMPTY
-
-        override fun drain(maxDrain: Int, action: IFluidHandler.FluidAction): FluidStack = FluidStack.EMPTY
-    }
+    private val fluidLazy = LazyOptional.of { FillOnlyFluidHandler(tank) }
 
     var power = 0.0
         private set
@@ -235,8 +226,12 @@ class FlareStackBlockEntity(pos: BlockPos, state: BlockState) :
 
     @ServerOnly
     fun serverTick() {
-        val heatingValue = FluidFuelManager.getFuel(tank.fluid.fluid)?.heatingValue
-        val burned = tank.drain(options.burnedAmount(tank.fluidAmount), IFluidHandler.FluidAction.EXECUTE).amount
+        val heatingValue = FluidFuelManager.getFuel(tank.fluid)?.heatingValue
+
+        val burned = tank.drainFractional(
+            options.burnedAmount(tank.amount),
+            IFluidHandler.FluidAction.EXECUTE
+        ).amount
 
         val currentPower = if (heatingValue == null) {
             0.0
@@ -354,13 +349,13 @@ class FlareStackBlockEntity(pos: BlockPos, state: BlockState) :
 
     override fun saveAdditional(pTag: CompoundTag) {
         super.saveAdditional(pTag)
-        pTag.put(TANK, tank.writeToNBT(CompoundTag()))
+        pTag.put(TANK, tank.toNbt())
         pTag.putDouble(POWER, power)
     }
 
     override fun load(pTag: CompoundTag) {
         super.load(pTag)
-        tank.readFromNBT(pTag.getCompound(TANK))
+        tank.loadNbt(pTag.getCompound(TANK))
         power = pTag.getDouble(POWER)
     }
 
@@ -379,7 +374,7 @@ class FlareStackBlockEntity(pos: BlockPos, state: BlockState) :
         }
 
         if (!tank.isEmpty) {
-            builder.add(tank.fluid.displayName.copy().append(": ${tank.fluidAmount} / ${tank.capacity} mB"))
+            builder.add(tank.fluid.fluidType.description.copy().append(": ${tank.describeAmount()}"))
         }
     }
 

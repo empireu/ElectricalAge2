@@ -47,6 +47,7 @@ import org.eln2.mc.common.blocks.foundation.*
 import org.eln2.mc.common.cells.foundation.*
 import org.eln2.mc.common.content.modules.Eln2Kinetic
 import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
+import org.eln2.mc.common.fluids.foundation.IFractionalFluidHandler
 import org.eln2.mc.common.fluids.foundation.MultipleFractionalFluidTank
 import org.eln2.mc.common.fluids.foundation.PhysicalFluidManager
 import org.eln2.mc.common.network.serverToClient.BulkPacketHandlerBlockEntity
@@ -599,7 +600,7 @@ class CentrifugalPumpBlockEntity(pos: BlockPos, state: BlockState) :
     @ServerOnly
     private fun discharge() {
         outlets.forEach { side ->
-            val available = drain.drain(Int.MAX_VALUE, IFluidHandler.FluidAction.SIMULATE)
+            val available = drain.drainFractional(Double.MAX_VALUE, IFluidHandler.FluidAction.SIMULATE)
 
             if (available.isEmpty) {
                 return
@@ -617,10 +618,15 @@ class CentrifugalPumpBlockEntity(pos: BlockPos, state: BlockState) :
                 ?.orElse(null)
                 ?: return@forEach
 
-            val accepted = receiver.fill(available, IFluidHandler.FluidAction.EXECUTE)
+            val accepted = if (receiver is IFractionalFluidHandler) {
+                receiver.fillFractional(available, IFluidHandler.FluidAction.EXECUTE)
+            }
+            else {
+                receiver.fill(available.quantized(), IFluidHandler.FluidAction.EXECUTE).toDouble()
+            }
 
-            if (accepted > 0) {
-                drain.drain(FluidStack(available.fluid, accepted), IFluidHandler.FluidAction.EXECUTE)
+            if (accepted > 0.0) {
+                drain.drainFractional(available.copyWithAmount(accepted), IFluidHandler.FluidAction.EXECUTE)
                 setChanged()
             }
         }

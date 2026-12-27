@@ -5,7 +5,6 @@ import com.google.gson.JsonObject
 import net.minecraft.advancements.Advancement
 import net.minecraft.advancements.CriterionTriggerInstance
 import net.minecraft.data.recipes.FinishedRecipe
-import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.ListTag
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.resources.ResourceLocation
@@ -17,16 +16,21 @@ import net.minecraft.world.item.crafting.RecipeSerializer
 import net.minecraft.world.item.crafting.RecipeType
 import net.minecraft.world.item.crafting.ShapedRecipe
 import net.minecraft.world.level.Level
+import net.minecraft.world.level.material.Fluid
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.capability.IFluidHandler
-import net.minecraftforge.fluids.capability.templates.FluidTank
 import net.minecraftforge.items.IItemHandler
 import net.minecraftforge.items.ItemHandlerHelper
 import net.minecraftforge.items.ItemStackHandler
 import net.minecraftforge.registries.ForgeRegistries
 import org.ageseries.libage.data.*
 import org.eln2.mc.LOG
+import org.eln2.mc.common.content.DrainOnlyFluidHandler
+import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
+import org.eln2.mc.common.fluids.foundation.IFractionalFluidHandler
 import org.eln2.mc.common.fluids.foundation.PhysicalFluidManager
+import org.eln2.mc.common.fluids.foundation.SingleFractionalFluidTank
+import org.eln2.mc.common.fluids.foundation.fractional
 import org.eln2.mc.common.recipes.RecipeRegistry
 import org.eln2.mc.common.recipes.foundation.*
 import org.eln2.mc.extensions.asFluidStack
@@ -62,9 +66,9 @@ class ReactingRecipe(
 
     override fun matches(pContainer: SimpleContainer, pLevel: Level) = false
 
-    fun matches(fluids: List<FluidStack>, item: ItemStack, catalystItem: ItemStack): Boolean {
+    fun matches(fluids: List<FractionalFluidStack>, item: ItemStack, catalystItem: ItemStack): Boolean {
         val hasFluids = inputFluids.all { input ->
-            fluids.any { it.isFluidEqual(input) && it.amount >= input.amount }
+            fluids.any { it.fluid == input.fluid && it.amount + FractionalFluidStack.EPSILON >= input.amount }
         }
 
         val hasItem = inputItem.isEmpty || (inputItem.test(item) && item.count >= inputCount)
@@ -253,95 +257,107 @@ class ReactingRecipe(
         private const val DURATION = "duration"
 
         fun select(recipes: List<ReactingRecipe>, tanks: ReactionTanks, inventory: ReactionInventory) = recipes
-            .filter { it.matches(tanks.inputs.map { tank -> tank.fluid }, inventory.input, inventory.catalyst) }
+            .filter { it.matches(tanks.inputs.map { tank -> tank.content }, inventory.input, inventory.catalyst) }
             .maxByOrNull { recipe ->
                 recipe.inputFluids.size + listOf(recipe.inputItem, recipe.catalyst).count { !it.isEmpty }
             }
     }
 }
 
-class ReactionTanks(capacity: Int, private val isIngredient: (FluidStack) -> Boolean, onChanged: () -> Unit) {
+class ReactionTanks(capacity: Double, private val isIngredient: (Fluid) -> Boolean, onChanged: () -> Unit) {
     private val all = List(ReactingRecipe.MAX_FLUIDS * 2) {
-        object : FluidTank(capacity) {
-            override fun onContentsChanged() = onChanged()
-        }
+        SingleFractionalFluidTank(capacity, { true }, onChanged)
     }
 
-    val inputs: List<FluidTank> = all.take(ReactingRecipe.MAX_FLUIDS)
-    val outputs: List<FluidTank> = all.drop(ReactingRecipe.MAX_FLUIDS)
-    val contents get() = all.map { it.fluid }
-    val fill get() = all.maxOf { it.fluidAmount.toDouble() / it.capacity }
+    val inputs: List<SingleFractionalFluidTank> = all.take(ReactingRecipe.MAX_FLUIDS)
+    val outputs: List<SingleFractionalFluidTank> = all.drop(ReactingRecipe.MAX_FLUIDS)
+    val contents get() = all.map { it.content }
+    val fill get() = all.maxOf { it.amount / it.capacity }
 
-    val pipeHandler: IFluidHandler = Handler(outputs)
-    val gasPipeHandler: IFluidHandler = Handler(outputs, ::isGaseous)
-    val liquidPipeHandler: IFluidHandler = Handler(outputs) { !isGaseous(it) }
-    val playerHandler: IFluidHandler = Handler(outputs + inputs)
-    val feedHandler: IFluidHandler = Handler(emptyList())
-    val productHandlers: List<IFluidHandler> = outputs.map { ProductHandler(it) }
+    val pipeHandler: IFractionalFluidHandler = Handler(outputs)
+    val gasPipeHandler: IFractionalFluidHandler = Handler(outputs, ::isGaseous)
+    val liquidPipeHandler: IFractionalFluidHandler = Handler(outputs) { !isGaseous(it) }
+    val playerHandler: IFractionalFluidHandler = Handler(outputs + inputs)
+    val feedHandler: IFractionalFluidHandler = Handler(emptyList())
+    val productHandlers: List<IFractionalFluidHandler> = outputs.map { DrainOnlyFluidHandler(it) }
 
-    private fun isGaseous(fluid: FluidStack) = PhysicalFluidManager.getProperties(fluid.fluid)?.isGaseous == true
+    private fun isGaseous(fluid: Fluid) = PhysicalFluidManager.getProperties(fluid)?.isGaseous == true
 
     fun hasSpaceFor(products: List<FluidStack>) = products.withIndex().all { (index, product) ->
-        outputs[index].fill(product, IFluidHandler.FluidAction.SIMULATE) == product.amount
+        val accepted = outputs[index].fillFractional(product.fractional(), IFluidHandler.FluidAction.SIMULATE)
+
+        accepted + FractionalFluidStack.EPSILON >= product.amount
     }
 
     fun convert(recipe: ReactingRecipe) {
         recipe.inputFluids.forEach { input ->
-            inputs.first { it.fluid.isFluidEqual(input) }.drain(input.amount, IFluidHandler.FluidAction.EXECUTE)
+            inputs.first { it.fluid == input.fluid }
+                .drainFractional(input.fractional(), IFluidHandler.FluidAction.EXECUTE)
         }
 
         recipe.outputFluids.forEachIndexed { index, product ->
-            outputs[index].fill(product, IFluidHandler.FluidAction.EXECUTE)
+            outputs[index].fillFractional(product.fractional(), IFluidHandler.FluidAction.EXECUTE)
         }
     }
 
     fun save() = ListTag().also { list ->
-        all.forEach { list.add(it.writeToNBT(CompoundTag())) }
+        all.forEach { list.add(it.toNbt()) }
     }
 
     fun load(list: ListTag) = all.forEachIndexed { index, tank ->
-        tank.readFromNBT(list.getCompound(index))
+        tank.loadNbt(list.getCompound(index))
     }
 
     private inner class Handler(
-        private val drained: List<FluidTank>,
-        private val isDrainable: (FluidStack) -> Boolean = { true }
-    ) : IFluidHandler {
-        override fun getTanks() = all.size
-
-        override fun getFluidInTank(tank: Int): FluidStack = all[tank].fluid
-
-        override fun getTankCapacity(tank: Int) = all[tank].capacity
-
-        override fun isFluidValid(tank: Int, stack: FluidStack) = tank < inputs.size && isIngredient(stack)
-
-        override fun fill(resource: FluidStack, action: IFluidHandler.FluidAction): Int {
-            if (resource.isEmpty || !isIngredient(resource)) {
-                return 0
+        private val drained: List<SingleFractionalFluidTank>,
+        private val isDrainable: (Fluid) -> Boolean = { true }
+    ) : IFractionalFluidHandler {
+        private fun findInput(fluid: Fluid): SingleFractionalFluidTank? {
+            if (!isIngredient(fluid)) {
+                return null
             }
 
-            val tank = inputs.firstOrNull { it.fluid.isFluidEqual(resource) }
+            return inputs.firstOrNull { !it.isEmpty && it.fluid == fluid }
                 ?: inputs.firstOrNull { it.isEmpty }
-                ?: return 0
-
-            return tank.fill(resource, action)
         }
 
+        private fun findDrained(fluid: Fluid) = drained.firstOrNull {
+            !it.isEmpty && it.fluid == fluid && isDrainable(fluid)
+        }
+
+        override fun getTanks() = all.size
+
+        override fun getFractionalFluidInTank(tank: Int) = all[tank].content
+
+        override fun getFractionalTankCapacity(tank: Int) = all[tank].capacity
+
+        override fun getFluidInTank(tank: Int): FluidStack = all[tank].content.quantized()
+
+        override fun getTankCapacity(tank: Int) = all[tank].getTankCapacity(0)
+
+        override fun isFluidValid(tank: Int, stack: FluidStack) = tank < inputs.size && isIngredient(stack.fluid)
+
+        override fun fill(resource: FluidStack, action: IFluidHandler.FluidAction) =
+            findInput(resource.fluid)?.fill(resource, action) ?: 0
+
+        override fun fillFractional(resource: FractionalFluidStack, action: IFluidHandler.FluidAction) =
+            findInput(resource.fluid)?.fillFractional(resource, action) ?: 0.0
+
         override fun drain(resource: FluidStack, action: IFluidHandler.FluidAction): FluidStack =
-            drained.firstOrNull { it.fluid.isFluidEqual(resource) && isDrainable(it.fluid) }
-                ?.drain(resource, action)
-                ?: FluidStack.EMPTY
+            findDrained(resource.fluid)?.drain(resource, action) ?: FluidStack.EMPTY
 
         override fun drain(maxDrain: Int, action: IFluidHandler.FluidAction): FluidStack =
-            drained.firstOrNull { !it.isEmpty && isDrainable(it.fluid) }
+            drained.firstOrNull { it.content.roundedAmount > 0 && isDrainable(it.fluid) }
                 ?.drain(maxDrain, action)
                 ?: FluidStack.EMPTY
-    }
 
-    private class ProductHandler(private val tank: FluidTank) : IFluidHandler by tank {
-        override fun isFluidValid(tank: Int, stack: FluidStack) = false
+        override fun drainFractional(resource: FractionalFluidStack, action: IFluidHandler.FluidAction) =
+            findDrained(resource.fluid)?.drainFractional(resource, action) ?: FractionalFluidStack.EMPTY
 
-        override fun fill(resource: FluidStack, action: IFluidHandler.FluidAction) = 0
+        override fun drainFractional(maxDrain: Double, action: IFluidHandler.FluidAction) =
+            drained.firstOrNull { !it.isEmpty && isDrainable(it.fluid) }
+                ?.drainFractional(maxDrain, action)
+                ?: FractionalFluidStack.EMPTY
     }
 }
 

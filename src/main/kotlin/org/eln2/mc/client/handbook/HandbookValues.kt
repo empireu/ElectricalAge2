@@ -80,7 +80,7 @@ object HandbookValues {
             temperature(Eln2Kinetic.VARIABLE_SPEED_MOTOR_OPTIONS.breakdownTemperature)
         },
 
-        "basic_fuel_burner.tank" to { volume(Eln2HeatGenerators.BASIC_FUEL_BURNER_OPTIONS.tankCapacity) },
+        "basic_fuel_burner.tank" to { volume(Eln2HeatGenerators.BASIC_FUEL_BURNER_OPTIONS.tankCapacity.roundToInt()) },
         "basic_fuel_burner.breakdown_temperature" to {
             temperature(Eln2HeatGenerators.BASIC_FUEL_BURNER_OPTIONS.breakdownTemperature)
         },
@@ -92,7 +92,7 @@ object HandbookValues {
         "fuel_burner.breakdown_temperature" to {
             temperature(Eln2HeatGenerators.FUEL_BURNER_OPTIONS.breakdownTemperature)
         },
-        "fuel_burner.tank" to { volume(Eln2HeatGenerators.FUEL_BURNER_OPTIONS.tankCapacity) },
+        "fuel_burner.tank" to { volume(Eln2HeatGenerators.FUEL_BURNER_OPTIONS.tankCapacity.roundToInt()) },
 
         "fan.power" to { short(Eln2PowerDevices.COOLING_FAN_OPTIONS.load.ratedPower) },
         "fan.reach" to { "${Eln2PowerDevices.COOLING_FAN_OPTIONS.stream.reach}" },
@@ -169,7 +169,7 @@ object HandbookValues {
         "reactor.speed" to { speed(Eln2Processing.STIRRED_REACTOR_OPTIONS.ratedAngularVelocity) },
         "reactor.torque" to { short(Eln2Processing.STIRRED_REACTOR_OPTIONS.stirringTorque) },
         "reactor.minimum_stirring" to { percent(Eln2Processing.STIRRED_REACTOR_OPTIONS.minimumStirring) },
-        "reactor.tank" to { volume(Eln2Processing.STIRRED_REACTOR_OPTIONS.tankCapacity) },
+        "reactor.tank" to { volume(Eln2Processing.STIRRED_REACTOR_OPTIONS.tankCapacity.roundToInt()) },
         "reactor.breakdown_temperature" to { temperature(Eln2Processing.STIRRED_REACTOR_OPTIONS.breakdownTemperature) },
 
         "hydrogen_furnace.element_temperature" to {
@@ -202,13 +202,13 @@ object HandbookValues {
             temperature(Eln2Petroleum.DIESEL_ENGINE_OPTIONS.regulatorClosedTemperature)
         },
         "diesel.breakdown_temperature" to { temperature(Eln2Petroleum.DIESEL_ENGINE_OPTIONS.breakdownTemperature) },
-        "diesel.tank" to { volume(Eln2Petroleum.DIESEL_ENGINE_OPTIONS.tankCapacity) },
+        "diesel.tank" to { volume(Eln2Petroleum.DIESEL_ENGINE_OPTIONS.tankCapacity.roundToInt()) },
 
-        "cracker.tank" to { volume(Eln2Processing.STEAM_CRACKER_OPTIONS.tankCapacity) },
+        "cracker.tank" to { volume(Eln2Processing.STEAM_CRACKER_OPTIONS.tankCapacity.roundToInt()) },
         "cracker.breakdown_temperature" to { temperature(Eln2Processing.STEAM_CRACKER_OPTIONS.breakdownTemperature) },
 
         "gas_furnace.power" to { short(Eln2Processing.CONTROLLED_ATMOSPHERE_FURNACE_OPTIONS.heater.load.ratedPower) },
-        "gas_furnace.tank" to { volume(Eln2Processing.CONTROLLED_ATMOSPHERE_FURNACE_OPTIONS.tankCapacity) },
+        "gas_furnace.tank" to { volume(Eln2Processing.CONTROLLED_ATMOSPHERE_FURNACE_OPTIONS.tankCapacity.roundToInt()) },
         "puller.power" to { short(Eln2Processing.CRYSTAL_PULLER_OPTIONS.heater.load.ratedPower) },
 
         "belt.travel" to { short(Eln2Kinetic.CONVEYOR_BELT_OPTIONS.travelPerRevolution) },
@@ -227,8 +227,8 @@ object HandbookValues {
         "mining_rig.area" to { area(Eln2Processing.MINING_RIG_OPTIONS.radius) },
 
         "fertilizer.power" to { short(Eln2Processing.FERTILIZER_PLANT_OPTIONS.load.ratedPower) },
-        "fertilizer.hydrogen" to { volume(Eln2Processing.FERTILIZER_PLANT_OPTIONS.hydrogen) },
-        "fertilizer.acid" to { volume(Eln2Processing.FERTILIZER_PLANT_OPTIONS.acid) },
+        "fertilizer.hydrogen" to { volume(Eln2Processing.FERTILIZER_PLANT_OPTIONS.hydrogen.roundToInt()) },
+        "fertilizer.acid" to { volume(Eln2Processing.FERTILIZER_PLANT_OPTIONS.acid.roundToInt()) },
         "fertilizer.count" to { "${Eln2Processing.FERTILIZER_PLANT_OPTIONS.fertilizer}" },
         "sprinkler.area" to { area(Eln2Processing.SPRINKLER_OPTIONS.radius) },
         "harvester.radius" to { blocks(Eln2Kinetic.HARVESTER_OPTIONS.radius) },

@@ -31,6 +31,7 @@ import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityTicker
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.level.material.Fluid
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.Vec3
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions
@@ -82,7 +83,7 @@ data class StirredReactorOptions(
     val leakage: ConnectionParameters,
     val breakdownTemperature: Quantity<Temperature>,
     val minimumStirring: Double,
-    val tankCapacity: Int
+    val tankCapacity: Double
 ) {
     val minimumAngularVelocity get() = Quantity(!ratedAngularVelocity * minimumStirring, RADIAN_PER_SECOND)
 
@@ -355,8 +356,8 @@ class StirredReactorBlockEntity(pos: BlockPos, state: BlockState) :
         setChanged()
     }
 
-    private fun isIngredient(fluid: FluidStack) = recipes(level!!).any { recipe ->
-        recipe.inputFluids.any { it.isFluidEqual(fluid) }
+    private fun isIngredient(fluid: Fluid) = recipes(level!!).any { recipe ->
+        recipe.inputFluids.any { it.fluid == fluid }
     }
 
     override fun <T> getCapability(cap: Capability<T>, side: Direction?): LazyOptional<T> = when (cap) {
@@ -396,11 +397,11 @@ class StirredReactorBlockEntity(pos: BlockPos, state: BlockState) :
         menuData.progress = progress
         menuData.drive = stirring
         menuData.status = status.ordinal
-        tanks.contents.forEachIndexed { index, fluid -> menuData.setFluid(index, fluid) }
+        tanks.contents.forEachIndexed { index, fluid -> menuData.setFluid(index, fluid.quantized()) }
 
         sendState(
             StirredReactorState(
-                tanks.contents.maxBy { it.amount }.copy(),
+                tanks.contents.maxBy { it.amount }.quantized(),
                 tanks.fill,
                 stirring,
                 status == StirredReactorStatus.Reacting
@@ -589,7 +590,10 @@ class StirredReactorBlockEntity(pos: BlockPos, state: BlockState) :
         builder.quantity(cell.kinetic.node.angularVelocityQuantity)
 
         tanks.contents.filter { !it.isEmpty }.forEach {
-            builder.add(it.displayName.copy().append(": ${it.amount} / ${options.tankCapacity} mB"))
+            builder.add(
+                it.fluid.fluidType.description.copy()
+                    .append(": %.0f / %.0f mB".format(it.amount, options.tankCapacity))
+            )
         }
 
         if (progress > 0.0) {

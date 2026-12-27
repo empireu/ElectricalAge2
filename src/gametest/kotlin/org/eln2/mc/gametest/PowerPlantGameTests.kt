@@ -117,7 +117,7 @@ object PowerPlantGameTests {
         val gridSource = source.cellAs<VoltageSourceCell>().voltageSource.source
         val heatingValue = !FluidFuelManager.getFuel(Eln2ForgeFluids.DIESEL.get())!!.heatingValue
 
-        fun fuelLeft() = engine.read { !it.fuelEnergy } + engine.tank.fluidAmount * heatingValue
+        fun fuelLeft() = engine.read { !it.fuelEnergy } + engine.tank.amount * heatingValue
 
         source.setSourcePotential(GRID_POTENTIAL)
 
@@ -183,7 +183,7 @@ object PowerPlantGameTests {
         val plant = helper.placeAlternatorPlant(235.5)
         val heatingValue = !FluidFuelManager.getFuel(Eln2ForgeFluids.DIESEL.get())!!.heatingValue
 
-        fun fuelLeft() = plant.engine.read { !it.fuelEnergy } + plant.engine.tank.fluidAmount * heatingValue
+        fun fuelLeft() = plant.engine.read { !it.fuelEnergy } + plant.engine.tank.amount * heatingValue
 
         var initialFuel = 0.0
         var delivered = 0.0

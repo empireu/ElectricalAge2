@@ -22,12 +22,12 @@ import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityTicker
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.level.material.Fluid
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.Vec3
 import net.minecraftforge.common.capabilities.Capability
 import net.minecraftforge.common.capabilities.ForgeCapabilities
 import net.minecraftforge.common.util.LazyOptional
-import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.FluidUtil
 import org.ageseries.libage.data.*
 import org.ageseries.libage.mathematics.approxEq
@@ -60,7 +60,7 @@ data class SteamCrackerOptions(
     val coil: ThermalMassDefinition,
     val leakage: ConnectionParameters,
     val breakdownTemperature: Quantity<Temperature>,
-    val tankCapacity: Int
+    val tankCapacity: Double
 )
 
 enum class SteamCrackerStatus(val translationKey: String) {
@@ -250,8 +250,8 @@ class SteamCrackerBlockEntity(pos: BlockPos, state: BlockState) :
         setChanged()
     }
 
-    private fun isIngredient(fluid: FluidStack) = recipes(level!!).any { recipe ->
-        recipe.inputFluids.any { it.isFluidEqual(fluid) }
+    private fun isIngredient(fluid: Fluid) = recipes(level!!).any { recipe ->
+        recipe.inputFluids.any { it.fluid == fluid }
     }
 
     private fun getFluidPort(side: Direction?) = when (side) {
@@ -289,7 +289,7 @@ class SteamCrackerBlockEntity(pos: BlockPos, state: BlockState) :
 
     private fun selectRecipe() {
         recipe = recipes(level!!).firstOrNull {
-            it.matches(tanks.inputs.map { tank -> tank.fluid }, ItemStack.EMPTY, ItemStack.EMPTY)
+            it.matches(tanks.inputs.map { tank -> tank.content }, ItemStack.EMPTY, ItemStack.EMPTY)
         }
 
         if (recipe?.recipeId != recipeId) {
@@ -436,7 +436,10 @@ class SteamCrackerBlockEntity(pos: BlockPos, state: BlockState) :
         }
 
         tanks.contents.filter { !it.isEmpty }.forEach {
-            builder.add(it.displayName.copy().append(": ${it.amount} / ${options.tankCapacity} mB"))
+            builder.add(
+                it.fluid.fluidType.description.copy()
+                    .append(": %.0f / %.0f mB".format(it.amount, options.tankCapacity))
+            )
         }
 
         if (progress > 0.0) {

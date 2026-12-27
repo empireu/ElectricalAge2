@@ -64,7 +64,7 @@ object AgricultureGameTests {
             ?: gameTestFail("There is no sprinkler at $SPRINKLER_POSITION")
     }
 
-    private fun SprinklerBlockEntity.addWater(amount: Int = SPRINKLER_OPTIONS.tankCapacity) =
+    private fun SprinklerBlockEntity.addWater(amount: Int = SPRINKLER_OPTIONS.tankCapacity.toInt()) =
         tank.fill(FluidStack(Fluids.WATER, amount), IFluidHandler.FluidAction.EXECUTE)
 
     private fun GameTestHelper.placeField(center: BlockPos, radius: Int) =
@@ -133,8 +133,8 @@ object AgricultureGameTests {
                     "The plant made $product, power ${plant.cell.inputPower.classify()}, progress ${plant.cell.progress}"
                 }
 
-                checkThat(plant.hydrogenTank.fluidAmount == 100 && plant.acidTank.fluidAmount == 80) {
-                    "${plant.hydrogenTank.fluidAmount} mB of hydrogen and ${plant.acidTank.fluidAmount} mB of acid are left"
+                checkThat(plant.hydrogenTank.amount == 100.0 && plant.acidTank.amount == 80.0) {
+                    "${plant.hydrogenTank.amount} mB of hydrogen and ${plant.acidTank.amount} mB of acid are left"
                 }
 
                 checkThat(plant.status == FertilizerPlantStatus.NoHydrogen) {
@@ -179,7 +179,7 @@ object AgricultureGameTests {
 
                 restored.load(plant.saveWithFullMetadata())
 
-                checkThat(restored.hydrogenTank.fluidAmount == 1000 && restored.acidTank.fluidAmount == 100) {
+                checkThat(restored.hydrogenTank.amount == 1000.0 && restored.acidTank.amount == 100.0) {
                     "The fluids were lost"
                 }
 
@@ -227,8 +227,8 @@ object AgricultureGameTests {
                     "The fire still burns"
                 }
 
-                checkThat(sprinkler.tank.fluidAmount in 14..18) {
-                    "The sprinkler has ${sprinkler.tank.fluidAmount} mB left"
+                checkThat(sprinkler.tank.amount in 14.0..18.0) {
+                    "The sprinkler has ${sprinkler.tank.amount} mB left"
                 }
             }
             .thenSucceed()

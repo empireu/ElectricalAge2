@@ -20,10 +20,10 @@ import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.StateDefinition
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
+import net.minecraft.world.level.material.Fluid
 import net.minecraftforge.common.capabilities.Capability
 import net.minecraftforge.common.capabilities.ForgeCapabilities
 import net.minecraftforge.common.util.LazyOptional
-import net.minecraftforge.fluids.FluidStack
 import org.ageseries.libage.data.*
 import org.ageseries.libage.mathematics.approxEq
 import org.ageseries.libage.sim.STANDARD_TEMPERATURE
@@ -66,7 +66,7 @@ data class ElectricHeaterOptions(
     }
 }
 
-data class HeatedReactionOptions(val heater: ElectricHeaterOptions, val tankCapacity: Int)
+data class HeatedReactionOptions(val heater: ElectricHeaterOptions, val tankCapacity: Double)
 
 enum class HeatedReactionStatus(val translationKey: String) {
     NoCharge("no_charge"),
@@ -301,12 +301,12 @@ abstract class HeatedReactionBlockEntity(
         setChanged()
     }
 
-    private fun isIngredient(fluid: FluidStack) = recipes(level!!, recipeType).any { recipe ->
-        recipe.inputFluids.any { it.isFluidEqual(fluid) }
+    private fun isIngredient(fluid: Fluid) = recipes(level!!, recipeType).any { recipe ->
+        recipe.inputFluids.any { it.fluid == fluid }
     }
 
     override fun <T> getCapability(cap: Capability<T>, side: Direction?): LazyOptional<T> = when {
-        cap == ForgeCapabilities.FLUID_HANDLER && options.tankCapacity > 0 -> fluidLazy.cast()
+        cap == ForgeCapabilities.FLUID_HANDLER && options.tankCapacity > 0.0 -> fluidLazy.cast()
         cap == ForgeCapabilities.ITEM_HANDLER -> itemLazy.cast()
         else -> super.getCapability(cap, side)
     }
@@ -398,7 +398,7 @@ abstract class HeatedReactionBlockEntity(
         menuData.progress = progress
         menuData.drive = (!cell.inputPower / !options.heater.load.ratedPower).coerceIn(0.0, 1.0)
         menuData.status = status.ordinal
-        tanks.contents.forEachIndexed { index, fluid -> menuData.setFluid(index, fluid) }
+        tanks.contents.forEachIndexed { index, fluid -> menuData.setFluid(index, fluid.quantized()) }
     }
 
     private fun updateLight() {
@@ -505,7 +505,10 @@ abstract class HeatedReactionBlockEntity(
         builder.quantityInput(cell.inputPower)
 
         tanks.contents.filter { !it.isEmpty }.forEach {
-            builder.add(it.displayName.copy().append(": ${it.amount} / ${options.tankCapacity} mB"))
+            builder.add(
+                it.fluid.fluidType.description.copy()
+                    .append(": %.0f / %.0f mB".format(it.amount, options.tankCapacity))
+            )
         }
 
         if (progress > 0.0) {

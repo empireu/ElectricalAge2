@@ -26,6 +26,7 @@ import org.eln2.mc.common.content.modules.Eln2Kinetic
 import org.eln2.mc.common.content.modules.Eln2Petroleum
 import org.eln2.mc.common.content.modules.Eln2Signal
 import org.eln2.mc.common.content.modules.Eln2Wires
+import org.eln2.mc.common.fluids.foundation.FluidFuelManager
 import org.eln2.mc.common.parts.foundation.Part
 import org.eln2.mc.extensions.data3D
 import org.eln2.mc.mathematics.Base6Direction3d
@@ -105,7 +106,7 @@ object DieselEngineGameTests {
             "The engine takes water"
         }
 
-        checkThat(handler.fill(FluidStack(DIESEL, 5000), IFluidHandler.FluidAction.EXECUTE) == OPTIONS.tankCapacity) {
+        checkThat(handler.fill(FluidStack(DIESEL, 5000), IFluidHandler.FluidAction.EXECUTE) == OPTIONS.tankCapacity.toInt()) {
             "The engine did not fill its tank"
         }
 
@@ -191,7 +192,7 @@ object DieselEngineGameTests {
             val node = it.kinetic.node
 
             Energies(
-                !it.fuelEnergy,
+                !it.fuelEnergy + engine.tank.amount * !FluidFuelManager.getFuel(DIESEL)!!.heatingValue,
                 node.kineticEnergy + flywheelNode.kineticEnergy,
                 node.heatFromFriction + flywheelNode.heatFromFriction,
                 !it.thermal.thermalBody.energy
@@ -407,8 +408,8 @@ object DieselEngineGameTests {
         engine.tank.drain(300, IFluidHandler.FluidAction.EXECUTE)
         engine.load(tag)
 
-        checkThat(engine.tank.fluidAmount == 321 && engine.tank.fluid.fluid == DIESEL) {
-            "Loaded ${engine.tank.fluidAmount} mB of ${engine.tank.fluid.fluid}"
+        checkThat(engine.tank.amount == 321.0 && engine.tank.fluid == DIESEL) {
+            "Loaded ${engine.tank.amount} mB of ${engine.tank.fluid}"
         }
 
         helper.succeed()

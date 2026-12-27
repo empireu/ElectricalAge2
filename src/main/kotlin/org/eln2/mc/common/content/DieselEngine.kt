@@ -23,9 +23,7 @@ import net.minecraft.world.phys.Vec3
 import net.minecraftforge.common.capabilities.Capability
 import net.minecraftforge.common.capabilities.ForgeCapabilities
 import net.minecraftforge.common.util.LazyOptional
-import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.capability.IFluidHandler
-import net.minecraftforge.fluids.capability.templates.FluidTank
 import org.ageseries.libage.data.*
 import org.ageseries.libage.mathematics.approxEq
 import org.ageseries.libage.mathematics.lerp
@@ -43,7 +41,9 @@ import org.eln2.mc.client.render.foundation.InterpolatedRotation
 import org.eln2.mc.common.blocks.foundation.*
 import org.eln2.mc.common.cells.foundation.*
 import org.eln2.mc.common.content.modules.Eln2Petroleum
+import org.eln2.mc.common.fluids.foundation.FillOnlyFluidHandler
 import org.eln2.mc.common.fluids.foundation.FluidFuelManager
+import org.eln2.mc.common.fluids.foundation.SingleFractionalFluidTank
 import org.eln2.mc.common.network.serverToClient.BulkPacketHandlerBlockEntity
 import org.eln2.mc.common.network.serverToClient.ClientSidePacketHandlerBuilder
 import org.eln2.mc.common.network.serverToClient.sendBulkPacket
@@ -81,7 +81,7 @@ data class DieselEngineOptions(
     val breakdownTemperature: Quantity<Temperature>,
     val thermalDefinition: ThermalMassDefinition,
     val leakage: ConnectionParameters,
-    val tankCapacity: Int
+    val tankCapacity: Double
 ) {
     val fuelReserve = Quantity(
         !peakTorque * !cutoffAngularVelocity / combustionEfficiency * FUEL_RESERVE_DURATION,
@@ -310,7 +310,7 @@ class DieselEngineCell(
         val tank = (container as? DieselEngineBlockEntity)?.tank
             ?: return
 
-        val fuel = FluidFuelManager.getFuel(tank.fluid.fluid)
+        val fuel = FluidFuelManager.getFuel(tank.fluid)
 
         if (fuel != null) {
             fuelHeatingValue = !fuel.heatingValue
@@ -327,7 +327,10 @@ class DieselEngineCell(
             return
         }
 
-        val amount = tank.drain(1, IFluidHandler.FluidAction.EXECUTE).amount
+        val amount = tank.drainFractional(
+            (!options.fuelReserve - !fuelEnergy) / !fuel.heatingValue,
+            IFluidHandler.FluidAction.EXECUTE
+        ).amount
 
         fuelEnergy += fuel.heatingValue.let { Quantity<Energy>(!it * amount, JOULE) }
         setChanged()
@@ -417,12 +420,6 @@ data class DieselCombustionState(val load: Double, val soot: Double) {
 
 //#region Block
 
-class FillOnlyFluidHandler(private val tank: IFluidHandler) : IFluidHandler by tank {
-    override fun drain(resource: FluidStack, action: IFluidHandler.FluidAction): FluidStack = FluidStack.EMPTY
-
-    override fun drain(maxDrain: Int, action: IFluidHandler.FluidAction): FluidStack = FluidStack.EMPTY
-}
-
 class DieselEngineBlock : UprightHorizontalDirectionCellBlock<DieselEngineCell>() {
     override fun getCellProvider() = Eln2Petroleum.DIESEL_ENGINE_CELL.get()
 
@@ -484,14 +481,11 @@ class DieselEngineBlockEntity(pos: BlockPos, state: BlockState) :
     val fuelPortPos: BlockPos
         get() = MultiblockTransformations.transformMultiblockWorld(representativeFacing, blockPos, FUEL_PORT)
 
-    val tank = object : FluidTank(
+    val tank = SingleFractionalFluidTank(
         Eln2Petroleum.DIESEL_ENGINE_OPTIONS.tankCapacity,
-        { FluidFuelManager.getFuel(it.fluid)?.isCompressionIgnited == true }
-    ) {
-        override fun onContentsChanged() {
-            setChanged()
-        }
-    }
+        { FluidFuelManager.getFuel(it)?.isCompressionIgnited == true },
+        ::setChanged
+    )
 
     private val fluidLazy = LazyOptional.of { FillOnlyFluidHandler(tank) }
 
@@ -614,12 +608,12 @@ class DieselEngineBlockEntity(pos: BlockPos, state: BlockState) :
 
     override fun saveAdditional(pTag: CompoundTag) {
         super.saveAdditional(pTag)
-        pTag.put(TANK, tank.writeToNBT(CompoundTag()))
+        pTag.put(TANK, tank.toNbt())
     }
 
     override fun load(pTag: CompoundTag) {
         super.load(pTag)
-        tank.readFromNBT(pTag.getCompound(TANK))
+        tank.loadNbt(pTag.getCompound(TANK))
     }
 
     override fun submitDisplay(builder: ComponentDisplayList) {
@@ -629,7 +623,7 @@ class DieselEngineBlockEntity(pos: BlockPos, state: BlockState) :
             )
         )
 
-        builder.translateRow("diesel_stored", "${tank.fluidAmount} / ${tank.capacity} mB")
+        builder.translateRow("diesel_stored", tank.describeAmount())
         builder.translateRow("diesel_consumption", "%.1f mB/h".format(cell.fuelConsumption * SECONDS_PER_HOUR))
         builder.quantity(cell.kinetic.node.angularVelocityQuantity)
         builder.quantityOutput(Quantity<Torque>(abs(cell.combustionTorque), NEWTON_METER))

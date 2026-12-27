@@ -124,9 +124,9 @@ object HeatedReactionGameTests {
             .thenExecute {
                 setup.checkOutput(Eln2Ingredients.POLYSILICON.get(), 2)
 
-                val hydrogenChloride = setup.machine.tanks.outputs.sumOf { it.fluidAmount }
+                val hydrogenChloride = setup.machine.tanks.outputs.sumOf { it.amount }
 
-                checkThat(hydrogenChloride == 2700 && setup.machine.tanks.inputs.all { it.isEmpty }) {
+                checkThat(hydrogenChloride == 2700.0 && setup.machine.tanks.inputs.all { it.isEmpty }) {
                     "The furnace gave $hydrogenChloride mB of hydrogen chloride back"
                 }
             }

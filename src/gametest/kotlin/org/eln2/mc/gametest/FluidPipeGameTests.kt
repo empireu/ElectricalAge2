@@ -20,18 +20,22 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.capability.IFluidHandler
 import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction
+import net.minecraftforge.fluids.capability.templates.FluidTank
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
 import org.ageseries.libage.data.OptionalDouble
 import org.eln2.mc.MODID
+import org.eln2.mc.common.content.BasicFuelBurnerBlockEntity
 import org.eln2.mc.common.content.fluid.ChemicalBottleItem
 import org.eln2.mc.common.content.fluid.FluidPipeBlock
 import org.eln2.mc.common.content.fluid.FluidPipeBlockEntity
 import org.eln2.mc.common.content.fluid.FluidPipeBlockEntity.ModuleType
 import org.eln2.mc.common.content.fluid.FluidPipeNetwork
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
+import org.eln2.mc.common.content.modules.Eln2HeatGenerators
 import org.eln2.mc.common.content.modules.Eln2Tools
 import org.eln2.mc.common.content.processing.ReactionTanks
+import org.eln2.mc.common.fluids.foundation.FluidFuelManager
 import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
 import org.eln2.mc.common.fluids.foundation.IFractionalFluidHandler
 import org.eln2.mc.common.fluids.foundation.MultipleFluidTank
@@ -557,6 +561,66 @@ object FluidPipeGameTests {
             .thenSucceed()
     }
 
+    @GameTest(template = ARENA, timeoutTicks = 300)
+    @JvmStatic
+    fun burnersOnOnePipeShareASmallGasFlowEqually(helper: GameTestHelper) {
+        val fuelGas = Eln2ForgeFluids.FUEL_GAS.get()
+        val source = fractionalTank(1000.0)
+        var given = 0.0
+
+        val burners = listOf(5, 7, 9).map {
+            helper.placeCellBlock(
+                arenaPosition(it, 7), Eln2HeatGenerators.BASIC_FUEL_BURNER_BLOCK.block.get()
+            ) as BasicFuelBurnerBlockEntity
+        }
+
+        burners.forEach { it.cell.changeValve(0.0) }
+        helper.placePipes(3, 9)
+
+        fun received(burner: BasicFuelBurnerBlockEntity) = burner.cell.graph.runSuspended {
+            burner.tank.amount + !burner.cell.fuelEnergy / !FluidFuelManager.getFuel(fuelGas)!!.heatingValue
+        }
+
+        helper.startSequence()
+            .thenExecuteAfter(SETTLE_TICKS) {
+                helper.pipeAt(3).attach(source, Direction.UP, ModuleType.ExtractionValve)
+            }
+            .thenExecuteFor(200) {
+                given += source.fillFractional(FractionalFluidStack(fuelGas, 0.25), FluidAction.EXECUTE)
+            }
+            .thenExecuteAfter(2) {
+                burners.forEach { checkClose(given / burners.size, received(it), 0.01, "Fuel gas of a burner") }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun wholeMillibucketsRotateBetweenDiscreteTanks(helper: GameTestHelper) {
+        helper.placePipes(3, 6)
+
+        val source = fractionalTank(1000.0, 1000.0)
+        val destinations = List(3) { FluidTank(1000) }
+
+        helper.startSequence()
+            .thenExecuteAfter(SETTLE_TICKS) {
+                helper.pipeAt(3).attach(source, Direction.UP, ModuleType.ExtractionValve)
+
+                destinations.forEachIndexed { index, tank ->
+                    helper.pipeAt(4 + index).attach(tank, Direction.UP, ModuleType.InsertionValve)
+                }
+            }
+            .thenExecuteAfter(FLOW_TICKS) {
+                val amounts = destinations.map { it.fluidAmount }
+
+                checkRate(amounts.sum().toDouble(), "All tanks")
+                checkThat(amounts.max() - amounts.min() <= 1) {
+                    "The tanks hold $amounts mB"
+                }
+            }
+            .thenSucceed()
+    }
+
     private fun checkPumpFollowsTheMovedFluid(
         helper: GameTestHelper,
         input: FluidStack,
@@ -566,23 +630,22 @@ object FluidPipeGameTests {
         helper.placePipes(3, 4)
         helper.placePipes(3, 4, z = 9)
 
-        val tanks = ReactionTanks(10000, { true }) {}
-        val fractionalSource = object : IFractionalFluidHandler by fractionalTank(
-            10000.0, output.amount.toDouble(), output.fluid
-        ) {
-            override fun getFractionalFluidInTank(tank: Int) = input.fractional()
+        val tanks = ReactionTanks(10000.0, { true }) {}
+        val discreteTank = FluidTank(10000).also { it.fluid = output }
+        val discreteSource = object : IFluidHandler by discreteTank {
+            override fun getFluidInTank(tank: Int) = input
         }
         val destination = fractionalTank(10000.0)
         val fractionalDestination = fractionalTank(10000.0)
 
-        tanks.inputs[0].fluid = input
-        tanks.outputs[0].fluid = output
+        tanks.inputs[0].content = input.fractional()
+        tanks.outputs[0].content = output.fractional()
 
         helper.startSequence()
             .thenExecuteAfter(SETTLE_TICKS) {
-                helper.pipeAt(3).attach(tanks.pipeHandler, Direction.UP, ModuleType.ExtractionValve)
+                helper.pipeAt(3).attach(discreteSource, Direction.UP, ModuleType.ExtractionValve)
                 helper.pipeAt(4).attach(destination, Direction.UP, ModuleType.InsertionValve)
-                helper.pipeAt(3, 9).attach(fractionalSource, Direction.UP, ModuleType.ExtractionValve)
+                helper.pipeAt(3, 9).attach(tanks.pipeHandler, Direction.UP, ModuleType.ExtractionValve)
                 helper.pipeAt(4, 9).attach(fractionalDestination, Direction.UP, ModuleType.InsertionValve)
             }
             .thenExecuteAfter(FLOW_TICKS) {

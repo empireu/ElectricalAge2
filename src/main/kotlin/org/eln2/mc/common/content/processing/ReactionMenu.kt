@@ -93,7 +93,7 @@ abstract class ReactionMenu(
 
 data class ReactionScreenOptions(
     val texture: ResourceLocation,
-    val tankCapacity: Int,
+    val tankCapacity: Double,
     val maxTemperature: Double,
     val driveColor: Int
 )
@@ -111,7 +111,7 @@ abstract class ReactionScreen<M : ReactionMenu>(
         blitHelper(pGuiGraphics, options.texture)
         renderTemperature(pGuiGraphics)
 
-        if (options.tankCapacity > 0) {
+        if (options.tankCapacity > 0.0) {
             TANK_X.indices.forEach { renderTank(pGuiGraphics, it) }
         }
 
@@ -136,7 +136,7 @@ abstract class ReactionScreen<M : ReactionMenu>(
             return
         }
 
-        val height = (fluid.amount * GAUGE_HEIGHT / options.tankCapacity).coerceIn(1, GAUGE_HEIGHT)
+        val height = (fluid.amount * GAUGE_HEIGHT / options.tankCapacity).toInt().coerceIn(1, GAUGE_HEIGHT)
         val left = leftPos + TANK_X[tank]
         val bottom = topPos + GAUGE_Y + GAUGE_HEIGHT
         val color = IClientFluidTypeExtensions.of(fluid.fluid).tintColor or OPAQUE
@@ -206,7 +206,7 @@ abstract class ReactionScreen<M : ReactionMenu>(
             return listOf(driveDescription)
         }
 
-        if (options.tankCapacity == 0) {
+        if (options.tankCapacity <= 0.0) {
             return emptyList()
         }
 
@@ -222,7 +222,7 @@ abstract class ReactionScreen<M : ReactionMenu>(
         else {
             listOf(
                 fluid.displayName,
-                Component.literal("${fluid.amount} / ${options.tankCapacity} mB").withStyle(ChatFormatting.GRAY)
+                Component.literal("%d / %.0f mB".format(fluid.amount, options.tankCapacity)).withStyle(ChatFormatting.GRAY)
             )
         }
     }

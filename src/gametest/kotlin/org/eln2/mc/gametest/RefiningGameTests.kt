@@ -120,8 +120,8 @@ object RefiningGameTests {
         sequence.thenExecute {
             val diesel = Eln2ForgeFluids.DIESEL.get()
 
-            checkThat(engine.tank.fluid.fluid == diesel && engine.tank.fluidAmount >= 5) {
-                "The engine got ${engine.tank.fluidAmount} mB of ${engine.tank.fluid.displayName.string}, the pumpjack " +
+            checkThat(engine.tank.fluid == diesel && engine.tank.amount >= 5) {
+                "The engine got ${engine.tank.amount} mB of ${engine.tank.fluid.fluidType}, the pumpjack " +
                     "is ${pumpjack.well.status} with ${pumpjack.tank.amount} mB, the boiler holds " +
                     "${refinery.boiler.liquidTank.amount} mB, the tray ${refinery.dieselTray.liquidTank.amount} mB"
             }

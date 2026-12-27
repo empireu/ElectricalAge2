@@ -187,7 +187,7 @@ object Eln2HeatGenerators : ContentModule() {
             mass = Quantity(20.0, KILOGRAM)
         ),
         leakage = ConnectionParameters(conductance = Quantity(2.0, WATT_PER_KELVIN)),
-        tankCapacity = 4000
+        tankCapacity = 4000.0
     )
 
     val BASIC_FUEL_BURNER_CELL = cellMemoize("basic_fuel_burner") {
@@ -222,7 +222,7 @@ object Eln2HeatGenerators : ContentModule() {
             mass = Quantity(60.0, KILOGRAM)
         ),
         leakage = ConnectionParameters(conductance = Quantity(5.0, WATT_PER_KELVIN)),
-        tankCapacity = 4000
+        tankCapacity = 4000.0
     )
 
     val FUEL_BURNER_CELL = cellMemoize("fuel_burner") {
