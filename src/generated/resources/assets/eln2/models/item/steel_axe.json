@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "eln2:item/steel_axe"
+    "layer0": "eln2:item/axe_handle",
+    "layer1": "eln2:item/axe_base"
   }
 }

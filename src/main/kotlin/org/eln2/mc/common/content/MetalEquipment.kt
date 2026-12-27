@@ -98,6 +98,18 @@ class MetalEquipment(
 
     val items = handheldItems + armor
 
+    val textureNames = mapOf(
+        sword to "sword",
+        pickaxe to "pickaxe",
+        axe to "axe",
+        shovel to "shovel",
+        hoe to "hoe",
+        helmet to "helmet",
+        chestplate to "chestplate",
+        leggings to "leggings",
+        boots to "boots"
+    )
+
     val recipePatterns = mapOf(
         sword to listOf("I", "I", "S"),
         pickaxe to listOf("III", " S ", " S "),
@@ -122,4 +134,8 @@ class MetalEquipment(
         Tags.Items.ARMORS_LEGGINGS to leggings,
         Tags.Items.ARMORS_BOOTS to boots
     )
+
+    companion object {
+        const val TOOL_METAL_LAYER = 1
+    }
 }

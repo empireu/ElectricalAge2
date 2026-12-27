@@ -16,6 +16,7 @@ import net.minecraft.world.item.SwordItem
 import net.minecraft.world.level.block.Block
 import org.ageseries.libage.data.*
 import org.ageseries.libage.utils.addUnique
+import org.eln2.mc.client.render.foundation.MyColor
 import org.eln2.mc.common.blocks.BlockRegistry.blockAndItem
 import org.eln2.mc.common.containers.ContainerRegistry.menu
 import org.eln2.mc.common.content.CarbideLampOptions
@@ -53,6 +54,7 @@ import org.eln2.mc.common.content.guns.GunTableMenu
 import org.eln2.mc.common.content.guns.GunTableScreen
 import org.eln2.mc.common.content.guns.LaserOptions
 import org.eln2.mc.common.content.guns.SightOptions
+import org.eln2.mc.common.content.modules.ContentManager.withItemTint
 import org.eln2.mc.common.content.modules.ContentManager.withSelfDrop
 import org.eln2.mc.common.content.modules.ContentManager.withTagDatagen
 import org.eln2.mc.common.items.ItemCategory
@@ -288,33 +290,32 @@ object Eln2Tools : ContentModule() {
     private fun metalEquipment(
         metal: String,
         ingot: TagKey<Item>,
+        tint: MyColor,
         toolOptions: MetalToolOptions,
         armorOptions: MetalArmorOptions
     ): MetalEquipment {
         val tier = toolOptions.createTier(ingot)
         val armorMaterial = MetalArmorMaterial(metal, ingot, armorOptions)
 
+        fun <T : Item> tool(name: String, supplier: () -> T) =
+            item("${metal}_$name", supplier).withItemTint(MetalEquipment.TOOL_METAL_LAYER, tint)
+
+        fun armor(name: String, type: ArmorItem.Type) =
+            item("${metal}_$name") { ArmorItem(armorMaterial, type, Item.Properties()) }.withItemTint(0, tint)
+
         val equipment = MetalEquipment(
             ingot,
-            sword = item("${metal}_sword") { SwordItem(tier, 3, -2.4f, Item.Properties()) },
-            pickaxe = item("${metal}_pickaxe") { PickaxeItem(tier, 1, -2.8f, Item.Properties()) },
-            axe = item("${metal}_axe") {
+            sword = tool("sword") { SwordItem(tier, 3, -2.4f, Item.Properties()) },
+            pickaxe = tool("pickaxe") { PickaxeItem(tier, 1, -2.8f, Item.Properties()) },
+            axe = tool("axe") {
                 AxeItem(tier, toolOptions.axeDamage - toolOptions.damageBonus, -3.1f, Item.Properties())
             },
-            shovel = item("${metal}_shovel") { ShovelItem(tier, 1.5f, -3.0f, Item.Properties()) },
-            hoe = item("${metal}_hoe") { HoeItem(tier, -2, -1.0f, Item.Properties()) },
-            helmet = item("${metal}_helmet") {
-                ArmorItem(armorMaterial, ArmorItem.Type.HELMET, Item.Properties())
-            },
-            chestplate = item("${metal}_chestplate") {
-                ArmorItem(armorMaterial, ArmorItem.Type.CHESTPLATE, Item.Properties())
-            },
-            leggings = item("${metal}_leggings") {
-                ArmorItem(armorMaterial, ArmorItem.Type.LEGGINGS, Item.Properties())
-            },
-            boots = item("${metal}_boots") {
-                ArmorItem(armorMaterial, ArmorItem.Type.BOOTS, Item.Properties())
-            }
+            shovel = tool("shovel") { ShovelItem(tier, 1.5f, -3.0f, Item.Properties()) },
+            hoe = tool("hoe") { HoeItem(tier, -2, -1.0f, Item.Properties()) },
+            helmet = armor("helmet", ArmorItem.Type.HELMET),
+            chestplate = armor("chestplate", ArmorItem.Type.CHESTPLATE),
+            leggings = armor("leggings", ArmorItem.Type.LEGGINGS),
+            boots = armor("boots", ArmorItem.Type.BOOTS)
         )
 
         METAL_EQUIPMENT.addUnique(equipment)
@@ -325,6 +326,7 @@ object Eln2Tools : ContentModule() {
     val BRONZE_EQUIPMENT = metalEquipment(
         "bronze",
         Eln2ConventionTags.INGOT_BRONZE,
+        MyColor(255, 182, 100),
         MetalToolOptions(durability = 235, speed = 6.0f, damageBonus = 2.0f, enchantmentValue = 14),
         MetalArmorOptions(
             durabilityFactor = 14,
@@ -340,6 +342,7 @@ object Eln2Tools : ContentModule() {
     val STEEL_EQUIPMENT = metalEquipment(
         "steel",
         Eln2ConventionTags.INGOT_STEEL,
+        MyColor(205, 218, 238),
         MetalToolOptions(durability = 900, speed = 7.0f, damageBonus = 2.5f, enchantmentValue = 12),
         MetalArmorOptions(
             durabilityFactor = 24,

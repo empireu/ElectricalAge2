@@ -33,6 +33,7 @@ import org.ageseries.libage.data.KILO
 import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.data.SECOND
 import org.eln2.mc.common.blocks.BlockRegistry
+import org.eln2.mc.common.content.MetalEquipment
 import org.eln2.mc.common.content.modules.*
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids.requireBottle
 import org.eln2.mc.common.content.modules.world.Eln2Ores
@@ -3784,17 +3785,19 @@ class Eln2ItemModelProviderDatagen(output: PackOutput, existingFileHelper: Exist
             }
         }
 
-        fun fromOwnTexture(source: Iterable<Supplier<out Item>>, parent: String) {
-            source.forEach { obj ->
-                val path = obj.get().itemID.path
+        Eln2Tools.METAL_EQUIPMENT.forEach { equipment ->
+            equipment.handheldItems.forEach { item ->
+                val textureName = equipment.textureNames.getValue(item)
 
-                singleTexture(path, mcLoc("item/$parent"), "layer0", modLoc("item/$path"))
+                singleTexture(item.get().itemID.path, mcLoc("item/handheld"), "layer0", modLoc("item/${textureName}_handle"))
+                    .texture("layer${MetalEquipment.TOOL_METAL_LAYER}", modLoc("item/${textureName}_base"))
             }
-        }
 
-        Eln2Tools.METAL_EQUIPMENT.forEach {
-            fromOwnTexture(it.handheldItems, "handheld")
-            fromOwnTexture(it.armor, "generated")
+            equipment.armor.forEach { item ->
+                val textureName = equipment.textureNames.getValue(item)
+
+                singleTexture(item.get().itemID.path, mcLoc("item/generated"), "layer0", modLoc("item/${textureName}_base"))
+            }
         }
 
         fromBase(Eln2Ingredients.INGOTS.itemsForModelDatagen, "ingot_base", "ingot")

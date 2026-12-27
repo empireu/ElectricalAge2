@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "eln2:item/bronze_pickaxe"
+    "layer0": "eln2:item/pickaxe_handle",
+    "layer1": "eln2:item/pickaxe_base"
   }
 }

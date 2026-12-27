@@ -1,6 +1,8 @@
 """Textures of the metal tools and armor: the items, and the two armor layers that are drawn on the player.
 
-A new metal needs one line in METALS and one call of metalEquipment in Eln2Tools.
+All metals share the gray base textures of the items, which the game tints. The wooden handle is a layer of its own.
+Only the armor layers are painted for each metal.
+A new metal needs one line in METALS and one call of metalEquipment in Eln2Tools with the same tint.
 
 python agent-tools/modelstudio/metal_equipment.py
 """
@@ -9,32 +11,33 @@ import numpy as np
 from PIL import Image
 
 from exoskeleton import save
-from pixel_icons import parse, pixels
+from pixel_icons import pixels
 
-# Outline, dark, middle, light and highlight:
+# Tints of the metals. The same ones are in Eln2Tools:
 METALS = {
-    "bronze": ("462409", "8c5124", "bd7b3b", "d99c57", "f8d394"),
-    "steel": ("1c212a", "48525f", "6f7b8d", "97a4b6", "d3deea"),
+    "bronze": (255, 182, 100),
+    "steel": (205, 218, 238),
 }
 
-WOOD = {"w": "3d2814", "b": "8b6237"}
+# Outline, dark, middle, light and highlight, before the tint:
+GRAYS = dict(k="2c2c2c", D="666666", M="949494", L="c2c2c2", H="ffffff")
+WOOD = dict(w="26190e", x="543c24", c="86653f")
 
 HANDLE = [
-    "........wbw.....",
-    ".......wbw......",
-    "......wbw.......",
-    ".....wbw........",
-    "....wbw.........",
-    "...wbw..........",
-    "..wbw...........",
-    ".wbw............",
-    "wbw.............",
+    ".......xcw......",
+    "......xcw.......",
+    ".....xcw........",
+    "....xcw.........",
+    "...xcw..........",
+    "..xcw...........",
+    ".xcw............",
+    "xcw.............",
     "ww..............",
 ]
 
 EMPTY = "................"
 
-ICONS = {
+TOOLS = {
     "sword": [
         ".............kkk",
         "............kHLk",
@@ -44,100 +47,108 @@ ICONS = {
         "........kHLMk...",
         ".......kHLMk....",
         "..kk..kHLMk.....",
-        "..kDkkHLMk......",
-        "...kDkLMk.......",
-        "...kMDkk........",
-        "....kMDk........",
-        "...wbkMDk.......",
-        "..wbw.kkDk......",
-        ".wbw....kk......",
-        "www.............",
+        "..kHkkHLMk......",
+        "...kLMLMk.......",
+        "....kMLDk.......",
+        "...xckMDk.......",
+        "..xcw.kDDk......",
+        "kkcw...kk.......",
+        "kLDk............",
+        ".kk.............",
     ],
     "pickaxe": [
-        ".....kkkkk......",
-        "....kHLLLLkk.wk.",
-        ".....kkkkMLLkbwk",
-        ".........kkMLLwk",
-        "..........wkMLLk",
-        ".........wbwkMLk",
-        "........wbw.kMLk",
-        ".......wbw..kMLk",
-        "......wbw...kMLk",
-        ".....wbw....kDMk",
-        "....wbw......kDk",
-        "...wbw........k.",
+        EMPTY,
+        "....kkkkk....xw.",
+        "...kHHHLLkk.xcw.",
+        "....kkLLLLLkcw..",
+        "......kkMLLLkw..",
+        "........kMLLLk..",
+        "........xkMLLk..",
+        ".......xcwkMLLk.",
+        "......xcw..kMLk.",
+        ".....xcw...kDMk.",
+        "....xcw.....kMk.",
+        "...xcw......kDk.",
+        "..xcw........k..",
     ] + HANDLE[6:],
     "axe": [
         EMPTY,
-        ".......kkk......",
-        ".....kkHLLk.k...",
-        "....kHLLLMMkbwk.",
-        "....kHLLLMMbwk..",
-        "....kHLLMMbwMk..",
-        "....kHLLkbwMMk..",
-        "....kLMwbwkMDk..",
-        ".....kwbw..kkk..",
+        "....kkkk.....xw.",
+        "...kHHLLkk..xcw.",
+        "..kHHLLLLMkxcw..",
+        "..kHLLLLLLMMDk..",
+        "..kHLLLLLMMMDDk.",
+        "..kHLLMkxcwkDDk.",
+        "..kHLMkxcw.kkk..",
+        "...kMkxcw.......",
+        "....kxcw........",
     ] + HANDLE[3:],
     "shovel": [
-        "............kkk.",
-        "..........kkHLLk",
-        ".........kHLLLMk",
-        "........kHLLLMMk",
-        "........kLLLMMk.",
-        "........kLLMMDk.",
-        ".........kMMDk..",
-        ".......wbwkkk...",
+        "...........kkkk.",
+        ".........kkHHLLk",
+        "........kHHLLLLk",
+        ".......kHLLLMLLk",
+        ".......kHLLMLLMk",
+        "........kLMLLMk.",
+        "........xkLLMMk.",
+        ".......xcwkMDk..",
+        "......xcw..kk...",
     ] + HANDLE[2:],
     "hoe": [
-        "......kkkkkk....",
-        ".....kHLLLLMkwk.",
-        ".....kMkkkLMMbwk",
-        "......k....kbwk.",
-        "..........wbw...",
-        ".........wbw....",
+        EMPTY,
+        ".....kkkkkk..xw.",
+        "....kHHLLLLkxcw.",
+        "....kLMMMLLLMk..",
+        "....kMkkkkMLMk..",
+        "....kMk..xkkk...",
+        ".....k..xcw.....",
     ] + HANDLE,
+}
+
+ARMOR = {
     "helmet": [EMPTY] * 3 + [
-        "....kkkkkkkk....",
-        "...kHLLLLLLMk...",
-        "..kHLLLLLLLMMk..",
-        "..kLLLLLLLLMMk..",
-        "..kLLMMMMMMMDk..",
-        "..kDDDDDDDDDDk..",
-        "..kLMkkkkkkMDk..",
-        "..kLMk....kMDk..",
-        "..kLMk....kMDk..",
-        "..kkkk....kkkk..",
-    ] + [EMPTY] * 3,
+        ".....kkkkkk.....",
+        "...kkHHLLLLkk...",
+        "..kHHHLLLLLMMk..",
+        "..kHHLLLLLLMMk..",
+        ".kHHLLLLLLLMMDk.",
+        ".kHLLLLLLLLMMDk.",
+        ".kDHDDHDDHDDHDk.",
+        ".kLLMkkLMkkMMDk.",
+        ".kLLk..kk..kMDk.",
+        ".kLMk......kMDk.",
+        ".kkkk......kkkk.",
+    ] + [EMPTY] * 2,
     "chestplate": [
         EMPTY,
         ".kkkk......kkkk.",
-        "kHLLMk....kLLMDk",
-        "kHLLLMkkkkMLLMDk",
-        "kLLMLLLLLLLLMMDk",
-        "kkkkHLLLLLLMkkkk",
+        "kHHLMk....kHLMDk",
+        "kHLLMkkkkkkLLMDk",
+        "kLLMkHHLDLLkMMDk",
+        "kDDkHHLLDLLMkDDk",
+        ".kkkHLLLDLLMkkk.",
+        "...kLLLMDLMMk...",
+        "...kDDDDDDDDk...",
         "...kHLLLLLLMk...",
         "...kLLLLLLMMk...",
-        "...kMDDDDDDMk...",
-        "...kLLLLLLMMk...",
-        "...kLLLLLMMMk...",
-        "...kMDDDDDDDk...",
-        "...kLLLLLMMDk...",
-        "...kLLLMMMDDk...",
+        "...kDDDDDDDDk...",
+        "...kHLLLLLLMk...",
+        "...kLMMMMMMDk...",
         "....kkkkkkkk....",
         EMPTY,
     ],
     "leggings": [
         EMPTY,
         "...kkkkkkkkkk...",
-        "...kHLLLLLLMk...",
-        "...kDDDLLDDDk...",
-        "...kHLLLLLLMk...",
-        "...kLLLMMLMMk...",
-        "...kLLMkkLMMk...",
-        "...kLLMkkLMDk...",
-        "...kLLMkkLMDk...",
+        "...kHHLLLLLMk...",
+        "...kDDDHLDDDk...",
+        "...kHLLLMLLMk...",
+        "...kHLLkkLLMk...",
+        "...kHLLkkLLMk...",
+        "...kLMMkkMMDk...",
+        "...kHHLkkHLMk...",
+        "...kHLMkkLLMk...",
         "...kDDDkkDDDk...",
-        "...kHLMkkHLMk...",
         "...kLLMkkLMDk...",
         "...kLLMkkLMDk...",
         "...kLMMkkMMDk...",
@@ -149,13 +160,13 @@ ICONS = {
         ".kHLMk....kHLMk.",
         ".kDDDk....kDDDk.",
         ".kHLMk....kHLMk.",
-        ".kLLMk....kLLMk.",
+        ".kHLMk....kLLMk.",
         ".kLLMk....kLLMk.",
         "kkLLMk....kLLMkk",
-        "kHLLMk....kLLLMk",
-        "kLLMMk....kLLMMk",
-        "kDDDDk....kDDDDk",
-        "kkkkkk....kkkkkk",
+        "kHHLLMk..kHLLLMk",
+        "kHLLLMk..kLLLMDk",
+        "kDDDDDk..kDDDDDk",
+        "kkkkkkk..kkkkkkk",
     ] + [EMPTY] * 2,
 }
 
@@ -163,7 +174,7 @@ ICONS = {
 class Layer:
     def __init__(self, ramp):
         self.image = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
-        self.ramp = [parse(color) for color in ramp]
+        self.ramp = ramp
         self.noise = np.random.default_rng(5).uniform(0.975, 1.025, (32, 64))
 
     def put(self, x, y, level):
@@ -243,13 +254,26 @@ def inner_layer(ramp):
     return layer.image
 
 
+def keep(rows, letters):
+    return ["".join(character if character in letters else "." for character in row) for row in rows]
+
+
+def tinted_ramp(tint):
+    """The colors that the item textures have after the tint, from dark to light."""
+    grays = [int(GRAYS[letter][:2], 16) for letter in "kDMLH"]
+    return [tuple(gray * channel // 255 for channel in tint) + (255,) for gray in grays]
+
+
 def main():
-    for metal, ramp in METALS.items():
-        colors = dict(zip("kDMLH", ramp), **WOOD)
+    for name, rows in TOOLS.items():
+        save(pixels(keep(rows, GRAYS), **GRAYS), f"item/{name}_base.png")
+        save(pixels(keep(rows, WOOD), **WOOD), f"item/{name}_handle.png")
 
-        for name, rows in ICONS.items():
-            save(pixels(rows, **colors), f"item/{metal}_{name}.png")
+    for name, rows in ARMOR.items():
+        save(pixels(rows, **GRAYS), f"item/{name}_base.png")
 
+    for metal, tint in METALS.items():
+        ramp = tinted_ramp(tint)
         save(outer_layer(ramp), f"models/armor/{metal}_layer_1.png")
         save(inner_layer(ramp), f"models/armor/{metal}_layer_2.png")
 

@@ -16,6 +16,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate
 import net.minecraftforge.registries.ForgeRegistries
 import org.eln2.mc.MODID
 import org.eln2.mc.common.content.MetalEquipment
+import org.eln2.mc.common.content.modules.ContentManager
 import org.eln2.mc.common.content.modules.Eln2Ingredients
 import org.eln2.mc.common.content.modules.Eln2Tools
 import org.eln2.mc.resource
@@ -105,6 +106,29 @@ object MetalEquipmentGameTests {
 
         checkThat(bronze == 15) { "Bronze armor protects with $bronze" }
         checkThat(steel == 18) { "Steel armor protects with $steel" }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun everyMetalTintsTheSharedTextures(helper: GameTestHelper) {
+        val tints = Eln2Tools.METAL_EQUIPMENT.map { equipment ->
+            val layers = equipment.items.associateWith { ContentManager.ITEM_TINT_FOR_REGISTRATION.map[it]?.singleOrNull() }
+
+            equipment.handheldItems.forEach {
+                checkThat(layers.getValue(it)?.first == MetalEquipment.TOOL_METAL_LAYER) { "The metal of ${it.get()} has no tint" }
+            }
+
+            equipment.armor.forEach {
+                checkThat(layers.getValue(it)?.first == 0) { "${it.get()} has no tint" }
+            }
+
+            layers.values.map { it!!.second }.toSet().singleOrNull()
+                ?: gameTestFail("The pieces of ${equipment.ingot.location()} have different tints")
+        }
+
+        checkThat(tints.toSet().size == tints.size) { "Two metals have the same tint" }
 
         helper.succeed()
     }
