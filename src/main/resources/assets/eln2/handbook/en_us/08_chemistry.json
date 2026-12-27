@@ -176,12 +176,14 @@
           "ports": [
             { "sides": ["back"], "kind": "shaft", "text": "Stirrer" },
             { "sides": ["left", "right"], "kind": "heat", "text": "A burner, or a radiator" },
-            { "sides": ["front", "top", "bottom"], "kind": "fluid", "text": "Fluids and items" }
+            { "sides": ["top"], "kind": "fluid", "text": "Gases come out" },
+            { "sides": ["front", "bottom"], "kind": "fluid", "text": "Liquids come out" },
+            { "sides": ["front", "top", "bottom"], "kind": "items", "text": "Items go in and out" }
           ]
         },
         {
           "type": "paragraph",
-          "text": "Each reaction has a temperature range, which JEI shows. Below it nothing happens, and above it the reaction stops as well. The stirrer must turn at {reactor.minimum_stirring} of its full speed or faster."
+          "text": "Fluids can go in at the front, the top and the bottom. Each reaction has a temperature range, which JEI shows. Below it nothing happens, and above it the reaction stops as well. The stirrer must turn at {reactor.minimum_stirring} of its full speed or faster."
         },
         {
           "type": "callout",

@@ -332,6 +332,8 @@ class StirredReactorBlockEntity(pos: BlockPos, state: BlockState) :
     val menuData = ReactionMenuData()
 
     private val fluidLazy = LazyOptional.of { tanks.pipeHandler }
+    private val gasLazy = LazyOptional.of { tanks.gasPipeHandler }
+    private val liquidLazy = LazyOptional.of { tanks.liquidPipeHandler }
 
     private val itemLazy = LazyOptional.of { ReactionItemHandler(inventory) }
 
@@ -358,7 +360,12 @@ class StirredReactorBlockEntity(pos: BlockPos, state: BlockState) :
     }
 
     override fun <T> getCapability(cap: Capability<T>, side: Direction?): LazyOptional<T> = when (cap) {
-        ForgeCapabilities.FLUID_HANDLER -> fluidLazy.cast()
+        ForgeCapabilities.FLUID_HANDLER -> when (side) {
+            null -> fluidLazy.cast()
+            Direction.UP -> gasLazy.cast()
+            else -> liquidLazy.cast()
+        }
+
         ForgeCapabilities.ITEM_HANDLER -> itemLazy.cast()
         else -> super.getCapability(cap, side)
     }
@@ -366,6 +373,8 @@ class StirredReactorBlockEntity(pos: BlockPos, state: BlockState) :
     override fun invalidateCaps() {
         super.invalidateCaps()
         fluidLazy.invalidate()
+        gasLazy.invalidate()
+        liquidLazy.invalidate()
         itemLazy.invalidate()
     }
 

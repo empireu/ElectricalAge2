@@ -1293,7 +1293,7 @@
     "waila.eln2.stirred_reactor_status.too_hot": "Too hot",
     "waila.eln2.stirred_reactor_status.reacting": "Reacting",
     "tooltip.eln2.stirred_reactor.purpose": "Lets fluids react with each other at the right temperature",
-    "tooltip.eln2.stirred_reactor.sides": "A shaft at the back stirs it, heat comes in at the left or the right",
+    "tooltip.eln2.stirred_reactor.sides": "A shaft at the back stirs it, heat comes in at the left or the right. Gases leave at the top, liquids at the front and the bottom",
     "tooltip.eln2.stirred_reactor.bucket": "Use a bucket to fill it or to empty it",
     "tooltip.eln2.reaction.window": "Reacts between %s and %s",
     "tooltip.eln2.stirred_reactor.stirring": "%s%% stirring, it needs at least %s",

@@ -26,6 +26,7 @@ import net.minecraftforge.items.ItemStackHandler
 import net.minecraftforge.registries.ForgeRegistries
 import org.ageseries.libage.data.*
 import org.eln2.mc.LOG
+import org.eln2.mc.common.fluids.foundation.PhysicalFluidManager
 import org.eln2.mc.common.recipes.RecipeRegistry
 import org.eln2.mc.common.recipes.foundation.*
 import org.eln2.mc.extensions.asFluidStack
@@ -272,9 +273,13 @@ class ReactionTanks(capacity: Int, private val isIngredient: (FluidStack) -> Boo
     val fill get() = all.maxOf { it.fluidAmount.toDouble() / it.capacity }
 
     val pipeHandler: IFluidHandler = Handler(outputs)
+    val gasPipeHandler: IFluidHandler = Handler(outputs, ::isGaseous)
+    val liquidPipeHandler: IFluidHandler = Handler(outputs) { !isGaseous(it) }
     val playerHandler: IFluidHandler = Handler(outputs + inputs)
     val feedHandler: IFluidHandler = Handler(emptyList())
     val productHandlers: List<IFluidHandler> = outputs.map { ProductHandler(it) }
+
+    private fun isGaseous(fluid: FluidStack) = PhysicalFluidManager.getProperties(fluid.fluid)?.isGaseous == true
 
     fun hasSpaceFor(products: List<FluidStack>) = products.withIndex().all { (index, product) ->
         outputs[index].fill(product, IFluidHandler.FluidAction.SIMULATE) == product.amount
@@ -298,7 +303,10 @@ class ReactionTanks(capacity: Int, private val isIngredient: (FluidStack) -> Boo
         tank.readFromNBT(list.getCompound(index))
     }
 
-    private inner class Handler(private val drained: List<FluidTank>) : IFluidHandler {
+    private inner class Handler(
+        private val drained: List<FluidTank>,
+        private val isDrainable: (FluidStack) -> Boolean = { true }
+    ) : IFluidHandler {
         override fun getTanks() = all.size
 
         override fun getFluidInTank(tank: Int): FluidStack = all[tank].fluid
@@ -320,11 +328,16 @@ class ReactionTanks(capacity: Int, private val isIngredient: (FluidStack) -> Boo
         }
 
         override fun drain(resource: FluidStack, action: IFluidHandler.FluidAction): FluidStack =
-            drained.firstOrNull { it.fluid.isFluidEqual(resource) }?.drain(resource, action) ?: FluidStack.EMPTY
+            drained.firstOrNull { it.fluid.isFluidEqual(resource) && isDrainable(it.fluid) }
+                ?.drain(resource, action)
+                ?: FluidStack.EMPTY
 
         override fun drain(maxDrain: Int, action: IFluidHandler.FluidAction): FluidStack =
-            drained.firstOrNull { !it.isEmpty }?.drain(maxDrain, action) ?: FluidStack.EMPTY
+            drained.firstOrNull { !it.isEmpty && isDrainable(it.fluid) }
+                ?.drain(maxDrain, action)
+                ?: FluidStack.EMPTY
     }
+
     private class ProductHandler(private val tank: FluidTank) : IFluidHandler by tank {
         override fun isFluidValid(tank: Int, stack: FluidStack) = false
 

@@ -128,6 +128,42 @@ object StirredReactorGameTests {
 
     @GameTest(template = ARENA)
     @JvmStatic
+    fun gasLeavesTheReactorAtTheTopAndLiquidBelow(helper: GameTestHelper) {
+        val reactor = helper.placeReactor()
+        val gas = FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 1000)
+        val liquid = FluidStack(Eln2ForgeFluids.CRUDE_TRICHLOROSILANE.get(), 100)
+
+        fun port(side: Direction) = reactor.getCapability(ForgeCapabilities.FLUID_HANDLER, side).resolve().orElse(null)
+            ?: gameTestFail("The reactor has no port at $side")
+
+        reactor.tanks.outputs[0].fluid = liquid.copy()
+        reactor.tanks.outputs[1].fluid = gas.copy()
+
+        listOf(Direction.UP to gas, Direction.DOWN to liquid, Direction.NORTH to liquid).forEach { (side, expected) ->
+            val given = port(side).drain(10, IFluidHandler.FluidAction.SIMULATE)
+
+            checkThat(given.isFluidEqual(expected)) {
+                "The port at $side gives out ${given.displayName.string}"
+            }
+
+            listOf(gas, liquid).forEach { product ->
+                val isGiven = !port(side).drain(product, IFluidHandler.FluidAction.SIMULATE).isEmpty
+
+                checkThat(isGiven == product.isFluidEqual(expected)) {
+                    "The answer of the port at $side to a request for ${product.displayName.string} is wrong"
+                }
+            }
+
+            checkThat(port(side).fill(FluidStack(gas, 100), IFluidHandler.FluidAction.SIMULATE) == 100) {
+                "The port at $side does not take an ingredient"
+            }
+        }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
     fun bucketTakesTheChargeOutOfTheReactor(helper: GameTestHelper) {
         val reactor = helper.placeReactor()
 
