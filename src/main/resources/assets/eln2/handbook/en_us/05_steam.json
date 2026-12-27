@@ -29,7 +29,7 @@
           "type": "steps",
           "title": "Build and start it",
           "items": [
-            "Put 8 to 10 [Fuel Burners](burners) against the two long sides of the boiler, and set them to {830 C}.",
+            "Put 8 to 10 [Advanced Fuel Burners](burners) against the two long sides of the boiler, and set them to {830 C}.",
             "Connect water to the back of the boiler and fill it before you light the burners.",
             "Lead a pipe from the top of the boiler to the lower **left** port of the turbine.",
             "Lead a pipe from the lower **right** port of the turbine to the back of the boiler.",

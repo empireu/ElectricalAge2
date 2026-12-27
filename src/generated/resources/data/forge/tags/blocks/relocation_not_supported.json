@@ -19,6 +19,7 @@
     "eln2:lamp_pole",
     "eln2:primitive_burner",
     "eln2:advanced_coal_burner",
+    "eln2:basic_fuel_burner",
     "eln2:fuel_burner",
     "eln2:primitive_dc_to_dc_converter",
     "eln2:tesla_coil",

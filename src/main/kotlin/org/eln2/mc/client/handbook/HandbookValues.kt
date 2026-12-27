@@ -80,6 +80,11 @@ object HandbookValues {
             temperature(Eln2Kinetic.VARIABLE_SPEED_MOTOR_OPTIONS.breakdownTemperature)
         },
 
+        "basic_fuel_burner.tank" to { volume(Eln2HeatGenerators.BASIC_FUEL_BURNER_OPTIONS.tankCapacity) },
+        "basic_fuel_burner.breakdown_temperature" to {
+            temperature(Eln2HeatGenerators.BASIC_FUEL_BURNER_OPTIONS.breakdownTemperature)
+        },
+
         "fuel_burner.power" to { short(Eln2HeatGenerators.FUEL_BURNER_OPTIONS.ratedPower) },
         "fuel_burner.min_temperature" to { temperature(Eln2HeatGenerators.FUEL_BURNER_OPTIONS.minSetpoint) },
         "fuel_burner.max_temperature" to { temperature(Eln2HeatGenerators.FUEL_BURNER_OPTIONS.maxSetpoint) },

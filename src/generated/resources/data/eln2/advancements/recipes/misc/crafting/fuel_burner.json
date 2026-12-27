@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_insulated_combustion_chamber": {
+    "has_basic_fuel_burner": {
       "conditions": {
         "items": [
           {
             "items": [
-              "eln2:insulated_combustion_chamber"
+              "eln2:basic_fuel_burner"
             ]
           }
         ]
@@ -22,7 +22,7 @@
   },
   "requirements": [
     [
-      "has_insulated_combustion_chamber",
+      "has_basic_fuel_burner",
       "has_the_recipe"
     ]
   ],

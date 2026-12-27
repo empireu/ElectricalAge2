@@ -179,6 +179,36 @@ object Eln2HeatGenerators : ContentModule() {
 
     //#region Fuel Burner
 
+    val BASIC_FUEL_BURNER_OPTIONS = BasicFuelBurnerOptions(
+        liquidFuelFlow = 0.025,
+        breakdownTemperature = Quantity(1800.0, CELSIUS),
+        hullDefinition = ThermalMassDefinition(
+            ChemicalElement.Iron.asMaterial.copy(thermalConductivity = Quantity(3000.0, WATT_PER_METER_KELVIN)),
+            mass = Quantity(20.0, KILOGRAM)
+        ),
+        leakage = ConnectionParameters(conductance = Quantity(2.0, WATT_PER_KELVIN)),
+        tankCapacity = 4000
+    )
+
+    val BASIC_FUEL_BURNER_CELL = cellMemoize("basic_fuel_burner") {
+        val thermalMap = monopolarMapPlanar(
+            Base6Direction3dMask.FRONT + Base6Direction3dMask.LEFT + Base6Direction3dMask.RIGHT
+        )
+
+        CellFactory {
+            BasicFuelBurnerCell(it, thermalMap, BASIC_FUEL_BURNER_OPTIONS)
+        }
+    }
+
+    val BASIC_FUEL_BURNER_BLOCK = blockAndItem("basic_fuel_burner", ::BasicFuelBurnerBlock)
+        .withSelfDrop()
+
+    val BASIC_FUEL_BURNER_BLOCK_ENTITY = blockEntityOnly(
+        "basic_fuel_burner",
+        BASIC_FUEL_BURNER_BLOCK,
+        ::BasicFuelBurnerBlockEntity
+    )
+
     val FUEL_BURNER_OPTIONS = FuelBurnerOptions(
         ratedPower = Quantity(150.0, KILO * WATT),
         flameTemperature = Quantity(2200.0, KELVIN),

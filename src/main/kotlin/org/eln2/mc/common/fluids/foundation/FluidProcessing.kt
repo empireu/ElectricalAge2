@@ -281,6 +281,7 @@ object FluidTransformationManager : SimpleJsonResourceReloadListener(GsonBuilder
 class FluidFuel(
     val fluid: Fluid,
     val liquidHeatingValue: Quantity<ForgeFluidEnergyDensity>,
+    val freeBurningTemperature: Quantity<Temperature>,
     val isCompressionIgnited: Boolean
 ) {
     val heatingValue: Quantity<ForgeFluidEnergyDensity>
@@ -301,6 +302,7 @@ object FluidFuelManager : SimpleJsonResourceReloadListener(GsonBuilder().create(
             val fuel = FluidFuel(
                 fluid,
                 Quantity(json.getDouble("heatingValue") * PROPERTY_SCALAR, JOULE_PER_MILLIBUCKET),
+                Quantity(json.getDouble("freeBurningTemperature"), KELVIN),
                 json.getBool("compressionIgnition")
             )
 
@@ -353,6 +355,13 @@ fun appendThermalFluidTooltip(fluid: Fluid, tooltips: MutableList<Component>) {
             Component.translatable("tooltip.eln2.fluid.heating_value")
                 .append(": ")
                 .append(Component.literal(fuel.heatingValue.classify()).withStyle(gray))
+                .withStyle(yellow)
+        )
+
+        tooltips.add(
+            Component.translatable("tooltip.eln2.fluid.free_burning_temperature")
+                .append(": ")
+                .append(Component.literal(fuel.freeBurningTemperature.classify()).withStyle(gray))
                 .withStyle(yellow)
         )
     }

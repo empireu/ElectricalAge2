@@ -41,10 +41,10 @@
     {
       "id": "burners",
       "title": "Burners",
-      "summary": "Two burners take coal. The fuel burner takes liquids and gases and holds the temperature by itself.",
+      "summary": "Two burners take coal, and two take liquids and gases. The advanced ones hold the temperature by themselves.",
       "icon": "fuel_burner",
-      "items": ["primitive_burner", "advanced_coal_burner", "fuel_burner"],
-      "keywords": ["burner", "coal", "fuel", "thermostat", "heat", "temperature", "flint", "draft"],
+      "items": ["primitive_burner", "advanced_coal_burner", "basic_fuel_burner", "fuel_burner"],
+      "keywords": ["burner", "coal", "fuel", "thermostat", "valve", "gas", "heat", "temperature", "flint", "draft"],
       "blocks": [
         {
           "type": "subheading",
@@ -69,7 +69,45 @@
         },
         {
           "type": "subheading",
-          "text": "Fuel burner"
+          "text": "Basic fuel burner"
+        },
+        {
+          "type": "ports",
+          "machine": "basic_fuel_burner",
+          "ports": [
+            { "sides": ["back", "left", "right"], "kind": "heat", "text": "Heats what it touches" },
+            { "sides": ["any"], "kind": "fluid", "text": "Fuel" }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "It lights itself and burns the same amount of fuel all the time. The fuel decides how hot the flame gets. Turn the valve with a [Screwdriver](hand_tools) to get a smaller and colder flame. It has no thermostat, so it also burns fuel when the machine is hot enough."
+        },
+        {
+          "type": "table",
+          "title": "Flame with an open valve",
+          "rows": [
+            ["Coke gas", "{600 K}", "15 kW"],
+            ["Carbon monoxide", "{690 K}", "20 kW"],
+            ["Methane", "{1070 K}", "53 kW"],
+            ["Fuel gas", "{1150 K}", "62 kW"],
+            ["Naphtha", "{1250 K}", "77 kW"],
+            ["Diesel", "{1310 K}", "87 kW"],
+            ["Heavy oil", "{1355 K}", "96 kW"]
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Basic fuel burner",
+          "rows": [
+            ["Fuel", "2.5 mB/s", "For gases. For liquids 1 mB in 40 seconds"],
+            ["Tank", "{basic_fuel_burner.tank}"],
+            ["Breaks at", "{basic_fuel_burner.breakdown_temperature}", "No fuel gets this hot"]
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Advanced fuel burner"
         },
         {
           "type": "ports",
@@ -86,7 +124,7 @@
         },
         {
           "type": "table",
-          "title": "Fuel burner",
+          "title": "Advanced fuel burner",
           "rows": [
             ["Heat", "{fuel_burner.power}"],
             ["Temperature", "{fuel_burner.default_temperature}", "Can be set from {fuel_burner.min_temperature} to {fuel_burner.max_temperature}"],

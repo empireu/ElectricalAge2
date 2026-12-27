@@ -15,6 +15,8 @@ import org.ageseries.libage.data.Quantity
 import org.eln2.mc.MODID
 import org.eln2.mc.common.cells.foundation.CellGraph
 import org.eln2.mc.common.cells.foundation.CellGraphManager
+import org.eln2.mc.common.content.BasicFuelBurnerBlockEntity
+import org.eln2.mc.common.content.BasicFuelBurnerCell
 import org.eln2.mc.common.content.FuelBurnerBlockEntity
 import org.eln2.mc.common.content.FuelBurnerCell
 import org.eln2.mc.common.content.SignalReferenceCell
@@ -235,6 +237,88 @@ object FuelBurnerGameTests {
                 checkThat(output > 50000.0) {
                     "The burner delivers $output W to a boiler at 100 degrees, its hull is at ${burner.temperature()} K"
                 }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun noFuelBreaksTheBasicBurner(helper: GameTestHelper) {
+        val fuels = ForgeRegistries.FLUIDS.values.mapNotNull { FluidFuelManager.getFuel(it) }
+        val breakdown = Eln2HeatGenerators.BASIC_FUEL_BURNER_OPTIONS.breakdownTemperature
+
+        fuels.forEach { fuel ->
+            checkThat(!fuel.freeBurningTemperature > 500.0 && fuel.freeBurningTemperature < breakdown) {
+                "${ForgeRegistries.FLUIDS.getKey(fuel.fluid)} burns at ${!fuel.freeBurningTemperature} K"
+            }
+        }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    @JvmStatic
+    fun basicFuelBurnerGetsAsHotAsItsFuel(helper: GameTestHelper) {
+        val burner = helper.placeCellBlock(
+            POSITION, Eln2HeatGenerators.BASIC_FUEL_BURNER_BLOCK.block.get()
+        ) as BasicFuelBurnerBlockEntity
+
+        val cell = burner.cell
+        val gas = Eln2ForgeFluids.COKE_GAS.get()
+        val fuel = FluidFuelManager.getFuel(gas)!!
+        val fullPower = !cell.options.fullPower(fuel)
+
+        fun setTemperature(temperature: Double) = cell.graph.runSuspended {
+            cell.thermal.thermalBody.temperature = Quantity(temperature, KELVIN)
+        }
+
+        fun heatOutput() = cell.graph.runSuspended { !cell.heatOutput }
+
+        burner.tank.fill(FluidStack(gas, 1000), IFluidHandler.FluidAction.EXECUTE)
+        setTemperature(!cell.environmentData.ambientTemperature)
+
+        helper.startSequence()
+            .thenExecuteAfter(100) {
+                val fuelPower = cell.graph.runSuspended { !cell.fuelPower }
+
+                checkThat(cell.isBurning) {
+                    "The status is ${cell.status}"
+                }
+
+                checkClose(fullPower, fuelPower, 1.0, "Fuel power")
+                checkClose(1000.0 - 5.0 * 2.5, burner.tank.fluidAmount.toDouble(), 3.0, "Gas left after five seconds")
+
+                checkThat(heatOutput() > 0.9 * fullPower) {
+                    "A cold burner gives ${heatOutput()} W of $fullPower W"
+                }
+
+                setTemperature(!fuel.freeBurningTemperature + 50.0)
+            }
+            .thenExecuteAfter(2) {
+                checkThat(cell.isBurning && heatOutput() == 0.0) {
+                    "A hull that is hotter than the flame gets ${heatOutput()} W"
+                }
+
+                cell.changeValve(0.5)
+                setTemperature(!cell.environmentData.ambientTemperature)
+            }
+            .thenExecuteAfter(2) {
+                checkClose(0.5 * fullPower, cell.graph.runSuspended { !cell.fuelPower }, 1.0, "Power at half valve")
+                cell.changeValve(-1.0)
+            }
+            .thenExecuteAfter(2) {
+                checkThat(cell.status == BasicFuelBurnerCell.Status.ValveClosed && heatOutput() == 0.0) {
+                    "With a closed valve the status is ${cell.status}"
+                }
+
+                cell.changeValve(0.35)
+
+                val graphTag = cell.graph.runSuspended { cell.graph.toNbt() }
+                val restored = CellGraph.fromNbt(graphTag, CellGraphManager(helper.level), helper.level)
+                val restoredCell = restored.getCellByLocator(cell.locator) as BasicFuelBurnerCell
+
+                checkClose(0.35, restoredCell.valve, 1e-9, "Restored valve")
+                checkClose(!fuel.freeBurningTemperature, !restoredCell.freeBurningTemperature, 1e-9, "Restored flame")
             }
             .thenSucceed()
     }

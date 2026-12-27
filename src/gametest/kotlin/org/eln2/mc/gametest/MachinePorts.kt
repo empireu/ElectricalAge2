@@ -73,6 +73,7 @@ object MachinePorts {
 
     val MACHINES = listOf(
         single("primitive_burner") { Eln2HeatGenerators.PRIMITIVE_BURNER_BLOCK.block.get() },
+        single("basic_fuel_burner") { Eln2HeatGenerators.BASIC_FUEL_BURNER_BLOCK.block.get() },
         single("fuel_burner") { Eln2HeatGenerators.FUEL_BURNER_BLOCK.block.get() },
         single("power_cell_charger") { Eln2InventoryPower.POWER_CELL_CHARGER_BLOCK.block.get() },
         single("centrifugal_pump") { Eln2Kinetic.CENTRIFUGAL_PUMP_BLOCK.block.get() },

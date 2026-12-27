@@ -263,7 +263,7 @@
           "type": "callout",
           "kind": "caution",
           "title": "Too hot is worse than too cold",
-          "text": "Below the range the parts only wait. Above it, rubber burns and resin turns into charcoal. A [Fuel Burner](burners) with a thermostat makes this easy."
+          "text": "Below the range the parts only wait. Above it, rubber burns and resin turns into charcoal. The thermostat of an [Advanced Fuel Burner](burners) makes this easy."
         },
         {
           "type": "subheading",

@@ -3,28 +3,22 @@
   "category": "misc",
   "key": {
     "B": {
-      "item": "eln2:insulated_combustion_chamber"
+      "item": "eln2:basic_fuel_burner"
     },
     "C": {
       "tag": "forge:plates/copper"
     },
-    "G": {
-      "item": "eln2:iron_gear"
-    },
     "P": {
       "tag": "forge:plates/iron"
     },
-    "S": {
-      "item": "minecraft:flint_and_steel"
-    },
-    "V": {
-      "item": "eln2:fluid_pipe_insertion_valve"
+    "U": {
+      "item": "eln2:burner_controller_unit"
     }
   },
   "pattern": [
-    "PPP",
+    "PUP",
     "CBC",
-    "VSG"
+    "PPP"
   ],
   "result": {
     "item": "eln2:fuel_burner"

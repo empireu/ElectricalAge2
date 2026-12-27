@@ -1,5 +1,6 @@
 {
     "fluid": "eln2:propane",
     "heatingValue": 26900000.0,
+    "freeBurningTemperature": 1185.0,
     "compressionIgnition": false
 }

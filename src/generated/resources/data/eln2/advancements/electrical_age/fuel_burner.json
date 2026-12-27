@@ -1,6 +1,18 @@
 {
   "parent": "eln2:electrical_age/distillation",
   "criteria": {
+    "has_basic_fuel_burner": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:basic_fuel_burner"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
     "has_fuel_burner": {
       "conditions": {
         "items": [
@@ -22,7 +34,7 @@
     "frame": "task",
     "hidden": false,
     "icon": {
-      "item": "eln2:fuel_burner"
+      "item": "eln2:basic_fuel_burner"
     },
     "show_toast": true,
     "title": {
@@ -31,6 +43,7 @@
   },
   "requirements": [
     [
+      "has_basic_fuel_burner",
       "has_fuel_burner"
     ]
   ],

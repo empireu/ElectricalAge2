@@ -1212,7 +1212,7 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_insulated_combustion_chamber", has(Eln2Ingredients.INSULATED_COMBUSTION_CHAMBER.get()))
             .save(pWriter, resource("crafting/advanced_coal_burner"))
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2HeatGenerators.FUEL_BURNER_BLOCK.item.get())
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2HeatGenerators.BASIC_FUEL_BURNER_BLOCK.item.get())
             .pattern("PPP")
             .pattern("CBC")
             .pattern("VSG")
@@ -1223,6 +1223,17 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .define('S', Items.FLINT_AND_STEEL)
             .define('G', Eln2Ingredients.IRON_GEAR.get())
             .unlockedBy("has_insulated_combustion_chamber", has(Eln2Ingredients.INSULATED_COMBUSTION_CHAMBER.get()))
+            .save(pWriter, resource("crafting/basic_fuel_burner"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2HeatGenerators.FUEL_BURNER_BLOCK.item.get())
+            .pattern("PUP")
+            .pattern("CBC")
+            .pattern("PPP")
+            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .define('U', Eln2Ingredients.BURNER_CONTROLLER_UNIT.get())
+            .define('C', taggedIngredient(Eln2Ingredients.COPPER_PLATE.get()))
+            .define('B', Eln2HeatGenerators.BASIC_FUEL_BURNER_BLOCK.item.get())
+            .unlockedBy("has_basic_fuel_burner", has(Eln2HeatGenerators.BASIC_FUEL_BURNER_BLOCK.item.get()))
             .save(pWriter, resource("crafting/fuel_burner"))
 
         //#endregion

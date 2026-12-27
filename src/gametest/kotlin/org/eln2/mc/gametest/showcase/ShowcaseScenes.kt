@@ -54,6 +54,7 @@ import org.eln2.mc.common.content.ConveyorBeltBlockEntity
 import org.eln2.mc.common.content.CoolingFanBlockEntity
 import org.eln2.mc.common.content.DieselEngineBlockEntity
 import org.eln2.mc.common.content.FlywheelCell
+import org.eln2.mc.common.content.BasicFuelBurnerBlockEntity
 import org.eln2.mc.common.content.FuelBurnerBlockEntity
 import org.eln2.mc.common.content.HandCrankCell
 import org.eln2.mc.common.content.InstrumentRange
@@ -392,6 +393,17 @@ object ShowcaseScenes {
         fueledBurner(5, 5)
         cellBlock(3, 5, Eln2HeatGenerators.FUEL_BURNER_BLOCK.block.get())
         cellBlock(6, 5, Eln2Processing.INSULATED_DISTILLATION_MODULE_BLOCK.block.get())
+
+        listOf(5, 3).forEach { x ->
+            val basicBurner = cellBlock(x, 7, Eln2HeatGenerators.BASIC_FUEL_BURNER_BLOCK.block.get())
+                as BasicFuelBurnerBlockEntity
+
+            if (x == 5) {
+                basicBurner.tank.fill(
+                    FluidStack(Eln2ForgeFluids.COKE_GAS.get(), 4000), IFluidHandler.FluidAction.EXECUTE
+                )
+            }
+        }
 
         return@Scene null
     }
@@ -963,6 +975,7 @@ object ShowcaseScenes {
                 )
             ),
             Pair("petroleum", listOf("diesel_engine", "fuel_burner", "well_casing", "marked_asphalt", "pumpjack")),
+            Pair("fuels", listOf("basic_fuel_burner", "fluid_pipe", "coke_gas_bucket")),
             Pair("gear", listOf("coilgun", "miners_helmet", "diving_helmet", "oxygen_tank"))
         ).map { (name, items) ->
             screenShot(name) { minecraft ->

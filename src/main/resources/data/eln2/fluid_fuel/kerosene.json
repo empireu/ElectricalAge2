@@ -1,5 +1,6 @@
 {
     "fluid": "eln2:kerosene",
     "heatingValue": 34000000.0,
+    "freeBurningTemperature": 1300.0,
     "compressionIgnition": true
 }

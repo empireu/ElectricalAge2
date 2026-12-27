@@ -38,15 +38,18 @@ import org.ageseries.libage.sim.electrical.ElectricalComponentSet
 import org.ageseries.libage.sim.electrical.ElectricalConnectivityMap
 import org.ageseries.libage.sim.electrical.Resistor
 import org.eln2.mc.*
+import org.eln2.mc.common.UnitPreferences
 import org.eln2.mc.common.blocks.foundation.CellBlockEntity
 import org.eln2.mc.common.blocks.foundation.UprightHorizontalDirectionCellBlock
 import org.eln2.mc.common.cells.foundation.*
 import org.eln2.mc.common.content.modules.Eln2HeatGenerators
+import org.eln2.mc.common.fluids.foundation.FluidFuel
 import org.eln2.mc.common.fluids.foundation.FluidFuelManager
 import org.eln2.mc.common.sounds.foundation.SimpleLoopingBlockEntitySoundInstance
 import org.eln2.mc.common.sounds.foundation.SoundInfo
 import org.eln2.mc.common.sounds.foundation.SoundInstanceTickEvent
 import org.eln2.mc.extensions.eln2StandardBlockProperties
+import org.eln2.mc.extensions.formattedPercentNormalized
 import org.eln2.mc.extensions.getQuantity
 import org.eln2.mc.extensions.putQuantity
 import org.eln2.mc.integration.ComponentDisplay
@@ -54,6 +57,28 @@ import org.eln2.mc.integration.ComponentDisplayList
 import org.eln2.mc.mathematics.Base6Direction3d
 import kotlin.math.ceil
 import kotlin.math.min
+import kotlin.math.round
+
+data class BasicFuelBurnerOptions(
+    val liquidFuelFlow: Double,
+    val breakdownTemperature: Quantity<Temperature>,
+    val hullDefinition: ThermalMassDefinition,
+    val leakage: ConnectionParameters,
+    val tankCapacity: Int
+) {
+    fun fullPower(fuel: FluidFuel) = Quantity<Power>(!fuel.liquidHeatingValue * liquidFuelFlow)
+
+    fun flameTemperature(valve: Double, freeBurningTemperature: Double, ambientTemperature: Double) =
+        ambientTemperature + valve * (freeBurningTemperature - ambientTemperature)
+
+    fun efficiency(hullTemperature: Double, flameTemperature: Double, ambientTemperature: Double) =
+        if (flameTemperature > ambientTemperature) {
+            ((flameTemperature - hullTemperature) / (flameTemperature - ambientTemperature)).coerceIn(0.0, 1.0)
+        }
+        else {
+            0.0
+        }
+}
 
 data class FuelBurnerOptions(
     val ratedPower: Quantity<Power>,
@@ -67,17 +92,11 @@ data class FuelBurnerOptions(
     val leakage: ConnectionParameters,
     val tankCapacity: Int
 ) {
-    val fuelReserve = Quantity<Energy>(!ratedPower * FUEL_RESERVE_DURATION)
-
     fun thermostatOpening(temperature: Double, setpoint: Double) =
         ((setpoint - temperature) / !thermostatBand).coerceIn(0.0, 1.0)
 
     fun efficiency(hullTemperature: Double, ambientTemperature: Double) =
         ((!flameTemperature - hullTemperature) / (!flameTemperature - ambientTemperature)).coerceIn(0.0, 1.0)
-
-    companion object {
-        private const val FUEL_RESERVE_DURATION = 0.2
-    }
 }
 
 class FuelBurnerSignalObject(cell: FuelBurnerCell) : ElectricalObject<FuelBurnerCell>(cell) {
@@ -103,43 +122,25 @@ class FuelBurnerSignalObject(cell: FuelBurnerCell) : ElectricalObject<FuelBurner
     }
 }
 
-class FuelBurnerCell(
+abstract class FluidBurnerCell(
     ci: CellCreateInfo,
-    override val thermalMap: MonopoleMap,
-    val signalMap: MonopoleMap,
-    val options: FuelBurnerOptions
-) : Cell(ci),
-    SidedThermalMonoMapped<FuelBurnerCell>,
-    SidedElectrical<FuelBurnerCell>
-{
-    enum class Status(val translationKey: String) {
-        Burning("burning"),
-        AtSetpoint("at_setpoint"),
-        NoFuel("no_fuel"),
-        SwitchedOff("switched_off");
-    }
-
+    final override val thermalMap: MonopoleMap,
+    hullDefinition: ThermalMassDefinition,
+    leakage: ConnectionParameters,
+    breakdownTemperature: Quantity<Temperature>
+) : Cell(ci), SidedThermalMonoMapped<FluidBurnerCell> {
     override val thermalSize: ThermalSize
         get() = ThermalSize.Any
 
     @SimObject
-    val thermal = ThermalWireObject(this, options.hullDefinition(), options.leakage)
-
-    @SimObject
-    val electrical = FuelBurnerSignalObject(this)
+    val thermal = ThermalWireObject(this, hullDefinition(), leakage)
 
     @Behavior
     val breakdown = ThermalBreakdownBehavior.create(
-        options.breakdownTemperature,
+        breakdownTemperature,
         this,
         thermal.thermalBody::temperature
     )
-
-    var setpoint = options.defaultSetpoint
-        private set
-
-    var status = Status.NoFuel
-        private set
 
     var fuelEnergy = Quantity<Energy>(0.0)
         private set
@@ -150,7 +151,197 @@ class FuelBurnerCell(
     var heatOutput = Quantity<Power>(0.0)
         private set
 
+    abstract val isBurning: Boolean
+
+    abstract val statusTranslationKey: String
+
+    protected abstract fun updateFiring(temperature: Double): Quantity<Power>
+
+    protected abstract fun efficiency(temperature: Double, ambientTemperature: Double): Double
+
+    protected abstract fun fullPower(fuel: FluidFuel): Quantity<Power>
+
+    protected open fun onRefueled(fuel: FluidFuel) { }
+
+    override fun subscribe(subscribers: SubscriberCollection<SimulationPhase>) {
+        subscribers.addPre(this::simulationPre)
+    }
+
+    override fun subscribeServerThread(subscribers: SubscriberCollection<ServerPhase>) {
+        subscribers.addStart(this::serverStart)
+    }
+
+    private fun simulationPre(dt: Double, phase: SimulationPhase) {
+        val temperature = !thermal.thermalBody.temperature
+        val fuelBurned = min(!updateFiring(temperature) * dt, !fuelEnergy)
+        val heat = fuelBurned * efficiency(temperature, !environmentData.ambientTemperature)
+
+        fuelEnergy -= Quantity(fuelBurned)
+        fuelPower = Quantity(fuelBurned / dt)
+        heatOutput = Quantity(heat / dt)
+
+        if (fuelBurned > 0.0) {
+            thermal.thermalBody.energy += Quantity(heat)
+            setChanged()
+        }
+    }
+
+    @OnServerThread
+    private fun serverStart(dt: Double, phase: ServerPhase) {
+        val blockEntity = container as? FluidBurnerBlockEntity<*>
+            ?: return
+
+        refuel(blockEntity.tank)
+        blockEntity.updateFlame(isBurning)
+    }
+
+    private fun refuel(tank: IFluidHandler) {
+        val fuel = FluidFuelManager.getFuel(tank.getFluidInTank(0).fluid)
+            ?: return
+
+        val missing = !fullPower(fuel) * FUEL_RESERVE_DURATION - !fuelEnergy
+
+        if (missing <= 0.0) {
+            return
+        }
+
+        val amount = tank.drain(
+            ceil(missing / !fuel.heatingValue).toInt(),
+            IFluidHandler.FluidAction.EXECUTE
+        ).amount
+
+        if (amount > 0) {
+            fuelEnergy += Quantity(!fuel.heatingValue * amount)
+            onRefueled(fuel)
+            setChanged()
+        }
+    }
+
+    override fun saveCellData() = CompoundTag().also {
+        it.putQuantity(FUEL_ENERGY, fuelEnergy)
+    }
+
+    override fun loadCellData(tag: CompoundTag) {
+        fuelEnergy = tag.getQuantity(FUEL_ENERGY)
+    }
+
+    companion object {
+        private const val FUEL_ENERGY = "fuelEnergy"
+        private const val FUEL_RESERVE_DURATION = 0.2
+    }
+}
+
+class BasicFuelBurnerCell(
+    ci: CellCreateInfo,
+    thermalMap: MonopoleMap,
+    val options: BasicFuelBurnerOptions
+) : FluidBurnerCell(ci, thermalMap, options.hullDefinition, options.leakage, options.breakdownTemperature) {
+    enum class Status(val translationKey: String) {
+        Burning("burning"),
+        NoFuel("no_fuel"),
+        ValveClosed("valve_closed");
+    }
+
+    var status = Status.NoFuel
+        private set
+
+    var valve = 1.0
+        private set
+
+    var fullPower = Quantity<Power>(0.0)
+        private set
+
+    var freeBurningTemperature = Quantity<Temperature>(0.0)
+        private set
+
+    val flameTemperature: Quantity<Temperature>
+        get() = Quantity(
+            options.flameTemperature(valve, !freeBurningTemperature, !environmentData.ambientTemperature)
+        )
+
+    override val isBurning get() = status == Status.Burning
+
+    override val statusTranslationKey get() = status.translationKey
+
+    fun changeValve(value: Double) {
+        valve = value.coerceIn(0.0, 1.0)
+        setChanged()
+    }
+
+    override fun updateFiring(temperature: Double): Quantity<Power> {
+        status = when {
+            valve.approxEq(0.0) -> Status.ValveClosed
+            fuelEnergy <= Quantity(0.0) -> Status.NoFuel
+            else -> Status.Burning
+        }
+
+        return if (isBurning) {
+            Quantity(!fullPower * valve)
+        }
+        else {
+            Quantity(0.0)
+        }
+    }
+
+    override fun efficiency(temperature: Double, ambientTemperature: Double) =
+        options.efficiency(temperature, !flameTemperature, ambientTemperature)
+
+    override fun fullPower(fuel: FluidFuel) = options.fullPower(fuel)
+
+    override fun onRefueled(fuel: FluidFuel) {
+        fullPower = options.fullPower(fuel)
+        freeBurningTemperature = fuel.freeBurningTemperature
+    }
+
+    override fun saveCellData() = super.saveCellData().also {
+        it.putDouble(VALVE, valve)
+        it.putQuantity(FULL_POWER, fullPower)
+        it.putQuantity(FREE_BURNING_TEMPERATURE, freeBurningTemperature)
+    }
+
+    override fun loadCellData(tag: CompoundTag) {
+        super.loadCellData(tag)
+        valve = tag.getDouble(VALVE)
+        fullPower = tag.getQuantity(FULL_POWER)
+        freeBurningTemperature = tag.getQuantity(FREE_BURNING_TEMPERATURE)
+    }
+
+    companion object {
+        private const val VALVE = "valve"
+        private const val FULL_POWER = "fullPower"
+        private const val FREE_BURNING_TEMPERATURE = "freeBurningTemperature"
+    }
+}
+
+class FuelBurnerCell(
+    ci: CellCreateInfo,
+    thermalMap: MonopoleMap,
+    val signalMap: MonopoleMap,
+    val options: FuelBurnerOptions
+) : FluidBurnerCell(ci, thermalMap, options.hullDefinition, options.leakage, options.breakdownTemperature),
+    SidedElectrical<FuelBurnerCell>
+{
+    enum class Status(val translationKey: String) {
+        Burning("burning"),
+        AtSetpoint("at_setpoint"),
+        NoFuel("no_fuel"),
+        SwitchedOff("switched_off");
+    }
+
+    @SimObject
+    val electrical = FuelBurnerSignalObject(this)
+
+    var setpoint = options.defaultSetpoint
+        private set
+
+    var status = Status.NoFuel
+        private set
+
     val firingRate get() = fuelPower / options.ratedPower
+
+    override val isBurning get() = status == Status.Burning
+
+    override val statusTranslationKey get() = status.translationKey
 
     override fun getElectricalSizeOnSide(side: Base6Direction3d, targetCell: Cell) =
         if (signalMap.evaluates(this, targetCell)) {
@@ -165,16 +356,7 @@ class FuelBurnerCell(
         setChanged()
     }
 
-    override fun subscribe(subscribers: SubscriberCollection<SimulationPhase>) {
-        subscribers.addPre(this::simulationPre)
-    }
-
-    override fun subscribeServerThread(subscribers: SubscriberCollection<ServerPhase>) {
-        subscribers.addStart(this::serverStart)
-    }
-
-    private fun simulationPre(dt: Double, phase: SimulationPhase) {
-        val temperature = !thermal.thermalBody.temperature
+    override fun updateFiring(temperature: Double): Quantity<Power> {
         val opening = options.thermostatOpening(temperature, !setpoint)
         val limit = electrical.limit
 
@@ -185,67 +367,37 @@ class FuelBurnerCell(
             else -> Status.Burning
         }
 
-        val fuelBurned = if (status == Status.Burning) {
-            min(!options.ratedPower * opening * limit * dt, !fuelEnergy)
+        return if (isBurning) {
+            Quantity(!options.ratedPower * opening * limit)
         }
         else {
-            0.0
-        }
-
-        val heat = fuelBurned * options.efficiency(temperature, !environmentData.ambientTemperature)
-
-        fuelEnergy -= Quantity(fuelBurned)
-        fuelPower = Quantity(fuelBurned / dt)
-        heatOutput = Quantity(heat / dt)
-
-        if (heat > 0.0) {
-            thermal.thermalBody.energy += Quantity(heat)
-            setChanged()
+            Quantity(0.0)
         }
     }
 
-    @OnServerThread
-    private fun serverStart(dt: Double, phase: ServerPhase) {
-        val blockEntity = container as? FuelBurnerBlockEntity
-            ?: return
+    override fun efficiency(temperature: Double, ambientTemperature: Double) =
+        options.efficiency(temperature, ambientTemperature)
 
-        refuel(blockEntity.tank)
-        blockEntity.updateFlame(status == Status.Burning)
-    }
+    override fun fullPower(fuel: FluidFuel) = options.ratedPower
 
-    private fun refuel(tank: IFluidHandler) {
-        if (fuelEnergy >= options.fuelReserve) {
-            return
-        }
-
-        val fuel = FluidFuelManager.getFuel(tank.getFluidInTank(0).fluid)
-            ?: return
-
-        val missing = !(options.fuelReserve - fuelEnergy) / !fuel.heatingValue
-        val amount = tank.drain(ceil(missing).toInt(), IFluidHandler.FluidAction.EXECUTE).amount
-
-        fuelEnergy += Quantity(!fuel.heatingValue * amount)
-        setChanged()
-    }
-
-    override fun saveCellData() = CompoundTag().also {
-        it.putDouble(FUEL_ENERGY, !fuelEnergy)
+    override fun saveCellData() = super.saveCellData().also {
         it.putQuantity(SETPOINT, setpoint)
     }
 
     override fun loadCellData(tag: CompoundTag) {
-        fuelEnergy = Quantity(tag.getDouble(FUEL_ENERGY))
+        super.loadCellData(tag)
         setpoint = tag.getQuantity(SETPOINT)
     }
 
     companion object {
-        private const val FUEL_ENERGY = "fuelEnergy"
         private const val SETPOINT = "setpoint"
         private const val SIGNAL_EPSILON = 0.01
     }
 }
 
-class FuelBurnerBlock : UprightHorizontalDirectionCellBlock<FuelBurnerCell>(
+abstract class FluidBurnerBlock<C : FluidBurnerCell>(
+    private val tooltipKeys: List<String>
+) : UprightHorizontalDirectionCellBlock<C>(
     eln2StandardBlockProperties().noOcclusion().lightLevel {
         if (it.getValue(BlockStateProperties.LIT)) {
             LIGHT_LEVEL
@@ -264,10 +416,6 @@ class FuelBurnerBlock : UprightHorizontalDirectionCellBlock<FuelBurnerCell>(
         pBuilder.add(BlockStateProperties.LIT)
     }
 
-    override fun getCellProvider() = Eln2HeatGenerators.FUEL_BURNER_CELL.get()
-
-    override fun newBlockEntity(pPos: BlockPos, pState: BlockState) = FuelBurnerBlockEntity(pPos, pState)
-
     override fun appendHoverText(
         pStack: ItemStack,
         pLevel: BlockGetter?,
@@ -275,8 +423,10 @@ class FuelBurnerBlock : UprightHorizontalDirectionCellBlock<FuelBurnerCell>(
         pFlag: TooltipFlag
     ) {
         super.appendHoverText(pStack, pLevel, pTooltip, pFlag)
-        pTooltip.add(Component.translatable("tooltip.$MODID.fuel_burner.purpose").withStyle(ChatFormatting.GRAY))
-        pTooltip.add(Component.translatable("tooltip.$MODID.fuel_burner.signal").withStyle(ChatFormatting.GRAY))
+
+        tooltipKeys.forEach { key ->
+            pTooltip.add(Component.translatable("tooltip.$MODID.$key").withStyle(ChatFormatting.GRAY))
+        }
     }
 
     override fun animateTick(pState: BlockState, pLevel: Level, pPos: BlockPos, pRandom: RandomSource) {
@@ -305,7 +455,7 @@ class FuelBurnerBlock : UprightHorizontalDirectionCellBlock<FuelBurnerCell>(
         }
 
         return BlockEntityTicker { _, _, _, blockEntity ->
-            (blockEntity as? FuelBurnerBlockEntity)?.clientTick()
+            (blockEntity as? FluidBurnerBlockEntity<*>)?.clientTick()
         }
     }
 
@@ -315,16 +465,34 @@ class FuelBurnerBlock : UprightHorizontalDirectionCellBlock<FuelBurnerCell>(
     }
 }
 
-class FuelBurnerBlockEntity(pos: BlockPos, state: BlockState) :
-    CellBlockEntity<FuelBurnerCell>(pos, state, Eln2HeatGenerators.FUEL_BURNER_BLOCK_ENTITY.get()),
+class BasicFuelBurnerBlock : FluidBurnerBlock<BasicFuelBurnerCell>(
+    listOf("basic_fuel_burner.purpose", "basic_fuel_burner.valve")
+) {
+    override fun getCellProvider() = Eln2HeatGenerators.BASIC_FUEL_BURNER_CELL.get()
+
+    override fun newBlockEntity(pPos: BlockPos, pState: BlockState) = BasicFuelBurnerBlockEntity(pPos, pState)
+}
+
+class FuelBurnerBlock : FluidBurnerBlock<FuelBurnerCell>(
+    listOf("fuel_burner.purpose", "fuel_burner.signal")
+) {
+    override fun getCellProvider() = Eln2HeatGenerators.FUEL_BURNER_CELL.get()
+
+    override fun newBlockEntity(pPos: BlockPos, pState: BlockState) = FuelBurnerBlockEntity(pPos, pState)
+}
+
+abstract class FluidBurnerBlockEntity<C : FluidBurnerCell>(
+    pos: BlockPos,
+    state: BlockState,
+    type: BlockEntityType<*>,
+    tankCapacity: Int
+) :
+    CellBlockEntity<C>(pos, state, type),
     ScrewdriverScrollable,
     ScrewdriverInteractable,
     ComponentDisplay
 {
-    val tank = object : FluidTank(
-        Eln2HeatGenerators.FUEL_BURNER_OPTIONS.tankCapacity,
-        { FluidFuelManager.getFuel(it.fluid) != null }
-    ) {
+    val tank: FluidTank = object : FluidTank(tankCapacity, { FluidFuelManager.getFuel(it.fluid) != null }) {
         override fun onContentsChanged() {
             setChanged()
         }
@@ -349,7 +517,7 @@ class FuelBurnerBlockEntity(pos: BlockPos, state: BlockState) :
     private val draftSmoother = FramerateIndependentSmoother1d(0.3)
 
     @ClientOnly
-    private var draftSound: SimpleLoopingBlockEntitySoundInstance<FuelBurnerBlockEntity>? = null
+    private var draftSound: SimpleLoopingBlockEntitySoundInstance<FluidBurnerBlockEntity<C>>? = null
 
     @ClientOnly
     fun clientTick() {
@@ -384,26 +552,6 @@ class FuelBurnerBlockEntity(pos: BlockPos, state: BlockState) :
         }
     }
 
-    @ServerOnly
-    override fun scrollScrewdriver(player: ServerPlayer, delta: Double): Boolean {
-        val previous = cell.setpoint
-
-        cell.changeSetpoint(Quantity(!previous + delta * SETPOINT_STEP))
-
-        return cell.setpoint != previous
-    }
-
-    @ServerOnly
-    override fun applyScrewdriver(screwdriver: ScrewdriverItem, context: UseOnContext, configValue: OptionalDouble) {
-        if (configValue.isPresent) {
-            cell.changeSetpoint(Quantity(configValue.unwrap()))
-        }
-
-        context.player?.sendSystemMessage(
-            Component.translatable("waila.eln2.fuel_burner_setpoint").append(": ").append(cell.setpoint.classify())
-        )
-    }
-
     override fun saveAdditional(pTag: CompoundTag) {
         super.saveAdditional(pTag)
         pTag.put(TANK, tank.writeToNBT(CompoundTag()))
@@ -414,15 +562,17 @@ class FuelBurnerBlockEntity(pos: BlockPos, state: BlockState) :
         tank.readFromNBT(pTag.getCompound(TANK))
     }
 
+    protected abstract fun submitControls(builder: ComponentDisplayList)
+
     override fun submitDisplay(builder: ComponentDisplayList) {
         builder.add(
             Component.translatable("waila.eln2.fuel_burner_status")
                 .append(": ")
-                .append(Component.translatable("waila.eln2.fuel_burner_status.${cell.status.translationKey}"))
+                .append(Component.translatable("waila.eln2.fuel_burner_status.${cell.statusTranslationKey}"))
         )
 
         builder.quantity(cell.thermal.thermalBody.temperature)
-        builder.translateQuantityRow("fuel_burner_setpoint", cell.setpoint)
+        submitControls(builder)
         builder.quantityOutput(cell.heatOutput)
 
         val fluid = tank.fluid
@@ -434,7 +584,87 @@ class FuelBurnerBlockEntity(pos: BlockPos, state: BlockState) :
 
     companion object {
         private const val TANK = "tank"
-        private const val SETPOINT_STEP = 5.0
         private const val SOUND_DRAFT = 0.6 * Eln2HeatGenerators.PRIMITIVE_BURNER_MAX_DRAFT
+    }
+}
+
+class BasicFuelBurnerBlockEntity(pos: BlockPos, state: BlockState) : FluidBurnerBlockEntity<BasicFuelBurnerCell>(
+    pos,
+    state,
+    Eln2HeatGenerators.BASIC_FUEL_BURNER_BLOCK_ENTITY.get(),
+    Eln2HeatGenerators.BASIC_FUEL_BURNER_OPTIONS.tankCapacity
+) {
+    @ServerOnly
+    override fun scrollScrewdriver(player: ServerPlayer, delta: Double): Boolean {
+        val previous = cell.valve
+
+        cell.changeValve((round(previous / VALVE_STEP) + delta) * VALVE_STEP)
+
+        return cell.valve != previous
+    }
+
+    @ServerOnly
+    override fun applyScrewdriver(screwdriver: ScrewdriverItem, context: UseOnContext, configValue: OptionalDouble) {
+        if (configValue.isPresent) {
+            cell.changeValve(configValue.unwrap() / 100.0)
+        }
+
+        context.player?.sendSystemMessage(
+            Component.translatable("waila.eln2.fuel_burner_valve")
+                .append(": ")
+                .append(cell.valve.formattedPercentNormalized())
+        )
+    }
+
+    override fun submitControls(builder: ComponentDisplayList) {
+        builder.translatePercent("fuel_burner_valve", cell.valve)
+
+        if (cell.isBurning) {
+            builder.translateQuantityRow("fuel_burner_flame_temperature", cell.flameTemperature)
+        }
+    }
+
+    companion object {
+        private const val VALVE_STEP = 0.05
+    }
+}
+
+class FuelBurnerBlockEntity(pos: BlockPos, state: BlockState) : FluidBurnerBlockEntity<FuelBurnerCell>(
+    pos,
+    state,
+    Eln2HeatGenerators.FUEL_BURNER_BLOCK_ENTITY.get(),
+    Eln2HeatGenerators.FUEL_BURNER_OPTIONS.tankCapacity
+) {
+    @ServerOnly
+    override fun scrollScrewdriver(player: ServerPlayer, delta: Double): Boolean {
+        val previous = cell.setpoint
+
+        cell.changeSetpoint(Quantity(!previous + delta * SETPOINT_STEP))
+
+        return cell.setpoint != previous
+    }
+
+    @ServerOnly
+    override fun applyScrewdriver(screwdriver: ScrewdriverItem, context: UseOnContext, configValue: OptionalDouble) {
+        val player = context.player
+            ?: return
+
+        if (configValue.isPresent) {
+            cell.changeSetpoint(UnitPreferences.interpret(player, configValue.unwrap()))
+        }
+
+        player.sendSystemMessage(
+            Component.translatable("waila.eln2.fuel_burner_setpoint")
+                .append(": ")
+                .append(UnitPreferences.classify(player, cell.setpoint))
+        )
+    }
+
+    override fun submitControls(builder: ComponentDisplayList) {
+        builder.translateQuantityRow("fuel_burner_setpoint", cell.setpoint)
+    }
+
+    companion object {
+        private const val SETPOINT_STEP = 5.0
     }
 }

@@ -1,5 +1,6 @@
 {
     "fluid": "eln2:fuel_gas",
     "heatingValue": 24800000.0,
+    "freeBurningTemperature": 1150.0,
     "compressionIgnition": false
 }

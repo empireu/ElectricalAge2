@@ -94,6 +94,10 @@ We use different naming conventions for liquids at STP and gases at STP:
     * The file keeps the real-world value, it is scaled when it is loaded (see below).
     * **Raw gases that condense (coke gas):** use the heating value of the fuels that they split into, so that refining adds no energy.
     * **Coal tar and creosote** are not fuels. They are only feedstock, so their share is missing from the heating value of coke gas.
+* **Free-Burning Temperature (`freeBurningTemperature`):**
+    * Defined in **Kelvin**. It is how hot a simple burner without a blower gets with this fuel, far below the adiabatic flame temperature.
+    * It is not scaled when it is loaded.
+    * Weak gases burn colder than rich gases, and heavy oils burn the hottest.
 * **Compression Ignition (`compressionIgnition`):** whether diesel engines can burn the fuel.
 
 ### 6. Game-Energy Scaling

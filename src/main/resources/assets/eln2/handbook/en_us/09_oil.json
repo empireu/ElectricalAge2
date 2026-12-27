@@ -278,7 +278,7 @@
         {
           "type": "steps",
           "items": [
-            "Put a [Fuel Burner](burners) on the left or the right and set it to {830 C}. The range is narrow, from {1070 K} to {1130 K}.",
+            "Put an [Advanced Fuel Burner](burners) on the left or the right and set it to {830 C}. The range is narrow, from {1070 K} to {1130 K}.",
             "Lead steam and the feed into the back. Normal steam from any boiled water is enough.",
             "Lead both products away. If one of them is full, the cracker stops."
           ]

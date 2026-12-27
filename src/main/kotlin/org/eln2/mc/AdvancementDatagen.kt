@@ -258,7 +258,7 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         val column = obtain("fractionating_column", distillation, item("fractionating_base"))
 
         obtain("creosote", column, item("creosote_bottle"), item("creosote_bucket"))
-        obtain("fuel_burner", distillation, item("fuel_burner"))
+        obtain("fuel_burner", distillation, item("basic_fuel_burner"), item("fuel_burner"))
 
         val sulfuricAcid = obtain(
             "sulfuric_acid", coke,

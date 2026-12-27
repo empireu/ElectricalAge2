@@ -1,5 +1,6 @@
 {
     "fluid": "eln2:topped_crude",
     "heatingValue": 37800000.0,
+    "freeBurningTemperature": 1350.0,
     "compressionIgnition": false
 }
