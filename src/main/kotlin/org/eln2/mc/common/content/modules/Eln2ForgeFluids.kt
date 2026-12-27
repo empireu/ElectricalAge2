@@ -266,7 +266,7 @@ object Eln2ForgeFluids : ContentModule() {
         }
 
         withTranslucentLayer()
-        withChemicalBottle()
+        withChemicalBottle(volume = 50)
     }
 
     val NAPHTHA_GAS = basicForgeFluid("naphtha_gas") {
@@ -289,7 +289,7 @@ object Eln2ForgeFluids : ContentModule() {
         }
 
         withTranslucentLayer()
-        withChemicalBottle()
+        withChemicalBottle(volume = 50)
     }
 
     val CREOSOTE_GAS = basicForgeFluid("creosote_gas") {

@@ -144,7 +144,7 @@
         },
         {
           "type": "paragraph",
-          "text": "Coal tar, methanol and trichlorosilane are made this way. For crude oil, a [Fractionating Column](fractionating_column) is easier. It splits all parts at once."
+          "text": "Coal tar and methanol condense out of the gas from a [Coke Oven](coke_oven_and_burner_reactor), and trichlorosilane is cleaned this way. To split coal tar or crude oil, use a [Fractionating Column](fractionating_column). It splits all parts at once and needs no controller."
         },
         {
           "type": "related",

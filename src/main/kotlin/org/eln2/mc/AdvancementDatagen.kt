@@ -255,7 +255,9 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         obtain("chainsaw", steel, item("chainsaw"))
         obtain("diamond_press", steel, item("diamond_press"), frame = FrameType.GOAL)
 
-        obtain("creosote", distillation, item("creosote_bottle"), item("creosote_bucket"))
+        val column = obtain("fractionating_column", distillation, item("fractionating_base"))
+
+        obtain("creosote", column, item("creosote_bottle"), item("creosote_bucket"))
         obtain("fuel_burner", distillation, item("fuel_burner"))
 
         val sulfuricAcid = obtain(
@@ -278,7 +280,6 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         val oilStruck = reach("oil_struck", crudeOil, Milestone.OilStruck, item("pumpjack"), FrameType.GOAL)
         val diesel = obtain("diesel", oilStruck, item("diesel_bucket"), item("diesel_bottle"))
 
-        obtain("fractionating_column", oilStruck, item("fractionating_base"))
         obtain("asphalt", diesel, item("asphalt"))
         obtain("flare_stack", oilStruck, item("flare_stack"))
 

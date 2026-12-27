@@ -2,9 +2,9 @@
     "fluid": "eln2:coke_gas",
     "condensation": {
         "temperature": 394.95,
-        "enthalpy": 87500.0,
+        "enthalpy": 190300.0,
         "resultLiquid": "eln2:coal_tar",
-        "resultLiquidProportion": 400,
+        "resultLiquidProportion": 870,
         "resultGasResidue": "eln2:fuel_gas"
     }
 }

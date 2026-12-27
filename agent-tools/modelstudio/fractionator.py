@@ -15,7 +15,7 @@ LEVELS = 5
 RADIUS = 6.6
 MIDDLE = (8, 8, 8)
 
-CLADDING = m.metal((178, 182, 184), grime=0.16, edges=False, settle=0.08)
+CLADDING = m.metal((192, 124, 70), grime=0.16, edges=False, settle=0.1)
 RING = m.metal(m.DARK_IRON, grime=0.2, edges=False, settle=0.0)
 FRAME = m.metal(m.DARK_IRON, grime=0.18)
 COPPER = m.metal(m.COPPER, grime=0.18)

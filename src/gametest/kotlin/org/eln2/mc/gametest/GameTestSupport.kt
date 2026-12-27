@@ -17,6 +17,7 @@ import net.minecraft.world.item.Items
 import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.GameType
 import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.Vec3
@@ -130,16 +131,18 @@ fun GameTestHelper.placeBigBlockFacingNorth(position: BlockPos, item: Item) {
     item.useOn(UseOnContext(player, InteractionHand.MAIN_HAND, hit))
 }
 
-fun GameTestHelper.placeCellBlock(position: BlockPos, block: Block): CellBlockEntity<*> {
+fun GameTestHelper.placeBlock(position: BlockPos, block: Block): BlockEntity {
     setBlock(position, block)
 
     val absolute = absolutePos(position)
 
     block.setPlacedBy(level, absolute, level.getBlockState(absolute), makeMockPlayer(), ItemStack.EMPTY)
 
-    return getBlockEntity(position) as? CellBlockEntity<*>
-        ?: gameTestFail("There is no cell at $position")
+    return getBlockEntity(position) ?: gameTestFail("There is no block entity at $position")
 }
+
+fun GameTestHelper.placeCellBlock(position: BlockPos, block: Block) = placeBlock(position, block) as? CellBlockEntity<*>
+    ?: gameTestFail("There is no cell at $position")
 
 fun GameTestHelper.withProtectedBlock(position: BlockPos, action: () -> Unit) {
     val protected = absolutePos(position)

@@ -24,15 +24,15 @@
           "type": "table",
           "title": "What it bakes",
           "rows": [
-            ["15 coal", "2 coke", "And 10,000 mB of coke gas, in 20 minutes"],
-            ["8 logs", "6 charcoal", "And 4,000 mB of wood gas, in 5 minutes"]
+            ["15 coal", "2 coke", "And 46,000 mB of coke gas, in 20 minutes"],
+            ["8 logs", "6 charcoal", "And 15,000 mB of wood gas, in 5 minutes"]
           ]
         },
         {
           "type": "bullets",
           "items": [
-            "Cool the coke gas in a [condenser module](distillation_modules) to get **coal tar**. Distill the tar to get naphtha, creosote and pitch.",
-            "Cool the wood gas to get **methanol**, the start of [bakelite](autoclave_and_plastics).",
+            "Cool the coke gas in a [condenser module](distillation_modules) to get **coal tar**, 400 mB from one load. A [Fractionating Column](fractionating_column) with one tray splits the tar into creosote, pitch and a little naphtha.",
+            "Cool the wood gas to get **methanol**, 120 mB from one load. It is the start of [bakelite](autoclave_and_plastics).",
             "What does not condense is fuel gas. Burn it in a [Fuel Burner](burners)."
           ]
         },
@@ -60,7 +60,7 @@
         },
         {
           "type": "related",
-          "pages": ["distillation_modules", "smelting_and_steel", "autoclave_and_plastics", "lead_chamber"]
+          "pages": ["distillation_modules", "fractionating_column", "smelting_and_steel", "autoclave_and_plastics", "lead_chamber"]
         }
       ]
     },

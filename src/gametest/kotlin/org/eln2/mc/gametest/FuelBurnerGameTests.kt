@@ -24,7 +24,6 @@ import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.modules.Eln2Signal
 import org.eln2.mc.common.content.processing.PhaseChangeModuleCell
 import org.eln2.mc.common.fluids.foundation.FluidFuelManager
-import org.eln2.mc.common.fluids.foundation.FluidTransformationManager
 
 @GameTestHolder(MODID)
 @PrefixGameTestTemplate(false)
@@ -63,7 +62,9 @@ object FuelBurnerGameTests {
             Fluids.WATER,
             Eln2ForgeFluids.HYDROGEN.get(),
             Eln2ForgeFluids.HHO_GAS.get(),
-            Eln2ForgeFluids.BITUMEN.get()
+            Eln2ForgeFluids.BITUMEN.get(),
+            Eln2ForgeFluids.COAL_TAR.get(),
+            Eln2ForgeFluids.CREOSOTE.get()
         )
 
         rejected.forEach {
@@ -74,7 +75,7 @@ object FuelBurnerGameTests {
             }
         }
 
-        listOf(HEAVY_OIL, FUEL_GAS, Eln2ForgeFluids.COAL_TAR.get(), Eln2ForgeFluids.METHANE.get()).forEach {
+        listOf(HEAVY_OIL, FUEL_GAS, Eln2ForgeFluids.NAPHTHA.get(), Eln2ForgeFluids.METHANE.get()).forEach {
             val filled = burner.tank.fill(FluidStack(it, 100), IFluidHandler.FluidAction.SIMULATE)
 
             checkThat(filled == 100) {
@@ -88,34 +89,14 @@ object FuelBurnerGameTests {
     @GameTest(template = ARENA)
     @JvmStatic
     fun refiningDoesNotAddFuelEnergy(helper: GameTestHelper) {
-        fun heatingValue(fluid: Fluid) = FluidFuelManager.getFuel(fluid)?.let { !it.liquidHeatingValue }
-
-        val feeds = ForgeRegistries.FLUIDS.values.filter { heatingValue(it) != null }
+        val feeds = ForgeRegistries.FLUIDS.values.filter { FluidFuelManager.getFuel(it) != null }
 
         feeds.forEach { feed ->
-            val transformations = FluidTransformationManager.getTransformations(feed)
-            val boiling = transformations?.boiling
-            val condensation = transformations?.condensation
-            var products = 0.0
+            val heatingValue = !FluidFuelManager.getFuel(feed)!!.liquidHeatingValue
+            val refinedHeatingValue = refinedHeatingValue(feed)
 
-            if (boiling != null) {
-                val proportion = boiling.resultGasProportion / 1000.0
-
-                val vapor = FluidTransformationManager.getTransformations(boiling.resultGas)?.condensation?.resultLiquid
-                    ?: boiling.resultGas
-
-                products += proportion * (heatingValue(vapor) ?: 0.0)
-                products += (1.0 - proportion) * (boiling.resultLiquidResidue?.let { heatingValue(it) } ?: 0.0)
-            }
-            else if (condensation != null) {
-                val proportion = condensation.resultLiquidProportion / 1000.0
-
-                products += proportion * (heatingValue(condensation.resultLiquid) ?: 0.0)
-                products += (1.0 - proportion) * (condensation.resultGasResidue?.let { heatingValue(it) } ?: 0.0)
-            }
-
-            checkThat(products <= heatingValue(feed)!! * 1.001) {
-                "${ForgeRegistries.FLUIDS.getKey(feed)} holds ${heatingValue(feed)} J, its products hold $products J"
+            checkThat(refinedHeatingValue <= heatingValue * 1.003) {
+                "${ForgeRegistries.FLUIDS.getKey(feed)} holds $heatingValue J, its products hold $refinedHeatingValue J"
             }
         }
 

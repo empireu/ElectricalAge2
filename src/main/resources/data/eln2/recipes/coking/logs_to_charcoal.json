@@ -21,7 +21,7 @@
     ],
     "outputFluid": {
         "fluid": "eln2:wood_gas",
-        "amount": 4000
+        "amount": 15000
     },
     "duration": 6000
 }

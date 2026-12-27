@@ -58,7 +58,7 @@
         },
         {
           "type": "paragraph",
-          "text": "It lights your way and leaves both hands free, but not under water. The lamp burns creosote from [coal tar](coke_oven_and_burner_reactor), or calcium carbide from an [arc furnace](arc_furnace), which is brighter and lasts longer. Carry the fuel in your inventory."
+          "text": "It lights your way and leaves both hands free, but not under water. The lamp burns creosote, which a [Fractionating Column](fractionating_column) makes from coal tar, or calcium carbide from an [arc furnace](arc_furnace), which is brighter and lasts longer. Carry the fuel in your inventory."
         },
         {
           "type": "subheading",

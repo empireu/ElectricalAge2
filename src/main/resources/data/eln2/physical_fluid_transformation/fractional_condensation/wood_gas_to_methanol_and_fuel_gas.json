@@ -2,9 +2,9 @@
     "fluid": "eln2:wood_gas",
     "condensation": {
         "temperature": 337.85,
-        "enthalpy": 260700.0,
+        "enthalpy": 695200.0,
         "resultLiquid": "eln2:methanol",
-        "resultLiquidProportion": 300,
+        "resultLiquidProportion": 800,
         "resultGasResidue": "eln2:fuel_gas"
     }
 }

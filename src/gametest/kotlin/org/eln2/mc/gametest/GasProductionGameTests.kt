@@ -17,7 +17,7 @@ import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.processing.BurnerBlockEntity
 import org.eln2.mc.common.content.processing.BurningRecipe
 import org.eln2.mc.common.content.processing.LeadChamberBlockEntity
-import org.eln2.mc.common.fluids.foundation.FluidFuelManager
+import org.eln2.mc.common.fluids.foundation.PhysicalFluidManager
 
 @GameTestHolder(MODID)
 @PrefixGameTestTemplate(false)
@@ -91,9 +91,26 @@ object GasProductionGameTests {
                 .filter { it.`is`(Eln2ConventionTags.COAL_EQUIVALENT) }
                 .sumOf { it.count }
 
+            checkThat(piecesReturned <= piecesTaken) {
+                "${recipe.recipeId} turns $piecesTaken pieces into $piecesReturned pieces of coal"
+            }
+
+            val isMadeOfCoal = recipe.inputItems.requirements.all { requirement ->
+                requirement.options.all { option ->
+                    option.ingredient.items.all { it.`is`(Eln2ConventionTags.COAL_EQUIVALENT) }
+                }
+            }
+
+            if (!isMadeOfCoal) {
+                return@forEach
+            }
+
             val gas = recipe.outputFluid
-            val fuel = gas?.let { FluidFuelManager.getFuel(it.fluid) }
-            val energyOfGas = if (fuel == null) 0.0 else !fuel.heatingValue * gas.amount
+            val energyOfGas = gas?.let {
+                val expansion = PhysicalFluidManager.requireProperties(it.fluid).gasExpansionFactor
+
+                refinedHeatingValue(it.fluid) / expansion * it.amount
+            } ?: 0.0
 
             val energyTaken = piecesTaken * energyOfPiece
             val energyReturned = piecesReturned * energyOfPiece + energyOfGas

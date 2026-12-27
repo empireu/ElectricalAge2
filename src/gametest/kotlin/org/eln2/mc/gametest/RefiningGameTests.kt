@@ -5,9 +5,11 @@ import net.minecraft.core.Direction
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.world.level.block.Block
+import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.capability.IFluidHandler
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
+import org.ageseries.libage.data.JOULE
 import org.ageseries.libage.data.KELVIN
 import org.ageseries.libage.data.Quantity
 import org.eln2.mc.MODID
@@ -20,6 +22,9 @@ import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2Kinetic
 import org.eln2.mc.common.content.modules.Eln2Petroleum
 import org.eln2.mc.common.content.modules.Eln2Processing
+import org.eln2.mc.common.content.processing.FractionatorBaseBlockEntity
+import org.eln2.mc.common.content.processing.FractionatorCondenserBlockEntity
+import org.eln2.mc.common.content.processing.FractionatorTrayBlockEntity
 import org.eln2.mc.common.content.processing.PhaseChangeModuleBlockEntity
 import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
 import org.eln2.mc.mathematics.FacingDirection
@@ -163,6 +168,87 @@ object RefiningGameTests {
                 checkClose(0.171 * toppedCrude, kerosene, 0.5, "Kerosene")
                 checkClose(0.448 * heavyOil, diesel, 0.5, "Diesel")
                 checkClose(0.552 * heavyOil, residue, 0.5, "Atmospheric residue")
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 1200)
+    @JvmStatic
+    fun cokeOvenGasBecomesCreosoteAndPitch(helper: GameTestHelper) {
+        val base = BlockPos(8, 2, 8)
+        val module = helper.placeModule(
+            BlockPos(4, 2, 8), Eln2Processing.CONDENSER_DISTILLATION_MODULE_BLOCK.block.get()
+        )
+
+        val column = helper.placeCellBlock(
+            base, Eln2Processing.FRACTIONATING_BASE_BLOCK.block.get()
+        ) as FractionatorBaseBlockEntity
+
+        val tray = helper.placeBlock(
+            base.above(), Eln2Processing.FRACTIONATING_TRAY_BLOCK.block.get()
+        ) as FractionatorTrayBlockEntity
+
+        val condenser = helper.placeCellBlock(
+            base.above(2), Eln2Processing.FRACTIONATING_CONDENSER_BLOCK.block.get()
+        ) as FractionatorCondenserBlockEntity
+
+        helper.placePipes(BlockPos(5, 2, 8), BlockPos(6, 2, 8), BlockPos(7, 2, 8))
+
+        column.cell.graph.runSuspended {
+            column.cell.thermal.thermalBody.temperature = Quantity(650.0, KELVIN)
+        }
+
+        helper.startSequence()
+            .thenExecuteAfter(5) {
+                helper.attachValve(BlockPos(5, 2, 8), Direction.WEST, FluidPipeBlockEntity.ModuleType.ExtractionValve)
+                helper.attachValve(BlockPos(7, 2, 8), Direction.EAST, FluidPipeBlockEntity.ModuleType.InsertionValve)
+            }
+            .thenExecuteFor(900) {
+                module.sideHandler.fillFractional(
+                    FractionalFluidStack(Eln2ForgeFluids.COKE_GAS.source.get(), 100.0),
+                    IFluidHandler.FluidAction.EXECUTE
+                )
+
+                module.hold(300.0)
+                module.gasTank.drain(
+                    FluidStack(Eln2ForgeFluids.FUEL_GAS.get(), 10000),
+                    IFluidHandler.FluidAction.EXECUTE
+                )
+
+                column.cell.graph.runSuspended {
+                    column.cell.thermal.thermalBody.energy += Quantity(60000.0 * SECONDS_PER_TICK, JOULE)
+                }
+
+                condenser.cell.graph.runSuspended {
+                    condenser.cell.thermal.thermalBody.temperature = Quantity(300.0, KELVIN)
+                }
+            }
+            .thenExecute {
+                val tanks = mapOf(
+                    Eln2ForgeFluids.NAPHTHA.get() to condenser.tank,
+                    Eln2ForgeFluids.CREOSOTE.get() to tray.tank,
+                    Eln2ForgeFluids.PITCH.get() to column.residueTank
+                )
+
+                tanks.forEach { (fluid, tank) ->
+                    checkThat(tank.fluid == fluid) {
+                        "The tank for ${fluid.fluidType} holds ${tank.fluid?.fluidType}, the column is " +
+                            "${column.column.status}, its feed tank holds ${column.feedTank.amount} mB and the module " +
+                            "${module.liquidTank.amount} mB"
+                    }
+                }
+
+                val (naphtha, creosote, pitch) = tanks.values.map { it.amount }
+                val products = naphtha + creosote + pitch
+
+                checkThat(products > 50.0) {
+                    "The column made $products mB, it is ${column.column.status}, its feed tank holds " +
+                        "${column.feedTank.amount} mB and the module ${module.liquidTank.amount} mB"
+                }
+
+                checkClose(0.1, naphtha / products, 0.01, "Share of naphtha")
+                checkClose(0.45, creosote / products, 0.01, "Share of creosote")
+                checkClose(0.45, pitch / products, 0.01, "Share of pitch")
             }
             .thenSucceed()
     }

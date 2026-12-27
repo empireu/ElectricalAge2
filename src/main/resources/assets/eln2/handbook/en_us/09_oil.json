@@ -107,10 +107,10 @@
     {
       "id": "fractionating_column",
       "title": "Fractionating Column",
-      "summary": "Splits crude oil into gas, naphtha, kerosene, diesel, lubricating oil and bitumen, all at once.",
+      "summary": "Splits crude oil or coal tar into all of its parts at once.",
       "icon": "fractionating_tray",
       "items": ["fractionating_base", "fractionating_tray", "fractionating_condenser"],
-      "keywords": ["fractionator", "column", "tray", "condenser", "crude", "diesel", "naphtha", "kerosene", "bitumen", "lubricating", "refinery"],
+      "keywords": ["fractionator", "column", "tray", "condenser", "crude", "coal", "tar", "creosote", "pitch", "bronze", "diesel", "naphtha", "kerosene", "bitumen", "lubricating", "refinery"],
       "blocks": [
         {
           "type": "paragraph",
@@ -126,14 +126,23 @@
           "title": "Build it",
           "items": [
             "Place the base and put a [Fuel Burner](burners) against one of its sides.",
-            "Stack at least 3 trays on it. More trays, up to {column.max_trays}, make cleaner products and more of them.",
+            "Stack trays on it. Coal tar needs 1 tray, crude oil at least 3. More trays, up to {column.max_trays}, make the column faster.",
             "Put the condenser on top and point a [Cooling Fan](cooling_and_radiators) at it.",
-            "Lead crude oil into the base, and put a pipe on every part."
+            "Lead crude oil or coal tar into the base, and put a pipe on every part."
           ]
         },
         {
           "type": "table",
-          "title": "What comes out",
+          "title": "Coal tar, with 1 tray",
+          "rows": [
+            ["Sides of the condenser", "Naphtha", "10%"],
+            ["Tray", "Creosote", "45%"],
+            ["Base", "Pitch", "45%"]
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Crude oil, with 3 trays",
           "rows": [
             ["Top of the condenser", "Petroleum gas"],
             ["Sides of the condenser", "Naphtha"],
@@ -150,7 +159,7 @@
         {
           "type": "plot",
           "id": "crude_boiling_ladder",
-          "caption": "Boiling points of the products. The higher one of them is, the lower in the column it comes out."
+          "caption": "Boiling points of the products of crude oil. The higher one of them is, the lower in the column it comes out."
         },
         {
           "type": "schematic",
@@ -168,7 +177,7 @@
         },
         {
           "type": "related",
-          "pages": ["oil_and_gas_prospecting", "diesel_engine", "steam_cracker", "distillation_modules"]
+          "pages": ["oil_and_gas_prospecting", "coke_oven_and_burner_reactor", "diesel_engine", "steam_cracker", "distillation_modules"]
         }
       ]
     },

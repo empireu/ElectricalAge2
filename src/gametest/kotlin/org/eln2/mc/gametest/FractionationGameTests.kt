@@ -4,9 +4,6 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
-import net.minecraft.world.item.ItemStack
-import net.minecraft.world.level.block.Block
-import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.material.Fluid
 import net.minecraft.world.level.material.Fluids
 import net.minecraftforge.common.capabilities.ForgeCapabilities
@@ -90,16 +87,6 @@ object FractionationGameTests {
                 condenser.cell.thermal.thermalBody.temperature = Quantity(temperature, KELVIN)
             }
         }
-    }
-
-    private fun GameTestHelper.placeBlock(position: BlockPos, block: Block): BlockEntity {
-        setBlock(position, block)
-
-        val absolute = absolutePos(position)
-
-        block.setPlacedBy(level, absolute, level.getBlockState(absolute), makeMockPlayer(), ItemStack.EMPTY)
-
-        return getBlockEntity(position) ?: gameTestFail("No block entity at $position")
     }
 
     private fun GameTestHelper.placeTower(trayCount: Int, withCondenser: Boolean = true): Tower {

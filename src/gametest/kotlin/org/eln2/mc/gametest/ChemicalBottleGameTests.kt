@@ -101,10 +101,12 @@ object ChemicalBottleGameTests {
 
     @GameTest(template = ARENA)
     @JvmStatic
-    fun creosoteBottleHoldsAFullPortion(helper: GameTestHelper) {
-        val bottle = Eln2ForgeFluids.CREOSOTE.requireBottle().bottleItem.get()
+    fun bottlesOfOvenProductsAreSmall(helper: GameTestHelper) {
+        listOf(Eln2ForgeFluids.CREOSOTE, Eln2ForgeFluids.NAPHTHA).forEach {
+            checkBottle(helper, it.get(), it.requireBottle().bottleItem.get(), 50.0)
+            helper.destroyBlock(POSITION)
+        }
 
-        checkBottle(helper, Eln2ForgeFluids.CREOSOTE.get(), bottle, 250.0)
         helper.succeed()
     }
 

@@ -6,6 +6,7 @@ import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
+import net.minecraft.world.level.material.Fluid
 import org.eln2.mc.common.content.ConveyorBeltBlockEntity
 import org.eln2.mc.common.content.PolarLightCell
 import org.eln2.mc.common.content.VoltageSourceCell
@@ -13,8 +14,11 @@ import org.eln2.mc.common.content.modules.Eln2BasicComponents
 import org.eln2.mc.common.content.modules.Eln2Kinetic
 import org.eln2.mc.common.content.modules.Eln2Lights
 import org.eln2.mc.common.content.modules.Eln2Wires
+import org.eln2.mc.common.fluids.foundation.FluidFuelManager
+import org.eln2.mc.common.fluids.foundation.FluidTransformationManager
 import org.eln2.mc.common.parts.foundation.Part
 import org.eln2.mc.mathematics.FacingDirection
+import kotlin.math.max
 
 const val VOLTAGE_SOURCE_RESISTANCE = 1e-4
 const val GROUND_RESISTANCE = 1e-5
@@ -27,6 +31,38 @@ val ELECTRICAL_WIRE_ITEM get() = Eln2Wires.STANDARD_INSULATED_COPPER_ELECTRICAL_
 val SIGNAL_WIRE_ITEM get() = Eln2Wires.SIGNAL_WIRE.part
 val VOLTAGE_SOURCE_ITEM get() = Eln2BasicComponents.VOLTAGE_SOURCE_PART
 val GROUND_ITEM get() = Eln2BasicComponents.GROUND_PART
+
+fun refinedHeatingValue(fluid: Fluid, visited: Set<Fluid> = emptySet()): Double {
+    val heatingValue = FluidFuelManager.getFuel(fluid)?.let { !it.liquidHeatingValue } ?: 0.0
+
+    if (fluid in visited) {
+        return heatingValue
+    }
+
+    fun valueOf(product: Fluid?) = product?.let { refinedHeatingValue(it, visited + fluid) } ?: 0.0
+
+    val transformations = FluidTransformationManager.getTransformations(fluid)
+    val boiling = transformations?.boiling
+    val condensation = transformations?.condensation
+    var products = 0.0
+
+    if (boiling != null) {
+        val proportion = boiling.resultGasProportion / 1000.0
+
+        val vapor = FluidTransformationManager.getTransformations(boiling.resultGas)?.condensation?.resultLiquid
+            ?: boiling.resultGas
+
+        products = proportion * valueOf(vapor) + (1.0 - proportion) * valueOf(boiling.resultLiquidResidue)
+    }
+    else if (condensation != null) {
+        val proportion = condensation.resultLiquidProportion / 1000.0
+
+        products = proportion * valueOf(condensation.resultLiquid) +
+            (1.0 - proportion) * valueOf(condensation.resultGasResidue)
+    }
+
+    return max(heatingValue, products)
+}
 
 fun signalAtInput(signal: Double) = signal * SIGNAL_INPUT_OHMS / (SIGNAL_INPUT_OHMS + SIGNAL_SERIES_OHMS)
 

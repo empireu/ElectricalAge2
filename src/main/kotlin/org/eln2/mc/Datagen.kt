@@ -633,13 +633,24 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_asbestos_fiber", has(Eln2Ingredients.ASBESTOS_FIBER.get()))
             .save(pWriter, resource("crafting/distillation_column"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.FRACTIONATING_BASE_BLOCK.item.get())
+            .pattern("BTB")
+            .pattern("HCH")
+            .pattern("B B")
+            .define('B', taggedIngredient(Eln2Ingredients.BRONZE_PLATE.get()))
+            .define('T', Eln2ForgeFluids.IRON_TANK.blockAndItem.item.get())
+            .define('H', Eln2Ingredients.PIPE_HEAT_EXCHANGE_ASSEMBLY.get())
+            .define('C', Eln2Ingredients.INSULATED_COMBUSTION_CHAMBER.get())
+            .unlockedBy("has_pipe_heat_exchange_assembly", has(Eln2Ingredients.PIPE_HEAT_EXCHANGE_ASSEMBLY.get()))
+            .save(pWriter, resource("crafting/fractionating_base"))
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.FRACTIONATING_TRAY_BLOCK.item.get())
             .pattern("BIB")
             .pattern("AGA")
             .pattern("BIB")
             .define('B', Eln2Ingredients.BUBBLE_CAP.get())
             .define('A', Eln2Ingredients.ASBESTOS_FIBER.get())
-            .define('I', taggedIngredient(Eln2Ingredients.STEEL_PLATE.get()))
+            .define('I', taggedIngredient(Eln2Ingredients.BRONZE_PLATE.get()))
             .define('G', Items.GLASS)
             .unlockedBy("has_bubble_cap", has(Eln2Ingredients.BUBBLE_CAP.get()))
             .save(pWriter, resource("crafting/fractionating_tray"))
@@ -657,7 +668,7 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .pattern("IGI")
             .define('C', taggedIngredient(Eln2Ingredients.COPPER_PLATE.get()))
             .define('H', Eln2Ingredients.PIPE_HEAT_EXCHANGE_ASSEMBLY.get())
-            .define('I', taggedIngredient(Eln2Ingredients.STEEL_PLATE.get()))
+            .define('I', taggedIngredient(Eln2Ingredients.BRONZE_PLATE.get()))
             .define('G', Items.GLASS)
             .unlockedBy("has_pipe_heat_exchange_assembly", has(Eln2Ingredients.PIPE_HEAT_EXCHANGE_ASSEMBLY.get()))
             .save(pWriter, resource("crafting/fractionating_condenser"))
@@ -2607,14 +2618,6 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             Eln2Ingredients.BALL_BEARING.get() to 2,
             Eln2Ingredients.CRANKSHAFT.get() to 1,
             Eln2Kinetic.IRON_GEARBOX_4.partInfo.item.get() to 1
-        )
-
-        welding(
-            Eln2Processing.FRACTIONATING_BASE_BLOCK.item.get(), 1, 40,
-            steelPlate to 4,
-            Eln2Ingredients.PIPE_HEAT_EXCHANGE_ASSEMBLY.get() to 2,
-            Eln2Ingredients.PRESSURE_VESSEL.get() to 1,
-            Eln2Ingredients.INSULATED_COMBUSTION_CHAMBER.get() to 1
         )
 
         welding(

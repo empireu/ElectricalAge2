@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "tag": "forge:plates/bronze"
+    },
+    "C": {
+      "item": "eln2:insulated_combustion_chamber"
+    },
+    "H": {
+      "item": "eln2:pipe_heat_exchange_assembly"
+    },
+    "T": {
+      "item": "eln2:iron_tank"
+    }
+  },
+  "pattern": [
+    "BTB",
+    "HCH",
+    "B B"
+  ],
+  "result": {
+    "item": "eln2:fractionating_base"
+  },
+  "show_notification": true
+}

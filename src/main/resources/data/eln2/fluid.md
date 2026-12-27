@@ -92,6 +92,8 @@ We use different naming conventions for liquids at STP and gases at STP:
     * *Example (Diesel):* $42.6\ MJ/kg \times 0.82 = 34.9\ MJ/mB$ -> `34900000.0`.
     * **Gases:** use the liquid density, just like the other properties. The code divides by the expansion factor.
     * The file keeps the real-world value, it is scaled when it is loaded (see below).
+    * **Raw gases that condense (coke gas):** use the heating value of the fuels that they split into, so that refining adds no energy.
+    * **Coal tar and creosote** are not fuels. They are only feedstock, so their share is missing from the heating value of coke gas.
 * **Compression Ignition (`compressionIgnition`):** whether diesel engines can burn the fuel.
 
 ### 6. Game-Energy Scaling
