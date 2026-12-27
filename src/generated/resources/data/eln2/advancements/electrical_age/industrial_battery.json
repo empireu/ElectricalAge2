@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/battery",
+  "criteria": {
+    "has_industrial_battery": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:industrial_battery"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.industrial_battery.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:industrial_battery"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.industrial_battery.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_industrial_battery"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

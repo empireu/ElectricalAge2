@@ -17,6 +17,8 @@ import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.StateDefinition
+import net.minecraft.world.level.storage.loot.LootParams
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams
 import net.minecraftforge.client.extensions.common.IClientBlockExtensions
 import net.minecraftforge.items.IItemHandler
 import org.ageseries.libage.data.LocatorBuilder
@@ -26,6 +28,8 @@ import org.ageseries.libage.mathematics.geometry.OrientedBoundingBox3d
 import org.ageseries.libage.mathematics.geometry.Rotation2d
 import org.ageseries.libage.mathematics.geometry.Vector3d
 import org.eln2.mc.DEBUGGER_BREAK
+import org.eln2.mc.ItemPersistent
+import org.eln2.mc.ItemPersistentLoadOrder
 import org.eln2.mc.LOG
 import org.eln2.mc.ServerOnly
 import org.eln2.mc.client.render.foundation.MyColor
@@ -64,6 +68,27 @@ abstract class CellBlock<C : Cell>(p : Properties? = null) : Block(p ?: eln2Stan
         if (!cellEntity.hasCell) {
             cellEntity.setPlacedBy(level, getCellProvider())
         }
+
+        if (cellEntity is ItemPersistent && !level.isClientSide) {
+            check(cellEntity.order == ItemPersistentLoadOrder.AfterSim) {
+                "The cell of $this exists before the data of the item is loaded"
+            }
+
+            cellEntity.loadFromItemNbt(itemStack.tag)
+        }
+    }
+
+    @Suppress("OVERRIDE_DEPRECATION")
+    override fun getDrops(pState: BlockState, pParams: LootParams.Builder): MutableList<ItemStack> {
+        @Suppress("DEPRECATION")
+        val drops = super.getDrops(pState, pParams)
+        val entity = pParams.getOptionalParameter(LootContextParams.BLOCK_ENTITY)
+
+        if (entity is ItemPersistent && entity is CellBlockEntity<*> && entity.hasCell) {
+            drops.filter { it.`is`(asItem()) }.forEach { entity.saveToItemNbt(it.orCreateTag) }
+        }
+
+        return drops
     }
 
     /**

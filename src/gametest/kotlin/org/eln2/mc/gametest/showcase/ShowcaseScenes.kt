@@ -38,14 +38,18 @@ import net.minecraft.world.level.material.Fluids
 import net.minecraft.world.phys.Vec3
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.capability.IFluidHandler
+import net.minecraftforge.network.NetworkHooks
 import org.ageseries.libage.data.GIGA
 import org.ageseries.libage.data.KELVIN
 import org.ageseries.libage.data.OptionalDouble
 import org.ageseries.libage.data.PASCAL
 import org.ageseries.libage.data.Quantity
+import org.eln2.mc.MINUS
+import org.eln2.mc.PLUS
 import org.eln2.mc.Eln2AdvancementDatagen.Companion.FOLDER as ADVANCEMENT_FOLDER
 import org.eln2.mc.LOG
 import org.eln2.mc.MODID
+import org.eln2.mc.client.screens.BatteryControllerScreen
 import org.eln2.mc.client.screens.ScrewdriverConfigScreen
 import org.eln2.mc.common.content.AlternatorCell
 import org.eln2.mc.common.content.BucketElevatorBlockEntity
@@ -73,9 +77,15 @@ import org.eln2.mc.common.content.ThermalWireCell
 import org.eln2.mc.common.content.TransporterBlockEntity
 import org.eln2.mc.common.content.TransporterDestination
 import org.eln2.mc.common.content.VoltageSourceCell
+import org.eln2.mc.common.content.battery.BatteryControllerBlockEntity
+import org.eln2.mc.common.content.battery.BatteryControllerObject
+import org.eln2.mc.common.content.battery.BatterySample
+import org.eln2.mc.common.content.battery.BatterySetting
+import org.eln2.mc.common.content.battery.IndustrialBatteryBlockEntity
 import org.eln2.mc.common.content.modules.Eln2BasicComponents
 import org.eln2.mc.common.content.modules.Eln2Batteries
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
+import org.eln2.mc.common.content.modules.Eln2Grid
 import org.eln2.mc.common.content.modules.Eln2HeatGenerators
 import org.eln2.mc.common.content.modules.Eln2Ingredients
 import org.eln2.mc.common.content.modules.Eln2InventoryPower
@@ -118,6 +128,8 @@ import org.eln2.mc.common.content.vehicles.VehiclePose
 import org.eln2.mc.gametest.ENERGY_RECEIVER_BLOCK
 import org.eln2.mc.gametest.SECONDS_PER_TICK
 import org.eln2.mc.gametest.cellAs
+import org.eln2.mc.gametest.connectTerminal
+import org.eln2.mc.gametest.connectTerminals
 import org.eln2.mc.gametest.graph
 import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
 import org.eln2.mc.common.items.CreativeTabRegistry
@@ -125,6 +137,7 @@ import org.eln2.mc.common.items.ItemCategory
 import org.eln2.mc.mathematics.FacingDirection
 import org.eln2.mc.resource
 import java.util.Locale
+import org.lwjgl.glfw.GLFW
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -1801,6 +1814,156 @@ object ShowcaseScenes {
         return@Scene null
     }
 
+    private val INDUSTRIAL_BATTERY = Scene(
+        "industrial_battery",
+        listOf(
+            Shot("side", Vec3(8.6, 1.9, 6.6), Vec3(5.6, 0.6, 5.6), 80),
+            Shot("negative_end", Vec3(6.9, 1.7, 11.0), Vec3(5.5, 0.5, 8.6), 20),
+            Shot("positive_end", Vec3(4.3, 1.5, 1.6), Vec3(5.4, 0.5, 4.2), 20),
+            Shot("close", Vec3(6.9, 1.3, 7.2), Vec3(5.9, 0.6, 6.0), 20)
+        )
+    ) {
+        floor(12, 13)
+
+        for (z in 4..8) {
+            cellBlock(5, z, Eln2Batteries.INDUSTRIAL_BATTERY_BLOCK.block.get())
+        }
+
+        part(5, 3, WIRE)
+        part(5, 2, Eln2BasicComponents.FUSE_PANEL_PART)
+        part(5, 9, WIRE)
+        part(5, 10, Eln2BasicComponents.GROUND_PART)
+
+        return@Scene null
+    }
+
+    private var shownController: BatteryControllerBlockEntity? = null
+
+    private fun openBatteryController(minecraft: Minecraft) {
+        val playerId = checkNotNull(minecraft.player).uuid
+        val server = checkNotNull(minecraft.singleplayerServer)
+
+        server.execute {
+            val player = checkNotNull(server.playerList.getPlayer(playerId))
+            val controller = checkNotNull(shownController)
+
+            NetworkHooks.openScreen(player, controller, controller::writeScreenData)
+        }
+    }
+
+    private fun onControllerScreen(minecraft: Minecraft, action: BatteryControllerScreen.(Double, Double) -> Unit) {
+        val screen = minecraft.screen as BatteryControllerScreen
+
+        screen.action(screen.guiLeft.toDouble(), screen.guiTop.toDouble())
+    }
+
+    private fun checkSetting(setting: BatterySetting, range: ClosedFloatingPointRange<Double>) {
+        val value = checkNotNull(shownController).cell.settings[setting]
+
+        check(value in range) {
+            "$setting is $value on the server instead of $range"
+        }
+    }
+
+    private fun dragChargePotential(minecraft: Minecraft) = onControllerScreen(minecraft) { left, top ->
+        checkSetting(BatterySetting.ChargePotential, 288.0..288.0)
+        mouseClicked(left + 266.0, top + 64.0, 0)
+        mouseDragged(left + 266.0, top + 74.0, 0, 0.0, 10.0)
+    }
+
+    private fun showControllerSettings(minecraft: Minecraft) = onControllerScreen(minecraft) { left, top ->
+        mouseReleased(left + 266.0, top + 74.0, 0)
+        mouseClicked(left + 80.0, top + 27.0, 0)
+        mouseReleased(left + 80.0, top + 27.0, 0)
+    }
+
+    private fun typeReserve(minecraft: Minecraft) = onControllerScreen(minecraft) { left, top ->
+        checkSetting(BatterySetting.ChargePotential, 270.0..282.0)
+        mouseClicked(left + 115.0, top + 176.0, 0)
+        mouseReleased(left + 115.0, top + 176.0, 0)
+        keyPressed(GLFW.GLFW_KEY_BACKSPACE, 0, 0)
+        "25".forEach { charTyped(it, 0) }
+        keyPressed(GLFW.GLFW_KEY_ENTER, 0, 0)
+    }
+
+    private fun switchControllerOff(minecraft: Minecraft) = onControllerScreen(minecraft) { left, top ->
+        checkSetting(BatterySetting.Reserve, 0.25..0.25)
+        mouseClicked(left + 293.0, top + 10.0, 0)
+        mouseReleased(left + 293.0, top + 10.0, 0)
+        mouseClicked(left + 30.0, top + 27.0, 0)
+        mouseReleased(left + 30.0, top + 27.0, 0)
+    }
+
+    private fun checkControllerIsOff(minecraft: Minecraft) {
+        check(!checkNotNull(shownController).cell.settings.isEnabled) {
+            "The button did not turn the controller off"
+        }
+
+        checkNotNull(minecraft.player).closeContainer()
+    }
+
+    private val BATTERY_CONTROLLER = Scene(
+        "battery_controller",
+        listOf(
+            Shot("front", Vec3(7.6, 2.1, 9.6), Vec3(6.2, 0.6, 6.4), 80),
+            Shot("back", Vec3(8.6, 2.6, 2.9), Vec3(6.4, 0.7, 6.4), 20),
+            Shot("bank", Vec3(10.0, 4.6, 12.5), Vec3(4.6, 0.4, 6.0), 20),
+            Shot("overview", Vec3(7.6, 2.1, 9.6), Vec3(6.2, 0.6, 6.4), 60, ::openBatteryController),
+            Shot("dragging", Vec3(7.6, 2.1, 9.6), Vec3(6.2, 0.6, 6.4), 10, ::dragChargePotential),
+            Shot("settings", Vec3(7.6, 2.1, 9.6), Vec3(6.2, 0.6, 6.4), 20, ::showControllerSettings),
+            Shot("typed", Vec3(7.6, 2.1, 9.6), Vec3(6.2, 0.6, 6.4), 20, ::typeReserve),
+            Shot("off", Vec3(7.6, 2.1, 9.6), Vec3(6.2, 0.6, 6.4), 20, ::switchControllerOff),
+            Shot("closed", Vec3(7.6, 2.1, 9.6), Vec3(6.2, 0.6, 6.4), 20, ::checkControllerIsOff)
+        )
+    ) {
+        floor(14, 13)
+
+        val batteries = (4..8).map {
+            cellBlock(2, it, Eln2Batteries.INDUSTRIAL_BATTERY_BLOCK.block.get()) as IndustrialBatteryBlockEntity
+        }
+
+        val controllers = listOf(
+            5 to Eln2Batteries.PRIMITIVE_BATTERY_CONTROLLER_BLOCK,
+            7 to Eln2Batteries.BATTERY_CONTROLLER_BLOCK
+        ).map { (x, block) -> cellBlock(x, 6, block.block.get()) as BatteryControllerBlockEntity }
+
+        val positive = part(11, 4, Eln2Grid.POWER_GRID_INTERFACE_PART)
+        val negative = part(11, 8, Eln2Grid.POWER_GRID_INTERFACE_PART)
+        val source = part(13, 4, Eln2BasicComponents.VOLTAGE_SOURCE_PART, FacingDirection.WEST)
+
+        part(12, 4, WIRE)
+        part(12, 8, Eln2BasicComponents.GROUND_PART)
+
+        for (controller in controllers) {
+            connectTerminals(level, controller, BatteryControllerObject.BATTERY_POSITIVE, batteries.first(), PLUS)
+            connectTerminals(level, controller, BatteryControllerObject.BATTERY_NEGATIVE, batteries.last(), MINUS)
+            connectTerminal(level, controller, BatteryControllerObject.BUS_POSITIVE, positive)
+            connectTerminal(level, controller, BatteryControllerObject.BUS_NEGATIVE, negative)
+        }
+
+        source.graph().runSuspended {
+            source.cellAs<VoltageSourceCell>().voltageSource.source.potential = 240.0
+            batteries.forEach { it.cell.setCharge(0.6) }
+        }
+
+        shownController = controllers.first().also { controller ->
+            for (index in 0 until 200) {
+                val phase = index / 200.0 * 3.0 * PI
+                val current = 40.0 * sin(phase)
+
+                controller.cell.history.add(
+                    BatterySample(
+                        (248.0 + 10.0 * sin(phase - 0.3)).toFloat(),
+                        current.toFloat(),
+                        (0.6 - 0.25 * cos(phase)).toFloat()
+                    )
+                )
+            }
+        }
+
+        return@Scene null
+    }
+
     private val DIAMOND_PRESS = Scene(
         "diamond_press",
         listOf(
@@ -2683,6 +2846,8 @@ object ShowcaseScenes {
         KINETIC_COOLING_FAN,
         SUCTION_COLLECTOR,
         RF_EXPORTER,
+        INDUSTRIAL_BATTERY,
+        BATTERY_CONTROLLER,
         DIAMOND_PRESS,
         CHAINSAW,
         MINERS_HELMET,

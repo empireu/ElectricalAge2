@@ -1,5 +1,6 @@
 package org.eln2.mc.client.handbook
 
+import org.ageseries.libage.data.AMPERE_HOUR
 import org.ageseries.libage.data.AngularVelocity
 import org.ageseries.libage.data.CELSIUS
 import org.ageseries.libage.data.JOULE
@@ -8,13 +9,16 @@ import org.ageseries.libage.data.Mass
 import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.data.ScaleClassifier
 import org.ageseries.libage.data.Temperature
+import org.ageseries.libage.data.VOLT
 import org.ageseries.libage.data.WATT
+import org.ageseries.libage.data.WATT_HOUR
 import org.ageseries.libage.data.classify
 import org.eln2.mc.Eln2Config
 import org.eln2.mc.JOULES_PER_FE
 import org.eln2.mc.LOG
 import org.eln2.mc.client.guns.GunClient
 import org.eln2.mc.common.content.FlywheelOptions
+import org.eln2.mc.common.content.modules.Eln2Batteries
 import org.eln2.mc.common.content.modules.Eln2HeatGenerators
 import org.eln2.mc.common.content.modules.Eln2HeatingElements
 import org.eln2.mc.common.content.modules.Eln2InventoryPower
@@ -215,6 +219,30 @@ object HandbookValues {
         "elevator.max_height" to { "${Eln2Kinetic.BUCKET_ELEVATOR_OPTIONS.maxHeight}" },
         "collector.power" to { short(Eln2PowerDevices.SUCTION_COLLECTOR_OPTIONS.load.ratedPower) },
         "collector.reach" to { blocks(Eln2PowerDevices.SUCTION_COLLECTOR_OPTIONS.reach) },
+
+        "industrial_battery.energy" to {
+            String.format(
+                Locale.ROOT, "%.1f kWh", (Eln2Batteries.INDUSTRIAL_BATTERY_MODEL.nominalEnergy .. WATT_HOUR) / 1000.0
+            )
+        },
+        "industrial_battery.capacity" to {
+            "${(Eln2Batteries.INDUSTRIAL_BATTERY_MODEL.capacity .. AMPERE_HOUR).roundToInt()} Ah"
+        },
+        "primitive_battery_controller.power" to {
+            short(Quantity(Eln2Batteries.PRIMITIVE_BATTERY_CONTROLLER_OPTIONS.rating.power, WATT))
+        },
+        "primitive_battery_controller.efficiency" to {
+            percent(Eln2Batteries.PRIMITIVE_BATTERY_CONTROLLER_OPTIONS.rating.efficiency)
+        },
+        "battery_controller.power" to {
+            short(Quantity(Eln2Batteries.BATTERY_CONTROLLER_OPTIONS.rating.power, WATT))
+        },
+        "battery_controller.efficiency" to {
+            percent(Eln2Batteries.BATTERY_CONTROLLER_OPTIONS.rating.efficiency)
+        },
+        "battery_controller.max_voltage" to {
+            short(Quantity(Eln2Batteries.BATTERY_CONTROLLER_OPTIONS.rating.maxPotential, VOLT))
+        },
 
         "rf_exporter.power" to { short(Eln2PowerDevices.RF_EXPORTER_OPTIONS.charge.load.ratedPower) },
         "rf_exporter.output" to { "${Eln2PowerDevices.RF_EXPORTER_OPTIONS.ratedOutput} FE" },

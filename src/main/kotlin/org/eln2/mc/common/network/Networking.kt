@@ -13,6 +13,8 @@ import org.eln2.mc.common.*
 import org.eln2.mc.common.content.DrillPowerMessage
 import org.eln2.mc.common.content.FlashlightPowerMessage
 import org.eln2.mc.common.content.ScrewdriverItem
+import org.eln2.mc.common.content.battery.BatteryControllerSettingsMessage
+import org.eln2.mc.common.content.battery.BatteryControllerUpdateMessage
 import org.eln2.mc.common.content.guns.GunImpactMessage
 import org.eln2.mc.common.content.guns.GunSequenceMessage
 import org.eln2.mc.common.content.guns.GunShotMessage
@@ -218,6 +220,24 @@ object Networking {
             VehicleSwitchMessage::encode,
             VehicleSwitchMessage::decode,
             VehicleSwitchMessage::handle,
+            Optional.of(NetworkDirection.PLAY_TO_SERVER)
+        )
+
+        channel.registerMessage(
+            id(),
+            BatteryControllerUpdateMessage::class.java,
+            BatteryControllerUpdateMessage::encode,
+            BatteryControllerUpdateMessage::decode,
+            BatteryControllerUpdateMessage::handle,
+            Optional.of(NetworkDirection.PLAY_TO_CLIENT)
+        )
+
+        channel.registerMessage(
+            id(),
+            BatteryControllerSettingsMessage::class.java,
+            BatteryControllerSettingsMessage::encode,
+            BatteryControllerSettingsMessage::decode,
+            BatteryControllerSettingsMessage::handle,
             Optional.of(NetworkDirection.PLAY_TO_SERVER)
         )
 

@@ -1654,6 +1654,17 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_primitive_circuit", has(Eln2Ingredients.PRIMITIVE_CIRCUIT.get()))
             .save(pWriter, resource("crafting/primitive_dc_to_dc_converter"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Batteries.PRIMITIVE_BATTERY_CONTROLLER_BLOCK.item.get())
+            .pattern("TCT")
+            .pattern("IMI")
+            .pattern("CIC")
+            .define('T', Eln2Ingredients.VACUUM_TUBE.get())
+            .define('C', Eln2Ingredients.PRIMITIVE_CIRCUIT.get())
+            .define('I', Eln2Ingredients.INDUCTOR.get())
+            .define('M', Eln2Ingredients.MACHINE_FRAME.get())
+            .unlockedBy("has_primitive_circuit", has(Eln2Ingredients.PRIMITIVE_CIRCUIT.get()))
+            .save(pWriter, resource("crafting/primitive_battery_controller"))
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2PowerDevices.DC_TO_DC_CONVERTER_SPEC.item.get())
             .pattern("NMN")
             .pattern("IBI")
@@ -2571,6 +2582,24 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             Eln2Ingredients.BALL_BEARING.get() to 2,
             Eln2BasicComponents.DIODE_PART.item.get() to 4,
             Eln2Signal.RELAY_PART.item.get() to 1
+        )
+
+        welding(
+            Eln2Batteries.INDUSTRIAL_BATTERY_BLOCK.item.get(), 1, 40,
+            Eln2Ingredients.STEEL_FRAME.get() to 1,
+            Eln2Ingredients.LEAD_ACID_BATTERY_CELL.get() to 12,
+            Eln2Ingredients.LEAD_PLATE.get() to 8,
+            Eln2Ingredients.COPPER_PLATE.get() to 2,
+            Eln2ForgeFluids.DILUTE_SULFURIC_ACID.bucket.get() to 1
+        )
+
+        welding(
+            Eln2Batteries.BATTERY_CONTROLLER_BLOCK.item.get(), 1, 40,
+            Eln2Ingredients.STEEL_FRAME.get() to 1,
+            Eln2Ingredients.POWER_MODULE.get() to 3,
+            Eln2Ingredients.CONTROL_UNIT.get() to 1,
+            Eln2Ingredients.INDUCTOR.get() to 4,
+            Eln2Ingredients.COPPER_PLATE.get() to 2
         )
 
         welding(

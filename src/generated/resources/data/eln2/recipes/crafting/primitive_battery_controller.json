@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "eln2:primitive_circuit"
+    },
+    "I": {
+      "item": "eln2:inductor"
+    },
+    "M": {
+      "item": "eln2:machine_frame"
+    },
+    "T": {
+      "item": "eln2:vacuum_tube"
+    }
+  },
+  "pattern": [
+    "TCT",
+    "IMI",
+    "CIC"
+  ],
+  "result": {
+    "item": "eln2:primitive_battery_controller"
+  },
+  "show_notification": true
+}

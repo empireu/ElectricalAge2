@@ -209,7 +209,19 @@ data class BatteryState(
     val corrosionWear: Double = 0.0,
     val water: Double = 1.0
 ) {
+    fun charge(chemistry: BatteryChemistry) =
+        available * chemistry.availableShare + bound * (1.0 - chemistry.availableShare)
+
+    fun remainingCapacity(chemistry: BatteryChemistry): Double {
+        val aged = chemistry.ageing.remainingCapacity(cyclingWear, corrosionWear)
+        val dried = chemistry.electrolyte.remainingCapacity(water)
+
+        return max(aged, 0.0) * max(dried, 0.0) * (1.0 - MIN_CAPACITY) + MIN_CAPACITY
+    }
+
     companion object {
+        private const val MIN_CAPACITY = 0.02
+
         fun rested(chemistry: BatteryChemistry, charge: Double, temperature: Quantity<Temperature>) = BatteryState(
             available = charge,
             bound = charge,
@@ -224,10 +236,10 @@ class BatterySimulation(val model: BatteryModel, initialState: BatteryState, tem
     var state = initialState
         set(value) {
             field = value
-            remainingCapacity = evaluateRemainingCapacity()
+            remainingCapacity = value.remainingCapacity(chemistry)
         }
 
-    var remainingCapacity = evaluateRemainingCapacity()
+    var remainingCapacity = initialState.remainingCapacity(chemistry)
         private set
 
     var resistance = evaluateResistance(temperature)
@@ -241,16 +253,9 @@ class BatterySimulation(val model: BatteryModel, initialState: BatteryState, tem
 
     val potential get() = state.layerPotential * model.cellCount
 
-    val charge get() = state.available * chemistry.availableShare + state.bound * (1.0 - chemistry.availableShare)
+    val charge get() = state.charge(chemistry)
 
     private val effectiveAmpereHours get() = (model.capacity .. AMPERE_HOUR) * remainingCapacity
-
-    private fun evaluateRemainingCapacity(): Double {
-        val aged = chemistry.ageing.remainingCapacity(state.cyclingWear, state.corrosionWear)
-        val dried = chemistry.electrolyte.remainingCapacity(state.water)
-
-        return max(aged, 0.0) * max(dried, 0.0) * (1.0 - MIN_CAPACITY) + MIN_CAPACITY
-    }
 
     private fun resistanceFactor(temperature: Quantity<Temperature>) =
         1.0 / arrhenius(chemistry.resistanceActivationEnergy, temperature)
@@ -355,10 +360,6 @@ class BatterySimulation(val model: BatteryModel, initialState: BatteryState, tem
         isVenting = true
 
         return Quantity(removed, JOULE)
-    }
-
-    companion object {
-        private const val MIN_CAPACITY = 0.02
     }
 }
 

@@ -1,0 +1,21 @@
+{
+	"credit": "Made with modelstudio",
+	"texture_size": [256, 256],
+	"textures": {"0": "eln2:block/battery_controller/battery_controller", "particle": "eln2:block/battery_controller/battery_controller"},
+	"elements": [
+		{
+			"name": "charging_lamp",
+			"from": [4.0, 3.6, 15.4],
+			"to": [5.2, 4.8, 15.62],
+			"faces": {
+				"north": {"uv": [6.0, 7.375, 6.25, 7.625], "texture": "#0"},
+				"south": {"uv": [6.25, 7.375, 6.5, 7.625], "texture": "#0"},
+				"west": {"uv": [8.8125, 7.375, 8.875, 7.625], "texture": "#0"},
+				"east": {"uv": [8.75, 7.375, 8.8125, 7.625], "texture": "#0"},
+				"up": {"uv": [2.25, 8.3125, 2.5, 8.375], "texture": "#0"},
+				"down": {"uv": [2.0, 8.3125, 2.25, 8.375], "texture": "#0"}
+			}
+		}
+	],
+	"display": {"thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "thirdperson_lefthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.4, 0.4, 0.4]}, "firstperson_lefthand": {"rotation": [0, 225, 0], "scale": [0.4, 0.4, 0.4]}, "ground": {"translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]}, "gui": {"rotation": [30, 225, 0], "scale": [0.625, 0.625, 0.625]}, "fixed": {"scale": [0.5, 0.5, 0.5]}}
+}

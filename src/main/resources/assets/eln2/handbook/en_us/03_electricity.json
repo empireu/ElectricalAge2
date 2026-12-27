@@ -41,7 +41,7 @@
         },
         {
           "type": "related",
-          "pages": ["wires_and_grids", "protection_and_switching", "batteries_and_converters", "diagnostics_checklist"]
+          "pages": ["wires_and_grids", "protection_and_switching", "batteries_and_converters", "battery_storage"]
         }
       ]
     },
@@ -203,6 +203,7 @@
           "items": [
             "Connect batteries plus to minus in a row to add their voltages. 20 of them make `240 V`.",
             "Connect plus to plus and minus to minus to get more current and a longer life.",
+            "Never connect plus to minus with a bare wire. Thousands of amperes flow, and the battery heats up until it bursts.",
             "Put a battery next to a [Crystal Puller](crystal_puller). It keeps the crystal safe when the power fails."
           ]
         },
@@ -210,8 +211,8 @@
           "type": "table",
           "title": "Ratings",
           "rows": [
-            ["12 V lead-acid battery", "840 Wh", "Gives up to 100 A"],
-            ["12 V micro-grid battery", "80 Wh", "Gives up to 10 A"],
+            ["12 V lead-acid battery", "840 Wh", "Gives 100 A for about 25 minutes"],
+            ["12 V micro-grid battery", "80 Wh", "Gives 10 A for about 25 minutes"],
             ["Photovoltaic panel", "32 V", "Without a load, in full sunlight"]
           ]
         },
@@ -239,7 +240,97 @@
         },
         {
           "type": "related",
-          "pages": ["electricity_basics", "protection_and_switching", "crystal_puller", "rf_exporter"]
+          "pages": ["battery_storage", "electricity_basics", "protection_and_switching", "crystal_puller"]
+        }
+      ]
+    },
+    {
+      "id": "battery_storage",
+      "title": "Storing Power for a Grid",
+      "summary": "Industrial batteries hold power for a workshop. A controller charges them and feeds it back.",
+      "icon": "industrial_battery",
+      "items": ["industrial_battery", "primitive_battery_controller", "battery_controller"],
+      "keywords": ["battery", "storage", "industrial", "controller", "charge", "charger", "night", "backup", "bank", "bus", "10kwh"],
+      "blocks": [
+        {
+          "type": "subheading",
+          "text": "Industrial Battery"
+        },
+        {
+          "type": "ports",
+          "machine": "industrial_battery",
+          "ports": [
+            { "sides": ["back"], "kind": "power", "text": "Plus" },
+            { "sides": ["front"], "kind": "power", "text": "Minus" }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Place batteries behind each other to add their voltages. Five of them make `240 V`. The thick cables of the power grid also fit on the two terminals at the top."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Don't drain a battery completely. Deep discharges wear it out, and it loses capacity.",
+            "A cold battery gives less power, and a hot one ages faster.",
+            "A battery that is charged too hard gets hot. It steams and hisses first. If nothing stops it, it bursts.",
+            "A battery keeps its charge and its wear when you break it and place it again."
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Battery Controller"
+        },
+        {
+          "type": "ports",
+          "machine": "battery_controller",
+          "ports": [
+            { "sides": ["left"], "kind": "signal", "text": "Limits the power" },
+            { "sides": ["right"], "kind": "signal", "text": "Shows the charge" }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The controller sits between your 240 V grid, the **bus**, and the batteries. When the bus has power to spare, it charges them. When the voltage of the bus drops, it feeds the bus from them. It also starts a bus that has no power at all."
+        },
+        {
+          "type": "steps",
+          "title": "Set it up",
+          "items": [
+            "Hang cables from the two terminals with the white bar to your grid. Red is plus.",
+            "Hang cables from the two terminals with the green bar to the first and the last battery of the row.",
+            "Open the controller. On the settings page, enter the capacity and the number of cells, then press **Apply**.",
+            "Drag the markers on the gauges to change a voltage by hand."
+          ]
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "The voltage of the source must be above **Charge above**, or the batteries never charge.",
+            "Leave a gap between **Charge above** and **Supply below**. The controller rests between them.",
+            "**Reserve** keeps a part of the charge for later. The controller counts what goes in and out, and it corrects itself at each full charge.",
+            "Without a signal wire it works at full power. A signal of `0 V` turns it off, and `100 V` allows all of its power."
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Ratings",
+          "rows": [
+            ["Industrial battery", "{industrial_battery.energy}", "48 V and {industrial_battery.capacity}, 24 cells"],
+            ["Primitive battery controller", "{primitive_battery_controller.power}", "{primitive_battery_controller.efficiency} efficiency each way"],
+            ["Battery controller", "{battery_controller.power}", "{battery_controller.efficiency} efficiency each way"],
+            ["Highest voltage", "{battery_controller.max_voltage}", "It stops above this, at the bus and at the battery"]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "title": "Use a fuse",
+          "text": "A controller protects a battery, but not a cable that touches the wrong place. Put a [fuse](protection_and_switching) next to the batteries."
+        },
+        {
+          "type": "related",
+          "pages": ["batteries_and_converters", "protection_and_switching", "wires_and_grids", "signal_basics"]
         }
       ]
     },

@@ -265,7 +265,18 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
             item("dilute_sulfuric_acid_bucket"), item("dilute_sulfuric_acid_bottle")
         )
 
-        obtain("battery", sulfuricAcid, item("lead_acid_battery_12v"), item("micro_grid_lead_acid_battery_12v"))
+
+        val battery = obtain(
+            "battery", sulfuricAcid, item("lead_acid_battery_12v"), item("micro_grid_lead_acid_battery_12v")
+        )
+
+        val industrialBattery = obtain("industrial_battery", battery, item("industrial_battery"))
+
+        obtain(
+            "battery_controller", industrialBattery,
+            item("primitive_battery_controller"), item("battery_controller")
+        )
+
         obtain("fertilizer", sulfuricAcid, item("fertilizer"))
 
         val treeTap = obtain("tree_tap", burner, item("raw_latex"), item("raw_resin"), icon = item("tree_tap"))

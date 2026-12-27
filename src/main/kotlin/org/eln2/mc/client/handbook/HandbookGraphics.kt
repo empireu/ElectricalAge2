@@ -1,10 +1,13 @@
 package org.eln2.mc.client.handbook
 
 import net.minecraft.ChatFormatting
+import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.renderer.RenderType
 import net.minecraft.network.chat.Component
+import net.minecraft.util.FormattedCharSequence
 import net.minecraft.world.item.ItemStack
 import kotlin.math.PI
 import kotlin.math.atan2
@@ -360,5 +363,31 @@ object HandbookGraphics {
     fun clampColorAlpha(color: Int, alphaFraction: Float): Int {
         val alpha = (max(0.0f, minOf(1.0f, alphaFraction)) * 255.0f).toInt()
         return (alpha shl 24) or (color and 0x00FFFFFF)
+    }
+}
+
+private class ShadowlessGraphics(source: GuiGraphics) :
+    GuiGraphics(Minecraft.getInstance(), source.bufferSource()) {
+    init {
+        pose().last().pose().set(source.pose().last().pose())
+        pose().last().normal().set(source.pose().last().normal())
+    }
+
+    override fun drawString(pFont: Font, pText: String?, pX: Int, pY: Int, pColor: Int) =
+        drawString(pFont, pText, pX, pY, pColor, false)
+
+    override fun drawString(pFont: Font, pText: FormattedCharSequence, pX: Int, pY: Int, pColor: Int) =
+        drawString(pFont, pText, pX, pY, pColor, false)
+}
+
+class PaperEditBox(font: Font, x: Int, y: Int, width: Int, height: Int, message: Component) :
+    EditBox(font, x, y, width, height, message) {
+    init {
+        setBordered(false)
+        setTextColor(HandbookTheme.INK_PRIMARY)
+    }
+
+    override fun renderWidget(pGuiGraphics: GuiGraphics, pMouseX: Int, pMouseY: Int, pPartialTick: Float) {
+        super.renderWidget(ShadowlessGraphics(pGuiGraphics), pMouseX, pMouseY, pPartialTick)
     }
 }

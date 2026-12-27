@@ -499,6 +499,19 @@ object FlwModels {
     val RF_EXPORTER_CONDUITS = partialBlock("rf_exporter/conduits")
     val RF_EXPORTER_GAUGE = partialBlock("rf_exporter/gauge")
 
+    val INDUSTRIAL_BATTERY_RACK = partialBlock("industrial_battery/rack")
+    val INDUSTRIAL_BATTERY_CASES = partialBlock("industrial_battery/cases")
+
+    val BATTERY_CONTROLLER_BAR = partialBlock("battery_controller/bar")
+    val BATTERY_CONTROLLER_CHARGING_LAMP = partialBlock("battery_controller/charging_lamp")
+    val BATTERY_CONTROLLER_DISCHARGING_LAMP = partialBlock("battery_controller/discharging_lamp")
+    val BATTERY_CONTROLLER_FAULT_LAMP = partialBlock("battery_controller/fault_lamp")
+    val PRIMITIVE_BATTERY_CONTROLLER_BODY = partialBlock("battery_controller/primitive_body")
+    val PRIMITIVE_BATTERY_CONTROLLER_GLOW = partialBlock("battery_controller/primitive_glow")
+    val PRIMITIVE_BATTERY_CONTROLLER_GLASS = partialBlock("battery_controller/primitive_glass")
+    val BATTERY_CONTROLLER_BODY = partialBlock("battery_controller/body")
+    val BATTERY_CONTROLLER_GLOW = partialBlock("battery_controller/glow")
+
     val DIAMOND_PRESS_BODY = partialBlock("diamond_press/body")
     val DIAMOND_PRESS_RAM = partialBlock("diamond_press/ram")
     val DIAMOND_PRESS_CAPSULE = partialBlock("diamond_press/capsule")

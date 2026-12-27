@@ -54,6 +54,37 @@ object BatteryMaterials {
     )
 }
 
+private const val AVAILABLE = "available"
+private const val BOUND = "bound"
+private const val LAYER_POTENTIAL = "layerPotential"
+private const val CYCLING_WEAR = "cyclingWear"
+private const val CORROSION_WEAR = "corrosionWear"
+private const val WATER = "water"
+
+fun BatteryState.toNbt() = CompoundTag().also {
+    it.putDouble(AVAILABLE, available)
+    it.putDouble(BOUND, bound)
+    it.putDouble(LAYER_POTENTIAL, layerPotential)
+    it.putDouble(CYCLING_WEAR, cyclingWear)
+    it.putDouble(CORROSION_WEAR, corrosionWear)
+    it.putDouble(WATER, water)
+}
+
+fun readBatteryState(tag: CompoundTag): BatteryState? {
+    if (!tag.contains(AVAILABLE)) {
+        return null
+    }
+
+    return BatteryState(
+        available = tag.getDouble(AVAILABLE),
+        bound = tag.getDouble(BOUND),
+        layerPotential = tag.getDouble(LAYER_POTENTIAL),
+        cyclingWear = tag.getDouble(CYCLING_WEAR),
+        corrosionWear = tag.getDouble(CORROSION_WEAR),
+        water = tag.getDouble(WATER)
+    )
+}
+
 abstract class BatteryCell(ci: CellCreateInfo, val model: BatteryModel, initialCharge: Double) : Cell(ci) {
     abstract val generator: VRGObject<*>
 
@@ -85,32 +116,10 @@ abstract class BatteryCell(ci: CellCreateInfo, val model: BatteryModel, initialC
     }
 
     fun deserializeNbt(tag: CompoundTag) {
-        if (!tag.contains(AVAILABLE)) {
-            return
-        }
-
-        stateUpdate.setLatest(
-            BatteryState(
-                available = tag.getDouble(AVAILABLE),
-                bound = tag.getDouble(BOUND),
-                layerPotential = tag.getDouble(LAYER_POTENTIAL),
-                cyclingWear = tag.getDouble(CYCLING_WEAR),
-                corrosionWear = tag.getDouble(CORROSION_WEAR),
-                water = tag.getDouble(WATER)
-            )
-        )
+        readBatteryState(tag)?.also { stateUpdate.setLatest(it) }
     }
 
-    fun serializeNbt() = CompoundTag().also {
-        val state = simulation.state
-
-        it.putDouble(AVAILABLE, state.available)
-        it.putDouble(BOUND, state.bound)
-        it.putDouble(LAYER_POTENTIAL, state.layerPotential)
-        it.putDouble(CYCLING_WEAR, state.cyclingWear)
-        it.putDouble(CORROSION_WEAR, state.corrosionWear)
-        it.putDouble(WATER, state.water)
-    }
+    fun serializeNbt() = simulation.state.toNbt()
 
     override fun saveCellData() = serializeNbt()
 
@@ -206,12 +215,6 @@ abstract class BatteryCell(ci: CellCreateInfo, val model: BatteryModel, initialC
     companion object {
         const val RESISTANCE_TOLERANCE = 0.01
 
-        private const val AVAILABLE = "available"
-        private const val BOUND = "bound"
-        private const val LAYER_POTENTIAL = "layerPotential"
-        private const val CYCLING_WEAR = "cyclingWear"
-        private const val CORROSION_WEAR = "corrosionWear"
-        private const val WATER = "water"
         private const val VENTING_INTERVAL = 8
         private val BURST_TEMPERATURE = Quantity(140.0, CELSIUS)
     }
@@ -249,7 +252,7 @@ class TerminalBatteryCell(
     val grid = GridNode(this)
 }
 
-private const val BATTERY = "battery"
+const val BATTERY = "battery"
 
 class BatteryPart(ci: PartCreateInfo, provider: CellProvider<BatteryCell>, ) : CellPart<BatteryCell>(ci, provider), ItemPersistent, WrenchRotatable, ComponentDisplay {
     override val order get() = ItemPersistentLoadOrder.AfterSim

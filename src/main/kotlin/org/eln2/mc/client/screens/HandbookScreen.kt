@@ -2,7 +2,6 @@ package org.eln2.mc.client.screens
 
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.AbstractButton
 import net.minecraft.client.gui.components.EditBox
@@ -11,7 +10,6 @@ import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.network.chat.Component
-import net.minecraft.util.FormattedCharSequence
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
@@ -31,6 +29,7 @@ import org.eln2.mc.client.handbook.HandbookRepository
 import org.eln2.mc.client.handbook.HandbookSidebar
 import org.eln2.mc.client.handbook.HandbookText
 import org.eln2.mc.client.handbook.HandbookTheme
+import org.eln2.mc.client.handbook.PaperEditBox
 import org.eln2.mc.client.handbook.ModelViewportState
 import org.eln2.mc.common.blocks.foundation.MultiblockDelegateBlockEntity
 import org.eln2.mc.common.blocks.foundation.MultiblockDelegateCellBlockEntity
@@ -97,27 +96,6 @@ class HandbookScreen(
 
     private val thumbTop get() = trackTop + ((trackHeight - thumbHeight) * contentScroll / maxContentScroll).toInt()
 
-    private class ShadowlessGraphics(source: GuiGraphics) :
-        GuiGraphics(Minecraft.getInstance(), source.bufferSource()) {
-        init {
-            pose().last().pose().set(source.pose().last().pose())
-            pose().last().normal().set(source.pose().last().normal())
-        }
-
-        override fun drawString(pFont: Font, pText: String?, pX: Int, pY: Int, pColor: Int) =
-            drawString(pFont, pText, pX, pY, pColor, false)
-
-        override fun drawString(pFont: Font, pText: FormattedCharSequence, pX: Int, pY: Int, pColor: Int) =
-            drawString(pFont, pText, pX, pY, pColor, false)
-    }
-
-    private class SearchBox(font: Font, x: Int, y: Int, width: Int) :
-        EditBox(font, x, y, width, 10, HandbookText.component("search")) {
-        override fun renderWidget(pGuiGraphics: GuiGraphics, pMouseX: Int, pMouseY: Int, pPartialTick: Float) {
-            super.renderWidget(ShadowlessGraphics(pGuiGraphics), pMouseX, pMouseY, pPartialTick)
-        }
-    }
-
     private fun layout(): HandbookPageLayout {
         return pageLayout
             ?: HandbookPageLayouter(font, document, this, viewportStates)
@@ -132,10 +110,12 @@ class HandbookScreen(
         val listTop = windowTop + HEADER_HEIGHT + SEARCH_HEIGHT + 10
         sidebar.layout(font, windowLeft, listTop, sidebarWidth, max(20, windowTop + windowHeight - 4 - listTop))
 
-        searchBox = SearchBox(font, windowLeft + 9, windowTop + HEADER_HEIGHT + 8, sidebarWidth - 18)
+        searchBox = PaperEditBox(
+            font, windowLeft + 9, windowTop + HEADER_HEIGHT + 8, sidebarWidth - 18, 10,
+            HandbookText.component("search")
+        )
+
         searchBox.setMaxLength(64)
-        searchBox.setBordered(false)
-        searchBox.setTextColor(HandbookTheme.INK_PRIMARY)
         searchBox.value = sidebar.query
         searchBox.setResponder { sidebar.query = it }
         addRenderableWidget(searchBox)
