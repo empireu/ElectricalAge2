@@ -34,6 +34,7 @@ import org.ageseries.libage.sim.electrical.Resistor
 import org.eln2.mc.*
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.*
+import org.eln2.mc.common.ScrewdriverUnit
 import org.eln2.mc.common.blocks.foundation.MultiblockDelegateBlockEntity
 import org.eln2.mc.common.blocks.foundation.MultiblockDelegateCellBlockEntity
 import org.eln2.mc.common.blocks.foundation.MultipartVisualizationContext
@@ -329,7 +330,8 @@ data class InstrumentKnobs(
     val z: Double,
     val lowerLimit: Double,
     val upperLimit: Double,
-    val translationKey: String
+    val translationKey: String,
+    val unit: ScrewdriverUnit = ScrewdriverUnit.Number
 )
 
 abstract class AdjustableInstrumentPart<C : InstrumentCell>(
@@ -342,7 +344,8 @@ abstract class AdjustableInstrumentPart<C : InstrumentCell>(
         name: String,
         x: Double, y: Double, z: Double,
         lowerLimit: Double, upperLimit: Double,
-        translationKey: String
+        translationKey: String,
+        unit: ScrewdriverUnit = ScrewdriverUnit.Number
     ) = knobMap.addKnobBB(
         this,
         model,
@@ -352,7 +355,7 @@ abstract class AdjustableInstrumentPart<C : InstrumentCell>(
         KNOB_SIZE, KNOB_HEIGHT, KNOB_SIZE
     ).configure {
         setLimits(lowerLimit, upperLimit)
-        makeInteractable("waila.eln2.$translationKey")
+        makeInteractable("waila.eln2.$translationKey", unit)
     }
 
     @ServerOnly
@@ -383,7 +386,8 @@ abstract class RangedInstrumentPart<C>(
         "knob_$name",
         x, knobs.y, knobs.z,
         knobs.lowerLimit, knobs.upperLimit,
-        "${knobs.translationKey}_${name}_knob"
+        "${knobs.translationKey}_${name}_knob",
+        knobs.unit
     )
 
     override fun onCellAcquired() {

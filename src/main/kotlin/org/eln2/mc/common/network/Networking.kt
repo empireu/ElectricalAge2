@@ -142,6 +142,15 @@ object Networking {
 
         channel.registerMessage(
             id(),
+            UnitPreferences.Message::class.java,
+            UnitPreferences.Message::encode,
+            UnitPreferences.Message::decode,
+            UnitPreferences.Message::handle,
+            Optional.of(NetworkDirection.PLAY_TO_SERVER)
+        )
+
+        channel.registerMessage(
+            id(),
             DrillPowerMessage::class.java,
             DrillPowerMessage::encode,
             DrillPowerMessage::decode,

@@ -10,8 +10,6 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.GameType
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.Vec3
-import org.ageseries.libage.data.Quantity
-import org.ageseries.libage.data.REVOLUTION_PER_SECOND
 import org.ageseries.libage.mathematics.approxEq
 import org.eln2.mc.LOG
 import org.eln2.mc.common.content.DrillItem
@@ -79,7 +77,7 @@ object ToolScenes {
         val setpoint = motors[index].setpoint
         val value = ScrewdriverItem.getConfigValue(serverPlayer(minecraft).mainHandItem)
 
-        val isApplied = (!setpoint).approxEq(!Quantity(CONFIG_VALUE, REVOLUTION_PER_SECOND))
+        val isApplied = (!setpoint).approxEq(CONFIG_VALUE)
         val isKept = value.isPresent && value.unwrap() == CONFIG_VALUE
 
         report("screwdriver motor $index", isApplied && isKept, "applied $isApplied, value kept $isKept")

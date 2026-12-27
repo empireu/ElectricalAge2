@@ -15,6 +15,7 @@ import org.eln2.mc.FrictionNodeDescription
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.BasicPartVisual
 import org.eln2.mc.client.render.foundation.FlwVisualizerRegistry.setPartVisualizer
+import org.eln2.mc.common.ScrewdriverUnit
 import org.eln2.mc.common.cells.CellRegistry.cellImmediate
 import org.eln2.mc.common.cells.CellRegistry.cellMemoize
 import org.eln2.mc.common.cells.foundation.CellFactory
@@ -334,7 +335,8 @@ object Eln2Signal : ContentModule() {
         z = 11.2,
         lowerLimit = -273.15,
         upperLimit = 3000.0,
-        translationKey = "pyrometer"
+        translationKey = "pyrometer",
+        unit = ScrewdriverUnit.of(CELSIUS)
     )
 
     val PYROMETER_MODELS = InstrumentModels(
@@ -367,7 +369,8 @@ object Eln2Signal : ContentModule() {
         z = 10.0,
         lowerLimit = 0.0,
         upperLimit = 200.0,
-        translationKey = "tachometer"
+        translationKey = "tachometer",
+        unit = ScrewdriverUnit.of(REVOLUTION_PER_SECOND)
     )
 
     val TACHOMETER_MODELS = InstrumentModels(

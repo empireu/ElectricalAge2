@@ -50,6 +50,7 @@ import org.eln2.mc.client.render.FlwMaterials
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.PartWithKnobsVisual.Companion.createKnobList
 import org.eln2.mc.client.render.foundation.PartWithKnobsVisual.Companion.transformKnobList
+import org.eln2.mc.common.ScrewdriverUnit
 import org.eln2.mc.common.blocks.BlockRegistry
 import org.eln2.mc.common.blocks.foundation.BigBlockRepresentativeBlockEntity
 import org.eln2.mc.common.blocks.foundation.MultipartBlockEntityVisual
@@ -1037,6 +1038,9 @@ class KnobMap(val changedNotifier: (() -> Unit)?) {
         var interactableTranslationKey: String? = null
             private set
 
+        var unit: ScrewdriverUnit = ScrewdriverUnit.Number
+            private set
+
         fun setLowerBound(value: Double) {
             lowerBound = value
         }
@@ -1050,8 +1054,9 @@ class KnobMap(val changedNotifier: (() -> Unit)?) {
             upperBound = upper
         }
 
-        fun makeInteractable(translationKey: String) {
+        fun makeInteractable(translationKey: String, unit: ScrewdriverUnit = ScrewdriverUnit.Number) {
             interactableTranslationKey = translationKey
+            this.unit = unit
         }
 
         fun clamp(value: Double): Double {
@@ -1285,19 +1290,19 @@ class KnobMap(val changedNotifier: (() -> Unit)?) {
     fun screwdriverConfigure(player: ServerPlayer, value: OptionalDouble) : Boolean {
         val knob = pickKnob(player) ?: return false
 
-        val key = knob.configuration?.interactableTranslationKey ?: return false
+        val configuration = knob.configuration ?: return false
+        val key = configuration.interactableTranslationKey ?: return false
 
         if(!value.isPresent) {
             player.sendSystemMessage(Component.translatable(key))
             return true
         }
 
-        val raw = value.unwrap()
-        val clamped = knob.configuration?.clamp(raw) ?: raw
+        val clamped = configuration.clamp(configuration.unit.interpret(player, value.unwrap()))
         knob.rotation = clamped
 
         player.sendSystemMessage(
-            Component.translatable(key).append(": ").append(String.format("%.3f", clamped))
+            Component.translatable(key).append(": ").append(configuration.unit.format(player, clamped))
         )
 
         return true

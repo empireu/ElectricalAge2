@@ -463,7 +463,11 @@ class DcToDcConverterSpec(ci: SpecCreateInfo) :
         val clamped = configValue.unwrap().coerceIn(min, max)
         cell.converter.setpointPotential = Quantity(clamped)
         cell.setChanged()
-        context.player!!.sendSystemMessage(Component.translatable("waila.eln2.Potential_setpoint_implicit").append(": ").append(String.format("%.3f", clamped)))
+        context.player!!.sendSystemMessage(
+            Component.translatable("waila.eln2.Potential_setpoint_implicit")
+                .append(": ")
+                .append(cell.converter.setpointPotential.classify())
+        )
     }
 
     override fun submitDisplay(builder: ComponentDisplayList) {
@@ -620,7 +624,11 @@ class PrimitivePowerConverterBlockEntity(pos: BlockPos, state: BlockState) :
         val clamped = configValue.unwrap().coerceIn(min, max)
         cell.converter.setpointPotential = Quantity(clamped)
         cell.setChanged()
-        context.player!!.sendSystemMessage(Component.translatable("waila.eln2.Potential_setpoint_implicit").append(": ").append(String.format("%.3f", clamped)))
+        context.player!!.sendSystemMessage(
+            Component.translatable("waila.eln2.Potential_setpoint_implicit")
+                .append(": ")
+                .append(cell.converter.setpointPotential.classify())
+        )
     }
 
     override fun submitDisplay(builder: ComponentDisplayList) {

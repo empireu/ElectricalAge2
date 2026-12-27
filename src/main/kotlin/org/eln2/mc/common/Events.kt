@@ -676,6 +676,7 @@ object ForgeEvents {
     fun onPlayerLoggedOut(event: PlayerEvent.PlayerLoggedOutEvent) {
         if (!event.entity.level().isClientSide) {
             val player = event.entity as? ServerPlayer ?: return
+            UnitPreferences.clearPlayer(player.uuid)
             PlayerPowerManager.clear(player)
             DrillItem.clearPlayer(player.uuid)
             FlashlightItem.clearPlayer(player.uuid)

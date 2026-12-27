@@ -51,6 +51,7 @@ import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.FlwInstanceTypes
 import org.eln2.mc.client.render.foundation.FlwVisualizerRegistry
 import org.eln2.mc.client.render.foundation.SurfaceGlowRenderer
+import org.eln2.mc.common.UnitPreferences
 import org.eln2.mc.common.blocks.BlockRegistry
 import org.eln2.mc.common.cells.CellRegistry
 import org.eln2.mc.common.containers.ContainerRegistry
@@ -163,6 +164,7 @@ class Eln2 {
         forgeEventBus.addListener(DynamicLightManager::render)
         forgeEventBus.addListener(GunClient::onClientTick)
         forgeEventBus.addListener(HandbookClient::onClientTick)
+        forgeEventBus.addListener(UnitPreferences::onClientLogin)
         forgeEventBus.addListener(HandbookClient::onScreenKeyPressedPost)
         forgeEventBus.addListener(ClientClock::onRenderTick)
         forgeEventBus.addListener(GunClient::onRenderTick)
@@ -267,6 +269,7 @@ fun registerClientCommands(event: RegisterClientCommandsEvent) {
                                             Commands.literal("to").then(
                                                 Commands.literal(identifier).executes {
                                                     Eln2Config.clientConfig.setScaleOverride(dimensionType, identifier)
+                                                    UnitPreferences.sendToServer()
 
                                                     Minecraft.getInstance().player?.also { player ->
                                                         player.displayClientMessage(
@@ -298,6 +301,7 @@ fun registerClientCommands(event: RegisterClientCommandsEvent) {
                     if(auxiliaryUnits.keys.isNotEmpty()) {
                         pReset.then(Commands.literal(dimensionName).executes {
                             Eln2Config.clientConfig.resetScaleOverride(dimensionType)
+                            UnitPreferences.sendToServer()
 
                             Minecraft.getInstance().player?.also { player ->
                                 player.displayClientMessage(
@@ -328,6 +332,7 @@ fun registerClientCommands(event: RegisterClientCommandsEvent) {
                         }
 
                         buildPreset(::applicator)
+                        UnitPreferences.sendToServer()
 
                         Minecraft.getInstance().player?.also { player ->
                             player.displayClientMessage(Component.literal("*$name"), false)

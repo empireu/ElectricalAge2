@@ -14,6 +14,7 @@ import org.ageseries.libage.sim.ConnectionParameters
 import org.ageseries.libage.sim.ThermalMassDefinition
 import org.eln2.mc.*
 import org.eln2.mc.client.render.FlwModels
+import org.eln2.mc.common.UnitPreferences
 import org.eln2.mc.common.blocks.foundation.MultipartVisualizationContext
 import org.eln2.mc.common.cells.foundation.*
 import org.eln2.mc.common.content.modules.Eln2Kinetic
@@ -225,12 +226,17 @@ class VariableSpeedMotorPart(
 
     @ServerOnly
     override fun applyScrewdriver(screwdriver: ScrewdriverItem, context: UseOnContext, configValue: OptionalDouble) {
+        val player = context.player
+            ?: return
+
         if (configValue.isPresent) {
-            cell.changeSetpoint(Quantity(configValue.unwrap(), REVOLUTION_PER_SECOND))
+            cell.changeSetpoint(UnitPreferences.interpret(player, configValue.unwrap()))
         }
 
-        context.player?.sendSystemMessage(
-            Component.translatable("waila.$MODID.motor_setpoint").append(": ").append(cell.setpoint.classify())
+        player.sendSystemMessage(
+            Component.translatable("waila.$MODID.motor_setpoint")
+                .append(": ")
+                .append(UnitPreferences.classify(player, cell.setpoint))
         )
     }
 

@@ -137,12 +137,17 @@
           ]
         },
         {
+          "type": "paragraph",
+          "text": "Type temperatures and speeds in the unit that the tooltips show you. Choose your own units with `/eln2 units set`."
+        },
+        {
           "type": "table",
           "title": "Units of the typed number",
           "rows": [
             ["Alternator, converters", "volts"],
-            ["Fuel burner, advanced burner", "kelvin", "830 C is 1103"],
-            ["Variable-speed motor", "turns per second", "1000 RPM is 16.7"],
+            ["Advanced burners, pyrometer", "your unit", "Kelvin if you chose none"],
+            ["Variable-speed motor, tachometer", "your unit", "`rad/s` if you chose none"],
+            ["Basic fuel burner", "0 to 100", "How far the valve is open"],
             ["Primitive burner", "0 to 1", "Share of the full draft"]
           ]
         },

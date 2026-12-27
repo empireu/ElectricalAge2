@@ -60,6 +60,7 @@ import org.eln2.mc.*
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.*
 import org.eln2.mc.client.screens.ProgressSupplierMenu
+import org.eln2.mc.common.UnitPreferences
 import org.eln2.mc.common.blocks.foundation.BigBlockRepresentativeBlockEntity
 import org.eln2.mc.common.blocks.foundation.CellBlockEntity
 import org.eln2.mc.common.blocks.foundation.MultiblockDelegateBlockEntity
@@ -861,12 +862,12 @@ class PrimitiveBurnerBlock : UprightHorizontalDirectionCellBlock<PrimitiveBurner
     }
 }
 
-class PrimitiveBurnerBlockEntity(pos: BlockPos, state: BlockState) :
 @ServerOnly
 private fun BlockEntity.playIgnitionSound() {
     level?.playSound(null, blockPos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0f, 1.0f)
 }
 
+class PrimitiveBurnerBlockEntity(pos: BlockPos, state: BlockState) :
     CellBlockEntity<PrimitiveBurnerCell>(pos, state, Eln2HeatGenerators.PRIMITIVE_BURNER_BLOCK_ENTITY.get()),
     BulkPacketHandlerBlockEntity,
     InternalMultiThermalBodyTemperatureConsumer,
@@ -894,8 +895,8 @@ private fun BlockEntity.playIgnitionSound() {
 
                 cell.ignite()
                 stack.takeDurability(player)
-
                 playIgnitionSound()
+
                 return InteractionResult.CONSUME_PARTIAL
             }
 
@@ -1677,8 +1678,8 @@ class AdvancedCoalBurnerBlockEntity(pos: BlockPos, state: BlockState) :
 
             cell.ignite()
             stack.takeDurability(player)
-
             playIgnitionSound()
+
             return InteractionResult.CONSUME_PARTIAL
         }
 
@@ -1708,7 +1709,9 @@ class AdvancedCoalBurnerBlockEntity(pos: BlockPos, state: BlockState) :
             return
         }
 
-        val clamped = configValue.unwrap().coerceIn(MIN_SETPOINT, MAX_SETPOINT)
+        val player = context.player!!
+        val requested = UnitPreferences.interpret<Temperature>(player, configValue.unwrap())
+        val clamped = (!requested).coerceIn(MIN_SETPOINT, MAX_SETPOINT)
 
         if (clamped != !cell.targetTemperature) {
             cell.setTargetTemperature(Quantity(clamped, KELVIN))
@@ -1716,7 +1719,11 @@ class AdvancedCoalBurnerBlockEntity(pos: BlockPos, state: BlockState) :
             sendBulkPacket(SetpointPacket::serialize, SetpointPacket(clamped))
         }
 
-        context.player!!.sendSystemMessage(Component.translatable("waila.eln2.Temperature_setpoint_implicit").append(": ").append(String.format("%.3f", clamped)))
+        player.sendSystemMessage(
+            Component.translatable("waila.eln2.Temperature_setpoint_implicit")
+                .append(": ")
+                .append(UnitPreferences.classify(player, cell.targetTemperature))
+        )
     }
 
     @ServerOnly

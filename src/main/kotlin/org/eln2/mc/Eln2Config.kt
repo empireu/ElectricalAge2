@@ -7,6 +7,9 @@ import net.minecraftforge.fml.ModLoadingContext
 import net.minecraftforge.fml.config.ModConfig
 import org.ageseries.libage.data.*
 
+fun findScale(dimensionType: Class<*>, identifier: String): ScaleRef<*>? =
+    AUXILIARY_CLASSIFIERS[dimensionType]?.entries?.firstOrNull { it.value == identifier }?.key
+
 class ClientConfig(builder: Builder) {
     private val unitOverrides : ConfigValue<List<String>> = builder
         .comment("Unit Overrides")
@@ -31,9 +34,12 @@ class ClientConfig(builder: Builder) {
         return tokens[0] to tokens[1]
     }
 
+    fun getScaleOverrides(): Map<String, String> = unitOverrides.get().associate(::unitOverridesValidateTokens)
+
     fun getScaleOverride(dimensionType: Class<*>) : ScaleRef<*>? {
-        val classifiers = AUXILIARY_CLASSIFIERS[dimensionType]
-            ?: return null
+        if (dimensionType !in AUXILIARY_CLASSIFIERS) {
+            return null
+        }
 
         val name = DIMENSION_TYPES.forward[dimensionType]!!
 
@@ -49,9 +55,7 @@ class ClientConfig(builder: Builder) {
                     "Duplicate override $it"
                 }
 
-                override = classifiers.entries.firstOrNull { entry ->
-                    entry.value == aliasOrSymbol
-                }?.key
+                override = findScale(dimensionType, aliasOrSymbol)
             }
         }
 
