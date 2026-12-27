@@ -1248,10 +1248,9 @@ class PhaseChangeModuleBlock(
     val cell: RegistryObject<CellProvider<PhaseChangeModuleCell>>,
     val capacity: Int,
     val blockEntityType: RegistryObject<BlockEntityType<PhaseChangeModuleBlockEntity>>,
-    val model: PhaseChangeModuleModel
+    val model: PhaseChangeModuleModel,
+    override val pipelikeMask: Base6Direction3dMask = Base6Direction3dMask.EMPTY
 ) : UprightHorizontalDirectionCellBlock<PhaseChangeModuleCell>() {
-    override val pipelikeMask get() = Base6Direction3dMask.HORIZONTALS
-
     @Deprecated("Deprecated in Java")
     override fun skipRendering(pState: BlockState, pAdjacentState: BlockState, pDirection: Direction) = true
 

@@ -14,10 +14,13 @@ import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.Vec3
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
+import net.minecraftforge.registries.ForgeRegistries
 import org.ageseries.libage.data.KELVIN
 import org.ageseries.libage.data.Quantity
+import org.eln2.mc.Locators
 import org.eln2.mc.MODID
 import org.eln2.mc.common.blocks.foundation.CellBlockEntity
+import org.eln2.mc.common.blocks.foundation.UprightHorizontalDirectionCellBlock
 import org.eln2.mc.common.cells.foundation.CellGraph
 import org.eln2.mc.common.cells.foundation.CellGraphManager
 import org.eln2.mc.common.content.ThermalConduitCell
@@ -29,6 +32,7 @@ import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.modules.Eln2Tools
 import org.eln2.mc.common.content.modules.Eln2Wires
 import org.eln2.mc.common.content.processing.FractionatorCondenserCell
+import org.eln2.mc.mathematics.Base6Direction3dMask
 
 @GameTestHolder(MODID)
 @PrefixGameTestTemplate(false)
@@ -123,6 +127,30 @@ object ThermalJointGameTests {
             helper.setBlock(center.above(), Blocks.AIR)
             helper.setBlock(center, Blocks.AIR)
         }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun onlyMachinesThatTakeConduitsHaveThePipelikeMask(helper: GameTestHelper) {
+        val expected = listOf(
+            Eln2Processing.INSULATED_DISTILLATION_MODULE_BLOCK,
+            Eln2Processing.CONDENSER_DISTILLATION_MODULE_BLOCK,
+            Eln2Processing.FRACTIONATING_BASE_BLOCK,
+            Eln2Processing.FRACTIONATING_CONDENSER_BLOCK
+        ).map { it.block.get() }.toSet()
+
+        val actual = ForgeRegistries.BLOCKS.values
+            .filterIsInstance<UprightHorizontalDirectionCellBlock<*>>()
+            .filter { block ->
+                val locator = Locators.buildLocator { block.appendLocatorData(block.defaultBlockState(), it) }
+
+                locator.get(Locators.PIPELIKE_MASK) == Base6Direction3dMask.HORIZONTALS
+            }
+            .toSet()
+
+        checkThat(actual == expected) { "The blocks with the mask are $actual" }
 
         helper.succeed()
     }

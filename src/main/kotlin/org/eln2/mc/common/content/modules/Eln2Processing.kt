@@ -632,7 +632,8 @@ object Eln2Processing : ContentModule() {
             INSULATED_DISTILLATION_MODULE_BLOCK_ENTITY,
             PhaseChangeModuleModel(false) {
                 FlwModels.INSULATED_DISTILLATION_MODULE
-            }
+            },
+            Base6Direction3dMask.HORIZONTALS
         )
     }.withSelfDrop()
 
@@ -658,7 +659,8 @@ object Eln2Processing : ContentModule() {
             CONDENSER_DISTILLATION_MODULE_BLOCK_ENTITY,
             PhaseChangeModuleModel(true) {
                 FlwModels.CONDENSER_DISTILLATION_MODULE
-            }
+            },
+            Base6Direction3dMask.HORIZONTALS
         )
     }.withSelfDrop()
 
