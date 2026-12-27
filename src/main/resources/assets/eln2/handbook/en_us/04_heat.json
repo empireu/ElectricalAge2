@@ -10,7 +10,8 @@
       "icon": "standard_insulated_copper_thermal_wire",
       "items": [
         "standard_insulated_copper_thermal_wire",
-        "standard_uninsulated_copper_thermal_wire"
+        "standard_uninsulated_copper_thermal_wire",
+        "thermal_conduit_block"
       ],
       "keywords": ["heat", "thermal", "conduit", "insulated", "uninsulated", "temperature", "kelvin", "celsius"],
       "blocks": [
@@ -23,6 +24,7 @@
           "items": [
             "An **insulated conduit** carries heat over a distance and loses little of it. It melts at {700 C}.",
             "An **uninsulated conduit** gives heat to the air on the way. It takes up to {800 C}.",
+            "A **conduit block** hangs in the air and also goes up and down. It joins conduits on the floor next to it, distillation modules, and the base and condenser of a [fractionating column](fractionating_column). A wrench opens and closes its connections.",
             "Heavy machines take minutes to get hot. Wait until the temperature stands still before you change anything."
           ]
         },
@@ -143,7 +145,7 @@
       "title": "Radiators and Fans",
       "summary": "A radiator gives heat to the air, and a fan makes everything in front of it cool down faster.",
       "icon": "cooling_fan",
-      "items": ["thermal_radiator", "cooling_fan", "kinetic_cooling_fan"],
+      "items": ["thermal_radiator", "thermal_radiator_block", "cooling_fan", "kinetic_cooling_fan"],
       "keywords": ["radiator", "fan", "cool", "cooling", "overheat", "updraft", "air", "kinetic", "shaft"],
       "blocks": [
         {
@@ -153,6 +155,10 @@
         {
           "type": "paragraph",
           "text": "Connect radiators to a machine with a heat port, directly or through a conduit. [Diesel engines](diesel_engine), [Stirling engines](heat_engines) and [steam turbines](steam_turbine) have one. Several radiators in a row share the heat."
+        },
+        {
+          "type": "paragraph",
+          "text": "A **radiator block** cools as much as four radiators and hangs in the air. Lead heat to it with conduit blocks, for example from the condenser on top of a [fractionating column](fractionating_column)."
         },
         {
           "type": "subheading",

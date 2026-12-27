@@ -50,6 +50,7 @@ import org.eln2.mc.integration.ComponentDisplayList
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
+import org.eln2.mc.mathematics.Base6Direction3dMask
 
 //#region Plan
 
@@ -520,6 +521,8 @@ class FractionatorBaseCell(ci: CellCreateInfo, val options: FractionationOptions
 }
 
 class FractionatorBaseBlock : UprightHorizontalDirectionCellBlock<FractionatorBaseCell>() {
+    override val pipelikeMask get() = Base6Direction3dMask.HORIZONTALS
+
     override fun getCellProvider() = Eln2Processing.FRACTIONATING_BASE_CELL.get()
 
     override fun newBlockEntity(pPos: BlockPos, pState: BlockState) = FractionatorBaseBlockEntity(pPos, pState)
@@ -782,6 +785,8 @@ class FractionatorCondenserBlock : UprightHorizontalDirectionCellBlock<Fractiona
         super.createBlockStateDefinition(pBuilder)
         pBuilder.add(FractionatorSightGlass.LEVEL)
     }
+
+    override val pipelikeMask get() = Base6Direction3dMask.HORIZONTALS
 
     override fun getCellProvider() = Eln2Processing.FRACTIONATING_CONDENSER_CELL.get()
 

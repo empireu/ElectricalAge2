@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": {
+      "tag": "forge:plates/iron"
+    },
+    "W": {
+      "item": "eln2:standard_uninsulated_copper_thermal_wire"
+    }
+  },
+  "pattern": [
+    " W ",
+    "WPW",
+    " W "
+  ],
+  "result": {
+    "count": 4,
+    "item": "eln2:thermal_conduit_block"
+  },
+  "show_notification": true
+}

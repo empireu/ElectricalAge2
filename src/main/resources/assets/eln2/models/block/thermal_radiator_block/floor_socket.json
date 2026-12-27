@@ -1,0 +1,33 @@
+{
+	"credit": "Made with modelstudio",
+	"texture_size": [128, 128],
+	"textures": {"0": "eln2:block/thermal_radiator_block", "particle": "eln2:block/thermal_radiator_block"},
+	"elements": [
+		{
+			"name": "socket_nose",
+			"from": [6.5, 0.04, 0.0],
+			"to": [9.5, 2.1, 1.0],
+			"faces": {
+				"north": {"uv": [10.25, 4.25, 11.0, 4.75], "texture": "#0"},
+				"west": {"uv": [12.25, 4.25, 12.5, 4.75], "texture": "#0"},
+				"east": {"uv": [12.0, 4.25, 12.25, 4.75], "texture": "#0"},
+				"up": {"uv": [12.875, 4.875, 13.625, 5.125], "texture": "#0"},
+				"down": {"uv": [12.125, 4.875, 12.875, 5.125], "texture": "#0"}
+			}
+		},
+		{
+			"name": "socket_foot",
+			"from": [6.3, 0.02, 1.0],
+			"to": [9.7, 2.3, 5.0],
+			"faces": {
+				"north": {"uv": [2.0, 4.25, 2.875, 4.875], "texture": "#0"},
+				"south": {"uv": [2.875, 4.25, 3.75, 4.875], "texture": "#0"},
+				"west": {"uv": [1.0, 4.25, 2.0, 4.875], "texture": "#0"},
+				"east": {"uv": [0.0, 4.25, 1.0, 4.875], "texture": "#0"},
+				"up": {"uv": [2.875, 3.0, 3.75, 4.0], "texture": "#0"},
+				"down": {"uv": [2.0, 3.0, 2.875, 4.0], "texture": "#0"}
+			}
+		}
+	],
+	"display": {"thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "thirdperson_lefthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.4, 0.4, 0.4]}, "firstperson_lefthand": {"rotation": [0, 225, 0], "scale": [0.4, 0.4, 0.4]}, "ground": {"translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]}, "gui": {"rotation": [30, 225, 0], "scale": [0.625, 0.625, 0.625]}, "fixed": {"scale": [0.5, 0.5, 0.5]}}
+}

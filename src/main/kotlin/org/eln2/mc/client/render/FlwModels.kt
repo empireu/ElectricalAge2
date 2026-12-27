@@ -140,6 +140,7 @@ object FlwModels {
     val GROUND_MICRO_GRID = partialBlock("ground_pin_micro_grid")
 
     val RADIATOR = partialBlock("radiator")
+    val THERMAL_RADIATOR_BLOCK = partialBlock("thermal_radiator_block/body")
 
     val SOLAR_PANEL_ONE_BLOCK = partialBlock("solar_panel_one_block")
 

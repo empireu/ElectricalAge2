@@ -15,6 +15,7 @@ import org.ageseries.libage.data.KELVIN
 import org.ageseries.libage.data.Quantity
 import org.eln2.mc.LOG
 import org.eln2.mc.common.content.FlywheelCell
+import org.eln2.mc.common.content.ThermalJointBlockEntity
 import org.eln2.mc.common.content.ThermalWireCell
 import org.eln2.mc.common.content.fluid.FluidPipeBlockEntity
 import org.eln2.mc.common.content.fluid.FluidPipeBlockEntity.ModuleType
@@ -229,5 +230,48 @@ object MachineScenes {
         }
     }
 
-    val ALL = PORTS + REMADE + REMADE_PROCESSING + FITTINGS
+    private val HANGING_CONDUITS = Scene(
+        "hanging_conduits",
+        listOf(
+            Shot("tower", Vec3(8.6, 4.2, 9.4), Vec3(4.6, 2.0, 4.5), 80),
+            Shot("condenser", Vec3(6.4, 3.6, 6.8), Vec3(4.2, 2.4, 4.5), 10),
+            Shot("floor", Vec3(13.6, 1.7, 7.6), Vec3(11.6, 0.9, 4.5), 10),
+            Shot("elbow", Vec3(9.8, 1.2, 6.4), Vec3(11.0, 0.4, 4.5), 10),
+            Shot("module", Vec3(18.4, 2.0, 7.4), Vec3(16.4, 0.8, 4.5), 10)
+        )
+    ) {
+        floor(22, 12)
+
+        val conduit = Eln2Wires.THERMAL_CONDUIT_BLOCK.block.get().defaultBlockState()
+        val radiator = Eln2Wires.THERMAL_RADIATOR_BLOCK.block.get().defaultBlockState()
+
+        cellBlock(3, 0, 4, Eln2Processing.FRACTIONATING_BASE_BLOCK.block.get().defaultBlockState())
+        level.setBlockAndUpdate(position(3, 1, 4), Eln2Processing.FRACTIONATING_TRAY_BLOCK.block.get().defaultBlockState())
+        cellBlock(3, 2, 4, Eln2Processing.FRACTIONATING_CONDENSER_BLOCK.block.get().defaultBlockState())
+        cellBlock(4, 2, 4, conduit)
+        cellBlock(5, 2, 4, conduit)
+        cellBlock(5, 3, 4, conduit)
+        cellBlock(6, 3, 4, radiator)
+        cellBlock(7, 3, 4, radiator)
+
+        part(10, 4, Eln2Wires.STANDARD_UNINSULATED_COPPER_THERMAL_WIRE.part)
+        part(9, 4, Eln2Wires.STANDARD_UNINSULATED_COPPER_THERMAL_WIRE.part)
+        cellBlock(11, 0, 4, conduit)
+        cellBlock(11, 1, 4, conduit)
+        cellBlock(12, 1, 4, conduit)
+        cellBlock(13, 1, 4, radiator)
+
+        cellBlock(15, 0, 4, Eln2Processing.CONDENSER_DISTILLATION_MODULE_BLOCK.block.get().defaultBlockState())
+        cellBlock(16, 0, 4, radiator)
+
+        return@Scene {
+            val cell = (level.getBlockEntity(position(13, 1, 4)) as ThermalJointBlockEntity).cell
+
+            cell.graph.runSuspended {
+                cell.thermalWire.thermalBody.temperature = Quantity(1000.0, KELVIN)
+            }
+        }
+    }
+
+    val ALL = PORTS + REMADE + REMADE_PROCESSING + FITTINGS + HANGING_CONDUITS
 }

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "eln2:thermal_conduit_block"
+    },
+    "R": {
+      "item": "eln2:thermal_radiator"
+    }
+  },
+  "pattern": [
+    " R ",
+    "RCR",
+    " R "
+  ],
+  "result": {
+    "item": "eln2:thermal_radiator_block"
+  },
+  "show_notification": true
+}

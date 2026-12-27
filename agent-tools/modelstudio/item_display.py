@@ -29,7 +29,7 @@ ITEM_NAMES = (
     "primitive_standard_iron_straight_joint", "pyrometer", "radio_receiver", "radio_transmitter", "redstone_emitter",
     "redstone_receiver", "relay", "signal_clamper", "signal_grid_anchor", "signal_grid_interface", "signal_opamp", "signal_pid",
     "signal_reference", "siren", "small_garden_light", "small_wall_lamp", "small_wall_lamp_micro_grid", "stirling_engine",
-    "switch", "tachometer", "tall_garden_light", "tree_tap", "vulcanizing_autoclave", "well_casing",
+    "switch", "tachometer", "tall_garden_light", "thermal_conduit_block", "tree_tap", "vulcanizing_autoclave", "well_casing",
 )
 
 LARGE_ITEM_NAMES = (

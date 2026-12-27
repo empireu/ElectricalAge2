@@ -24,6 +24,11 @@ import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.client.render.foundation.MyColor
 import org.eln2.mc.common.content.modules.Eln2Wires
 
+val RADIATOR_TINT = ThermalTintBuilder().apply {
+    coldTint = MyColor(0.0f, 1f, 1f, 1f)
+    hotTint = MyColor( 0.4f, 1f, 0.1f, 0.1f)
+}.build()
+
 /**
  * Represents a game object that is rendered with a [RadiantBodyPartVisual].
  * */
@@ -37,10 +42,7 @@ interface RadiantMonopoleGameObject {
 
 class RadiatorPart(
     ci: PartCreateInfo,
-    val radiantColor: ThermalTint = ThermalTintBuilder().apply {
-        coldTint = MyColor(0.0f, 1f, 1f, 1f)
-        hotTint = MyColor( 0.4f, 1f, 0.1f, 0.1f)
-    }.build()
+    val radiantColor: ThermalTint = RADIATOR_TINT
 ) : CellPart<ThermalWireCell>(ci, Eln2Wires.THERMAL_RADIATOR_CELL.get()), InternalMultiThermalBodyTemperatureConsumer, RadiantMonopoleGameObject, ComponentDisplay {
     override var renderTemperature: Quantity<Temperature> = STANDARD_TEMPERATURE
         private set

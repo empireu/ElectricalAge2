@@ -1,0 +1,97 @@
+{
+    "multipart": [
+        {
+            "apply": {
+                "model": "eln2:block/thermal_conduit_block/core"
+            }
+        },
+        {
+            "when": {
+                "north": "center"
+            },
+            "apply": {
+                "model": "eln2:block/thermal_conduit_block/arm"
+            }
+        },
+        {
+            "when": {
+                "east": "center"
+            },
+            "apply": {
+                "model": "eln2:block/thermal_conduit_block/arm",
+                "y": 90
+            }
+        },
+        {
+            "when": {
+                "south": "center"
+            },
+            "apply": {
+                "model": "eln2:block/thermal_conduit_block/arm",
+                "y": 180
+            }
+        },
+        {
+            "when": {
+                "west": "center"
+            },
+            "apply": {
+                "model": "eln2:block/thermal_conduit_block/arm",
+                "y": 270
+            }
+        },
+        {
+            "when": {
+                "up": "center"
+            },
+            "apply": {
+                "model": "eln2:block/thermal_conduit_block/arm",
+                "x": 270
+            }
+        },
+        {
+            "when": {
+                "down": "center"
+            },
+            "apply": {
+                "model": "eln2:block/thermal_conduit_block/arm",
+                "x": 90
+            }
+        },
+        {
+            "when": {
+                "north": "floor"
+            },
+            "apply": {
+                "model": "eln2:block/thermal_conduit_block/floor_arm"
+            }
+        },
+        {
+            "when": {
+                "east": "floor"
+            },
+            "apply": {
+                "model": "eln2:block/thermal_conduit_block/floor_arm",
+                "y": 90
+            }
+        },
+        {
+            "when": {
+                "south": "floor"
+            },
+            "apply": {
+                "model": "eln2:block/thermal_conduit_block/floor_arm",
+                "y": 180
+            }
+        },
+        {
+            "when": {
+                "west": "floor"
+            },
+            "apply": {
+                "model": "eln2:block/thermal_conduit_block/floor_arm",
+                "y": 270
+            }
+        }
+    ]
+}

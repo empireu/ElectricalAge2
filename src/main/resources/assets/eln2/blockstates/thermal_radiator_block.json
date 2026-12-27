@@ -1,0 +1,92 @@
+{
+    "multipart": [
+        {
+            "when": {
+                "north": "center"
+            },
+            "apply": {
+                "model": "eln2:block/thermal_radiator_block/socket"
+            }
+        },
+        {
+            "when": {
+                "east": "center"
+            },
+            "apply": {
+                "model": "eln2:block/thermal_radiator_block/socket",
+                "y": 90
+            }
+        },
+        {
+            "when": {
+                "south": "center"
+            },
+            "apply": {
+                "model": "eln2:block/thermal_radiator_block/socket",
+                "y": 180
+            }
+        },
+        {
+            "when": {
+                "west": "center"
+            },
+            "apply": {
+                "model": "eln2:block/thermal_radiator_block/socket",
+                "y": 270
+            }
+        },
+        {
+            "when": {
+                "up": "center"
+            },
+            "apply": {
+                "model": "eln2:block/thermal_radiator_block/socket",
+                "x": 270
+            }
+        },
+        {
+            "when": {
+                "down": "center"
+            },
+            "apply": {
+                "model": "eln2:block/thermal_radiator_block/socket",
+                "x": 90
+            }
+        },
+        {
+            "when": {
+                "north": "floor"
+            },
+            "apply": {
+                "model": "eln2:block/thermal_radiator_block/floor_socket"
+            }
+        },
+        {
+            "when": {
+                "east": "floor"
+            },
+            "apply": {
+                "model": "eln2:block/thermal_radiator_block/floor_socket",
+                "y": 90
+            }
+        },
+        {
+            "when": {
+                "south": "floor"
+            },
+            "apply": {
+                "model": "eln2:block/thermal_radiator_block/floor_socket",
+                "y": 180
+            }
+        },
+        {
+            "when": {
+                "west": "floor"
+            },
+            "apply": {
+                "model": "eln2:block/thermal_radiator_block/floor_socket",
+                "y": 270
+            }
+        }
+    ]
+}

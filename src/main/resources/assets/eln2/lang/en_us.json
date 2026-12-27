@@ -439,6 +439,8 @@
     "block.eln2.fractionating_condenser": "Fractionating Column Condenser",
     "block.eln2.vulcanizing_autoclave": "Autoclave",
     "block.eln2.fluid_pipe": "Fluid Pipe",
+    "block.eln2.thermal_conduit_block": "Thermal Conduit Block",
+    "block.eln2.thermal_radiator_block": "Thermal Radiator Block",
     "block.eln2.oil_bearing_rock": "Oil-Bearing Rock",
     "block.eln2.oil_seep": "Oil Seep",
     "block.eln2.well_casing": "Well Casing",
@@ -1614,6 +1616,9 @@
 
     "tooltip.eln2.fluid_pipe.placement": "Connects to the block you place it against",
     "tooltip.eln2.fluid_pipe.wrench": "Use a wrench on it to open or close a connection",
+    "tooltip.eln2.thermal_joint.placement": "Hangs in the air and connects to the block you place it against",
+    "tooltip.eln2.thermal_joint.floor": "Also joins thermal conduits on the floor next to it",
+    "tooltip.eln2.thermal_joint.wrench": "Use a wrench on it to open or close a connection",
     "tooltip.eln2.fluid_pipe_module.use": "Install in a fluid pipe block",
 
     "tooltip.eln2.electrode.use": "Install in an electrolysis device or an arc furnace",

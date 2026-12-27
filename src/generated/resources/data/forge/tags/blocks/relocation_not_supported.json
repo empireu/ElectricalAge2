@@ -2,6 +2,8 @@
   "values": [
     "eln2:multipart",
     "eln2:big_block_delegate",
+    "eln2:thermal_conduit_block",
+    "eln2:thermal_radiator_block",
     "eln2:centrifugal_pump",
     "eln2:stirling_engine",
     "eln2:conveyor_belt",

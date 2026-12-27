@@ -2,6 +2,13 @@
 
 package org.eln2.mc.common.content.modules
 
+import dev.engine_room.flywheel.api.visualization.VisualizerRegistry
+import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer
+import net.minecraft.core.BlockPos
+import net.minecraft.world.level.block.entity.BlockEntityType
+import net.minecraft.world.level.block.state.BlockState
+import net.minecraftforge.client.event.EntityRenderersEvent
+import net.minecraftforge.registries.RegistryObject
 import org.ageseries.libage.data.CELSIUS
 import org.ageseries.libage.data.KILOGRAM
 import org.ageseries.libage.data.Quantity
@@ -12,8 +19,11 @@ import org.ageseries.libage.sim.ChemicalElement
 import org.ageseries.libage.sim.ConnectionParameters
 import org.ageseries.libage.sim.ThermalMassDefinition
 import org.eln2.mc.client.render.FlwModels
+import org.eln2.mc.client.render.foundation.DummyBlockEntityRendererProvider
 import org.eln2.mc.client.render.foundation.ThermalTint
 import org.eln2.mc.common.LightFieldPrimitives
+import org.eln2.mc.common.blocks.BlockRegistry.blockAndItem
+import org.eln2.mc.common.blocks.BlockRegistry.blockEntityOnly
 import org.eln2.mc.common.cells.CellRegistry.cellMemoize
 import org.eln2.mc.common.cells.foundation.CellFactory
 import org.eln2.mc.common.cells.foundation.ElectricalSize
@@ -21,10 +31,18 @@ import org.eln2.mc.common.cells.foundation.RadiantBodyEmissionDescription
 import org.eln2.mc.common.cells.foundation.ThermalSize
 import org.eln2.mc.common.content.ElectricalWireBuilder
 import org.eln2.mc.common.content.RadiatorPart
+import org.eln2.mc.common.content.ThermalConduitBlock
+import org.eln2.mc.common.content.ThermalConduitCell
+import org.eln2.mc.common.content.ThermalJointBlockEntity
+import org.eln2.mc.common.content.ThermalJointBlockItem
+import org.eln2.mc.common.content.ThermalRadiatorBlock
+import org.eln2.mc.common.content.ThermalRadiatorBlockEntity
+import org.eln2.mc.common.content.ThermalRadiatorBlockEntityVisual
 import org.eln2.mc.common.content.ThermalWireBuilder
 import org.eln2.mc.common.content.ThermalWireCell
 import org.eln2.mc.common.content.WireRenderModel
 import org.eln2.mc.common.content.WireThermalProperties
+import org.eln2.mc.common.content.modules.ContentManager.withSelfDrop
 import org.eln2.mc.common.parts.PartRegistry.partImmediateBB
 
 object Eln2Wires : ContentModule() {
@@ -155,4 +173,80 @@ object Eln2Wires : ContentModule() {
     }
 
     val THERMAL_RADIATOR_PART = partImmediateBB("thermal_radiator", 16.0, 3.0, 16.0, ::RadiatorPart)
+
+    val THERMAL_CONDUIT_BLOCK_CELL = cellMemoize("thermal_conduit_block") {
+        val thermalProperties = WireThermalProperties(
+            ThermalMassDefinition(
+                ChemicalElement.Copper.asMaterial.copy(
+                    label = "Copper Thermal Conductor",
+                    thermalConductivity = Quantity(3500.0, WATT_PER_METER_KELVIN)
+                )
+            ),
+            Quantity(800.0, CELSIUS),
+            replicatesInternalTemperature = false,
+            replicatesExternalTemperature = false,
+            null,
+            leakageParameters = ConnectionParameters.DEFAULT.copy(conductance = Quantity(0.05, WATT_PER_KELVIN))
+        )
+
+        CellFactory {
+            ThermalConduitCell(it, thermalProperties)
+        }
+    }
+
+    val THERMAL_CONDUIT_BLOCK = blockAndItem("thermal_conduit_block", ::ThermalJointBlockItem, ::ThermalConduitBlock)
+        .withSelfDrop()
+
+    val THERMAL_CONDUIT_BLOCK_ENTITY: RegistryObject<BlockEntityType<ThermalJointBlockEntity>> = blockEntityOnly(
+        "thermal_conduit_block",
+        THERMAL_CONDUIT_BLOCK,
+        ::createThermalConduitBlockEntity
+    )
+
+    private fun createThermalConduitBlockEntity(pos: BlockPos, state: BlockState) =
+        ThermalJointBlockEntity(pos, state, THERMAL_CONDUIT_BLOCK_ENTITY.get())
+
+    val THERMAL_RADIATOR_BLOCK_CELL = cellMemoize("thermal_radiator_block") {
+        val thermalProperties = WireThermalProperties(
+            ThermalMassDefinition(
+                ChemicalElement.Copper.asMaterial,
+                mass = Quantity(200.0, KILOGRAM)
+            ),
+            Quantity(900.0, CELSIUS),
+            replicatesInternalTemperature = true,
+            replicatesExternalTemperature = false,
+            null,
+            leakageParameters = ConnectionParameters(
+                conductance = Quantity(100.0, WATT_PER_KELVIN),
+                area = 20.0
+            )
+        )
+
+        CellFactory {
+            ThermalConduitCell(it, thermalProperties)
+        }
+    }
+
+    val THERMAL_RADIATOR_BLOCK = blockAndItem("thermal_radiator_block", ::ThermalJointBlockItem, ::ThermalRadiatorBlock)
+        .withSelfDrop()
+
+    val THERMAL_RADIATOR_BLOCK_ENTITY = blockEntityOnly(
+        "thermal_radiator_block",
+        THERMAL_RADIATOR_BLOCK,
+        ::ThermalRadiatorBlockEntity
+    )
+
+    override fun registerBlockEntityVisualizers() {
+        VisualizerRegistry.setVisualizer(
+            THERMAL_RADIATOR_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::ThermalRadiatorBlockEntityVisual) { false }
+        )
+    }
+
+    override fun registerBlockEntityRenderers(event: EntityRenderersEvent.RegisterRenderers) {
+        event.registerBlockEntityRenderer(
+            THERMAL_RADIATOR_BLOCK_ENTITY.get(),
+            DummyBlockEntityRendererProvider(true)
+        )
+    }
 }

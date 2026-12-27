@@ -165,7 +165,13 @@ abstract class UprightHorizontalDirectionCellBlock<C : Cell>(p : Properties? = n
          * This is the only data that changes:
          * */
         builder.put(Locators.CONVENTIONAL_FACING, state.getValue(HorizontalDirectionalBlock.FACING).toHorizontalFacing())
+
+        if (pipelikeMask != Base6Direction3dMask.EMPTY) {
+            builder.put(Locators.PIPELIKE_MASK, pipelikeMask)
+        }
     }
+
+    protected open val pipelikeMask get() = Base6Direction3dMask.EMPTY
 
     /**
      * Specific scan for this block type.
@@ -178,6 +184,10 @@ abstract class UprightHorizontalDirectionCellBlock<C : Cell>(p : Properties? = n
                     DEBUGGER_BREAK("Duplicate planar cell scan $it")
                 }
             }
+        }
+
+        if (cell.locator.has(Locators.PIPELIKE_MASK)) {
+            pipelikeCellScan(level, cell, results::add)
         }
     }
 }
