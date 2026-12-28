@@ -1,0 +1,27 @@
+{
+  "type": "eln2:catalysis",
+  "catalyst": {
+    "item": "eln2:platinum_gauze"
+  },
+  "catalystUsedUp": false,
+  "duration": 6.0,
+  "inputFluids": [
+    {
+      "amount": 50,
+      "fluid": "eln2:naphtha"
+    }
+  ],
+  "maxTemperature": 830.0,
+  "minTemperature": 750.0,
+  "outputFluids": [
+    {
+      "amount": 40,
+      "fluid": "eln2:benzene"
+    },
+    {
+      "amount": 3000,
+      "fluid": "eln2:hydrogen"
+    }
+  ],
+  "releasedHeat": 0.0
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "N": {
+      "item": "eln2:nylon"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    },
+    "S": {
+      "item": "eln2:iron_shaft"
+    }
+  },
+  "pattern": [
+    "NNN",
+    "PSP"
+  ],
+  "result": {
+    "count": 8,
+    "item": "eln2:conveyor_belt"
+  },
+  "show_notification": true
+}

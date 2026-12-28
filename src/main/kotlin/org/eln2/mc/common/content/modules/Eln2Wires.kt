@@ -100,10 +100,10 @@ object Eln2Wires : ContentModule() {
         }
     }
 
-    val STANDARD_INSULATED_COPPER_ELECTRICAL_WIRE = ElectricalWireBuilder("standard_insulated_copper_electrical_wire").applyAndRegister {
+    private fun ElectricalWireBuilder.insulatedCopper(maximumTemperature: Double, maximumPotential: Double) {
         isIncandescent = false
 
-        temperatureThreshold = Quantity(150.0, CELSIUS)
+        temperatureThreshold = Quantity(maximumTemperature, CELSIUS)
 
         material = ThermalMassDefinition(
             ChemicalElement.Copper.asMaterial.copy(
@@ -116,12 +116,27 @@ object Eln2Wires : ContentModule() {
             conductance = Quantity(0.01, WATT_PER_KELVIN) // Insulation
         )
 
-        breakdownPotential = 800.0
+        breakdownPotential = maximumPotential
+    }
+
+    val STANDARD_INSULATED_COPPER_ELECTRICAL_WIRE = ElectricalWireBuilder("standard_insulated_copper_electrical_wire").applyAndRegister {
+        insulatedCopper(maximumTemperature = 150.0, maximumPotential = 800.0)
 
         renderer {
             WireRenderModel(
                 FlwModels.ELECTRICAL_WIRE_HUB,
                 FlwModels.ELECTRICAL_WIRE_CONNECTION
+            )
+        }
+    }
+
+    val SILICONE_INSULATED_COPPER_ELECTRICAL_WIRE = ElectricalWireBuilder("silicone_insulated_copper_electrical_wire").applyAndRegister {
+        insulatedCopper(maximumTemperature = 250.0, maximumPotential = 1500.0)
+
+        renderer {
+            WireRenderModel(
+                FlwModels.SILICONE_ELECTRICAL_WIRE_HUB,
+                FlwModels.SILICONE_ELECTRICAL_WIRE_CONNECTION
             )
         }
     }

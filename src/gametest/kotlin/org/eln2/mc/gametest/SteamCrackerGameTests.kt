@@ -92,6 +92,32 @@ object SteamCrackerGameTests {
             .thenSucceed()
     }
 
+    @GameTest(template = ARENA, timeoutTicks = 400)
+    @JvmStatic
+    fun dichloroethaneNeedsNoSteamAndLessHeat(helper: GameTestHelper) {
+        val cracker = helper.placeCracker()
+
+        helper.port(Direction.NORTH).fill(Eln2ForgeFluids.DICHLOROETHANE.get(), 10)
+
+        helper.startSequence()
+            .thenExecuteFor(5) { cracker.heatTo(1100.0) }
+            .thenExecute { cracker.checkStatus(SteamCrackerStatus.TooHot) }
+            .thenExecuteFor(120) { cracker.heatTo(790.0) }
+            .thenExecute {
+                val made = cracker.tanks.outputs.map { Pair(it.fluid, it.amount) }
+
+                checkThat(
+                    made == listOf(
+                        Eln2ForgeFluids.VINYL_CHLORIDE.get() to 1000.0,
+                        Eln2ForgeFluids.HYDROGEN_CHLORIDE.get() to 1000.0
+                    )
+                ) {
+                    "The cracker made ${made.map { "${it.second} mB of ${it.first.fluidType}" }}, ${cracker.status}"
+                }
+            }
+            .thenSucceed()
+    }
+
     @GameTest(template = ARENA)
     @JvmStatic
     fun bucketTakesTheFeedOutOfTheCracker(helper: GameTestHelper) {

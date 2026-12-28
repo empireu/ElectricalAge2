@@ -450,6 +450,20 @@ object Eln2Ingredients : ContentModule() {
     val PTFE_BILLET = itemDefault("ptfe_billet")
     val PTFE_SHEET = itemDefault("ptfe_sheet")
 
+    val PVC = itemDefault("pvc")
+
+    val ADIPIC_ACID = DUSTS.build("adipic_acid", MyColor(240, 242, 246))
+    val NYLON = itemDefault("nylon")
+
+    val BISPHENOL_A = DUSTS.build("bisphenol_a", MyColor(238, 226, 204))
+    val EPOXY_RESIN = itemDefault("epoxy_resin")
+    val PLATINUM_BUSHING = itemDefault("platinum_bushing")
+    val GLASS_FIBER = itemDefault("glass_fiber")
+    val UNCURED_EPOXY_CIRCUIT_BOARD = itemDefault("uncured_epoxy_circuit_board")
+    val EPOXY_CIRCUIT_BOARD = itemDefault("epoxy_circuit_board")
+
+    val SILICONE_RUBBER = itemDefault("silicone_rubber")
+
     val BORIC_ACID = DUSTS.build("boric_acid", MyColor(236, 240, 238))
     val BORON_OXIDE = DUSTS.build("boron_oxide", MyColor(208, 224, 230))
     val BORON_CARBIDE = DUSTS.build("boron_carbide", MyColor(66, 68, 76))
@@ -573,6 +587,7 @@ object Eln2Ingredients : ContentModule() {
     val VANADIUM_PENTOXIDE = DUSTS.build("vanadium_pentoxide", MyColor(232, 142, 40))
 
     val IRON_CATALYST = itemDefault("iron_catalyst")
+    val NICKEL_CATALYST = itemDefault("nickel_catalyst")
 
     val TUNGSTEN_TRIOXIDE_PASTE = itemDefault("tungsten_trioxide_paste")
     val FILAMENT_SHAPED_TUNGSTEN_TRIOXIDE_PASTE = itemDefault("filament_shaped_tungsten_trioxide_paste")

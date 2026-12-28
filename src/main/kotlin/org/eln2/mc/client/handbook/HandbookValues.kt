@@ -36,6 +36,7 @@ import org.eln2.mc.common.content.modules.Eln2SteamTurbine
 import org.eln2.mc.common.content.modules.Eln2ThinFilms
 import org.eln2.mc.common.content.modules.Eln2Tools
 import org.eln2.mc.common.content.modules.Eln2Vehicles
+import org.eln2.mc.common.content.modules.Eln2Wires
 import org.eln2.mc.common.content.processing.AirMachineOptions
 import org.eln2.mc.common.content.processing.AirSeparatorBlockEntity
 import org.eln2.mc.common.content.processing.LeadChamberBlockEntity
@@ -285,6 +286,18 @@ object HandbookValues {
         "rotary_kiln.torque" to { short(Eln2Chemistry.ROTARY_KILN_OPTIONS.drivingTorque) },
         "rotary_kiln.minimum_speed" to { speed(Eln2Chemistry.ROTARY_KILN_OPTIONS.minimumAngularVelocity) },
         "rotary_kiln.breakdown_temperature" to { temperature(Eln2Chemistry.ROTARY_KILN_OPTIONS.breakdownTemperature) },
+        "wire.standard_temperature" to {
+            temperature(Eln2Wires.STANDARD_INSULATED_COPPER_ELECTRICAL_WIRE.thermalProperties.temperatureThreshold)
+        },
+        "wire.standard_voltage" to {
+            potential(Eln2Wires.STANDARD_INSULATED_COPPER_ELECTRICAL_WIRE.electricalProperties.breakdownPotential)
+        },
+        "wire.silicone_temperature" to {
+            temperature(Eln2Wires.SILICONE_INSULATED_COPPER_ELECTRICAL_WIRE.thermalProperties.temperatureThreshold)
+        },
+        "wire.silicone_voltage" to {
+            potential(Eln2Wires.SILICONE_INSULATED_COPPER_ELECTRICAL_WIRE.electricalProperties.breakdownPotential)
+        },
         "catalytic_reactor.power" to { short(Eln2Chemistry.CATALYTIC_REACTOR_OPTIONS.heater.load.ratedPower) },
         "catalytic_reactor.tank" to { volume(Eln2Chemistry.CATALYTIC_REACTOR_OPTIONS.tankCapacity.roundToInt()) },
         "catalytic_reactor.max_voltage" to {
@@ -451,6 +464,8 @@ object HandbookValues {
         load.ratedPower,
         Quantity(!potential * !potential / !load.minEquivalentResistance, WATT)
     )
+
+    private fun potential(volts: Double) = "${volts.roundToInt()} V"
 
     private fun percent(fraction: Double) = "${(fraction * 100.0).roundToInt()}%"
 

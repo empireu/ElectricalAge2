@@ -1,0 +1,31 @@
+{
+  "type": "eln2:catalysis",
+  "catalyst": {
+    "item": "eln2:alumina"
+  },
+  "catalystUsedUp": false,
+  "duration": 4.0,
+  "inputFluids": [
+    {
+      "amount": 10,
+      "fluid": "eln2:methanol"
+    },
+    {
+      "amount": 1000,
+      "fluid": "eln2:hydrogen_chloride"
+    }
+  ],
+  "maxTemperature": 640.0,
+  "minTemperature": 560.0,
+  "outputFluids": [
+    {
+      "amount": 1000,
+      "fluid": "eln2:chloromethane"
+    },
+    {
+      "amount": 1000,
+      "fluid": "eln2:steam"
+    }
+  ],
+  "releasedHeat": 0.0
+}

@@ -1,0 +1,31 @@
+{
+  "type": "eln2:reacting",
+  "catalyst": {
+    "item": "eln2:nickel_catalyst"
+  },
+  "catalystUsedUp": false,
+  "duration": 8.0,
+  "inputCount": 1,
+  "inputFluids": [
+    {
+      "amount": 2000,
+      "fluid": "eln2:ammonia"
+    },
+    {
+      "amount": 4000,
+      "fluid": "eln2:hydrogen"
+    }
+  ],
+  "inputItem": {
+    "item": "eln2:adipic_acid"
+  },
+  "maxTemperature": 490.0,
+  "minTemperature": 420.0,
+  "outputFluids": [
+    {
+      "amount": 10,
+      "fluid": "eln2:hexamethylenediamine"
+    }
+  ],
+  "releasedHeat": 20000.0
+}

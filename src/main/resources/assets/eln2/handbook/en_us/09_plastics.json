@@ -1,0 +1,450 @@
+{
+  "id": "plastics",
+  "title": "Plastics",
+  "icon": "nylon",
+  "pages": [
+    {
+      "id": "plastics_overview",
+      "title": "Which Plastic for What",
+      "summary": "Oil, chlorine and nitric acid become plastics. Most of them start with ethylene, propylene or benzene.",
+      "icon": "nylon",
+      "items": [
+        "nickel_catalyst",
+        "propylene_bucket",
+        "benzene_bucket",
+        "benzene_bottle"
+      ],
+      "keywords": [
+        "plastic",
+        "polymer",
+        "benzene",
+        "propylene",
+        "platinum",
+        "reforming",
+        "nickel",
+        "catalyst",
+        "raney",
+        "kerosene",
+        "naphtha",
+        "acetylene"
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "title": "The plastics",
+          "rows": [
+            [
+              "[Polyethylene](steam_cracker)",
+              "Ethylene",
+              "Cables and capacitors"
+            ],
+            [
+              "[PVC](pvc)",
+              "Ethylene and chlorine",
+              "Cables and batteries, without asbestos"
+            ],
+            [
+              "[Nylon](nylon)",
+              "Benzene, nitric acid and ammonia",
+              "String, belts and tires"
+            ],
+            [
+              "[Epoxy](epoxy_and_fiberglass)",
+              "Propylene, benzene and chlorine",
+              "Circuit boards and turbine blades"
+            ],
+            [
+              "[Silicone](silicone)",
+              "Silicon and methanol",
+              "Cables that may get hot"
+            ],
+            [
+              "[PTFE](fluorine)",
+              "Methane, chlorine and fluorite",
+              "Separators and solar panels"
+            ],
+            [
+              "[Bakelite](autoclave_and_plastics)",
+              "Methanol and creosote",
+              "Housings and switches"
+            ]
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Propylene"
+        },
+        {
+          "type": "paragraph",
+          "text": "A [Steam Cracker](steam_cracker) splits **kerosene** into propylene and ethylene, at the same temperature as naphtha."
+        },
+        {
+          "type": "subheading",
+          "text": "Benzene"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "**With platinum:** lead naphtha through a [Catalytic Reactor](catalytic_reactor) with a [platinum gauze](nickel_and_platinum). You also get a lot of hydrogen.",
+            "**Without platinum:** hot charcoal joins acetylene to benzene in the same reactor. This works without oil, but it needs a lot of acetylene."
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Nickel catalyst"
+        },
+        {
+          "type": "paragraph",
+          "text": "Dissolve nickel and aluminium ingots in lye in a [Stirred Reactor](stirred_reactor). The lye eats the aluminium, and a sponge of nickel is left. It adds hydrogen to other substances, and it is never used up."
+        },
+        {
+          "type": "chain",
+          "item": "nickel_catalyst",
+          "from": [
+            "nickel_ingot",
+            "aluminium_ingot"
+          ],
+          "from_fluids": [
+            "sodium_hydroxide_solution"
+          ]
+        },
+        {
+          "type": "related",
+          "pages": [
+            "steam_cracker",
+            "catalytic_reactor",
+            "stirred_reactor",
+            "fractionating_column"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pvc",
+      "title": "PVC",
+      "summary": "More than half of this plastic is chlorine, so a little ethylene goes twice as far.",
+      "icon": "pvc",
+      "items": [
+        "pvc",
+        "dichloroethane_bucket",
+        "dichloroethane_bottle",
+        "vinyl_chloride_bucket"
+      ],
+      "keywords": [
+        "pvc",
+        "vinyl",
+        "chloride",
+        "dichloroethane",
+        "cable",
+        "insulation",
+        "battery",
+        "separator",
+        "asbestos",
+        "plastic"
+      ],
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Stir ethylene and chlorine in a [Stirred Reactor](stirred_reactor). This gives **dichloroethane**.",
+            "Crack it in a [Steam Cracker](steam_cracker). It needs no steam, and only {750 K} to {830 K}. Set the burner to {515 C}.",
+            "Stir the **vinyl chloride** with a little water. It becomes PVC."
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "Hydrogen chloride",
+          "text": "The cracker gives back half of the chlorine as hydrogen chloride. A [Catalytic Reactor](catalytic_reactor) with copper dust turns it into chlorine again."
+        },
+        {
+          "type": "items",
+          "title": "Good for",
+          "items": [
+            "standard_insulated_copper_electrical_wire",
+            "lead_acid_battery_cell",
+            "lead_acid_battery_chassis"
+          ]
+        },
+        {
+          "type": "chain",
+          "item": "pvc",
+          "from_fluids": [
+            "ethylene",
+            "chlorine"
+          ]
+        },
+        {
+          "type": "related",
+          "pages": [
+            "steam_cracker",
+            "stirred_reactor",
+            "electrolysis",
+            "battery_storage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nylon",
+      "title": "Nylon",
+      "summary": "A strong fiber from benzene, nitric acid and ammonia. It makes string, belts and tires.",
+      "icon": "nylon",
+      "items": [
+        "nylon",
+        "adipic_acid",
+        "cyclohexane_bucket",
+        "cyclohexane_bottle",
+        "hexamethylenediamine_bucket",
+        "hexamethylenediamine_bottle"
+      ],
+      "keywords": [
+        "nylon",
+        "adipic",
+        "acid",
+        "cyclohexane",
+        "hexamethylenediamine",
+        "string",
+        "fiber",
+        "belt",
+        "tire",
+        "plastic"
+      ],
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Lead [benzene](plastics_overview) and hydrogen into a [Catalytic Reactor](catalytic_reactor) with a nickel catalyst. This gives **cyclohexane**.",
+            "Stir it with [nitric acid](absorption_column). **Adipic acid** settles.",
+            "Heat half of the acid with ammonia and hydrogen over a nickel catalyst. This gives **hexamethylenediamine**.",
+            "Heat that with the other half of the acid at {520 K} to {560 K}. They join to long chains, and this is nylon."
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "The acid comes back",
+          "text": "The second step releases nitrogen dioxide. Lead it back into the [Absorption Column](absorption_column), and it becomes nitric acid again."
+        },
+        {
+          "type": "paragraph",
+          "text": "The wire die of an [Extruder](ore_and_shaping) pulls nylon into string. Nylon also gives more [conveyor belts](belts_and_elevators) than rubber, and it can replace the steel wire in tires."
+        },
+        {
+          "type": "chain",
+          "item": "nylon",
+          "from_fluids": [
+            "benzene",
+            "hydrogen",
+            "nitric_acid",
+            "ammonia"
+          ]
+        },
+        {
+          "type": "related",
+          "pages": [
+            "absorption_column",
+            "catalytic_reactor",
+            "stirred_reactor",
+            "vehicle_operation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "epoxy_and_fiberglass",
+      "title": "Epoxy and Fiberglass",
+      "summary": "A resin that sticks to everything, and glass threads that make it strong.",
+      "icon": "epoxy_circuit_board",
+      "items": [
+        "epoxy_resin",
+        "bisphenol_a",
+        "platinum_bushing",
+        "glass_fiber",
+        "uncured_epoxy_circuit_board",
+        "epoxy_circuit_board",
+        "cumene_bucket",
+        "cumene_bottle",
+        "acetone_bucket",
+        "acetone_bottle",
+        "allyl_chloride_bucket",
+        "allyl_chloride_bottle",
+        "epichlorohydrin_bucket",
+        "epichlorohydrin_bottle"
+      ],
+      "keywords": [
+        "epoxy",
+        "resin",
+        "fiberglass",
+        "glass",
+        "fiber",
+        "bushing",
+        "platinum",
+        "cumene",
+        "phenol",
+        "acetone",
+        "bisphenol",
+        "epichlorohydrin",
+        "circuit",
+        "board",
+        "blade"
+      ],
+      "blocks": [
+        {
+          "type": "steps",
+          "title": "Bisphenol A",
+          "items": [
+            "Join [benzene and propylene](plastics_overview) over alumina in a [Catalytic Reactor](catalytic_reactor). This gives **cumene**.",
+            "Stir cumene with oxygen. It splits into **phenol** and **acetone**.",
+            "Stir both together, two parts of phenol to one of acetone. **Bisphenol A** settles."
+          ]
+        },
+        {
+          "type": "steps",
+          "title": "Epoxy resin",
+          "items": [
+            "Heat propylene and chlorine to {720 K} in a [Stirred Reactor](stirred_reactor). This gives **allyl chloride**.",
+            "Stir it with chlorine and soda. This gives **epichlorohydrin**.",
+            "Stir epichlorohydrin with lye and bisphenol A. This gives **epoxy resin**."
+          ]
+        },
+        {
+          "type": "chain",
+          "item": "epoxy_resin",
+          "from": [
+            "sodium_carbonate_dust"
+          ],
+          "from_fluids": [
+            "benzene",
+            "propylene",
+            "chlorine",
+            "oxygen",
+            "sodium_hydroxide_solution"
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Glass fiber"
+        },
+        {
+          "type": "paragraph",
+          "text": "A **platinum bushing** is a small tray with fine holes. Put it into an [Extruder](ore_and_shaping) instead of a die, and glass comes out as threads. Molten glass doesn't harm platinum, so the bushing lasts forever."
+        },
+        {
+          "type": "subheading",
+          "text": "What it is good for"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "**Epoxy circuit boards** harden in the [autoclave](autoclave_and_plastics). One of them carries two solid-state [circuits](wafers_and_circuits).",
+            "**Turbine blades** from fiberglass need no wood."
+          ]
+        },
+        {
+          "type": "items",
+          "title": "Recipes",
+          "items": [
+            "uncured_epoxy_circuit_board",
+            "glass_fiber",
+            "platinum_bushing",
+            "wind_turbine_blade"
+          ]
+        },
+        {
+          "type": "related",
+          "pages": [
+            "catalytic_reactor",
+            "stirred_reactor",
+            "autoclave_and_plastics",
+            "wafers_and_circuits"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "silicone",
+      "title": "Silicone",
+      "summary": "A rubber made of silicon that stays soft where other plastics melt.",
+      "icon": "silicone_rubber",
+      "items": [
+        "silicone_rubber",
+        "chloromethane_bucket",
+        "dimethyldichlorosilane_bucket",
+        "dimethyldichlorosilane_bottle"
+      ],
+      "keywords": [
+        "silicone",
+        "rubber",
+        "silicon",
+        "chloromethane",
+        "methyl",
+        "dimethyldichlorosilane",
+        "heat",
+        "cable",
+        "insulation",
+        "rochow"
+      ],
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Lead methanol and hydrogen chloride into a [Catalytic Reactor](catalytic_reactor) with alumina. This gives **chloromethane**.",
+            "Heat it with silicon and copper dust in a [Stirred Reactor](stirred_reactor). The copper is not used up. This gives **dimethyldichlorosilane**.",
+            "Stir that with water. It becomes **silicone rubber**."
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "A closed loop",
+          "text": "The last step gives back all of the hydrogen chloride that the first one needs."
+        },
+        {
+          "type": "subheading",
+          "text": "Silicone cable"
+        },
+        {
+          "type": "table",
+          "title": "Two cables compared",
+          "rows": [
+            [
+              "Standard cable",
+              "Burns at {wire.standard_temperature}",
+              "Up to {wire.standard_voltage}"
+            ],
+            [
+              "Silicone cable",
+              "Burns at {wire.silicone_temperature}",
+              "Up to {wire.silicone_voltage}"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The red silicone cable carries about a third more current before it burns. Both cables connect to each other."
+        },
+        {
+          "type": "chain",
+          "item": "silicone_rubber",
+          "from": [
+            "silicon"
+          ],
+          "from_fluids": [
+            "methanol",
+            "hydrogen_chloride"
+          ]
+        },
+        {
+          "type": "related",
+          "pages": [
+            "wires_and_grids",
+            "catalytic_reactor",
+            "stirred_reactor",
+            "hydrogen_chloride_oven"
+          ]
+        }
+      ]
+    }
+  ]
+}

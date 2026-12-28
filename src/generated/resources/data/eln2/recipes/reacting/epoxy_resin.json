@@ -1,0 +1,31 @@
+{
+  "type": "eln2:reacting",
+  "duration": 8.0,
+  "inputCount": 1,
+  "inputFluids": [
+    {
+      "amount": 10,
+      "fluid": "eln2:epichlorohydrin"
+    },
+    {
+      "amount": 10,
+      "fluid": "eln2:sodium_hydroxide_solution"
+    }
+  ],
+  "inputItem": {
+    "item": "eln2:bisphenol_a"
+  },
+  "maxTemperature": 380.0,
+  "minTemperature": 340.0,
+  "outputFluids": [
+    {
+      "amount": 10,
+      "fluid": "eln2:brine"
+    }
+  ],
+  "outputItem": {
+    "count": 4,
+    "item": "eln2:epoxy_resin"
+  },
+  "releasedHeat": 10000.0
+}

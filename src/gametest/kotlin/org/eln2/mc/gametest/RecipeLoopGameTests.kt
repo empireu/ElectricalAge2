@@ -23,7 +23,9 @@ import org.eln2.mc.common.content.processing.AlloyingRecipe
 import org.eln2.mc.common.content.processing.BurningRecipe
 import org.eln2.mc.common.content.processing.CokingRecipe
 import org.eln2.mc.common.content.processing.HydrogenReductionRecipe
+import org.eln2.mc.common.content.processing.ReactingRecipe
 import org.eln2.mc.common.content.processing.VulcanizingRecipe
+import org.eln2.mc.common.fluids.foundation.fractional
 import org.eln2.mc.common.recipes.foundation.CatalyzedSimpleProcessingRecipe
 import org.eln2.mc.common.recipes.foundation.DirectSimpleProcessingRecipe
 import org.eln2.mc.common.recipes.foundation.Eln2WeightedItemRecipeRequirements
@@ -205,6 +207,40 @@ object RecipeLoopGameTests {
 
         helper.assertTrue(catalyzed.size >= 10, "Only ${catalyzed.size} recipes with a tool were checked")
         helper.assertTrue(clashes.isEmpty(), "A machine can't tell these recipes apart: $clashes")
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun everyReactionStartsWithItsOwnIngredients(helper: GameTestHelper) {
+        fun stacks(ingredient: Ingredient, count: Int) = if (ingredient.isEmpty) {
+            listOf(ItemStack.EMPTY)
+        } else {
+            ingredient.items.map { it.copyWithCount(count) }
+        }
+
+        val reactions = helper.level.recipeManager.recipes.filterIsInstance<ReactingRecipe>()
+
+        val hidden = reactions.groupBy { it.type }.values.flatMap { recipes ->
+            recipes.flatMap { recipe ->
+                val fluids = recipe.inputFluids.map { it.fractional() }
+
+                stacks(recipe.inputItem, recipe.inputCount).flatMap { item ->
+                    stacks(recipe.catalyst, recipe.catalystCount).mapNotNull { catalyst ->
+                        val selected = ReactingRecipe.select(recipes, fluids, item, catalyst)
+
+                        if (selected === recipe) {
+                            null
+                        } else {
+                            "${recipe.id} starts ${selected?.id}"
+                        }
+                    }
+                }
+            }
+        }
+
+        helper.assertTrue(reactions.size >= 60, "Only ${reactions.size} reactions were checked")
+        helper.assertTrue(hidden.isEmpty(), "The machines can't tell these reactions apart: $hidden")
         helper.succeed()
     }
 

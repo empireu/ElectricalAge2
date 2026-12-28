@@ -1,0 +1,14 @@
+{
+  "type": "eln2:extruding",
+  "catalyst": {
+    "item": "eln2:platinum_bushing"
+  },
+  "duration": 15.0,
+  "ingredient": {
+    "item": "minecraft:glass"
+  },
+  "result": {
+    "count": 4,
+    "item": "eln2:glass_fiber"
+  }
+}

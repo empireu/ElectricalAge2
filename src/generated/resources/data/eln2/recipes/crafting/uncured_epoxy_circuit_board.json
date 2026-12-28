@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "tag": "forge:plates/copper"
+    },
+    "E": {
+      "item": "eln2:epoxy_resin"
+    },
+    "G": {
+      "item": "eln2:glass_fiber"
+    }
+  },
+  "pattern": [
+    "GCG",
+    "E E",
+    "GCG"
+  ],
+  "result": {
+    "count": 4,
+    "item": "eln2:uncured_epoxy_circuit_board"
+  },
+  "show_notification": true
+}

@@ -1,0 +1,10 @@
+{
+    "forgeFluid": "eln2:chloromethane",
+    "specificHeatCapacity": 810.0,
+    "density": 1.03,
+    "isGaseous": true,
+    "mixabilityTags": [
+        "chloromethane_miscible"
+    ],
+    "gasExpansionFactor": 100.0
+}

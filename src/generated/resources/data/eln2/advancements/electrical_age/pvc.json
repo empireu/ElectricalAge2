@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/steam_cracker",
+  "criteria": {
+    "has_pvc": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:pvc"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.pvc.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:pvc"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.pvc.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_pvc"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

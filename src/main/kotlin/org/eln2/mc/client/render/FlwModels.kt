@@ -26,6 +26,15 @@ object FlwModels {
         "wire/electrical/standard/insulated/connection_full"
     )
 
+    val SILICONE_ELECTRICAL_WIRE_HUB = partialBlock(
+        "wire/electrical/standard/silicone/hub"
+    )
+
+    val SILICONE_ELECTRICAL_WIRE_CONNECTION = wireConnection(
+        "wire/electrical/standard/silicone/connection_hub",
+        "wire/electrical/standard/silicone/connection_full"
+    )
+
     val SIGNAL_WIRE_HUB = partialBlock(
         "wire/electrical/signal/hub"
     )

@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/insulated_wire",
+  "criteria": {
+    "has_silicone_insulated_copper_electrical_wire": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:silicone_insulated_copper_electrical_wire"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.silicone_cable.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:silicone_insulated_copper_electrical_wire"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.silicone_cable.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_silicone_insulated_copper_electrical_wire"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

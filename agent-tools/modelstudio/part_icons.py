@@ -1914,6 +1914,205 @@ def iron_catalyst():
     ], k="121216", D="2c2a30", M="4a464e", L="6f6a74", H="9d97a2")
 
 
+@part_icon("pvc")
+def pvc():
+    return pixels([
+        "................",
+        "...kkkkkkkkkk...",
+        "..kWkHHHHHHHMk..",
+        ".kWoWkLLLLLLMDk.",
+        ".kLoLkMMMMMMMDk.",
+        "..kLkDDDDDDDDk..",
+        ".kkkkkkkkkkkkkk.",
+        "..kWkHHHHHHHMk..",
+        ".kWoWkLLLLLLMDk.",
+        ".kLoLkMMMMMMMDk.",
+        "..kLkDDDDDDDDk..",
+        ".kkkkkkkkkkkkkk.",
+        "..kWkHHHHHHHMk..",
+        ".kWoWkLLLLLLMDk.",
+        ".kLoLkMMMMMMMDk.",
+        "..kkkkkkkkkkkk..",
+    ], k="2c333e", o="171b22", D="67748a", M="8996aa", L="aab5c5", H="cdd6e1", W="edf2f7")
+
+
+@part_icon("nylon")
+def nylon():
+    return pixels([
+        "................",
+        "...bbbbbbbbbb...",
+        "..bRRRRRRRRSSb..",
+        "...bbbbbbbbbb...",
+        "....kHWHLLMk....",
+        "...kHWWHLLMMk...",
+        "...kLMMMMDDDk...",
+        "...kHWWHLLMMk...",
+        "...kLMMMMDDDkkk.",
+        "...kHWWHLLMMkWHk",
+        "...kLMMMMDDDk.kH",
+        "...kHWWHLLMMk.kH",
+        "....kLMMMDDk..kH",
+        "...bbbbbbbbbbkHk",
+        "..bRRRRRRRRSSbk.",
+        "...bbbbbbbbbb...",
+    ], k="5a5648", D="b3ac94", M="cdc7b0", L="e2ddca", H="f3f0e2", W="ffffff", b="1d3a4a", R="4f93ad", S="336c84")
+
+
+@part_icon("epoxy_resin")
+def epoxy_resin():
+    return pixels([
+        "................",
+        "....gggggggg....",
+        "...gGGGGGGFFg...",
+        "...gFFFFFFEEg...",
+        "....gggggggg....",
+        "...kWqqqqqqqk...",
+        "..kWqqqqqqqqqk..",
+        "..kWkkkkkkkkqk..",
+        "..kHHLLLLLLMMk..",
+        "..kHWHLLLLLMDk..",
+        "..kHWLLLWLLMDk..",
+        "..kHLLLLLLMMDk..",
+        "..kLLWLLLLMMDk..",
+        "..kLLLLLLMMDDk..",
+        "..kkMMMMMDDDkk..",
+        "....kkkkkkkk....",
+    ], k="4b3a14", D="b98524", M="d9a838", L="efc957", H="fbe48f", W="fffbe0", q="c9dcdf",
+        g="24272d", G="a3a9b1", F="7a818b", E="565c66")
+
+
+@part_icon("platinum_bushing")
+def platinum_bushing():
+    return pixels([
+        "................",
+        "................",
+        "kkkkkkkkkkkkkkkk",
+        "kHHHHHHHHHHHHHMk",
+        "kLooaaaaaaaooMDk",
+        ".kLoaabbbaaoMDk.",
+        ".kHLLLLLLLLMMDk.",
+        "..kLLMMMMMMMDk..",
+        "..kMMDDDDDDDDk..",
+        "..kkkkkkkkkkkk..",
+        "...kMk.kMk.kMk..",
+        "...kDk.kDk.kDk..",
+        "....a...a...a...",
+        "....w...w...w...",
+        "....w...w...w...",
+        "....w...w...w...",
+    ], k="3c4046", D="8b9094", M="b4b9bb", L="dde0df", H="fbfcfa", o="6a2208", a="ff9a32", b="ffd98a", w="e4f4ee")
+
+
+@part_icon("glass_fiber")
+def glass_fiber():
+    return pixels([
+        "................",
+        "................",
+        "....kkkkkkkkkk..",
+        "..kkWHWHWHWHWHk.",
+        ".kHkHLHLHLHLHLMk",
+        "kHkkkWHWHWHWHWMk",
+        "kLkokLHLHLHLHLDk",
+        "kLkokHLHLHLHLMDk",
+        "kMLkLMLMLMLMLMDk",
+        ".kMMkLMLMLMLMDk.",
+        "..kkkMDMDMDMDkk.",
+        "kWHWHWHWHWHWk...",
+        "kHLHLHLHLHLHLk..",
+        ".kLMLMLMLMLMLMk.",
+        "..kkkkkkkkkkkkk.",
+        "................",
+    ], k="3f5450", o="22302d", D="93ada6", M="b2c8c1", L="cfe0da", H="e6f1ed", W="ffffff")
+
+
+@part_icon("silicone_rubber")
+def silicone_rubber():
+    return pixels([
+        "................",
+        "................",
+        "...kkkk.........",
+        "..kHWHHkkkk.....",
+        ".kHLkkLHHHHkkk..",
+        "kHLkMMkLLHHHHHkk",
+        "kLkMkkMkLLLLHHHk",
+        "kLkMkLMkLLLLLLMk",
+        "kLMkkMLkLLLLLMMk",
+        "kMLMMMkLLLLLMMDk",
+        ".kMLLkMMLLMMMDk.",
+        "..kkkMMMMMMDDkk.",
+        "....kkkDDDDkk...",
+        ".......kkkk.....",
+        "................",
+        "................",
+    ], k="4a120a", D="8f2a18", M="b43c22", L="d65a34", H="ee8658", W="ffc3a0")
+
+
+@part_icon("nickel_catalyst")
+def nickel_catalyst():
+    return pixels([
+        "................",
+        "................",
+        "................",
+        "......kkk.......",
+        ".....kHLMk......",
+        "...kkLMkMDkk....",
+        "..kHLkMMDkHLk...",
+        ".kHkMMkkkHLkMk..",
+        ".kLMMDkHkLMMDkk.",
+        "kkkMDkHLMkMDkHLk",
+        "kHLkkHLkMMkkHkMk",
+        "kLkMMLMMMDkLLMDk",
+        "kMMMDkMkDDkMMkDk",
+        ".kDDDkkDDkkkDDk.",
+        "..kkk..kk...kk..",
+        "................",
+    ], k="1b1912", D="45402f", M="6a634a", L="918a6c", H="c4bd9c")
+
+
+@part_icon("uncured_epoxy_circuit_board")
+def uncured_epoxy_circuit_board():
+    return pixels([
+        "................",
+        ".kkkkkkkkkkkkkk.",
+        "kPQPQPQPQPQPQPQk",
+        "kQcccccccccQPQPk",
+        "kPcbbbbbbacPQPQk",
+        "kQcbccccbacQPQPk",
+        "kPcbcPQcbacccPQk",
+        "kQcbcQPcbbbacQPk",
+        "kPcbcPQcccbacPQk",
+        "kQcbccccccbacQPk",
+        "kPcbbbbbbbbacPQk",
+        "kQcaaaaaaaaacQPk",
+        "kPcccccccccccPQk",
+        "kQPQPQPQPQPQPQPk",
+        "kqqqqqqqqqqqqqqk",
+        ".kkkkkkkkkkkkkk.",
+    ], k="2e4a34", P="c9dfb4", Q="b4d0a0", q="7fa274", c="a04c2a", a="c4673a", b="ee9c64")
+
+
+@part_icon("epoxy_circuit_board")
+def epoxy_circuit_board():
+    return pixels([
+        "................",
+        ".kkkkkkkkkkkkkk.",
+        "kGGGGGGGGGGGGGgk",
+        "kGwhhhhwGwhhwGgk",
+        "kGGGGGGhGhGGhGgk",
+        "kGwhhwGhGhGGwGgk",
+        "kGhGGhGwGwGGGGgk",
+        "kGhGGhGGGGGGwGgk",
+        "kGwGGwhhhwGGhGgk",
+        "kGGGGGGGGhGGhGgk",
+        "kGwhhhhwGhGGhGgk",
+        "kGGGGGGhGwhhwGgk",
+        "kGwhhhhwGGGGGGgk",
+        "kggggggggggggggk",
+        ".kkkkkkkkkkkkkk.",
+        "................",
+    ], k="0c2a1a", g="1f5c37", G="2f8450", h="e0b04a", w="ffe9a4")
+
+
 @part_icon("gun_receiver")
 def gun_receiver():
     return pixels([

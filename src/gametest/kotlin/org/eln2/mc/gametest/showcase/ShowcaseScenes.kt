@@ -2966,6 +2966,30 @@ object ShowcaseScenes {
 
     private var coatingChamberPosition = BlockPos.ZERO
 
+    private val CABLES = Scene(
+        "cables",
+        listOf(
+            Shot("overview", Vec3(4.5, 3.2, 8.4), Vec3(4.5, 0.2, 4.0), 60),
+            Shot("close", Vec3(6.6, 1.5, 6.0), Vec3(4.8, 0.1, 4.0), 10)
+        )
+    ) {
+        floor(10, 9)
+
+        val silicone = Eln2Wires.SILICONE_INSULATED_COPPER_ELECTRICAL_WIRE.part
+
+        listOf(3 to WIRE, 5 to silicone).forEach { (z, cable) ->
+            for (x in 2..7) {
+                part(x, z, cable)
+            }
+        }
+
+        part(4, 4, silicone)
+        level.setBlockAndUpdate(position(8, 0, 5), Blocks.STONE_BRICKS.defaultBlockState())
+        part(7, 5, silicone, face = Direction.WEST)
+
+        return@Scene null
+    }
+
     private val THIN_FILMS = Scene(
         "thin_films",
         listOf(
@@ -3238,6 +3262,7 @@ object ShowcaseScenes {
         CERAMICS,
         LIGHT_METALS,
         THIN_FILMS,
+        CABLES,
         ARC_FURNACE,
         BASIC_DC_MOTOR,
         FUEL_LEAK,

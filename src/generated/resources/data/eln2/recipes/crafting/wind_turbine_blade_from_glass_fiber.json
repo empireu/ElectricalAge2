@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": {
+      "item": "eln2:epoxy_resin"
+    },
+    "G": {
+      "item": "eln2:glass_fiber"
+    }
+  },
+  "pattern": [
+    "GE",
+    "G ",
+    "GE"
+  ],
+  "result": {
+    "count": 8,
+    "item": "eln2:wind_turbine_blade"
+  },
+  "show_notification": true
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "N": {
+      "item": "eln2:nylon"
+    },
+    "R": {
+      "item": "eln2:rubber_compound"
+    }
+  },
+  "pattern": [
+    "RRR",
+    "N N",
+    "RRR"
+  ],
+  "result": {
+    "count": 2,
+    "item": "eln2:raw_tire"
+  },
+  "show_notification": true
+}

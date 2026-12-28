@@ -1,0 +1,27 @@
+{
+  "type": "eln2:reacting",
+  "duration": 6.0,
+  "inputFluids": [
+    {
+      "amount": 10,
+      "fluid": "eln2:dimethyldichlorosilane"
+    },
+    {
+      "amount": 10,
+      "fluid": "minecraft:water"
+    }
+  ],
+  "maxTemperature": 360.0,
+  "minTemperature": 310.0,
+  "outputFluids": [
+    {
+      "amount": 2000,
+      "fluid": "eln2:hydrogen_chloride"
+    }
+  ],
+  "outputItem": {
+    "count": 4,
+    "item": "eln2:silicone_rubber"
+  },
+  "releasedHeat": 10000.0
+}

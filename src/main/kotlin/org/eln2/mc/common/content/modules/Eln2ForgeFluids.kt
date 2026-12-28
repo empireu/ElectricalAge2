@@ -717,6 +717,147 @@ object Eln2ForgeFluids : ContentModule() {
         withTranslucentLayer()
     }
 
+    val DICHLOROETHANE = basicForgeFluid("dichloroethane") {
+        tintColor = MyColor(150, 222, 232, 206)
+        properties {
+            FluidType.Properties.create()
+                .density(1250)
+                .viscosity(840)
+        }
+
+        withTranslucentLayer()
+        withChemicalBottle()
+    }
+
+    val BENZENE = basicForgeFluid("benzene") {
+        tintColor = MyColor(140, 236, 230, 200)
+        properties {
+            FluidType.Properties.create()
+                .density(876)
+                .viscosity(650)
+        }
+
+        withTranslucentLayer()
+        withChemicalBottle()
+    }
+
+    val CUMENE = basicForgeFluid("cumene") {
+        tintColor = MyColor(150, 240, 222, 184)
+        properties {
+            FluidType.Properties.create()
+                .density(862)
+                .viscosity(740)
+        }
+
+        withTranslucentLayer()
+        withChemicalBottle()
+    }
+
+    val ACETONE = basicForgeFluid("acetone") {
+        tintColor = MyColor(130, 226, 234, 244)
+        properties {
+            FluidType.Properties.create()
+                .density(790)
+                .viscosity(320)
+        }
+
+        withTranslucentLayer()
+        withChemicalBottle()
+    }
+
+    val ALLYL_CHLORIDE = basicForgeFluid("allyl_chloride") {
+        tintColor = MyColor(150, 226, 240, 176)
+        properties {
+            FluidType.Properties.create()
+                .density(940)
+                .viscosity(340)
+        }
+
+        withTranslucentLayer()
+        withChemicalBottle()
+    }
+
+    val EPICHLOROHYDRIN = basicForgeFluid("epichlorohydrin") {
+        tintColor = MyColor(150, 212, 236, 222)
+        properties {
+            FluidType.Properties.create()
+                .density(1180)
+                .viscosity(1030)
+        }
+
+        withTranslucentLayer()
+        withChemicalBottle()
+    }
+
+    val CYCLOHEXANE = basicForgeFluid("cyclohexane") {
+        tintColor = MyColor(140, 222, 226, 236)
+        properties {
+            FluidType.Properties.create()
+                .density(780)
+                .viscosity(980)
+        }
+
+        withTranslucentLayer()
+        withChemicalBottle()
+    }
+
+    val HEXAMETHYLENEDIAMINE = basicForgeFluid("hexamethylenediamine") {
+        tintColor = MyColor(170, 244, 238, 214)
+        properties {
+            FluidType.Properties.create()
+                .density(840)
+                .viscosity(1460)
+        }
+
+        withTranslucentLayer()
+        withChemicalBottle()
+    }
+
+    val DIMETHYLDICHLOROSILANE = basicForgeFluid("dimethyldichlorosilane") {
+        tintColor = MyColor(150, 230, 216, 238)
+        properties {
+            FluidType.Properties.create()
+                .density(1070)
+                .viscosity(470)
+        }
+
+        withTranslucentLayer()
+        withChemicalBottle()
+    }
+
+    val VINYL_CHLORIDE = basicForgeFluid("vinyl_chloride") {
+        tintColor = MyColor(100, 208, 236, 196)
+        properties {
+            FluidType.Properties.create()
+                .density(-120)
+                .viscosity(110)
+        }
+
+        withTranslucentLayer()
+    }
+
+    val PROPYLENE = basicForgeFluid("propylene") {
+        tintColor = MyColor(100, 236, 214, 190)
+        properties {
+            FluidType.Properties.create()
+                .density(-120)
+                .viscosity(110)
+        }
+
+        withTranslucentLayer()
+    }
+
+    val CHLOROMETHANE = basicForgeFluid("chloromethane") {
+        tintColor = MyColor(100, 204, 230, 232)
+        properties {
+            FluidType.Properties.create()
+                .density(-120)
+                .viscosity(110)
+        }
+
+        withTranslucentLayer()
+    }
+
     val NICKEL_CARBONYL = basicForgeFluid("nickel_carbonyl") {
         tintColor = MyColor(110, 206, 214, 172)
         properties {

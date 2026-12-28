@@ -1,0 +1,31 @@
+{
+  "type": "eln2:reacting",
+  "catalyst": {
+    "tag": "forge:ingots/aluminum"
+  },
+  "catalystUsedUp": true,
+  "duration": 15.0,
+  "inputCount": 1,
+  "inputFluids": [
+    {
+      "amount": 100,
+      "fluid": "eln2:sodium_hydroxide_solution"
+    }
+  ],
+  "inputItem": {
+    "tag": "forge:ingots/nickel"
+  },
+  "maxTemperature": 370.0,
+  "minTemperature": 340.0,
+  "outputFluids": [
+    {
+      "amount": 1500,
+      "fluid": "eln2:hydrogen"
+    }
+  ],
+  "outputItem": {
+    "count": 2,
+    "item": "eln2:nickel_catalyst"
+  },
+  "releasedHeat": 10000.0
+}

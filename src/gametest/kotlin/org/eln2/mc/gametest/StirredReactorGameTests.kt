@@ -80,6 +80,77 @@ object StirredReactorGameTests {
             .thenSucceed()
     }
 
+    private fun GameTestHelper.checkReaction(
+        temperature: Double,
+        inputs: List<Pair<Fluid, Int>>,
+        item: ItemStack,
+        catalyst: ItemStack,
+        check: (StirredReactorBlockEntity) -> Unit
+    ) {
+        val reactor = placeReactor()
+
+        inputs.forEach { (fluid, amount) ->
+            checkThat(reactor.fill(fluid, amount) == amount) {
+                "The reactor does not take ${fluid.fluidType}"
+            }
+        }
+
+        reactor.inventory.setStackInSlot(ReactionInventory.INPUT, item)
+        reactor.inventory.setStackInSlot(ReactionInventory.CATALYST, catalyst)
+
+        startSequence()
+            .thenExecuteFor(REACTING_TICKS) {
+                reactor.heatTo(temperature)
+                reactor.cell.graph.runSuspended {
+                    reactor.cell.kinetic.node.angularVelocity = !reactor.options.ratedAngularVelocity
+                }
+            }
+            .thenExecute {
+                checkThat(reactor.tanks.inputs.all { it.isEmpty } && reactor.inventory.input.isEmpty) {
+                    "Something is left in the reactor, ${reactor.status}, progress ${reactor.progress}"
+                }
+
+                check(reactor)
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 500)
+    @JvmStatic
+    fun twoHalvesOfTheAcidBecomeNylon(helper: GameTestHelper) = helper.checkReaction(
+        540.0,
+        listOf(Eln2ForgeFluids.HEXAMETHYLENEDIAMINE.get() to 10),
+        ItemStack(Eln2Ingredients.ADIPIC_ACID.get()),
+        ItemStack.EMPTY
+    ) { reactor ->
+        val product = reactor.inventory.getStackInSlot(ReactionInventory.OUTPUT)
+
+        checkThat(product.`is`(Eln2Ingredients.NYLON.get()) && product.count == 4) {
+            "The reactor made $product"
+        }
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 500)
+    @JvmStatic
+    fun copperJoinsSiliconAndChloromethane(helper: GameTestHelper) = helper.checkReaction(
+        585.0,
+        listOf(Eln2ForgeFluids.CHLOROMETHANE.get() to 2000),
+        ItemStack(Eln2Ingredients.SILICON.get()),
+        ItemStack(Eln2Ingredients.COPPER_DUST.get())
+    ) { reactor ->
+        val product = reactor.tanks.outputs.first()
+
+        checkThat(product.fluid == Eln2ForgeFluids.DIMETHYLDICHLOROSILANE.get()) {
+            "The reactor made ${product.fluid.fluidType}"
+        }
+
+        checkClose(10.0, product.amount, 1e-6, "Dimethyldichlorosilane")
+
+        checkThat(reactor.inventory.catalyst.count == 1) {
+            "The copper was used up"
+        }
+    }
+
     @GameTest(template = ARENA, timeoutTicks = 500)
     @JvmStatic
     fun stirredReactorNeedsStirringAndHeat(helper: GameTestHelper) {

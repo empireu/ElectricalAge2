@@ -1,0 +1,7 @@
+{
+  "parent": "eln2:block/wire/electrical/standard/insulated/connection_hub",
+  "textures": {
+    "3": "eln2:block/wire/electrical/standard/silicone/silicone_insulated_copper_electrical_wire",
+    "particle": "eln2:block/wire/electrical/standard/silicone/silicone_insulated_copper_electrical_wire"
+  }
+}

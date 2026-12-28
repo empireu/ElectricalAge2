@@ -349,7 +349,23 @@ object HandbookScenes {
             shot("coating_1", openScreen = showPage("coating_chamber", 0.0)),
             shot("coating_2", openScreen = showPage("coating_chamber", 320.0)),
             shot("coating_3", openScreen = showPage("coating_chamber", 640.0)),
-            shot("coating_4", openScreen = showPage("coating_chamber", 960.0))
+            shot("coating_4", openScreen = showPage("coating_chamber", 960.0)),
+            shot("plastics_1", openScreen = showPage("plastics_overview", 0.0)),
+            shot("plastics_2", openScreen = showPage("plastics_overview", 320.0)),
+            shot("plastics_3", openScreen = showPage("plastics_overview", 640.0)),
+            shot("pvc_1", openScreen = showPage("pvc", 0.0)),
+            shot("pvc_2", openScreen = showPage("pvc", 320.0)),
+            shot("pvc_3", openScreen = showPage("pvc", 640.0)),
+            shot("nylon_1", openScreen = showPage("nylon", 0.0)),
+            shot("nylon_2", openScreen = showPage("nylon", 320.0)),
+            shot("nylon_3", openScreen = showPage("nylon", 640.0)),
+            shot("epoxy_1", openScreen = showPage("epoxy_and_fiberglass", 0.0)),
+            shot("epoxy_2", openScreen = showPage("epoxy_and_fiberglass", 320.0)),
+            shot("epoxy_3", openScreen = showPage("epoxy_and_fiberglass", 640.0)),
+            shot("epoxy_4", openScreen = showPage("epoxy_and_fiberglass", 960.0)),
+            shot("silicone_1", openScreen = showPage("silicone", 0.0)),
+            shot("silicone_2", openScreen = showPage("silicone", 320.0)),
+            shot("silicone_3", openScreen = showPage("silicone", 640.0))
         )
     ) {
         floor(4, 4)

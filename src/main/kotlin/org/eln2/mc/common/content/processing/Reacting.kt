@@ -298,8 +298,20 @@ class ReactingRecipe(
         private const val RELEASED_HEAT = "releasedHeat"
         private const val DURATION = "duration"
 
-        fun select(recipes: List<ReactingRecipe>, tanks: ReactionTanks, inventory: ReactionInventory) = recipes
-            .filter { it.matches(tanks.inputs.map { tank -> tank.content }, inventory.input, inventory.catalyst) }
+        fun select(recipes: List<ReactingRecipe>, tanks: ReactionTanks, inventory: ReactionInventory) = select(
+            recipes, tanks.inputs.map { it.content }, inventory.input, inventory.catalyst
+        )
+
+        /**
+         * Selects the recipe that uses the most kinds of ingredients, if the charge is enough for more than one.
+         * */
+        fun select(
+            recipes: List<ReactingRecipe>,
+            fluids: List<FractionalFluidStack>,
+            item: ItemStack,
+            catalystItem: ItemStack
+        ) = recipes
+            .filter { it.matches(fluids, item, catalystItem) }
             .maxByOrNull { recipe ->
                 recipe.inputFluids.size + listOf(recipe.inputItem, recipe.catalyst).count { !it.isEmpty }
             }

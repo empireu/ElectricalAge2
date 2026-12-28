@@ -1,0 +1,27 @@
+{
+  "type": "eln2:reacting",
+  "duration": 6.0,
+  "inputFluids": [
+    {
+      "amount": 10,
+      "fluid": "eln2:cyclohexane"
+    },
+    {
+      "amount": 20,
+      "fluid": "eln2:nitric_acid"
+    }
+  ],
+  "maxTemperature": 380.0,
+  "minTemperature": 330.0,
+  "outputFluids": [
+    {
+      "amount": 2000,
+      "fluid": "eln2:nitrogen_dioxide"
+    }
+  ],
+  "outputItem": {
+    "count": 2,
+    "item": "eln2:adipic_acid"
+  },
+  "releasedHeat": 20000.0
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "forge:item/bucket",
+  "cover_is_mask": false,
+  "fluid": "eln2:allyl_chloride",
+  "loader": "forge:fluid_container"
+}

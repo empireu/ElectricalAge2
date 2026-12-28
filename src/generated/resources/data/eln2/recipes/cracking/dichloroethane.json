@@ -1,0 +1,23 @@
+{
+  "type": "eln2:cracking",
+  "duration": 5.0,
+  "inputFluids": [
+    {
+      "amount": 10,
+      "fluid": "eln2:dichloroethane"
+    }
+  ],
+  "maxTemperature": 830.0,
+  "minTemperature": 750.0,
+  "outputFluids": [
+    {
+      "amount": 1000,
+      "fluid": "eln2:vinyl_chloride"
+    },
+    {
+      "amount": 1000,
+      "fluid": "eln2:hydrogen_chloride"
+    }
+  ],
+  "releasedHeat": -40000.0
+}

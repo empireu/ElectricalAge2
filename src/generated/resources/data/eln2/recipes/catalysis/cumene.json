@@ -1,0 +1,27 @@
+{
+  "type": "eln2:catalysis",
+  "catalyst": {
+    "item": "eln2:alumina"
+  },
+  "catalystUsedUp": false,
+  "duration": 4.0,
+  "inputFluids": [
+    {
+      "amount": 10,
+      "fluid": "eln2:benzene"
+    },
+    {
+      "amount": 1000,
+      "fluid": "eln2:propylene"
+    }
+  ],
+  "maxTemperature": 530.0,
+  "minTemperature": 470.0,
+  "outputFluids": [
+    {
+      "amount": 10,
+      "fluid": "eln2:cumene"
+    }
+  ],
+  "releasedHeat": 0.0
+}

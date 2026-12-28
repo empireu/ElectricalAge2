@@ -1,0 +1,31 @@
+{
+  "type": "eln2:reacting",
+  "catalyst": {
+    "item": "eln2:sodium_carbonate_dust"
+  },
+  "catalystUsedUp": true,
+  "duration": 6.0,
+  "inputFluids": [
+    {
+      "amount": 10,
+      "fluid": "eln2:allyl_chloride"
+    },
+    {
+      "amount": 1000,
+      "fluid": "eln2:chlorine"
+    }
+  ],
+  "maxTemperature": 340.0,
+  "minTemperature": 280.0,
+  "outputFluids": [
+    {
+      "amount": 10,
+      "fluid": "eln2:epichlorohydrin"
+    },
+    {
+      "amount": 10,
+      "fluid": "eln2:brine"
+    }
+  ],
+  "releasedHeat": 10000.0
+}

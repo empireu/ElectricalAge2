@@ -4,6 +4,8 @@ import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
+import org.ageseries.libage.data.CELSIUS
+import org.ageseries.libage.data.Quantity
 import org.eln2.mc.MODID
 import org.eln2.mc.common.content.DiodeCell
 import org.eln2.mc.common.content.ElectrothermalWireCell
@@ -165,6 +167,43 @@ object ElectricalGameTests {
 
             checkClose(0.0, source.current(), 1e-3, "Current after burnout")
         }
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    @JvmStatic
+    fun siliconeCableSurvivesHeatThatBurnsTheStandardCable(helper: GameTestHelper) {
+        val cables = listOf(WIRE, Eln2Wires.SILICONE_INSULATED_COPPER_ELECTRICAL_WIRE.part).mapIndexed { index, item ->
+            helper.placePart(3 + 4 * index, 5, item)
+        }
+
+        cables.forEach { cable ->
+            cable.graph().runSuspended {
+                cable.cellAs<ElectrothermalWireCell>().thermalWire.thermalBody.temperature = Quantity(200.0, CELSIUS)
+            }
+        }
+
+        helper.startSequence()
+            .thenIdle(60)
+            .thenExecute {
+                checkThat(helper.partOrNullAt(arenaPosition(3, 5)) == null) {
+                    "The standard cable did not burn"
+                }
+
+                checkThat(helper.partOrNullAt(arenaPosition(7, 5)) != null) {
+                    "The silicone cable burned"
+                }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun siliconeCableConnectsToTheStandardCable(helper: GameTestHelper) {
+        val standard = helper.placePart(4, 5, WIRE)
+        val silicone = helper.placePart(4, 4, Eln2Wires.SILICONE_INSULATED_COPPER_ELECTRICAL_WIRE.part)
+
+        checkConnected(standard, silicone)
+        helper.succeed()
     }
 
     @GameTest(template = ARENA)

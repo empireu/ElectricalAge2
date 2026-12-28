@@ -1,0 +1,22 @@
+{
+  "type": "eln2:reacting",
+  "duration": 6.0,
+  "inputFluids": [
+    {
+      "amount": 1000,
+      "fluid": "eln2:vinyl_chloride"
+    },
+    {
+      "amount": 10,
+      "fluid": "minecraft:water"
+    }
+  ],
+  "maxTemperature": 350.0,
+  "minTemperature": 320.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 8,
+    "item": "eln2:pvc"
+  },
+  "releasedHeat": 15000.0
+}

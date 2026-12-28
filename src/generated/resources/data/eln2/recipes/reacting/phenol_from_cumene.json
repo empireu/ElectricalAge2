@@ -1,0 +1,27 @@
+{
+  "type": "eln2:reacting",
+  "duration": 6.0,
+  "inputFluids": [
+    {
+      "amount": 10,
+      "fluid": "eln2:cumene"
+    },
+    {
+      "amount": 1000,
+      "fluid": "eln2:oxygen"
+    }
+  ],
+  "maxTemperature": 400.0,
+  "minTemperature": 360.0,
+  "outputFluids": [
+    {
+      "amount": 10,
+      "fluid": "eln2:phenol"
+    },
+    {
+      "amount": 10,
+      "fluid": "eln2:acetone"
+    }
+  ],
+  "releasedHeat": 30000.0
+}

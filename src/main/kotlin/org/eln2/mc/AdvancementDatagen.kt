@@ -325,7 +325,6 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
             item("dilute_sulfuric_acid_bucket"), item("dilute_sulfuric_acid_bottle")
         )
 
-
         obtain("acidic_water", coke, item("acidic_water_bucket"))
         obtain("hydrogen_chloride_oven", sulfuricAcid, item("hydrogen_chloride_oven"))
         obtain("rotary_kiln", sulfuricAcid, item("rotary_kiln"))
@@ -341,11 +340,12 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
             item("primitive_battery_controller"), item("battery_controller")
         )
 
-
         val treeTap = obtain("tree_tap", burner, item("raw_latex"), item("raw_resin"), icon = item("tree_tap"))
         val rubber = obtain("rubber", treeTap, item("rubber"))
 
-        obtain("insulated_wire", rubber, item("standard_insulated_copper_electrical_wire"))
+        val insulatedWire = obtain("insulated_wire", rubber, item("standard_insulated_copper_electrical_wire"))
+
+        obtain("silicone_cable", insulatedWire, item("silicone_insulated_copper_electrical_wire"))
         obtain("burnt_rubber", rubber, item("burnt_rubber"), isHidden = true)
     }
 
@@ -362,6 +362,9 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
 
         obtain("polyethylene", steamCracker, item("polyethylene"))
         obtain("synthetic_rubber", steamCracker, item("synthetic_rubber"))
+        obtain("pvc", steamCracker, item("pvc"))
+        obtain("nylon", steamCracker, item("nylon"), frame = FrameType.GOAL)
+        obtain("epoxy_circuit_board", steamCracker, item("epoxy_circuit_board"), frame = FrameType.GOAL)
 
         val dieselEngine = reach(
             "diesel_engine", diesel, Milestone.DieselEngineRunning, item("diesel_engine"), FrameType.GOAL

@@ -1,0 +1,10 @@
+{
+    "forgeFluid": "eln2:propylene",
+    "specificHeatCapacity": 1540.0,
+    "density": 0.86,
+    "isGaseous": true,
+    "mixabilityTags": [
+        "propylene_miscible"
+    ],
+    "gasExpansionFactor": 100.0
+}

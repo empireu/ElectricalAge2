@@ -1,0 +1,10 @@
+{
+    "forgeFluid": "eln2:vinyl_chloride",
+    "specificHeatCapacity": 860.0,
+    "density": 1.3,
+    "isGaseous": true,
+    "mixabilityTags": [
+        "vinyl_chloride_miscible"
+    ],
+    "gasExpansionFactor": 100.0
+}

@@ -2,9 +2,14 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "item": "eln2:asbestos_fiber"
-    },
+    "A": [
+      {
+        "item": "eln2:asbestos_fiber"
+      },
+      {
+        "item": "eln2:pvc"
+      }
+    ],
     "P": {
       "tag": "forge:plates/lead"
     },

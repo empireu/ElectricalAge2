@@ -589,6 +589,15 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_shaft", has(Eln2Ingredients.IRON_SHAFT.get()))
             .save(pWriter, resource("crafting/conveyor_belt"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Kinetic.CONVEYOR_BELT_BLOCK.item.get(), 8)
+            .pattern("NNN")
+            .pattern("PSP")
+            .define('N', Eln2Ingredients.NYLON.get())
+            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .define('S', Eln2Ingredients.IRON_SHAFT.get())
+            .unlockedBy("has_nylon", has(Eln2Ingredients.NYLON.get()))
+            .save(pWriter, resource("crafting/conveyor_belt_from_nylon"))
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Kinetic.BUCKET_ELEVATOR_BLOCK.item.get())
             .pattern("PBP")
             .pattern("PSP")
@@ -742,6 +751,22 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_polyethylene", has(Eln2Ingredients.POLYETHYLENE.get()))
             .save(pWriter, resource("crafting/standard_insulated_copper_wire_from_polyethylene"))
 
+        ShapelessRecipeBuilder.shapeless(
+            RecipeCategory.MISC, Eln2Wires.STANDARD_INSULATED_COPPER_ELECTRICAL_WIRE.part.item.get(), 4
+        )
+            .requires(Eln2Ingredients.COPPER_WIRE.get(), 4)
+            .requires(Eln2Ingredients.PVC.get())
+            .unlockedBy("has_pvc", has(Eln2Ingredients.PVC.get()))
+            .save(pWriter, resource("crafting/standard_insulated_copper_wire_from_pvc"))
+
+        ShapelessRecipeBuilder.shapeless(
+            RecipeCategory.MISC, Eln2Wires.SILICONE_INSULATED_COPPER_ELECTRICAL_WIRE.part.item.get(), 4
+        )
+            .requires(Eln2Ingredients.COPPER_WIRE.get(), 4)
+            .requires(Eln2Ingredients.SILICONE_RUBBER.get())
+            .unlockedBy("has_silicone_rubber", has(Eln2Ingredients.SILICONE_RUBBER.get()))
+            .save(pWriter, resource("crafting/silicone_insulated_copper_wire"))
+
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Eln2Wires.SIGNAL_WIRE.part.item.get(), 8)
             .requires(Eln2Ingredients.COPPER_WIRE.get())
             .requires(Eln2Ingredients.RUBBER.get())
@@ -841,6 +866,15 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .define('S', Items.STICK)
             .unlockedBy("has_wooden_slabs", has(Eln2ConventionTags.WOODEN_SLABS))
             .save(pWriter, resource("crafting/wind_turbine_blade"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.WIND_TURBINE_BLADE.get(), 8)
+            .pattern("GE")
+            .pattern("G ")
+            .pattern("GE")
+            .define('G', Eln2Ingredients.GLASS_FIBER.get())
+            .define('E', Eln2Ingredients.EPOXY_RESIN.get())
+            .unlockedBy("has_glass_fiber", has(Eln2Ingredients.GLASS_FIBER.get()))
+            .save(pWriter, resource("crafting/wind_turbine_blade_from_glass_fiber"))
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.WIND_TURBINE_CORE.get())
             .pattern(" W ")
@@ -1342,6 +1376,15 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_rubber_compound", has(Eln2Ingredients.RUBBER_COMPOUND.get()))
             .save(pWriter, resource("crafting/raw_tire"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.RAW_TIRE.get(), 2)
+            .pattern("RRR")
+            .pattern("N N")
+            .pattern("RRR")
+            .define('R', Eln2Ingredients.RUBBER_COMPOUND.get())
+            .define('N', Eln2Ingredients.NYLON.get())
+            .unlockedBy("has_nylon", has(Eln2Ingredients.NYLON.get()))
+            .save(pWriter, resource("crafting/raw_tire_from_nylon"))
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.FUEL_INJECTOR.get(), 2)
             .pattern("W")
             .pattern("T")
@@ -1362,7 +1405,7 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .pattern("PAP")
             .define('W', Eln2Ingredients.ENAMELED_COPPER_WIRE.get())
             .define('P', taggedIngredient(Eln2Ingredients.LEAD_PLATE.get()))
-            .define('A', Eln2Ingredients.ASBESTOS_FIBER.get())
+            .define('A', Ingredient.of(Eln2Ingredients.ASBESTOS_FIBER.get(), Eln2Ingredients.PVC.get()))
             .unlockedBy("has_lead_plate", has(Eln2ConventionTags.PLATE_LEAD))
             .save(pWriter, resource("crafting/lead_acid_battery_cell"))
 
@@ -1383,6 +1426,14 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .define('P', Eln2Ingredients.RUBBER_WOOD_PANEL.get())
             .unlockedBy("has_rubber_wood_panel", has(Eln2Ingredients.RUBBER_WOOD_PANEL.get()))
             .save(pWriter, resource("crafting/lead_acid_battery_chassis"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.LEAD_ACID_BATTERY_CHASSIS.get(), 2)
+            .pattern("P P")
+            .pattern("P P")
+            .pattern("PPP")
+            .define('P', Eln2Ingredients.PVC.get())
+            .unlockedBy("has_pvc", has(Eln2Ingredients.PVC.get()))
+            .save(pWriter, resource("crafting/lead_acid_battery_chassis_from_pvc"))
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Eln2Ingredients.LEAD_ACID_BATTERY_BASE_12V.get())
             .requires(Eln2Ingredients.LEAD_ACID_BATTERY_CHASSIS.get())
@@ -1696,6 +1747,23 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .define('R', Eln2Ingredients.PHENOLIC_RESIN.get())
             .unlockedBy("has_phenolic_resin", has(Eln2Ingredients.PHENOLIC_RESIN.get()))
             .save(pWriter, resource("crafting/uncured_circuit_board"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.UNCURED_EPOXY_CIRCUIT_BOARD.get(), 4)
+            .pattern("GCG")
+            .pattern("E E")
+            .pattern("GCG")
+            .define('G', Eln2Ingredients.GLASS_FIBER.get())
+            .define('C', taggedIngredient(Eln2Ingredients.COPPER_PLATE.get()))
+            .define('E', Eln2Ingredients.EPOXY_RESIN.get())
+            .unlockedBy("has_epoxy_resin", has(Eln2Ingredients.EPOXY_RESIN.get()))
+            .save(pWriter, resource("crafting/uncured_epoxy_circuit_board"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.PLATINUM_BUSHING.get())
+            .pattern("P P")
+            .pattern("PPP")
+            .define('P', Ingredient.of(Eln2ConventionTags.INGOT_PLATINUM))
+            .unlockedBy("has_platinum_ingot", has(Eln2ConventionTags.INGOT_PLATINUM))
+            .save(pWriter, resource("crafting/platinum_bushing"))
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.PRIMITIVE_CIRCUIT.get())
             .pattern("TRC")
@@ -2588,9 +2656,14 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
                 .withConditions(conditions(minTemperature, maxTemperature, releasedHeat, duration))
                 .unlockedBy("has_stirred_reactor", has(Eln2Processing.STIRRED_REACTOR_BLOCK.item.get()))
 
-        fun cracking(absorbedHeat: Double, duration: Double) =
+        fun cracking(
+            absorbedHeat: Double,
+            duration: Double,
+            minTemperature: Double = 1070.0,
+            maxTemperature: Double = 1130.0
+        ) =
             ReactingRecipe.Builder(Eln2Processing.CRACKING_RECIPE)
-                .withConditions(conditions(1070.0, 1130.0, -absorbedHeat, duration))
+                .withConditions(conditions(minTemperature, maxTemperature, -absorbedHeat, duration))
                 .unlockedBy("has_steam_cracker", has(Eln2Processing.STEAM_CRACKER_BLOCK_ITEM.get()))
 
         cracking(60.0, 10.0)
@@ -2620,6 +2693,19 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withOutput(FluidStack(Eln2ForgeFluids.TETRAFLUOROETHYLENE.get(), 1000))
             .withOutput(FluidStack(Eln2ForgeFluids.HYDROGEN_CHLORIDE.get(), 2000))
             .save(pWriter, resource("cracking/chlorodifluoromethane"))
+
+        cracking(60.0, 10.0)
+            .withInput(FluidStack(Eln2ForgeFluids.KEROSENE.get(), 100))
+            .withInput(FluidStack(Eln2ForgeFluids.STEAM.get(), 5000))
+            .withOutput(FluidStack(Eln2ForgeFluids.PROPYLENE.get(), 4000))
+            .withOutput(FluidStack(Eln2ForgeFluids.ETHYLENE.get(), 3000))
+            .save(pWriter, resource("cracking/kerosene"))
+
+        cracking(40.0, 5.0, minTemperature = 750.0, maxTemperature = 830.0)
+            .withInput(FluidStack(Eln2ForgeFluids.DICHLOROETHANE.get(), 10))
+            .withOutput(FluidStack(Eln2ForgeFluids.VINYL_CHLORIDE.get(), 1000))
+            .withOutput(FluidStack(Eln2ForgeFluids.HYDROGEN_CHLORIDE.get(), 1000))
+            .save(pWriter, resource("cracking/dichloroethane"))
 
         reacting(500.0, 570.0, 25.0, 6.0)
             .withInput(FluidStack(Eln2ForgeFluids.CARBON_MONOXIDE.get(), 1000))
@@ -2656,6 +2742,97 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withInput(FluidStack(Eln2ForgeFluids.FORMALDEHYDE.get(), 5))
             .withOutput(ItemStack(Eln2Ingredients.PHENOLIC_RESIN.get(), 4))
             .save(pWriter, resource("reacting/phenolic_resin"))
+
+        reacting(330.0, 390.0, 30.0, 5.0)
+            .withInput(FluidStack(Eln2ForgeFluids.ETHYLENE.get(), 1000))
+            .withInput(FluidStack(Eln2ForgeFluids.CHLORINE.get(), 1000))
+            .withOutput(FluidStack(Eln2ForgeFluids.DICHLOROETHANE.get(), 10))
+            .save(pWriter, resource("reacting/dichloroethane"))
+
+        reacting(320.0, 350.0, 15.0, 6.0)
+            .withInput(FluidStack(Eln2ForgeFluids.VINYL_CHLORIDE.get(), 1000))
+            .withInput(FluidStack(Fluids.WATER, 10))
+            .withOutput(ItemStack(Eln2Ingredients.PVC.get(), 8))
+            .save(pWriter, resource("reacting/pvc"))
+
+        reacting(340.0, 370.0, 10.0, 15.0)
+            .withInput(FluidStack(Eln2ForgeFluids.SODIUM_HYDROXIDE_SOLUTION.get(), 100))
+            .withInput(Ingredient.of(Eln2ConventionTags.INGOT_NICKEL), 1)
+            .withAdditive(Ingredient.of(Eln2ConventionTags.INGOT_ALUMINIUM))
+            .withOutput(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 1500))
+            .withOutput(ItemStack(Eln2Ingredients.NICKEL_CATALYST.get(), 2))
+            .save(pWriter, resource("reacting/nickel_catalyst"))
+
+        reacting(330.0, 380.0, 20.0, 6.0)
+            .withInput(FluidStack(Eln2ForgeFluids.CYCLOHEXANE.get(), 10))
+            .withInput(FluidStack(Eln2ForgeFluids.NITRIC_ACID.get(), 20))
+            .withOutput(FluidStack(Eln2ForgeFluids.NITROGEN_DIOXIDE.get(), 2000))
+            .withOutput(ItemStack(Eln2Ingredients.ADIPIC_ACID.get(), 2))
+            .save(pWriter, resource("reacting/adipic_acid"))
+
+        reacting(420.0, 490.0, 20.0, 8.0)
+            .withInput(FluidStack(Eln2ForgeFluids.AMMONIA.get(), 2000))
+            .withInput(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 4000))
+            .withInput(Ingredient.of(Eln2Ingredients.ADIPIC_ACID.get()), 1)
+            .withCatalyst(Ingredient.of(Eln2Ingredients.NICKEL_CATALYST.get()))
+            .withOutput(FluidStack(Eln2ForgeFluids.HEXAMETHYLENEDIAMINE.get(), 10))
+            .save(pWriter, resource("reacting/hexamethylenediamine"))
+
+        reacting(520.0, 560.0, 5.0, 10.0)
+            .withInput(FluidStack(Eln2ForgeFluids.HEXAMETHYLENEDIAMINE.get(), 10))
+            .withInput(Ingredient.of(Eln2Ingredients.ADIPIC_ACID.get()), 1)
+            .withOutput(ItemStack(Eln2Ingredients.NYLON.get(), 4))
+            .save(pWriter, resource("reacting/nylon"))
+
+        reacting(360.0, 400.0, 30.0, 6.0)
+            .withInput(FluidStack(Eln2ForgeFluids.CUMENE.get(), 10))
+            .withInput(FluidStack(Eln2ForgeFluids.OXYGEN.get(), 1000))
+            .withOutput(FluidStack(Eln2ForgeFluids.PHENOL.get(), 10))
+            .withOutput(FluidStack(Eln2ForgeFluids.ACETONE.get(), 10))
+            .save(pWriter, resource("reacting/phenol_from_cumene"))
+
+        reacting(320.0, 350.0, 5.0, 8.0)
+            .withInput(FluidStack(Eln2ForgeFluids.PHENOL.get(), 20))
+            .withInput(FluidStack(Eln2ForgeFluids.ACETONE.get(), 10))
+            .withOutput(ItemStack(Eln2Ingredients.BISPHENOL_A.get(), 2))
+            .save(pWriter, resource("reacting/bisphenol_a"))
+
+        reacting(720.0, 800.0, 20.0, 5.0)
+            .withInput(FluidStack(Eln2ForgeFluids.PROPYLENE.get(), 1000))
+            .withInput(FluidStack(Eln2ForgeFluids.CHLORINE.get(), 1000))
+            .withOutput(FluidStack(Eln2ForgeFluids.ALLYL_CHLORIDE.get(), 10))
+            .withOutput(FluidStack(Eln2ForgeFluids.HYDROGEN_CHLORIDE.get(), 1000))
+            .save(pWriter, resource("reacting/allyl_chloride"))
+
+        reacting(280.0, 340.0, 10.0, 6.0)
+            .withInput(FluidStack(Eln2ForgeFluids.ALLYL_CHLORIDE.get(), 10))
+            .withInput(FluidStack(Eln2ForgeFluids.CHLORINE.get(), 1000))
+            .withAdditive(Ingredient.of(Eln2Ingredients.SODIUM_CARBONATE_DUST.get()))
+            .withOutput(FluidStack(Eln2ForgeFluids.EPICHLOROHYDRIN.get(), 10))
+            .withOutput(FluidStack(Eln2ForgeFluids.BRINE.get(), 10))
+            .save(pWriter, resource("reacting/epichlorohydrin"))
+
+        reacting(340.0, 380.0, 10.0, 8.0)
+            .withInput(FluidStack(Eln2ForgeFluids.EPICHLOROHYDRIN.get(), 10))
+            .withInput(FluidStack(Eln2ForgeFluids.SODIUM_HYDROXIDE_SOLUTION.get(), 10))
+            .withInput(Ingredient.of(Eln2Ingredients.BISPHENOL_A.get()), 1)
+            .withOutput(FluidStack(Eln2ForgeFluids.BRINE.get(), 10))
+            .withOutput(ItemStack(Eln2Ingredients.EPOXY_RESIN.get(), 4))
+            .save(pWriter, resource("reacting/epoxy_resin"))
+
+        reacting(550.0, 620.0, 10.0, 8.0)
+            .withInput(FluidStack(Eln2ForgeFluids.CHLOROMETHANE.get(), 2000))
+            .withInput(Ingredient.of(Eln2Ingredients.SILICON.get()), 1)
+            .withCatalyst(Ingredient.of(Eln2Ingredients.COPPER_DUST.get()))
+            .withOutput(FluidStack(Eln2ForgeFluids.DIMETHYLDICHLOROSILANE.get(), 10))
+            .save(pWriter, resource("reacting/dimethyldichlorosilane"))
+
+        reacting(310.0, 360.0, 10.0, 6.0)
+            .withInput(FluidStack(Eln2ForgeFluids.DIMETHYLDICHLOROSILANE.get(), 10))
+            .withInput(FluidStack(Fluids.WATER, 10))
+            .withOutput(FluidStack(Eln2ForgeFluids.HYDROGEN_CHLORIDE.get(), 2000))
+            .withOutput(ItemStack(Eln2Ingredients.SILICONE_RUBBER.get(), 4))
+            .save(pWriter, resource("reacting/silicone_rubber"))
 
         fun gasTreating(minTemperature: Double, maxTemperature: Double, duration: Double) =
             ReactingRecipe.Builder(Eln2Processing.GAS_TREATING_RECIPE)
@@ -3143,6 +3320,36 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withOutput(FluidStack(Eln2ForgeFluids.SILANE.get(), 500))
             .withOutput(FluidStack(Eln2ForgeFluids.SILICON_TETRACHLORIDE.get(), 15))
             .save(pWriter, resource("catalysis/silane"))
+
+        catalysis(750.0, 830.0, 6.0, Eln2Ingredients.PLATINUM_GAUZE.get())
+            .withInput(FluidStack(Eln2ForgeFluids.NAPHTHA.get(), 50))
+            .withOutput(FluidStack(Eln2ForgeFluids.BENZENE.get(), 40))
+            .withOutput(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 3000))
+            .save(pWriter, resource("catalysis/benzene"))
+
+        catalysis(850.0, 920.0, 8.0, Items.CHARCOAL)
+            .withInput(FluidStack(Eln2ForgeFluids.ACETYLENE.get(), 3000))
+            .withOutput(FluidStack(Eln2ForgeFluids.BENZENE.get(), 10))
+            .save(pWriter, resource("catalysis/benzene_from_acetylene"))
+
+        catalysis(450.0, 510.0, 4.0, Eln2Ingredients.NICKEL_CATALYST.get())
+            .withInput(FluidStack(Eln2ForgeFluids.BENZENE.get(), 10))
+            .withInput(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 3000))
+            .withOutput(FluidStack(Eln2ForgeFluids.CYCLOHEXANE.get(), 10))
+            .save(pWriter, resource("catalysis/cyclohexane"))
+
+        catalysis(470.0, 530.0, 4.0, Eln2Ingredients.ALUMINA.get())
+            .withInput(FluidStack(Eln2ForgeFluids.BENZENE.get(), 10))
+            .withInput(FluidStack(Eln2ForgeFluids.PROPYLENE.get(), 1000))
+            .withOutput(FluidStack(Eln2ForgeFluids.CUMENE.get(), 10))
+            .save(pWriter, resource("catalysis/cumene"))
+
+        catalysis(560.0, 640.0, 4.0, Eln2Ingredients.ALUMINA.get())
+            .withInput(FluidStack(Eln2ForgeFluids.METHANOL.get(), 10))
+            .withInput(FluidStack(Eln2ForgeFluids.HYDROGEN_CHLORIDE.get(), 1000))
+            .withOutput(FluidStack(Eln2ForgeFluids.CHLOROMETHANE.get(), 1000))
+            .withOutput(FluidStack(Eln2ForgeFluids.STEAM.get(), 1000))
+            .save(pWriter, resource("catalysis/chloromethane"))
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.STIRRED_REACTOR_BLOCK.item.get())
             .pattern("BSH")
@@ -3861,6 +4068,18 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_transistor", has(Eln2Ingredients.TRANSISTOR.get()))
             .save(pWriter, resource("crafting/solid_state_circuit"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.SOLID_STATE_CIRCUIT.get(), 2)
+            .pattern("TRT")
+            .pattern("TBT")
+            .pattern("CS ")
+            .define('T', Eln2Ingredients.TRANSISTOR.get())
+            .define('R', Eln2Ingredients.RESISTOR.get())
+            .define('B', Eln2Ingredients.EPOXY_CIRCUIT_BOARD.get())
+            .define('C', Eln2Ingredients.CAPACITOR.get())
+            .define('S', Eln2Ingredients.SOLDER.get())
+            .unlockedBy("has_epoxy_circuit_board", has(Eln2Ingredients.EPOXY_CIRCUIT_BOARD.get()))
+            .save(pWriter, resource("crafting/solid_state_circuit_from_epoxy_board"))
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.POWER_MODULE.get())
             .pattern("MCM")
             .pattern("DSD")
@@ -4358,6 +4577,22 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withDuration(1800)
             .unlockedBy("has_potassium_nitrate_dust", has(Eln2Ingredients.POTASSIUM_NITRATE_DUST.get()))
             .save(pWriter, resource("burning/potassium_nitrate_to_nitrogen_dioxide"))
+
+        CatalyzedSimpleProcessingRecipeBuilder(Eln2Processing.EXTRUDING_RECIPE)
+            .withInput(Ingredient.of(Items.GLASS))
+            .withCatalyst(Eln2Ingredients.PLATINUM_BUSHING.get())
+            .withOutput(Eln2Ingredients.GLASS_FIBER.get(), 4)
+            .withDuration(15.0)
+            .unlockedBy("has_platinum_bushing", has(Eln2Ingredients.PLATINUM_BUSHING.get()))
+            .save(pWriter, resource("extruding/glass_fiber"))
+
+        CatalyzedSimpleProcessingRecipeBuilder(Eln2Processing.EXTRUDING_RECIPE)
+            .withInput(Eln2Ingredients.NYLON.get())
+            .withCatalyst(Eln2Processing.EXTRUDER_WIRE_DIE.get())
+            .withOutput(Items.STRING, 6)
+            .withDuration(10.0)
+            .unlockedBy("has_nylon", has(Eln2Ingredients.NYLON.get()))
+            .save(pWriter, resource("extruding/nylon_to_string"))
 
         //#region Tungsten
 

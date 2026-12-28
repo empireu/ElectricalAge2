@@ -272,6 +272,8 @@
           "rows": [
             ["Petroleum gas", "Ethylene and hydrogen", "For polyethylene"],
             ["Naphtha", "Butadiene and methane", "For synthetic rubber"],
+            ["Kerosene", "Propylene and ethylene", "For [epoxy](epoxy_and_fiberglass)"],
+            ["Dichloroethane", "Vinyl chloride and hydrogen chloride", "For [PVC](pvc), at a lower temperature"],
             ["Methane", "Hydrogen and carbon monoxide", "Much cheaper than [electrolysis](electrolysis)"]
           ]
         },
@@ -285,7 +287,7 @@
         },
         {
           "type": "paragraph",
-          "text": "A [Stirred Reactor](stirred_reactor) makes polyethylene from ethylene and a little oxygen. Butadiene becomes synthetic rubber there, with rock salt dust as the catalyst."
+          "text": "A [Stirred Reactor](stirred_reactor) makes polyethylene from ethylene and a little oxygen. Butadiene becomes synthetic rubber there, with rock salt dust as the catalyst. The other plastics have [their own chapter](plastics_overview)."
         },
         {
           "type": "table",

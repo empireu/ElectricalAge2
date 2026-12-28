@@ -1,0 +1,23 @@
+{
+  "type": "eln2:reacting",
+  "duration": 5.0,
+  "inputFluids": [
+    {
+      "amount": 1000,
+      "fluid": "eln2:ethylene"
+    },
+    {
+      "amount": 1000,
+      "fluid": "eln2:chlorine"
+    }
+  ],
+  "maxTemperature": 390.0,
+  "minTemperature": 330.0,
+  "outputFluids": [
+    {
+      "amount": 10,
+      "fluid": "eln2:dichloroethane"
+    }
+  ],
+  "releasedHeat": 30000.0
+}

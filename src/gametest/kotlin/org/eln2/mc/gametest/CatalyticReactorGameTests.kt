@@ -244,6 +244,14 @@ object CatalyticReactorGameTests {
         listOf(Eln2ForgeFluids.CHLORINE.get() to 1000.0, Fluids.WATER to 10.0)
     )
 
+    @GameTest(template = ARENA, timeoutTicks = 300)
+    @JvmStatic
+    fun platinumTurnsNaphthaIntoBenzene(helper: GameTestHelper) = helper.checkReaction(
+        Eln2Ingredients.PLATINUM_GAUZE.get(), 790.0,
+        listOf(Eln2ForgeFluids.NAPHTHA.get() to 50),
+        listOf(Eln2ForgeFluids.BENZENE.get() to 40.0, Eln2ForgeFluids.HYDROGEN.get() to 3000.0)
+    )
+
     @GameTest(template = ARENA, timeoutTicks = 700)
     @JvmStatic
     fun catalyticReactorHeatsItself(helper: GameTestHelper) {

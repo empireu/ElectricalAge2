@@ -1,0 +1,27 @@
+{
+  "type": "eln2:reacting",
+  "catalyst": {
+    "item": "eln2:copper_dust"
+  },
+  "catalystUsedUp": false,
+  "duration": 8.0,
+  "inputCount": 1,
+  "inputFluids": [
+    {
+      "amount": 2000,
+      "fluid": "eln2:chloromethane"
+    }
+  ],
+  "inputItem": {
+    "item": "eln2:silicon"
+  },
+  "maxTemperature": 620.0,
+  "minTemperature": 550.0,
+  "outputFluids": [
+    {
+      "amount": 10,
+      "fluid": "eln2:dimethyldichlorosilane"
+    }
+  ],
+  "releasedHeat": 10000.0
+}

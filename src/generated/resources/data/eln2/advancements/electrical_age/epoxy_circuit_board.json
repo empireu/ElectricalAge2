@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/steam_cracker",
+  "criteria": {
+    "has_epoxy_circuit_board": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:epoxy_circuit_board"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.epoxy_circuit_board.description"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:epoxy_circuit_board"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.epoxy_circuit_board.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_epoxy_circuit_board"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

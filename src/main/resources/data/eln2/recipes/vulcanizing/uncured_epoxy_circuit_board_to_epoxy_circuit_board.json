@@ -1,0 +1,17 @@
+{
+    "type": "eln2:vulcanizing",
+    "ingredient": {
+        "item": "eln2:uncured_epoxy_circuit_board"
+    },
+    "result": {
+        "item": "eln2:epoxy_circuit_board",
+        "count": 1
+    },
+    "resultBurnt": {
+        "item": "minecraft:charcoal",
+        "count": 1
+    },
+    "duration": 10,
+    "minTemperature": 393.591,
+    "maxTemperature": 453.13
+}

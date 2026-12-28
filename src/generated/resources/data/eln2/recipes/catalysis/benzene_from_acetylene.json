@@ -1,0 +1,23 @@
+{
+  "type": "eln2:catalysis",
+  "catalyst": {
+    "item": "minecraft:charcoal"
+  },
+  "catalystUsedUp": false,
+  "duration": 8.0,
+  "inputFluids": [
+    {
+      "amount": 3000,
+      "fluid": "eln2:acetylene"
+    }
+  ],
+  "maxTemperature": 920.0,
+  "minTemperature": 850.0,
+  "outputFluids": [
+    {
+      "amount": 10,
+      "fluid": "eln2:benzene"
+    }
+  ],
+  "releasedHeat": 0.0
+}
