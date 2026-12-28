@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "eln2:superalloy_blade"
+    },
+    "S": {
+      "item": "eln2:steel_shaft"
+    }
+  },
+  "pattern": [
+    "BBB",
+    "BSB",
+    "BBB"
+  ],
+  "result": {
+    "item": "eln2:gas_turbine_wheel"
+  },
+  "show_notification": true
+}

@@ -113,6 +113,7 @@ import org.eln2.mc.common.content.processing.DiamondPressInventory
 import org.eln2.mc.common.content.processing.ArcFurnaceInventory
 import org.eln2.mc.common.content.processing.CrucibleFurnaceBlockEntity
 import org.eln2.mc.common.content.FlareStackBlockEntity
+import org.eln2.mc.common.content.GasTurbineBlockEntity
 import org.eln2.mc.common.content.GasWellheadBlockEntity
 import org.eln2.mc.common.content.PressureBoilerBlockEntity
 import org.eln2.mc.common.content.SteamTurbineBlockEntity
@@ -300,6 +301,38 @@ object ShowcaseScenes {
             engine.cell.kinetic.node.angularVelocity = 60.0
             flywheelNode.angularVelocity = -60.0
             flywheelNode.coulombFriction = 350.0
+        }
+
+        return@Scene null
+    }
+
+    private val GAS_TURBINE = Scene(
+        "gas_turbine",
+        listOf(
+            Shot("overview", Vec3(11.6, 3.6, 11.0), Vec3(7.2, 1.1, 6.2), 160),
+            Shot("inlet", Vec3(10.2, 2.4, 1.6), Vec3(8.5, 1.1, 5.0), 10),
+            Shot("flame", Vec3(10.4, 1.7, 5.2), Vec3(8.9, 1.2, 5.6), 5),
+            Shot("stack", Vec3(9.8, 3.6, 8.6), Vec3(8.5, 1.8, 6.4), 5),
+            Shot("exchanger", Vec3(6.9, 1.5, 9.6), Vec3(8.0, 0.4, 7.2), 5),
+            Shot("shaft", Vec3(9.6, 1.4, 10.0), Vec3(8.5, 0.7, 8.0), 5)
+        )
+    ) {
+        floor(14, 14)
+
+        bigBlock(8, 7, Eln2Petroleum.GAS_TURBINE_BLOCK_ITEM.get())
+        bigBlock(6, 7, Eln2SteamTurbine.PRESSURE_BOILER_BLOCK_ITEM.get())
+
+        val turbine = level.getBlockEntity(position(8, 0, 7)) as GasTurbineBlockEntity
+
+        turbine.tank.fill(FluidStack(Eln2ForgeFluids.KEROSENE.get(), 1000), IFluidHandler.FluidAction.EXECUTE)
+
+        part(8, 8, JOINT)
+
+        val flywheel = part(8, 9, Eln2Kinetic.IRON_FLYWHEEL_PART)
+
+        turbine.cell.graph.runSuspended {
+            turbine.cell.kinetic.node.angularVelocity = 120.0
+            flywheel.cellAs<FlywheelCell>().kinetic.node.angularVelocity = -120.0
         }
 
         return@Scene null
@@ -3241,6 +3274,7 @@ object ShowcaseScenes {
         FLARE_STACK,
         GAS_WELLHEAD,
         DIESEL_ENGINE,
+        GAS_TURBINE,
         ALTERNATOR,
         MINING_RIG,
         CENTRIFUGAL_PUMP,

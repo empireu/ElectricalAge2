@@ -2003,6 +2003,72 @@ def platinum_bushing():
     ], k="3c4046", D="8b9094", M="b4b9bb", L="dde0df", H="fbfcfa", o="6a2208", a="ff9a32", b="ffd98a", w="e4f4ee")
 
 
+@part_icon("superalloy_blade")
+def superalloy_blade():
+    return pixels([
+        "................",
+        ".........kkkk...",
+        "........kHHLMk..",
+        ".......kHHLLMk..",
+        ".......kHLoLMDk.",
+        "......kHLLLMMDk.",
+        "......kHLoLMDk..",
+        "......kHLLMMDk..",
+        ".....kHLoMMDk...",
+        ".....kHLLMMDk...",
+        ".....kHLLMDk....",
+        "..kkkkkkkkkkkk..",
+        "..kHLLMMMMMDDk..",
+        "...kkLMMMDDkk...",
+        "....kLMMMDDk....",
+        "....kkkkkkkk....",
+    ], k="2f333c", D="6b7280", M="949cab", L="b7bfcc", H="e6ebf2", o="4a4f5b")
+
+
+@part_icon("gas_turbine_wheel")
+def gas_turbine_wheel():
+    return pixels([
+        "......kkkk......",
+        "...kkkHkLkkkk...",
+        "..kHkHLkLLkHLk..",
+        "..kLHkLkLkHLMk..",
+        ".kkkLLkkkkLLkkk.",
+        ".kHHkkHHLLkkLLk.",
+        "kkkLkHoooLLkLkkk",
+        "kHLLkHoSsoLkLLMk",
+        "kLLMkLosgoMkLMMk",
+        "kkkMkLLoooMkMkkk",
+        ".kLLkkLMMMkkMMk.",
+        ".kkkLLkkkkMMkkk.",
+        "..kLLkMkMkLMDk..",
+        "..kLMkMLkMMkDk..",
+        "...kkkkMkMkkk...",
+        "......kkkk......",
+    ], k="2f333c", D="6b7280", M="949cab", L="b7bfcc", H="e6ebf2", o="7a5a34", S="f2f2ee", s="c2c4c6", g="8d9094")
+
+
+@part_icon("compressor_rotor")
+def compressor_rotor():
+    return pixels([
+        "................",
+        "...kk...........",
+        "..kHLk.kk.......",
+        "..kHLkkHLk.kk...",
+        "..kLLkkHLkkHLk..",
+        "..kLMkkLLkkLLk..",
+        "kkkLMkkLMkkLMkkk",
+        "kSsLMSsLMSsLMSsk",
+        "ksgLMsgLMsgLMsgk",
+        "kkkLMkkLMkkLMkkk",
+        "..kLMkkLMkkLMk..",
+        "..kMMkkMMkkMDk..",
+        "..kMDkkMDk.kk...",
+        "..kMDk.kk.......",
+        "...kk...........",
+        "................",
+    ], k="33363d", D="7c7f88", M="a3a6b0", L="c6c9d2", H="f0f1f6", S="b89a5a", s="94783e", g="6d5628")
+
+
 @part_icon("glass_fiber")
 def glass_fiber():
     return pixels([

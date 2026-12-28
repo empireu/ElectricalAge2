@@ -2,5 +2,6 @@
     "fluid": "eln2:petroleum_gas",
     "heatingValue": 26000000.0,
     "freeBurningTemperature": 1170.0,
-    "compressionIgnition": false
+    "compressionIgnition": false,
+    "turbineFuel": true
 }

@@ -24,6 +24,14 @@
             }
         ]
     },
+    "engine.gas_turbine": {
+        "sounds": [
+            {
+                "name": "eln2:gas_turbine/gas_turbine",
+                "stream": false
+            }
+        ]
+    },
     "engine.stirling": {
         "sounds": [
             {

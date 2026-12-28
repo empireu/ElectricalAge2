@@ -194,10 +194,22 @@ def coating_chamber():
     return np.tanh(inverter + hum + pump + motor + glow), 0.045
 
 
+def gas_turbine():
+    random = np.random.default_rng(1939)
+
+    # The blades pass so fast that each row sings, the jet behind them only rushes:
+    whine = 0.1 * tone(1180.0) * (1.0 + 0.15 * tone(1.67)) + 0.05 * tone(1770.0, 0.7) + 0.03 * tone(2954.0, 1.3)
+    gears = 0.08 * tone(410.0, 0.3) + 0.12 * tone(25.0) * tone(205.0, 0.9)
+    roar = 0.55 * looped_noise(random, 60, 700, -0.5) * (1.0 + 0.12 * tone(3.0, 0.5))
+    rush = 0.2 * looped_noise(random, 900, 5200, -0.45)
+    return np.tanh(whine + gears + roar + rush), 0.075
+
+
 def main():
     builds = (
         birkeland_eyde_furnace, air_separator, absorption_column, hydrogen_chloride_oven, rotary_kiln,
-        catalytic_reactor, acheson_furnace, hot_press, molten_salt_pot, vacuum_arc_furnace, coating_chamber
+        catalytic_reactor, acheson_furnace, hot_press, molten_salt_pot, vacuum_arc_furnace, coating_chamber,
+        gas_turbine
     )
 
     for build in builds:

@@ -2571,6 +2571,24 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_bronze_plate", has(Eln2Ingredients.BRONZE_PLATE.get()))
             .save(pWriter, resource("crafting/turbine_rotor"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.GAS_TURBINE_WHEEL.get())
+            .pattern("BBB")
+            .pattern("BSB")
+            .pattern("BBB")
+            .define('B', Eln2Ingredients.SUPERALLOY_BLADE.get())
+            .define('S', Eln2Ingredients.STEEL_SHAFT.get())
+            .unlockedBy("has_superalloy_blade", has(Eln2Ingredients.SUPERALLOY_BLADE.get()))
+            .save(pWriter, resource("crafting/gas_turbine_wheel"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.COMPRESSOR_ROTOR.get())
+            .pattern("PPP")
+            .pattern("PSP")
+            .pattern("PPP")
+            .define('P', taggedIngredient(Eln2Ingredients.TITANIUM_PLATE.get()))
+            .define('S', Eln2Ingredients.STEEL_SHAFT.get())
+            .unlockedBy("has_titanium_plate", has(Eln2Ingredients.TITANIUM_PLATE.get()))
+            .save(pWriter, resource("crafting/compressor_rotor"))
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.STEAM_INJECTOR.get())
             .pattern(" P ")
             .pattern("THT")
@@ -3217,6 +3235,13 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_vacuum_arc_furnace", has(Eln2Metallurgy.VACUUM_ARC_FURNACE_BLOCK_ITEM.get()))
             .save(pWriter, resource("vacuum_arc_remelting/superalloy_ingot"))
 
+        ReactingRecipe.Builder(Eln2Metallurgy.VACUUM_ARC_REMELTING_RECIPE)
+            .withConditions(absorbingHeat(1680.0, 1900.0, 4.0, 60.0))
+            .withInput(Ingredient.of(Eln2Ingredients.SUPERALLOY_INGOT.get()), 4)
+            .withOutput(ItemStack(Eln2Ingredients.SUPERALLOY_BLADE.get(), 8))
+            .unlockedBy("has_superalloy_ingot", has(Eln2Ingredients.SUPERALLOY_INGOT.get()))
+            .save(pWriter, resource("vacuum_arc_remelting/superalloy_blade"))
+
         hotPressing(
             Eln2Ingredients.SILICON_CARBIDE.get(), 4, Eln2Ingredients.SILICON_CARBIDE_PLATE.get(), 2100.0, 2300.0
         )
@@ -3771,6 +3796,18 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             Eln2Ingredients.STEAM_INJECTOR.get() to 1,
             Eln2Ingredients.CONDENSER_UNIT.get() to 2,
             Eln2Ingredients.TURBINE_CONTROLLER.get() to 1
+        )
+
+        welding(
+            Eln2Petroleum.GAS_TURBINE_BLOCK_ITEM.get(), 1, 90,
+            Eln2Ingredients.STEEL_FRAME.get() to 1,
+            Eln2Ingredients.COMPRESSOR_ROTOR.get() to 1,
+            Eln2Ingredients.GAS_TURBINE_WHEEL.get() to 1,
+            Eln2Ingredients.SUPERALLOY_INGOT.get() to 4,
+            Eln2Ingredients.BEARING_ASSEMBLY.get() to 2,
+            Eln2Ingredients.FUEL_INJECTOR.get() to 4,
+            Eln2Ingredients.PIPE_HEAT_EXCHANGE_ASSEMBLY.get() to 1,
+            Eln2Ingredients.CONTROL_UNIT.get() to 1
         )
 
         welding(

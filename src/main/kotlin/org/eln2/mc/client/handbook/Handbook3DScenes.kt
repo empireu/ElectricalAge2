@@ -359,6 +359,20 @@ object Handbook3DScenes {
             )
         },
 
+        "gas_turbine" to {
+            Handbook3DScene(
+                parts = listOf(
+                    partial({ FlwModels.GAS_TURBINE_BODY }, z = -1.0f),
+                    partial({ FlwModels.GAS_TURBINE_SHAFT }, z = -1.0f, animation = spinAroundZ(0.5, 0.5, 6.0)),
+                    partial({ FlwModels.GAS_TURBINE_ROTOR }, y = 0.625f, z = -1.0f, animation = spinAroundZ(0.5, 0.5, -9.0)),
+                    partial({ FlwModels.GAS_TURBINE_FLAME }, z = -1.0f, r = 0.5f, g = 0.66f, b = 0.95f)
+                ),
+                defaultYaw = -38.0f,
+                defaultPitch = 22.0f,
+                height = 154
+            )
+        },
+
         "steam_cracker" to {
             Handbook3DScene(
                 parts = listOf(

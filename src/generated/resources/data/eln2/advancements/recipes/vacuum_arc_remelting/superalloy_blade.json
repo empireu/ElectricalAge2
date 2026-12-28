@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_superalloy_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:superalloy_ingot"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "eln2:vacuum_arc_remelting/superalloy_blade"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_superalloy_ingot",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "eln2:vacuum_arc_remelting/superalloy_blade"
+    ]
+  },
+  "sends_telemetry_event": true
+}

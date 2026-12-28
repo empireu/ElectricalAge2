@@ -13,6 +13,7 @@ import org.eln2.mc.common.content.modules.Eln2Petroleum
 import org.eln2.mc.common.content.modules.Eln2SteamTurbine
 import org.eln2.mc.common.fluids.foundation.FluidTransformationManager
 import kotlin.math.PI
+import kotlin.math.max
 import kotlin.math.min
 
 object HandbookDiagrams {
@@ -338,6 +339,36 @@ object HandbookDiagrams {
                     PlotBand(
                         HandbookValues.rpm(engine.idleAngularVelocity),
                         HandbookValues.rpm(engine.governedAngularVelocity),
+                        "Runs here",
+                        GOOD_BAND_COLOR
+                    )
+                )
+            )
+        },
+
+        "gas_turbine_curve" to {
+            val turbine = Eln2Petroleum.GAS_TURBINE_OPTIONS
+
+            outputPlot(
+                title = "Gas turbine",
+                maxSpeed = HandbookValues.rpm(turbine.cutoffAngularVelocity) * 1.08,
+                maxPower = 330.0,
+                maxTorque = turbine.torque(turbine.ratedCycle),
+                torque = {
+                    if (it < !turbine.ignitionAngularVelocity) {
+                        0.0
+                    }
+                    else {
+                        max(0.0, turbine.torque(turbine.evaluateCycle(it, turbine.governorOpening(it))))
+                    }
+                },
+                markers = listOf(
+                    PlotMarker(HandbookValues.rpm(turbine.ignitionAngularVelocity), "Starts", Thermal.color)
+                ),
+                bands = listOf(
+                    PlotBand(
+                        HandbookValues.rpm(turbine.ratedAngularVelocity) * 0.75,
+                        HandbookValues.rpm(turbine.ratedAngularVelocity),
                         "Runs here",
                         GOOD_BAND_COLOR
                     )

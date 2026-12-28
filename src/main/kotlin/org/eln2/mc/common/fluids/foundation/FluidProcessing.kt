@@ -282,7 +282,8 @@ class FluidFuel(
     val fluid: Fluid,
     val liquidHeatingValue: Quantity<ForgeFluidEnergyDensity>,
     val freeBurningTemperature: Quantity<Temperature>,
-    val isCompressionIgnited: Boolean
+    val isCompressionIgnited: Boolean,
+    val isTurbineFuel: Boolean
 ) {
     val heatingValue: Quantity<ForgeFluidEnergyDensity>
         get() = liquidHeatingValue / PhysicalFluidManager.requireProperties(fluid).gasExpansionFactor
@@ -303,7 +304,8 @@ object FluidFuelManager : SimpleJsonResourceReloadListener(GsonBuilder().create(
                 fluid,
                 Quantity(json.getDouble("heatingValue") * PROPERTY_SCALAR, JOULE_PER_MILLIBUCKET),
                 Quantity(json.getDouble("freeBurningTemperature"), KELVIN),
-                json.getBool("compressionIgnition")
+                json.getBool("compressionIgnition"),
+                json.getBool("turbineFuel", fallback = false)
             )
 
             fuels.putUnique(fluid, fuel) {

@@ -1,0 +1,35 @@
+{
+  "parent": "eln2:electrical_age/diesel_engine",
+  "criteria": {
+    "gas_turbine_loaded": {
+      "conditions": {
+        "milestone": "gas_turbine_loaded"
+      },
+      "trigger": "eln2:milestone"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.gas_turbine.description"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:gas_turbine"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.gas_turbine.title"
+    }
+  },
+  "requirements": [
+    [
+      "gas_turbine_loaded"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  },
+  "sends_telemetry_event": true
+}

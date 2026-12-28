@@ -1,0 +1,17 @@
+{
+  "type": "eln2:vacuum_arc_remelting",
+  "duration": 60.0,
+  "inputCount": 4,
+  "inputFluids": [],
+  "inputItem": {
+    "item": "eln2:superalloy_ingot"
+  },
+  "maxTemperature": 1900.0,
+  "minTemperature": 1680.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 8,
+    "item": "eln2:superalloy_blade"
+  },
+  "releasedHeat": -4000000.0
+}

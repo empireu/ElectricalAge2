@@ -11,6 +11,7 @@ import org.ageseries.libage.data.Power
 import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.data.ScaleClassifier
 import org.ageseries.libage.data.Temperature
+import org.ageseries.libage.data.Torque
 import org.ageseries.libage.data.VOLT
 import org.ageseries.libage.data.WATT
 import org.ageseries.libage.data.WATT_HOUR
@@ -47,6 +48,11 @@ import kotlin.math.roundToInt
 
 object HandbookValues {
     private const val TICKS_PER_SECOND = 20.0
+    /**
+     * From the exhaust exchanger of the gas turbine through the heat port of the boiler into its tubes.
+     * */
+    private const val BOILER_PATH_CONDUCTANCE = 1500.0
+
     private const val SECONDS_PER_MINUTE = 60.0
     private const val MISSING_VALUE = "?"
 
@@ -218,6 +224,30 @@ object HandbookValues {
         },
         "diesel.breakdown_temperature" to { temperature(Eln2Petroleum.DIESEL_ENGINE_OPTIONS.breakdownTemperature) },
         "diesel.tank" to { volume(Eln2Petroleum.DIESEL_ENGINE_OPTIONS.tankCapacity.roundToInt()) },
+
+        "gas_turbine.power" to { short(rounded(Eln2Petroleum.GAS_TURBINE_OPTIONS.ratedPower, 1000.0)) },
+        "gas_turbine.efficiency" to {
+            val options = Eln2Petroleum.GAS_TURBINE_OPTIONS
+            percent(options.ratedCycle.netPower / options.ratedCycle.combustorPower * options.combustionEfficiency)
+        },
+        "gas_turbine.ignition_speed" to { speed(Eln2Petroleum.GAS_TURBINE_OPTIONS.ignitionAngularVelocity) },
+        "gas_turbine.starting_torque" to {
+            val options = Eln2Petroleum.GAS_TURBINE_OPTIONS
+            val cycle = options.evaluateCycle(!options.ignitionAngularVelocity, 0.0)
+            short(rounded(Quantity<Torque>(-options.torque(cycle)), 10.0))
+        },
+        "gas_turbine.rated_speed" to { speed(Eln2Petroleum.GAS_TURBINE_OPTIONS.ratedAngularVelocity) },
+        "gas_turbine.breakdown_speed" to { speed(Eln2Petroleum.GAS_TURBINE_OPTIONS.breakdownAngularVelocity) },
+        "gas_turbine.exhaust_temperature" to {
+            temperature(Quantity(Eln2Petroleum.GAS_TURBINE_OPTIONS.ratedCycle.exhaust, KELVIN))
+        },
+        "gas_turbine.exhaust_heat" to {
+            val options = Eln2Petroleum.GAS_TURBINE_OPTIONS
+            val boilerTemperature = Eln2SteamTurbine.PRESSURE_BOILER_OPTIONS.safetyValveTemperature
+            val heat = options.heatIntoBoiler(options.ratedCycle, !boilerTemperature, BOILER_PATH_CONDUCTANCE)
+            short(rounded(heat, 10000.0))
+        },
+        "gas_turbine.tank" to { volume(Eln2Petroleum.GAS_TURBINE_OPTIONS.tankCapacity.roundToInt()) },
 
         "cracker.tank" to { volume(Eln2Processing.STEAM_CRACKER_OPTIONS.tankCapacity.roundToInt()) },
         "cracker.breakdown_temperature" to { temperature(Eln2Processing.STEAM_CRACKER_OPTIONS.breakdownTemperature) },
@@ -444,6 +474,9 @@ object HandbookValues {
     }
 
     private inline fun <reified T> short(quantity: Quantity<T>) = quantity.classify().replace(TRAILING_ZERO, "")
+
+    private fun <T> rounded(quantity: Quantity<T>, step: Double) =
+        Quantity<T>((!quantity / step).roundToInt() * step)
 
     fun rpm(quantity: Quantity<AngularVelocity>) = !quantity * SECONDS_PER_MINUTE / (2.0 * PI)
 

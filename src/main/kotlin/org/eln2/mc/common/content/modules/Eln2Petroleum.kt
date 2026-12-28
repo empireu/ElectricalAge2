@@ -221,6 +221,73 @@ object Eln2Petroleum : ContentModule() {
 
     //#endregion
 
+    //#region Gas Turbine
+
+    val GAS_TURBINE_SOUND = soundEventVariableRange("engine.gas_turbine")
+
+    val GAS_TURBINE_OPTIONS = GasTurbineOptions(
+        node = FrictionNodeDescription(
+            Quantity(20.0, KILOGRAM_METER2),
+            NodeFrictionDescription(
+                0.05,
+                Quantity(8.0, NEWTON_METER),
+                Quantity(12.0, NEWTON_METER)
+            )
+        ),
+        maxShaftTorque = Quantity(8000.0, NEWTON_METER),
+        breakdownAngularVelocity = Quantity(40.0, REVOLUTION_PER_SECOND),
+        cycle = BraytonCycleOptions(
+            massFlow = 1.2,
+            pressureRatio = 10.0,
+            compressorEfficiency = 0.84,
+            turbineEfficiency = 0.88,
+            partSpeedLoss = 0.4,
+            ambientTemperature = Quantity(15.0, CELSIUS),
+            maxInletTemperature = Quantity(1350.0, KELVIN),
+            maxExhaustTemperature = Quantity(850.0, KELVIN)
+        ),
+        ignitionAngularVelocity = Quantity(31.0, RADIAN_PER_SECOND),
+        ratedAngularVelocity = Quantity(157.08, RADIAN_PER_SECOND),
+        cutoffAngularVelocity = Quantity(168.0, RADIAN_PER_SECOND),
+        combustionEfficiency = 0.98,
+        exchangerEffectiveness = 0.8,
+        breakdownTemperature = Quantity(1000.0, KELVIN),
+        thermalDefinition = ThermalMassDefinition(
+            ChemicalElement.Iron.asMaterial.copy(thermalConductivity = Quantity(3000.0, WATT_PER_METER_KELVIN)),
+            mass = Quantity(40.0, KILOGRAM)
+        ),
+        leakage = ConnectionParameters(conductance = Quantity(20.0, WATT_PER_KELVIN)),
+        tankCapacity = 1000.0
+    )
+
+    val GAS_TURBINE_CELL = cellMemoize("gas_turbine") {
+        val shaftMap = monopolarMapPlanar(Base6Direction3d.Back)
+        val exhaustMap = monopolarMapPlanar(Base6Direction3d.Left)
+        val throttleMap = monopolarMapPlanar(Base6Direction3d.Right)
+
+        CellFactory {
+            GasTurbineCell(it, shaftMap, exhaustMap, throttleMap, GAS_TURBINE_OPTIONS)
+        }
+    }
+
+    val GAS_TURBINE_BLOCK = blockOnly("gas_turbine", ::GasTurbineBlock).withSelfDrop()
+
+    val GAS_TURBINE_BLOCK_ENTITY = blockEntityOnly("gas_turbine", GAS_TURBINE_BLOCK, ::GasTurbineBlockEntity)
+
+    val GAS_TURBINE_DELEGATE_MAP = defineDelegateMap("gas_turbine") {
+        delegate(0, 1, 0, AABB(0.2, 0.0, 0.2, 0.8, 0.55, 0.8))
+        delegate(0, 0, -1, AABB(0.1, 0.0, 0.0, 0.9, 1.0, 1.0))
+        delegate(0, 1, -1)
+        principal(0, 0, -2, MACHINE_PORT_BLOCK)
+        delegate(0, 1, -2, AABB(0.05, 0.0, 0.0, 0.95, 0.6, 1.0))
+    }
+
+    val GAS_TURBINE_BLOCK_ITEM = blockItemOnly("gas_turbine") {
+        BigBlockItem(GAS_TURBINE_DELEGATE_MAP.value, GAS_TURBINE_BLOCK.get())
+    }
+
+    //#endregion
+
     //#region Gas Wellhead
 
     val GAS_WELLHEAD_OPTIONS = GasWellheadOptions(
@@ -315,6 +382,11 @@ object Eln2Petroleum : ContentModule() {
             DIESEL_ENGINE_BLOCK_ENTITY.get(),
             SimpleBlockEntityVisualizer(::DieselEngineBlockEntityVisual) { true }
         )
+
+        VisualizerRegistry.setVisualizer(
+            GAS_TURBINE_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::GasTurbineBlockEntityVisual) { true }
+        )
     }
 
     override fun registerBlockEntityRenderers(event: EntityRenderersEvent.RegisterRenderers) {
@@ -322,5 +394,6 @@ object Eln2Petroleum : ContentModule() {
         event.registerBlockEntityRenderer(FLARE_STACK_BLOCK_ENTITY.get(), DummyBlockEntityRendererProvider())
         event.registerBlockEntityRenderer(GAS_WELLHEAD_BLOCK_ENTITY.get(), DummyBlockEntityRendererProvider())
         event.registerBlockEntityRenderer(DIESEL_ENGINE_BLOCK_ENTITY.get(), DummyBlockEntityRendererProvider())
+        event.registerBlockEntityRenderer(GAS_TURBINE_BLOCK_ENTITY.get(), DummyBlockEntityRendererProvider())
     }
 }

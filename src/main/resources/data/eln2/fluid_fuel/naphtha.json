@@ -2,5 +2,6 @@
     "fluid": "eln2:naphtha",
     "heatingValue": 30800000.0,
     "freeBurningTemperature": 1250.0,
-    "compressionIgnition": false
+    "compressionIgnition": false,
+    "turbineFuel": true
 }

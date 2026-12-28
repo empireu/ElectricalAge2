@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": {
+      "tag": "forge:plates/titanium"
+    },
+    "S": {
+      "item": "eln2:steel_shaft"
+    }
+  },
+  "pattern": [
+    "PPP",
+    "PSP",
+    "PPP"
+  ],
+  "result": {
+    "item": "eln2:compressor_rotor"
+  },
+  "show_notification": true
+}

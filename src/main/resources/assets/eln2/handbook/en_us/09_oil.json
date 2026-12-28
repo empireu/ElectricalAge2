@@ -239,7 +239,102 @@
         },
         {
           "type": "related",
-          "pages": ["fractionating_column", "motors_and_alternator", "cooling_and_radiators", "vehicle_operation"]
+          "pages": ["fractionating_column", "motors_and_alternator", "cooling_and_radiators", "vehicle_operation", "gas_turbine"]
+        }
+      ]
+    },
+    {
+      "id": "gas_turbine",
+      "title": "Gas Turbine",
+      "summary": "The strongest engine for a shaft, which burns clean fuels and heats a boiler with its exhaust.",
+      "icon": "gas_turbine",
+      "items": ["gas_turbine", "superalloy_blade", "gas_turbine_wheel", "compressor_rotor"],
+      "keywords": [
+        "gas",
+        "turbine",
+        "jet",
+        "engine",
+        "kerosene",
+        "methane",
+        "combined",
+        "cycle",
+        "exhaust",
+        "boiler",
+        "starter",
+        "superalloy",
+        "blade"
+      ],
+      "blocks": [
+        {
+          "type": "model",
+          "id": "gas_turbine",
+          "caption": "The compressor takes in air at the back. The shaft is at the front."
+        },
+        {
+          "type": "ports",
+          "machine": "gas_turbine",
+          "ports": [
+            { "sides": ["front"], "kind": "shaft", "text": "Shaft" },
+            { "sides": ["left"], "kind": "heat", "text": "Exhaust heat, for a boiler" },
+            { "sides": ["right"], "kind": "signal", "text": "Fuel. Fully open without a signal" },
+            { "sides": ["back"], "kind": "fluid", "text": "Fuel" }
+          ]
+        },
+        {
+          "type": "steps",
+          "title": "Start it",
+          "items": [
+            "Give it a clean fuel: methane, petroleum gas, fuel gas, propane, butane, ethylene, carbon monoxide, naphtha, kerosene or diesel. Crude and heavy oils would coat the blades.",
+            "Turn its shaft faster than {gas_turbine.ignition_speed} with a [motor](motors_and_alternator) or an engine. The compressor resists with {gas_turbine.starting_torque} there, so a hand crank is too weak.",
+            "Keep turning it until it takes over. It speeds up slowly at first, and then stays near {gas_turbine.rated_speed}."
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "caution",
+          "title": "Let it go",
+          "text": "Disconnect the motor when the turbine runs, or it becomes a generator and holds it back. Without fuel the compressor brakes the shaft hard, and a [clutch](joints_and_gearboxes) keeps it from stalling everything else."
+        },
+        {
+          "type": "plot",
+          "id": "gas_turbine_curve",
+          "caption": "It is weak at low speed, because little air flows through it. Load it only when it runs fast."
+        },
+        {
+          "type": "table",
+          "title": "Ratings",
+          "rows": [
+            ["Power", "{gas_turbine.power}", "At {gas_turbine.rated_speed}"],
+            ["Efficiency", "{gas_turbine.efficiency}", "At full power"],
+            ["Exhaust", "{gas_turbine.exhaust_temperature}", "At full power"],
+            ["Breaks at", "{gas_turbine.breakdown_speed}"],
+            ["Tank", "{gas_turbine.tank}"]
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Use the exhaust"
+        },
+        {
+          "type": "paragraph",
+          "text": "Two thirds of the heat leave through the stack. Put a [Pressure Boiler](pressure_boiler) at the left side, and it takes up to {gas_turbine.exhaust_heat} out of the exhaust. Its steam runs a second turbine, without more fuel."
+        },
+        {
+          "type": "subheading",
+          "text": "Blades"
+        },
+        {
+          "type": "paragraph",
+          "text": "Steel would melt behind the flame. A [Vacuum Arc Furnace](vacuum_arc_furnace) casts [superalloy](superalloys_and_carbide) into blades, and eight of them on a steel shaft make the turbine wheel. The compressor stays cooler, and gets light blades of titanium."
+        },
+        {
+          "type": "items",
+          "title": "Parts",
+          "items": ["superalloy_blade", "gas_turbine_wheel", "compressor_rotor", "gas_turbine"]
+        },
+        {
+          "type": "related",
+          "pages": ["diesel_engine", "motors_and_alternator", "pressure_boiler", "superalloys_and_carbide"]
         }
       ]
     },

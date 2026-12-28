@@ -575,6 +575,9 @@ object Eln2Ingredients : ContentModule() {
 
     val CRUDE_SUPERALLOY_INGOT = INGOTS.register("crude_superalloy_ingot", MyColor(128, 122, 116))
     val SUPERALLOY_INGOT = INGOTS.register("superalloy_ingot", MyColor(172, 178, 190))
+    val SUPERALLOY_BLADE = itemDefault("superalloy_blade")
+    val GAS_TURBINE_WHEEL = itemDefault("gas_turbine_wheel")
+    val COMPRESSOR_ROTOR = itemDefault("compressor_rotor")
     val CARBIDE_BLEND = DUSTS.build("carbide_blend", MyColor(94, 98, 112))
     val CEMENTED_CARBIDE = itemDefault("cemented_carbide")
 

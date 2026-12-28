@@ -18,6 +18,7 @@ import org.eln2.mc.MODID
 import org.eln2.mc.common.content.DieselEngineBlockEntity
 import org.eln2.mc.common.content.DieselEngineCell
 import org.eln2.mc.common.content.FlywheelCell
+import org.eln2.mc.common.content.FuelEngineStatus
 import org.eln2.mc.common.content.MultiJointCell
 import org.eln2.mc.common.content.SignalReferenceCell
 import org.eln2.mc.common.content.ThermalWireCell
@@ -134,7 +135,7 @@ object DieselEngineGameTests {
                     "Without a load the engine turns at $speed rad/s"
                 }
 
-                checkThat(engine.cell.status == DieselEngineCell.Status.Running) {
+                checkThat(engine.cell.status == FuelEngineStatus.Running) {
                     "The status is ${engine.cell.status}"
                 }
             }
@@ -170,7 +171,7 @@ object DieselEngineGameTests {
             .thenExecuteAfter(100) {
                 checkClose(0.0, engine.read { it.kinetic.node.angularVelocity }, 0.1, "Speed without fuel")
 
-                checkThat(engine.cell.status == DieselEngineCell.Status.NoFuel) {
+                checkThat(engine.cell.status == FuelEngineStatus.NoFuel) {
                     "The status is ${engine.cell.status}"
                 }
             }
@@ -262,7 +263,7 @@ object DieselEngineGameTests {
             .thenExecuteAfter(200) {
                 checkClose(0.0, engine.read { it.kinetic.node.angularVelocity }, 0.1, "Speed when overloaded")
 
-                checkThat(engine.cell.status == DieselEngineCell.Status.TurningTooSlow) {
+                checkThat(engine.cell.status == FuelEngineStatus.TurningTooSlow) {
                     "The status is ${engine.cell.status}"
                 }
             }
@@ -281,11 +282,11 @@ object DieselEngineGameTests {
 
         helper.startSequence()
             .thenExecuteAfter(20) {
-                checkThat(engine.cell.status == DieselEngineCell.Status.Overheated) {
+                checkThat(engine.cell.status == FuelEngineStatus.Overheated) {
                     "The status is ${engine.cell.status}"
                 }
 
-                checkClose(0.0, engine.read { it.combustionTorque }, 1e-9, "Torque of the hot engine")
+                checkClose(0.0, engine.read { it.engineTorque }, 1e-9, "Torque of the hot engine")
                 helper.assertBlockPresent(Eln2Petroleum.DIESEL_ENGINE_BLOCK.get(), POSITION)
             }
             .thenSucceed()
@@ -355,7 +356,7 @@ object DieselEngineGameTests {
 
         helper.startSequence()
             .thenExecuteAfter(10) {
-                checkThat(engine.cell.status == DieselEngineCell.Status.ThrottleClosed) {
+                checkThat(engine.cell.status == FuelEngineStatus.ThrottleClosed) {
                     "With a signal of 0 V the status is ${engine.cell.status}"
                 }
 

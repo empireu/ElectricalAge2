@@ -2,5 +2,6 @@
     "fluid": "eln2:atmospheric_residue",
     "heatingValue": 39500000.0,
     "freeBurningTemperature": 1370.0,
-    "compressionIgnition": false
+    "compressionIgnition": false,
+    "turbineFuel": false
 }

@@ -4,69 +4,41 @@ package org.eln2.mc.common.content
 
 import dev.engine_room.flywheel.api.visualization.VisualizationContext
 import dev.engine_room.flywheel.lib.instance.TransformedInstance
-import net.minecraft.ChatFormatting
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.particles.ParticleTypes
-import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.FriendlyByteBuf
-import net.minecraft.network.chat.Component
-import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.TooltipFlag
-import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
-import net.minecraft.world.level.block.entity.BlockEntity
-import net.minecraft.world.level.block.entity.BlockEntityTicker
-import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
-import net.minecraft.world.phys.Vec3
-import net.minecraftforge.common.capabilities.Capability
-import net.minecraftforge.common.capabilities.ForgeCapabilities
-import net.minecraftforge.common.util.LazyOptional
-import net.minecraftforge.fluids.capability.IFluidHandler
 import org.ageseries.libage.data.*
 import org.ageseries.libage.mathematics.approxEq
 import org.ageseries.libage.mathematics.lerp
 import org.ageseries.libage.mathematics.smoothstep
 import org.ageseries.libage.sim.ConnectionParameters
 import org.ageseries.libage.sim.ThermalMassDefinition
-import org.ageseries.libage.sim.electrical.ElectricalComponentSet
-import org.ageseries.libage.sim.electrical.ElectricalConnectivityMap
-import org.ageseries.libage.sim.electrical.Resistor
 import org.eln2.mc.*
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.AnimatedBigBlockEntityVisual
-import org.eln2.mc.client.render.foundation.BasicKineticPart
 import org.eln2.mc.client.render.foundation.InterpolatedRotation
 import org.eln2.mc.common.blocks.foundation.*
 import org.eln2.mc.common.cells.foundation.*
 import org.eln2.mc.common.content.modules.Eln2Petroleum
-import org.eln2.mc.common.fluids.foundation.FillOnlyFluidHandler
-import org.eln2.mc.common.fluids.foundation.FluidFuelManager
-import org.eln2.mc.common.fluids.foundation.SingleFractionalFluidTank
-import org.eln2.mc.common.network.serverToClient.BulkPacketHandlerBlockEntity
+import org.eln2.mc.common.fluids.foundation.FluidFuel
 import org.eln2.mc.common.network.serverToClient.ClientSidePacketHandlerBuilder
 import org.eln2.mc.common.network.serverToClient.sendBulkPacket
-import org.eln2.mc.common.sounds.foundation.SimpleLoopingBlockEntitySoundInstance
 import org.eln2.mc.common.sounds.foundation.SoundInfo
-import org.eln2.mc.common.sounds.foundation.SoundInstanceTickEvent
-import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.integration.ComponentDisplayList
-import org.eln2.mc.mathematics.Base6Direction3d
-import org.eln2.mc.mathematics.Base6Direction3dMask
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.max
-import kotlin.math.min
-import kotlin.math.sign
 import kotlin.math.sin
 
 //#region Options
 
 data class DieselEngineOptions(
-    val node: FrictionNodeDescription,
-    val maxShaftTorque: Quantity<Torque>,
-    val breakdownAngularVelocity: Quantity<AngularVelocity>,
+    override val node: FrictionNodeDescription,
+    override val maxShaftTorque: Quantity<Torque>,
+    override val breakdownAngularVelocity: Quantity<AngularVelocity>,
     val peakTorque: Quantity<Torque>,
     val peakTorqueAngularVelocity: Quantity<AngularVelocity>,
     val torqueFalloff: Double,
@@ -79,12 +51,12 @@ data class DieselEngineOptions(
     val coolantHeatFraction: Double,
     val regulatorOpenTemperature: Quantity<Temperature>,
     val regulatorClosedTemperature: Quantity<Temperature>,
-    val breakdownTemperature: Quantity<Temperature>,
-    val thermalDefinition: ThermalMassDefinition,
-    val leakage: ConnectionParameters,
-    val tankCapacity: Double
-) {
-    val fuelReserve = Quantity(
+    override val breakdownTemperature: Quantity<Temperature>,
+    override val thermalDefinition: ThermalMassDefinition,
+    override val leakage: ConnectionParameters,
+    override val tankCapacity: Double
+) : FuelEngineOptions {
+    override val fuelReserve = Quantity<Energy>(
         !peakTorque * !cutoffAngularVelocity / combustionEfficiency * FUEL_RESERVE_DURATION,
         JOULE
     )
@@ -118,9 +90,6 @@ data class DieselEngineOptions(
     fun regulatorOpening(temperature: Double) =
         fallingRamp(temperature, !regulatorOpenTemperature, !regulatorClosedTemperature)
 
-    private fun fallingRamp(value: Double, start: Double, end: Double) =
-        1.0 - ((value - start) / (end - start)).coerceIn(0.0, 1.0)
-
     companion object {
         private const val FUEL_RESERVE_DURATION = 0.2
     }
@@ -130,145 +99,48 @@ data class DieselEngineOptions(
 
 //#region Cell
 
-class DieselEngineThrottleObject(cell: DieselEngineCell) : ElectricalObject<DieselEngineCell>(cell) {
-    val signalResistor = Resistor().also { it.resistance = SIGNAL_COMPARE_RESISTANCE }
-
-    val throttle: Double
-        get() = if (connections.isEmpty()) {
-            1.0
-        }
-        else {
-            (signalResistor.potential / MAX_SIGNAL).coerceIn(0.0, 1.0)
-        }
-
-    override fun offerPolar(remote: ElectricalObject<*>) = signalResistor.positive
-
-    override fun addComponents(circuit: ElectricalComponentSet) {
-        circuit.add(signalResistor)
-    }
-
-    override fun build(map: ElectricalConnectivityMap) {
-        super.build(map)
-        map.ground(signalResistor.negative)
-    }
-}
-
 class DieselEngineCell(
     ci: CellCreateInfo,
-    override val kineticMap: MonopoleMap,
-    override val thermalMap: MonopoleMap,
-    val throttleMap: MonopoleMap,
+    kineticMap: MonopoleMap,
+    thermalMap: MonopoleMap,
+    throttleMap: MonopoleMap,
     val options: DieselEngineOptions
-) : Cell(ci),
-    SidedKineticMonoMapped<DieselEngineCell>,
-    SidedThermalMonoMapped<DieselEngineCell>,
-    SidedElectrical<DieselEngineCell>
-{
-    enum class Status(val translationKey: String) {
-        Running("running"),
-        TurningTooSlow("turning_too_slow"),
-        NoFuel("no_fuel"),
-        ThrottleClosed("throttle_closed"),
-        Overheated("overheated");
-    }
-
-    override val kineticSize: KineticSize
-        get() = KineticSize.Standard
-
-    override val thermalSize: ThermalSize
-        get() = ThermalSize.Any
-
-    @SimObject
-    val kinetic = ShaftEndObject(this, options.node, options.maxShaftTorque)
-
-    @SimObject
-    val thermal = ThermalWireObject(this, options.thermalDefinition(), options.leakage)
-
-    @SimObject
-    val electrical = DieselEngineThrottleObject(this)
-
-    @Behavior
-    val kineticBreakdown = KineticBreakdownBehavior.create(options.breakdownAngularVelocity, this) {
-        kinetic.node.angularVelocity
-    }
-
-    @Behavior
-    val stress = KineticStressBehavior.create(options.maxShaftTorque, this) {
-        kinetic.node.extension.impulse / kinetic.node.simulation.dt
-    }
-
-    @Behavior
-    val thermalBreakdown = ThermalBreakdownBehavior.create(options.breakdownTemperature, this) {
-        thermal.thermalBody.temperature
-    }
-
-    var status = Status.TurningTooSlow
-        private set
-
-    var fuelEnergy = Quantity<Energy>(0.0)
-        private set
-
-    var combustionTorque = 0.0
-        private set
-
-    var fuelPower = Quantity<Power>(0.0)
-        private set
-
-    var fuelConsumption = 0.0
-        private set
-
+) : FuelEngineCell(ci, kineticMap, thermalMap, throttleMap, options) {
     private val runningMilestone = SustainedMilestone(this, Milestone.DieselEngineRunning, RUNNING_MILESTONE_TIME)
     private val loadedMilestone = SustainedMilestone(this, Milestone.DieselEngineLoaded, LOADED_MILESTONE_TIME)
-    private var fuelHeatingValue = 0.0
-    private var speedBeforeStep = 0.0
 
     val combustionState: DieselCombustionState
         get() {
             val speed = abs(kinetic.node.angularVelocity)
 
-            if (combustionTorque.approxEq(0.0)) {
+            if (engineTorque.approxEq(0.0)) {
                 return DieselCombustionState.STOPPED
             }
 
-            val load = (abs(combustionTorque) / !options.peakTorque).coerceIn(0.0, 1.0)
+            val load = (abs(engineTorque) / !options.peakTorque).coerceIn(0.0, 1.0)
             val soot = load * (1.0 - options.combustionQuality(speed))
 
             return DieselCombustionState(load, soot)
         }
 
     @Replicator
-    fun replicator(target: DieselEngineBlockEntity) = DieselEngineReplicator(this, target)
-
-    override fun getElectricalSizeOnSide(side: Base6Direction3d, targetCell: Cell) =
-        if (throttleMap.evaluates(this, targetCell)) {
-            ElectricalSize.Signal
-        }
-        else {
-            null
-        }
-
-    override fun subscribe(subscribers: SubscriberCollection<SimulationPhase>) {
-        subscribers.addPre(this::simulationPre)
-        subscribers.addPost(this::simulationPost)
-    }
-
-    override fun subscribeServerThread(subscribers: SubscriberCollection<ServerPhase>) {
-        subscribers.addStart(this::serverStart)
-    }
+    fun replicator(target: DieselEngineBlockEntity) = FuelEngineReplicator(
+        this, target, DieselCombustionState.STOPPED, ::combustionState, DieselCombustionState::approxEq, target::sendCombustion
+    )
 
     private fun evaluateFuelRack(speed: Double): Double {
         val throttle = electrical.throttle
         val regulator = options.regulatorOpening(!thermal.thermalBody.temperature)
 
         status = when {
-            fuelEnergy <= Quantity(0.0) -> Status.NoFuel
-            throttle.approxEq(0.0, THROTTLE_EPSILON) -> Status.ThrottleClosed
-            regulator.approxEq(0.0) -> Status.Overheated
-            speed < !options.ignitionAngularVelocity -> Status.TurningTooSlow
-            else -> Status.Running
+            fuelEnergy <= Quantity(0.0) -> FuelEngineStatus.NoFuel
+            throttle.approxEq(0.0, THROTTLE_EPSILON) -> FuelEngineStatus.ThrottleClosed
+            regulator.approxEq(0.0) -> FuelEngineStatus.Overheated
+            speed < !options.ignitionAngularVelocity -> FuelEngineStatus.TurningTooSlow
+            else -> FuelEngineStatus.Running
         }
 
-        return if (status == Status.Running) {
+        return if (status == FuelEngineStatus.Running) {
             throttle * regulator * options.governorOpening(speed)
         }
         else {
@@ -276,117 +148,18 @@ class DieselEngineCell(
         }
     }
 
-    private fun simulationPre(dt: Double, phase: SimulationPhase) {
-        speedBeforeStep = kinetic.node.angularVelocity
+    override fun evaluateTorque(speed: Double) = evaluateFuelRack(speed) * options.fullTorque(speed)
 
-        val speed = abs(speedBeforeStep)
+    override fun evaluateFuelHeat(work: Double, dt: Double) = max(0.0, work) / options.combustionEfficiency
 
-        combustionTorque = evaluateFuelRack(speed) * options.fullTorque(speed) * sign(speedBeforeStep)
-        kinetic.node.externalTorque += combustionTorque
-    }
+    override fun evaluateWasteHeat(fuelHeat: Double, dt: Double) = fuelHeat * options.coolantHeatFraction
 
-    private fun simulationPost(dt: Double, phase: SimulationPhase) {
-        val angularVelocity = kinetic.node.angularVelocity
-        val work = max(0.0, combustionTorque * 0.5 * (speedBeforeStep + angularVelocity) * dt)
-        val heatReleased = min(work / options.combustionEfficiency, !fuelEnergy)
-
-        fuelEnergy -= Quantity(heatReleased, JOULE)
-        fuelPower = Quantity(heatReleased / dt, WATT)
-
-        thermal.thermalBody.energy += Quantity(
-            heatReleased * options.coolantHeatFraction + kinetic.node.deltaHeatFromFriction,
-            JOULE
-        )
-
-        if (!angularVelocity.approxEq(0.0)) {
-            setChanged()
-        }
-    }
-
-    @OnServerThread
-    private fun serverStart(dt: Double, phase: ServerPhase) {
-        runningMilestone.update(dt, status == Status.Running)
+    override fun serverTick(dt: Double) {
+        runningMilestone.update(dt, status == FuelEngineStatus.Running)
         loadedMilestone.update(dt, !fuelPower * options.combustionEfficiency > LOADED_MILESTONE_POWER)
-
-        val tank = (container as? DieselEngineBlockEntity)?.tank
-            ?: return
-
-        val fuel = FluidFuelManager.getFuel(tank.fluid)
-
-        if (fuel != null) {
-            fuelHeatingValue = !fuel.heatingValue
-        }
-
-        fuelConsumption = if (fuelHeatingValue > 0.0) {
-            !fuelPower / fuelHeatingValue
-        }
-        else {
-            0.0
-        }
-
-        if (fuel == null || fuelEnergy >= options.fuelReserve) {
-            return
-        }
-
-        val amount = tank.drainFractional(
-            (!options.fuelReserve - !fuelEnergy) / !fuel.heatingValue,
-            IFluidHandler.FluidAction.EXECUTE
-        ).amount
-
-        fuelEnergy += fuel.heatingValue.let { Quantity<Energy>(!it * amount, JOULE) }
-        setChanged()
-    }
-
-    override fun saveCellData() = CompoundTag().also {
-        it.putDouble(FUEL_ENERGY, !fuelEnergy)
-        it.putDouble(FUEL_HEATING_VALUE, fuelHeatingValue)
-    }
-
-    override fun loadCellData(tag: CompoundTag) {
-        fuelEnergy = Quantity(tag.getDouble(FUEL_ENERGY), JOULE)
-        fuelHeatingValue = tag.getDouble(FUEL_HEATING_VALUE)
-    }
-
-    class DieselEngineReplicator(
-        private val cell: DieselEngineCell,
-        private val blockEntity: DieselEngineBlockEntity
-    ) : ReplicatorBehavior {
-        private val shaft = InternalKineticReplicatorBehavior(
-            RotatingKineticState.accessor(cell.kinetic.node),
-            { blockEntity.sendRotation(it) },
-            cell,
-            cell.kinetic.node::simulation
-        )
-
-        private var tracked = DieselCombustionState.STOPPED
-
-        override fun subscribe(subscribers: SubscriberCollection<SimulationPhase>) {
-            shaft.subscribe(subscribers)
-            subscribers.addSubscriber(SubscriberOptions(INTERVAL, SimulationPhase.Post), this::scan)
-        }
-
-        override fun subscribeServerThread(subscribers: SubscriberCollection<ServerPhase>) {
-            shaft.subscribeServerThread(subscribers)
-        }
-
-        private fun scan(dt: Double, phase: SimulationPhase) {
-            val state = cell.combustionState
-
-            if (!state.approxEq(tracked)) {
-                tracked = state
-                blockEntity.sendCombustion(state)
-            }
-        }
-
-        companion object {
-            private const val INTERVAL = 10
-        }
     }
 
     companion object {
-        private const val FUEL_ENERGY = "fuelEnergy"
-        private const val FUEL_HEATING_VALUE = "fuelHeatingValue"
-        private const val THROTTLE_EPSILON = 0.01
         private const val RUNNING_MILESTONE_TIME = 5.0
         private const val LOADED_MILESTONE_TIME = 30.0
         private const val LOADED_MILESTONE_POWER = 20000.0
@@ -421,117 +194,37 @@ data class DieselCombustionState(val load: Double, val soot: Double) {
 
 //#region Block
 
-class DieselEngineBlock : UprightHorizontalDirectionCellBlock<DieselEngineCell>() {
-    override val pipelikeMask get() = Base6Direction3dMask.BACK
-
+class DieselEngineBlock : FuelEngineBlock<DieselEngineCell>("diesel_engine") {
     override fun getCellProvider() = Eln2Petroleum.DIESEL_ENGINE_CELL.get()
 
     override fun newBlockEntity(pPos: BlockPos, pState: BlockState) = DieselEngineBlockEntity(pPos, pState)
-
-    override fun appendHoverText(
-        pStack: ItemStack,
-        pLevel: BlockGetter?,
-        pTooltip: MutableList<Component>,
-        pFlag: TooltipFlag
-    ) {
-        super.appendHoverText(pStack, pLevel, pTooltip, pFlag)
-        pTooltip.add(Component.translatable("tooltip.$MODID.diesel_engine.start").withStyle(ChatFormatting.GRAY))
-        pTooltip.add(Component.translatable("tooltip.$MODID.diesel_engine.throttle").withStyle(ChatFormatting.GRAY))
-    }
-
-    @Deprecated("Deprecated in Java")
-    override fun skipRendering(pState: BlockState, pAdjacentState: BlockState, pDirection: Direction) = true
-
-    override fun <T : BlockEntity> getTicker(
-        pLevel: Level,
-        pState: BlockState,
-        pBlockEntityType: BlockEntityType<T>
-    ): BlockEntityTicker<T>? {
-        if (!pLevel.isClientSide) {
-            return null
-        }
-
-        return BlockEntityTicker { _, _, _, blockEntity ->
-            (blockEntity as? DieselEngineBlockEntity)?.clientTick()
-        }
-    }
-
-    @Suppress("OVERRIDE_DEPRECATION")
-    override fun onRemove(
-        pState: BlockState,
-        pLevel: Level,
-        pPos: BlockPos,
-        pNewState: BlockState,
-        pMovedByPiston: Boolean
-    ) {
-        if (!pState.`is`(pNewState.block) && !pLevel.isClientSide) {
-            (pLevel.getBlockEntity(pPos) as? DieselEngineBlockEntity)?.destroyDelegates()
-        }
-
-        super.onRemove(pState, pLevel, pPos, pNewState, pMovedByPiston)
-    }
 }
 
 class DieselEngineBlockEntity(pos: BlockPos, state: BlockState) :
-    CellBlockEntity<DieselEngineCell>(pos, state, Eln2Petroleum.DIESEL_ENGINE_BLOCK_ENTITY.get()),
-    BigBlockRepresentativeBlockEntity<DieselEngineBlockEntity>,
-    BulkPacketHandlerBlockEntity,
-    ComponentDisplay
+    FuelEngineBlockEntity<DieselEngineBlockEntity, DieselEngineCell>(
+        pos,
+        state,
+        Eln2Petroleum.DIESEL_ENGINE_BLOCK_ENTITY.get(),
+        Eln2Petroleum.DIESEL_ENGINE_OPTIONS.tankCapacity,
+        BlockPos(0, 0, -2),
+        Eln2Petroleum.DIESEL_ENGINE_SOUND::get,
+        FluidFuel::isCompressionIgnited
+    )
 {
     override val delegateMap: MultiblockDelegateMap
         get() = Eln2Petroleum.DIESEL_ENGINE_DELEGATE_MAP.value
-
-    val fuelPortPos: BlockPos
-        get() = MultiblockTransformations.transformMultiblockWorld(representativeFacing, blockPos, FUEL_PORT)
-
-    val tank = SingleFractionalFluidTank(
-        Eln2Petroleum.DIESEL_ENGINE_OPTIONS.tankCapacity,
-        { FluidFuelManager.getFuel(it)?.isCompressionIgnited == true },
-        ::setChanged
-    )
-
-    private val fluidLazy = LazyOptional.of { FillOnlyFluidHandler(tank) }
-
-    @ClientOnly
-    val rotation = BasicKineticPart.RenderStateImpl()
 
     @ClientOnly
     var combustion = DieselCombustionState.STOPPED
         private set
 
     @ClientOnly
-    private var sound: SimpleLoopingBlockEntitySoundInstance<DieselEngineBlockEntity>? = null
-
-    override fun <T> getCapability(cap: Capability<T>, side: Direction?): LazyOptional<T> =
-        if (cap == ForgeCapabilities.FLUID_HANDLER) {
-            fluidLazy.cast()
-        }
-        else {
-            super.getCapability(cap, side)
-        }
-
-    override fun invalidateCaps() {
-        super.invalidateCaps()
-        fluidLazy.invalidate()
-    }
-
-    @ClientOnly
-    override val clientSidePacketHandlerLazy = createClientSideHandler()
-
-    @ClientOnly
     override fun setupPacketsOnClient(handler: ClientSidePacketHandlerBuilder) {
-        handler.withHandler<RotatingKineticState>(RotatingKineticState::deserialize) {
-            rotation.load(it)
-        }
+        super.setupPacketsOnClient(handler)
 
         handler.withHandler<DieselCombustionState>(DieselCombustionState::deserialize) {
             combustion = it
         }
-    }
-
-    @ServerOnly
-    fun sendRotation(state: RotatingKineticState) {
-        sendBulkPacket(RotatingKineticState::serialize, state)
     }
 
     @ServerOnly
@@ -540,42 +233,16 @@ class DieselEngineBlockEntity(pos: BlockPos, state: BlockState) :
     }
 
     @ServerOnly
-    override fun getUpdateTag(): CompoundTag {
-        if (hasCell) {
-            sendRotation(RotatingKineticState.accessor(cell.kinetic.node).get())
-            sendCombustion(cell.combustionState)
-        }
-
-        return super.getUpdateTag()
-    }
+    override fun sendState() = sendCombustion(cell.combustionState)
 
     @ClientOnly
-    private val exhaustPosition: Vec3
-        get() {
-            val forward = representativeFacing.normal
-            val right = representativeFacing.clockWise.normal
-
-            return Vec3(
-                blockPos.x + 0.5 + right.x * EXHAUST_RIGHT + forward.x * EXHAUST_FORWARD,
-                blockPos.y + EXHAUST_HEIGHT,
-                blockPos.z + 0.5 + right.z * EXHAUST_RIGHT + forward.z * EXHAUST_FORWARD
-            )
+    override fun emitExhaust(level: Level) {
+        if (!combustion.isFiring) {
+            return
         }
 
-    @ClientOnly
-    fun clientTick() {
-        startSound()
-
-        if (combustion.isFiring) {
-            emitSmoke()
-        }
-    }
-
-    @ClientOnly
-    private fun emitSmoke() {
-        val level = this.level!!
         val random = level.random
-        val position = exhaustPosition
+        val position = positionOf(EXHAUST_RIGHT, EXHAUST_HEIGHT, EXHAUST_FORWARD)
 
         if (random.nextDouble() < 0.15 + 0.5 * combustion.load) {
             level.addParticle(ParticleTypes.SMOKE, position.x, position.y, position.z, 0.0, 0.06, 0.0)
@@ -587,62 +254,22 @@ class DieselEngineBlockEntity(pos: BlockPos, state: BlockState) :
     }
 
     @ClientOnly
-    private fun startSound() {
-        if (sound != null) {
-            return
-        }
-
-        sound = SimpleLoopingBlockEntitySoundInstance(this, Eln2Petroleum.DIESEL_ENGINE_SOUND.get()).also { sound ->
-            sound.events.registerHandler<SoundInstanceTickEvent> {
-                sound.soundInfo = if (combustion.isFiring) {
-                    SoundInfo(
-                        pitch = (abs(rotation.angularVelocity) / SOUND_ANGULAR_VELOCITY).coerceIn(0.5, 1.5),
-                        volume = 0.6 + 0.6 * combustion.load
-                    )
-                }
-                else {
-                    SoundInfo.QUIET
-                }
-            }
-
-            sound.registerOnAudioManager()
-        }
+    override fun evaluateSound() = if (combustion.isFiring) {
+        SoundInfo(
+            pitch = (abs(rotation.angularVelocity) / SOUND_ANGULAR_VELOCITY).coerceIn(0.5, 1.5),
+            volume = 0.6 + 0.6 * combustion.load
+        )
     }
-
-    override fun saveAdditional(pTag: CompoundTag) {
-        super.saveAdditional(pTag)
-        pTag.put(TANK, tank.toNbt())
-    }
-
-    override fun load(pTag: CompoundTag) {
-        super.load(pTag)
-        tank.loadNbt(pTag.getCompound(TANK))
+    else {
+        SoundInfo.QUIET
     }
 
     override fun submitDisplay(builder: ComponentDisplayList) {
-        builder.add(
-            Component.translatable("waila.$MODID.diesel_engine_status").append(": ").append(
-                Component.translatable("waila.$MODID.diesel_engine_status.${cell.status.translationKey}")
-            )
-        )
-
-        builder.translateRow("diesel_stored", tank.describeAmount())
-        builder.translateRow("diesel_consumption", "%.1f mB/h".format(cell.fuelConsumption * SECONDS_PER_HOUR))
-        builder.quantity(cell.kinetic.node.angularVelocityQuantity)
-        builder.quantityOutput(Quantity<Torque>(abs(cell.combustionTorque), NEWTON_METER))
+        submitEngine(builder)
         builder.quantity(cell.thermal.thermalBody.temperature)
     }
 
-    override fun setDestroyed() {
-        destroyDelegates()
-        super.setDestroyed()
-    }
-
     companion object {
-        val FUEL_PORT = BlockPos(0, 0, -2)
-
-        private const val TANK = "tank"
-        private const val SECONDS_PER_HOUR = 3600.0
         private const val EXHAUST_RIGHT = -0.306
         private const val EXHAUST_FORWARD = 1.719
         private const val EXHAUST_HEIGHT = 1.95

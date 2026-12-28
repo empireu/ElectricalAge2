@@ -14,8 +14,8 @@ import org.ageseries.libage.data.KELVIN
 import org.ageseries.libage.data.Quantity
 import org.eln2.mc.MODID
 import org.eln2.mc.common.content.DieselEngineBlockEntity
-import org.eln2.mc.common.content.DieselEngineCell
 import org.eln2.mc.common.content.FlywheelCell
+import org.eln2.mc.common.content.FuelEngineStatus
 import org.eln2.mc.common.content.PumpjackBlockEntity
 import org.eln2.mc.common.content.fluid.FluidPipeBlockEntity
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
@@ -134,7 +134,7 @@ object RefiningGameTests {
         sequence.thenExecuteAfter(100) {
             val speed = engine.cell.graph.runSuspended { engine.cell.kinetic.node.angularVelocity }
 
-            checkThat(engine.cell.status == DieselEngineCell.Status.Running && speed > 100.0) {
+            checkThat(engine.cell.status == FuelEngineStatus.Running && speed > 100.0) {
                 "The engine turns at $speed rad/s, its status is ${engine.cell.status}"
             }
         }

@@ -17,6 +17,7 @@ import org.eln2.mc.common.content.DcMotorCell
 import org.eln2.mc.common.content.DieselEngineBlockEntity
 import org.eln2.mc.common.content.DieselEngineCell
 import org.eln2.mc.common.content.FlywheelCell
+import org.eln2.mc.common.content.FuelEngineStatus
 import org.eln2.mc.common.content.HandCrankCell
 import org.eln2.mc.common.content.VoltageSourceCell
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
@@ -87,7 +88,7 @@ object PowerPlantGameTests {
             .thenExecuteAfter(200) {
                 val speed = engine.read { abs(it.kinetic.node.angularVelocity) }
 
-                checkThat(engine.cell.status == DieselEngineCell.Status.Running && speed > 100.0) {
+                checkThat(engine.cell.status == FuelEngineStatus.Running && speed > 100.0) {
                     "From a flywheel at $initialSpeed rad/s the engine reached $speed rad/s and is ${engine.cell.status}"
                 }
 

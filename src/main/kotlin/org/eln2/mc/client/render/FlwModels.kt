@@ -411,6 +411,12 @@ object FlwModels {
     val DIESEL_ENGINE_FLYWHEEL = partialBlock("diesel_engine/flywheel")
     val DIESEL_ENGINE_FLAP = partialBlock("diesel_engine/flap")
 
+    val GAS_TURBINE_BODY = partialBlock("gas_turbine/body")
+    val GAS_TURBINE_ROTOR = partialBlock("gas_turbine/rotor")
+    val GAS_TURBINE_SHAFT = partialBlock("gas_turbine/shaft")
+    val GAS_TURBINE_FLAME = partialBlock("gas_turbine/flame")
+    val GAS_TURBINE_EXHAUST_GLOW = partialBlock("gas_turbine/exhaust_glow")
+
     //#endregion
 
     val MINING_RIG_TOWER = partialBlock("mining_rig/tower")

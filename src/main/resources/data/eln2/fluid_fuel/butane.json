@@ -2,5 +2,6 @@
     "fluid": "eln2:butane",
     "heatingValue": 27400000.0,
     "freeBurningTemperature": 1195.0,
-    "compressionIgnition": false
+    "compressionIgnition": false,
+    "turbineFuel": true
 }

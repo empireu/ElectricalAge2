@@ -28,6 +28,7 @@ enum class Milestone(val id: String) {
     OilStruck("oil_struck"),
     DieselEngineRunning("diesel_engine_running"),
     DieselEngineLoaded("diesel_engine_loaded"),
+    GasTurbineLoaded("gas_turbine_loaded"),
     CableMelted("cable_melted"),
     MachineDestroyed("machine_destroyed"),
     FlywheelBurst("flywheel_burst"),

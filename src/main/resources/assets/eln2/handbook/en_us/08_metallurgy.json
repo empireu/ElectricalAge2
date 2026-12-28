@@ -517,6 +517,10 @@
           "item": "superalloy_ingot"
         },
         {
+          "type": "paragraph",
+          "text": "It stays strong where steel already glows. The blades of a [Gas Turbine](gas_turbine) are made of it."
+        },
+        {
           "type": "subheading",
           "text": "Cemented carbide"
         },
@@ -541,7 +545,8 @@
             "nickel_and_platinum",
             "arc_furnace",
             "vacuum_arc_furnace",
-            "lathe"
+            "lathe",
+            "gas_turbine"
           ]
         }
       ]

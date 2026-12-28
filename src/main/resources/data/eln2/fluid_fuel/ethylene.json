@@ -2,5 +2,6 @@
     "fluid": "eln2:ethylene",
     "heatingValue": 26800000.0,
     "freeBurningTemperature": 1185.0,
-    "compressionIgnition": false
+    "compressionIgnition": false,
+    "turbineFuel": true
 }

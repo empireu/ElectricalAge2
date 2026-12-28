@@ -105,7 +105,7 @@
         },
         {
           "type": "related",
-          "pages": ["steam_overview", "steam_turbine", "burners", "displays_radios_and_redstone"]
+          "pages": ["steam_overview", "steam_turbine", "burners", "displays_radios_and_redstone", "gas_turbine"]
         }
       ]
     },

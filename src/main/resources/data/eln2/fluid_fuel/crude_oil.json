@@ -2,5 +2,6 @@
     "fluid": "eln2:crude_oil",
     "heatingValue": 36100000.0,
     "freeBurningTemperature": 1325.0,
-    "compressionIgnition": false
+    "compressionIgnition": false,
+    "turbineFuel": false
 }

@@ -375,6 +375,11 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         obtain("armored_car", buggy, item("armored_car"))
 
         reach(
+            "gas_turbine", dieselEngine, Milestone.GasTurbineLoaded, item("gas_turbine"), FrameType.CHALLENGE,
+            experience = 100
+        )
+
+        reach(
             "oil_baron", dieselEngine, Milestone.DieselEngineLoaded, Items.GOLD_BLOCK, FrameType.CHALLENGE,
             experience = 100
         )
