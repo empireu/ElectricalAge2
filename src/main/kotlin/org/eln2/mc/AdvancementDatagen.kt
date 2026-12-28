@@ -134,6 +134,7 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         )
         generateElectricity(obtain("copper_wire", crusher, item("copper_wire")))
 
+        obtain("wooden_joint", crank, item("wooden_straight_joint"), item("wooden_gearbox_2"), item("wooden_gearbox_4"))
         reach("water_wheel", crank, Milestone.WaterWheelTurning, item("water_wheel"))
         obtain("stirling_engine", crank, item("stirling_engine"))
 

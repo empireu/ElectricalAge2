@@ -54,13 +54,18 @@
       "summary": "Joints carry a shaft further, gearboxes trade speed for torque, and a clutch disconnects it on a signal.",
       "icon": "iron_gearbox_2",
       "items": [
+        "wooden_straight_joint",
+        "wooden_hub_joint",
+        "wooden_gearbox_2",
+        "wooden_gearbox_4",
+        "hardwood_gear",
         "primitive_standard_iron_straight_joint",
         "primitive_standard_iron_hub_joint",
         "iron_gearbox_2",
         "iron_gearbox_4",
         "friction_clutch"
       ],
-      "keywords": ["joint", "hub", "straight", "gearbox", "ratio", "clutch", "shaft"],
+      "keywords": ["joint", "hub", "straight", "gearbox", "ratio", "clutch", "shaft", "wood", "wooden", "hardwood", "creosote"],
       "blocks": [
         {
           "type": "paragraph",
@@ -69,6 +74,22 @@
         {
           "type": "paragraph",
           "text": "You can put joints on floors, walls and ceilings. Two shafts connect when their ends point at each other. A shaft doesn't bend around the edge of a block, so place a hub joint at the corner."
+        },
+        {
+          "type": "subheading",
+          "text": "Wood or iron"
+        },
+        {
+          "type": "paragraph",
+          "text": "**Wooden** joints and gearboxes need no lubricant, so you can build them right at the start. Their gears are made of hardwood, which is any planks except spruce. **Iron** ones need creosote, but they lose less power and carry much more."
+        },
+        {
+          "type": "table",
+          "title": "Limits",
+          "rows": [
+            ["Wood", "{wooden_joint.max_torque}", "Breaks at {wooden_joint.breakdown_speed}"],
+            ["Iron", "{iron_joint.max_torque}", "Breaks at {iron_joint.breakdown_speed}"]
+          ]
         },
         {
           "type": "subheading",
@@ -196,7 +217,7 @@
           "items": [
             "Place it where the hub should be. The shaft comes out at the front and at the back.",
             "Water that falls down beside the wheel turns it best. Water that flows above or below it works as well, but still water does nothing.",
-            "The wheel is slow. Use one or two gearboxes with a ratio of 4 to reach the speed that machines need."
+            "The wheel is slow. Use one or two gearboxes with a ratio of 4 to reach the speed that machines need. [Wooden ones](joints_and_gearboxes) are strong enough for a [Crusher](ore_and_shaping)."
           ]
         },
         {

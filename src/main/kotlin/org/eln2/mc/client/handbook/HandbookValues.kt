@@ -81,6 +81,11 @@ object HandbookValues {
         "steel_flywheel.burst_speed" to { speed(Eln2Kinetic.STEEL_FLYWHEEL_OPTIONS.burstAngularVelocity) },
         "steel_flywheel.burst_energy" to { burstEnergy(Eln2Kinetic.STEEL_FLYWHEEL_OPTIONS) },
 
+        "wooden_joint.max_torque" to { short(Eln2Kinetic.WOODEN_JOINT_MAX_TORQUE) },
+        "wooden_joint.breakdown_speed" to { speed(Eln2Kinetic.WOODEN_JOINT_BREAKDOWN_VELOCITY) },
+        "iron_joint.max_torque" to { short(Eln2Kinetic.JointBuilder().maxTorque) },
+        "iron_joint.breakdown_speed" to { speed(Eln2Kinetic.JointBuilder().breakdownVelocity) },
+
         "water_wheel.max_torque" to { short(Eln2Kinetic.WATER_WHEEL_OPTIONS.maxWaterTorque) },
         "water_wheel.breakdown_speed" to { speed(Eln2Kinetic.WATER_WHEEL_OPTIONS.breakdownAngularVelocity) },
 

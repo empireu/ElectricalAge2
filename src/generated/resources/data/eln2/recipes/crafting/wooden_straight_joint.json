@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": {
+      "tag": "minecraft:logs"
+    },
+    "P": {
+      "tag": "eln2:hardwood_planks"
+    },
+    "S": {
+      "tag": "forge:rods/wooden"
+    }
+  },
+  "pattern": [
+    " P ",
+    "SLS",
+    " P "
+  ],
+  "result": {
+    "count": 4,
+    "item": "eln2:wooden_straight_joint"
+  },
+  "show_notification": true
+}

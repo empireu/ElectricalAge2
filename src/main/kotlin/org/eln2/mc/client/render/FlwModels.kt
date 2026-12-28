@@ -82,6 +82,22 @@ object FlwModels {
     val IRON_GEARBOX_4_SHAFT_FAST = partialBlock("gearbox/iron_gearbox_4/shaft_fast")
     val IRON_GEARBOX_4_SHAFT_SLOW = partialBlock("gearbox/iron_gearbox_4/shaft_slow")
 
+    val WOODEN_HUB_JOINT_HUB = partialBlock("joint/wooden_hub_joint/hub")
+    val WOODEN_HUB_JOINT_SHAFT = partialBlock("joint/wooden_hub_joint/shaft")
+    val WOODEN_HUB_JOINT_SHAFT_BODY = partialBlock("joint/wooden_hub_joint/shaft_body")
+
+    val WOODEN_STRAIGHT_JOINT_BODY = partialBlock("joint/wooden_straight_joint/body")
+    val WOODEN_STRAIGHT_JOINT_SHAFT = partialBlock("joint/wooden_straight_joint/shaft")
+    val WOODEN_STRAIGHT_JOINT_SHAFT_BODY = partialBlock("joint/wooden_straight_joint/shaft_body")
+
+    val WOODEN_GEARBOX_2_BODY = partialBlock("gearbox/wooden_gearbox_2/body")
+    val WOODEN_GEARBOX_2_SHAFT_FAST = partialBlock("gearbox/wooden_gearbox_2/shaft_fast")
+    val WOODEN_GEARBOX_2_SHAFT_SLOW = partialBlock("gearbox/wooden_gearbox_2/shaft_slow")
+
+    val WOODEN_GEARBOX_4_BODY = partialBlock("gearbox/wooden_gearbox_4/body")
+    val WOODEN_GEARBOX_4_SHAFT_FAST = partialBlock("gearbox/wooden_gearbox_4/shaft_fast")
+    val WOODEN_GEARBOX_4_SHAFT_SLOW = partialBlock("gearbox/wooden_gearbox_4/shaft_slow")
+
     val IRON_FLYWHEEL_BODY = partialBlock("flywheel/body")
     val IRON_FLYWHEEL_ROTOR = partialBlock("flywheel/rotor")
     val STEEL_FLYWHEEL_ROTOR = partialBlock("flywheel/steel_rotor")

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "eln2:hardwood_gear"
+    },
+    "L": {
+      "tag": "minecraft:logs"
+    },
+    "S": {
+      "tag": "forge:rods/wooden"
+    }
+  },
+  "pattern": [
+    " G ",
+    "SLS",
+    " G "
+  ],
+  "result": {
+    "count": 2,
+    "item": "eln2:wooden_hub_joint"
+  },
+  "show_notification": true
+}

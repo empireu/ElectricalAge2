@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "eln2:wooden_gearbox_2"
+    },
+    "G": {
+      "item": "eln2:hardwood_gear"
+    },
+    "L": {
+      "tag": "minecraft:logs"
+    },
+    "P": {
+      "tag": "eln2:hardwood_planks"
+    }
+  },
+  "pattern": [
+    "GPG",
+    "LBG",
+    "P P"
+  ],
+  "result": {
+    "item": "eln2:wooden_gearbox_4"
+  },
+  "show_notification": true
+}

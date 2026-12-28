@@ -15,6 +15,7 @@ import org.ageseries.libage.mathematics.geometry.BoundingBox3d
 import org.ageseries.libage.mathematics.geometry.Vector3d
 import org.ageseries.libage.sim.ChemicalElement
 import org.ageseries.libage.sim.ConnectionParameters
+import org.ageseries.libage.sim.Material
 import org.ageseries.libage.sim.ThermalMassDefinition
 import org.ageseries.libage.utils.addUnique
 import org.eln2.mc.FrictionNodeDescription
@@ -288,7 +289,8 @@ object Eln2Kinetic : ContentModule() {
         ratio: Double,
         body: PartialModel,
         fastShaft: PartialModel,
-        slowShaft: PartialModel
+        slowShaft: PartialModel,
+        customize: JointBuilder.() -> Unit = { }
     ) = joint(id, Vector3d(12.0, 13.5, 16.0)) {
         withShaft(Base6Direction3d.Front, ratio)
         withShaft(Base6Direction3d.Back, 1.0)
@@ -307,6 +309,7 @@ object Eln2Kinetic : ContentModule() {
         )
 
         alwaysInstanceShafts = true
+        customize()
 
         finish {
             JointPartModel.build(body) {
@@ -331,6 +334,92 @@ object Eln2Kinetic : ContentModule() {
         FlwModels.IRON_GEARBOX_4_SHAFT_FAST,
         FlwModels.IRON_GEARBOX_4_SHAFT_SLOW
     )
+
+    private val HARDWOOD = Material(
+        "Hardwood",
+        Quantity(Double.POSITIVE_INFINITY),
+        Quantity(0.17, WATT_PER_METER_KELVIN),
+        Quantity(1700.0, JOULE_PER_KILOGRAM_KELVIN),
+        Quantity(750.0, KILOGRAM_PER_METER3)
+    )
+
+    val WOODEN_JOINT_MAX_TORQUE = Quantity(1000.0, NEWTON_METER)
+    val WOODEN_JOINT_BREAKDOWN_VELOCITY = Quantity(15.0, REVOLUTION_PER_SECOND)
+
+    private fun JointBuilder.makeOfHardwood(mass: Quantity<Mass>, wear: NodeFrictionDescription) {
+        baseThermalData = ThermalMassDefinition(HARDWOOD, mass = mass)
+        shaftMass = Quantity(4.0, KILOGRAM)
+        friction = wear
+        maxTorque = WOODEN_JOINT_MAX_TORQUE
+        breakdownVelocity = WOODEN_JOINT_BREAKDOWN_VELOCITY
+    }
+
+    private val WOODEN_BEARING_FRICTION = NodeFrictionDescription(
+        0.02,
+        Quantity(0.1, NEWTON_METER),
+        Quantity(0.3, NEWTON_METER)
+    )
+
+    private val WOODEN_GEAR_FRICTION = NodeFrictionDescription(
+        0.035,
+        Quantity(0.5, NEWTON_METER),
+        Quantity(1.0, NEWTON_METER)
+    )
+
+    val WOODEN_STRAIGHT_JOINT = joint("wooden_straight_joint", Vector3d(7.0, 10.0, 16.0)) {
+        withShaft(Base6Direction3d.Front, 1.0)
+        withShaft(Base6Direction3d.Back, 1.0)
+        makeOfHardwood(Quantity(12.0, KILOGRAM), WOODEN_BEARING_FRICTION)
+
+        alwaysInstanceShafts = true
+
+        finish {
+            JointPartModel.homogenous(
+                FlwModels.WOODEN_STRAIGHT_JOINT_BODY,
+                FlwModels.WOODEN_STRAIGHT_JOINT_SHAFT,
+                FlwModels.WOODEN_STRAIGHT_JOINT_SHAFT_BODY
+            )
+        }
+    }
+
+    val WOODEN_HUB_JOINT = joint("wooden_hub_joint", Vector3d(16.0, 10.0, 16.0)) {
+        withShaft(Base6Direction3d.Front, 1.0)
+        withShaft(Base6Direction3d.Back, 1.0)
+        withShaft(Base6Direction3d.Left, -1.0)
+        withShaft(Base6Direction3d.Right, -1.0)
+        withShaft(Base6Direction3d.Up, 1.0)
+        makeOfHardwood(Quantity(20.0, KILOGRAM), WOODEN_BEARING_FRICTION)
+
+        finish {
+            JointPartModel.build(FlwModels.WOODEN_HUB_JOINT_HUB) {
+                Base6Direction3dMask.HORIZONTALS.forEach {
+                    withModel(it, FlwModels.WOODEN_HUB_JOINT_SHAFT, FlwModels.WOODEN_HUB_JOINT_SHAFT_BODY)
+                }
+
+                withModel(Base6Direction3d.Up, FlwModels.WOODEN_HUB_JOINT_SHAFT, null)
+            }
+        }
+    }
+
+    val WOODEN_GEARBOX_2 = gearbox(
+        "wooden_gearbox_2",
+        2.0,
+        FlwModels.WOODEN_GEARBOX_2_BODY,
+        FlwModels.WOODEN_GEARBOX_2_SHAFT_FAST,
+        FlwModels.WOODEN_GEARBOX_2_SHAFT_SLOW
+    ) {
+        makeOfHardwood(Quantity(35.0, KILOGRAM), WOODEN_GEAR_FRICTION)
+    }
+
+    val WOODEN_GEARBOX_4 = gearbox(
+        "wooden_gearbox_4",
+        4.0,
+        FlwModels.WOODEN_GEARBOX_4_BODY,
+        FlwModels.WOODEN_GEARBOX_4_SHAFT_FAST,
+        FlwModels.WOODEN_GEARBOX_4_SHAFT_SLOW
+    ) {
+        makeOfHardwood(Quantity(40.0, KILOGRAM), WOODEN_GEAR_FRICTION)
+    }
 
     //#endregion
 

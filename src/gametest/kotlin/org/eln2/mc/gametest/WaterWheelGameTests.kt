@@ -6,23 +6,31 @@ import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
 import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.HorizontalDirectionalBlock
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.Vec3
+import net.minecraftforge.common.capabilities.ForgeCapabilities
 import net.minecraftforge.common.util.FakePlayerFactory
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
+import org.eln2.mc.LOG
 import org.eln2.mc.MODID
+import org.eln2.mc.common.blocks.foundation.CellBlockEntity
 import org.eln2.mc.common.cells.foundation.CellGraph
 import org.eln2.mc.common.cells.foundation.CellGraphManager
 import org.eln2.mc.common.content.FlywheelCell
+import org.eln2.mc.common.content.MultiJointCell
 import org.eln2.mc.common.content.WaterWheelBlockEntity
 import org.eln2.mc.common.content.WaterWheelCell
 import org.eln2.mc.common.content.WaterWheelFlow
 import org.eln2.mc.common.content.WaterWheelPaddle
 import org.eln2.mc.common.content.modules.Eln2Kinetic
+import org.eln2.mc.common.content.modules.Eln2Processing
+import org.eln2.mc.common.content.processing.KineticProcessingCell
 import org.eln2.mc.mathematics.FacingDirection
 import kotlin.math.abs
 
@@ -177,6 +185,61 @@ object WaterWheelGameTests {
                 }
 
                 checkClose(16.0 * slow, abs(fast), 0.5, "Speed behind two gearboxes")
+            }
+            .thenSucceed()
+    }
+
+    private fun GameTestHelper.placeCrusherAcross(position: BlockPos): CellBlockEntity<*> {
+        val crusher = Eln2Processing.CRUSHER_PRIMITIVE_KINETIC.blockAndItem.block.get()
+        val state = crusher.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.EAST)
+        val absolute = absolutePos(position)
+
+        setBlock(position, state)
+        crusher.setPlacedBy(level, absolute, state, makeMockPlayer(), ItemStack.EMPTY)
+
+        return getBlockEntity(position) as? CellBlockEntity<*>
+            ?: gameTestFail("There is no crusher at $position")
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 300)
+    @JvmStatic
+    fun woodenShaftsCarryTheWheelToACrusher(helper: GameTestHelper) {
+        helper.digMillRace()
+
+        val wheel = helper.placeWheel()
+        val first = helper.placePart(HUB.north(), Eln2Kinetic.WOODEN_GEARBOX_4.partInfo)
+        val second = helper.placePart(HUB.north(2), Eln2Kinetic.WOODEN_GEARBOX_4.partInfo)
+        val joint = helper.placePart(HUB.north(3), Eln2Kinetic.WOODEN_STRAIGHT_JOINT.partInfo)
+        val crusher = helper.placeCrusherAcross(HUB.north(4))
+        val crusherCell = crusher.cell as KineticProcessingCell
+
+        checkConnected(first, second)
+        checkConnected(second, joint)
+        checkThat(crusherCell.connections.contains(joint.cell())) {
+            "The shaft did not connect to the crusher"
+        }
+
+        val inventory = crusher.getCapability(ForgeCapabilities.ITEM_HANDLER).resolve().orElse(null)
+            ?: gameTestFail("The crusher has no inventory")
+
+        inventory.insertItem(0, ItemStack(Items.IRON_INGOT, 64), false)
+        helper.pourWater(LEFT_FALL)
+
+        helper.startSequence()
+            .thenExecuteAfter(SPIN_UP_TICKS) {
+                val (speed, torque) = wheel.read {
+                    Pair(crusherCell.processingSpeed, first.cellAs<MultiJointCell>().kinetic.maxTorqueForStress)
+                }
+
+                LOG.info("Crusher behind wooden shafts: ${speed * 100.0} percent, $torque N m on the first gearbox")
+
+                checkThat(speed > 0.35) {
+                    "The crusher runs at ${speed * 100.0} percent of its speed"
+                }
+
+                checkThat(torque < 0.6 * !Eln2Kinetic.WOODEN_JOINT_MAX_TORQUE) {
+                    "One crusher puts $torque N m on the first gearbox"
+                }
             }
             .thenSucceed()
     }

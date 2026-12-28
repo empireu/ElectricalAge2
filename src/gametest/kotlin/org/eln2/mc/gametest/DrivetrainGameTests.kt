@@ -289,6 +289,35 @@ object DrivetrainGameTests {
 
     @GameTest(template = ARENA, timeoutTicks = 200)
     @JvmStatic
+    fun crankDoesNotBreakAWoodenGearboxWithoutALoad(helper: GameTestHelper) {
+        val crank = helper.placePart(7, 7, Eln2Kinetic.HAND_CRANK_PART)
+        val gearbox = helper.placePart(7, 6, Eln2Kinetic.WOODEN_GEARBOX_4.partInfo)
+        val joint = helper.placePart(7, 5, Eln2Kinetic.WOODEN_STRAIGHT_JOINT.partInfo)
+        val player = helper.makeMockPlayer()
+
+        checkConnected(crank, gearbox)
+        checkConnected(gearbox, joint)
+
+        helper.startSequence()
+            .thenExecuteFor(120) {
+                crank.onUsedBy(PartUseInfo(player, InteractionHand.MAIN_HAND))
+            }
+            .thenExecute {
+                val speed = crank.read { abs(joint.shaftNode(Base6Direction3d.Back).angularVelocity) }
+
+                checkThat(speed > 2.0 * CRANK_FREE_VELOCITY) {
+                    "The fast shaft only turns at $speed rad/s"
+                }
+
+                checkThat(helper.partOrNullAt(arenaPosition(7, 6)) != null) {
+                    "The crank broke the gearbox"
+                }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    @JvmStatic
     fun crankDrivesACrusherNextToIt(helper: GameTestHelper) {
         val crusherPosition = arenaPosition(8, 7)
         val crusherBlock = Eln2Processing.CRUSHER_PRIMITIVE_KINETIC.blockAndItem.block.get()

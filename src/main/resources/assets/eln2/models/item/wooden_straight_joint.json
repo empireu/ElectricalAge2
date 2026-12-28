@@ -1,0 +1,12 @@
+{
+    "parent": "eln2:block/joint/wooden_straight_joint/inventory",
+    "display": {
+        "gui": {"rotation": [30.0, 225.0, 0.0], "translation": [0.0, 2.55, 1.73], "scale": [0.863, 0.863, 0.863]},
+        "ground": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 4.02, 0.0], "scale": [0.345, 0.345, 0.345]},
+        "fixed": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 2.04, 0.0], "scale": [0.691, 0.691, 0.691]},
+        "thirdperson_righthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 3.17, 1.62], "scale": [0.518, 0.518, 0.518]},
+        "thirdperson_lefthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 3.17, 1.62], "scale": [0.518, 0.518, 0.518]},
+        "firstperson_righthand": {"rotation": [0.0, 45.0, 0.0], "translation": [0.0, 2.62, 0.0], "scale": [0.466, 0.466, 0.466]},
+        "firstperson_lefthand": {"rotation": [0.0, 225.0, 0.0], "translation": [0.0, 2.62, 0.0], "scale": [0.466, 0.466, 0.466]}
+    }
+}

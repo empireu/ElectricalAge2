@@ -627,6 +627,8 @@ object Eln2Ingredients : ContentModule() {
 
     val IRON_GEAR = itemDefault("iron_gear")
 
+    val HARDWOOD_GEAR = itemDefault("hardwood_gear")
+
     val CRUSHER_DRUM = itemDefault("crusher_drum")
 
     val CRUSHER_ASSEMBLY = itemDefault("crusher_assembly")

@@ -167,6 +167,20 @@ def iron_gear():
     ]), bevel=METAL_BEVEL, **METAL)
 
 
+@pixel_icon("hardwood_gear")
+def hardwood_gear():
+    return pixels(mirrored([
+        "......kkkk......",
+        "..kk..kPPk..kk..",
+        ".kPPkkkMMkkkPPk.",
+        ".kPPMMMMMMMMPPk.",
+        "..kMMMMMMMMMMk..",
+        "..kMMkkMMkkMMk..",
+        "kkkMMk.MM.kMMkkk",
+        "kPPMMMMkkMMMMPPk",
+    ]), bevel=METAL_BEVEL, k="2a180b", D="754b29", M="9a6a3d", H="bd8b56", P="dcb27b")
+
+
 @pixel_icon("iron_axle_mount")
 def iron_axle_mount():
     return pixels([
