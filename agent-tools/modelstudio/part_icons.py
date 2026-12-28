@@ -567,6 +567,29 @@ def cemented_carbide_cutting_tool():
     ], **STEEL_PIXELS, a="dcb27b", b="9a6a3d", c="754b29", o="2a180b", W="d6def2", X="7482a6", Y="3f496a")
 
 
+@part_icon("coated_cutting_tool")
+def coated_cutting_tool():
+    return pixels([
+        "...........kkkk.",
+        "..........kWXXYk",
+        ".........kkXXYYk",
+        "........kHLkYYk.",
+        ".......kHLLMkk..",
+        "......kHLLMDk...",
+        ".....kkLLMDk....",
+        "....oakkMDk.....",
+        "...oabckkk......",
+        "..oabco.........",
+        ".oabco..........",
+        "oabco...........",
+        "obco............",
+        "ooo.............",
+        "................",
+        "................",
+    ], k="3a2408", H="ffe9a0", L="eec052", M="c98f2c", D="8f5f1a", W="fff6cc", X="ffd76a", Y="d08f2a",
+        a="dcb27b", b="9a6a3d", c="754b29", o="2a180b")
+
+
 @part_icon("raw_metal_oxide_electrode")
 def raw_metal_oxide_electrode():
     return diagonal(
@@ -1445,6 +1468,31 @@ def mosfet_wafer():
     return wafer(chips, k="2b2010", g="4b5468", M="d3a03a", L="ffe89a")
 
 
+def pyramids(x, y):
+    """The tiny pyramids that lye etches into silicon."""
+    return "LMDM"[(x + 2 * (y % 2)) % 4] if y % 2 else "MDDM"[(x + y) % 4]
+
+
+@part_icon("coated_wafer")
+def coated_wafer():
+    return wafer(sheen, k="0b0a34", D="1c1a72", M="2f2ca6", L="5a50d6", H="b6a8ff")
+
+
+@part_icon("textured_wafer")
+def textured_wafer():
+    return wafer(pyramids, k="16181e", D="343842", M="4b505c", L="737a88")
+
+
+@part_icon("textured_junction_wafer")
+def textured_junction_wafer():
+    return wafer(pyramids, k="0a0f26", D="17265e", M="223a86", L="3f63bc")
+
+
+@part_icon("passivated_wafer")
+def passivated_wafer():
+    return wafer(sheen, k="05060d", D="0d1020", M="171b34", L="2c3560", H="6f7fc0")
+
+
 @part_icon("diode_die")
 def diode_die():
     return pixels([
@@ -1531,6 +1579,50 @@ def photovoltaic_cell():
         ".kkkkkkkkkkkkkk.",
         "................",
     ], k="0c1230", a="172a6c", b="274a9e", c="4a78c8", H="c3cfdd")
+
+
+@part_icon("coated_photovoltaic_cell")
+def coated_photovoltaic_cell():
+    return pixels([
+        "................",
+        ".kkkkkkkkkkkkkk.",
+        ".kbbcHccbbHbaak.",
+        ".kbccHcbbbHaaak.",
+        ".kcccHbbaaHaabk.",
+        ".kHHHHHHHHHHHHk.",
+        ".kccbHbaaaHabbk.",
+        ".kbbbHaaabHbbbk.",
+        ".kbbaHaabbHbcck.",
+        ".kbaaHabbcHccck.",
+        ".kHHHHHHHHHHHHk.",
+        ".kaabHbbccHccbk.",
+        ".kabbHbcccHcbbk.",
+        ".kbbbHbccbHbbak.",
+        ".kkkkkkkkkkkkkk.",
+        "................",
+    ], k="0e0c3a", a="1f1d7c", b="2f2ca6", c="4a43c8", H="dde3ee")
+
+
+@part_icon("passivated_photovoltaic_cell")
+def passivated_photovoltaic_cell():
+    return pixels([
+        "................",
+        "...kkkkkkkkkk...",
+        "..kaHaabHbaHak..",
+        ".kaaHabbHaaHaak.",
+        ".kaaHbbaHaaHaak.",
+        ".kaaHbaaHaaHabk.",
+        ".kabHaaaHaaHbbk.",
+        ".kbbHaaaHaaHbak.",
+        ".kbaHaaaHabHaak.",
+        ".kaaHaaaHbbHaak.",
+        ".kaaHaabHbaHaak.",
+        ".kaaHabbHaaHaak.",
+        ".kaaHbbaHaaHaak.",
+        "..kaHbaaHaaHak..",
+        "...kkkkkkkkkk...",
+        "................",
+    ], k="04050a", a="10132a", b="28305a", H="8b97b8")
 
 
 @part_icon("laser_diode")

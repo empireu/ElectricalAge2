@@ -183,10 +183,21 @@ def vacuum_arc_furnace():
     return np.tanh(inverter + pump + (0.26 * buzz + 0.5 * arc) * waver), 0.065
 
 
+def coating_chamber():
+    random = np.random.default_rng(1936)
+    inverter = 0.05 * tone(2700.0) + 0.03 * tone(2703.0, 0.6)
+    hum = 0.2 * tone(100.0) + 0.08 * tone(200.0, 0.9)
+    strokes = np.abs(tone(8.0)) ** 4
+    pump = 0.3 * strokes * tone(62.0) + 0.2 * looped_noise(random, 180, 900, -0.5) * strokes
+    motor = 0.05 * tone(24.0) * tone(310.0, 0.4)
+    glow = 0.1 * looped_noise(random, 2600, 6400, -0.3) * (1.0 + 0.3 * tone(1.33, 0.7))
+    return np.tanh(inverter + hum + pump + motor + glow), 0.045
+
+
 def main():
     builds = (
         birkeland_eyde_furnace, air_separator, absorption_column, hydrogen_chloride_oven, rotary_kiln,
-        catalytic_reactor, acheson_furnace, hot_press, molten_salt_pot, vacuum_arc_furnace
+        catalytic_reactor, acheson_furnace, hot_press, molten_salt_pot, vacuum_arc_furnace, coating_chamber
     )
 
     for build in builds:

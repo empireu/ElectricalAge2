@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/solar_panel",
+  "criteria": {
+    "has_passivated_photovoltaic_panel": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:passivated_photovoltaic_panel"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.passivated_solar_panel.description"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:passivated_photovoltaic_panel"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.passivated_solar_panel.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_passivated_photovoltaic_panel"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

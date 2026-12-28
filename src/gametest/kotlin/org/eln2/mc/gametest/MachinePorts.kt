@@ -30,6 +30,7 @@ import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.modules.Eln2Signal
 import org.eln2.mc.common.content.modules.Eln2SteamTurbine
 import org.eln2.mc.common.content.modules.Eln2Thermal
+import org.eln2.mc.common.content.modules.Eln2ThinFilms
 import org.eln2.mc.common.content.modules.Eln2Wires
 import org.eln2.mc.common.parts.PartRegistry
 import org.eln2.mc.common.parts.foundation.Part
@@ -127,6 +128,7 @@ object MachinePorts {
         big("rotary_kiln", 4.2) { Eln2Chemistry.ROTARY_KILN_BLOCK_ITEM.get() },
         big("catalytic_reactor", 3.8) { Eln2Chemistry.CATALYTIC_REACTOR_BLOCK_ITEM.get() },
         big("acheson_furnace", 4.4) { Eln2Chemistry.ACHESON_FURNACE_BLOCK_ITEM.get() },
+        big("coating_chamber", 3.4) { Eln2ThinFilms.COATING_CHAMBER_BLOCK_ITEM.get() },
         big("hot_press", 3.8) { Eln2Chemistry.HOT_PRESS_BLOCK_ITEM.get() },
         big("molten_salt_pot", 3.8) { Eln2Metallurgy.MOLTEN_SALT_POT_BLOCK_ITEM.get() },
         big("vacuum_arc_furnace", 4.2) { Eln2Metallurgy.VACUUM_ARC_FURNACE_BLOCK_ITEM.get() },

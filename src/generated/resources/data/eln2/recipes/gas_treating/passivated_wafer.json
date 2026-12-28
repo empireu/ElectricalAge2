@@ -1,0 +1,35 @@
+{
+  "type": "eln2:gas_treating",
+  "catalyst": {
+    "item": "eln2:alumina"
+  },
+  "catalystUsedUp": true,
+  "duration": 30.0,
+  "inputCount": 4,
+  "inputFluids": [
+    {
+      "amount": 600,
+      "fluid": "eln2:silane"
+    },
+    {
+      "amount": 800,
+      "fluid": "eln2:ammonia"
+    }
+  ],
+  "inputItem": {
+    "item": "eln2:textured_junction_wafer"
+  },
+  "maxTemperature": 1100.0,
+  "minTemperature": 1000.0,
+  "outputFluids": [
+    {
+      "amount": 2400,
+      "fluid": "eln2:hydrogen"
+    }
+  ],
+  "outputItem": {
+    "count": 4,
+    "item": "eln2:passivated_wafer"
+  },
+  "releasedHeat": 0.0
+}

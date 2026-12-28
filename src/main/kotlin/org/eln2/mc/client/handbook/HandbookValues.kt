@@ -31,7 +31,9 @@ import org.eln2.mc.common.content.modules.Eln2Metallurgy
 import org.eln2.mc.common.content.modules.Eln2Petroleum
 import org.eln2.mc.common.content.modules.Eln2PowerDevices
 import org.eln2.mc.common.content.modules.Eln2Processing
+import org.eln2.mc.common.content.modules.Eln2Solar
 import org.eln2.mc.common.content.modules.Eln2SteamTurbine
+import org.eln2.mc.common.content.modules.Eln2ThinFilms
 import org.eln2.mc.common.content.modules.Eln2Tools
 import org.eln2.mc.common.content.modules.Eln2Vehicles
 import org.eln2.mc.common.content.processing.AirMachineOptions
@@ -295,6 +297,15 @@ object HandbookValues {
         "acheson_furnace.max_voltage" to {
             short(Eln2Chemistry.ACHESON_FURNACE_OPTIONS.heater.load.breakdownPotential)
         },
+        "coating_chamber.power" to { short(Eln2ThinFilms.COATING_CHAMBER_OPTIONS.heater.load.ratedPower) },
+        "coating_chamber.tank" to { volume(Eln2ThinFilms.COATING_CHAMBER_OPTIONS.tankCapacity.roundToInt()) },
+        "coating_chamber.max_voltage" to {
+            short(Eln2ThinFilms.COATING_CHAMBER_OPTIONS.heater.load.breakdownPotential)
+        },
+        "solar.primitive" to { short(Eln2Solar.PHOTOVOLTAIC_PANEL_MODEL.peakPower) },
+        "solar.coated" to { short(Eln2Solar.COATED_PHOTOVOLTAIC_PANEL_MODEL.peakPower) },
+        "solar.passivated" to { short(Eln2Solar.PASSIVATED_PHOTOVOLTAIC_PANEL_MODEL.peakPower) },
+        "solar.potential" to { short(Eln2Solar.PHOTOVOLTAIC_PANEL_MODEL.openCircuitPotential) },
         "hot_press.power" to { short(Eln2Chemistry.HOT_PRESS_OPTIONS.heater.load.ratedPower) },
         "hot_press.max_voltage" to { short(Eln2Chemistry.HOT_PRESS_OPTIONS.heater.load.breakdownPotential) },
         "molten_salt_pot.potential" to { short(Eln2Metallurgy.MOLTEN_SALT_POT_OPTIONS.ratedPotential) },

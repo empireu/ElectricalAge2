@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_doped_wafer": {
+    "has_catalytic_reactor": {
       "conditions": {
         "items": [
           {
             "items": [
-              "eln2:doped_wafer"
+              "eln2:catalytic_reactor"
             ]
           }
         ]
@@ -15,21 +15,21 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "eln2:crafting/mosfet_wafer"
+        "recipe": "eln2:catalysis/silane"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
   },
   "requirements": [
     [
-      "has_doped_wafer",
+      "has_catalytic_reactor",
       "has_the_recipe"
     ]
   ],
   "rewards": {
     "recipes": [
-      "eln2:crafting/mosfet_wafer"
+      "eln2:catalysis/silane"
     ]
   },
-  "sends_telemetry_event": false
+  "sends_telemetry_event": true
 }

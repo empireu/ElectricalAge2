@@ -492,6 +492,7 @@ object HandbookRepository : ResourceManagerReloadListener {
                     itemId,
                     fluidId,
                     readStringList(json.get("from")),
+                    readStringList(json.get("from_fluids")),
                     json.get("caption")?.asString ?: ""
                 )
             }
@@ -541,6 +542,7 @@ object HandbookRepository : ResourceManagerReloadListener {
         "hot_pressing" to "hot_press",
         "molten_electrolysis" to "molten_salt_pot",
         "vacuum_arc_remelting" to "vacuum_arc_furnace",
+        "vacuum_coating" to "coating_chamber",
         "pumping" to "oil_and_gas_prospecting",
         "gas_extraction" to "oil_and_gas_prospecting",
         "steam_boiling" to "pressure_boiler",

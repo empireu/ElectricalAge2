@@ -7,6 +7,7 @@ import org.eln2.mc.common.content.modules.Eln2Metallurgy
 import org.eln2.mc.common.content.modules.Eln2Petroleum
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.modules.Eln2SteamTurbine
+import org.eln2.mc.common.content.modules.Eln2ThinFilms
 import org.eln2.mc.common.content.processing.TreeExtractionManager
 
 object Eln2RecipePages {
@@ -192,6 +193,15 @@ object Eln2RecipePages {
                     factRows = 3
                 )
             ) { it.getAllRecipesFor(Eln2Metallurgy.VACUUM_ARC_REMELTING_RECIPE) },
+            Entry(
+                HeatedReactionPage(
+                    "vacuum_coating",
+                    Eln2ThinFilms.COATING_CHAMBER_BLOCK_ITEM.get(),
+                    Eln2ThinFilms.COATING_CHAMBER_OPTIONS,
+                    rows = 2,
+                    factRows = 3
+                )
+            ) { it.getAllRecipesFor(Eln2ThinFilms.VACUUM_COATING_RECIPE) },
             Entry(
                 LeadChamberPage(listOf(Eln2Processing.LEAD_CHAMBER_BLOCK.item.get()))
             ) { listOf(LeadChamberProcess) },

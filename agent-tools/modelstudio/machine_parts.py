@@ -32,8 +32,8 @@ def thyratron(model, name, x, y, z, height=7.0):
     model.box(f"{name}_cap", (x - 0.4, y + height, z - 0.4), (x + 0.4, y + height + 0.7, z + 0.4), BRASS, share="tube_cap")
 
 
-def thyratron_glass(model, name, x, y, z, height=7.0, material=m.glass):
-    model.box(name, (x - 0.95, y + 0.9, z - 0.95), (x + 0.95, y + height, z + 0.95), material, omit=("down",), share="tube_glass")
+def thyratron_glass(model, name, x, y, z, height=7.0, material=m.glass, share="tube_glass"):
+    model.box(name, (x - 0.95, y + 0.9, z - 0.95), (x + 0.95, y + height, z + 0.95), material, omit=("down",), share=share)
 
 
 def thyratron_glow(model, name, x, y, z, height=7.0):

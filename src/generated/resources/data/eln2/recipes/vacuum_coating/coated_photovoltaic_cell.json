@@ -1,0 +1,21 @@
+{
+  "type": "eln2:vacuum_coating",
+  "catalyst": {
+    "tag": "forge:ingots/aluminum"
+  },
+  "catalystUsedUp": true,
+  "duration": 30.0,
+  "inputCount": 4,
+  "inputFluids": [],
+  "inputItem": {
+    "item": "eln2:coated_wafer"
+  },
+  "maxTemperature": 1550.0,
+  "minTemperature": 1350.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 4,
+    "item": "eln2:coated_photovoltaic_cell"
+  },
+  "releasedHeat": -200000.00000000003
+}

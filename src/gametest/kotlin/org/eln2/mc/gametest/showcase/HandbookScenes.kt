@@ -340,7 +340,16 @@ object HandbookScenes {
             shot("superalloys_2", openScreen = showPage("superalloys_and_carbide", 320.0)),
             shot("superalloys_3", openScreen = showPage("superalloys_and_carbide", 640.0)),
             shot("superalloys_4", openScreen = showPage("superalloys_and_carbide", 960.0)),
-            shot("superalloys_5", openScreen = showPage("superalloys_and_carbide", 1280.0))
+            shot("superalloys_5", openScreen = showPage("superalloys_and_carbide", 1280.0)),
+            shot("solar_1", openScreen = showPage("solar_panels", 0.0)),
+            shot("solar_2", openScreen = showPage("solar_panels", 320.0)),
+            shot("solar_3", openScreen = showPage("solar_panels", 640.0)),
+            shot("solar_4", openScreen = showPage("solar_panels", 960.0)),
+            shot("solar_5", openScreen = showPage("solar_panels", 1280.0)),
+            shot("coating_1", openScreen = showPage("coating_chamber", 0.0)),
+            shot("coating_2", openScreen = showPage("coating_chamber", 320.0)),
+            shot("coating_3", openScreen = showPage("coating_chamber", 640.0)),
+            shot("coating_4", openScreen = showPage("coating_chamber", 960.0))
         )
     ) {
         floor(4, 4)

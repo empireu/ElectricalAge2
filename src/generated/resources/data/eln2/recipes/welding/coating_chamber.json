@@ -1,0 +1,98 @@
+{
+  "type": "eln2:welding",
+  "duration": 1200,
+  "inputItems": [
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:steel_frame"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 1
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:tube_inverter"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 1
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:control_unit"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 1
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:centrifugal_pump"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 1
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:tungsten_filament"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 4
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:crude_magnet"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 2
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "tag": "forge:plates/steel"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 4
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 4
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "eln2:coating_chamber"
+  }
+}

@@ -797,10 +797,15 @@ class HandbookPageLayouter(
 
         val machines = page.itemIds.mapNotNull(HandbookRepository::resolveItem).toSet()
 
-        val startMaterials = block.startItemIds
+        val startItems = block.startItemIds
             .mapNotNull(HandbookRepository::resolveItem)
             .map(ProcessMaterial::OfItem)
-            .toSet()
+
+        val startFluids = block.startFluidIds
+            .mapNotNull(HandbookRepository::resolveFluid)
+            .map(ProcessMaterial::OfFluid)
+
+        val startMaterials = (startItems + startFluids).toSet()
 
         val chain = ProcessCatalog.findChain(level, product, startMaterials, machines)
             ?: return

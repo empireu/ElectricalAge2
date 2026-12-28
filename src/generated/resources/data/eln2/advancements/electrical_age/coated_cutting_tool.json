@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/coating_chamber",
+  "criteria": {
+    "has_coated_cutting_tool": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:coated_cutting_tool"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.coated_cutting_tool.description"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:coated_cutting_tool"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.coated_cutting_tool.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_coated_cutting_tool"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,26 @@
+{
+  "type": "eln2:vacuum_coating",
+  "catalyst": {
+    "tag": "forge:ingots/titanium"
+  },
+  "catalystUsedUp": true,
+  "duration": 40.0,
+  "inputCount": 4,
+  "inputFluids": [
+    {
+      "amount": 200,
+      "fluid": "eln2:argon"
+    }
+  ],
+  "inputItem": {
+    "item": "eln2:passivated_wafer"
+  },
+  "maxTemperature": 700.0,
+  "minTemperature": 450.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 4,
+    "item": "eln2:passivated_photovoltaic_cell"
+  },
+  "releasedHeat": -500000.0
+}

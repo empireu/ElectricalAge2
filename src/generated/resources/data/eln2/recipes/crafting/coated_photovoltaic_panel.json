@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "eln2:coated_photovoltaic_cell"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "P": {
+      "tag": "forge:plates/aluminum"
+    },
+    "W": {
+      "item": "eln2:copper_wire"
+    }
+  },
+  "pattern": [
+    "GGG",
+    "CCC",
+    "WCP"
+  ],
+  "result": {
+    "item": "eln2:coated_photovoltaic_panel"
+  },
+  "show_notification": true
+}

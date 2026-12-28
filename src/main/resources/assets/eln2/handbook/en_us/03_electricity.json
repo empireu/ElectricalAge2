@@ -175,17 +175,16 @@
     },
     {
       "id": "batteries_and_converters",
-      "title": "Batteries, Solar and Converters",
-      "summary": "Batteries store power, solar panels make it by day, and converters change its voltage.",
+      "title": "Batteries and Converters",
+      "summary": "Batteries store power, and converters change its voltage.",
       "icon": "lead_acid_battery_12v",
       "items": [
         "lead_acid_battery_12v",
         "micro_grid_lead_acid_battery_12v",
-        "photovoltaic_panel",
         "primitive_dc_to_dc_converter",
         "micro_grid_dc_to_dc_converter_800w"
       ],
-      "keywords": ["battery", "lead", "acid", "solar", "photovoltaic", "converter", "dc-dc", "backup", "voltage"],
+      "keywords": ["battery", "lead", "acid", "converter", "dc-dc", "backup", "voltage"],
       "blocks": [
         {
           "type": "subheading",
@@ -213,8 +212,7 @@
           "title": "Ratings",
           "rows": [
             ["12 V lead-acid battery", "840 Wh", "Gives 100 A for about 25 minutes"],
-            ["12 V micro-grid battery", "80 Wh", "Gives 10 A for about 25 minutes"],
-            ["Photovoltaic panel", "32 V", "Without a load, in full sunlight"]
+            ["12 V micro-grid battery", "80 Wh", "Gives 10 A for about 25 minutes"]
           ]
         },
         {
@@ -234,14 +232,111 @@
           ]
         },
         {
+          "type": "related",
+          "pages": ["battery_storage", "solar_panels", "protection_and_switching", "crystal_puller"]
+        }
+      ]
+    },
+    {
+      "id": "solar_panels",
+      "title": "Solar Panels",
+      "summary": "They give a little power by day, and need no fuel. Better cells give more.",
+      "icon": "coated_photovoltaic_panel",
+      "items": [
+        "photovoltaic_panel",
+        "coated_photovoltaic_panel",
+        "passivated_photovoltaic_panel",
+        "photovoltaic_cell",
+        "coated_wafer",
+        "coated_photovoltaic_cell",
+        "textured_wafer",
+        "textured_junction_wafer",
+        "passivated_wafer",
+        "passivated_photovoltaic_cell"
+      ],
+      "keywords": [
+        "solar",
+        "sun",
+        "photovoltaic",
+        "panel",
+        "cell",
+        "wafer",
+        "nitride",
+        "silane",
+        "passivated",
+        "textured",
+        "efficiency"
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "title": "Ratings",
+          "rows": [
+            ["Primitive", "{solar.primitive}", "At noon, facing the sky"],
+            ["Coated", "{solar.coated}", "At noon, facing the sky"],
+            ["Passivated", "{solar.passivated}", "At noon, facing the sky"],
+            ["Voltage", "{solar.potential}", "All panels, without a load"]
+          ]
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "A panel needs a free view of the sky. In the morning and in the evening it gives less.",
+            "Connect panels plus to minus in a row to add their voltages.",
+            "All panels have the same voltage, so you can also connect different ones side by side."
+          ]
+        },
+        {
           "type": "callout",
           "kind": "note",
           "title": "At night",
           "text": "Without sunlight a solar panel gives nothing. A [diode](protection_and_switching) between the panel and the battery keeps the battery from draining into it."
         },
         {
+          "type": "subheading",
+          "text": "Coated cells"
+        },
+        {
+          "type": "paragraph",
+          "text": "Bare silicon reflects a third of the light. A thin film of **silicon nitride** swallows it, and makes the cell deep blue."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Make junction wafers with [borax and oxygen](wafers_and_circuits).",
+            "Heat them in silane and ammonia in a [Controlled Atmosphere Furnace](controlled_atmosphere_furnace). This gives **coated junction wafers**.",
+            "Give them aluminium contacts in a [Coating Chamber](coating_chamber)."
+          ]
+        },
+        {
+          "type": "chain",
+          "item": "coated_photovoltaic_cell",
+          "from": ["silicon_wafer", "aluminium_ingot"],
+          "from_fluids": ["ammonia", "oxygen", "trichlorosilane_gas"]
+        },
+        {
+          "type": "subheading",
+          "text": "Passivated cells"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Etch clean wafers again with lye in a [Stirred Reactor](stirred_reactor). Tiny pyramids grow on them, which catch the light.",
+            "Make a junction with borax and oxygen.",
+            "Heat them in silane and ammonia, together with a little alumina.",
+            "Give them titanium contacts in a [Coating Chamber](coating_chamber), with argon.",
+            "Cover the panel with [PTFE](fluorine) instead of glass."
+          ]
+        },
+        {
+          "type": "chain",
+          "item": "passivated_photovoltaic_cell",
+          "from": ["silicon_wafer", "titanium_ingot", "alumina"],
+          "from_fluids": ["silane", "ammonia", "oxygen", "argon", "sodium_hydroxide_solution"]
+        },
+        {
           "type": "related",
-          "pages": ["battery_storage", "electricity_basics", "protection_and_switching", "crystal_puller"]
+          "pages": ["batteries_and_converters", "coating_chamber", "wafers_and_circuits", "protection_and_switching"]
         }
       ]
     },

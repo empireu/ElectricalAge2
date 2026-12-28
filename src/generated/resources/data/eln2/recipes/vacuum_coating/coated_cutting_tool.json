@@ -1,0 +1,30 @@
+{
+  "type": "eln2:vacuum_coating",
+  "catalyst": {
+    "tag": "forge:ingots/titanium"
+  },
+  "catalystUsedUp": true,
+  "duration": 60.0,
+  "inputCount": 1,
+  "inputFluids": [
+    {
+      "amount": 200,
+      "fluid": "eln2:argon"
+    },
+    {
+      "amount": 1000,
+      "fluid": "eln2:nitrogen"
+    }
+  ],
+  "inputItem": {
+    "item": "eln2:cemented_carbide_cutting_tool"
+  },
+  "maxTemperature": 850.0,
+  "minTemperature": 650.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 1,
+    "item": "eln2:coated_cutting_tool"
+  },
+  "releasedHeat": -800000.0000000001
+}

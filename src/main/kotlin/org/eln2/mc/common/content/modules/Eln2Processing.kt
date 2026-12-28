@@ -941,6 +941,9 @@ object Eln2Processing : ContentModule() {
         item<Item>("cemented_carbide_cutting_tool") { CuttingToolItem(speed = 4.0) }
             .withItemTagDatagen(Eln2ConventionTags.CUTTING_TOOLS)
 
+    val COATED_CUTTING_TOOL = item<Item>("coated_cutting_tool") { CuttingToolItem(speed = 6.0) }
+        .withItemTagDatagen(Eln2ConventionTags.CUTTING_TOOLS)
+
     //#endregion
 
     //#region Rolling Machine
@@ -1809,7 +1812,7 @@ object Eln2Processing : ContentModule() {
             ItemCategory.Machines,
             TREE_TAP_PART.item, EXTRUDER_ROD_DIE, EXTRUDER_WIRE_DIE, EXTRUDER_SHAFT_DIE,
             EXTRUDER_TUBE_DIE, STEEL_CUTTING_TOOL, CARBIDE_CUTTING_TOOL,
-            CEMENTED_CARBIDE_CUTTING_TOOL, WELDING_ROD, GRAPHITE_ELECTRODE, METAL_OXIDE_ELECTRODE, ASBESTOS_SEPARATOR,
+            CEMENTED_CARBIDE_CUTTING_TOOL, COATED_CUTTING_TOOL, WELDING_ROD, GRAPHITE_ELECTRODE, METAL_OXIDE_ELECTRODE, ASBESTOS_SEPARATOR,
             PTFE_SEPARATOR
         )
     }

@@ -1793,6 +1793,28 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_photovoltaic_cell", has(Eln2Ingredients.PHOTOVOLTAIC_CELL.get()))
             .save(pWriter, resource("crafting/photovoltaic_panel"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Solar.COATED_PHOTOVOLTAIC_PANEL_PART.item.get())
+            .pattern("GGG")
+            .pattern("CCC")
+            .pattern("WCP")
+            .define('G', Items.GLASS_PANE)
+            .define('C', Eln2Ingredients.COATED_PHOTOVOLTAIC_CELL.get())
+            .define('W', Eln2Ingredients.COPPER_WIRE.get())
+            .define('P', taggedIngredient(Eln2Ingredients.ALUMINIUM_PLATE.get()))
+            .unlockedBy("has_coated_photovoltaic_cell", has(Eln2Ingredients.COATED_PHOTOVOLTAIC_CELL.get()))
+            .save(pWriter, resource("crafting/coated_photovoltaic_panel"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Solar.PASSIVATED_PHOTOVOLTAIC_PANEL_PART.item.get())
+            .pattern("GGG")
+            .pattern("CCC")
+            .pattern("WCP")
+            .define('G', Eln2Ingredients.PTFE_SHEET.get())
+            .define('C', Eln2Ingredients.PASSIVATED_PHOTOVOLTAIC_CELL.get())
+            .define('W', Eln2Ingredients.COPPER_WIRE.get())
+            .define('P', taggedIngredient(Eln2Ingredients.ALUMINIUM_PLATE.get()))
+            .unlockedBy("has_passivated_photovoltaic_cell", has(Eln2Ingredients.PASSIVATED_PHOTOVOLTAIC_CELL.get()))
+            .save(pWriter, resource("crafting/passivated_photovoltaic_panel"))
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Lights.SMALL_GARDEN_LIGHT.item.get(), 4)
             .pattern(" Q ")
             .pattern("WGW")
@@ -2651,24 +2673,48 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withOutput(ItemStack(Eln2Ingredients.POLYSILICON.get(), 2))
             .save(pWriter, resource("gas_treating/polysilicon"))
 
-        gasTreating(1270.0, 1420.0, 10.0)
-            .withInput(FluidStack(Eln2ForgeFluids.OXYGEN.get(), 1000))
-            .withInput(Ingredient.of(Eln2Ingredients.SILICON_WAFER.get()), 1)
+        gasTreating(1270.0, 1420.0, 20.0)
+            .withInput(FluidStack(Eln2ForgeFluids.OXYGEN.get(), 2000))
+            .withInput(Ingredient.of(Eln2Ingredients.SILICON_WAFER.get()), 4)
             .withAdditive(Ingredient.of(Eln2Ingredients.BORAX_DUST.get()))
-            .withOutput(ItemStack(Eln2Ingredients.JUNCTION_WAFER.get()))
+            .withOutput(ItemStack(Eln2Ingredients.JUNCTION_WAFER.get(), 4))
             .save(pWriter, resource("gas_treating/junction_wafer"))
 
-        gasTreating(1270.0, 1420.0, 10.0)
+        gasTreating(1270.0, 1420.0, 20.0)
             .withInput(FluidStack(Eln2ForgeFluids.OXYGEN.get(), 2000))
-            .withInput(Ingredient.of(Eln2Ingredients.SILICON_WAFER.get()), 1)
-            .withOutput(ItemStack(Eln2Ingredients.OXIDIZED_WAFER.get()))
+            .withInput(Ingredient.of(Eln2Ingredients.TEXTURED_WAFER.get()), 4)
+            .withAdditive(Ingredient.of(Eln2Ingredients.BORAX_DUST.get()))
+            .withOutput(ItemStack(Eln2Ingredients.TEXTURED_JUNCTION_WAFER.get(), 4))
+            .save(pWriter, resource("gas_treating/textured_junction_wafer"))
+
+        gasTreating(1000.0, 1100.0, 15.0)
+            .withInput(FluidStack(Eln2ForgeFluids.SILANE.get(), 300))
+            .withInput(FluidStack(Eln2ForgeFluids.AMMONIA.get(), 400))
+            .withInput(Ingredient.of(Eln2Ingredients.JUNCTION_WAFER.get()), 4)
+            .withOutput(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 1200))
+            .withOutput(ItemStack(Eln2Ingredients.COATED_WAFER.get(), 4))
+            .save(pWriter, resource("gas_treating/coated_wafer"))
+
+        gasTreating(1000.0, 1100.0, 30.0)
+            .withInput(FluidStack(Eln2ForgeFluids.SILANE.get(), 600))
+            .withInput(FluidStack(Eln2ForgeFluids.AMMONIA.get(), 800))
+            .withInput(Ingredient.of(Eln2Ingredients.TEXTURED_JUNCTION_WAFER.get()), 4)
+            .withAdditive(Ingredient.of(Eln2Ingredients.ALUMINA.get()))
+            .withOutput(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 2400))
+            .withOutput(ItemStack(Eln2Ingredients.PASSIVATED_WAFER.get(), 4))
+            .save(pWriter, resource("gas_treating/passivated_wafer"))
+
+        gasTreating(1270.0, 1420.0, 20.0)
+            .withInput(FluidStack(Eln2ForgeFluids.OXYGEN.get(), 4000))
+            .withInput(Ingredient.of(Eln2Ingredients.SILICON_WAFER.get()), 4)
+            .withOutput(ItemStack(Eln2Ingredients.OXIDIZED_WAFER.get(), 4))
             .save(pWriter, resource("gas_treating/oxidized_wafer"))
 
-        gasTreating(1270.0, 1420.0, 10.0)
-            .withInput(FluidStack(Eln2ForgeFluids.OXYGEN.get(), 1000))
-            .withInput(Ingredient.of(Eln2Ingredients.ETCHED_WAFER.get()), 1)
+        gasTreating(1270.0, 1420.0, 20.0)
+            .withInput(FluidStack(Eln2ForgeFluids.OXYGEN.get(), 2000))
+            .withInput(Ingredient.of(Eln2Ingredients.ETCHED_WAFER.get()), 4)
             .withAdditive(Ingredient.of(Eln2Ingredients.BORAX_DUST.get()))
-            .withOutput(ItemStack(Eln2Ingredients.DOPED_WAFER.get()))
+            .withOutput(ItemStack(Eln2Ingredients.DOPED_WAFER.get(), 4))
             .save(pWriter, resource("gas_treating/doped_wafer"))
 
         gasTreating(600.0, 750.0, 15.0)
@@ -2733,11 +2779,24 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withOutput(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 1000))
             .save(pWriter, resource("reacting/crude_trichlorosilane"))
 
+        reacting(750.0, 870.0, 2.0, 10.0)
+            .withInput(FluidStack(Eln2ForgeFluids.SILICON_TETRACHLORIDE.get(), 30))
+            .withInput(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 2000))
+            .withInput(Ingredient.of(Eln2Ingredients.SILICON.get()), 1)
+            .withOutput(FluidStack(Eln2ForgeFluids.CRUDE_TRICHLOROSILANE.get(), 40))
+            .save(pWriter, resource("reacting/crude_trichlorosilane_from_silicon_tetrachloride"))
+
         reacting(330.0, 380.0, 1.0, 10.0)
             .withInput(FluidStack(Eln2ForgeFluids.SODIUM_HYDROXIDE_SOLUTION.get(), 20))
             .withInput(Ingredient.of(Eln2Ingredients.ROUGH_SILICON_WAFER.get()), 4)
             .withOutput(ItemStack(Eln2Ingredients.SILICON_WAFER.get(), 4))
             .save(pWriter, resource("reacting/silicon_wafer"))
+
+        reacting(340.0, 380.0, 1.0, 20.0)
+            .withInput(FluidStack(Eln2ForgeFluids.SODIUM_HYDROXIDE_SOLUTION.get(), 40))
+            .withInput(Ingredient.of(Eln2Ingredients.SILICON_WAFER.get()), 4)
+            .withOutput(ItemStack(Eln2Ingredients.TEXTURED_WAFER.get(), 4))
+            .save(pWriter, resource("reacting/textured_wafer"))
 
         reacting(330.0, 380.0, 1.0, 10.0)
             .withInput(FluidStack(Eln2ForgeFluids.DILUTE_SULFURIC_ACID.get(), 50))
@@ -2996,6 +3055,37 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             save(pWriter, resource("smelting/boron_oxide"))
         }
 
+        fun vacuumCoating(minTemperature: Double, maxTemperature: Double, energy: Double, duration: Double) =
+            ReactingRecipe.Builder(Eln2ThinFilms.VACUUM_COATING_RECIPE)
+                .withConditions(absorbingHeat(minTemperature, maxTemperature, energy, duration))
+                .unlockedBy("has_coating_chamber", has(Eln2ThinFilms.COATING_CHAMBER_BLOCK_ITEM.get()))
+
+        listOf(
+            Eln2Ingredients.DOPED_WAFER.get() to Eln2Ingredients.MOSFET_WAFER.get(),
+            Eln2Ingredients.COATED_WAFER.get() to Eln2Ingredients.COATED_PHOTOVOLTAIC_CELL.get()
+        ).forEach { (wafer, product) ->
+            vacuumCoating(1350.0, 1550.0, 0.2, 30.0)
+                .withInput(Ingredient.of(wafer), 4)
+                .withAdditive(Ingredient.of(Eln2ConventionTags.INGOT_ALUMINIUM))
+                .withOutput(ItemStack(product, 4))
+                .save(pWriter, resource("vacuum_coating/${product.itemID.path}"))
+        }
+
+        vacuumCoating(450.0, 700.0, 0.5, 40.0)
+            .withInput(FluidStack(Eln2ForgeFluids.ARGON.get(), 200))
+            .withInput(Ingredient.of(Eln2Ingredients.PASSIVATED_WAFER.get()), 4)
+            .withAdditive(Ingredient.of(Eln2ConventionTags.INGOT_TITANIUM))
+            .withOutput(ItemStack(Eln2Ingredients.PASSIVATED_PHOTOVOLTAIC_CELL.get(), 4))
+            .save(pWriter, resource("vacuum_coating/passivated_photovoltaic_cell"))
+
+        vacuumCoating(650.0, 850.0, 0.8, 60.0)
+            .withInput(FluidStack(Eln2ForgeFluids.ARGON.get(), 200))
+            .withInput(FluidStack(Eln2ForgeFluids.NITROGEN.get(), 1000))
+            .withInput(Ingredient.of(Eln2Processing.CEMENTED_CARBIDE_CUTTING_TOOL.get()), 1)
+            .withAdditive(Ingredient.of(Eln2ConventionTags.INGOT_TITANIUM))
+            .withOutput(ItemStack(Eln2Processing.COATED_CUTTING_TOOL.get()))
+            .save(pWriter, resource("vacuum_coating/coated_cutting_tool"))
+
         fun catalysis(minTemperature: Double, maxTemperature: Double, duration: Double, catalyst: Item) =
             ReactingRecipe.Builder(Eln2Chemistry.CATALYSIS_RECIPE)
                 .withConditions(conditions(minTemperature, maxTemperature, 0.0, duration))
@@ -3047,6 +3137,12 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withOutput(FluidStack(Eln2ForgeFluids.CHLORINE.get(), 1000))
             .withOutput(FluidStack(Fluids.WATER, 10))
             .save(pWriter, resource("catalysis/chlorine"))
+
+        catalysis(330.0, 400.0, 4.0, Eln2Ingredients.ALUMINA.get())
+            .withInput(FluidStack(Eln2ForgeFluids.TRICHLOROSILANE_GAS.get(), 2000))
+            .withOutput(FluidStack(Eln2ForgeFluids.SILANE.get(), 500))
+            .withOutput(FluidStack(Eln2ForgeFluids.SILICON_TETRACHLORIDE.get(), 15))
+            .save(pWriter, resource("catalysis/silane"))
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.STIRRED_REACTOR_BLOCK.item.get())
             .pattern("BSH")
@@ -3338,6 +3434,18 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             Eln2Kinetic.CENTRIFUGAL_PUMP_BLOCK.item.get() to 1,
             Eln2Ingredients.COPPER_COIL.get() to 4,
             steelPlate to 6
+        )
+
+        welding(
+            Eln2ThinFilms.COATING_CHAMBER_BLOCK_ITEM.get(), 1, 60,
+            Eln2Ingredients.STEEL_FRAME.get() to 1,
+            Eln2Ingredients.TUBE_INVERTER.get() to 1,
+            Eln2Ingredients.CONTROL_UNIT.get() to 1,
+            Eln2Kinetic.CENTRIFUGAL_PUMP_BLOCK.item.get() to 1,
+            Eln2Ingredients.TUNGSTEN_FILAMENT.get() to 4,
+            Eln2Ingredients.CRUDE_MAGNET.get() to 2,
+            steelPlate to 4,
+            Items.GLASS to 4
         )
 
         welding(
@@ -3719,12 +3827,6 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .requires(Eln2Ingredients.PHOTOMASK.get())
             .unlockedBy("has_oxidized_wafer", has(Eln2Ingredients.OXIDIZED_WAFER.get()))
             .save(pWriter, resource("crafting/patterned_wafer"))
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Eln2Ingredients.MOSFET_WAFER.get())
-            .requires(Eln2Ingredients.DOPED_WAFER.get())
-            .requires(Items.GOLD_NUGGET, 2)
-            .unlockedBy("has_doped_wafer", has(Eln2Ingredients.DOPED_WAFER.get()))
-            .save(pWriter, resource("crafting/mosfet_wafer"))
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.POWER_MOSFET.get(), 2)
             .pattern("DBD")

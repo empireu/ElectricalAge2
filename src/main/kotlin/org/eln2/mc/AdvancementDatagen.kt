@@ -267,11 +267,18 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         val silicon = obtain("silicon", arcFurnace, item("silicon"))
         val polysilicon = obtain("polysilicon", silicon, item("polysilicon"))
         val boule = obtain("silicon_boule", polysilicon, item("silicon_boule"), frame = FrameType.GOAL)
-        val mosfet = obtain("power_mosfet", boule, item("power_mosfet"))
+        val coatingChamber = obtain("coating_chamber", boule, item("coating_chamber"))
+        val mosfet = obtain("power_mosfet", coatingChamber, item("power_mosfet"))
         val powerModule = obtain("power_module", mosfet, item("power_module"))
         val coilgun = obtain("coilgun", powerModule, item("coilgun"))
 
-        obtain("solar_panel", boule, item("photovoltaic_panel"))
+        val solarPanel = obtain("solar_panel", boule, item("photovoltaic_panel"))
+
+        obtain(
+            "passivated_solar_panel", solarPanel, item("passivated_photovoltaic_panel"), frame = FrameType.CHALLENGE
+        )
+
+        obtain("coated_cutting_tool", coatingChamber, item("coated_cutting_tool"), frame = FrameType.GOAL)
         obtain("variable_speed_motor", powerModule, item("variable_speed_motor"))
         obtain("exoskeleton", powerModule, item("exoskeleton"))
         obtain("railgun", coilgun, item("railgun"), frame = FrameType.GOAL)

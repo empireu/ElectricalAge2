@@ -14,6 +14,7 @@ import org.eln2.mc.common.content.PhotovoltaicGeneratorCell
 import org.eln2.mc.common.content.PolarLightCell
 import org.eln2.mc.common.content.modules.Eln2Lights
 import org.eln2.mc.common.content.modules.Eln2Solar
+import org.eln2.mc.common.parts.PartRegistry
 import org.eln2.mc.common.parts.foundation.Part
 import org.eln2.mc.extensions.evaluateDiffuseIrradianceFactor
 import org.eln2.mc.mathematics.FacingDirection
@@ -25,9 +26,6 @@ import kotlin.math.max
 object SolarGameTests {
     private const val NOON_TIME = 6000L
     private const val PANEL_OPEN_CIRCUIT_POTENTIAL = 32.0
-    private const val PANEL_EFFICIENCY = 0.452515661
-    private const val PANEL_AREA = 1.0
-    private const val INTENSITY = 1000.0
     private const val RIG_X = 4
     private const val FIRST_RIG_Z = 3
     private const val LAST_RIG_Z = 7
@@ -48,7 +46,10 @@ object SolarGameTests {
         return surface + 3 - absolutePos(BlockPos.ZERO).y
     }
 
-    private fun GameTestHelper.placeSolarRig(withBulb: Boolean): SolarRig {
+    private fun GameTestHelper.placeSolarRig(
+        withBulb: Boolean,
+        panelPart: PartRegistry.PartRegistryItem = Eln2Solar.PHOTOVOLTAIC_PANEL_PART
+    ): SolarRig {
         level.setDayTime(NOON_TIME)
 
         val height = surfaceRigHeight()
@@ -65,7 +66,7 @@ object SolarGameTests {
         }
 
         placePart(BlockPos(RIG_X, height, 5), ELECTRICAL_WIRE_ITEM, up)
-        val panel = placePart(BlockPos(RIG_X, height, 6), Eln2Solar.PHOTOVOLTAIC_PANEL_PART, up, FacingDirection.NORTH)
+        val panel = placePart(BlockPos(RIG_X, height, 6), panelPart, up, FacingDirection.NORTH)
         placePart(BlockPos(RIG_X, height, 7), GROUND_ITEM, up)
 
         checkConnected(partAt(BlockPos(RIG_X, height, 5)), panel)
@@ -132,27 +133,40 @@ object SolarGameTests {
             .thenSucceed()
     }
 
-    @GameTest(template = ARENA, timeoutTicks = 100)
-    @JvmStatic
-    fun panelDeliversTheIncidentSolarPowerIntoALowResistanceLoad(helper: GameTestHelper) {
-        val rig = helper.placeSolarRig(withBulb = false)
+    private fun GameTestHelper.checkPeakPower(panelPart: PartRegistry.PartRegistryItem, peakPower: Double) {
+        val rig = placeSolarRig(withBulb = false, panelPart)
 
-        helper.startSequence()
+        startSequence()
             .thenExecuteAfter(40) {
-                val irradiance = helper.irradianceAt(rig)
+                val irradiance = irradianceAt(rig)
 
                 checkThat(irradiance > 0.1) {
                     "The surface rig at height ${rig.height} receives no sunlight at noon"
                 }
 
-                val expected = INTENSITY * PANEL_AREA * irradiance * PANEL_EFFICIENCY
+                val expected = irradiance * peakPower
 
                 rig.panel.graph().runSuspended {
                     checkClose(expected, rig.panelCell.generator.powerSource.power, expected * 0.05, "Panel power")
                 }
 
-                helper.removeSolarRig(rig)
+                removeSolarRig(rig)
             }
             .thenSucceed()
     }
+
+    @GameTest(template = ARENA, timeoutTicks = 100)
+    @JvmStatic
+    fun primitivePanelGivesSixtyWatts(helper: GameTestHelper) =
+        helper.checkPeakPower(Eln2Solar.PHOTOVOLTAIC_PANEL_PART, 60.0)
+
+    @GameTest(template = ARENA, timeoutTicks = 100)
+    @JvmStatic
+    fun coatedPanelGivesMoreThanTwiceAsMuch(helper: GameTestHelper) =
+        helper.checkPeakPower(Eln2Solar.COATED_PHOTOVOLTAIC_PANEL_PART, 150.0)
+
+    @GameTest(template = ARENA, timeoutTicks = 100)
+    @JvmStatic
+    fun passivatedPanelGivesTheMost(helper: GameTestHelper) =
+        helper.checkPeakPower(Eln2Solar.PASSIVATED_PHOTOVOLTAIC_PANEL_PART, 220.0)
 }

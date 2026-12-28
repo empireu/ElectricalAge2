@@ -684,6 +684,17 @@ object Eln2ForgeFluids : ContentModule() {
         withChemicalBottle()
     }
 
+    val SILANE = basicForgeFluid("silane") {
+        tintColor = MyColor(100, 214, 202, 240)
+        properties {
+            FluidType.Properties.create()
+                .density(-130)
+                .viscosity(110)
+        }
+
+        withTranslucentLayer()
+    }
+
     val CHLORODIFLUOROMETHANE = basicForgeFluid("chlorodifluoromethane") {
         tintColor = MyColor(100, 206, 230, 190)
         properties {

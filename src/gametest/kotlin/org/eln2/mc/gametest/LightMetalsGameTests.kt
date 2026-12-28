@@ -319,42 +319,21 @@ object LightMetalsGameTests {
     @GameTest(template = ARENA, timeoutTicks = 200)
     @JvmStatic
     fun vacuumArcFurnaceMeltsTitanium(helper: GameTestHelper) {
-        val position = arenaPosition(8, ROW)
+        val furnace = helper.placeHeatedMachine(Eln2Metallurgy.VACUUM_ARC_FURNACE_BLOCK_ITEM.get(), 8, 400.0)
 
-        helper.placeBigBlockFacingNorth(position, Eln2Metallurgy.VACUUM_ARC_FURNACE_BLOCK_ITEM.get())
-
-        val source = helper.placePart(6, ROW, VOLTAGE_SOURCE_ITEM, FacingDirection.EAST)
-
-        helper.placePart(7, ROW, ELECTRICAL_WIRE_ITEM)
-        helper.placePart(9, ROW, ELECTRICAL_WIRE_ITEM)
-        helper.placePart(10, ROW, GROUND_ITEM)
-        source.setSourcePotential(400.0)
-
-        val furnace = helper.getBlockEntity(position) as? HeatedReactionBlockEntity
-            ?: gameTestFail("Could not place the furnace")
-
-        furnace.inventory.insertItem(
-            ReactionInventory.INPUT, ItemStack(Eln2Ingredients.TITANIUM_SPONGE.get(), 5), false
-        )
+        furnace.putIn(ReactionInventory.INPUT, ItemStack(Eln2Ingredients.TITANIUM_SPONGE.get(), 5))
 
         helper.startSequence()
             .thenIdle(5)
             .thenExecute {
-                furnace.cell.graph.runSuspended { furnace.cell.temperature = Quantity(2100.0, KELVIN) }
-
-                val tag = furnace.saveWithoutMetadata()
-
-                tag.putDouble("progress", 0.98)
-                furnace.load(tag)
+                furnace.heatTo(2100.0)
+                furnace.skipTo(0.98)
             }
             .thenIdle(20)
             .thenExecute { checkClose(86500.0, !furnace.cell.inputPower, 5000.0, "Power that melts titanium") }
             .thenIdle(40)
             .thenExecute {
-                checkStack(
-                    furnace.inventory.getStackInSlot(ReactionInventory.OUTPUT), Eln2Ingredients.TITANIUM_INGOT.get(), 4
-                )
-
+                furnace.checkOutput(Eln2Ingredients.TITANIUM_INGOT.get(), 4)
                 checkStack(furnace.inventory.input, Eln2Ingredients.TITANIUM_SPONGE.get(), 1)
             }
             .thenSucceed()

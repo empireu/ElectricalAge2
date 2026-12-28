@@ -306,6 +306,14 @@
             }
         ]
     },
+    "coating_chamber": {
+        "sounds": [
+            {
+                "name": "eln2:coating_chamber/coating_chamber",
+                "stream": false
+            }
+        ]
+    },
     "hot_press": {
         "sounds": [
             {

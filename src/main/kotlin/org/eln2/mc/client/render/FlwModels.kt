@@ -143,6 +143,8 @@ object FlwModels {
     val THERMAL_RADIATOR_BLOCK = partialBlock("thermal_radiator_block/body")
 
     val SOLAR_PANEL_ONE_BLOCK = partialBlock("solar_panel_one_block")
+    val COATED_PHOTOVOLTAIC_PANEL = partialBlock("coated_photovoltaic_panel")
+    val PASSIVATED_PHOTOVOLTAIC_PANEL = partialBlock("passivated_photovoltaic_panel")
 
     val STANDARD_CONNECTION = patchPartial("standard_connection")
 
@@ -500,6 +502,15 @@ object FlwModels {
     val VACUUM_ARC_FURNACE_ARC = partialBlock("vacuum_arc_furnace/arc")
     val VACUUM_ARC_FURNACE_GLASS = partialBlock("vacuum_arc_furnace/glass")
     val VACUUM_ARC_FURNACE_TUBE_GLOW = partialBlock("vacuum_arc_furnace/tube_glow")
+
+    val COATING_CHAMBER_BODY = partialBlock("coating_chamber/body")
+    val COATING_CHAMBER_CARRIER = partialBlock("coating_chamber/carrier")
+    val COATING_CHAMBER_WAFERS = partialBlock("coating_chamber/wafers")
+    val COATING_CHAMBER_FILAMENT = partialBlock("coating_chamber/filament")
+    val COATING_CHAMBER_PLASMA = partialBlock("coating_chamber/plasma")
+    val COATING_CHAMBER_JAR = partialBlock("coating_chamber/jar")
+    val COATING_CHAMBER_TUBE_GLASS = partialBlock("coating_chamber/tube_glass")
+    val COATING_CHAMBER_TUBE_GLOW = partialBlock("coating_chamber/tube_glow")
 
     val HOT_PRESS_BODY = partialBlock("hot_press/body")
     val HOT_PRESS_RAM = partialBlock("hot_press/ram")

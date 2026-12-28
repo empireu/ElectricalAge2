@@ -2,21 +2,16 @@ package org.eln2.mc.gametest
 
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
-import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
-import org.ageseries.libage.data.KELVIN
-import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.data.classify
 import org.eln2.mc.MODID
 import org.eln2.mc.common.content.modules.Eln2Chemistry
 import org.eln2.mc.common.content.modules.Eln2Ingredients
-import org.eln2.mc.common.content.processing.HeatedReactionBlockEntity
 import org.eln2.mc.common.content.processing.HeatedReactionStatus
 import org.eln2.mc.common.content.processing.ReactionInventory
-import org.eln2.mc.mathematics.FacingDirection
 
 @GameTestHolder(MODID)
 @PrefixGameTestTemplate(false)
@@ -25,63 +20,11 @@ object CeramicsGameTests {
     private const val STRONG_GRID = 400.0
     private const val WEAK_GRID = 240.0
 
-    private fun GameTestHelper.placeMachine(item: Item, x: Int, potential: Double): HeatedReactionBlockEntity {
-        val position = arenaPosition(x, 8)
-
-        placeBigBlockFacingNorth(position, item)
-
-        val source = placePart(x - 2, 8, VOLTAGE_SOURCE_ITEM, FacingDirection.EAST)
-
-        placePart(x - 1, 8, ELECTRICAL_WIRE_ITEM)
-        placePart(x + 1, 8, ELECTRICAL_WIRE_ITEM)
-        placePart(x + 2, 8, GROUND_ITEM)
-        source.setSourcePotential(potential)
-
-        return getBlockEntity(position) as? HeatedReactionBlockEntity
-            ?: gameTestFail("Could not place $item")
-    }
-
-    private fun HeatedReactionBlockEntity.putIn(slot: Int, stack: ItemStack) {
-        val rest = inventory.insertItem(slot, stack, false)
-
-        checkThat(rest.isEmpty) {
-            "$rest does not fit"
-        }
-    }
-
-    private fun HeatedReactionBlockEntity.heatTo(kelvin: Double) = cell.graph.runSuspended {
-        cell.temperature = Quantity(kelvin, KELVIN)
-    }
-
-    private fun HeatedReactionBlockEntity.checkStatus(expected: HeatedReactionStatus) {
-        checkThat(status == expected) {
-            "The status is $status instead of $expected at ${cell.temperature.classify()}, progress $progress"
-        }
-    }
-
-    /**
-     * A whole batch takes minutes, so the test starts close to its end.
-     * */
-    private fun HeatedReactionBlockEntity.skipTo(progress: Double) {
-        val tag = saveWithoutMetadata()
-
-        tag.putDouble("progress", progress)
-        load(tag)
-    }
-
-    private fun HeatedReactionBlockEntity.checkOutput(item: Item, count: Int) {
-        val product = inventory.getStackInSlot(ReactionInventory.OUTPUT)
-
-        checkThat(product.`is`(item) && product.count == count) {
-            "The machine made $product, $status at ${cell.temperature.classify()}, progress $progress"
-        }
-    }
-
     @GameTest(template = ARENA, timeoutTicks = 300)
     @JvmStatic
     fun achesonFurnaceWorksFasterWithMorePower(helper: GameTestHelper) {
         val furnaces = listOf(4 to STRONG_GRID, 11 to WEAK_GRID).map { (x, potential) ->
-            helper.placeMachine(Eln2Chemistry.ACHESON_FURNACE_BLOCK_ITEM.get(), x, potential)
+            helper.placeHeatedMachine(Eln2Chemistry.ACHESON_FURNACE_BLOCK_ITEM.get(), x, potential)
         }
 
         furnaces.forEach {
@@ -115,7 +58,7 @@ object CeramicsGameTests {
     @GameTest(template = ARENA, timeoutTicks = 300)
     @JvmStatic
     fun achesonFurnaceFinishesABatch(helper: GameTestHelper) {
-        val furnace = helper.placeMachine(Eln2Chemistry.ACHESON_FURNACE_BLOCK_ITEM.get(), 8, STRONG_GRID)
+        val furnace = helper.placeHeatedMachine(Eln2Chemistry.ACHESON_FURNACE_BLOCK_ITEM.get(), 8, STRONG_GRID)
 
         furnace.putIn(ReactionInventory.INPUT, ItemStack(Items.QUARTZ, 20))
         furnace.putIn(ReactionInventory.CATALYST, ItemStack(Eln2Ingredients.COKE.get(), 13))
@@ -143,7 +86,7 @@ object CeramicsGameTests {
     @JvmStatic
     fun graphiteNeedsMoreThanAWeakGrid(helper: GameTestHelper) {
         val furnaces = listOf(4 to STRONG_GRID, 11 to WEAK_GRID).map { (x, potential) ->
-            helper.placeMachine(Eln2Chemistry.ACHESON_FURNACE_BLOCK_ITEM.get(), x, potential)
+            helper.placeHeatedMachine(Eln2Chemistry.ACHESON_FURNACE_BLOCK_ITEM.get(), x, potential)
         }
 
         furnaces.forEach {
@@ -169,7 +112,7 @@ object CeramicsGameTests {
     @GameTest(template = ARENA, timeoutTicks = 300)
     @JvmStatic
     fun hotPressKeepsItsMold(helper: GameTestHelper) {
-        val press = helper.placeMachine(Eln2Chemistry.HOT_PRESS_BLOCK_ITEM.get(), 8, WEAK_GRID)
+        val press = helper.placeHeatedMachine(Eln2Chemistry.HOT_PRESS_BLOCK_ITEM.get(), 8, WEAK_GRID)
 
         press.putIn(ReactionInventory.INPUT, ItemStack(Eln2Ingredients.BORON_CARBIDE.get(), 3))
 

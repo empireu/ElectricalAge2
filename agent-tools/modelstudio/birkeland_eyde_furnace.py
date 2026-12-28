@@ -64,9 +64,11 @@ def horn_gap(climb):
     return HORN_GAP + HORN_SPREAD * climb ** HORN_EXPONENT
 
 
-def tube_glass(model, tubes, base, height, offset=(0, 0, 0), material=m.glass):
+def tube_glass(model, tubes, base, height, offset=(0, 0, 0), material=m.glass, share="tube_glass"):
     for name, x in tubes:
-        parts.thyratron_glass(model, f"tube_{name}", x + offset[0], base[0] + offset[1], base[1] + offset[2], height, material)
+        parts.thyratron_glass(
+            model, f"tube_{name}", x + offset[0], base[0] + offset[1], base[1] + offset[2], height, material, share
+        )
 
 
 def tube_glow(texture, tubes, base, height):
@@ -153,7 +155,7 @@ def primitive_chamber(texture):
     return model
 
 
-def primitive_glass(texture, material=m.glass):
+def primitive_glass(texture, material=m.glass, share="glass"):
     """The panes, and the envelopes of the thyratrons in the block below."""
     model = Model(texture)
     sides = {
@@ -164,9 +166,9 @@ def primitive_glass(texture, material=m.glass):
 
     for side, (low, high) in sides.items():
         hidden = [face for face in ("north", "south", "west", "east", "up", "down") if face not in (side, opposite[side])]
-        model.box(f"pane_{side}", low, high, material, omit=hidden, share="pane")
+        model.box(f"pane_{side}", low, high, material, omit=hidden, share=f"{share}_pane")
 
-    tube_glass(model, SMALL_TUBES, SMALL_TUBE_BASE, 7.6, offset=(0, -16, 0), material=material)
+    tube_glass(model, SMALL_TUBES, SMALL_TUBE_BASE, 7.6, offset=(0, -16, 0), material=material, share=f"{share}_tube")
     return model
 
 
@@ -353,7 +355,7 @@ def main():
         "base": base(texture), "chamber": chamber(texture), "glass": glass(texture), "disc": disc(texture),
         "tubes": tube_glow(texture, BIG_TUBES, BIG_TUBE_BASE, 7.0),
     }
-    outline = primitive_glass(texture, m.glass_outline)
+    outline = primitive_glass(texture, m.glass_outline, "outline")
     texture.reserve(*small.values(), *big.values(), outline)
 
     for name, model in {**small, **big}.items():

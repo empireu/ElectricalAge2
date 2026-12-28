@@ -2,6 +2,7 @@
   "values": [
     "eln2:steel_cutting_tool",
     "eln2:carbide_cutting_tool",
-    "eln2:cemented_carbide_cutting_tool"
+    "eln2:cemented_carbide_cutting_tool",
+    "eln2:coated_cutting_tool"
   ]
 }

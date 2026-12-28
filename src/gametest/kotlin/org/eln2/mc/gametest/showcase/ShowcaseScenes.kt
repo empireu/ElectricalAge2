@@ -99,7 +99,9 @@ import org.eln2.mc.common.content.modules.Eln2Petroleum
 import org.eln2.mc.common.content.modules.Eln2PowerDevices
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.modules.Eln2Signal
+import org.eln2.mc.common.content.modules.Eln2Solar
 import org.eln2.mc.common.content.modules.Eln2Thermal
+import org.eln2.mc.common.content.modules.Eln2ThinFilms
 import org.eln2.mc.common.content.modules.Eln2Tools
 import org.eln2.mc.common.content.modules.Eln2Vehicles
 import net.minecraftforge.registries.ForgeRegistries
@@ -1106,6 +1108,7 @@ object ShowcaseScenes {
             "hot_pressing",
             "molten_electrolysis",
             "vacuum_arc_remelting",
+            "vacuum_coating",
             "fertilizer",
             "diamond_pressing"
         ).map { name ->
@@ -2961,6 +2964,59 @@ object ShowcaseScenes {
         return@Scene null
     }
 
+    private var coatingChamberPosition = BlockPos.ZERO
+
+    private val THIN_FILMS = Scene(
+        "thin_films",
+        listOf(
+            Shot("overview", Vec3(9.4, 4.2, 13.0), Vec3(6.4, 0.9, 6.6), 100),
+            Shot("evaporation", Vec3(3.3, 2.3, 10.2), Vec3(4.5, 1.2, 7.5), 10),
+            Shot("sputtering", Vec3(8.4, 2.3, 10.2), Vec3(9.5, 1.2, 7.5), 10),
+            Shot("behind", Vec3(3.2, 2.4, 4.8), Vec3(4.5, 1.1, 7.5), 10),
+            Shot("panels", Vec3(6.5, 3.2, 13.6), Vec3(6.5, 0.2, 11.0), 10),
+            Shot("menu", Vec3(8.4, 2.3, 10.2), Vec3(9.5, 1.2, 7.5), 30) { useBlock(it, coatingChamberPosition) }
+        )
+    ) {
+        floor(15, 14)
+        coatingChamberPosition = position(9, 0, 7)
+
+        val evaporating = heatedMachine(4, 7, Eln2ThinFilms.COATING_CHAMBER_BLOCK_ITEM.get(), 240.0, 1450.0)
+        val sputtering = heatedMachine(9, 7, Eln2ThinFilms.COATING_CHAMBER_BLOCK_ITEM.get(), 240.0, 580.0)
+
+        evaporating.inventory.setStackInSlot(
+            ReactionInventory.INPUT, ItemStack(Eln2Ingredients.DOPED_WAFER.get(), 64)
+        )
+
+        evaporating.inventory.setStackInSlot(
+            ReactionInventory.CATALYST, ItemStack(Eln2Ingredients.ALUMINIUM_INGOT.get(), 16)
+        )
+
+        sputtering.inventory.setStackInSlot(
+            ReactionInventory.INPUT, ItemStack(Eln2Ingredients.PASSIVATED_WAFER.get(), 64)
+        )
+
+        sputtering.inventory.setStackInSlot(
+            ReactionInventory.CATALYST, ItemStack(Eln2Ingredients.TITANIUM_INGOT.get(), 16)
+        )
+
+        listOf(
+            Eln2Solar.PHOTOVOLTAIC_PANEL_PART,
+            Eln2Solar.COATED_PHOTOVOLTAIC_PANEL_PART,
+            Eln2Solar.PASSIVATED_PHOTOVOLTAIC_PANEL_PART
+        ).forEachIndexed { index, panel ->
+            for (z in 10..11) {
+                part(4 + 2 * index, z, panel)
+                part(5 + 2 * index, z, panel)
+            }
+        }
+
+        return@Scene {
+            sputtering.tanks.pipeHandler.fill(
+                FluidStack(Eln2ForgeFluids.ARGON.get(), 4000), IFluidHandler.FluidAction.EXECUTE
+            )
+        }
+    }
+
     private var moltenSaltPotPosition = BlockPos.ZERO
 
     private val LIGHT_METALS = Scene(
@@ -3181,6 +3237,7 @@ object ShowcaseScenes {
         KILN_AND_REACTOR,
         CERAMICS,
         LIGHT_METALS,
+        THIN_FILMS,
         ARC_FURNACE,
         BASIC_DC_MOTOR,
         FUEL_LEAK,

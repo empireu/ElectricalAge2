@@ -26,7 +26,7 @@ import org.eln2.mc.mathematics.FacingDirection
 @PrefixGameTestTemplate(false)
 object HeatedReactionGameTests {
     private const val POLYSILICON_TICKS = 330
-    private const val WAFER_TICKS = 230
+    private const val WAFER_TICKS = 430
     private const val PROGRESS_KEY = "progress"
     private val POSITION: BlockPos = arenaPosition(8, 8)
 
@@ -167,22 +167,45 @@ object HeatedReactionGameTests {
             .thenSucceed()
     }
 
-    @GameTest(template = ARENA, timeoutTicks = 400)
+    @GameTest(template = ARENA, timeoutTicks = 600)
     @JvmStatic
     fun boraxMakesAJunctionInsteadOfAnOxideLayer(helper: GameTestHelper) {
         val setup = helper.placeFurnace()
 
-        setup.insert(Eln2Ingredients.SILICON_WAFER.get(), 1, Eln2Ingredients.BORAX_DUST.get())
+        setup.insert(Eln2Ingredients.SILICON_WAFER.get(), 4, Eln2Ingredients.BORAX_DUST.get())
         setup.fill(Eln2ForgeFluids.OXYGEN.get(), 4000)
         setup.heatTo(1345.0)
 
         helper.startSequence()
             .thenIdle(WAFER_TICKS)
             .thenExecute {
-                setup.checkOutput(Eln2Ingredients.JUNCTION_WAFER.get(), 1)
+                setup.checkOutput(Eln2Ingredients.JUNCTION_WAFER.get(), 4)
 
                 checkThat(setup.machine.inventory.catalyst.count == 3) {
                     "${setup.machine.inventory.catalyst} is left of 4 borax dust"
+                }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 500)
+    @JvmStatic
+    fun silaneAndAmmoniaCoatFourWafers(helper: GameTestHelper) {
+        val setup = helper.placeFurnace()
+
+        setup.insert(Eln2Ingredients.JUNCTION_WAFER.get(), 5)
+        setup.fill(Eln2ForgeFluids.SILANE.get(), 300)
+        setup.fill(Eln2ForgeFluids.AMMONIA.get(), 400)
+        setup.heatTo(1050.0)
+
+        helper.startSequence()
+            .thenIdle(330)
+            .thenExecute {
+                setup.checkOutput(Eln2Ingredients.COATED_WAFER.get(), 4)
+                checkClose(1200.0, setup.machine.tanks.outputs.sumOf { it.amount }, 1e-6, "Hydrogen")
+
+                checkThat(setup.machine.inventory.input.count == 1) {
+                    "${setup.machine.inventory.input} is left"
                 }
             }
             .thenSucceed()

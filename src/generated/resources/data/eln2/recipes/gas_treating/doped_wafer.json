@@ -4,11 +4,11 @@
     "item": "eln2:borax_dust"
   },
   "catalystUsedUp": true,
-  "duration": 10.0,
-  "inputCount": 1,
+  "duration": 20.0,
+  "inputCount": 4,
   "inputFluids": [
     {
-      "amount": 1000,
+      "amount": 2000,
       "fluid": "eln2:oxygen"
     }
   ],
@@ -19,7 +19,7 @@
   "minTemperature": 1270.0,
   "outputFluids": [],
   "outputItem": {
-    "count": 1,
+    "count": 4,
     "item": "eln2:doped_wafer"
   },
   "releasedHeat": 0.0

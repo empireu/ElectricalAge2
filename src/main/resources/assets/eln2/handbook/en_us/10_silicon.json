@@ -153,12 +153,11 @@
         "mosfet_die",
         "diode_die",
         "photomask",
-        "photovoltaic_cell",
         "power_mosfet",
         "power_module",
         "laser_diode"
       ],
-      "keywords": ["wafer", "etch", "circuit", "control", "unit", "thyratron", "inverter", "hydrogen", "mosfet", "power", "module", "photomask", "borax", "gold", "solar"],
+      "keywords": ["wafer", "etch", "circuit", "control", "unit", "thyratron", "inverter", "hydrogen", "mosfet", "power", "module", "photomask", "borax", "aluminium"],
       "blocks": [
         {
           "type": "subheading",
@@ -193,7 +192,7 @@
           "items": [
             "Saw a crystal into 8 rough wafers, in a [Lathe](lathe) with a diamond saw blade.",
             "Clean 4 of them at a time with lye in a [Stirred Reactor](stirred_reactor).",
-            "With borax and oxygen, a wafer becomes a **junction wafer** in a [Controlled Atmosphere Furnace](controlled_atmosphere_furnace). Diodes and solar cells are made of it."
+            "With borax and oxygen, 4 wafers become **junction wafers** in a [Controlled Atmosphere Furnace](controlled_atmosphere_furnace). Diodes and [solar cells](solar_panels) are made of them."
           ]
         },
         {
@@ -203,11 +202,12 @@
         {
           "type": "steps",
           "items": [
-            "Oxidize a clean wafer in the same furnace.",
-            "Print the pattern on it with photoresist and a photomask.",
+            "Oxidize 4 clean wafers in the same furnace.",
+            "Print the pattern on each one with photoresist and a photomask.",
             "Etch 4 wafers at a time with [hydrofluoric acid](fluorine) in a stirred reactor. This opens the oxide.",
-            "Dope them with borax and oxygen, and add 2 gold nuggets to each.",
-            "Saw it into 8 dies and pack them into MOSFETs."
+            "Dope them with borax and oxygen.",
+            "Give them aluminium contacts in a [Coating Chamber](coating_chamber).",
+            "Saw each one into 8 dies and pack them into MOSFETs."
           ]
         },
         {
@@ -229,11 +229,111 @@
         {
           "type": "chain",
           "item": "mosfet_die",
-          "from": ["silicon_wafer", "photoresist", "photomask"]
+          "from": ["silicon_wafer", "photoresist", "photomask", "aluminium_ingot"]
         },
         {
           "type": "related",
-          "pages": ["silicon_pipeline", "vacuum_and_filaments", "autoclave_and_plastics", "assembler"]
+          "pages": ["silicon_pipeline", "coating_chamber", "vacuum_and_filaments", "autoclave_and_plastics", "assembler"]
+        }
+      ]
+    },
+    {
+      "id": "coating_chamber",
+      "title": "Coating Chamber",
+      "summary": "Covers wafers and tools with a film of metal that is thinner than a hair, in a vacuum.",
+      "icon": "coating_chamber",
+      "items": ["coating_chamber", "coated_cutting_tool"],
+      "keywords": [
+        "coating",
+        "chamber",
+        "vacuum",
+        "evaporation",
+        "sputtering",
+        "plasma",
+        "argon",
+        "aluminium",
+        "titanium",
+        "nitride",
+        "contact",
+        "film",
+        "bell",
+        "jar"
+      ],
+      "blocks": [
+        {
+          "type": "model",
+          "id": "coating_chamber",
+          "caption": "The wafers turn above the filament, so that the film gets even."
+        },
+        {
+          "type": "ports",
+          "machine": "coating_chamber",
+          "ports": [
+            { "sides": ["left"], "kind": "power", "text": "Plus" },
+            { "sides": ["right"], "kind": "power", "text": "Minus" },
+            { "sides": ["front"], "kind": "signal", "text": "Limits the power" },
+            { "sides": ["any"], "kind": "fluid", "text": "Argon and nitrogen" },
+            { "sides": ["any"], "kind": "items", "text": "Wafers and metal in, coated wafers out" }
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Evaporation"
+        },
+        {
+          "type": "paragraph",
+          "text": "A glowing tungsten filament melts **aluminium** until it evaporates. In the vacuum the vapor flies straight to the wafers and becomes a film. This gives [MOSFETs](wafers_and_circuits) and [solar cells](solar_panels) their contacts."
+        },
+        {
+          "type": "subheading",
+          "text": "Sputtering"
+        },
+        {
+          "type": "paragraph",
+          "text": "Titanium doesn't evaporate easily. With a little **argon** in the chamber, a violet plasma burns above a titanium plate and knocks its atoms off. This works at a much lower temperature."
+        },
+        {
+          "type": "paragraph",
+          "text": "With nitrogen, the titanium becomes golden **titanium nitride**. It is harder than carbide, and gives you the fastest cutting tool for the [Lathe](lathe)."
+        },
+        {
+          "type": "table",
+          "title": "Ratings",
+          "rows": [
+            ["Power", "{coating_chamber.power}", "At 240 V"],
+            ["Tank for each gas", "{coating_chamber.tank}"],
+            ["Highest voltage", "{coating_chamber.max_voltage}"]
+          ]
+        },
+        {
+          "type": "chain",
+          "item": "coated_cutting_tool",
+          "from": ["cemented_carbide_cutting_tool", "titanium_ingot"]
+        },
+        {
+          "type": "subheading",
+          "text": "Silane"
+        },
+        {
+          "type": "paragraph",
+          "text": "Some films grow from a gas instead. **Silane** and ammonia leave silicon nitride on hot wafers in a [Controlled Atmosphere Furnace](controlled_atmosphere_furnace)."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Make pure trichlorosilane gas, as for [polysilicon](silicon_pipeline).",
+            "Lead it over alumina in a [Catalytic Reactor](catalytic_reactor). It becomes silane and silicon tetrachloride."
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "Silicon tetrachloride",
+          "text": "Don't throw it away. With hydrogen and silicon it becomes crude trichlorosilane again, in a [Stirred Reactor](stirred_reactor)."
+        },
+        {
+          "type": "related",
+          "pages": ["solar_panels", "wafers_and_circuits", "silicon_pipeline", "air_separator", "lathe"]
         }
       ]
     }

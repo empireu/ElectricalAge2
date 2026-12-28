@@ -1,0 +1,31 @@
+{
+  "type": "eln2:gas_treating",
+  "duration": 15.0,
+  "inputCount": 4,
+  "inputFluids": [
+    {
+      "amount": 300,
+      "fluid": "eln2:silane"
+    },
+    {
+      "amount": 400,
+      "fluid": "eln2:ammonia"
+    }
+  ],
+  "inputItem": {
+    "item": "eln2:junction_wafer"
+  },
+  "maxTemperature": 1100.0,
+  "minTemperature": 1000.0,
+  "outputFluids": [
+    {
+      "amount": 1200,
+      "fluid": "eln2:hydrogen"
+    }
+  ],
+  "outputItem": {
+    "count": 4,
+    "item": "eln2:coated_wafer"
+  },
+  "releasedHeat": 0.0
+}

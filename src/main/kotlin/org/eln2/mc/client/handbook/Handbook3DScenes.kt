@@ -603,6 +603,23 @@ object Handbook3DScenes {
             )
         },
 
+        "coating_chamber" to {
+            Handbook3DScene(
+                parts = listOf(
+                    partial({ FlwModels.COATING_CHAMBER_BODY }),
+                    partial({ FlwModels.COATING_CHAMBER_CARRIER }),
+                    partial({ FlwModels.COATING_CHAMBER_WAFERS }, r = 0.2f, g = 0.33f, b = 0.69f),
+                    partial({ FlwModels.COATING_CHAMBER_FILAMENT }, r = 1.0f, g = 0.86f, b = 0.6f),
+                    partial({ FlwModels.COATING_CHAMBER_TUBE_GLOW }, r = 0.74f, g = 0.47f, b = 1.0f),
+                    partial({ FlwModels.COATING_CHAMBER_TUBE_GLASS }, translucent = true),
+                    partial({ FlwModels.COATING_CHAMBER_JAR }, translucent = true)
+                ),
+                defaultYaw = -24.0f,
+                defaultPitch = 16.0f,
+                height = 164
+            )
+        },
+
         "hot_press" to {
             Handbook3DScene(
                 parts = listOf(

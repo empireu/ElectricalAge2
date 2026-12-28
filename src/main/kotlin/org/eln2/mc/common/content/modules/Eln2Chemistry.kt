@@ -372,6 +372,7 @@ object Eln2Chemistry : ContentModule() {
             Eln2Ingredients.CHROMIUM_OXIDE.get() to MyColor(84, 138, 76),
             Eln2Ingredients.COPPER_DUST.get() to MyColor(196, 108, 66),
             Items.CHARCOAL to MyColor(58, 52, 48),
+            Eln2Ingredients.ALUMINA.get() to MyColor(236, 236, 230),
             Eln2Ingredients.PLATINUM_GAUZE.get() to MyColor(214, 216, 222)
         )
     }

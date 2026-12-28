@@ -1,0 +1,10 @@
+{
+    "forgeFluid": "eln2:silane",
+    "specificHeatCapacity": 1340.0,
+    "density": 1.35,
+    "isGaseous": true,
+    "mixabilityTags": [
+        "silane_miscible"
+    ],
+    "gasExpansionFactor": 100.0
+}

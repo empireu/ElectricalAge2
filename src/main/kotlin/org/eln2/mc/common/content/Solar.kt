@@ -40,7 +40,9 @@ data class PhotovoltaicModel(
     val seriesResistance: Quantity<Resistance>,
     val bypassResistance: Quantity<Resistance>,
     val parallelResistance: Quantity<Resistance>
-)
+) {
+    val peakPower get() = Quantity<Power>(!LEVEL_INTENSITY * !surfaceArea * efficiency)
+}
 
 class PhotovoltaicGeneratorObject(cell: PhotovoltaicGeneratorCell) : ElectricalObject<PhotovoltaicGeneratorCell>(cell) {
     val powerSource = PowerSource()

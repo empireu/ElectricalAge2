@@ -219,6 +219,7 @@ sealed interface HandbookBlock {
         val itemId: String?,
         val fluidId: String?,
         val startItemIds: List<String>,
+        val startFluidIds: List<String>,
         val caption: String
     ) : HandbookBlock
     data class ItemRow(val title: String?, val itemIds: List<String>) : HandbookBlock

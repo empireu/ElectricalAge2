@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/silicon_boule",
+  "criteria": {
+    "has_coating_chamber": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:coating_chamber"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.coating_chamber.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:coating_chamber"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.coating_chamber.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_coating_chamber"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
