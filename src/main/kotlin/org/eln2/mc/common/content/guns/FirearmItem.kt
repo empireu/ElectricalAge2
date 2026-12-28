@@ -42,13 +42,21 @@ class CartridgeItem(val caliber: Caliber, val ballistics: BallisticOptions) : It
             Component.translatable("tooltip.$MODID.cartridge.subsonic")
         }
 
-        listOf(
+        val fire = if (ballistics.isPyrophoric) {
+            Component.translatable("tooltip.$MODID.cartridge.pyrophoric")
+        }
+        else {
+            null
+        }
+
+        listOfNotNull(
             Component.translatable(
                 "tooltip.$MODID.cartridge.power",
                 ballistics.muzzleSpeed.classify(),
                 millimeters(ballistics.penetration)
             ),
-            sound
+            sound,
+            fire
         ).forEach { pTooltipComponents.add(it.withStyle(ChatFormatting.GRAY)) }
     }
 }

@@ -1,9 +1,11 @@
 package org.eln2.mc.gametest
 
+import io.netty.buffer.Unpooled
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
+import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.EntityType
@@ -36,18 +38,23 @@ import org.eln2.mc.common.content.guns.ArmorPlate
 import org.eln2.mc.common.content.guns.AttachmentSlot
 import org.eln2.mc.common.content.guns.BallisticFlight
 import org.eln2.mc.common.content.guns.BallisticTestTargetBlockEntity
+import org.eln2.mc.common.content.guns.CartridgeItem
 import org.eln2.mc.common.content.guns.ElectricGunItem
 import org.eln2.mc.common.content.guns.GunAccuracyState
 import org.eln2.mc.common.content.guns.GunAttachments
+import org.eln2.mc.common.content.guns.GunImpactMessage
 import org.eln2.mc.common.content.guns.GunProjectiles
 import org.eln2.mc.common.content.guns.GunShooters
+import org.eln2.mc.common.content.guns.GunShot
 import org.eln2.mc.common.content.guns.GunTableMenu
+import org.eln2.mc.common.content.guns.ImpactKind
 import org.eln2.mc.common.content.guns.PlatePocket
 import org.eln2.mc.common.content.guns.ShooterMotion
 import org.eln2.mc.common.content.guns.ShotResult
 import org.eln2.mc.common.content.guns.StrikeOutcome
 import org.eln2.mc.common.content.guns.SurfaceStrike
 import org.eln2.mc.common.content.guns.plateHits
+import org.eln2.mc.common.content.modules.Eln2Firearms
 import org.eln2.mc.common.content.modules.Eln2Ingredients
 import org.eln2.mc.common.content.modules.Eln2InventoryPower
 import org.eln2.mc.common.content.modules.Eln2Tools
@@ -698,6 +705,59 @@ object GunGameTests {
         checkThat(iron > front && iron < 0.5 * unprotected) { "The slug does $iron damage through an iron plate" }
         checkThat(exposedBack > 0.5 * unprotected) { "The front plate protects the back, damage $exposedBack" }
         checkThat(side > 0.5 * unprotected) { "The plates protect the side, damage $side" }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun uraniumBurnsAfterItGoesThroughAPlate(helper: GameTestHelper) {
+        val shooter = helper.placeShooter(COILGUN, 0.0)
+        val boronCarbide = Eln2Ingredients.BORON_CARBIDE_PLATE.get()
+
+        fun burns(cartridge: CartridgeItem, plate: Item): Boolean {
+            val zombie = helper.placeWearer(10, carrierWith(plate), FACING_SHOOTER)
+            val chest = zombie.position().add(0.0, zombie.bbHeight * 0.6, 0.0)
+            val shot = GunShot(Eln2Firearms.SNIPER_RIFLE.get(), cartridge)
+
+            GunProjectiles.launch(shooter, shot, chest.subtract(shooter.eyePosition).normalize())
+            checkThat(zombie.health < zombie.maxHealth) { "$cartridge misses" }
+
+            return (zombie.remainingFireTicks > 0).also { zombie.discard() }
+        }
+
+        val uranium = Eln2Firearms.DEPLETED_URANIUM_CARTRIDGE.get()
+
+        checkThat(burns(uranium, boronCarbide)) { "Uranium does not burn behind a plate" }
+        checkThat(!burns(uranium, Items.AIR)) { "Uranium burns without going through a plate" }
+
+        checkThat(!burns(Eln2Firearms.ARMOR_PIERCING_HEAVY_CARTRIDGE.get(), boronCarbide)) {
+            "Cemented carbide burns behind a plate"
+        }
+
+        shooter.leave()
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun impactMessageKeepsItsContent(helper: GameTestHelper) {
+        val gun = Eln2Firearms.SNIPER_RIFLE.get()
+        val pierced = GunImpactMessage(3, gun, Vec3.ZERO, NORTH, ImpactKind.Metal, null, false, true, null)
+        val stopped = GunImpactMessage(4, gun, Vec3.ZERO, NORTH, ImpactKind.Glass, null, true, false, null)
+        val bounced = GunImpactMessage(5, gun, Vec3.ZERO, NORTH, ImpactKind.Metal, null, false, false, NORTH)
+
+        val decoded = listOf(pierced, stopped, bounced).map {
+            val buffer = FriendlyByteBuf(Unpooled.buffer())
+
+            GunImpactMessage.encode(it, buffer)
+            GunImpactMessage.decode(buffer)
+        }
+
+        checkThat(decoded.map { it.projectileId } == listOf(3, 4, 5)) { "The numbers changed" }
+        checkThat(decoded.map { it.isPierced } == listOf(true, false, false)) { "The outcomes changed" }
+        checkThat(decoded.map { it.throwsBurningMetal } == listOf(true, false, false)) { "The sparks changed" }
+        checkThat(decoded.last().velocity == NORTH) { "The bullet bounces with ${decoded.last().velocity}" }
 
         helper.succeed()
     }

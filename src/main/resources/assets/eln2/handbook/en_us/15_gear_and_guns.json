@@ -299,6 +299,7 @@
         "armor_piercing_rifle_cartridge",
         "heavy_cartridge",
         "armor_piercing_heavy_cartridge",
+        "depleted_uranium_cartridge",
         "cartridge_case",
         "smokeless_powder"
       ],
@@ -352,8 +353,17 @@
               "Heavy, armor-piercing",
               "{armor_piercing_heavy_cartridge.penetration}",
               "{armor_piercing_heavy_cartridge.speed}"
+            ],
+            [
+              "Heavy, depleted uranium",
+              "{depleted_uranium_cartridge.penetration}",
+              "{depleted_uranium_cartridge.speed}"
             ]
           ]
+        },
+        {
+          "type": "paragraph",
+          "text": "**Depleted uranium** burns after it goes through armor. It throws sparks out of both sides of the plate, and sets fire to whatever it hits behind it. This cartridge exists only in creative mode."
         },
         {
           "type": "subheading",
@@ -408,7 +418,7 @@
         },
         {
           "type": "items",
-          "items": ["gun_turret"]
+          "items": ["gun_turret", "depleted_uranium_cartridge"]
         },
         {
           "type": "related",

@@ -465,6 +465,8 @@ object HandbookValues {
             penetration(Eln2Firearms.ARMOR_PIERCING_HEAVY_CARTRIDGE.get())
         },
         "armor_piercing_heavy_cartridge.speed" to { muzzleSpeed(Eln2Firearms.ARMOR_PIERCING_HEAVY_CARTRIDGE.get()) },
+        "depleted_uranium_cartridge.penetration" to { penetration(Eln2Firearms.DEPLETED_URANIUM_CARTRIDGE.get()) },
+        "depleted_uranium_cartridge.speed" to { muzzleSpeed(Eln2Firearms.DEPLETED_URANIUM_CARTRIDGE.get()) },
         "railgun.energy_per_shot" to { short(Eln2Tools.ELECTRIC_RAILGUN_OPTIONS.shotEnergy) },
         "railgun.piercing" to { "${Eln2Tools.ELECTRIC_RAILGUN_OPTIONS.ballistics.maximumTargets}" }
     )

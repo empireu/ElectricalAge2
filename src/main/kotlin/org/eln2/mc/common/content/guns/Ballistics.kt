@@ -16,6 +16,9 @@ import kotlin.math.pow
 
 const val SPEED_OF_SOUND = 343.0
 
+/**
+ * @param isPyrophoric If the metal burns after it goes through armor.
+ * */
 data class BallisticOptions(
     val mass: Quantity<Mass>,
     val muzzleSpeed: Quantity<Velocity>,
@@ -28,7 +31,8 @@ data class BallisticOptions(
     val maximumTargets: Int,
     val pierceFactor: Double,
     val knockback: Double,
-    val breaksBlocks: Boolean
+    val breaksBlocks: Boolean,
+    val isPyrophoric: Boolean = false
 )
 
 class BallisticFlight(

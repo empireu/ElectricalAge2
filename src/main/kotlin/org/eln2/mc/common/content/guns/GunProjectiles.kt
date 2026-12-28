@@ -67,6 +67,7 @@ class GunProjectile(
     private var penetration = !options.penetration
     private var remainingTargets = options.maximumTargets
     private var lastStepTime = Long.MIN_VALUE
+    private var isBurning = false
 
     var isFinished = false
         private set
@@ -189,7 +190,11 @@ class GunProjectile(
             }
         }
 
-        entity.hurt(source, damage.toFloat())
+        val isHurt = entity.hurt(source, damage.toFloat())
+
+        if (isHurt && isBurning) {
+            entity.setSecondsOnFire(FIRE_SECONDS)
+        }
 
         if (entity is LivingEntity) {
             entity.knockback(options.knockback, -direction.x, -direction.z)
@@ -232,6 +237,7 @@ class GunProjectile(
         if (outcome == StrikeOutcome.Pierced) {
             penetration -= resistance / max(flight.energyFactor, MINIMUM_ENERGY_FACTOR)
             damageFactor *= 1.0 - resistance / power
+            isBurning = options.isPyrophoric
             impact(surface.position, plate.normal, plate.material.impactKind, null, false)
 
             return true
@@ -321,9 +327,11 @@ class GunProjectile(
             isFinished = true
         }
 
+        val throwsBurningMetal = options.isPyrophoric && kind != ImpactKind.Creature && kind != ImpactKind.Rubber
+
         GunProjectiles.sendToWitnesses(
             level, position, position,
-            GunImpactMessage(id, shot.gun, position, normal, kind, state, isFinal, velocity)
+            GunImpactMessage(id, shot.gun, position, normal, kind, state, isFinal, throwsBurningMetal, velocity)
         )
     }
 
@@ -336,6 +344,7 @@ class GunProjectile(
         private const val SURFACE_CLEARANCE = 0.02
         private const val BLOCK_DIAGONAL = 2.0
         private const val MINIMUM_ENERGY_FACTOR = 0.05
+        private const val FIRE_SECONDS = 5
         private val PICKAXE by lazy { ItemStack(Items.NETHERITE_PICKAXE) }
     }
 }

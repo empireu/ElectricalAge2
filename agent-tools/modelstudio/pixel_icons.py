@@ -1314,6 +1314,7 @@ CASE = {"k": "3a2614", "H": "f6d98c", "M": "d8a94e", "D": "9a6a2c"}
 COPPER_TIP = {"T": "f0b088", "t": "c87848", "d": "84452a"}
 LEAD_TIP = {"T": "c6cbd6", "t": "8f95a3", "d": "5a5f6c"}
 CARBIDE_TIP = {"T": "7d828c", "t": "3f434b", "d": "1f2126"}
+URANIUM_TIP = {"T": "b4c47c", "t": "6f8044", "d": "3b4624"}
 
 
 def cartridges(point, jacket):
@@ -1386,6 +1387,11 @@ def heavy_cartridge():
 @pixel_icon("armor_piercing_heavy_cartridge")
 def armor_piercing_heavy_cartridge():
     return heavy_cartridge_icon(CARBIDE_TIP, COPPER_TIP)
+
+
+@pixel_icon("depleted_uranium_cartridge")
+def depleted_uranium_cartridge():
+    return heavy_cartridge_icon(URANIUM_TIP, LEAD_TIP)
 
 
 @pixel_icon("cartridge_case")

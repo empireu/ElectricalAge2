@@ -196,8 +196,11 @@ class GunImpactMessage(
     val kind: ImpactKind,
     val state: BlockState?,
     val isFinal: Boolean,
+    val throwsBurningMetal: Boolean,
     val velocity: Vec3?
 ) {
+    val isPierced get() = !isFinal && velocity == null && (kind == ImpactKind.Metal || kind == ImpactKind.Glass)
+
     companion object {
         fun encode(message: GunImpactMessage, buffer: FriendlyByteBuf) {
             buffer.writeVarInt(message.projectileId)
@@ -207,6 +210,7 @@ class GunImpactMessage(
             buffer.writeEnum(message.kind)
             buffer.writeNullable(message.state) { target, state -> target.writeVarInt(Block.getId(state)) }
             buffer.writeBoolean(message.isFinal)
+            buffer.writeBoolean(message.throwsBurningMetal)
             buffer.writeNullable(message.velocity) { target, velocity -> target.writeVector(velocity) }
         }
 
@@ -217,6 +221,7 @@ class GunImpactMessage(
             buffer.readVector(),
             buffer.readEnum(ImpactKind::class.java),
             buffer.readNullable { Block.stateById(it.readVarInt()) },
+            buffer.readBoolean(),
             buffer.readBoolean(),
             buffer.readNullable { it.readVector() }
         )

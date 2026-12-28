@@ -77,6 +77,7 @@ object GunEffects {
     private const val LIGHT_RANGE = 22.0f
     private val SPARK_HOT = GlowColor(1.0f, 0.93f, 0.7f)
     private val CREATURE_COLOR = GlowColor(0.8f, 0.25f, 0.2f)
+    private val BURNING_COLOR = GlowColor(1.0f, 0.97f, 0.88f)
 
     private class SlugVisual(
         val gun: GunItem,
@@ -570,18 +571,52 @@ object GunEffects {
 
         if (isHeavy) {
             playSound(Eln2Tools.HEAVY_IMPACT_SOUND.get(), position, volume, Random.nextDouble(0.94, 1.06), true)
+            lightUp(message)
+        }
 
-            val source = DynamicLightManager.createLightSource(
-                poseUpdater = { Pair(position.add(message.normal.scale(0.6)), message.normal) },
-                color = Vector3f(1.0f, 0.72f, 0.4f),
-                intensity = 0.0f,
-                range = LIGHT_RANGE,
-                halfAngleDeg = 75.0f
-            )
-
-            lights.add(FlashLight(source, ClientClock.asLong, 0.6, 1.2f))
+        if (message.throwsBurningMetal) {
+            throwBurningMetal(level, message, style)
         }
     }
+
+    private fun lightUp(message: GunImpactMessage) {
+        val source = DynamicLightManager.createLightSource(
+            poseUpdater = { Pair(message.position.add(message.normal.scale(0.6)), message.normal) },
+            color = Vector3f(1.0f, 0.72f, 0.4f),
+            intensity = 0.0f,
+            range = LIGHT_RANGE,
+            halfAngleDeg = 75.0f
+        )
+
+        lights.add(FlashLight(source, ClientClock.asLong, 0.6, 1.2f))
+    }
+
+    private fun throwBurningMetal(level: ClientLevel, message: GunImpactMessage, style: ShotStyle) {
+        val position = message.position
+
+        sparks.burst(position, message.normal, BURNING_SPARKS, 9.0, BURNING_COLOR, true)
+
+        if (message.isPierced) {
+            val exit = position.subtract(message.normal.scale(EXIT_DISTANCE))
+
+            sparks.burst(exit, message.normal.reverse(), 2 * BURNING_SPARKS, 13.0, BURNING_COLOR, true)
+        }
+
+        repeat(6) {
+            val velocity = message.normal.scale(0.05).add(randomVector(0.04))
+
+            level.addParticle(
+                ParticleTypes.SMOKE, position.x, position.y, position.z, velocity.x, velocity.y, velocity.z
+            )
+        }
+
+        if (!style.leavesTracer) {
+            lightUp(message)
+        }
+    }
+
+    private const val BURNING_SPARKS = 45
+    private const val EXIT_DISTANCE = 0.15
 
     private fun randomVector(size: Double) = Vec3(
         Random.nextDouble(-size, size), Random.nextDouble(-size, size), Random.nextDouble(-size, size)

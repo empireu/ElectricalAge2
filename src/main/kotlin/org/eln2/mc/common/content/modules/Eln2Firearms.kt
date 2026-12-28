@@ -60,6 +60,11 @@ object Eln2Firearms : ContentModule() {
         mass = 16.5, muzzleSpeed = 890.0, drag = 0.0006, damage = 23.0, penetration = 14.0
     )
 
+    val DEPLETED_URANIUM_CARTRIDGE = cartridge(
+        "depleted_uranium_cartridge", Caliber.Heavy,
+        mass = 21.0, muzzleSpeed = 820.0, drag = 0.0005, damage = 24.0, penetration = 20.0, isPyrophoric = true
+    )
+
     val SUPPRESSOR = item("suppressor") {
         GunAttachmentItem(GunAttachment(AttachmentSlot.Muzzle, isSuppressor = true))
     }
@@ -185,7 +190,8 @@ object Eln2Firearms : ContentModule() {
         muzzleSpeed: Double,
         drag: Double,
         damage: Double,
-        penetration: Double
+        penetration: Double,
+        isPyrophoric: Boolean = false
     ) = item(name) {
         CartridgeItem(
             caliber,
@@ -201,7 +207,8 @@ object Eln2Firearms : ContentModule() {
                 maximumTargets = 2,
                 pierceFactor = 0.5,
                 knockback = 0.1,
-                breaksBlocks = false
+                breaksBlocks = false,
+                isPyrophoric = isPyrophoric
             )
         )
     }
@@ -211,7 +218,7 @@ object Eln2Firearms : ContentModule() {
             ItemCategory.Gear,
             AUTOMATIC_RIFLE, SNIPER_RIFLE, SUPPRESSOR,
             RIFLE_CARTRIDGE, SUBSONIC_RIFLE_CARTRIDGE, ARMOR_PIERCING_RIFLE_CARTRIDGE,
-            HEAVY_CARTRIDGE, ARMOR_PIERCING_HEAVY_CARTRIDGE,
+            HEAVY_CARTRIDGE, ARMOR_PIERCING_HEAVY_CARTRIDGE, DEPLETED_URANIUM_CARTRIDGE,
             CARTRIDGE_CASE, SMOKELESS_POWDER, GUN_TURRET.item
         )
     }

@@ -284,5 +284,33 @@ object VehicleScenes {
         }
     }
 
-    val ALL = listOf(VEHICLES, HEADLIGHTS, BULLET_HOLES, ADDED_PLATES)
+    private val BURNING_METAL = Scene(
+        "burning_metal",
+        listOf(
+            Shot("entry", Vec3(5.8, 2.0, 8.4), Vec3(9.0, 1.2, 6.0), 60),
+            Shot("exit", Vec3(14.4, 2.2, 8.4), Vec3(11.0, 1.2, 6.0), 12),
+            Shot("ground", Vec3(12.0, 2.6, 13.0), Vec3(15.0, 0.4, 6.0), 12)
+        )
+    ) {
+        floor(21, 40)
+
+        place(checkNotNull(Eln2Vehicles.ARMORED_CAR_ENTITY.get().create(level)), 10.0, 6.0, false)
+
+        val corner = Vec3.atLowerCornerOf(position(0, 0, 0))
+        val shot = GunShot(Eln2Firearms.SNIPER_RIFLE.get(), Eln2Firearms.DEPLETED_URANIUM_CARTRIDGE.get())
+        var ticks = 0
+
+        return@Scene {
+            ticks++
+
+            if (ticks > 20 && ticks % 6 == 0) {
+                val start = Vec3(4.0, 1.7, 6.3)
+                val direction = Vec3(9.0, 1.3, 6.1).subtract(start).normalize()
+
+                GunProjectiles.launch(HiddenGunner(level, corner.add(start)), shot, direction)
+            }
+        }
+    }
+
+    val ALL = listOf(VEHICLES, HEADLIGHTS, BULLET_HOLES, ADDED_PLATES, BURNING_METAL)
 }
