@@ -6,6 +6,8 @@ import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.client.player.LocalPlayer
 import net.minecraft.util.Mth
+import net.minecraft.world.InteractionHand
+import net.minecraft.world.phys.BlockHitResult
 import net.minecraftforge.client.event.InputEvent
 import net.minecraftforge.client.event.MovementInputUpdateEvent
 import net.minecraftforge.client.event.RenderGuiOverlayEvent
@@ -20,11 +22,13 @@ import org.eln2.mc.ClientOnly
 import org.eln2.mc.MODID
 import org.eln2.mc.common.content.guns.GunAttachments
 import org.eln2.mc.common.content.guns.GunItem
+import org.eln2.mc.common.content.guns.GunMount
 import org.eln2.mc.common.content.guns.GunReloadRequest
 import org.eln2.mc.common.content.guns.GunRules
 import org.eln2.mc.common.content.guns.GunTriggerMessage
 import org.eln2.mc.common.content.guns.ShooterTracker
 import org.eln2.mc.common.content.guns.ShotResult
+import org.eln2.mc.common.content.vehicles.VehicleEntity
 import org.eln2.mc.common.network.Networking
 import org.lwjgl.glfw.GLFW
 import kotlin.math.atan
@@ -307,9 +311,38 @@ object GunClient {
     }
 
     fun onClick(event: InputEvent.InteractionKeyMappingTriggered) {
-        if (event.isAttack && Minecraft.getInstance().player?.mainHandItem?.item is GunItem) {
+        val minecraft = Minecraft.getInstance()
+        val player = minecraft.player ?: return
+
+        if (player.mainHandItem.item !is GunItem) {
+            return
+        }
+
+        if (event.isAttack) {
             event.isCanceled = true
             event.setSwingHand(false)
+        }
+        else if (event.isUseItem && !isDriving(player) && !isLookingAtMount(minecraft)) {
+            event.isCanceled = true
+            event.setSwingHand(false)
+            takeAim(minecraft, player)
+        }
+    }
+
+    private fun isDriving(player: LocalPlayer) =
+        (player.vehicle as? VehicleEntity)?.controllingPassenger === player
+
+    private fun isLookingAtMount(minecraft: Minecraft): Boolean {
+        val hit = minecraft.hitResult as? BlockHitResult ?: return false
+
+        return minecraft.level?.getBlockEntity(hit.blockPos) is GunMount
+    }
+
+    private fun takeAim(minecraft: Minecraft, player: LocalPlayer) {
+        val result = minecraft.gameMode?.useItem(player, InteractionHand.MAIN_HAND)
+
+        if (result?.consumesAction() == true) {
+            minecraft.gameRenderer.itemInHandRenderer.itemUsed(InteractionHand.MAIN_HAND)
         }
     }
 
