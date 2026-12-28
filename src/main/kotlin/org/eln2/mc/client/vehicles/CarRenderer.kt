@@ -16,7 +16,9 @@ import net.minecraft.util.Mth
 import net.minecraft.world.phys.Vec3
 import net.minecraftforge.client.model.data.ModelData
 import org.eln2.mc.ClientOnly
+import org.eln2.mc.client.guns.StrikeMarkPainter
 import org.eln2.mc.common.content.vehicles.CarEntity
+import org.eln2.mc.common.content.vehicles.VehicleMark
 import org.eln2.mc.common.content.vehicles.VehiclePartOptions
 import kotlin.math.cos
 import kotlin.math.sin
@@ -61,6 +63,7 @@ class CarRenderer(context: EntityRendererProvider.Context, private val model: Ca
         pPoseStack.translate(0.0, pose.heave, 0.0)
         pPoseStack.mulPose(Axis.XP.rotation(-pose.pitch.toFloat()))
         pPoseStack.mulPose(Axis.ZP.rotation(pose.roll.toFloat()))
+        pPoseStack.pushPose()
         pPoseStack.scale(model.scale, model.scale, model.scale)
         pPoseStack.translate(-0.5, 0.0, -0.5)
         draw(model.body, pPoseStack, pBuffer, RenderType.cutout(), pPackedLight)
@@ -87,8 +90,35 @@ class CarRenderer(context: EntityRendererProvider.Context, private val model: Ca
 
         glass?.let { draw(it, pPoseStack, pBuffer, Sheets.translucentCullBlockSheet(), pPackedLight) }
         pPoseStack.popPose()
+        drawMarks(pEntity.marks.all, pPoseStack, pBuffer, pPackedLight)
+        pPoseStack.popPose()
 
         super.render(pEntity, pEntityYaw, pPartialTick, pPoseStack, pBuffer, pPackedLight)
+    }
+
+    private fun drawMarks(marks: List<VehicleMark>, poseStack: PoseStack, buffer: MultiBufferSource, light: Int) {
+        if (marks.isEmpty()) {
+            return
+        }
+
+        val surface = StrikeMarkPainter.Surface(
+            poseStack.last(), buffer.getBuffer(StrikeMarkPainter.RENDER_TYPE), light
+        )
+
+        marks.forEach { mark ->
+            val normal = mark.point.normal
+            val size = MARK_SIZE * mark.size
+
+            if (mark.isOnGlass) {
+                val center = mark.point.position.add(normal.scale(CRACK_DISTANCE))
+
+                StrikeMarkPainter.draw(surface, center, normal, StrikeMarkPainter.CRACK, size * CRACK_SIZE)
+            }
+
+            val center = mark.point.position.add(normal.scale(MARK_DISTANCE))
+
+            StrikeMarkPainter.draw(surface, center, normal, mark.outcome, size)
+        }
     }
 
     private fun drawWheel(
@@ -130,5 +160,9 @@ class CarRenderer(context: EntityRendererProvider.Context, private val model: Ca
     companion object {
         private const val PIXEL = 1.0 / 16.0
         private const val FLAT_TIRE_HEIGHT = 0.8f
+        private const val MARK_SIZE = 0.05
+        private const val CRACK_SIZE = 2.5
+        private const val MARK_DISTANCE = 0.006
+        private const val CRACK_DISTANCE = 0.004
     }
 }

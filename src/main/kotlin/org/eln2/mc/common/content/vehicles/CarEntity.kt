@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.HitResult
 import net.minecraft.world.phys.Vec3
 import org.ageseries.libage.data.*
+import org.ageseries.libage.mathematics.lerp
 import org.eln2.mc.ClientOnly
 import org.eln2.mc.OnServerThread
 import org.eln2.mc.common.content.AsphaltBlock
@@ -70,18 +71,26 @@ data class CarOptions(
 ) {
     val weight get() = !mass * GRAVITY
 
-    fun engineForce(surface: RoadSurface, speed: Double, throttle: Double): Double {
+    fun engineForce(surface: RoadSurface, speed: Double, throttle: Double, engineCondition: Double = 1.0): Double {
         if (isBraking(speed, throttle) || speed < -!reverseSpeed) {
             return 0.0
         }
 
-        return throttle * min(!enginePower / max(abs(speed), 1.0), weight * surface.grip)
+        val power = !enginePower * lerp(FAILING_ENGINE_POWER, 1.0, engineCondition)
+
+        return throttle * min(power / max(abs(speed), 1.0), weight * surface.grip)
     }
 
     fun isBraking(speed: Double, throttle: Double) = throttle * speed < 0.0 && abs(speed) > STANDSTILL_SPEED
 
     fun nextSpeed(
-        surface: RoadSurface, speed: Double, throttle: Double, isRunning: Boolean, dt: Double, flatTires: Int = 0
+        surface: RoadSurface,
+        speed: Double,
+        throttle: Double,
+        isRunning: Boolean,
+        dt: Double,
+        flatTires: Int = 0,
+        engineCondition: Double = 1.0
     ): Double {
         val rolling = surface.rollingResistance * rollingFactor + flatTires * FLAT_TIRE_RESISTANCE
         var resistance = weight * rolling + dragFactor * speed * speed
@@ -91,7 +100,7 @@ data class CarOptions(
             resistance += weight * surface.grip * abs(throttle) * BRAKE_BALANCE
         }
         else if (isRunning && throttle != 0.0) {
-            driven += engineForce(surface, speed, throttle) / !mass * dt
+            driven += engineForce(surface, speed, throttle, engineCondition) / !mass * dt
         }
         else {
             resistance += weight * COASTING_RESISTANCE
@@ -115,6 +124,11 @@ data class CarOptions(
 
     companion object {
         const val STANDSTILL_SPEED = 0.3
+
+        /**
+         * The share of its power that an engine keeps right before it breaks.
+         * */
+        private const val FAILING_ENGINE_POWER = 0.35
         private const val BRAKE_BALANCE = 0.8
         private const val COASTING_RESISTANCE = 0.05
         private const val FLAT_TIRE_RESISTANCE = 0.12
@@ -180,6 +194,8 @@ open class CarEntity(
 
     val flatTires get() = VehiclePartOptions.WHEELS.count { partHealth.isDestroyed(it) }
 
+    private val engineCondition get() = partHealth.fraction(VehiclePartOptions.ENGINE)
+
     override val engineLoad get() = (abs(speed) / REFERENCE_SPEED).coerceIn(0.0, 1.0)
 
     override fun defineSynchedData() {
@@ -195,7 +211,7 @@ open class CarEntity(
     override fun follow() = steer(entityData.get(STEERING).toDouble())
 
     override fun engineWork(controls: VehicleControls?) = if (onGround() && controls != null) {
-        carOptions.engineForce(surface, speed, controls.throttle) * speed
+        carOptions.engineForce(surface, speed, controls.throttle, engineCondition) * speed
     }
     else {
         0.0
@@ -222,7 +238,9 @@ open class CarEntity(
         if (onGround()) {
             val surface = surface
 
-            speed = carOptions.nextSpeed(surface, speed, throttle, isEngineRunning && !isFlooded, TICK, flatTires)
+            val isDriven = isEngineRunning && !isFlooded
+
+            speed = carOptions.nextSpeed(surface, speed, throttle, isDriven, TICK, flatTires, engineCondition)
             turnedDegrees = -Math.toDegrees(carOptions.turnRate(surface, speed, steeringAngle) * TICK).toFloat()
             yRot += turnedDegrees
         }

@@ -34,10 +34,11 @@
         {
           "type": "bullets",
           "items": [
-            "Shots damage the part that they hit.",
+            "Shots damage the part that they hit, and leave holes and dents.",
+            "A damaged engine gets weaker before it stops.",
             "Every flat tire makes the vehicle slower.",
             "Without its body, its engine or its fuel tank, it doesn't move at all.",
-            "Use a [Wrench](hand_tools) on it to repair the most damaged part. This takes a steel plate from your inventory.",
+            "Use a [Wrench](hand_tools) on it to repair the most damaged part. This takes a steel plate from your inventory and closes some holes.",
             "Sneak and use the wrench to pick the vehicle up."
           ]
         },
@@ -97,6 +98,7 @@
           "type": "bullets",
           "items": [
             "Its steel and glass stop arrows, monsters and the slugs of a [coilgun](guns_and_attachments).",
+            "The bullets of [rifles](firearms) don't get through its steel either, except the armor-piercing heavy ones.",
             "The plates in front of the engine and the fuel tank are thin. A coilgun can stop the car there.",
             "The sabot of a railgun goes through the steel, unless it only grazes it."
           ]

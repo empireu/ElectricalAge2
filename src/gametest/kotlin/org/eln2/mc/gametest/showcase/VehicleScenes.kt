@@ -2,8 +2,15 @@ package org.eln2.mc.gametest.showcase
 
 import net.minecraft.client.CameraType
 import net.minecraft.client.Minecraft
+import net.minecraft.core.BlockPos
+import net.minecraft.core.Holder
+import net.minecraft.network.chat.Component
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.InteractionHand
+import net.minecraft.world.damagesource.DamageType
+import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EntityType
+import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.GameType
 import net.minecraft.world.level.Level
@@ -13,6 +20,13 @@ import net.minecraftforge.fluids.capability.IFluidHandler
 import org.eln2.mc.client.guns.GunClient
 import org.eln2.mc.client.vehicles.DashboardScreen
 import org.eln2.mc.client.vehicles.VehicleEngineSound
+import org.eln2.mc.common.content.guns.GunItem
+import org.eln2.mc.common.content.guns.GunProjectiles
+import org.eln2.mc.common.content.guns.GunShot
+import org.eln2.mc.common.content.guns.Gunner
+import org.eln2.mc.common.content.guns.GunnerReference
+import org.eln2.mc.common.content.guns.MachineDamageSource
+import org.eln2.mc.common.content.modules.Eln2Firearms
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2Tools
 import org.eln2.mc.common.content.modules.Eln2Vehicles
@@ -21,6 +35,7 @@ import org.eln2.mc.common.content.vehicles.CarOptions
 import org.eln2.mc.common.content.vehicles.VehicleControls
 import org.eln2.mc.common.content.vehicles.VehicleEntity
 import org.eln2.mc.common.content.vehicles.VehiclePartOptions
+import kotlin.math.sin
 
 object VehicleScenes {
     private class SteeredCar(type: EntityType<CarEntity>, level: Level, options: CarOptions) :
@@ -154,5 +169,67 @@ object VehicleScenes {
         return@Scene { }
     }
 
-    val ALL = listOf(VEHICLES, HEADLIGHTS)
+    private class HiddenGunner(override val level: ServerLevel, override val origin: Vec3) : Gunner {
+        override val velocity: Vec3 get() = Vec3.ZERO
+        override val reference = GunnerReference.Mount(BlockPos.containing(origin))
+        override val player get() = null
+        override fun owns(entity: Entity) = false
+        override fun tryAlert(interval: Int) = false
+
+        override fun createDamageSource(type: Holder<DamageType>) =
+            MachineDamageSource(type, Component.literal("showcase"))
+    }
+
+    private val BULLET_HOLES = Scene(
+        "bullet_holes",
+        listOf(
+            Shot("armored_side", Vec3(5.4, 2.0, 7.4), Vec3(9.2, 1.2, 6.0), 60),
+            Shot("armored_close", Vec3(7.2, 1.6, 6.8), Vec3(9.0, 1.2, 5.8), 10),
+            Shot("armored_glass", Vec3(9.4, 2.4, 10.4), Vec3(10.0, 1.7, 7.4), 10),
+            Shot("armored_exit", Vec3(14.2, 2.0, 7.2), Vec3(10.8, 1.2, 6.0), 10),
+            Shot("buggy", Vec3(2.8, 2.2, 8.6), Vec3(3.9, 0.6, 6.0), 10)
+        )
+    ) {
+        floor(21, 40)
+
+        val corner = Vec3.atLowerCornerOf(position(0, 0, 0))
+
+        place(checkNotNull(Eln2Vehicles.BUGGY_ENTITY.get().create(level)), 4.0, 5.0, false)
+        place(checkNotNull(Eln2Vehicles.ARMORED_CAR_ENTITY.get().create(level)), 10.0, 6.0, false)
+
+        fun shoot(gun: GunItem, ammunition: Item, start: Vec3, target: Vec3) {
+            val gunner = HiddenGunner(level, corner.add(start))
+
+            GunProjectiles.launch(gunner, GunShot(gun, ammunition), target.subtract(start).normalize())
+        }
+
+        val rifle = Eln2Firearms.AUTOMATIC_RIFLE.get()
+        val sniperRifle = Eln2Firearms.SNIPER_RIFLE.get()
+        val ball = Eln2Firearms.RIFLE_CARTRIDGE.get()
+        val hardCore = Eln2Firearms.ARMOR_PIERCING_HEAVY_CARTRIDGE.get()
+        val sabot = Eln2Tools.TUNGSTEN_SABOT.get()
+        var ticks = 0
+
+        return@Scene {
+            ticks++
+
+            if (ticks in 20..29) {
+                val shift = 0.16 * (ticks - 24)
+
+                shoot(rifle, ball, Vec3(5.6, 1.4, 6.0 + shift), Vec3(9.0, 1.0 + 0.3 * sin(9.0 * shift), 6.0 + shift))
+                shoot(rifle, ball, Vec3(3.0, 1.6, 9.5), Vec3(4.0 + 0.7 * shift, 0.7, 6.2))
+            }
+
+            when (ticks) {
+                30 -> shoot(sniperRifle, hardCore, Vec3(5.6, 1.4, 6.4), Vec3(9.0, 1.45, 6.3))
+                31 -> shoot(sniperRifle, hardCore, Vec3(5.6, 1.4, 5.4), Vec3(9.0, 1.3, 5.2))
+                32 -> shoot(Eln2Tools.RAILGUN.get(), sabot, Vec3(5.6, 1.4, 5.8), Vec3(9.0, 1.2, 5.6))
+                33 -> shoot(rifle, ball, Vec3(9.7, 2.0, 12.0), Vec3(9.7, 1.85, 7.0))
+                34 -> shoot(rifle, ball, Vec3(10.4, 2.0, 12.0), Vec3(10.4, 1.8, 7.0))
+                35 -> shoot(sniperRifle, hardCore, Vec3(10.1, 2.0, 12.0), Vec3(10.1, 1.9, 7.0))
+            }
+        }
+    }
+
+    val ALL = listOf(VEHICLES, HEADLIGHTS, BULLET_HOLES)
 }

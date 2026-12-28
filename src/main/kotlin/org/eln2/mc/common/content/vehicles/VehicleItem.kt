@@ -45,6 +45,7 @@ class VehicleItem(
         if (!pLevel.isClientSide) {
             stack.getTagElement(FUEL)?.let { vehicle.loadFuel(it) }
             stack.getTagElement(PARTS)?.let { vehicle.loadParts(it) }
+            stack.getTagElement(MARKS)?.let { vehicle.loadMarks(it) }
 
             if (stack.hasCustomHoverName()) {
                 vehicle.customName = stack.hoverName
@@ -78,6 +79,7 @@ class VehicleItem(
     companion object {
         const val FUEL = "fuel"
         const val PARTS = "parts"
+        const val MARKS = "marks"
     }
 }
 

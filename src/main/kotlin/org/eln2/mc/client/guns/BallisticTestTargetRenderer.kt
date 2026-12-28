@@ -7,7 +7,6 @@ import dev.engine_room.flywheel.lib.model.baked.PartialModel
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.client.renderer.MultiBufferSource
-import net.minecraft.client.renderer.RenderType
 import net.minecraft.client.renderer.Sheets
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider
@@ -22,7 +21,6 @@ import org.eln2.mc.common.content.guns.StrikeMark
 import org.eln2.mc.common.content.guns.StrikeOutcome
 import org.eln2.mc.common.content.guns.SurfaceStrike
 import org.eln2.mc.common.content.guns.millimeters
-import org.eln2.mc.resource
 import kotlin.math.log10
 import kotlin.math.max
 
@@ -56,6 +54,8 @@ class BallisticTestTargetRenderer(
 
         val isBrittle = pBlockEntity.material.isBrittle
 
+        val consumer = pBuffer.getBuffer(StrikeMarkPainter.RENDER_TYPE)
+
         pBlockEntity.marks.forEach { mark ->
             val sides = if (mark.outcome == StrikeOutcome.Pierced) {
                 BOTH_SIDES
@@ -65,10 +65,10 @@ class BallisticTestTargetRenderer(
             }
 
             sides.forEach { isBehind ->
-                val surface = MarkedSurface(isBehind, depth, pPoseStack.last(), pBuffer.getBuffer(MARKS), pPackedLight)
+                val surface = MarkedSurface(isBehind, depth, pPoseStack.last(), consumer, pPackedLight)
 
                 if (isBrittle) {
-                    drawMark(mark, CRACK, CRACK_SIZE, CRACK_DISTANCE, surface)
+                    drawMark(mark, StrikeMarkPainter.CRACK, CRACK_SIZE, CRACK_DISTANCE, surface)
                 }
 
                 drawMark(mark, mark.outcome.ordinal, MARK_SIZE, MARK_DISTANCE, surface)
@@ -150,7 +150,7 @@ class BallisticTestTargetRenderer(
             surface.consumer
                 .vertex(surface.pose.pose(), x, y, z)
                 .color(255, 255, 255, 255)
-                .uv((picture + (x - mark.x) / size + 0.5f) / PICTURES, (y - mark.y) / size + 0.5f)
+                .uv((picture + (x - mark.x) / size + 0.5f) / StrikeMarkPainter.PICTURES, (y - mark.y) / size + 0.5f)
                 .overlayCoords(OverlayTexture.NO_OVERLAY)
                 .uv2(surface.light)
                 .normal(surface.pose.normal(), 0.0f, 0.0f, normal)
@@ -202,9 +202,6 @@ class BallisticTestTargetRenderer(
     }
 
     companion object {
-        private val MARKS = RenderType.entityCutoutNoCull(resource("textures/block/gun/strike_marks.png"))
-        private const val PICTURES = 4.0f
-        private const val CRACK = 3
         private const val CRACK_SIZE = 2.3f / 16.0f
         private const val CRACK_DISTANCE = 0.008f
         private val BOTH_SIDES = listOf(false, true)

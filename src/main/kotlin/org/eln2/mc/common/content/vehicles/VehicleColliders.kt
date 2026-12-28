@@ -14,24 +14,26 @@ import net.minecraft.world.phys.Vec3
 import org.ageseries.libage.data.*
 import org.eln2.mc.LOG
 import org.eln2.mc.common.content.guns.ArmorMaterial
-import org.joml.Quaterniond
 import org.joml.Vector3d
 import java.util.Optional
+import kotlin.math.sign
 
 data class ColliderRotation(val axis: Direction.Axis, val degrees: Double, val origin: Vec3) {
     private fun rotate(vector: Vec3, angle: Double): Vec3 {
-        val rotation = when (axis) {
-            Direction.Axis.X -> Quaterniond().rotationX(angle)
-            Direction.Axis.Y -> Quaterniond().rotationY(angle)
-            Direction.Axis.Z -> Quaterniond().rotationZ(angle)
-        }
+        val result = Vector3d(vector.x, vector.y, vector.z)
 
-        val result = rotation.transform(Vector3d(vector.x, vector.y, vector.z))
+        when (axis) {
+            Direction.Axis.X -> result.rotateX(angle)
+            Direction.Axis.Y -> result.rotateY(angle)
+            Direction.Axis.Z -> result.rotateZ(angle)
+        }
 
         return Vec3(result.x, result.y, result.z)
     }
 
     fun rotateDirection(vector: Vec3) = rotate(vector, Math.toRadians(degrees))
+
+    fun transform(point: Vec3): Vec3 = rotateDirection(point.subtract(origin)).add(origin)
 
     fun undo(point: Vec3): Vec3 = rotate(point.subtract(origin), -Math.toRadians(degrees)).add(origin)
 
@@ -46,7 +48,16 @@ data class ColliderRotation(val axis: Direction.Axis, val degrees: Double, val o
     }
 }
 
-class ColliderHit(val collider: VehicleCollider, val fraction: Double, val normal: Vec3)
+/**
+ * The fractions belong to the path that was checked. The exit may lie behind its end.
+ * */
+class ColliderHit(
+    val collider: VehicleCollider,
+    val fraction: Double,
+    val normal: Vec3,
+    val exitFraction: Double,
+    val exitNormal: Vec3
+)
 
 data class VehicleCollider(
     val name: String,
@@ -64,6 +75,7 @@ data class VehicleCollider(
         var entry = Double.NEGATIVE_INFINITY
         var exit = Double.POSITIVE_INFINITY
         var entryAxis = Direction.Axis.X
+        var exitAxis = Direction.Axis.X
 
         for (axis in Direction.Axis.entries) {
             val position = localStart.get(axis)
@@ -82,30 +94,30 @@ data class VehicleCollider(
             val first = (lowest - position) / movement
             val second = (highest - position) / movement
             val near = minOf(first, second)
+            val far = maxOf(first, second)
 
             if (near > entry) {
                 entry = near
                 entryAxis = axis
             }
 
-            exit = minOf(exit, maxOf(first, second))
+            if (far < exit) {
+                exit = far
+                exitAxis = axis
+            }
         }
 
         if (entry > exit || entry < 0.0 || entry > 1.0) {
             return null
         }
 
-        val sign = if (direction.get(entryAxis) > 0.0) {
-            -1.0
-        }
-        else {
-            1.0
-        }
+        val entryNormal = Vec3.ZERO.with(entryAxis, -sign(direction.get(entryAxis)))
+        val exitNormal = Vec3.ZERO.with(exitAxis, sign(direction.get(exitAxis)))
 
-        val normal = Vec3.ZERO.with(entryAxis, sign)
-
-        return ColliderHit(this, entry, rotation?.rotateDirection(normal) ?: normal)
+        return ColliderHit(this, entry, rotateDirection(entryNormal), exit, rotateDirection(exitNormal))
     }
+
+    private fun rotateDirection(vector: Vec3) = rotation?.rotateDirection(vector) ?: vector
 
     companion object {
         private val MATERIAL_CODEC: Codec<ArmorMaterial> =

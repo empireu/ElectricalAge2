@@ -1,5 +1,6 @@
 package org.eln2.mc.gametest
 
+import net.minecraft.core.Direction
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.nbt.CompoundTag
@@ -32,10 +33,12 @@ import org.eln2.mc.common.content.modules.Eln2Tools
 import org.eln2.mc.common.content.modules.Eln2Vehicles
 import org.eln2.mc.common.content.vehicles.CarEntity
 import org.eln2.mc.common.content.vehicles.CarOptions
+import org.eln2.mc.common.content.vehicles.ColliderRotation
 import org.eln2.mc.common.content.vehicles.RoadSurface
 import org.eln2.mc.common.content.vehicles.VehicleColliders
 import org.eln2.mc.common.content.vehicles.VehicleEntity
 import org.eln2.mc.common.content.vehicles.VehicleItem
+import org.eln2.mc.common.content.vehicles.VehicleMarks
 import org.eln2.mc.common.content.vehicles.VehiclePartOptions
 import org.eln2.mc.common.content.vehicles.VehicleSwitch
 import org.eln2.mc.common.content.vehicles.VehicleSwitchMessage
@@ -109,9 +112,11 @@ object VehicleGameTests {
     private fun ServerPlayer.shootAt(target: Vec3) =
         GunShooters.fire(this, target.subtract(eyePosition).normalize(), 0.0)
 
-    private val PIERCING_STRIKE = SurfaceStrike(
-        damage = 1.0,
-        outcome = StrikeOutcome.Pierced,
+    private val PIERCING_STRIKE = createStrike(StrikeOutcome.Pierced, 1.0)
+
+    private fun createStrike(outcome: StrikeOutcome, damage: Double) = SurfaceStrike(
+        damage = damage,
+        outcome = outcome,
         speed = Quantity(100.0, METER_PER_SECOND),
         energy = Quantity(50.0, JOULE),
         angle = 0.0,
@@ -455,6 +460,149 @@ object VehicleGameTests {
                 }
             }
             .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun tiltedPlatesStandWhereTheModelShowsThem(helper: GameTestHelper) {
+        val tilts = Direction.Axis.entries.associateWith { ColliderRotation(it, 90.0, Vec3.ZERO) }
+
+        fun check(axis: Direction.Axis, start: Vec3, expected: Vec3) {
+            val turned = tilts.getValue(axis).transform(start)
+
+            checkClose(0.0, turned.distanceTo(expected), 1e-9, "Turn of $start about $axis")
+        }
+
+        check(Direction.Axis.X, Vec3(0.0, 1.0, 0.0), Vec3(0.0, 0.0, 1.0))
+        check(Direction.Axis.Y, Vec3(0.0, 0.0, 1.0), Vec3(1.0, 0.0, 0.0))
+        check(Direction.Axis.Z, Vec3(1.0, 0.0, 0.0), Vec3(0.0, 1.0, 0.0))
+
+        listOf(Eln2Vehicles.BUGGY_OPTIONS, Eln2Vehicles.ARMORED_CAR_OPTIONS).forEach { options ->
+            VehicleColliders.of(options.vehicle.id).forEach { collider ->
+                val center = collider.low.lerp(collider.high, 0.5)
+                val position = collider.rotation?.transform(center) ?: center
+
+                Direction.entries.forEach {
+                    val start = position.add(Vec3.atLowerCornerOf(it.normal).scale(8.0))
+
+                    checkThat(collider.clip(start, position) != null) {
+                        "A shot from $it misses ${collider.name} of ${options.vehicle.id}"
+                    }
+                }
+            }
+        }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun shotsFromTheFrontHitTheWindshield(helper: GameTestHelper) {
+        val car = helper.placeVehicle(ARMORED_CAR, EAST_YAW)
+        val pose = car.restPose()
+
+        listOf(-0.3, 0.1, 0.4).forEach { side ->
+            val start = car.toWorld(pose.transform(Vec3(side, 2.0, 6.0)))
+            val end = car.toWorld(pose.transform(Vec3(side, 1.76, -1.96)))
+
+            car.findSurfaces(start, end).first().strike(createStrike(StrikeOutcome.Stopped, 1.0))
+
+            val mark = car.marks.all.last()
+
+            checkThat(mark.isOnGlass && mark.point.position.z > 0.5) {
+                "The shot at $side hits ${mark.point.position}, on glass: ${mark.isOnGlass}"
+            }
+        }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun shotsLeaveMarksUntilTheRepair(helper: GameTestHelper) {
+        val car = helper.placeVehicle(ARMORED_CAR, EAST_YAW)
+        val pose = car.restPose()
+        val start = car.toWorld(pose.transform(Vec3(4.0, 1.0, -0.2)))
+        val end = car.toWorld(pose.transform(Vec3(-4.0, 1.0, -0.2)))
+        val dent = createStrike(StrikeOutcome.Stopped, 100.0)
+        val outside = car.findSurfaces(start, end).first()
+
+        outside.strike(dent)
+        checkThat(car.marks.all.size == 1) { "A dent leaves ${car.marks.all.size} marks" }
+        outside.strike(PIERCING_STRIKE)
+        checkThat(car.marks.all.size == 3) { "A dent and a hole leave ${car.marks.all.size} marks" }
+
+        val (_, entry, exit) = car.marks.all
+        val thickness = entry.point.position.distanceTo(exit.point.position)
+
+        checkThat(entry.point.normal.dot(exit.point.normal) < -0.99 && thickness in 0.01..0.4) {
+            "The hole is $thickness m long, from ${entry.point.normal} to ${exit.point.normal}"
+        }
+
+        checkClose(
+            0.0,
+            car.toWorld(pose.transform(entry.point.position)).distanceTo(outside.position),
+            0.01,
+            "Distance between the hit and its mark"
+        )
+
+        val restored = checkNotNull(ARMORED_CAR.create(helper.level))
+
+        restored.load(car.saveWithoutId(CompoundTag()))
+
+        val copy = restored.marks.all[1]
+
+        checkThat(restored.marks.all.size == 3 && copy.outcome == StrikeOutcome.Pierced && !copy.isOnGlass) {
+            "The marks were not saved"
+        }
+
+        checkClose(0.0, copy.point.position.distanceTo(entry.point.position), 0.002, "Shift of a saved mark")
+
+        repeat(VehicleMarks.MAXIMUM_MARKS) {
+            outside.strike(PIERCING_STRIKE)
+        }
+
+        checkThat(car.marks.all.size == VehicleMarks.MAXIMUM_MARKS) { "The car has ${car.marks.all.size} marks" }
+
+        val player = helper.makeMockSurvivalPlayer()
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack(Eln2Tools.WRENCH.get()))
+        player.inventory.setItem(9, ItemStack(Eln2Ingredients.STEEL_PLATE.get(), 64))
+
+        repeat(64) {
+            car.interact(player, InteractionHand.MAIN_HAND)
+        }
+
+        checkThat(!car.partHealth.isDamaged && car.marks.all.isEmpty()) {
+            "The repaired car has ${car.marks.all.size} marks"
+        }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun damagedEnginesAreWeaker(helper: GameTestHelper) {
+        fun speedAfter(seconds: Int, condition: Double): Double {
+            var speed = 0.0
+
+            repeat(seconds * 20) {
+                speed = Eln2Vehicles.BUGGY_OPTIONS.nextSpeed(
+                    RoadSurface.Hard, speed, 1.0, true, 0.05, engineCondition = condition
+                )
+            }
+
+            return speed
+        }
+
+        val healthy = speedAfter(8, 1.0)
+        val failing = speedAfter(8, 0.1)
+
+        checkThat(failing > 3.0 && failing < 0.75 * healthy) {
+            "The buggy reaches $healthy m/s, and $failing m/s with a failing engine"
+        }
+
+        helper.succeed()
     }
 
     @GameTest(template = ARENA)
