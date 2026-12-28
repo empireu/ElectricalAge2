@@ -724,5 +724,14 @@
                 "stream": false
             }
         ]
+    },
+    "metal_detector": {
+        "subtitle": "subtitles.eln2.metal_detector",
+        "sounds": [
+            {
+                "name": "minecraft:note/bit",
+                "stream": false
+            }
+        ]
     }
 }

@@ -37,6 +37,9 @@ import org.eln2.mc.common.content.MetalArmorMaterial
 import org.eln2.mc.common.content.MetalArmorOptions
 import org.eln2.mc.common.content.MetalEquipment
 import org.eln2.mc.common.content.MetalToolOptions
+import org.eln2.mc.common.content.MetalDetectorItem
+import org.eln2.mc.common.content.MetalDetectorModel
+import org.eln2.mc.common.content.MinersCompassItem
 import org.eln2.mc.common.content.MinersHelmetItem
 import org.eln2.mc.common.content.OxygenTankItem
 import org.eln2.mc.common.content.OxygenTankOptions
@@ -103,6 +106,19 @@ object Eln2Tools : ContentModule() {
 
     val FLASHLIGHT = item("flashlight") {
         FlashlightItem(FLASHLIGHT_MODEL)
+    }
+
+    val MINERS_COMPASS = item("miners_compass") { MinersCompassItem(range = 24.0) }
+
+    val METAL_DETECTOR_SOUND = soundEventVariableRange("metal_detector")
+
+    val METAL_DETECTOR_MODEL = MetalDetectorModel(
+        powerDemand = Quantity(5.0, WATT),
+        range = 8.0
+    )
+
+    val METAL_DETECTOR = item("metal_detector") {
+        MetalDetectorItem(METAL_DETECTOR_MODEL)
     }
 
     val IRON_SIGHTS = item("iron_sights") {
@@ -439,7 +455,7 @@ object Eln2Tools : ContentModule() {
     init {
         assignCategory(
             ItemCategory.Gear,
-            HANDBOOK, WRENCH, SCREWDRIVER, DRILL, CHAINSAW, FLASHLIGHT,
+            HANDBOOK, WRENCH, SCREWDRIVER, DRILL, CHAINSAW, FLASHLIGHT, MINERS_COMPASS, METAL_DETECTOR,
             COILGUN, RAILGUN, TUNGSTEN_SABOT, IRON_SIGHTS, SCOPE, GUN_FLASHLIGHT, LASER_SIGHT,
             GUN_TABLE.item, BALLISTIC_TEST_TARGET.item,
             PLATE_CARRIER, EXOSKELETON, DIVING_HELMET, OXYGEN_TANK, MINERS_HELMET

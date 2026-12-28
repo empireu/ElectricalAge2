@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        { "condition": "minecraft:random_chance", "chance": 0.5 }
+      ],
+      "entries": [
+        { "type": "minecraft:loot_table", "name": "eln2:chests/miners_helmet" }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        { "condition": "minecraft:random_chance", "chance": 0.4 }
+      ],
+      "entries": [
+        { "type": "minecraft:item", "name": "eln2:miners_compass" }
+      ]
+    }
+  ]
+}

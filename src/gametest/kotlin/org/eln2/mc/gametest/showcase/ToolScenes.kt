@@ -1,11 +1,13 @@
 package org.eln2.mc.gametest.showcase
 
+import net.minecraft.client.CameraType
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
+import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.GameType
 import net.minecraft.world.level.block.Blocks
@@ -16,6 +18,7 @@ import org.eln2.mc.common.content.DrillItem
 import org.eln2.mc.common.content.DrillMode
 import org.eln2.mc.common.content.ScrewdriverItem
 import org.eln2.mc.common.content.VariableSpeedMotorCell
+import org.eln2.mc.common.content.modules.Eln2InventoryPower
 import org.eln2.mc.common.content.modules.Eln2Kinetic
 import org.eln2.mc.common.content.modules.Eln2Tools
 import org.eln2.mc.gametest.cellAs
@@ -128,6 +131,58 @@ object ToolScenes {
         return@Scene null
     }
 
+    private fun prospectingShot(
+        name: String,
+        camera: Vec3,
+        target: Vec3,
+        item: Item,
+        hand: InteractionHand = InteractionHand.MAIN_HAND,
+        cameraType: CameraType = CameraType.FIRST_PERSON
+    ) = Shot(name, camera, target, 60) { minecraft ->
+        val player = serverPlayer(minecraft)
+
+        minecraft.setScreen(null)
+        minecraft.options.cameraType = cameraType
+        minecraft.options.hideGui = false
+
+        player.server.execute {
+            InteractionHand.entries.forEach {
+                player.setItemInHand(it, if (it == hand) ItemStack(item) else ItemStack.EMPTY)
+            }
+        }
+    }
+
+    private val COMPASS get() = Eln2Tools.MINERS_COMPASS.get()
+    private val DETECTOR get() = Eln2Tools.METAL_DETECTOR.get()
+
+    private val PROSPECTING = Scene(
+        "prospecting",
+        listOf(
+            prospectingShot("compass_ahead", Vec3(7.5, 1.62, 6.5), Vec3(7.5, 0.5, 1.5), COMPASS),
+            prospectingShot("compass_right", Vec3(4.5, 1.62, 1.5), Vec3(4.5, 0.5, -4.5), COMPASS),
+            prospectingShot("compass_below", Vec3(1.5, 1.62, 7.5), Vec3(1.5, 0.5, 1.5), COMPASS),
+            prospectingShot("compass_north", Vec3(1.5, 41.62, 7.5), Vec3(7.5, 41.0, 7.5), COMPASS),
+            prospectingShot("detector", Vec3(7.5, 1.62, 5.5), Vec3(7.5, 0.5, 1.5), DETECTOR),
+            prospectingShot(
+                "detector_off_hand", Vec3(7.5, 1.62, 5.5), Vec3(7.5, 0.5, 1.5), DETECTOR, InteractionHand.OFF_HAND
+            ),
+            prospectingShot(
+                "detector_third_person", Vec3(7.5, 1.62, 5.5), Vec3(7.5, 1.0, 1.5), DETECTOR,
+                cameraType = CameraType.THIRD_PERSON_FRONT
+            )
+        )
+    ) {
+        floor(9, 9)
+        level.setBlockAndUpdate(position(7, 0, 1), Blocks.IRON_ORE.defaultBlockState())
+        level.setBlockAndUpdate(position(1, -4, 7), Blocks.DEEPSLATE_IRON_ORE.defaultBlockState())
+        level.setBlockAndUpdate(position(1, 39, 7), Blocks.SMOOTH_STONE.defaultBlockState())
+
+        player.setGameMode(GameType.CREATIVE)
+        player.inventory.setItem(10, ItemStack(Eln2InventoryPower.VOLTAIC_PILE.get()))
+
+        return@Scene null
+    }
+
     private fun startDrilling(minecraft: Minecraft) {
         minecraft.setScreen(null)
         checkNotNull(minecraft.gameMode).startDestroyBlock(drilledBlock, Direction.UP)
@@ -177,5 +232,5 @@ object ToolScenes {
         return@Scene null
     }
 
-    val ALL = listOf(SCREWDRIVER, DRILL_CRACKS)
+    val ALL = listOf(SCREWDRIVER, DRILL_CRACKS, PROSPECTING)
 }

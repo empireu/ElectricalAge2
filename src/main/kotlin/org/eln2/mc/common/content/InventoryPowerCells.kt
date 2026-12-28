@@ -217,10 +217,21 @@ interface IEln2EnergyStorage : IEnergyStorage {
  * This is similar to a normal FE battery. Doesn't have a simulation.
  * Mirrors the [org.eln2.mc.common.LightBulbItem] pattern for stack NBT access.
  * */
-class PowerCellItem(val powerCellModel: InventoryPowerCellModel, val initialChargeFraction: Double = 0.9) : Item(Properties().stacksTo(1)) {
+class PowerCellItem(
+    val powerCellModel: InventoryPowerCellModel,
+    val initialChargeFraction: Double = 0.9,
+    val isDisposable: Boolean = false
+) : Item(Properties().stacksTo(1)) {
     fun getEnergy(stack: ItemStack): Quantity<Energy> {
         val tag = stack.tag
-            ?: return Quantity(0.0, JOULE)
+
+        if (tag == null || !tag.contains(IEln2EnergyStorage.NBT_ENERGY)) {
+            return if (isDisposable) {
+                powerCellModel.energyCapacity
+            } else {
+                Quantity(0.0, JOULE)
+            }
+        }
 
         return Quantity(tag.getDouble(IEln2EnergyStorage.NBT_ENERGY), JOULE)
     }
@@ -245,6 +256,9 @@ class PowerCellItem(val powerCellModel: InventoryPowerCellModel, val initialChar
     override fun initCapabilities(stack: ItemStack, nbt: CompoundTag?): ICapabilityProvider {
         return PowerCellCapabilityProvider(stack, this)
     }
+
+    override fun shouldCauseReequipAnimation(oldStack: ItemStack, newStack: ItemStack, slotChanged: Boolean) =
+        slotChanged || oldStack.item !== newStack.item
 
     /**
      * Called by the [PlayerPowerManager] to draw energy as a producer.
@@ -309,12 +323,14 @@ class PowerCellItem(val powerCellModel: InventoryPowerCellModel, val initialChar
                 .withStyle(yellow)
         )
 
-        pTooltipComponents.add(
-            Component.translatable("tooltip.eln2.power_cell.max_in")
-                .append(": ")
-                .append(Component.literal(Eln2Config.clientConfig.classifyWithOverride(powerCellModel.maxPowerInput)).withStyle(gray))
-                .withStyle(yellow)
-        )
+        if (!isDisposable) {
+            pTooltipComponents.add(
+                Component.translatable("tooltip.eln2.power_cell.max_in")
+                    .append(": ")
+                    .append(Component.literal(Eln2Config.clientConfig.classifyWithOverride(powerCellModel.maxPowerInput)).withStyle(gray))
+                    .withStyle(yellow)
+            )
+        }
 
         pTooltipComponents.add(
             Component.translatable("tooltip.eln2.power_cell.max_out")
@@ -322,6 +338,12 @@ class PowerCellItem(val powerCellModel: InventoryPowerCellModel, val initialChar
                 .append(Component.literal(Eln2Config.clientConfig.classifyWithOverride(powerCellModel.maxPowerOutput)).withStyle(gray))
                 .withStyle(yellow)
         )
+
+        if (isDisposable) {
+            pTooltipComponents.add(Component.translatable("tooltip.eln2.power_cell.disposable").withStyle(gray))
+
+            return
+        }
 
         pTooltipComponents.add(
             Component.translatable("tooltip.eln2.power_cell.efficiency")
@@ -340,7 +362,7 @@ class PowerCellItem(val powerCellModel: InventoryPowerCellModel, val initialChar
 fun findBestBatteryCharge(player: Player): Double? {
     var bestCharge: Double? = null
 
-    for (pStack in player.inventory.items) {
+    for (pStack in player.inventory.items + player.inventory.offhand) {
         if (pStack.isEmpty) {
             continue
         }
@@ -446,6 +468,10 @@ private class PowerCellCapabilityProvider(private val stack: ItemStack, private 
         if (!simulate) {
             setEnergyInternal(Quantity(!energyJoules - cost, JOULE))
             accumulateTickUsage(rawDelivered, IEln2EnergyStorage.NBT_TICK_EXTRACTED, IEln2EnergyStorage.NBT_EXTRACTED_THIS_TICK)
+
+            if (item.isDisposable && (!energyJoules).approxEq(0.0)) {
+                stack.shrink(1)
+            }
         }
 
         return Quantity(rawDelivered, JOULE)
@@ -485,7 +511,7 @@ private class PowerCellCapabilityProvider(private val stack: ItemStack, private 
 
     override fun canExtract(): Boolean = true
 
-    override fun canReceive(): Boolean = true
+    override fun canReceive(): Boolean = !item.isDisposable
 
     override fun <T> getCapability(cap: Capability<T>, side: Direction?): LazyOptional<T> {
         if (cap == ForgeCapabilities.ENERGY) {
@@ -724,7 +750,7 @@ class PowerCellChargerBlockEntity(pos: BlockPos, state: BlockState) : CellBlockE
     class InventoryHandler(val blockEntity: PowerCellChargerBlockEntity) : ItemStackHandler(SLOT_COUNT) {
         override fun isItemValid(slot: Int, stack: ItemStack): Boolean {
             return stack.getCapability(ForgeCapabilities.ENERGY).resolve().let {
-                it.isPresent && it.get() is IEln2EnergyStorage
+                it.isPresent && it.get() is IEln2EnergyStorage && it.get().canReceive()
             }
         }
 
@@ -814,7 +840,7 @@ class PowerCellChargerMenu(
         addSlot(
             SlotItemHandlerWithPlacePredicate(handler, 0, SLOT_POS.x, SLOT_POS.y) { stack ->
                 stack.getCapability(ForgeCapabilities.ENERGY).resolve().let {
-                    it.isPresent && it.get() is IEln2EnergyStorage
+                    it.isPresent && it.get() is IEln2EnergyStorage && it.get().canReceive()
                 }
             }
         )

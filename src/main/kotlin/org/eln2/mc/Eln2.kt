@@ -48,6 +48,7 @@ import org.eln2.mc.client.vehicles.VehicleClient
 import org.eln2.mc.client.input.KeyMappingRegistry
 import org.eln2.mc.client.overlays.OverlayRegistry
 import org.eln2.mc.client.render.FlwModels
+import org.eln2.mc.client.render.MinersCompassNeedle
 import org.eln2.mc.client.render.foundation.FlwInstanceTypes
 import org.eln2.mc.client.render.foundation.FlwVisualizerRegistry
 import org.eln2.mc.client.render.foundation.SurfaceGlowRenderer
@@ -151,6 +152,7 @@ class Eln2 {
                 ContentManager.setRenderLayers()
                 FlashlightItem.registerClient()
                 MinersHelmetItem.registerClient()
+                MinersCompassNeedle.register()
             }
         }
 

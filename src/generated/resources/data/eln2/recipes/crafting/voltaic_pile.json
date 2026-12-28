@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "forge:plates/copper"
+    },
+    {
+      "tag": "forge:plates/tin"
+    },
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "eln2:rock_salt_dust"
+    }
+  ],
+  "result": {
+    "item": "eln2:voltaic_pile"
+  }
+}

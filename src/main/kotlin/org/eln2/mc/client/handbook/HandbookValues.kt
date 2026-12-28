@@ -408,6 +408,14 @@ object HandbookValues {
 
         "power_cell.capacity" to { short(Eln2InventoryPower.LEAD_ACID_POWER_CELL_MODEL.energyCapacity) },
         "power_cell.power" to { short(Eln2InventoryPower.LEAD_ACID_POWER_CELL_MODEL.maxPowerOutput) },
+        "voltaic_pile.capacity" to { short(Eln2InventoryPower.VOLTAIC_PILE_MODEL.energyCapacity) },
+        "voltaic_pile.power" to { short(Eln2InventoryPower.VOLTAIC_PILE_MODEL.maxPowerOutput) },
+        "miners_compass.range" to { blocks(Eln2Tools.MINERS_COMPASS.get().range) },
+        "metal_detector.power" to { short(Eln2Tools.METAL_DETECTOR_MODEL.powerDemand) },
+        "metal_detector.range" to { blocks(Eln2Tools.METAL_DETECTOR_MODEL.range) },
+        "metal_detector.minutes" to {
+            minutes(!Eln2InventoryPower.VOLTAIC_PILE_MODEL.energyCapacity / !Eln2Tools.METAL_DETECTOR_MODEL.powerDemand)
+        },
         "drill.power" to { short(Eln2Tools.DRILL_MODEL.powerDemand) },
         "chainsaw.max_logs" to { "${Eln2Tools.CHAINSAW_OPTIONS.maximumLogs}" },
         "chainsaw.energy_per_block" to { short(Eln2Tools.CHAINSAW_OPTIONS.energyPerBlock) },

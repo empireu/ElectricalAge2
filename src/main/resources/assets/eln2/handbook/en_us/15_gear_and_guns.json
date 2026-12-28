@@ -25,7 +25,8 @@
           "items": [
             "The **drill** can mine a single block, 3x3 or 5x5 blocks at once. The larger areas take twice the power.",
             "The **chainsaw** fells a whole tree, up to {chainsaw.max_logs} logs. Sneak to cut only one block. It leaves log houses alone.",
-            "The **flashlight** lights up everything within {flashlight.range}."
+            "The **flashlight** lights up everything within {flashlight.range}.",
+            "A **voltaic pile** needs no charger, but it is too weak for these tools. It is made for the [metal detector](finding_ore)."
           ]
         },
         {
@@ -33,6 +34,7 @@
           "title": "Ratings",
           "rows": [
             ["Power cell", "{power_cell.capacity}", "Gives up to {power_cell.power}"],
+            ["Voltaic pile", "{voltaic_pile.capacity}", "Gives up to {voltaic_pile.power}"],
             ["Drill", "{drill.power}"],
             ["Chainsaw", "{chainsaw.energy_per_block}", "For each block"],
             ["Flashlight", "{flashlight.power}"]
@@ -40,7 +42,7 @@
         },
         {
           "type": "related",
-          "pages": ["wearables", "guns_and_attachments", "batteries_and_converters"]
+          "pages": ["wearables", "finding_ore", "guns_and_attachments", "batteries_and_converters"]
         }
       ]
     },
@@ -58,7 +60,7 @@
         },
         {
           "type": "paragraph",
-          "text": "It lights your way and leaves both hands free, but not under water. The lamp burns creosote, which a [Fractionating Column](fractionating_column) makes from coal tar, or calcium carbide from an [arc furnace](arc_furnace), which is brighter and lasts longer. Carry the fuel in your inventory."
+          "text": "It lights your way and leaves both hands free, but not under water. The lamp burns creosote, which a [Fractionating Column](fractionating_column) makes from coal tar, or calcium carbide from an [arc furnace](arc_furnace), which is brighter and lasts longer. Carry the fuel in your inventory. Some toolsmiths, weaponsmiths and cartographers in villages keep a helmet with a little carbide in their chest."
         },
         {
           "type": "subheading",

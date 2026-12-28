@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "eln2:potassium_nitrate_dust"
+    },
+    {
+      "item": "eln2:potassium_nitrate_dust"
+    },
+    {
+      "item": "eln2:potassium_nitrate_dust"
+    },
+    {
+      "tag": "forge:dusts/sulfur"
+    },
+    {
+      "item": "minecraft:charcoal"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "item": "minecraft:gunpowder"
+  }
+}

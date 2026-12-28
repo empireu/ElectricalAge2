@@ -1,0 +1,365 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "eln2:item/miners_compass/north_0"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "eln2:needle": 0,
+        "eln2:angle": 0.0
+      },
+      "model": "eln2:item/miners_compass/north_0"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 0,
+        "eln2:angle": 0.03125
+      },
+      "model": "eln2:item/miners_compass/north_1"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 0,
+        "eln2:angle": 0.09375
+      },
+      "model": "eln2:item/miners_compass/north_2"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 0,
+        "eln2:angle": 0.15625
+      },
+      "model": "eln2:item/miners_compass/north_3"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 0,
+        "eln2:angle": 0.21875
+      },
+      "model": "eln2:item/miners_compass/north_4"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 0,
+        "eln2:angle": 0.28125
+      },
+      "model": "eln2:item/miners_compass/north_5"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 0,
+        "eln2:angle": 0.34375
+      },
+      "model": "eln2:item/miners_compass/north_6"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 0,
+        "eln2:angle": 0.40625
+      },
+      "model": "eln2:item/miners_compass/north_7"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 0,
+        "eln2:angle": 0.46875
+      },
+      "model": "eln2:item/miners_compass/north_8"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 0,
+        "eln2:angle": 0.53125
+      },
+      "model": "eln2:item/miners_compass/north_9"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 0,
+        "eln2:angle": 0.59375
+      },
+      "model": "eln2:item/miners_compass/north_10"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 0,
+        "eln2:angle": 0.65625
+      },
+      "model": "eln2:item/miners_compass/north_11"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 0,
+        "eln2:angle": 0.71875
+      },
+      "model": "eln2:item/miners_compass/north_12"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 0,
+        "eln2:angle": 0.78125
+      },
+      "model": "eln2:item/miners_compass/north_13"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 0,
+        "eln2:angle": 0.84375
+      },
+      "model": "eln2:item/miners_compass/north_14"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 0,
+        "eln2:angle": 0.90625
+      },
+      "model": "eln2:item/miners_compass/north_15"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 0,
+        "eln2:angle": 0.96875
+      },
+      "model": "eln2:item/miners_compass/north_0"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 1,
+        "eln2:angle": 0.0
+      },
+      "model": "eln2:item/miners_compass/ore_0"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 1,
+        "eln2:angle": 0.03125
+      },
+      "model": "eln2:item/miners_compass/ore_1"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 1,
+        "eln2:angle": 0.09375
+      },
+      "model": "eln2:item/miners_compass/ore_2"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 1,
+        "eln2:angle": 0.15625
+      },
+      "model": "eln2:item/miners_compass/ore_3"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 1,
+        "eln2:angle": 0.21875
+      },
+      "model": "eln2:item/miners_compass/ore_4"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 1,
+        "eln2:angle": 0.28125
+      },
+      "model": "eln2:item/miners_compass/ore_5"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 1,
+        "eln2:angle": 0.34375
+      },
+      "model": "eln2:item/miners_compass/ore_6"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 1,
+        "eln2:angle": 0.40625
+      },
+      "model": "eln2:item/miners_compass/ore_7"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 1,
+        "eln2:angle": 0.46875
+      },
+      "model": "eln2:item/miners_compass/ore_8"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 1,
+        "eln2:angle": 0.53125
+      },
+      "model": "eln2:item/miners_compass/ore_9"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 1,
+        "eln2:angle": 0.59375
+      },
+      "model": "eln2:item/miners_compass/ore_10"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 1,
+        "eln2:angle": 0.65625
+      },
+      "model": "eln2:item/miners_compass/ore_11"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 1,
+        "eln2:angle": 0.71875
+      },
+      "model": "eln2:item/miners_compass/ore_12"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 1,
+        "eln2:angle": 0.78125
+      },
+      "model": "eln2:item/miners_compass/ore_13"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 1,
+        "eln2:angle": 0.84375
+      },
+      "model": "eln2:item/miners_compass/ore_14"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 1,
+        "eln2:angle": 0.90625
+      },
+      "model": "eln2:item/miners_compass/ore_15"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 1,
+        "eln2:angle": 0.96875
+      },
+      "model": "eln2:item/miners_compass/ore_0"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 2,
+        "eln2:angle": 0.0
+      },
+      "model": "eln2:item/miners_compass/ore_below_0"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 2,
+        "eln2:angle": 0.03125
+      },
+      "model": "eln2:item/miners_compass/ore_below_1"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 2,
+        "eln2:angle": 0.09375
+      },
+      "model": "eln2:item/miners_compass/ore_below_2"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 2,
+        "eln2:angle": 0.15625
+      },
+      "model": "eln2:item/miners_compass/ore_below_3"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 2,
+        "eln2:angle": 0.21875
+      },
+      "model": "eln2:item/miners_compass/ore_below_4"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 2,
+        "eln2:angle": 0.28125
+      },
+      "model": "eln2:item/miners_compass/ore_below_5"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 2,
+        "eln2:angle": 0.34375
+      },
+      "model": "eln2:item/miners_compass/ore_below_6"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 2,
+        "eln2:angle": 0.40625
+      },
+      "model": "eln2:item/miners_compass/ore_below_7"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 2,
+        "eln2:angle": 0.46875
+      },
+      "model": "eln2:item/miners_compass/ore_below_8"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 2,
+        "eln2:angle": 0.53125
+      },
+      "model": "eln2:item/miners_compass/ore_below_9"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 2,
+        "eln2:angle": 0.59375
+      },
+      "model": "eln2:item/miners_compass/ore_below_10"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 2,
+        "eln2:angle": 0.65625
+      },
+      "model": "eln2:item/miners_compass/ore_below_11"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 2,
+        "eln2:angle": 0.71875
+      },
+      "model": "eln2:item/miners_compass/ore_below_12"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 2,
+        "eln2:angle": 0.78125
+      },
+      "model": "eln2:item/miners_compass/ore_below_13"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 2,
+        "eln2:angle": 0.84375
+      },
+      "model": "eln2:item/miners_compass/ore_below_14"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 2,
+        "eln2:angle": 0.90625
+      },
+      "model": "eln2:item/miners_compass/ore_below_15"
+    },
+    {
+      "predicate": {
+        "eln2:needle": 2,
+        "eln2:angle": 0.96875
+      },
+      "model": "eln2:item/miners_compass/ore_below_0"
+    }
+  ]
+}

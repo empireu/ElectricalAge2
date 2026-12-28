@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": {
+      "tag": "forge:ingots/copper"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "M": {
+      "item": "eln2:raw_magnetite"
+    }
+  },
+  "pattern": [
+    " G ",
+    "CMC",
+    " C "
+  ],
+  "result": {
+    "item": "eln2:miners_compass"
+  },
+  "show_notification": true
+}

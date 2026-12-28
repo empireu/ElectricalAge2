@@ -1,0 +1,19 @@
+{
+  "values": [
+    "#eln2:magnetic_ores",
+    "#minecraft:copper_ores",
+    "#minecraft:gold_ores",
+    "eln2:tin_ore",
+    "eln2:deepslate_tin_ore",
+    "eln2:lead_ore",
+    "eln2:deepslate_lead_ore",
+    "eln2:scheelite_ore",
+    "eln2:deepslate_scheelite_ore",
+    "eln2:chromite_ore",
+    "eln2:deepslate_chromite_ore",
+    "eln2:pentlandite_ore",
+    "eln2:deepslate_pentlandite_ore",
+    "eln2:rutile_ore",
+    "eln2:deepslate_rutile_ore"
+  ]
+}

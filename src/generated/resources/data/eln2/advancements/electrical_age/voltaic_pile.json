@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/rolling_machine",
+  "criteria": {
+    "has_voltaic_pile": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:voltaic_pile"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.voltaic_pile.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:voltaic_pile"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.voltaic_pile.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_voltaic_pile"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

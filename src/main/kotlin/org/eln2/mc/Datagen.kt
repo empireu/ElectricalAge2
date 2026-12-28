@@ -1538,6 +1538,21 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_lead_acid_battery_cell", has(Eln2Ingredients.LEAD_ACID_BATTERY_CELL.get()))
             .save(pWriter, resource("crafting/lead_acid_power_cell"))
 
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Eln2InventoryPower.VOLTAIC_PILE.get())
+            .requires(taggedIngredient(Eln2Ingredients.COPPER_PLATE.get()))
+            .requires(taggedIngredient(Eln2Ingredients.TIN_PLATE.get()))
+            .requires(Items.PAPER)
+            .requires(taggedIngredient(Eln2Ingredients.ROCK_SALT_DUST.get()))
+            .unlockedBy("has_tin_plate", has(Eln2Ingredients.TIN_PLATE.get()))
+            .save(pWriter, resource("crafting/voltaic_pile"))
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.GUNPOWDER, 4)
+            .requires(taggedIngredient(Eln2Ingredients.POTASSIUM_NITRATE_DUST.get()), 3)
+            .requires(taggedIngredient(Eln2Ingredients.SULFUR_DUST.get()))
+            .requires(Items.CHARCOAL)
+            .unlockedBy("has_potassium_nitrate_dust", has(Eln2Ingredients.POTASSIUM_NITRATE_DUST.get()))
+            .save(pWriter, resource("crafting/gunpowder"))
+
         //#region Tungsten Filament
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Eln2Ingredients.SCHEELITE_FUSION_MIX.get())
@@ -2704,6 +2719,29 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .define('R', Eln2Ingredients.RUBBER.get())
             .unlockedBy("has_light_bulb", has(Eln2Lights.LIGHT_BULB_240V_100W.get()))
             .save(pWriter, resource("crafting/flashlight"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, Eln2Tools.MINERS_COMPASS.get())
+            .pattern(" G ")
+            .pattern("CMC")
+            .pattern(" C ")
+            .define('G', Items.GLASS_PANE)
+            .define('C', Tags.Items.INGOTS_COPPER)
+            .define('M', Eln2Ores.MAGNETITE_ORE.rawOreItem.get())
+            .unlockedBy("has_raw_magnetite", has(Eln2Ores.MAGNETITE_ORE.rawOreItem.get()))
+            .save(pWriter, resource("crafting/miners_compass"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, Eln2Tools.METAL_DETECTOR.get())
+            .pattern(" VS")
+            .pattern(" IR")
+            .pattern("LC ")
+            .define('V', Eln2Ingredients.VACUUM_TUBE.get())
+            .define('S', Eln2BasicComponents.SWITCH_PART.item.get())
+            .define('I', Items.IRON_INGOT)
+            .define('R', Eln2Ingredients.RESISTOR.get())
+            .define('L', Eln2Ingredients.COPPER_COIL.get())
+            .define('C', Eln2Ingredients.CAPACITOR.get())
+            .unlockedBy("has_vacuum_tube", has(Eln2Ingredients.VACUUM_TUBE.get()))
+            .save(pWriter, resource("crafting/metal_detector"))
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2InventoryPower.POWER_CELL_CHARGER_BLOCK.item.get())
             .pattern("WHW")

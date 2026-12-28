@@ -34,6 +34,13 @@ object Eln2InventoryPower : ContentModule() {
         efficiency = 0.85
     )
 
+    val VOLTAIC_PILE_MODEL = InventoryPowerCellModel(
+        energyCapacity = Quantity(2.0, WATT_HOUR),
+        maxPowerInput = Quantity(0.0, WATT),
+        maxPowerOutput = Quantity(5.0, WATT),
+        efficiency = 1.0
+    )
+
     //#region Power Cell Charger
 
     val POWER_CELL_CHARGER_CELL = cellMemoize("power_cell_charger") {
@@ -61,12 +68,16 @@ object Eln2InventoryPower : ContentModule() {
         PowerCellItem(LEAD_ACID_POWER_CELL_MODEL)
     }
 
+    val VOLTAIC_PILE = item("voltaic_pile") {
+        PowerCellItem(VOLTAIC_PILE_MODEL, initialChargeFraction = 1.0, isDisposable = true)
+    }
+
     init {
         CreativeTabRegistry.creativeTabVariant {
             LEAD_ACID_POWER_CELL.get().createStack(count = 1)
         }
 
-        assignCategory(ItemCategory.Gear, LEAD_ACID_POWER_CELL)
+        assignCategory(ItemCategory.Gear, LEAD_ACID_POWER_CELL, VOLTAIC_PILE)
     }
 
     override fun setupScreens() {

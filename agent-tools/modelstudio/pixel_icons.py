@@ -1450,3 +1450,47 @@ def smokeless_powder():
         ".kkkkkkkkkkkkkk.",
         "................",
     ], k="23251c", D="4c5040", M="747a62", L="9aa184", H="c3c9ac")
+
+
+@pixel_icon("voltaic_pile")
+def voltaic_pile():
+    return pixels([
+        "................",
+        "....kkkkkkkk....",
+        "..kkHHHHHLLLkk..",
+        "..kHHHHLLLLMMk..",
+        "..kLMMMMMDDDDk..",
+        "..kPPPPPPQQQQk..",
+        "..kwhhhcccccdk..",
+        "..khccccccdddk..",
+        "..kPPPPPPQQQQk..",
+        "..kHLLLMMMMDDk..",
+        "..kLMMMMMDDDDk..",
+        "..kPPPPPPQQQQk..",
+        "..kwhhhcccccdk..",
+        "..khccccccdddk..",
+        "..kkkkkkkkkkkk..",
+        "................",
+    ], P="efe6cf", Q="c0b28f", **{**COPPER, **METAL})
+
+
+@pixel_icon("metal_detector", base=True)
+def metal_detector():
+    return pixels([
+        "............kkk.",
+        "...........kgggk",
+        "..........kkkgek",
+        ".........kLBBkk.",
+        "........kLMBbBk.",
+        ".......kLMkBrBk.",
+        "......kLMk.kkk..",
+        ".....kLMk.......",
+        "..kkkLMkkk......",
+        ".khhkLMkhhk.....",
+        "khckkkkkkcdk....",
+        "kck......kdk....",
+        "kcck....kcdk....",
+        ".kccccccccdk....",
+        "..kkddddddk.....",
+        "....kkkkkk......",
+    ], g="4b4f5a", e="2c2f38", B="6b7a4a", b="8fa164", r="e2523c", **{**COPPER, **METAL})

@@ -1041,7 +1041,8 @@ object ShowcaseScenes {
             ),
             Pair("petroleum", listOf("diesel_engine", "fuel_burner", "well_casing", "marked_asphalt", "pumpjack")),
             Pair("fuels", listOf("basic_fuel_burner", "fluid_pipe", "coke_gas_bucket")),
-            Pair("gear", listOf("coilgun", "miners_helmet", "diving_helmet", "oxygen_tank"))
+            Pair("gear", listOf("coilgun", "miners_helmet", "diving_helmet", "oxygen_tank")),
+            Pair("prospecting", listOf("miners_compass", "metal_detector", "voltaic_pile", "lead_acid_power_cell"))
         ).map { (name, items) ->
             screenShot(name) { minecraft ->
                 minecraft.setScreen(

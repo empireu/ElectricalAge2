@@ -112,6 +112,7 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         val root = obtain("root", null, Items.IRON_INGOT, icon = item("brushed_dc_motor"))
 
         obtain("handbook", root, item("handbook"))
+        obtain("miners_compass", root, item("miners_compass"))
         generateMechanics(root)
         generateChemistry(root)
         generateOil(root)
@@ -127,7 +128,10 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
 
         val crusher = obtain("crusher", crank, item("primitive_kinetic_crusher"))
 
-        obtain("rolling_machine", crusher, item("primitive_kinetic_rolling_machine"))
+        val rollingMachine = obtain("rolling_machine", crusher, item("primitive_kinetic_rolling_machine"))
+        val voltaicPile = obtain("voltaic_pile", rollingMachine, item("voltaic_pile"))
+
+        obtain("metal_detector", voltaicPile, item("metal_detector"))
         obtain(
             "cobblestone_generator", crusher,
             item("primitive_kinetic_cobblestone_generator"), item("brushed_dc_motor_cobblestone_generator")

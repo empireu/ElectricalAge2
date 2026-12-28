@@ -25,6 +25,7 @@ import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions
 import net.minecraftforge.common.data.ForgeAdvancementProvider
 import net.minecraftforge.data.event.GatherDataEvent
 import net.minecraftforge.event.AddReloadListenerEvent
+import net.minecraftforge.event.LootTableLoadEvent
 import net.minecraftforge.event.TickEvent
 import net.minecraftforge.event.entity.living.LivingBreatheEvent
 import net.minecraftforge.event.entity.living.LivingEvent
@@ -55,6 +56,7 @@ import org.eln2.mc.client.guns.GunClient
 import org.eln2.mc.client.guns.GunEffects
 import org.eln2.mc.client.vehicles.VehicleClient
 import org.eln2.mc.client.render.DebugVisualizer
+import org.eln2.mc.client.render.MinersCompassNeedle
 import org.eln2.mc.client.dynamicLight.DynamicLightManager
 import org.eln2.mc.client.render.foundation.MyColor
 import org.eln2.mc.common.blocks.BlockRegistry
@@ -547,10 +549,16 @@ object ForgeEvents {
         FluidPipeNetworkManager.clear()
         DrillItem.clearAll()
         FlashlightItem.clearAll()
+        MetalDetectorItem.clearAll()
         ExoskeletonItem.clearAll()
         ChargedItem.clearAll()
         GunShooters.clearAll()
         GunProjectiles.clearAll()
+    }
+
+    @SubscribeEvent @JvmStatic
+    fun onLootTableLoaded(event: LootTableLoadEvent) {
+        VillageLoot.onTableLoaded(event)
     }
 
     @SubscribeEvent @JvmStatic
@@ -600,6 +608,7 @@ object ForgeEvents {
             FlashlightPowerMessage.reset()
             FlashlightItem.clearClient()
             MinersHelmetItem.clearClient()
+            MinersCompassNeedle.clear()
             GunClient.clear()
             GunEffects.clear()
             DynamicLightManager.clear()
@@ -620,6 +629,7 @@ object ForgeEvents {
 
             DrillItem.onPlayerTickEnd(player)
             FlashlightItem.onPlayerTickEnd(player)
+            MetalDetectorItem.onPlayerTickEnd(player)
             ExoskeletonItem.onPlayerTickEnd(player)
             MinersHelmetItem.onPlayerTickEnd(player)
             ChargedItem.onPlayerTickEnd(player)
@@ -666,6 +676,7 @@ object ForgeEvents {
             PlayerPowerManager.clear(player)
             DrillItem.clearPlayer(player.uuid)
             FlashlightItem.clearPlayer(player.uuid)
+            MetalDetectorItem.clearPlayer(player.uuid)
             ExoskeletonItem.clearPlayer(player.uuid)
             ChargedItem.clearPlayer(player.uuid)
             GunShooters.clearPlayer(player.uuid)
@@ -680,6 +691,7 @@ object ForgeEvents {
             PlayerPowerManager.clear(player)
             DrillItem.clearPlayer(player.uuid)
             FlashlightItem.clearPlayer(player.uuid)
+            MetalDetectorItem.clearPlayer(player.uuid)
             ExoskeletonItem.clearPlayer(player.uuid)
             ChargedItem.clearPlayer(player.uuid)
             GunShooters.clearPlayer(player.uuid)
@@ -693,6 +705,7 @@ object ForgeEvents {
             PlayerPowerManager.clear(player)
             DrillItem.clearPlayer(player.uuid)
             FlashlightItem.clearPlayer(player.uuid)
+            MetalDetectorItem.clearPlayer(player.uuid)
             ExoskeletonItem.clearPlayer(player.uuid)
             ChargedItem.clearPlayer(player.uuid)
             GunShooters.clearPlayer(player.uuid)
@@ -707,6 +720,7 @@ object ForgeEvents {
             PlayerPowerManager.clear(player)
             DrillItem.clearPlayer(player.uuid)
             FlashlightItem.clearPlayer(player.uuid)
+            MetalDetectorItem.clearPlayer(player.uuid)
             ExoskeletonItem.clearPlayer(player.uuid)
             ChargedItem.clearPlayer(player.uuid)
             GunShooters.clearPlayer(player.uuid)
@@ -721,6 +735,7 @@ object ForgeEvents {
             PlayerPowerManager.clear(player)
             DrillItem.clearPlayer(player.uuid)
             FlashlightItem.clearPlayer(player.uuid)
+            MetalDetectorItem.clearPlayer(player.uuid)
             ExoskeletonItem.clearPlayer(player.uuid)
             ChargedItem.clearPlayer(player.uuid)
             GunShooters.clearPlayer(player.uuid)

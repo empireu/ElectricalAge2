@@ -309,6 +309,8 @@ object HandbookScenes {
             shot("minerals", openScreen = showPage("minerals", 0.0)),
             shot("magnetite_1", openScreen = showPage("magnetite", 0.0)),
             shot("magnetite_2", openScreen = showPage("magnetite", 300.0)),
+            shot("finding_ore_1", openScreen = showPage("finding_ore", 0.0)),
+            shot("finding_ore_2", openScreen = showPage("finding_ore", 300.0)),
             shot("cobblestone_1", openScreen = showPage("cobblestone_generator", 0.0)),
             shot("cobblestone_2", openScreen = showPage("cobblestone_generator", 300.0)),
             shot("firearms_1", openScreen = showPage("firearms", 0.0)),

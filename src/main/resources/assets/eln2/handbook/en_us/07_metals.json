@@ -32,14 +32,16 @@
         "gypsum",
         "acidic_water_bucket"
       ],
-      "keywords": ["ore", "mineral", "biome", "desert", "river", "sulfur", "spring", "cave", "lake", "gypsum", "saltpeter", "acid"],
+      "keywords": [
+        "ore", "mineral", "biome", "desert", "river", "sulfur", "spring", "cave", "lake", "gypsum", "saltpeter", "acid", "gunpowder"
+      ],
       "blocks": [
         {
           "type": "table",
           "title": "Where to dig",
           "rows": [
             ["[Magnetite](magnetite)", "Below rivers", "Iron and magnets"],
-            ["Saltpeter", "Just below deserts", "Nitrogen dioxide"],
+            ["Saltpeter", "Just below deserts", "Nitrogen dioxide and gunpowder"],
             ["Bauxite", "Near the surface of jungles, savannas and badlands. A little of it is everywhere", "Aluminium"],
             ["Trona, halite, borax", "Above the deepslate", "Lye, brine and wafers"],
             ["Tin", "Around the deepslate line", "Bronze and solder"],
@@ -54,6 +56,10 @@
         {
           "type": "paragraph",
           "text": "Spodumene and uraninite have no use yet."
+        },
+        {
+          "type": "paragraph",
+          "text": "Grind saltpeter and sulfur in a [Crusher](ore_and_shaping) and craft the dusts with charcoal. This gives **gunpowder** without a single creeper."
         },
         {
           "type": "subheading",
@@ -73,7 +79,7 @@
         },
         {
           "type": "related",
-          "pages": ["ore_and_shaping", "electrolysis", "lead_chamber", "oil_and_gas_prospecting"]
+          "pages": ["finding_ore", "ore_and_shaping", "electrolysis", "lead_chamber", "oil_and_gas_prospecting"]
         }
       ]
     },
@@ -87,7 +93,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Magnetite lies only below rivers, from the river bed down to a height of 40. Dig under the water or into the bank."
+          "text": "Magnetite lies only below rivers, from the river bed down to a height of 40. Dig under the water or into the bank. A [Miner's Compass](finding_ore) shows you where."
         },
         {
           "type": "subheading",
@@ -115,11 +121,12 @@
         },
         {
           "type": "subheading",
-          "text": "Later uses"
+          "text": "Other uses"
         },
         {
           "type": "bullets",
           "items": [
+            "Raw magnetite is the needle of a [Miner's Compass](finding_ore), which finds more iron for you.",
             "A [Rotary Kiln](rotary_kiln) gets **vanadium pentoxide** out of magnetite dust.",
             "Hydrogen turns the dust into an **iron catalyst** for the [Catalytic Reactor](catalytic_reactor)."
           ]
@@ -130,7 +137,57 @@
         },
         {
           "type": "related",
-          "pages": ["minerals", "ore_and_shaping", "heat_engines", "motors_and_alternator"]
+          "pages": ["minerals", "finding_ore", "ore_and_shaping", "heat_engines", "motors_and_alternator"]
+        }
+      ]
+    },
+    {
+      "id": "finding_ore",
+      "title": "Compass and Metal Detector",
+      "summary": "A compass that points at iron, and a detector that beeps near any metal ore.",
+      "icon": "miners_compass",
+      "items": ["miners_compass", "metal_detector", "voltaic_pile"],
+      "keywords": ["compass", "detector", "find", "search", "iron", "magnetite", "ore", "voltaic", "pile", "village", "beep"],
+      "blocks": [
+        {
+          "type": "subheading",
+          "text": "Miner's compass"
+        },
+        {
+          "type": "paragraph",
+          "text": "Hold it and follow the red tip. It points at the nearest iron ore or [magnetite](magnetite) within {miners_compass.range}. You can craft one, or find it in the chests of toolsmiths, weaponsmiths and cartographers in villages."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "A **short needle** means that the ore is below you. Dig down there.",
+            "A needle that turns around as you walk, but stays long, means that the ore is above you.",
+            "A **gray tip** means that no iron is near. The needle points north then."
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Metal detector"
+        },
+        {
+          "type": "paragraph",
+          "text": "Hold it in either hand. It beeps faster and higher the closer you are to metal ore, within {metal_detector.range}. It doesn't tell you the direction, so walk around and listen."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "It finds iron, copper, gold, tin, lead, magnetite, scheelite, chromite, pentlandite and rutile.",
+            "It takes {metal_detector.power} from a cell in your inventory, but only while you hold it.",
+            "A **voltaic pile** is a cheap cell for it. One pile lasts for {metal_detector.minutes}. It can't be recharged and is gone when it is empty."
+          ]
+        },
+        {
+          "type": "items",
+          "items": ["miners_compass", "metal_detector", "voltaic_pile"]
+        },
+        {
+          "type": "related",
+          "pages": ["minerals", "magnetite", "power_cells_and_tools"]
         }
       ]
     },
