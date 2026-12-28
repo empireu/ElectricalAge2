@@ -8,8 +8,8 @@
     "G": {
       "item": "eln2:gun_receiver"
     },
-    "N": {
-      "item": "eln2:nylon"
+    "K": {
+      "item": "eln2:bakelite"
     },
     "P": {
       "tag": "forge:plates/steel"
@@ -24,7 +24,7 @@
   "pattern": [
     " SR",
     "BBG",
-    "NPN"
+    "KPK"
   ],
   "result": {
     "item": "eln2:sniper_rifle"

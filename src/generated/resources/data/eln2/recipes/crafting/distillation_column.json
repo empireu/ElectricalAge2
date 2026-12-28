@@ -7,11 +7,14 @@
     },
     "I": {
       "tag": "forge:plates/iron"
+    },
+    "P": {
+      "item": "eln2:fluid_pipe"
     }
   },
   "pattern": [
     "AIA",
-    "I I",
+    "IPI",
     "AIA"
   ],
   "result": {

@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_nylon": {
+    "has_steel_plate": {
       "conditions": {
         "items": [
           {
             "items": [
-              "eln2:nylon"
+              "eln2:steel_plate"
             ]
           }
         ]
@@ -22,7 +22,7 @@
   },
   "requirements": [
     [
-      "has_nylon",
+      "has_steel_plate",
       "has_the_recipe"
     ]
   ],

@@ -324,6 +324,7 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         obtain("steel_flywheel", steel, item("steel_flywheel"))
         obtain("miners_helmet", steel, item("miners_helmet"))
         obtain("chainsaw", steel, item("chainsaw"))
+        obtain("plate_carrier", steel, item("plate_carrier"))
         obtain("diamond_press", steel, item("diamond_press"), frame = FrameType.GOAL)
 
         val column = obtain("fractionating_column", distillation, item("fractionating_base"))
@@ -374,9 +375,7 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         obtain("polyethylene", steamCracker, item("polyethylene"))
         obtain("synthetic_rubber", steamCracker, item("synthetic_rubber"))
         obtain("pvc", steamCracker, item("pvc"))
-        val nylon = obtain("nylon", steamCracker, item("nylon"), frame = FrameType.GOAL)
-
-        obtain("plate_carrier", nylon, item("plate_carrier"))
+        obtain("nylon", steamCracker, item("nylon"), frame = FrameType.GOAL)
         obtain("epoxy_circuit_board", steamCracker, item("epoxy_circuit_board"), frame = FrameType.GOAL)
 
         val dieselEngine = reach(

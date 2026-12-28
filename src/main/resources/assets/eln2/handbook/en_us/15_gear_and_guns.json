@@ -99,7 +99,7 @@
     {
       "id": "plate_carrier",
       "title": "Plate Carrier",
-      "summary": "A nylon vest that holds two armor plates and stops what the plates can stop.",
+      "summary": "A vest that holds two armor plates and stops what the plates can stop.",
       "icon": "plate_carrier",
       "items": ["plate_carrier"],
       "keywords": ["armor", "plate", "carrier", "vest", "ceramic", "boron carbide", "titanium", "protection", "bullet"],
@@ -146,7 +146,7 @@
         },
         {
           "type": "related",
-          "pages": ["guns_and_attachments", "ceramics", "nylon"]
+          "pages": ["guns_and_attachments", "ceramics"]
         }
       ]
     },

@@ -2,14 +2,20 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "N": {
-      "item": "eln2:nylon"
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "P": {
+      "tag": "forge:plates/steel"
+    },
+    "R": {
+      "item": "eln2:rubber"
     }
   },
   "pattern": [
-    "N N",
-    "NNN",
-    "NNN"
+    "L L",
+    "LPL",
+    "RLR"
   ],
   "result": {
     "item": "eln2:plate_carrier"

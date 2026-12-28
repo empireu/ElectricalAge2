@@ -2,9 +2,6 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "C": {
-      "item": "eln2:primitive_circuit"
-    },
     "G": {
       "item": "minecraft:glass_pane"
     },
@@ -19,11 +16,14 @@
     },
     "R": {
       "item": "eln2:rubber"
+    },
+    "S": {
+      "item": "eln2:switch"
     }
   },
   "pattern": [
     "GLG",
-    "ICP",
+    "ISP",
     " R "
   ],
   "result": {

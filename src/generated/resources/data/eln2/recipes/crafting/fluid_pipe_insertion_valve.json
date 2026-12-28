@@ -7,10 +7,14 @@
     },
     "I": {
       "tag": "forge:plates/iron"
+    },
+    "P": {
+      "item": "eln2:fluid_pipe"
     }
   },
   "pattern": [
-    "IGI"
+    " G ",
+    "IPI"
   ],
   "result": {
     "item": "eln2:fluid_pipe_insertion_valve"

@@ -20,6 +20,7 @@ import net.minecraft.world.inventory.ClickAction
 import net.minecraft.world.inventory.Slot
 import net.minecraft.world.item.ArmorItem
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.item.crafting.Ingredient
 import net.minecraft.world.level.Level
@@ -31,7 +32,6 @@ import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.data.classify
 import org.eln2.mc.MODID
 import org.eln2.mc.OnServerThread
-import org.eln2.mc.common.content.modules.Eln2Ingredients
 import java.util.Locale
 import java.util.UUID
 import kotlin.math.roundToInt
@@ -74,7 +74,7 @@ object PlateCarrierMaterial : WornArmorMaterial {
 
     override fun getEquipSound(): SoundEvent = SoundEvents.ARMOR_EQUIP_LEATHER
 
-    override fun getRepairIngredient(): Ingredient = Ingredient.of(Eln2Ingredients.NYLON.get())
+    override fun getRepairIngredient(): Ingredient = Ingredient.of(Items.LEATHER)
 
     override fun getName() = "$MODID:plate_carrier"
 
