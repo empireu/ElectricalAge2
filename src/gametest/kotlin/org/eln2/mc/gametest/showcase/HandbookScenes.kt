@@ -306,6 +306,8 @@ object HandbookScenes {
             shot("flow_control_1", openScreen = showPage("flow_control", 0.0)),
             shot("flow_control_2", openScreen = showPage("flow_control", 300.0)),
             shot("flow_control_3", openScreen = showPage("flow_control", 600.0)),
+            shot("cobblestone_1", openScreen = showPage("cobblestone_generator", 0.0)),
+            shot("cobblestone_2", openScreen = showPage("cobblestone_generator", 300.0)),
             shot("fertilizer", openScreen = showPage("fertilizer_and_sprinkler", 600.0)),
             shot("fluorine_1", openScreen = showPage("fluorine", 0.0)),
             shot("fluorine_2", openScreen = showPage("fluorine", 260.0)),

@@ -792,6 +792,19 @@ object Handbook3DScenes {
             )
         },
 
+        "cobblestone_generator" to {
+            Handbook3DScene(
+                parts = listOf(
+                    partial({ FlwModels.COBBLESTONE_GENERATOR_BODY }),
+                    partial({ FlwModels.COBBLESTONE_GENERATOR_DRILL }, animation = spinAroundY(0.5, 0.5, 9.0)),
+                    partial({ FlwModels.WORK_BOX_COMPOSITE_SHAFT }, animation = spinAroundX(0.5, 0.5, 6.0))
+                ),
+                defaultYaw = -34.0f,
+                defaultPitch = 34.0f,
+                height = 142
+            )
+        },
+
         "lathe" to {
             Handbook3DScene(
                 parts = listOf(

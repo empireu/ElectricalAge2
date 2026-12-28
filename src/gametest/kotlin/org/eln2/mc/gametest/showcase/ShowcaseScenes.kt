@@ -3074,6 +3074,46 @@ object ShowcaseScenes {
         return@Scene null
     }
 
+    private var cobblestoneGeneratorPosition = BlockPos.ZERO
+
+    private val COBBLESTONE_GENERATOR = Scene(
+        "cobblestone_generator",
+        listOf(
+            Shot("overview", Vec3(8.4, 3.4, 9.6), Vec3(6.0, 0.4, 5.6), 160),
+            Shot("kinetic", Vec3(4.6, 2.1, 7.4), Vec3(3.5, 0.7, 5.5), 10),
+            Shot("electric", Vec3(9.9, 2.2, 7.3), Vec3(8.5, 0.7, 5.5), 10),
+            Shot("above", Vec3(8.4, 2.4, 6.1), Vec3(8.5, 0.7, 5.5), 10),
+            Shot("behind", Vec3(7.2, 1.9, 3.4), Vec3(8.5, 0.6, 5.5), 10),
+            Shot("menu", Vec3(9.9, 2.2, 7.3), Vec3(8.5, 0.7, 5.5), 30) { useBlock(it, cobblestoneGeneratorPosition) }
+        )
+    ) {
+        floor(13, 11)
+
+        val kinetic = Eln2Processing.COBBLESTONE_GENERATOR_PRIMITIVE_KINETIC.blockAndItem.item.get()
+        val electric = Eln2Processing.COBBLESTONE_GENERATOR_BRUSHED_DC_MOTOR.blockAndItem.item.get()
+
+        cobblestoneGeneratorPosition = position(8, 0, 5)
+        bigBlock(3, 5, kinetic)
+        bigBlock(8, 5, electric)
+        level.setBlockAndUpdate(position(3, 0, 4), Blocks.BARREL.defaultBlockState())
+
+        val source = part(6, 5, Eln2BasicComponents.VOLTAGE_SOURCE_PART, FacingDirection.EAST)
+
+        part(7, 5, WIRE)
+        part(9, 5, WIRE)
+        part(10, 5, Eln2BasicComponents.GROUND_PART)
+
+        source.graph().runSuspended {
+            source.cellAs<VoltageSourceCell>().voltageSource.source.potential = 50.0
+        }
+
+        val crank = part(2, 5, Eln2Kinetic.HAND_CRANK_PART, FacingDirection.EAST).cellAs<HandCrankCell>()
+
+        return@Scene {
+            crank.push(false)
+        }
+    }
+
     private val THIN_FILMS = Scene(
         "thin_films",
         listOf(
@@ -3348,6 +3388,7 @@ object ShowcaseScenes {
         LIGHT_METALS,
         THIN_FILMS,
         FLOW_CONTROL,
+        COBBLESTONE_GENERATOR,
         CABLES,
         ARC_FURNACE,
         BASIC_DC_MOTOR,

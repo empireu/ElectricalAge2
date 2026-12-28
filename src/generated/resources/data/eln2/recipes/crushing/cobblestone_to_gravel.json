@@ -1,0 +1,11 @@
+{
+  "type": "eln2:crushing",
+  "duration": 3.0,
+  "ingredient": {
+    "item": "minecraft:cobblestone"
+  },
+  "result": {
+    "count": 1,
+    "item": "minecraft:gravel"
+  }
+}

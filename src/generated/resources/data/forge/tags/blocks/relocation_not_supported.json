@@ -70,6 +70,8 @@
     "eln2:furnace",
     "eln2:primitive_kinetic_crusher",
     "eln2:brushed_dc_motor_crusher",
+    "eln2:primitive_kinetic_cobblestone_generator",
+    "eln2:brushed_dc_motor_cobblestone_generator",
     "eln2:primitive_kinetic_extruder",
     "eln2:brushed_dc_motor_extruder",
     "eln2:primitive_kinetic_lathe",

@@ -412,6 +412,16 @@ object Eln2Processing : ContentModule() {
             )
         }
 
+        MenuScreens.register(COBBLESTONE_GENERATOR_MENU.get()) { menu, inventory, title ->
+            BasicProgressScreen(
+                menu, inventory, title,
+                resource("textures/gui/container/cobblestone_generator_base.png"),
+                resource("textures/gui/container/cobblestone_generator_progress.png"),
+                86.0f,
+                122.0f
+            )
+        }
+
         MenuScreens.register(EXTRUDER_MENU.get()) { menu, inventory, title ->
             BasicProgressScreen(
                 menu, inventory, title,
@@ -854,6 +864,38 @@ object Eln2Processing : ContentModule() {
     )
 
     val CRUSHER_MENU = menu("crusher", ::CrusherMenu)
+
+    //#endregion
+
+    //#region Cobblestone Generator
+
+    val COBBLESTONE_GENERATOR_SOUND = soundEventVariableRange("cobblestone_generator")
+
+    val COBBLESTONE_GENERATOR_MODEL = lazy {
+        ProcessingMachineCompositeModel(FlwModels.COBBLESTONE_GENERATOR_BODY) {
+            withElement(FlwModels.COBBLESTONE_GENERATOR_DRILL, 9.0, Axis3d.Y)
+        }
+    }
+
+    val COBBLESTONE_GENERATOR_HULL = registerMachineHull("cobblestone_generator")
+
+    val COBBLESTONE_GENERATOR_PRIMITIVE_KINETIC = registerMachine(
+        COBBLESTONE_GENERATOR_HULL, PRIMITIVE_KINETIC_WORK_BOX,
+        ::CobblestoneGeneratorBlock,
+        ::CobblestoneGeneratorBlockEntity,
+        COBBLESTONE_GENERATOR_MODEL,
+        ::ProcessingMachineBlockEntityVisual
+    )
+
+    val COBBLESTONE_GENERATOR_BRUSHED_DC_MOTOR = registerMachine(
+        COBBLESTONE_GENERATOR_HULL, BRUSHED_DC_MOTOR_WORK_BOX,
+        ::CobblestoneGeneratorBlock,
+        ::CobblestoneGeneratorBlockEntity,
+        COBBLESTONE_GENERATOR_MODEL,
+        ::ProcessingMachineBlockEntityVisual
+    )
+
+    val COBBLESTONE_GENERATOR_MENU = menu("cobblestone_generator", ::CobblestoneGeneratorMenu)
 
     //#endregion
 

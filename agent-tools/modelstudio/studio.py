@@ -57,6 +57,32 @@ class Surface:
         return np.minimum.reduce([self.column, self.row, self.width - 1 - self.column, self.height - 1 - self.row])
 
 
+@dataclass(frozen=True)
+class Sprite:
+    """A material that shows a texture of the game, laid out by the position in the block like in vanilla models.
+
+    Animated textures keep moving. glow is the light level from which on the faces look lit.
+    """
+
+    location: str
+    glow: int = 0
+
+    @property
+    def variable(self):
+        return self.location.rpartition("/")[2]
+
+    def coordinates(self, element, face):
+        (x0, y0, z0), (x1, y1, z1) = element.low, element.high
+        return {
+            "north": (16 - x1, 16 - y1, 16 - x0, 16 - y0),
+            "south": (x0, 16 - y1, x1, 16 - y0),
+            "west": (z0, 16 - y1, z1, 16 - y0),
+            "east": (16 - z1, 16 - y1, 16 - z0, 16 - y0),
+            "up": (x0, z0, x1, z1),
+            "down": (x0, 16 - z1, x1, 16 - z0),
+        }[face]
+
+
 @dataclass
 class Element:
     name: str
@@ -112,8 +138,9 @@ class Texture:
         sizes = {}
 
         for model in models:
-            for _, _, surface, key in model.visible_faces():
-                sizes.setdefault(key, (surface.width, surface.height))
+            for element, _, surface, key in model.visible_faces():
+                if not isinstance(element.material, Sprite):
+                    sizes.setdefault(key, (surface.width, surface.height))
 
         for key, (width, height) in sorted(sizes.items(), key=lambda entry: (-entry[1][1], -entry[1][0], str(entry[0]))):
             self.reserved[key] = self.allocate(width, height)
@@ -366,8 +393,17 @@ class Model:
         elements = []
         scale = 16.0 / self.texture.size
         painted = {}
+        sprites = {}
 
         for element, face, surface, key in self.visible_faces():
+            if isinstance(element.material, Sprite):
+                sprites[element.material.variable] = element.material.location
+                painted.setdefault(id(element), {})[face] = {
+                    "uv": [round(float(value), 4) for value in element.material.coordinates(element, face)],
+                    "texture": "#" + element.material.variable,
+                }
+                continue
+
             x, y, width, height = self.texture.paint(surface, element.material, key)
             painted.setdefault(id(element), {})[face] = {
                 "uv": [x * scale, y * scale, (x + width) * scale, (y + height) * scale],
@@ -394,6 +430,9 @@ class Model:
                 axis, angle, origin = element.rotation
                 entry["rotation"] = {"angle": angle, "axis": axis, "origin": [round(float(value), 4) for value in origin]}
 
+            if isinstance(element.material, Sprite) and element.material.glow:
+                entry["forge_data"] = {"block_light": element.material.glow, "sky_light": element.material.glow}
+
             entry["faces"] = faces
 
             if faces:
@@ -403,7 +442,7 @@ class Model:
         return {
             "credit": "Made with modelstudio",
             "texture_size": [self.texture.size, self.texture.size],
-            "textures": {"0": location, "particle": location},
+            "textures": {"0": location, "particle": location, **sprites},
             "elements": elements,
             "display": display or DISPLAY,
         }
@@ -470,6 +509,9 @@ def dump(data):
 
         if "rotation" in element:
             lines.append(f'\t\t\t"rotation": {json.dumps(element["rotation"])},')
+
+        if "forge_data" in element:
+            lines.append(f'\t\t\t"forge_data": {json.dumps(element["forge_data"])},')
 
         lines.append('\t\t\t"faces": {')
         faces = [f'\t\t\t\t"{name}": {json.dumps(face)}' for name, face in element["faces"].items()]

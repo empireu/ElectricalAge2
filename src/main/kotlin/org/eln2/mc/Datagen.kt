@@ -1198,6 +1198,18 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_machine_frame", has(Eln2Ingredients.MACHINE_FRAME.get()))
             .save(pWriter, resource("crafting/crusher_hull"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.COBBLESTONE_GENERATOR_HULL.hullItem.get())
+            .pattern("LPW")
+            .pattern("GMB")
+            .define('L', Items.LAVA_BUCKET)
+            .define('P', Items.DIAMOND_PICKAXE)
+            .define('W', Items.WATER_BUCKET)
+            .define('G', Eln2Ingredients.IRON_GEAR.get())
+            .define('M', Eln2Ingredients.MACHINE_FRAME.get())
+            .define('B', Ingredient.of(Eln2ConventionTags.GLUE))
+            .unlockedBy("has_machine_frame", has(Eln2Ingredients.MACHINE_FRAME.get()))
+            .save(pWriter, resource("crafting/cobblestone_generator_hull"))
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.EXTRUDING_PORT.get(), 2)
             .pattern("GSG")
             .pattern("GSG")
@@ -4605,6 +4617,18 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
 
                 LOG.info("Added dust crushing recipe from {} to {}", crushingInfo.sourceItem.get().itemID, dustItem.itemID)
             }
+        }
+
+        listOf(
+            Items.COBBLESTONE to Items.GRAVEL,
+            Items.GRAVEL to Items.SAND
+        ).forEach { (source, result) ->
+            DirectSimpleProcessingRecipeBuilder(Eln2Processing.CRUSHING_RECIPE)
+                .withInput(source)
+                .withOutput(result)
+                .withDuration(3.0)
+                .unlockedBy("has_item_to_crush", has(source))
+                .save(pWriter, resource("crushing/${source.itemID.path}_to_${result.itemID.path}"))
         }
 
         AlloyingRecipe.Builder(Eln2Processing.ALLOYING_RECIPE)

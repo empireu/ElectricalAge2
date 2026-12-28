@@ -103,7 +103,7 @@
         {
           "type": "bullets",
           "items": [
-            "The **crusher** makes 2 crushed ores out of one. It also grinds coke, metals and minerals such as sulfur, saltpeter and borax into dust.",
+            "The **crusher** makes 2 crushed ores out of one. It also grinds coke, metals and minerals such as sulfur, saltpeter and borax into dust, and cobblestone into gravel and sand.",
             "The **rolling machine** makes 3 plates out of one ingot. Copper, iron, bronze and steel must be hot. Tin and lead are soft enough to be rolled cold.",
             "The **extruder** presses metal through a die. There are dies for wires, rods, shafts and tubes, and they don't wear out.",
             "The **electrical furnace** smelts like a normal furnace, but with power instead of coal."
@@ -146,6 +146,50 @@
         {
           "type": "related",
           "pages": ["getting_started", "hand_crank_and_renewables", "smelting_and_steel", "lathe"]
+        }
+      ]
+    },
+    {
+      "id": "cobblestone_generator",
+      "title": "Cobblestone Generator",
+      "summary": "Drills cobblestone where its lava meets its water. It needs no ingredients, only power.",
+      "icon": "brushed_dc_motor_cobblestone_generator",
+      "items": [
+        "primitive_kinetic_cobblestone_generator",
+        "brushed_dc_motor_cobblestone_generator",
+        "cobblestone_generator"
+      ],
+      "keywords": ["cobblestone", "stone", "gravel", "sand", "lava", "water", "infinite", "generator"],
+      "blocks": [
+        {
+          "type": "model",
+          "id": "cobblestone_generator",
+          "caption": "Lava and water never run out, so the drill always finds a new stone."
+        },
+        {
+          "type": "paragraph",
+          "text": "At its normal speed it makes about {cobblestone_generator.rate} and needs {cobblestone_generator.power}. Like the other [workshop machines](ore_and_shaping), it comes with a shaft or with a `50 V` motor."
+        },
+        {
+          "type": "ports",
+          "machine": "kinetic_cobblestone_generator",
+          "title": "Kinetic cobblestone generator",
+          "ports": [
+            { "sides": ["left", "right"], "kind": "shaft", "text": "One shaft goes through" },
+            { "sides": ["back"], "kind": "items", "text": "Pushes cobblestone into a container or onto a belt, also in the electric version" }
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "From stone to sand"
+        },
+        {
+          "type": "paragraph",
+          "text": "A **crusher** turns cobblestone into gravel, and gravel into sand. With two crushers in a row, power alone gives you as much sand as you want for glass and for [silicon](silicon_pipeline)."
+        },
+        {
+          "type": "related",
+          "pages": ["ore_and_shaping", "silicon_pipeline"]
         }
       ]
     },
@@ -239,6 +283,8 @@
           "rows": [
             ["Steel cutting tool", "Gears, races, blades", "The first one"],
             ["Carbide cutting tool", "The same parts", "Cuts twice as fast"],
+            ["[Cemented carbide cutting tool](superalloys_and_carbide)", "The same parts", "4 times as fast"],
+            ["[Coated cutting tool](coating_chamber)", "The same parts", "6 times as fast"],
             ["Drill bit", "Gun barrels"],
             ["Diamond saw blade", "Wafers and dies", "Cuts silicon"]
           ]

@@ -99,6 +99,9 @@ object MachinePorts {
         single("fractionating_tray") { Eln2Processing.FRACTIONATING_TRAY_BLOCK.block.get() },
         single("fractionating_condenser") { Eln2Processing.FRACTIONATING_CONDENSER_BLOCK.block.get() },
         single("kinetic_crusher") { Eln2Processing.CRUSHER_PRIMITIVE_KINETIC.blockAndItem.block.get() },
+        single("kinetic_cobblestone_generator") {
+            Eln2Processing.COBBLESTONE_GENERATOR_PRIMITIVE_KINETIC.blockAndItem.block.get()
+        },
         single("furnace") { Eln2Processing.FURNACE_BLOCK.block.get() },
         single("burner_reactor") { Eln2Processing.BURNER_BLOCK.block.get() },
         single("crucible_furnace") { Eln2Processing.CRUCIBLE_FURNACE_BLOCK.block.get() },

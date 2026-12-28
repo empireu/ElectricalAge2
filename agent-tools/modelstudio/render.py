@@ -4,11 +4,13 @@ python agent-tools/modelstudio/render.py out.png model.json [model.json ...] [--
 
 Several models are drawn in the same space, which shows a machine whose parts are separate files.
 Item models with only a layer0 texture are drawn flat.
+Set MODELSTUDIO_ASSETS to an assets folder with textures of the game to see those too.
 """
 
 import argparse
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -17,6 +19,7 @@ from PIL import Image
 
 ASSETS = Path(__file__).resolve().parents[2] / "src/main/resources/assets"
 GENERATED = Path(__file__).resolve().parents[2] / "src/generated/resources/assets"
+ROOTS = [ASSETS, GENERATED, *(Path(folder) for folder in [os.environ.get("MODELSTUDIO_ASSETS")] if folder)]
 
 FACE_CORNERS = {
     "north": ((1, 1, 0), (0, 1, 0), (0, 0, 0), (1, 0, 0)),
@@ -36,7 +39,7 @@ def resource_path(location, kind, suffix):
     if not path:
         namespace, path = "minecraft", namespace
 
-    for root in (ASSETS, GENERATED):
+    for root in ROOTS:
         candidate = root / namespace / kind / (path + suffix)
 
         if candidate.exists():
@@ -45,10 +48,16 @@ def resource_path(location, kind, suffix):
     return None
 
 
+def first_frame(path):
+    """Animated textures have their frames below each other."""
+    image = Image.open(path).convert("RGBA")
+    return image.crop((0, 0, image.width, min(image.width, image.height)))
+
+
 def load_texture(location, cache={}):
     if location not in cache:
         path = resource_path(location, "textures", ".png")
-        cache[location] = None if path is None else np.asarray(Image.open(path).convert("RGBA"), dtype=np.float64)
+        cache[location] = None if path is None else np.asarray(first_frame(path), dtype=np.float64)
 
     return cache[location]
 

@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "tag": "forge:glue"
+    },
+    "G": {
+      "item": "eln2:iron_gear"
+    },
+    "L": {
+      "item": "minecraft:lava_bucket"
+    },
+    "M": {
+      "item": "eln2:machine_frame"
+    },
+    "P": {
+      "item": "minecraft:diamond_pickaxe"
+    },
+    "W": {
+      "item": "minecraft:water_bucket"
+    }
+  },
+  "pattern": [
+    "LPW",
+    "GMB"
+  ],
+  "result": {
+    "item": "eln2:cobblestone_generator"
+  },
+  "show_notification": true
+}

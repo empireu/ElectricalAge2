@@ -66,6 +66,8 @@
     "advancements.eln2.machine_destroyed.description": "Push a machine past its limits and watch it break",
     "advancements.eln2.crusher.title": "The Daily Grind",
     "advancements.eln2.crusher.description": "Combine a crusher hull with a primitive kinetic work box. Crushed ore gives you more metal",
+    "advancements.eln2.cobblestone_generator.title": "Rock Bottomless",
+    "advancements.eln2.cobblestone_generator.description": "Let a machine drill cobblestone where lava meets water, for as long as something turns it",
     "advancements.eln2.rolling_machine.title": "On a Roll",
     "advancements.eln2.rolling_machine.description": "Build a rolling machine to make plates out of hot ingots",
     "advancements.eln2.copper_wire.title": "Drawn Out",
@@ -1254,6 +1256,7 @@
 
     // Machine hulls:
     "item.eln2.crusher": "Crusher Hull",
+    "item.eln2.cobblestone_generator": "Cobblestone Generator Hull",
     "item.eln2.extruder": "Extruder Hull",
     "item.eln2.rolling_machine": "Rolling Machine Hull",
     "item.eln2.vacuum_sealing": "Vacuum Sealing Hull",
@@ -1323,6 +1326,8 @@
     "block.eln2.gypsum_crystals": "Gypsum Crystals",
     "block.eln2.primitive_kinetic_crusher": "Primitive Kinetic Crusher",
     "block.eln2.brushed_dc_motor_crusher": "Brushed DC Motor Crusher",
+    "block.eln2.primitive_kinetic_cobblestone_generator": "Primitive Kinetic Cobblestone Generator",
+    "block.eln2.brushed_dc_motor_cobblestone_generator": "Brushed DC Motor Cobblestone Generator",
     "block.eln2.primitive_kinetic_extruder": "Primitive Kinetic Extruder",
     "block.eln2.brushed_dc_motor_extruder": "Brushed DC Motor Extruder",
     "block.eln2.primitive_kinetic_lathe": "Primitive Kinetic Lathe",
@@ -1340,6 +1345,7 @@
     "menu.eln2.power_cell_charger": "Power Cell Charger",
     "menu.eln2.coke_oven": "Coke Oven",
     "menu.eln2.crusher": "Crusher",
+    "menu.eln2.cobblestone_generator": "Cobblestone Generator",
     "menu.eln2.extruder": "Extruder",
     "menu.eln2.lathe": "Lathe",
     "menu.eln2.rolling_machine": "Rolling Machine",

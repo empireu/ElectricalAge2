@@ -40,6 +40,7 @@ import org.eln2.mc.common.content.modules.Eln2Vehicles
 import org.eln2.mc.common.content.modules.Eln2Wires
 import org.eln2.mc.common.content.processing.AirMachineOptions
 import org.eln2.mc.common.content.processing.AirSeparatorBlockEntity
+import org.eln2.mc.common.content.processing.CobblestoneGeneratorBlockEntity
 import org.eln2.mc.common.content.processing.LeadChamberBlockEntity
 import java.util.Locale
 import kotlin.math.PI
@@ -224,6 +225,11 @@ object HandbookValues {
         },
         "diesel.breakdown_temperature" to { temperature(Eln2Petroleum.DIESEL_ENGINE_OPTIONS.breakdownTemperature) },
         "diesel.tank" to { volume(Eln2Petroleum.DIESEL_ENGINE_OPTIONS.tankCapacity.roundToInt()) },
+
+        "cobblestone_generator.rate" to {
+            "${(SECONDS_PER_MINUTE * TICKS_PER_SECOND / CobblestoneGeneratorBlockEntity.TICKS_PER_STONE).roundToInt()} stones per minute"
+        },
+        "cobblestone_generator.power" to { short(CobblestoneGeneratorBlockEntity.LOAD_POWER) },
 
         "gas_turbine.power" to { short(rounded(Eln2Petroleum.GAS_TURBINE_OPTIONS.ratedPower, 1000.0)) },
         "gas_turbine.efficiency" to {

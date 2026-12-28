@@ -128,6 +128,10 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         val crusher = obtain("crusher", crank, item("primitive_kinetic_crusher"))
 
         obtain("rolling_machine", crusher, item("primitive_kinetic_rolling_machine"))
+        obtain(
+            "cobblestone_generator", crusher,
+            item("primitive_kinetic_cobblestone_generator"), item("brushed_dc_motor_cobblestone_generator")
+        )
         generateElectricity(obtain("copper_wire", crusher, item("copper_wire")))
 
         reach("water_wheel", crank, Milestone.WaterWheelTurning, item("water_wheel"))

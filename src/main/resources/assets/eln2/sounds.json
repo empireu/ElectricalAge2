@@ -218,6 +218,14 @@
             }
         ]
     },
+    "cobblestone_generator": {
+        "sounds": [
+            {
+                "name": "eln2:cobblestone_generator/cobblestone_generator",
+                "stream": false
+            }
+        ]
+    },
     "crusher.rock": {
         "sounds": [
             {

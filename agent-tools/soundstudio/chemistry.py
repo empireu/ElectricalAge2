@@ -205,11 +205,32 @@ def gas_turbine():
     return np.tanh(whine + gears + roar + rush), 0.075
 
 
+def cobblestone_generator():
+    random = np.random.default_rng(1804)
+
+    # The teeth of the drill rattle over the stone:
+    rattle = 0.6 + 0.4 * np.abs(tone(13.5)) ** 0.6
+    grind = looped_noise(random, 240, 2600, -0.35) * rattle
+    motor = 0.1 * tone(81.0) + 0.06 * tone(162.0, 0.9)
+    rumble = 0.4 * looped_noise(random, 40, 170, -0.3) * (1.0 + 0.2 * tone(2.5))
+    signal = 0.7 * grind + motor + rumble
+
+    # Water hisses on the lava again and again:
+    for _ in range(9):
+        length = random.uniform(0.35, 0.8)
+        count = int(length * RATE)
+        start = random.integers(COUNT)
+        steam = np.take(looped_noise(random, 2600, 9500, -0.3), np.arange(start, start + count), mode="wrap")
+        add_wrapped(signal, start, steam * np.sin(np.pi * np.arange(count) / count) ** 1.5 * random.uniform(0.15, 0.35))
+
+    return np.tanh(signal), 0.055
+
+
 def main():
     builds = (
         birkeland_eyde_furnace, air_separator, absorption_column, hydrogen_chloride_oven, rotary_kiln,
         catalytic_reactor, acheson_furnace, hot_press, molten_salt_pot, vacuum_arc_furnace, coating_chamber,
-        gas_turbine
+        gas_turbine, cobblestone_generator
     )
 
     for build in builds:

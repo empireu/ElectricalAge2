@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "eln2:cobblestone_generator"
+    },
+    {
+      "item": "eln2:primitive_kinetic_work_box"
+    }
+  ],
+  "result": {
+    "item": "eln2:primitive_kinetic_cobblestone_generator"
+  }
+}

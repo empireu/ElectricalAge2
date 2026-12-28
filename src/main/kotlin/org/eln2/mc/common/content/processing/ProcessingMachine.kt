@@ -161,6 +161,12 @@ abstract class ProcessingCell(ci: CellCreateInfo) : Cell(ci) {
     var direction: ProcessingCell.ProcessingDirection = ProcessingCell.ProcessingDirection.Forward
         protected set
 
+    @OnServerThread
+    override fun onContainerUnloading() {
+        super.onContainerUnloading()
+        isActive = false
+    }
+
     @Replicator
     fun speedReplicator(target: ProcessingMachineBlockEntity<*>) = ProcessingCellSpeedReplicator(
         this::signedProcessingSpeed,

@@ -285,6 +285,13 @@ object FlwModels {
 
     //#endregion
 
+    //#region Cobblestone Generator
+
+    val COBBLESTONE_GENERATOR_BODY = partialBlock("cobblestone_generator/body")
+    val COBBLESTONE_GENERATOR_DRILL = partialBlock("cobblestone_generator/drill")
+
+    //#endregion
+
     //#region Extruder
 
     val EXTRUDER_BODY = partialBlock("extruder/body")
