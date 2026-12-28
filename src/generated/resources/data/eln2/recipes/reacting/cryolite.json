@@ -1,0 +1,26 @@
+{
+  "type": "eln2:reacting",
+  "duration": 10.0,
+  "inputCount": 1,
+  "inputFluids": [
+    {
+      "amount": 60,
+      "fluid": "eln2:hydrofluoric_acid"
+    },
+    {
+      "amount": 30,
+      "fluid": "eln2:sodium_hydroxide_solution"
+    }
+  ],
+  "inputItem": {
+    "item": "eln2:aluminium_hydroxide"
+  },
+  "maxTemperature": 380.0,
+  "minTemperature": 330.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 2,
+    "item": "eln2:cryolite"
+  },
+  "releasedHeat": 20000.0
+}

@@ -315,7 +315,18 @@ object HandbookScenes {
             shot("ceramics_3", openScreen = showPage("ceramics", 600.0)),
             shot("ceramics_4", openScreen = showPage("ceramics", 900.0)),
             shot("ceramics_5", openScreen = showPage("ceramics", 1200.0)),
-            shot("ceramics_6", openScreen = showPage("ceramics", 1500.0))
+            shot("ceramics_6", openScreen = showPage("ceramics", 1500.0)),
+            shot("molten_salt_pot_1", openScreen = showPage("molten_salt_pot", 0.0)),
+            shot("molten_salt_pot_2", openScreen = showPage("molten_salt_pot", 300.0)),
+            shot("molten_salt_pot_3", openScreen = showPage("molten_salt_pot", 600.0)),
+            shot("molten_salt_pot_4", openScreen = showPage("molten_salt_pot", 900.0)),
+            shot("molten_salt_pot_5", openScreen = showPage("molten_salt_pot", 1200.0)),
+            shot("molten_salt_pot_6", openScreen = showPage("molten_salt_pot", 1500.0)),
+            shot("molten_salt_pot_7", openScreen = showPage("molten_salt_pot", 1800.0)),
+            shot("titanium_1", openScreen = showPage("vacuum_arc_furnace", 0.0)),
+            shot("titanium_2", openScreen = showPage("vacuum_arc_furnace", 300.0)),
+            shot("titanium_3", openScreen = showPage("vacuum_arc_furnace", 600.0)),
+            shot("titanium_4", openScreen = showPage("vacuum_arc_furnace", 900.0))
         )
     ) {
         floor(4, 4)

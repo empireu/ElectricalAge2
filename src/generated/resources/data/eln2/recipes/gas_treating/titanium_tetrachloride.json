@@ -1,0 +1,32 @@
+{
+  "type": "eln2:gas_treating",
+  "catalyst": {
+    "item": "eln2:coke"
+  },
+  "catalystCount": 2,
+  "catalystUsedUp": true,
+  "duration": 20.0,
+  "inputCount": 1,
+  "inputFluids": [
+    {
+      "amount": 2000,
+      "fluid": "eln2:chlorine"
+    }
+  ],
+  "inputItem": {
+    "item": "eln2:rutile_dust"
+  },
+  "maxTemperature": 1250.0,
+  "minTemperature": 1100.0,
+  "outputFluids": [
+    {
+      "amount": 20,
+      "fluid": "eln2:titanium_tetrachloride"
+    },
+    {
+      "amount": 2000,
+      "fluid": "eln2:carbon_monoxide"
+    }
+  ],
+  "releasedHeat": 0.0
+}

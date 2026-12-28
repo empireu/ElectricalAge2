@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "eln2:aluminium_wire"
+    },
+    "S": {
+      "item": "eln2:steel_wire"
+    }
+  },
+  "pattern": [
+    "AAA",
+    "ASA",
+    "AAA"
+  ],
+  "result": {
+    "count": 8,
+    "item": "eln2:power_grid_aluminium_cable"
+  },
+  "show_notification": true
+}

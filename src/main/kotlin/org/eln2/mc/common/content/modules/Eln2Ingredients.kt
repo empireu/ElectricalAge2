@@ -461,6 +461,55 @@ object Eln2Ingredients : ContentModule() {
 
     val GYPSUM = itemDefault("gypsum")
 
+    //#region Light Metals
+
+    val BAUXITE_DUST = DUSTS.build("bauxite_dust", MyColor(188, 104, 70)) {
+        fromCrushing(Eln2Ores.BAUXITE_ORE.rawOreItem, duration = 15.0)
+    }
+
+    val ALUMINIUM_HYDROXIDE = DUSTS.build("aluminium_hydroxide", MyColor(228, 230, 236))
+    val ALUMINA = DUSTS.build("alumina", MyColor(250, 250, 252))
+    val CRYOLITE = itemDefault("cryolite")
+    val RAW_CARBON_ANODE = itemDefault("raw_carbon_anode")
+    val CARBON_ANODE = itemDefault("carbon_anode")
+
+    val ALUMINA_PLATE = itemDefault("alumina_plate")
+        .withItemTagDatagen(Eln2ConventionTags.PLATE_ALUMINA)
+
+    val ALUMINIUM_INGOT = INGOTS.register("aluminium_ingot", MyColor(214, 220, 228))
+        .withItemTagDatagen(Eln2ConventionTags.INGOT_ALUMINIUM)
+
+    val ALUMINIUM_PLATE = PLATES.build("aluminium_plate", ALUMINIUM_INGOT.tint) {
+        allRecipes(ALUMINIUM_INGOT)
+    }.withItemTagDatagen(Eln2ConventionTags.PLATE_ALUMINIUM)
+
+    val ALUMINIUM_WIRE = WIRES.build("aluminium_wire", ALUMINIUM_INGOT.tint) {
+        sourceItemForExtruding = ALUMINIUM_INGOT
+        extrudingCount = 2
+    }
+
+    val SODIUM_INGOT = INGOTS.register("sodium_ingot", MyColor(226, 222, 206))
+
+    val RUTILE_DUST = DUSTS.build("rutile_dust", MyColor(120, 50, 44)) {
+        fromCrushing(Eln2Ores.RUTILE_ORE.rawOreItem, duration = 15.0)
+    }
+
+    val CRUDE_TITANIUM_SPONGE = itemDefault("crude_titanium_sponge")
+    val TITANIUM_SPONGE = itemDefault("titanium_sponge")
+
+    val TITANIUM_INGOT = INGOTS.register("titanium_ingot", MyColor(152, 150, 158))
+        .withItemTagDatagen(Eln2ConventionTags.INGOT_TITANIUM)
+
+    val HOT_TITANIUM_INGOT = HOT_INGOTS.build("hot_titanium_ingot", MyColor(255, 176, 96)) {
+        sourceItemForVanillaHeating = TITANIUM_INGOT
+    }
+
+    val TITANIUM_PLATE = PLATES.build("titanium_plate", TITANIUM_INGOT.tint) {
+        allRecipes(HOT_TITANIUM_INGOT)
+    }.withItemTagDatagen(Eln2ConventionTags.PLATE_TITANIUM)
+
+    //#endregion
+
     val PHOSPHORUS_DUST = DUSTS.build("phosphorus_dust", MyColor(186, 74, 58))
 
     val TUNGSTEN_TRIOXIDE_DUST = DUSTS.build("tungsten_trioxide_dust", MyColor(220, 200, 50))
@@ -598,7 +647,8 @@ object Eln2Ingredients : ContentModule() {
             SCHEELITE_DUST.item, SCHEELITE_FUSION_MIX.item, SODIUM_TUNGSTENATE_MELT.item, TUNGSTIC_ACID.item,
             TUNGSTEN_TRIOXIDE_DUST.item, VANADIUM_PENTOXIDE.item, FLUORITE_DUST.item, CHROMITE_DUST.item,
             SODIUM_CHROMATE.item, CHROMIUM_OXIDE.item, PTFE_POWDER.item,
-            BORIC_ACID.item, BORON_OXIDE.item, BORON_CARBIDE.item
+            BORIC_ACID.item, BORON_OXIDE.item, BORON_CARBIDE.item,
+            BAUXITE_DUST.item, ALUMINIUM_HYDROXIDE.item, ALUMINA.item, CRYOLITE, RUTILE_DUST.item
         )
     }
 }

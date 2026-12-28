@@ -93,12 +93,18 @@ object Eln2Grid : ContentModule() {
     // PS. this is a supplier, it's fine on the server side.
     val GRID_COPPER_TEXTURE = GridMaterials.gridAtlasSprite("copper_cable")
     val GRID_IRON_TEXTURE = GridMaterials.gridAtlasSprite("iron_cable")
+    val GRID_ALUMINIUM_TEXTURE = GridMaterials.gridAtlasSprite("aluminium_cable")
     val GRID_INSULATED_TEXTURE = GridMaterials.gridAtlasSprite("insulated_cable")
 
     //#region Grid Render Shapes
 
     val POWER_GRID_SHAPE = GridMaterial.Catenary(
         8, 0.05,
+        2.0 * PI * 0.1, 0.25
+    )
+
+    val HEAVY_POWER_GRID_SHAPE = GridMaterial.Catenary(
+        8, 0.1,
         2.0 * PI * 0.1, 0.25
     )
 
@@ -126,6 +132,12 @@ object Eln2Grid : ContentModule() {
         label = "Grid Iron Wire",
         density = Quantity(4.5, G_PER_CM3),
         electricalResistivity = Quantity(9.700000000001e-9, OHM_METER) // one order of magnitude
+    )
+
+    private val GRID_ALUMINIUM_MATERIAL = ChemicalElement.Aluminum.asMaterial.copy(
+        label = "Grid Aluminium Wire",
+        density = Quantity(1.2, G_PER_CM3),
+        electricalResistivity = Quantity(2.7e-9, OHM_METER) // one order of magnitude
     )
 
     private val GRID_SIGNAL_MATERIAL = GRID_COPPER_MATERIAL.copy(
@@ -157,6 +169,18 @@ object Eln2Grid : ContentModule() {
             GridMaterialCategory.PowerGrid,
             ChemicalElement.Iron.meltingPoint * 0.9,
             150
+        )
+    )
+
+    val POWER_GRID_CONNECT_ALUMINIUM = GridMaterials.gridConnect(
+        "power_grid_aluminium_cable",
+        GridMaterial(
+            GRID_ALUMINIUM_TEXTURE,
+            GRID_ALUMINIUM_MATERIAL,
+            HEAVY_POWER_GRID_SHAPE,
+            GridMaterialCategory.PowerGrid,
+            ChemicalElement.Aluminum.meltingPoint * 0.9,
+            25
         )
     )
 
@@ -374,7 +398,7 @@ object Eln2Grid : ContentModule() {
 
         assignCategory(
             ItemCategory.Electrical,
-            POWER_GRID_CONNECT_COPPER.item, POWER_GRID_CONNECT_IRON.item,
+            POWER_GRID_CONNECT_COPPER.item, POWER_GRID_CONNECT_IRON.item, POWER_GRID_CONNECT_ALUMINIUM.item,
             MICRO_GRID_CONNECT_COPPER.item, MICRO_GRID_CONNECT_IRON.item,
             SIGNAL_GRID_CONNECT.item
         )

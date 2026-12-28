@@ -1,0 +1,25 @@
+{
+  "type": "eln2:molten_electrolysis",
+  "anode": {
+    "item": "eln2:graphite_electrode"
+  },
+  "batchesPerAnode": 0,
+  "charge": 10000.0,
+  "feed": {
+    "item": "eln2:rock_salt_dust"
+  },
+  "feedCount": 1,
+  "meltingTemperature": 1074.0,
+  "outputFluid": {
+    "amount": 500,
+    "fluid": "eln2:chlorine"
+  },
+  "outputItem": {
+    "count": 1,
+    "item": "eln2:sodium_ingot"
+  },
+  "salt": {
+    "item": "eln2:rock_salt_dust"
+  },
+  "saltCount": 4
+}

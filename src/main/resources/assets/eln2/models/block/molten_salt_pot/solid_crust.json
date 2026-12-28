@@ -1,0 +1,20 @@
+{
+	"credit": "Made with modelstudio",
+	"texture_size": [512, 512],
+	"textures": {"0": "eln2:block/molten_salt_pot/molten_salt_pot", "particle": "eln2:block/molten_salt_pot/molten_salt_pot"},
+	"elements": [
+		{
+			"name": "crust",
+			"from": [4.0, 9.0, -12.0],
+			"to": [12.0, 11.5, 28.0],
+			"faces": {
+				"north": {"uv": [10.34375, 5.28125, 10.84375, 5.4375], "texture": "#0"},
+				"south": {"uv": [10.84375, 5.28125, 11.34375, 5.4375], "texture": "#0"},
+				"west": {"uv": [8.0625, 5.09375, 10.5625, 5.25], "texture": "#0"},
+				"east": {"uv": [5.5625, 5.09375, 8.0625, 5.25], "texture": "#0"},
+				"up": {"uv": [3.46875, 0.0, 3.96875, 2.5], "texture": "#0"}
+			}
+		}
+	],
+	"display": {"thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "thirdperson_lefthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.4, 0.4, 0.4]}, "firstperson_lefthand": {"rotation": [0, 225, 0], "scale": [0.4, 0.4, 0.4]}, "ground": {"translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]}, "gui": {"rotation": [30, 225, 0], "scale": [0.625, 0.625, 0.625]}, "fixed": {"scale": [0.5, 0.5, 0.5]}}
+}

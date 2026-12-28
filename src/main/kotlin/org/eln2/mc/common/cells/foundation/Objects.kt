@@ -657,6 +657,17 @@ open class PolarVRGObject<C : Cell>(cell: C, val map: PoleMap) : VRGObject<C>(ce
 }
 
 /**
+ * Generator model consisting of a [PotentialSource] + [Resistor], whose poles are mapped using a [PoleMap] and to grid terminals.
+ * */
+class PolarTerminalVRGObject<C : Cell>(cell: C, map: PoleMap) : PolarVRGObject<C>(cell, map) {
+    override fun offerTerminal(gc: GridConnectionCell, m0: GridConnectionCell.NodeInfo) = when (m0.terminal) {
+        PLUS -> plusOffer()
+        MINUS -> minusOffer()
+        else -> null
+    }
+}
+
+/**
  * Generator model consisting of a [PotentialSource] + [Resistor], whose poles are mapped to grid terminals.
  * */
 open class TerminalVRGObject<C : Cell>(cell: C, val plus: Pole = Pole.Positive, val minus: Pole = Pole.Negative) : VRGObject<C>(cell) {

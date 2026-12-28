@@ -485,7 +485,21 @@ object FlwModels {
     val ACHESON_FURNACE_CORE_GLOW = partialBlock("acheson_furnace/core_glow")
     val ACHESON_FURNACE_GLASS = partialBlock("acheson_furnace/tube_glass")
     val ACHESON_FURNACE_TUBE_GLOW = partialBlock("acheson_furnace/tube_glow")
-    val ACHESON_FURNACE_FLAME = partialBlock("acheson_furnace/flame")
+    val MACHINE_FLAME = partialBlock("acheson_furnace/flame")
+
+    val MOLTEN_SALT_POT_BODY = partialBlock("molten_salt_pot/body")
+    val MOLTEN_SALT_POT_ANODES = partialBlock("molten_salt_pot/anodes")
+    val MOLTEN_SALT_POT_SOLID_CRUST = partialBlock("molten_salt_pot/solid_crust")
+    val MOLTEN_SALT_POT_OPEN_CRUST = partialBlock("molten_salt_pot/open_crust")
+    val MOLTEN_SALT_POT_BATH = partialBlock("molten_salt_pot/bath")
+
+    val VACUUM_ARC_FURNACE_BODY = partialBlock("vacuum_arc_furnace/body")
+    val VACUUM_ARC_FURNACE_RAM = partialBlock("vacuum_arc_furnace/ram")
+    val VACUUM_ARC_FURNACE_ELECTRODE = partialBlock("vacuum_arc_furnace/electrode")
+    val VACUUM_ARC_FURNACE_POOL_GLOW = partialBlock("vacuum_arc_furnace/pool_glow")
+    val VACUUM_ARC_FURNACE_ARC = partialBlock("vacuum_arc_furnace/arc")
+    val VACUUM_ARC_FURNACE_GLASS = partialBlock("vacuum_arc_furnace/glass")
+    val VACUUM_ARC_FURNACE_TUBE_GLOW = partialBlock("vacuum_arc_furnace/tube_glow")
 
     val HOT_PRESS_BODY = partialBlock("hot_press/body")
     val HOT_PRESS_RAM = partialBlock("hot_press/ram")
@@ -585,6 +599,9 @@ object FlwModels {
     val BALLISTIC_TEST_TARGET_IRON = partialBlock("gun/ballistic_test_target_iron")
     val BALLISTIC_TEST_TARGET_BORON_CARBIDE = partialBlock("gun/ballistic_test_target_boron_carbide")
     val BALLISTIC_TEST_TARGET_SILICON_CARBIDE = partialBlock("gun/ballistic_test_target_silicon_carbide")
+    val BALLISTIC_TEST_TARGET_ALUMINA = partialBlock("gun/ballistic_test_target_alumina")
+    val BALLISTIC_TEST_TARGET_ALUMINIUM = partialBlock("gun/ballistic_test_target_aluminium")
+    val BALLISTIC_TEST_TARGET_TITANIUM = partialBlock("gun/ballistic_test_target_titanium")
 
     fun partialBlock(path: String): PartialModel = PartialModel.of(resource("block/$path"))
     fun polarBlock(path: String): PolarModel = PolarModel(resource("block/$path"))

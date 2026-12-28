@@ -1,0 +1,31 @@
+{
+  "type": "eln2:reacting",
+  "duration": 12.0,
+  "inputCount": 4,
+  "inputFluids": [
+    {
+      "amount": 10,
+      "fluid": "eln2:hydrochloric_acid"
+    },
+    {
+      "amount": 40,
+      "fluid": "minecraft:water"
+    }
+  ],
+  "inputItem": {
+    "item": "eln2:crude_titanium_sponge"
+  },
+  "maxTemperature": 350.0,
+  "minTemperature": 280.0,
+  "outputFluids": [
+    {
+      "amount": 50,
+      "fluid": "eln2:brine"
+    }
+  ],
+  "outputItem": {
+    "count": 4,
+    "item": "eln2:titanium_sponge"
+  },
+  "releasedHeat": 5000.0
+}

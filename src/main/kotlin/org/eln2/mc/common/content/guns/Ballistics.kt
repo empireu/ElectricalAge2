@@ -86,7 +86,10 @@ enum class ArmorMaterial(
     Rubber(0.1, 91.0, ImpactKind.Rubber),
     Paper(0.05, 91.0, ImpactKind.Rubber),
     BoronCarbide(1.8, 88.0, ImpactKind.Glass, 0.65),
-    SiliconCarbide(1.4, 88.0, ImpactKind.Glass, 0.75);
+    SiliconCarbide(1.4, 88.0, ImpactKind.Glass, 0.75),
+    Alumina(1.2, 88.0, ImpactKind.Glass, 0.6),
+    Aluminium(0.4, 78.0, ImpactKind.Metal),
+    Titanium(0.85, 73.0, ImpactKind.Metal);
 
     val isBrittle get() = strengthPerHit < 1.0
 

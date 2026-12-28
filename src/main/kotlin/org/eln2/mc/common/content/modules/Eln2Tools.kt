@@ -248,7 +248,10 @@ object Eln2Tools : ContentModule() {
             TestPlate(Eln2ConventionTags.PLATE_STEEL, ArmorMaterial.Steel),
             TestPlate(Eln2ConventionTags.PLATE_IRON, ArmorMaterial.Iron),
             TestPlate(Eln2ConventionTags.PLATE_BORON_CARBIDE, ArmorMaterial.BoronCarbide),
-            TestPlate(Eln2ConventionTags.PLATE_SILICON_CARBIDE, ArmorMaterial.SiliconCarbide)
+            TestPlate(Eln2ConventionTags.PLATE_SILICON_CARBIDE, ArmorMaterial.SiliconCarbide),
+            TestPlate(Eln2ConventionTags.PLATE_ALUMINA, ArmorMaterial.Alumina),
+            TestPlate(Eln2ConventionTags.PLATE_ALUMINIUM, ArmorMaterial.Aluminium),
+            TestPlate(Eln2ConventionTags.PLATE_TITANIUM, ArmorMaterial.Titanium)
         ),
         plateThickness = Quantity(5.0, MILLI * METER),
         maximumPlates = 16,

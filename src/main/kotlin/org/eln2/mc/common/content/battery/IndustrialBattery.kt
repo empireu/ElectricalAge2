@@ -19,9 +19,7 @@ import net.minecraft.world.level.block.state.BlockState
 import org.ageseries.libage.data.classify
 import org.eln2.mc.ItemPersistent
 import org.eln2.mc.ItemPersistentLoadOrder
-import org.eln2.mc.MINUS
 import org.eln2.mc.MODID
-import org.eln2.mc.PLUS
 import org.eln2.mc.PoleMap
 import org.eln2.mc.client.render.FlwMaterials
 import org.eln2.mc.client.render.FlwModels
@@ -32,7 +30,6 @@ import org.eln2.mc.common.blocks.foundation.GridCellBlockEntity
 import org.eln2.mc.common.blocks.foundation.UprightHorizontalDirectionCellBlock
 import org.eln2.mc.common.cells.foundation.*
 import org.eln2.mc.common.content.modules.Eln2Batteries
-import org.eln2.mc.common.grids.GridConnectionCell
 import org.eln2.mc.common.grids.GridMaterialCategory
 import org.eln2.mc.common.grids.GridNode
 import org.eln2.mc.extensions.useSubTagIfPreset
@@ -43,16 +40,6 @@ import kotlin.math.roundToInt
 
 //#region Cell
 
-class IndustrialBatteryObject(cell: IndustrialBatteryCell, map: PoleMap) :
-    PolarVRGObject<IndustrialBatteryCell>(cell, map)
-{
-    override fun offerTerminal(gc: GridConnectionCell, m0: GridConnectionCell.NodeInfo) = when (m0.terminal) {
-        PLUS -> plusOffer()
-        MINUS -> minusOffer()
-        else -> null
-    }
-}
-
 class IndustrialBatteryCell(
     ci: CellCreateInfo,
     model: BatteryModel,
@@ -61,7 +48,7 @@ class IndustrialBatteryCell(
     override val electricalSize: ElectricalSize
 ) : BatteryCell(ci, model, initialCharge), SidedElectricalMapped<IndustrialBatteryCell> {
     @SimObject
-    override val generator = IndustrialBatteryObject(this, electricalMap).also {
+    override val generator = PolarTerminalVRGObject(this, electricalMap).also {
         it.source.potential = simulation.potential
         it.resistor.resistance = simulation.resistance
     }

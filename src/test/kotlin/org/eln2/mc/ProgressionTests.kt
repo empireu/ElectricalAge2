@@ -289,7 +289,8 @@ class ProgressionTests {
             "air_separator",
             "catalytic_reactor",
             "acheson_furnace",
-            "hot_press"
+            "hot_press",
+            "vacuum_arc_furnace"
         )
 
         private val CHEMISTRY_MACHINES = listOf(
@@ -363,7 +364,9 @@ class ProgressionTests {
             "eln2:calcining" to listOf(listOf("rotary_kiln")),
             "eln2:catalysis" to listOf(listOf("catalytic_reactor")),
             "eln2:acheson_process" to listOf(listOf("acheson_furnace")),
-            "eln2:hot_pressing" to listOf(listOf("hot_press"))
+            "eln2:hot_pressing" to listOf(listOf("hot_press")),
+            "eln2:molten_electrolysis" to listOf(listOf("molten_salt_pot")),
+            "eln2:vacuum_arc_remelting" to listOf(listOf("vacuum_arc_furnace"))
         )
 
         /**

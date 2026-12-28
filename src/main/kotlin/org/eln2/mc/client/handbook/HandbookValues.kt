@@ -27,6 +27,7 @@ import org.eln2.mc.common.content.modules.Eln2HeatGenerators
 import org.eln2.mc.common.content.modules.Eln2HeatingElements
 import org.eln2.mc.common.content.modules.Eln2InventoryPower
 import org.eln2.mc.common.content.modules.Eln2Kinetic
+import org.eln2.mc.common.content.modules.Eln2Metallurgy
 import org.eln2.mc.common.content.modules.Eln2Petroleum
 import org.eln2.mc.common.content.modules.Eln2PowerDevices
 import org.eln2.mc.common.content.modules.Eln2Processing
@@ -38,6 +39,7 @@ import org.eln2.mc.common.content.processing.AirSeparatorBlockEntity
 import org.eln2.mc.common.content.processing.LeadChamberBlockEntity
 import java.util.Locale
 import kotlin.math.PI
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 object HandbookValues {
@@ -295,6 +297,19 @@ object HandbookValues {
         },
         "hot_press.power" to { short(Eln2Chemistry.HOT_PRESS_OPTIONS.heater.load.ratedPower) },
         "hot_press.max_voltage" to { short(Eln2Chemistry.HOT_PRESS_OPTIONS.heater.load.breakdownPotential) },
+        "molten_salt_pot.potential" to { short(Eln2Metallurgy.MOLTEN_SALT_POT_OPTIONS.ratedPotential) },
+        "molten_salt_pot.current" to { short(Eln2Metallurgy.MOLTEN_SALT_POT_OPTIONS.ratedCurrent) },
+        "molten_salt_pot.power" to { short(Eln2Metallurgy.MOLTEN_SALT_POT_OPTIONS.ratedPower) },
+        "molten_salt_pot.holding_potential" to {
+            short(Quantity<Potential>(ceil(!Eln2Metallurgy.MOLTEN_SALT_POT_OPTIONS.holdingPotential)))
+        },
+        "vacuum_arc_furnace.power" to { short(Eln2Metallurgy.VACUUM_ARC_FURNACE_OPTIONS.heater.load.ratedPower) },
+        "vacuum_arc_furnace.power_at_240" to {
+            short(powerAt(Eln2Metallurgy.VACUUM_ARC_FURNACE_OPTIONS.heater.load, Quantity(240.0, VOLT)))
+        },
+        "vacuum_arc_furnace.max_voltage" to {
+            short(Eln2Metallurgy.VACUUM_ARC_FURNACE_OPTIONS.heater.load.breakdownPotential)
+        },
         "absorption_column.tank" to { volume(Eln2Chemistry.ABSORPTION_COLUMN_CAPACITY.roundToInt()) },
         "fertilizer.power" to { short(Eln2Processing.FERTILIZER_PLANT_OPTIONS.load.ratedPower) },
         "fertilizer.ammonia" to { volume(Eln2Processing.FERTILIZER_PLANT_OPTIONS.ammonia.roundToInt()) },

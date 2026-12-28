@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/synthetic_graphite",
+  "criteria": {
+    "has_molten_salt_pot": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:molten_salt_pot"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.molten_salt_pot.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:molten_salt_pot"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.molten_salt_pot.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_molten_salt_pot"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

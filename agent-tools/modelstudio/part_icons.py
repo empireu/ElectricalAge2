@@ -409,6 +409,93 @@ def silicon_carbide_plate():
     return pixels(CERAMIC_PLATE, k="161c1a", j="25302c", D="31403a", M="455950", L="5b7268", H="87a396")
 
 
+@part_icon("alumina_plate")
+def alumina_plate():
+    return pixels(CERAMIC_PLATE, k="4a4a4c", j="8c8a88", D="a8a5a0", M="c9c6be", L="e4e2dc", H="fbfaf6")
+
+
+CARBON_BLOCK = [
+    "................",
+    ".......kk.......",
+    ".......kSk......",
+    ".......kSk......",
+    ".......kRk......",
+    ".....kkkRkkkk...",
+    "...kkHHHRHHLLk..",
+    "..kHHHLLLLLMDk..",
+    ".kHHLLLLLLMDDk..",
+    ".kkkkkkkkkDDDk..",
+    ".kLLMLLMMkDDDk..",
+    ".kMLLMMMMkDDDk..",
+    ".kLMMMLMMkDDk...",
+    ".kMMMMMMDkDk....",
+    ".kkkkkkkkkk.....",
+    "................",
+]
+
+
+@part_icon("raw_carbon_anode")
+def raw_carbon_anode():
+    return pixels(CARBON_BLOCK, k="0e0d10", D="1c1a1e", M="2a272b", L="37333a", H="4a454d", S="a9adb2", R="787c82")
+
+
+@part_icon("carbon_anode")
+def carbon_anode():
+    return pixels(CARBON_BLOCK, k="151619", D="33353a", M="4a4d54", L="5e626b", H="838893", S="d5d9de", R="969ba3")
+
+
+@part_icon("cryolite")
+def cryolite():
+    return pixels([
+        "................",
+        "................",
+        ".......kkkk.....",
+        ".....kkHHLLk....",
+        "....kHHHLLLMk...",
+        "...kHHPLLLMMMk..",
+        "..kHHPLLLLMMDk..",
+        "..kHLLLLLkkkkkk.",
+        ".kkkkkLLkHHLLMk.",
+        ".kHHLLkkHHPLMMDk",
+        "kHHPLLMkHLLLMMDk",
+        "kHLLLMMkLLLMMDDk",
+        "kLLLMMDkMMMMDDk.",
+        ".kMMMDDkkDDDkk..",
+        "..kkkkk..kkk....",
+        "................",
+    ], k="4c5a68", D="8fa3b4", M="b4c6d2", L="d6e4ea", H="f6fbfc", P="ffffff")
+
+
+SPONGE = [
+    "................",
+    "................",
+    "......kkkk......",
+    "....kkHLLMkk....",
+    "...kHLoLLMoMk...",
+    "..kHLLLMoMMMDk..",
+    "..kLoLLMMMDoDk..",
+    ".kHLLMoLMMMDDDk.",
+    ".kLLMMLLoMDMDDk.",
+    ".kLoMLLMMMMoDDk.",
+    ".kMMLoMMDMMDDDk.",
+    ".kMMMMMoDDDDoDk.",
+    "..kDoMMDDDoDDk..",
+    "...kkDDDkkDkk...",
+    ".....kkk..k.....",
+    "................",
+]
+
+
+@part_icon("crude_titanium_sponge")
+def crude_titanium_sponge():
+    return pixels(SPONGE, k="3a3634", o="f2ece0", D="6c6662", M="8c8680", L="aca69e", H="cfc9c0")
+
+
+@part_icon("titanium_sponge")
+def titanium_sponge():
+    return pixels(SPONGE, k="26262a", o="3a3a40", D="5e5d64", M="84838b", L="a8a7ae", H="d2d1d8")
+
+
 @part_icon("silicon_carbide")
 def silicon_carbide():
     return pixels([

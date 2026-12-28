@@ -619,6 +619,37 @@ object Handbook3DScenes {
             )
         },
 
+        "molten_salt_pot" to {
+            Handbook3DScene(
+                parts = listOf(
+                    partial({ FlwModels.MOLTEN_SALT_POT_BODY }),
+                    partial({ FlwModels.MOLTEN_SALT_POT_ANODES }),
+                    partial({ FlwModels.MOLTEN_SALT_POT_OPEN_CRUST }),
+                    partial({ FlwModels.MOLTEN_SALT_POT_BATH }, r = 1.0f, g = 0.6f, b = 0.22f)
+                ),
+                defaultYaw = -30.0f,
+                defaultPitch = 26.0f,
+                height = 158
+            )
+        },
+
+        "vacuum_arc_furnace" to {
+            Handbook3DScene(
+                parts = listOf(
+                    partial({ FlwModels.VACUUM_ARC_FURNACE_BODY }),
+                    partial({ FlwModels.VACUUM_ARC_FURNACE_RAM }),
+                    partial({ FlwModels.VACUUM_ARC_FURNACE_ELECTRODE }),
+                    partial({ FlwModels.VACUUM_ARC_FURNACE_POOL_GLOW }, r = 1.0f, g = 0.86f, b = 0.62f),
+                    partial({ FlwModels.VACUUM_ARC_FURNACE_ARC }, r = 0.78f, g = 0.84f, b = 1.0f),
+                    partial({ FlwModels.VACUUM_ARC_FURNACE_TUBE_GLOW }, r = 0.74f, g = 0.47f, b = 1.0f),
+                    partial({ FlwModels.VACUUM_ARC_FURNACE_GLASS }, translucent = true)
+                ),
+                defaultYaw = -28.0f,
+                defaultPitch = 12.0f,
+                height = 172
+            )
+        },
+
         "catalytic_reactor" to {
             Handbook3DScene(
                 parts = listOf(

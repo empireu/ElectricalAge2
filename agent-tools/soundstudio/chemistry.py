@@ -156,10 +156,37 @@ def hot_press():
     return np.tanh(inverter + hum + 0.4 * pump + 0.08 * oil), 0.05
 
 
+def molten_salt_pot():
+    random = np.random.default_rng(1886)
+    hum = 0.26 * tone(50.0) + 0.2 * tone(100.0, 0.4) + 0.06 * tone(200.0, 1.1)
+    bath = looped_noise(random, 60, 420, -0.6) * (1.0 + 0.25 * tone(1.33, 0.4) + 0.15 * tone(2.17, 2.2))
+    signal = hum + 0.34 * bath
+
+    # Bubbles rise under the anodes and break through the crust:
+    for _ in range(95):
+        length = random.uniform(0.03, 0.09)
+        time = np.arange(int(length * RATE)) / RATE
+        pitch = random.uniform(110, 330) * (1.0 + 2.2 * time / length)
+        grain = np.sin(2 * np.pi * pitch * time) * np.sin(np.pi * time / length) ** 2
+        add_wrapped(signal, int(random.integers(COUNT)), grain * random.uniform(0.08, 0.42))
+
+    return np.tanh(signal), 0.06
+
+
+def vacuum_arc_furnace():
+    random = np.random.default_rng(1940)
+    inverter = 0.05 * tone(2400.0) + 0.03 * tone(2403.0, 0.6)
+    pump = 0.24 * np.abs(tone(12.0)) ** 3 * tone(75.0) + 0.16 * looped_noise(random, 120, 600, -0.4) * np.abs(tone(12.0))
+    buzz = np.abs(tone(50.0)) ** 0.5 - 0.65 + 0.24 * np.sign(tone(100.0)) * np.abs(tone(100.0)) ** 0.4
+    arc = looped_noise(random, 160, 1700, -0.5) * (0.6 + 0.4 * np.abs(tone(50.0)))
+    waver = 1.0 + 0.14 * tone(3.5, 0.3) + 0.1 * tone(5.17, 1.7)
+    return np.tanh(inverter + pump + (0.26 * buzz + 0.5 * arc) * waver), 0.065
+
+
 def main():
     builds = (
         birkeland_eyde_furnace, air_separator, absorption_column, hydrogen_chloride_oven, rotary_kiln,
-        catalytic_reactor, acheson_furnace, hot_press
+        catalytic_reactor, acheson_furnace, hot_press, molten_salt_pot, vacuum_arc_furnace
     )
 
     for build in builds:

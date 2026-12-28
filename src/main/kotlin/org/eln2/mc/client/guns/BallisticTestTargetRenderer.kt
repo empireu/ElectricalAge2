@@ -83,6 +83,9 @@ class BallisticTestTargetRenderer(
         ArmorMaterial.Iron -> FlwModels.BALLISTIC_TEST_TARGET_IRON
         ArmorMaterial.BoronCarbide -> FlwModels.BALLISTIC_TEST_TARGET_BORON_CARBIDE
         ArmorMaterial.SiliconCarbide -> FlwModels.BALLISTIC_TEST_TARGET_SILICON_CARBIDE
+        ArmorMaterial.Alumina -> FlwModels.BALLISTIC_TEST_TARGET_ALUMINA
+        ArmorMaterial.Aluminium -> FlwModels.BALLISTIC_TEST_TARGET_ALUMINIUM
+        ArmorMaterial.Titanium -> FlwModels.BALLISTIC_TEST_TARGET_TITANIUM
         else -> FlwModels.BALLISTIC_TEST_TARGET_STEEL
     }
 

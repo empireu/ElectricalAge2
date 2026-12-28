@@ -1,0 +1,11 @@
+{
+  "type": "eln2:rolling",
+  "duration": 100.0,
+  "ingredient": {
+    "item": "eln2:hot_titanium_ingot"
+  },
+  "result": {
+    "count": 3,
+    "item": "eln2:titanium_plate"
+  }
+}

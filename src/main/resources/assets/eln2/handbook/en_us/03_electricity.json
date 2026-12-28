@@ -54,6 +54,7 @@
         "standard_insulated_copper_electrical_wire",
         "power_grid_copper_cable",
         "power_grid_iron_cable",
+        "power_grid_aluminium_cable",
         "micro_grid_copper_cable",
         "micro_grid_iron_cable",
         "power_grid_interface",
@@ -71,7 +72,7 @@
           "items": [
             "**Electrical wire** sticks to walls, floors and ceilings and goes around corners. Use it inside a machine room.",
             "**Micro-grid cables** are thin and hang between small interfaces. They suit a workshop and its lamps. An anchor holds a cable where it should turn.",
-            "**Power grid cables** are thick and cross the land from pole to pole. Copper carries more current than iron."
+            "**Power grid cables** are thick and cross the land from pole to pole. Copper carries more current than iron, and the thick aluminium cable carries the most."
           ]
         },
         {

@@ -211,6 +211,37 @@ private fun PageContent.heatedReaction(recipe: ReactingRecipe, options: HeatedRe
     )
 }
 
+class MoltenElectrolysisPage(machine: ItemLike, private val options: MoltenSaltPotOptions) :
+    RecipePage<MoltenElectrolysisRecipe>(
+        "molten_electrolysis",
+        MoltenElectrolysisRecipe::class.java,
+        listOf(machine),
+        rows = 2,
+        hasCatalysts = true,
+        factRows = 2
+    )
+{
+    override fun describe(recipe: MoltenElectrolysisRecipe, page: PageContent) {
+        val duration = options.duration(recipe.charge)
+
+        val anodeNote = if (recipe.batchesPerAnode > 0) {
+            Component.translatable("jei.eln2.note.wearing_anode", recipe.batchesPerAnode)
+        }
+        else {
+            note("not_consumed")
+        }
+
+        page.input(recipe.feed.items.map { it.copyWithCount(recipe.feedCount) })
+        page.catalyst(recipe.salt.items.map { it.copyWithCount(recipe.saltCount) }, note("molten_salt"))
+        page.catalyst(recipe.anode, anodeNote)
+        page.output(recipe.outputItem)
+        page.output(recipe.outputFluid)
+        page.time(!duration, "time_full_power")
+        page.fact(FactIcon.Energy, Quantity<Energy>(!options.ratedPower * !duration).classify(), "energy")
+        page.fact(FactIcon.Temperature, formatTemperature(recipe.meltingTemperature), "bath_melting_point")
+    }
+}
+
 class CrackingPage(machines: List<ItemLike>) : RecipePage<ReactingRecipe>(
     "cracking", ReactingRecipe::class.java, machines, rows = 2, factRows = 2
 ) {

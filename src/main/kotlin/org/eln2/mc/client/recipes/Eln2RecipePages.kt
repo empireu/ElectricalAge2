@@ -3,6 +3,7 @@ package org.eln2.mc.client.recipes
 import net.minecraft.world.item.crafting.RecipeManager
 import org.eln2.mc.common.content.modules.Eln2Chemistry
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
+import org.eln2.mc.common.content.modules.Eln2Metallurgy
 import org.eln2.mc.common.content.modules.Eln2Petroleum
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.modules.Eln2SteamTurbine
@@ -176,6 +177,21 @@ object Eln2RecipePages {
                     factRows = 3
                 )
             ) { it.getAllRecipesFor(Eln2Chemistry.HOT_PRESSING_RECIPE) },
+            Entry(
+                MoltenElectrolysisPage(
+                    Eln2Metallurgy.MOLTEN_SALT_POT_BLOCK_ITEM.get(),
+                    Eln2Metallurgy.MOLTEN_SALT_POT_OPTIONS
+                )
+            ) { it.getAllRecipesFor(Eln2Metallurgy.MOLTEN_ELECTROLYSIS_RECIPE) },
+            Entry(
+                HeatedReactionPage(
+                    "vacuum_arc_remelting",
+                    Eln2Metallurgy.VACUUM_ARC_FURNACE_BLOCK_ITEM.get(),
+                    Eln2Metallurgy.VACUUM_ARC_FURNACE_OPTIONS,
+                    hasCatalysts = false,
+                    factRows = 3
+                )
+            ) { it.getAllRecipesFor(Eln2Metallurgy.VACUUM_ARC_REMELTING_RECIPE) },
             Entry(
                 LeadChamberPage(listOf(Eln2Processing.LEAD_CHAMBER_BLOCK.item.get()))
             ) { listOf(LeadChamberProcess) },

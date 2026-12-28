@@ -1,0 +1,319 @@
+{
+  "id": "metallurgy",
+  "title": "Advanced Metals",
+  "icon": "molten_salt_pot",
+  "pages": [
+    {
+      "id": "molten_salt_pot",
+      "title": "Aluminium and Sodium",
+      "summary": "Some metals only come out of molten salt, with a huge current.",
+      "icon": "molten_salt_pot",
+      "items": [
+        "molten_salt_pot",
+        "bauxite_dust",
+        "aluminium_hydroxide",
+        "alumina",
+        "alumina_plate",
+        "cryolite",
+        "raw_carbon_anode",
+        "carbon_anode",
+        "aluminium_ingot",
+        "aluminium_plate",
+        "aluminium_wire",
+        "sodium_ingot"
+      ],
+      "keywords": [
+        "aluminium",
+        "aluminum",
+        "sodium",
+        "hall",
+        "heroult",
+        "bayer",
+        "downs",
+        "cryolite",
+        "bauxite",
+        "alumina",
+        "anode",
+        "pot",
+        "smelter",
+        "electrolysis",
+        "salt",
+        "molten",
+        "freeze"
+      ],
+      "blocks": [
+        {
+          "type": "model",
+          "id": "molten_salt_pot",
+          "caption": "The current flows down from the carbon anodes through the glowing bath. A crust of frozen salt keeps the heat in."
+        },
+        {
+          "type": "ports",
+          "machine": "molten_salt_pot",
+          "ports": [
+            {
+              "sides": [
+                "left"
+              ],
+              "kind": "power",
+              "text": "Plus, from a wire, a cable or the next pot"
+            },
+            {
+              "sides": [
+                "right"
+              ],
+              "kind": "power",
+              "text": "Minus, to a wire, a cable or the next pot"
+            },
+            {
+              "sides": [
+                "any"
+              ],
+              "kind": "items",
+              "text": "Salt, minerals and anodes in, metal out"
+            },
+            {
+              "sides": [
+                "any"
+              ],
+              "kind": "fluid",
+              "text": "Gas out"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Ratings of one pot",
+          "rows": [
+            [
+              "Voltage",
+              "{molten_salt_pot.potential}"
+            ],
+            [
+              "Current",
+              "{molten_salt_pot.current}"
+            ],
+            [
+              "Power",
+              "{molten_salt_pot.power}"
+            ],
+            [
+              "Lowest voltage",
+              "{molten_salt_pot.holding_potential}",
+              "Below it, the bath freezes"
+            ]
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Pots in a row"
+        },
+        {
+          "type": "paragraph",
+          "text": "Pots that stand side by side are connected in series and share the voltage. Use **three pots** on a 240 V grid and **five** on a 400 V grid. All of them get the same current."
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "title": "One pot stops them all",
+          "text": "A pot without salt or without an anode interrupts the whole row. Fewer pots get a higher voltage each. Above about `100 V` a pot gets hotter and hotter until it bursts."
+        },
+        {
+          "type": "subheading",
+          "text": "Melting and freezing"
+        },
+        {
+          "type": "paragraph",
+          "text": "The current also heats the bath. A cold pot needs about six minutes until all of its salt is molten, and only molten salt makes metal."
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "Keep it running",
+          "text": "Without power, the bath is frozen solid after about four minutes. Nothing is lost, but it has to melt again. [Battery storage](battery_storage) can bridge a short failure."
+        },
+        {
+          "type": "subheading",
+          "text": "Aluminium"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Crush bauxite, and stir the dust with sodium hydroxide solution in a [Stirred Reactor](stirred_reactor). This gives **aluminium hydroxide**.",
+            "Bake it in a [Rotary Kiln](rotary_kiln). It becomes **alumina**.",
+            "Stir some aluminium hydroxide with hydrofluoric acid and sodium hydroxide solution. This gives **cryolite**, the salt of the bath.",
+            "Craft raw carbon anodes and bake them in a furnace.",
+            "Put cryolite, alumina and carbon anodes into each pot. The cryolite stays in the pot, the anodes burn away slowly."
+          ]
+        },
+        {
+          "type": "chain",
+          "item": "aluminium_ingot"
+        },
+        {
+          "type": "subheading",
+          "text": "Sodium"
+        },
+        {
+          "type": "paragraph",
+          "text": "With **rock salt dust** as the bath and as the mineral, and a **graphite electrode** as the anode, a pot makes sodium and chlorine. Pump the chlorine out, or the pot stops when it is full."
+        },
+        {
+          "type": "chain",
+          "item": "sodium_ingot"
+        },
+        {
+          "type": "subheading",
+          "text": "Uses of aluminium"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "**Aluminium power grid cable** is thicker than copper cable and carries more current.",
+            "A [Lathe](lathe) turns an ingot into two heat sinks.",
+            "Alumina powder becomes ceramic armor in a [Hot Press](ceramics)."
+          ]
+        },
+        {
+          "type": "related",
+          "pages": [
+            "stirred_reactor",
+            "rotary_kiln",
+            "fluorine",
+            "wires_and_grids",
+            "vacuum_arc_furnace"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vacuum_arc_furnace",
+      "title": "Titanium",
+      "summary": "Titanium burns in air, so it is melted by an arc in a vacuum.",
+      "icon": "titanium_ingot",
+      "items": [
+        "vacuum_arc_furnace",
+        "rutile_dust",
+        "titanium_tetrachloride_bucket",
+        "titanium_tetrachloride_bottle",
+        "crude_titanium_sponge",
+        "titanium_sponge",
+        "titanium_ingot",
+        "hot_titanium_ingot",
+        "titanium_plate"
+      ],
+      "keywords": [
+        "titanium",
+        "rutile",
+        "hunter",
+        "sponge",
+        "tetrachloride",
+        "vacuum",
+        "arc",
+        "furnace",
+        "remelting",
+        "sodium",
+        "chlorine"
+      ],
+      "blocks": [
+        {
+          "type": "model",
+          "id": "vacuum_arc_furnace",
+          "caption": "The ram lowers the sponge, and the arc below it melts it drop by drop into a cooled copper mold."
+        },
+        {
+          "type": "ports",
+          "machine": "vacuum_arc_furnace",
+          "ports": [
+            {
+              "sides": [
+                "left"
+              ],
+              "kind": "power",
+              "text": "Plus"
+            },
+            {
+              "sides": [
+                "right"
+              ],
+              "kind": "power",
+              "text": "Minus"
+            },
+            {
+              "sides": [
+                "front"
+              ],
+              "kind": "signal",
+              "text": "Limits the power"
+            },
+            {
+              "sides": [
+                "any"
+              ],
+              "kind": "items",
+              "text": "Sponge in, ingots out"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Ratings",
+          "rows": [
+            [
+              "Power",
+              "{vacuum_arc_furnace.power}",
+              "At 400 V"
+            ],
+            [
+              "Power on a weaker grid",
+              "{vacuum_arc_furnace.power_at_240}",
+              "At 240 V"
+            ],
+            [
+              "Highest voltage",
+              "{vacuum_arc_furnace.max_voltage}"
+            ]
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "From rutile to titanium"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Crush rutile. Treat the dust with chlorine and coke in a [Controlled Atmosphere Furnace](controlled_atmosphere_furnace). This gives liquid **titanium tetrachloride**, and carbon monoxide that you can burn.",
+            "Let it react with **sodium** in the same kind of furnace, under argon. This gives crude sponge, which is full of salt.",
+            "Wash the crude sponge with hydrochloric acid and water in a [Stirred Reactor](stirred_reactor).",
+            "Melt the clean sponge in the vacuum arc furnace."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Sodium comes from a [Molten Salt Pot](molten_salt_pot), which also makes the chlorine. Argon comes from an [Air Separator](air_separator)."
+        },
+        {
+          "type": "chain",
+          "item": "titanium_ingot"
+        },
+        {
+          "type": "subheading",
+          "text": "Uses"
+        },
+        {
+          "type": "paragraph",
+          "text": "Heat an ingot in a furnace and roll it into a plate. Titanium armor is almost as strong as steel at a bit more than half the weight. Try it in a [Ballistic Test Target](guns_and_attachments)."
+        },
+        {
+          "type": "related",
+          "pages": [
+            "molten_salt_pot",
+            "controlled_atmosphere_furnace",
+            "air_separator",
+            "ceramics"
+          ]
+        }
+      ]
+    }
+  ]
+}

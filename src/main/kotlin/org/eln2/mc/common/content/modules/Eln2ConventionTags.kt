@@ -19,6 +19,8 @@ object Eln2ConventionTags {
     val INGOT_TIN = forgeTag("ingots/tin")
     val INGOT_BRONZE = forgeTag("ingots/bronze")
     val INGOT_STEEL = forgeTag("ingots/steel")
+    val INGOT_ALUMINIUM = forgeTag("ingots/aluminum")
+    val INGOT_TITANIUM = forgeTag("ingots/titanium")
 
     val INGOT_IRON = forgeTag("ingots/iron")
     val INGOT_COPPER = forgeTag("ingots/copper")
@@ -45,6 +47,9 @@ object Eln2ConventionTags {
     val PLATE_STEEL = forgeTag("plates/steel")
     val PLATE_BORON_CARBIDE = forgeTag("plates/boron_carbide")
     val PLATE_SILICON_CARBIDE = forgeTag("plates/silicon_carbide")
+    val PLATE_ALUMINA = forgeTag("plates/alumina")
+    val PLATE_ALUMINIUM = forgeTag("plates/aluminum")
+    val PLATE_TITANIUM = forgeTag("plates/titanium")
 
     //#endregion
 

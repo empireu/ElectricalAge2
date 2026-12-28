@@ -1,0 +1,76 @@
+{
+  "type": "eln2:welding",
+  "duration": 1200,
+  "inputItems": [
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:steel_frame"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 1
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:synthetic_graphite"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 8
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:silicon_carbide"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 4
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "tag": "forge:plates/copper"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 4
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "tag": "forge:plates/steel"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 6
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "minecraft:bricks"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 8
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "eln2:molten_salt_pot"
+  }
+}

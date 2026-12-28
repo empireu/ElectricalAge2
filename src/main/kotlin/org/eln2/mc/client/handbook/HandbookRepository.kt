@@ -539,6 +539,8 @@ object HandbookRepository : ResourceManagerReloadListener {
         "catalysis" to "catalytic_reactor",
         "acheson_process" to "acheson_furnace",
         "hot_pressing" to "hot_press",
+        "molten_electrolysis" to "molten_salt_pot",
+        "vacuum_arc_remelting" to "vacuum_arc_furnace",
         "pumping" to "oil_and_gas_prospecting",
         "gas_extraction" to "oil_and_gas_prospecting",
         "steam_boiling" to "pressure_boiler",

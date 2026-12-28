@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/molten_salt_pot",
+  "criteria": {
+    "has_aluminium_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:aluminium_ingot"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.aluminium.description"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:aluminium_ingot"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.aluminium.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_aluminium_ingot"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

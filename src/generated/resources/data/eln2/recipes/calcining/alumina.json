@@ -1,0 +1,17 @@
+{
+  "type": "eln2:calcining",
+  "duration": 20.0,
+  "inputCount": 4,
+  "inputFluids": [],
+  "inputItem": {
+    "item": "eln2:aluminium_hydroxide"
+  },
+  "maxTemperature": 1350.0,
+  "minTemperature": 1150.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 4,
+    "item": "eln2:alumina"
+  },
+  "releasedHeat": 0.0
+}

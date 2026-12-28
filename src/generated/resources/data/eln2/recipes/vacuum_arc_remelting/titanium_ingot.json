@@ -1,0 +1,17 @@
+{
+  "type": "eln2:vacuum_arc_remelting",
+  "duration": 80.0,
+  "inputCount": 4,
+  "inputFluids": [],
+  "inputItem": {
+    "item": "eln2:titanium_sponge"
+  },
+  "maxTemperature": 2250.0,
+  "minTemperature": 1950.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 4,
+    "item": "eln2:titanium_ingot"
+  },
+  "releasedHeat": -4000000.0
+}

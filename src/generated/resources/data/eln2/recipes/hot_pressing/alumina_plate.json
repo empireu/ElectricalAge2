@@ -1,0 +1,21 @@
+{
+  "type": "eln2:hot_pressing",
+  "catalyst": {
+    "item": "eln2:graphite_mold"
+  },
+  "catalystUsedUp": false,
+  "duration": 60.0,
+  "inputCount": 3,
+  "inputFluids": [],
+  "inputItem": {
+    "item": "eln2:alumina"
+  },
+  "maxTemperature": 2050.0,
+  "minTemperature": 1850.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 1,
+    "item": "eln2:alumina_plate"
+  },
+  "releasedHeat": -1000000.0
+}

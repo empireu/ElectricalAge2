@@ -706,6 +706,18 @@ object Eln2ForgeFluids : ContentModule() {
         withTranslucentLayer()
     }
 
+    val TITANIUM_TETRACHLORIDE = basicForgeFluid("titanium_tetrachloride") {
+        tintColor = MyColor(160, 240, 232, 170)
+        properties {
+            FluidType.Properties.create()
+                .density(1730)
+                .viscosity(830)
+        }
+
+        withTranslucentLayer()
+        withChemicalBottle()
+    }
+
     val ARGON = basicForgeFluid("argon") {
         tintColor = MyColor(100, 206, 178, 250)
         properties {

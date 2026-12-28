@@ -209,6 +209,14 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
 
         obtain("boron_carbide_plate", graphite, item("boron_carbide_plate"), frame = FrameType.GOAL)
 
+        val moltenSaltPot = obtain("molten_salt_pot", graphite, item("molten_salt_pot"))
+
+        obtain("aluminium", moltenSaltPot, item("aluminium_ingot"), frame = FrameType.GOAL)
+
+        val sodium = obtain("sodium", moltenSaltPot, item("sodium_ingot"))
+
+        obtain("titanium", sodium, item("titanium_ingot"), frame = FrameType.CHALLENGE)
+
         val ammonia = obtain("ammonia", catalyticReactor, item("ammonia_bucket"), frame = FrameType.GOAL)
 
         obtain("fertilizer", ammonia, item("fertilizer"))

@@ -94,6 +94,7 @@ import org.eln2.mc.common.content.modules.Eln2Ingredients
 import org.eln2.mc.common.content.modules.Eln2InventoryPower
 import org.eln2.mc.common.content.modules.Eln2Kinetic
 import org.eln2.mc.common.content.modules.Eln2Lights
+import org.eln2.mc.common.content.modules.Eln2Metallurgy
 import org.eln2.mc.common.content.modules.Eln2Petroleum
 import org.eln2.mc.common.content.modules.Eln2PowerDevices
 import org.eln2.mc.common.content.modules.Eln2Processing
@@ -116,6 +117,8 @@ import org.eln2.mc.common.content.SteamTurbineBlockEntity
 import org.eln2.mc.common.content.modules.Eln2SteamTurbine
 import org.eln2.mc.common.content.processing.HeatedReactionBlockEntity
 import org.eln2.mc.common.content.processing.HeavyAssemblyStationBlockEntity
+import org.eln2.mc.common.content.processing.MoltenSaltPotBlockEntity
+import org.eln2.mc.common.content.processing.MoltenSaltPotInventory
 import org.eln2.mc.common.content.processing.ReactionInventory
 import org.eln2.mc.common.content.processing.SteamCrackerBlockEntity
 import org.eln2.mc.common.content.processing.StirredReactorBlockEntity
@@ -1101,6 +1104,8 @@ object ShowcaseScenes {
             "catalysis",
             "acheson_process",
             "hot_pressing",
+            "molten_electrolysis",
+            "vacuum_arc_remelting",
             "fertilizer",
             "diamond_pressing"
         ).map { name ->
@@ -2956,6 +2961,64 @@ object ShowcaseScenes {
         return@Scene null
     }
 
+    private var moltenSaltPotPosition = BlockPos.ZERO
+
+    private val LIGHT_METALS = Scene(
+        "light_metals",
+        listOf(
+            Shot("overview", Vec3(10.6, 4.4, 13.2), Vec3(6.6, 0.9, 6.4), 100),
+            Shot("pots", Vec3(6.8, 3.2, 10.6), Vec3(4.4, 0.8, 6.4), 10),
+            Shot("bath", Vec3(4.6, 2.9, 8.2), Vec3(4.5, 0.9, 5.8), 10),
+            Shot("frozen", Vec3(6.7, 2.9, 8.2), Vec3(6.5, 0.9, 5.8), 10),
+            Shot("behind", Vec3(1.4, 2.6, 2.2), Vec3(4.6, 0.8, 6.0), 10),
+            Shot("furnace", Vec3(9.8, 2.4, 11.6), Vec3(11.4, 1.6, 7.4), 10),
+            Shot("arc", Vec3(11.8, 1.7, 9.4), Vec3(12.5, 1.6, 7.5), 10),
+            Shot("menu", Vec3(5.2, 2.6, 10.4), Vec3(5.5, 0.9, 7.2), 30) {
+                useBlock(it, moltenSaltPotPosition)
+            }
+        )
+    ) {
+        floor(16, 13)
+        moltenSaltPotPosition = position(5, 0, 7)
+
+        val source = part(2, 7, Eln2BasicComponents.VOLTAGE_SOURCE_PART, FacingDirection.EAST)
+
+        part(3, 7, WIRE)
+
+        val pots = (4..6).map { x ->
+            bigBlock(x, 7, Eln2Metallurgy.MOLTEN_SALT_POT_BLOCK_ITEM.get())
+            level.getBlockEntity(position(x, 0, 7)) as MoltenSaltPotBlockEntity
+        }
+
+        part(7, 7, WIRE)
+        part(8, 7, Eln2BasicComponents.GROUND_PART)
+
+        pots.forEach { it.process.inventory.fillForAluminium() }
+
+        val furnace = heatedMachine(12, 7, Eln2Metallurgy.VACUUM_ARC_FURNACE_BLOCK_ITEM.get(), 400.0, 2100.0)
+
+        furnace.inventory.setStackInSlot(
+            ReactionInventory.INPUT, ItemStack(Eln2Ingredients.TITANIUM_SPONGE.get(), 64)
+        )
+
+        return@Scene {
+            source.graph().runSuspended {
+                source.cellAs<VoltageSourceCell>().voltageSource.source.potential = 240.0
+
+                pots.take(2).forEach {
+                    it.cell.bath.meltingTemperature = Quantity(1233.0, KELVIN)
+                    it.cell.bath.meltCompletely()
+                }
+            }
+        }
+    }
+
+    private fun MoltenSaltPotInventory.fillForAluminium() {
+        setStackInSlot(MoltenSaltPotInventory.SALT, ItemStack(Eln2Ingredients.CRYOLITE.get(), 4))
+        setStackInSlot(MoltenSaltPotInventory.FEED, ItemStack(Eln2Ingredients.ALUMINA.get(), 64))
+        setStackInSlot(MoltenSaltPotInventory.ANODE, ItemStack(Eln2Ingredients.CARBON_ANODE.get(), 8))
+    }
+
     private fun SceneBuilder.heatedMachine(
         x: Int,
         z: Int,
@@ -3117,6 +3180,7 @@ object ShowcaseScenes {
         GAS_MACHINES,
         KILN_AND_REACTOR,
         CERAMICS,
+        LIGHT_METALS,
         ARC_FURNACE,
         BASIC_DC_MOTOR,
         FUEL_LEAK,

@@ -1,0 +1,21 @@
+{
+  "type": "eln2:molten_electrolysis",
+  "anode": {
+    "item": "eln2:carbon_anode"
+  },
+  "batchesPerAnode": 8,
+  "charge": 25000.0,
+  "feed": {
+    "item": "eln2:alumina"
+  },
+  "feedCount": 2,
+  "meltingTemperature": 1233.0,
+  "outputItem": {
+    "count": 1,
+    "item": "eln2:aluminium_ingot"
+  },
+  "salt": {
+    "item": "eln2:cryolite"
+  },
+  "saltCount": 4
+}

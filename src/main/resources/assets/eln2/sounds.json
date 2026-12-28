@@ -314,6 +314,22 @@
             }
         ]
     },
+    "molten_salt_pot": {
+        "sounds": [
+            {
+                "name": "eln2:molten_salt_pot/molten_salt_pot",
+                "stream": false
+            }
+        ]
+    },
+    "vacuum_arc_furnace": {
+        "sounds": [
+            {
+                "name": "eln2:vacuum_arc_furnace/vacuum_arc_furnace",
+                "stream": false
+            }
+        ]
+    },
     "catalytic_reactor": {
         "sounds": [
             {

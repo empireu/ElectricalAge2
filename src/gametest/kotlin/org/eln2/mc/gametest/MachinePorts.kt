@@ -23,6 +23,7 @@ import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2HeatGenerators
 import org.eln2.mc.common.content.modules.Eln2InventoryPower
 import org.eln2.mc.common.content.modules.Eln2Kinetic
+import org.eln2.mc.common.content.modules.Eln2Metallurgy
 import org.eln2.mc.common.content.modules.Eln2Petroleum
 import org.eln2.mc.common.content.modules.Eln2PowerDevices
 import org.eln2.mc.common.content.modules.Eln2Processing
@@ -127,6 +128,8 @@ object MachinePorts {
         big("catalytic_reactor", 3.8) { Eln2Chemistry.CATALYTIC_REACTOR_BLOCK_ITEM.get() },
         big("acheson_furnace", 4.4) { Eln2Chemistry.ACHESON_FURNACE_BLOCK_ITEM.get() },
         big("hot_press", 3.8) { Eln2Chemistry.HOT_PRESS_BLOCK_ITEM.get() },
+        big("molten_salt_pot", 3.8) { Eln2Metallurgy.MOLTEN_SALT_POT_BLOCK_ITEM.get() },
+        big("vacuum_arc_furnace", 4.2) { Eln2Metallurgy.VACUUM_ARC_FURNACE_BLOCK_ITEM.get() },
         big("arc_furnace", 4.2) { Eln2Processing.ARC_FURNACE_BLOCK_ITEM.get() },
         big("assembler", 3.8) { Eln2Processing.ASSEMBLER_BLOCK_ITEM.get() },
         big("heavy_assembly_station", 4.6) { Eln2Processing.HEAVY_ASSEMBLY_STATION_BLOCK_ITEM.get() },

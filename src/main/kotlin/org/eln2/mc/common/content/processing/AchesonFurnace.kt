@@ -2,20 +2,16 @@ package org.eln2.mc.common.content.processing
 
 import dev.engine_room.flywheel.api.visualization.VisualizationContext
 import dev.engine_room.flywheel.lib.instance.TransformedInstance
-import net.minecraft.client.Minecraft
 import net.minecraft.core.BlockPos
 import net.minecraft.sounds.SoundEvent
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.Vec3
-import org.ageseries.libage.mathematics.FramerateIndependentSmoother1d
 import org.eln2.mc.*
 import org.eln2.mc.client.render.FlwMaterials
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.AnimatedBigBlockEntityVisual
 import org.eln2.mc.common.blocks.foundation.*
 import org.eln2.mc.common.content.modules.Eln2Chemistry
-import org.joml.Quaternionf
-import kotlin.math.sin
 
 class AchesonFurnaceBlock : HeatedReactionMachineBlock(9) {
     override val machine get() = Eln2Chemistry.ACHESON_FURNACE
@@ -50,8 +46,7 @@ class AchesonFurnaceBlockEntityVisual(
     private val coreGlow = createEffect(ctx, FlwModels.ACHESON_FURNACE_CORE_GLOW, FlwMaterials.GLOWING)
     private val tubes = createEffect(ctx, FlwModels.ACHESON_FURNACE_TUBE_GLOW, FlwMaterials.GLOWING)
     private val glass = createEffect(ctx, FlwModels.ACHESON_FURNACE_GLASS, FlwMaterials.CUTOUT_TRANSLUCENT_SMOOTH_LIT)
-    private val flames = FLAMES.map { Flame(it, createEffect(ctx, FlwModels.ACHESON_FURNACE_FLAME, FlwMaterials.GLOWING)) }
-    private val burning = FramerateIndependentSmoother1d(FLAME_SMOOTHING)
+    private val flames = MachineFlames(ctx, FLAMES)
 
     init {
         createInstance(FlwModels.ACHESON_FURNACE_BODY).toTroughFrame().setChanged()
@@ -80,61 +75,22 @@ class AchesonFurnaceBlockEntityVisual(
             chargeGlow.setZeroTransform().setChanged()
         }
 
-        burning.update(
-            if (state.isReacting) {
-                1.0
-            }
-            else {
-                0.0
-            }
-        )
-
-        val time = (level.gameTime % TIME_PERIOD + Minecraft.getInstance().partialTick) / 20.0
-
-        flames.forEachIndexed { index, flame -> flame.pose(index, time) }
-    }
-
-    private fun Flame.pose(index: Int, time: Double) {
-        if (burning.value < MIN_FLAME) {
-            instance.setZeroTransform().setChanged()
-
-            return
-        }
-
-        val phase = time + 1.7 * index
-        val flicker = 0.75 + 0.22 * sin(phase * 7.0) + 0.12 * sin(phase * 15.7 + index)
-        val height = (burning.value * flicker).toFloat()
-        val width = (burning.value * (0.8 + 0.2 * flicker)).toFloat()
-
-        instance.toTroughFrame()
-            .translate(position.x, position.y, position.z)
-            .rotate(Quaternionf().rotationY((phase * FLAME_TURN).toFloat()))
-            .scale(width, height, width)
-            .translate(-0.5, 0.0, -0.5)
-            .setChanged()
+        flames.pose(level, state.isReacting) { it.toTroughFrame() }
     }
 
     override fun _delete() {
         super._delete()
-        flames.forEach { it.instance.delete() }
+        flames.delete()
         listOf(chargeGlow, coreGlow, tubes, glass).forEach { it.delete() }
     }
 
-    private class Flame(val position: Vec3, val instance: TransformedInstance)
-
     companion object {
         private const val WARM_TEMPERATURE = 320.0
-        private const val FLAME_SMOOTHING = 0.6
-        private const val FLAME_TURN = 0.7
-        private const val MIN_FLAME = 0.02
-        private const val TIME_PERIOD = 24000L
-
-        private fun flame(x: Double, y: Double, z: Double) = Vec3(x / 16.0, y / 16.0, z / 16.0)
 
         private val FLAMES = listOf(
-            flame(-4.0, 15.7, 0.0), flame(2.0, 15.7, 0.4), flame(8.6, 15.7, -1.4), flame(15.0, 15.7, 1.0),
-            flame(20.6, 15.7, 0.8), flame(-6.4, 13.3, 7.8), flame(5.2, 13.3, 7.9), flame(18.2, 13.3, 7.7),
-            flame(-2.4, 13.3, -7.8), flame(10.8, 13.3, -7.9), flame(23.0, 13.3, -7.7)
+            Vec3(-4.0, 15.7, 0.0), Vec3(2.0, 15.7, 0.4), Vec3(8.6, 15.7, -1.4), Vec3(15.0, 15.7, 1.0),
+            Vec3(20.6, 15.7, 0.8), Vec3(-6.4, 13.3, 7.8), Vec3(5.2, 13.3, 7.9), Vec3(18.2, 13.3, 7.7),
+            Vec3(-2.4, 13.3, -7.8), Vec3(10.8, 13.3, -7.9), Vec3(23.0, 13.3, -7.7)
         )
     }
 }

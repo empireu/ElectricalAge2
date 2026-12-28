@@ -1,0 +1,26 @@
+{
+  "type": "eln2:gas_treating",
+  "duration": 30.0,
+  "inputCount": 4,
+  "inputFluids": [
+    {
+      "amount": 20,
+      "fluid": "eln2:titanium_tetrachloride"
+    },
+    {
+      "amount": 100,
+      "fluid": "eln2:argon"
+    }
+  ],
+  "inputItem": {
+    "item": "eln2:sodium_ingot"
+  },
+  "maxTemperature": 1150.0,
+  "minTemperature": 1000.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 1,
+    "item": "eln2:crude_titanium_sponge"
+  },
+  "releasedHeat": 0.0
+}
