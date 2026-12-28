@@ -31,6 +31,8 @@ EPSILON = 1e-6
 # Embeddium rounds vertices to 1/128 pixel, so neighboring faces of a round part overlap by a bit more:
 ROUND_OVERLAP = 0.02
 
+SHARED_TOLERANCE = 2.0
+
 
 @dataclass
 class Surface:
@@ -102,7 +104,7 @@ class Texture:
         self.image = np.zeros((size, size, 4), dtype=np.uint8)
         self.shelves = []
         self.next_shelf = 0
-        self.shared = {}
+        self.painted = {}
         self.reserved = {}
 
     def reserve(self, *models):
@@ -137,21 +139,36 @@ class Texture:
         best["used"] += width
         return x, best["y"]
 
+    def find_painted(self, material, key):
+        """Finds the region of a face with this key that looks the same with this material."""
+        for surface, painted, region in self.painted.get(key, ()):
+            if painted is material:
+                return region
+
+            difference = np.clip(material(surface), 0, 255)[..., :3] - np.clip(painted(surface), 0, 255)[..., :3]
+
+            if np.abs(difference.mean(axis=(0, 1))).max() <= SHARED_TOLERANCE:
+                return region
+
+        return None
+
     def paint(self, surface, material, key):
-        if key is not None and key in self.shared:
-            return self.shared[key]
+        region = self.find_painted(material, key)
+
+        if region is not None:
+            return region
 
         colors = np.clip(material(surface), 0, 255)
 
         if colors.shape[-1] == 3:
             colors = np.concatenate([colors, np.full(colors.shape[:2] + (1,), 255.0)], axis=-1)
 
-        x, y = self.reserved.get(key) or self.allocate(surface.width, surface.height)
+        x, y = self.reserved.pop(key, None) or self.allocate(surface.width, surface.height)
         self.image[y:y + surface.height, x:x + surface.width] = colors.astype(np.uint8)
         region = (x, y, surface.width, surface.height)
 
         if key is not None:
-            self.shared[key] = region
+            self.painted.setdefault(key, []).append((surface, material, region))
 
         return region
 
@@ -169,7 +186,7 @@ class Model:
         self.elements = []
 
     def box(self, name, low, high, material, rotate=None, omit=(), share=None):
-        """rotate is (axis, degrees, origin). Boxes with the same share key and size reuse one painted face."""
+        """rotate is (axis, degrees, origin). Boxes with the same share key, size and look reuse one painted face."""
         low, high = np.array(low, dtype=float), np.array(high, dtype=float)
 
         if (high <= low).any():

@@ -119,7 +119,7 @@ def draw_marks():
 
 
 def main():
-    texture = Texture("block/gun/ballistic_test_target", size=128, density=2)
+    texture = Texture("block/gun/ballistic_test_target", size=256, density=2)
     model = frame(texture)
     steel = plates(texture, m.metal((128, 132, 138), grime=0.1))
     iron = plates(texture, m.metal((178, 172, 164), grime=0.14))

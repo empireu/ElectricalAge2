@@ -114,7 +114,7 @@ def tubes(texture, material=WHITE):
 
 
 def main():
-    texture = Texture("block/pressure_boiler/pressure_boiler", 256)
+    texture = Texture("block/pressure_boiler/pressure_boiler", 512)
     parts = {"body": body(texture), "tubes": tubes(texture)}
     hot_tubes = tubes(texture, HOT)
     texture.reserve(*parts.values(), hot_tubes)

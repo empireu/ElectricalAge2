@@ -184,7 +184,7 @@ object GunScenes {
         }
     }
 
-    private fun SceneBuilder.buildTargets(): () -> Unit {
+    private fun SceneBuilder.buildTargets(firstX: Int, vararg plates: Pair<Item, Int>): () -> Unit {
         val equipGun = buildRange(Eln2Tools.RAILGUN.get())
 
         fun placeTarget(x: Int, z: Int, plate: Item, count: Int) {
@@ -203,9 +203,9 @@ object GunScenes {
             }
         }
 
-        placeTarget(3, 42, Eln2Ingredients.IRON_PLATE.get(), 6)
-        placeTarget(4, 42, Eln2Ingredients.STEEL_PLATE.get(), 16)
-        placeTarget(5, 42, Items.AIR, 0)
+        plates.forEachIndexed { index, (plate, count) ->
+            placeTarget(firstX + index, 42, plate, count)
+        }
 
         return equipGun
     }
@@ -226,7 +226,38 @@ object GunScenes {
             Shot("overview", Vec3(6.8, 2.4, 45.2), Vec3(4.5, 1.4, 42.5), 40) { it.options.hideGui = true },
             Shot("behind", Vec3(3.2, 2.0, 40.6), Vec3(4.3, 1.4, 42.5), 20) { }
         )
-    ) { buildTargets() }
+    ) {
+        buildTargets(
+            3,
+            Eln2Ingredients.IRON_PLATE.get() to 6,
+            Eln2Ingredients.STEEL_PLATE.get() to 16,
+            Items.AIR to 0
+        )
+    }
+
+    private val TEST_TARGET_PLATES = Scene(
+        "test_target_plates",
+        listOf("boron_carbide", "silicon_carbide", "alumina", "aluminium", "titanium").flatMapIndexed { index, name ->
+            val x = 2.5 + index
+
+            listOf(
+                target("${name}_charging", x, 40) { shoot(it) },
+                target(name, x, 30)
+            )
+        } + listOf(
+            Shot("overview", Vec3(5.6, 2.2, 45.0), Vec3(4.5, 1.4, 42.5), 40) { it.options.hideGui = true },
+            Shot("behind", Vec3(3.4, 2.2, 40.0), Vec3(4.5, 1.4, 42.5), 20) { }
+        )
+    ) {
+        buildTargets(
+            2,
+            Eln2Ingredients.BORON_CARBIDE_PLATE.get() to 4,
+            Eln2Ingredients.SILICON_CARBIDE_PLATE.get() to 4,
+            Eln2Ingredients.ALUMINA_PLATE.get() to 4,
+            Eln2Ingredients.ALUMINIUM_PLATE.get() to 12,
+            Eln2Ingredients.TITANIUM_PLATE.get() to 12
+        )
+    }
 
     private val COILGUN = Scene(
         "coilgun",
@@ -377,5 +408,5 @@ object GunScenes {
         }
     }
 
-    val ALL = listOf(COILGUN, COILGUN_CLICKS, RAILGUN, LASER, TEST_TARGET)
+    val ALL = listOf(COILGUN, COILGUN_CLICKS, RAILGUN, LASER, TEST_TARGET, TEST_TARGET_PLATES)
 }
