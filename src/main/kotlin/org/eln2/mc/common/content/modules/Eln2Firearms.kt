@@ -1,6 +1,12 @@
 package org.eln2.mc.common.content.modules
 
+import net.minecraft.tags.BlockTags
+import net.minecraft.world.level.block.Block
+import net.minecraftforge.client.event.EntityRenderersEvent
 import org.ageseries.libage.data.*
+import org.eln2.mc.client.guns.GunTurretRenderer
+import org.eln2.mc.common.blocks.BlockRegistry.blockAndItem
+import org.eln2.mc.common.blocks.BlockRegistry.blockEntityOnly
 import org.eln2.mc.common.content.guns.AttachmentSlot
 import org.eln2.mc.common.content.guns.BallisticOptions
 import org.eln2.mc.common.content.guns.Caliber
@@ -15,6 +21,11 @@ import org.eln2.mc.common.content.guns.GunOptions
 import org.eln2.mc.common.content.guns.GunRecoilOptions
 import org.eln2.mc.common.content.guns.GunReport
 import org.eln2.mc.common.content.guns.GunSounds
+import org.eln2.mc.common.content.guns.GunTurretBlock
+import org.eln2.mc.common.content.guns.GunTurretBlockEntity
+import org.eln2.mc.common.content.guns.GunTurretOptions
+import org.eln2.mc.common.content.modules.ContentManager.withSelfDrop
+import org.eln2.mc.common.content.modules.ContentManager.withTagDatagen
 import org.eln2.mc.common.items.ItemCategory
 import org.eln2.mc.common.items.ItemRegistry.item
 import org.eln2.mc.common.items.ItemRegistry.itemDefault
@@ -146,6 +157,27 @@ object Eln2Firearms : ContentModule() {
         )
     }
 
+    val GUN_TURRET_OPTIONS = GunTurretOptions(
+        range = Quantity(48.0, METER),
+        turnRate = 240.0,
+        pitches = -60.0..35.0
+    )
+
+    /**
+     * Has no recipe, because its shots are free.
+     * */
+    val GUN_TURRET = blockAndItem<Block>("gun_turret") { GunTurretBlock() }
+        .withTagDatagen(BlockTags.MINEABLE_WITH_PICKAXE)
+        .withSelfDrop()
+
+    val GUN_TURRET_BLOCK_ENTITY = blockEntityOnly(
+        "gun_turret", GUN_TURRET, ::GunTurretBlockEntity
+    )
+
+    override fun registerBlockEntityRenderers(event: EntityRenderersEvent.RegisterRenderers) {
+        event.registerBlockEntityRenderer(GUN_TURRET_BLOCK_ENTITY.get()) { GunTurretRenderer() }
+    }
+
     private fun cartridge(
         name: String,
         caliber: Caliber,
@@ -180,7 +212,7 @@ object Eln2Firearms : ContentModule() {
             AUTOMATIC_RIFLE, SNIPER_RIFLE, SUPPRESSOR,
             RIFLE_CARTRIDGE, SUBSONIC_RIFLE_CARTRIDGE, ARMOR_PIERCING_RIFLE_CARTRIDGE,
             HEAVY_CARTRIDGE, ARMOR_PIERCING_HEAVY_CARTRIDGE,
-            CARTRIDGE_CASE, SMOKELESS_POWDER
+            CARTRIDGE_CASE, SMOKELESS_POWDER, GUN_TURRET.item
         )
     }
 }

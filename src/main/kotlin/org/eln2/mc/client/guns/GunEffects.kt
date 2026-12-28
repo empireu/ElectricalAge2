@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.PoseStack
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap
 import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientLevel
-import net.minecraft.client.player.AbstractClientPlayer
 import net.minecraft.client.player.LocalPlayer
 import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.resources.sounds.SimpleSoundInstance
@@ -15,8 +14,6 @@ import net.minecraft.core.particles.ItemParticleOption
 import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.sounds.SoundEvent
 import net.minecraft.sounds.SoundSource
-import net.minecraft.world.InteractionHand
-import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.ClipContext
 import net.minecraft.world.phys.HitResult
@@ -30,8 +27,6 @@ import org.eln2.mc.client.dynamicLight.DynamicLightSource
 import org.eln2.mc.client.render.foundation.GlowColor
 import org.eln2.mc.client.render.foundation.GlowPainter
 import org.eln2.mc.client.render.foundation.GlowRenderTypes
-import org.eln2.mc.client.render.foundation.HandAnchor
-import org.eln2.mc.client.render.foundation.HandAnchors
 import org.eln2.mc.client.render.foundation.SurfaceGlow
 import org.eln2.mc.client.render.foundation.SurfaceGlowRenderer
 import org.eln2.mc.common.content.guns.BallisticFlight
@@ -44,8 +39,10 @@ import org.eln2.mc.common.content.guns.GunProjectiles
 import org.eln2.mc.common.content.guns.GunReloadMessage
 import org.eln2.mc.common.content.guns.GunSequenceMessage
 import org.eln2.mc.common.content.guns.GunShotMessage
+import org.eln2.mc.common.content.guns.GunnerReference
 import org.eln2.mc.common.content.guns.ImpactKind
 import org.eln2.mc.common.content.guns.SPEED_OF_SOUND
+import org.eln2.mc.common.content.guns.gunnerReference
 import org.eln2.mc.common.content.modules.Eln2Firearms
 import org.eln2.mc.common.content.modules.Eln2Tools
 import org.joml.Matrix4f
@@ -54,7 +51,6 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.sqrt
-import kotlin.math.tan
 import kotlin.random.Random
 
 @ClientOnly
@@ -73,7 +69,6 @@ object GunEffects {
     private const val TRACER_TIME = 1.1
     private const val PASSING_DISTANCE = 6.0
     private const val BOOM_DISTANCE = 32.0
-    private const val HAND_FIELD_OF_VIEW = 70.0
     private const val MINIMUM_SLUG_ANGLE = 0.0034
     private const val SLUG_LENGTH = 0.45
     private const val SLUG_TRAIL_LENGTH = 6.0
@@ -85,7 +80,7 @@ object GunEffects {
 
     private class SlugVisual(
         val gun: GunItem,
-        val shooterId: Int,
+        val gunner: GunnerReference,
         var flight: BallisticFlight,
         val muzzleOffset: Vec3
     ) {
@@ -109,11 +104,11 @@ object GunEffects {
 
     private class Reload(val gun: GunItem, val startTime: Long, val sound: SoundInstance?)
 
-    private class PendingCase(val shooter: LivingEntity, val gun: GunItem, var remainingTicks: Int)
+    private class PendingCase(val gunner: GunnerView, val gun: GunItem, var remainingTicks: Int)
 
     private class Sequence(val gun: GunItem, val startTime: Long, val sound: SoundInstance?)
 
-    private class HeldGlow(val shooter: LivingEntity, val gun: GunItem, val model: GunModel, val pose: Matrix4f)
+    private class HeldGlow(val gunner: GunnerReference, val gun: GunItem, val model: GunModel, val pose: Matrix4f)
 
     private class FlashLight(
         val source: DynamicLightSource,
@@ -124,9 +119,9 @@ object GunEffects {
 
     private val slugs = Int2ObjectOpenHashMap<SlugVisual>()
     private val tracers = Int2ObjectOpenHashMap<Tracer>()
-    private val flashes = HashMap<Int, Flash>()
-    private val sequences = HashMap<Int, Sequence>()
-    private val reloads = HashMap<Int, Reload>()
+    private val flashes = HashMap<GunnerReference, Flash>()
+    private val sequences = HashMap<GunnerReference, Sequence>()
+    private val reloads = HashMap<GunnerReference, Reload>()
     private val cases = ArrayList<PendingCase>()
     private val lights = ArrayList<FlashLight>()
     private val sparks = SparkSystem()
@@ -156,12 +151,13 @@ object GunEffects {
         heldGlows.clear()
         predictedShots = 0
         GunChargingSounds.clear()
+        GunMounts.clear()
     }
 
-    fun isSequenceRunning(shooter: LivingEntity) = shooter.id in sequences
+    fun isSequenceRunning(gunner: GunnerReference) = gunner in sequences
 
-    fun recoilOf(entity: LivingEntity): Float {
-        val flash = flashes[entity.id]
+    fun recoilOf(gunner: GunnerReference): Float {
+        val flash = flashes[gunner]
             ?: return 0.0f
 
         val progress = (secondsSince(flash.startTime) / SHOT_RECOIL_TIME).coerceIn(0.0, 1.0)
@@ -172,10 +168,10 @@ object GunEffects {
     /**
      * How far a [part] of the held gun is away from its place, between 0 and 1.
      * */
-    fun findDisplacement(shooter: LivingEntity, part: MovingGunPart) = part.motions.maxOf { motion ->
+    fun findDisplacement(gunner: GunnerReference, part: MovingGunPart) = part.motions.maxOf { motion ->
         val time = when (motion.action) {
-            GunAction.Shot -> flashes[shooter.id]?.let { secondsSince(it.startTime) }
-            GunAction.Reload -> reloads[shooter.id]?.let { progressOf(it) }
+            GunAction.Shot -> flashes[gunner]?.let { secondsSince(it.startTime) }
+            GunAction.Reload -> reloads[gunner]?.let { progressOf(it) }
         }
 
         time?.let { motion.displacementAt(it) } ?: 0.0f
@@ -190,8 +186,8 @@ object GunEffects {
     /**
      * How far the shooter has lowered the gun to reload it, between 0 and 1.
      * */
-    fun reloadPose(shooter: LivingEntity): Float {
-        val reload = reloads[shooter.id]
+    fun reloadPose(gunner: GunnerReference): Float {
+        val reload = reloads[gunner]
             ?: return 0.0f
 
         val progress = progressOf(reload)
@@ -200,12 +196,12 @@ object GunEffects {
     }
 
     fun onReload(message: GunReloadMessage) {
-        val shooter = level?.getEntity(message.shooterId) as? LivingEntity
+        val gunner = GunnerView.find(message.gunner)
             ?: return
 
-        val previous = reloads.remove(message.shooterId)
+        val previous = reloads.remove(message.gunner)
 
-        if (shooter is LocalPlayer) {
+        if (gunner.isLocalPlayer) {
             GunClient.isReloading = message.isStarted
         }
 
@@ -220,34 +216,34 @@ object GunEffects {
         val gun = message.gun as? FirearmItem
             ?: return
 
-        val sound = GunActionSound(shooter, gun.firearm.reloadSound.get())
+        val sound = GunActionSound(gunner, gun.firearm.reloadSound.get())
 
         Minecraft.getInstance().soundManager.play(sound)
-        reloads[shooter.id] = Reload(gun, ClientClock.asLong, sound)
+        reloads[message.gunner] = Reload(gun, ClientClock.asLong, sound)
     }
 
-    fun beginSequence(shooter: LivingEntity, gun: GunItem) {
+    fun beginSequence(gunner: GunnerView, gun: GunItem) {
         val sound = gun.options.sounds.sequence?.let { event ->
-            GunActionSound(shooter, event.get()).also { Minecraft.getInstance().soundManager.play(it) }
+            GunActionSound(gunner, event.get()).also { Minecraft.getInstance().soundManager.play(it) }
         }
 
-        sequences[shooter.id] = Sequence(gun, ClientClock.asLong, sound)
+        sequences[gunner.reference] = Sequence(gun, ClientClock.asLong, sound)
     }
 
     fun onSequence(message: GunSequenceMessage) {
-        val shooter = level?.getEntity(message.shooterId) as? LivingEntity
+        val gunner = GunnerView.find(message.gunner)
             ?: return
 
         if (!message.isStarted) {
-            endSequence(message.shooterId, true)
+            endSequence(message.gunner, true)
         }
-        else if (shooter !is LocalPlayer) {
-            beginSequence(shooter, message.gun)
+        else if (!gunner.isLocalPlayer) {
+            beginSequence(gunner, message.gun)
         }
     }
 
-    private fun endSequence(shooterId: Int, isAborted: Boolean) {
-        val sequence = sequences.remove(shooterId)
+    private fun endSequence(gunner: GunnerReference, isAborted: Boolean) {
+        val sequence = sequences.remove(gunner)
             ?: return
 
         if (isAborted) {
@@ -258,51 +254,51 @@ object GunEffects {
     fun predictShot(player: LocalPlayer, gun: GunItem) {
         predictedShots++
         ticksSincePrediction = 0
-        showShot(player, gun, GunAttachments.hasSuppressor(player.mainHandItem), player.lookAngle)
+        showShot(CreatureView(player), gun, GunAttachments.hasSuppressor(player.mainHandItem), player.lookAngle)
     }
 
-    private fun showShot(shooter: LivingEntity, gun: GunItem, isSuppressed: Boolean, direction: Vec3) {
+    private fun showShot(gunner: GunnerView, gun: GunItem, isSuppressed: Boolean, direction: Vec3) {
         val model = GunModels.of(gun)
         val style = model.style
 
-        endSequence(shooter.id, false)
-        flashes[shooter.id] = Flash(ClientClock.asLong, Random.nextInt(), !isSuppressed)
-        model.ejection?.let { cases.add(PendingCase(shooter, gun, (it.delay / TICK).toInt())) }
+        endSequence(gunner.reference, false)
+        flashes[gunner.reference] = Flash(ClientClock.asLong, Random.nextInt(), !isSuppressed)
+        model.ejection?.let { cases.add(PendingCase(gunner, gun, (it.delay / TICK).toInt())) }
 
         if (!isSuppressed) {
-            lightUp(shooter, style, direction)
+            lightUp(gunner, style, direction)
         }
 
         if (style.burnsPowder) {
-            smoke(shooter, direction)
+            smoke(gunner, direction)
         }
 
         val report = gun.options.sounds.findReport(isSuppressed)
         val pitch = Random.nextDouble(0.96, 1.04)
 
-        if (shooter is LocalPlayer) {
+        if (gunner.isLocalPlayer) {
             Minecraft.getInstance().soundManager.play(createSoundAtListener(report.sound.get(), pitch))
         }
         else {
             val volume = (!report.range / SOUND_BLOCKS_PER_VOLUME).toFloat()
 
-            playSound(report.sound.get(), shooter.eyePosition, volume, pitch, true)
+            playSound(report.sound.get(), gunner.eyePosition(1.0f), volume, pitch, true)
         }
 
-        if (style.leavesTracer && shooter is LocalPlayer) {
+        if (style.leavesTracer && gunner.isLocalPlayer) {
             GunClient.shake(1.6)
         }
     }
 
-    private fun lightUp(shooter: LivingEntity, style: ShotStyle, direction: Vec3) {
+    private fun lightUp(gunner: GunnerView, style: ShotStyle, direction: Vec3) {
         val source = DynamicLightManager.createLightSource(
-            poseUpdater = { Pair(muzzlePosition(shooter, it).subtract(direction.scale(0.4)), direction) },
+            poseUpdater = { Pair(gunner.muzzlePosition(it).subtract(direction.scale(0.4)), direction) },
             color = Vector3f(style.flashColor.red, style.flashColor.green, style.flashColor.blue)
                 .lerp(Vector3f(1.0f), 0.35f),
             intensity = 0.0f,
             range = LIGHT_RANGE * min(style.flashSize, 1.6f).coerceAtLeast(0.5f),
             halfAngleDeg = 72.0f,
-            ownerEntity = shooter
+            ownerEntity = (gunner as? CreatureView)?.creature
         )
 
         val power = 1.4f * style.flashSize.coerceAtMost(1.4f)
@@ -310,8 +306,8 @@ object GunEffects {
         lights.add(FlashLight(source, ClientClock.asLong, style.flashTime * 1.6, power))
     }
 
-    private fun smoke(shooter: LivingEntity, direction: Vec3) {
-        val muzzle = muzzlePosition(shooter, Minecraft.getInstance().partialTick)
+    private fun smoke(gunner: GunnerView, direction: Vec3) {
+        val muzzle = gunner.muzzlePosition(Minecraft.getInstance().partialTick)
 
         val position = muzzle.add(direction.scale(0.3))
         val velocity = direction.scale(0.16).add(randomVector(0.02))
@@ -322,22 +318,24 @@ object GunEffects {
     }
 
     private fun throwOutCase(case: PendingCase) {
+        val gunner = case.gunner
+
         val ejection = GunModels.of(case.gun).ejection
             ?: return
 
-        val model = GunModels.of(case.gun)
-        val shooter = case.shooter
+        if (gunner.isGone || gunner.gunStack.item !== case.gun) {
+            return
+        }
 
         case.gun.options.sounds.cycle?.let {
-            Minecraft.getInstance().soundManager.play(GunActionSound(shooter, it.get()))
+            Minecraft.getInstance().soundManager.play(GunActionSound(gunner, it.get()))
         }
 
         val partialTick = Minecraft.getInstance().partialTick
-        val forward = shooter.getViewVector(partialTick)
+        val forward = gunner.viewVector(partialTick)
         val right = forward.cross(Vec3(0.0, 1.0, 0.0)).normalize()
-        val distance = (ejection.position.z - model.muzzle.z) / 16.0 * model.firstPersonScale
-        val position = muzzlePosition(shooter, partialTick).subtract(forward.scale(distance)).add(right.scale(0.06))
-        val velocity = right.scale(0.14).add(0.0, 0.1, 0.0).add(randomVector(0.02)).add(shooter.deltaMovement)
+        val position = gunner.findGunPoint(ejection.position, partialTick).add(right.scale(0.06))
+        val velocity = right.scale(0.14).add(0.0, 0.1, 0.0).add(randomVector(0.02)).add(gunner.velocity)
 
         level?.addParticle(
             ItemParticleOption(ParticleTypes.ITEM, ItemStack(Eln2Firearms.CARTRIDGE_CASE.get())),
@@ -364,47 +362,30 @@ object GunEffects {
         }
     }
 
-    private fun muzzlePosition(shooter: LivingEntity, partialTick: Float): Vec3 {
-        val minecraft = Minecraft.getInstance()
-
-        val scale = (tan(Math.toRadians(GunClient.fieldOfView) / 2.0) /
-            tan(Math.toRadians(HAND_FIELD_OF_VIEW) / 2.0)).toFloat()
-
-        val anchor = HandAnchors.cameraRelativePosition(shooter, InteractionHand.MAIN_HAND, HandAnchor.Muzzle, scale)
-
-        if (anchor != null) {
-            return minecraft.gameRenderer.mainCamera.position
-                .add(anchor.x.toDouble(), anchor.y.toDouble(), anchor.z.toDouble())
-        }
-
-        return shooter.getEyePosition(partialTick)
-            .add(shooter.getViewVector(partialTick).scale(0.8))
-            .add(0.0, -0.12, 0.0)
-    }
-
     fun onShot(message: GunShotMessage) {
         val level = level ?: return
         val minecraft = Minecraft.getInstance()
-        val shooter = level.getEntity(message.shooterId) as? LivingEntity
+        val gunner = GunnerView.find(message.gunner)
+        val isOwn = gunner?.isLocalPlayer == true
         val gun = message.shot.gun
         val style = GunModels.of(gun).style
 
-        if (shooter is LocalPlayer && predictedShots > 0) {
+        if (isOwn && predictedShots > 0) {
             predictedShots--
         }
-        else if (shooter != null) {
-            showShot(shooter, gun, message.shot.isSuppressed, message.velocity.normalize())
+        else if (gunner != null) {
+            showShot(gunner, gun, message.shot.isSuppressed, message.velocity.normalize())
 
-            if (shooter is LocalPlayer) {
-                GunClient.kick(shooter, gun)
+            if (isOwn) {
+                GunClient.kick(minecraft.player!!, gun)
             }
         }
 
-        if (shooter is LocalPlayer && message.shot.isSuppressed && message.velocity.length() > SPEED_OF_SOUND) {
+        if (isOwn && message.shot.isSuppressed && message.velocity.length() > SPEED_OF_SOUND) {
             crack(message.start.add(message.velocity.normalize().scale(OWN_CRACK_DISTANCE)))
         }
 
-        val muzzle = shooter?.let { muzzlePosition(it, minecraft.partialTick) } ?: message.start
+        val muzzle = gunner?.muzzlePosition(minecraft.partialTick) ?: message.start
         val offset = muzzle.subtract(message.start)
 
         if (style.leavesTracer) {
@@ -412,7 +393,7 @@ object GunEffects {
 
             tracers.put(message.projectileId, Tracer(style, muzzle, end, ClientClock.asLong))
 
-            if (shooter !is LocalPlayer) {
+            if (!isOwn) {
                 boom(message.start, end)
             }
 
@@ -421,7 +402,7 @@ object GunEffects {
 
         val flight = BallisticFlight(message.shot.ballistics, message.start, message.velocity)
 
-        slugs.put(message.projectileId, SlugVisual(gun, message.shooterId, flight, offset))
+        slugs.put(message.projectileId, SlugVisual(gun, message.gunner, flight, offset))
     }
 
     private fun findTracerEnd(level: ClientLevel, message: GunShotMessage): Vec3 {
@@ -624,6 +605,7 @@ object GunEffects {
         sequences.values.removeIf { secondsSince(it.startTime) > (it.gun.options.sequenceTicks + 10) * TICK }
         sparks.tick(level)
         GunChargingSounds.tick(level)
+        GunMounts.tick()
     }
 
     private fun tickSlug(level: ClientLevel, slug: SlugVisual) {
@@ -655,7 +637,7 @@ object GunEffects {
     private fun checkPassing(slug: SlugVisual) {
         val player = Minecraft.getInstance().player ?: return
 
-        if (slug.hasPassed || slug.shooterId == player.id) {
+        if (slug.hasPassed || slug.gunner == player.gunnerReference) {
             return
         }
 
@@ -821,53 +803,40 @@ object GunEffects {
 
     private fun findLasers(partialTick: Float): List<LaserBeam> {
         val level = level ?: return emptyList()
-        val reach = Minecraft.getInstance().gameRenderer.renderDistance * sqrt(2.0)
 
-        return level.players().mapNotNull { player ->
-            val stack = player.mainHandItem
-            val gun = stack.item as? GunItem ?: return@mapNotNull null
-            val laser = GunAttachments.laser(stack) ?: return@mapNotNull null
+        val gunners = level.players().filter { !it.isSpectator }.map { CreatureView(it) } + GunMounts.views
 
-            if (player.isSpectator) {
-                return@mapNotNull null
-            }
-
-            val eye = player.getEyePosition(partialTick)
-            val end = eye.add(player.getViewVector(partialTick).scale(reach))
-
-            val hit = level.clip(
-                ClipContext(eye, end, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player)
-            )
-
-            val color = GlowColor(
-                (laser.color shr 16 and 0xFF) / 255.0f,
-                (laser.color shr 8 and 0xFF) / 255.0f,
-                (laser.color and 0xFF) / 255.0f
-            )
-
-            LaserBeam(
-                findLaserSource(player, gun, stack, partialTick),
-                hit.location,
-                color,
-                hit.type != HitResult.Type.MISS
-            )
-        }
+        return gunners.mapNotNull { createLaser(level, it, partialTick) }
     }
 
-    private fun findLaserSource(
-        player: AbstractClientPlayer, gun: GunItem, stack: ItemStack, partialTick: Float
-    ): Vec3 {
-        val muzzle = muzzlePosition(player, partialTick)
-        val model = GunModels.of(gun)
-
-        val (slot, attachment) = GunAttachments.all(stack).entries.first {
-            (it.value.item as GunAttachmentItem).attachment.laser != null
+    private fun createLaser(level: ClientLevel, gunner: GunnerView, partialTick: Float): LaserBeam? {
+        if (gunner.gunStack.item !is GunItem) {
+            return null
         }
 
-        val lens = model.lensPosition(slot, attachment) ?: return muzzle
-        val distance = (lens.z - model.findMuzzle(stack).z / 16.0f) * model.firstPersonScale
+        val laser = GunAttachments.laser(gunner.gunStack) ?: return null
+        val lens = GunModels.findLens(gunner.gunStack) { it.laser != null }
+        val reach = Minecraft.getInstance().gameRenderer.renderDistance * sqrt(2.0)
+        val eye = gunner.eyePosition(partialTick)
+        val end = eye.add(gunner.viewVector(partialTick).scale(reach))
+        val creature = (gunner as? CreatureView)?.creature
 
-        return muzzle.subtract(player.getViewVector(partialTick).scale(distance.toDouble()))
+        val hit = level.clip(
+            ClipContext(eye, end, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, creature)
+        )
+
+        val color = GlowColor(
+            (laser.color shr 16 and 0xFF) / 255.0f,
+            (laser.color shr 8 and 0xFF) / 255.0f,
+            (laser.color and 0xFF) / 255.0f
+        )
+
+        return LaserBeam(
+            lens?.let { gunner.findGunPoint(it, partialTick) } ?: gunner.muzzlePosition(partialTick),
+            hit.location,
+            color,
+            hit.type != HitResult.Type.MISS
+        )
     }
 
     private fun createLaserDot(laser: LaserBeam, camera: Vec3, view: (Vec3) -> Vector3f): SurfaceGlow {
@@ -877,18 +846,18 @@ object GunEffects {
     }
 
     fun drawHeld(
-        shooter: LivingEntity,
+        gunner: GunnerReference,
         gun: GunItem,
         model: GunModel,
         poseStack: PoseStack,
         buffer: MultiBufferSource,
         isFirstPerson: Boolean
     ) {
-        if (sequences[shooter.id]?.gun !== gun && flashes[shooter.id] == null) {
+        if (sequences[gunner]?.gun !== gun && flashes[gunner] == null) {
             return
         }
 
-        val glow = HeldGlow(shooter, gun, model, Matrix4f(poseStack.last().pose()))
+        val glow = HeldGlow(gunner, gun, model, Matrix4f(poseStack.last().pose()))
 
         if (isFirstPerson) {
             drawGlow(GlowPainter(buffer.getBuffer(GlowRenderTypes.GLOW)), glow)
@@ -902,8 +871,8 @@ object GunEffects {
         val gun = glow.gun
         val model = glow.model
         val pose = glow.pose
-        val sequence = sequences[glow.shooter.id]?.takeIf { it.gun === gun }
-        val flash = flashes[glow.shooter.id]
+        val sequence = sequences[glow.gunner]?.takeIf { it.gun === gun }
+        val flash = flashes[glow.gunner]
 
         fun view(x: Float, y: Float, z: Float) = pose.transformPosition(Vector3f(x / 16.0f, y / 16.0f, z / 16.0f))
 

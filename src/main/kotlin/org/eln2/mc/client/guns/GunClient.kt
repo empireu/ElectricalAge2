@@ -225,7 +225,7 @@ object GunClient {
 
             if (isReady) {
                 sequenceTicks = 0
-                GunEffects.beginSequence(player, gun)
+                GunEffects.beginSequence(CreatureView(player), gun)
             }
 
             return

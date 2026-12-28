@@ -5,7 +5,6 @@ import net.minecraft.core.registries.Registries
 import net.minecraft.resources.ResourceKey
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
-import net.minecraft.world.damagesource.DamageSource
 import net.minecraft.world.damagesource.DamageType
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
@@ -42,7 +41,7 @@ interface ArmoredBlockEntity {
     /**
      * Finds the plate that was hit, or null if the hit missed the armor.
      * */
-    fun findSurface(hit: BlockHitResult, shooter: ServerPlayer): SurfaceHit?
+    fun findSurface(hit: BlockHitResult, gunner: Gunner): SurfaceHit?
 }
 
 enum class ImpactKind {
@@ -56,11 +55,11 @@ enum class ImpactKind {
 class GunProjectile(
     val id: Int,
     val shot: GunShot,
-    val shooter: ServerPlayer,
-    val level: ServerLevel,
+    private val gunner: Gunner,
     start: Vec3,
     velocity: Vec3
 ) {
+    private val level = gunner.level
     private val options = shot.ballistics
     private val struckEntities = HashSet<Entity>()
     private var flight = BallisticFlight(options, start, velocity)
@@ -107,7 +106,7 @@ class GunProjectile(
         }
 
         val block = level.clip(
-            ClipContext(start, flight.position, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, shooter)
+            ClipContext(start, flight.position, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, gunner.player)
         )
 
         val end = if (block.type == HitResult.Type.MISS) {
@@ -132,15 +131,15 @@ class GunProjectile(
         val strikes = ArrayList<Pair<Double, () -> Boolean>>()
         val ballisticTargets = LinkedHashSet<BallisticTarget>()
 
-        val candidates = level.getEntities(shooter, AABB(start, end).inflate(SEARCH_MARGIN)) {
-            it.isAlive && !it.isSpectator && it.isPickable && it.rootVehicle !== shooter.rootVehicle
+        val candidates = level.getEntities(gunner.player, AABB(start, end).inflate(SEARCH_MARGIN)) {
+            it.isAlive && !it.isSpectator && it.isPickable && !gunner.owns(it)
         }
 
         for (candidate in candidates) {
             val owner = (candidate as? PartEntity<*>)?.parent ?: candidate
 
             if (owner is BallisticTarget) {
-                if (owner !== shooter.rootVehicle) {
+                if (!gunner.owns(owner)) {
                     ballisticTargets.add(owner)
                 }
 
@@ -178,7 +177,7 @@ class GunProjectile(
         }
 
         val direction = flight.velocity.normalize()
-        val source = shot.gun.options.createDamageSource(level, shooter)
+        val source = gunner.createDamageSource(shot.gun.options.damageType)
 
         if (entity is LivingEntity) {
             val surface = PlateCarrierItem.findSurface(entity, position, direction)
@@ -260,7 +259,7 @@ class GunProjectile(
 
     private fun strikeBlock(hit: BlockHitResult) {
         val armoredBlock = level.getBlockEntity(hit.blockPos) as? ArmoredBlockEntity
-        val surface = armoredBlock?.findSurface(hit, shooter)
+        val surface = armoredBlock?.findSurface(hit, gunner)
 
         if (surface != null) {
             if (strikeSurface(surface)) {
@@ -291,21 +290,23 @@ class GunProjectile(
     }
 
     private fun breakBlock(position: BlockPos, state: BlockState) {
-        if (!canBreak(position, state)) {
+        val player = gunner.player
+
+        if (player == null || !canBreak(player, position, state)) {
             return
         }
 
-        val event = BlockEvent.BreakEvent(level, position, state, shooter)
+        val event = BlockEvent.BreakEvent(level, position, state, player)
 
         if (!MinecraftForge.EVENT_BUS.post(event)) {
-            level.destroyBlock(position, false, shooter)
+            level.destroyBlock(position, false, player)
         }
     }
 
-    private fun canBreak(position: BlockPos, state: BlockState) =
+    private fun canBreak(player: ServerPlayer, position: BlockPos, state: BlockState) =
         state.getDestroySpeed(level, position) >= 0.0f &&
-            shooter.mayBuild() &&
-            level.mayInteract(shooter, position) &&
+            player.mayBuild() &&
+            level.mayInteract(player, position) &&
             (!state.requiresCorrectToolForDrops() || PICKAXE.isCorrectToolForDrops(state))
 
     private fun impact(
@@ -346,20 +347,19 @@ object GunProjectiles {
     private val projectiles = HashMap<ResourceKey<Level>, ArrayList<GunProjectile>>()
     private var nextId = 0
 
-    fun launch(shooter: ServerPlayer, shot: GunShot, direction: Vec3): GunProjectile {
+    fun launch(shooter: ServerPlayer, shot: GunShot, direction: Vec3) = launch(PlayerGunner(shooter), shot, direction)
+
+    fun launch(gunner: Gunner, shot: GunShot, direction: Vec3): GunProjectile {
         val options = shot.ballistics
-        val level = shooter.serverLevel()
+        val level = gunner.level
+        val start = gunner.origin
         val variation = 1.0 + options.speedVariation * Random.asJavaRandom().nextGaussian().coerceIn(-2.5, 2.5)
-        val velocity = direction.scale(!options.muzzleSpeed * variation).add(GunShooters.trackerOf(shooter).velocity)
-        val projectile = GunProjectile(nextId++, shot, shooter, level, shooter.eyePosition, velocity)
-        val end = shooter.eyePosition.add(velocity.normalize().scale(!options.maximumDistance))
+        val velocity = direction.scale(!options.muzzleSpeed * variation).add(gunner.velocity)
+        val projectile = GunProjectile(nextId++, shot, gunner, start, velocity)
+        val end = start.add(velocity.normalize().scale(!options.maximumDistance))
 
-        sendToWitnesses(
-            level, shooter.eyePosition, end,
-            GunShotMessage(shooter.id, projectile.id, shot, shooter.eyePosition, velocity)
-        )
-
-        GunNoise.alertMonsters(shooter, shot, velocity)
+        sendToWitnesses(level, start, end, GunShotMessage(gunner.reference, projectile.id, shot, start, velocity))
+        GunNoise.alertMonsters(gunner, shot, velocity)
         projectile.step()
 
         if (!projectile.isFinished) {
@@ -413,7 +413,3 @@ object GunDamage {
     val SLUG: ResourceKey<DamageType> = ResourceKey.create(Registries.DAMAGE_TYPE, resource("slug"))
     val SABOT: ResourceKey<DamageType> = ResourceKey.create(Registries.DAMAGE_TYPE, resource("sabot"))
 }
-
-fun GunOptions.createDamageSource(level: ServerLevel, shooter: ServerPlayer) = DamageSource(
-    level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(damageType), shooter
-)

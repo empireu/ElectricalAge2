@@ -10,7 +10,6 @@ import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.Packet
 import net.minecraft.network.protocol.game.ClientGamePacketListener
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket
-import net.minecraft.server.level.ServerPlayer
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.world.Containers
@@ -277,7 +276,7 @@ class BallisticTestTargetBlockEntity(pos: BlockPos, state: BlockState) :
     }
 
     @OnServerThread
-    override fun findSurface(hit: BlockHitResult, shooter: ServerPlayer): SurfaceHit? {
+    override fun findSurface(hit: BlockHitResult, gunner: Gunner): SurfaceHit? {
         val height = hit.location.y - blockPos.y
 
         if (hit.direction.axis != facing.axis || height < FOOT_HEIGHT) {
@@ -288,7 +287,7 @@ class BallisticTestTargetBlockEntity(pos: BlockPos, state: BlockState) :
 
         return SurfaceHit(hit.location, plate) { strike ->
             record(hit, strike)
-            shooter.displayClientMessage(strike.describe(), true)
+            gunner.player?.displayClientMessage(strike.describe(), true)
         }
     }
 

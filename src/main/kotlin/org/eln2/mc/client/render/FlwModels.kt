@@ -641,6 +641,8 @@ object FlwModels {
     val SNIPER_RIFLE_BOLT = partialBlock("gun/sniper_rifle_bolt")
     val SNIPER_RIFLE_MAGAZINE = partialBlock("gun/sniper_rifle_magazine")
     val SUPPRESSOR = partialBlock("gun/suppressor")
+    val GUN_TURRET_YOKE = partialBlock("gun/gun_turret_yoke")
+    val GUN_TURRET_CRADLE = partialBlock("gun/gun_turret_cradle")
     val IRON_SIGHTS = partialBlock("gun/iron_sights")
     val SCOPE = partialBlock("gun/scope")
     val GUN_FLASHLIGHT = partialBlock("gun/flashlight")

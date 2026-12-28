@@ -8,6 +8,7 @@ import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.GlowColor
 import org.eln2.mc.client.render.foundation.HandAnchor
 import org.eln2.mc.common.content.guns.AttachmentSlot
+import org.eln2.mc.common.content.guns.GunAttachment
 import org.eln2.mc.common.content.guns.GunAttachmentItem
 import org.eln2.mc.common.content.guns.GunAttachments
 import org.eln2.mc.common.content.guns.GunItem
@@ -97,20 +98,7 @@ class GunModel(
         HandAnchor.Light -> lightPosition(stack)
     }
 
-    fun lensPosition(slot: AttachmentSlot, attachment: ItemStack): Vector3f? {
-        val item = attachment.item as? GunAttachmentItem ?: return null
-        val mount = mounts[slot] ?: return null
-
-        return Vector3f(mount).add(GunModels.of(item).lens).mul(PIXEL)
-    }
-
-    private fun lightPosition(stack: ItemStack): Vector3f? {
-        val (slot, attachment) = GunAttachments.all(stack).entries.firstOrNull {
-            (it.value.item as GunAttachmentItem).attachment.light != null
-        } ?: return null
-
-        return lensPosition(slot, attachment)
-    }
+    private fun lightPosition(stack: ItemStack) = GunModels.findLens(stack) { it.light != null }?.mul(PIXEL)
 
     fun aimedPosition(stack: ItemStack): Vector3f {
         val sight = GunAttachments.get(stack, AttachmentSlot.Sight).item as? GunAttachmentItem
@@ -275,6 +263,26 @@ object GunModels {
                 muzzleExtension = 8.0f
             )
         )
+    }
+
+    /**
+     * Finds the lens of the first attachment that matches, in pixels of the gun model.
+     * */
+    fun findLens(stack: ItemStack, predicate: (GunAttachment) -> Boolean): Vector3f? {
+        val gun = stack.item as? GunItem
+            ?: return null
+
+        return GunAttachments.all(stack).firstNotNullOfOrNull { (slot, attachment) ->
+            val item = attachment.item as GunAttachmentItem
+            val mount = of(gun).mounts[slot]
+
+            if (mount != null && predicate(item.attachment)) {
+                Vector3f(mount).add(of(item).lens)
+            }
+            else {
+                null
+            }
+        }
     }
 
     fun of(gun: GunItem) = guns.getValue(gun)

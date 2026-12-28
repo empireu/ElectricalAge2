@@ -311,6 +311,7 @@ object HandbookScenes {
             shot("firearms_1", openScreen = showPage("firearms", 0.0)),
             shot("firearms_2", openScreen = showPage("firearms", 300.0)),
             shot("firearms_3", openScreen = showPage("firearms", 620.0)),
+            shot("firearms_4", openScreen = showPage("firearms", 960.0)),
             shot("plate_carrier_1", openScreen = showPage("plate_carrier", 0.0)),
             shot("plate_carrier_2", openScreen = showPage("plate_carrier", 300.0)),
             shot("fertilizer", openScreen = showPage("fertilizer_and_sprinkler", 600.0)),

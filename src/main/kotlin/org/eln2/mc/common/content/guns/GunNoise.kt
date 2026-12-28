@@ -1,7 +1,6 @@
 package org.eln2.mc.common.content.guns
 
 import net.minecraft.server.level.ServerLevel
-import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.monster.Monster
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
@@ -20,13 +19,13 @@ object GunNoise {
 
     fun findHearingDistance(report: GunReport) = !report.range * MONSTER_HEARING
 
-    fun alertMonsters(shooter: ServerPlayer, shot: GunShot, velocity: Vec3) {
-        if (!GunShooters.trackerOf(shooter).tryAlert(ALERT_INTERVAL)) {
+    fun alertMonsters(gunner: Gunner, shot: GunShot, velocity: Vec3) {
+        if (!gunner.tryAlert(ALERT_INTERVAL)) {
             return
         }
 
-        val level = shooter.serverLevel()
-        val start = shooter.eyePosition
+        val level = gunner.level
+        val start = gunner.origin
 
         alert(level, start, start, findHearingDistance(shot.report))
 

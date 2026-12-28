@@ -209,7 +209,7 @@ object GunShooters {
             ?: return
 
         shooter.sequenceGun = null
-        player.sendGunMessage(GunSequenceMessage(player.id, gun, false))
+        player.sendGunMessage(GunSequenceMessage(player.gunnerReference, gun, false))
     }
 
     private fun updateReload(player: ServerPlayer, shooter: Shooter) {
@@ -237,7 +237,7 @@ object GunShooters {
 
         shooter.reload = null
         shooter.tracker.isReloading = false
-        player.sendGunMessage(GunReloadMessage(player.id, reload.gun, false))
+        player.sendGunMessage(GunReloadMessage(player.gunnerReference, reload.gun, false))
     }
 
     fun beginReload(player: ServerPlayer): Boolean {
@@ -262,7 +262,7 @@ object GunShooters {
 
         shooter.reload = Reload(gun, player.inventory.selected)
         shooter.tracker.isReloading = true
-        player.sendGunMessage(GunReloadMessage(player.id, gun, true))
+        player.sendGunMessage(GunReloadMessage(player.gunnerReference, gun, true))
 
         return true
     }
@@ -288,7 +288,7 @@ object GunShooters {
 
         shooter.sequenceGun = gun
         shooter.sequenceTicks = 0
-        player.sendGunMessage(GunSequenceMessage(player.id, gun, true))
+        player.sendGunMessage(GunSequenceMessage(player.gunnerReference, gun, true))
 
         return true
     }

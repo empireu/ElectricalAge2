@@ -447,6 +447,7 @@ object HandbookValues {
             "${(TICKS_PER_SECOND / Eln2Firearms.AUTOMATIC_RIFLE.get().options.cooldownTicks).roundToInt()}"
         },
         "sniper_rifle.capacity" to { "${Eln2Firearms.SNIPER_RIFLE.get().firearm.capacity}" },
+        "gun_turret.range" to { blocks(!Eln2Firearms.GUN_TURRET_OPTIONS.range) },
         "gun.hearing" to { hearingDistance(suppressed = false) },
         "gun.suppressed_hearing" to { hearingDistance(suppressed = true) },
         "rifle_cartridge.penetration" to { penetration(Eln2Firearms.RIFLE_CARTRIDGE.get()) },

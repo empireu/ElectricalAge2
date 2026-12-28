@@ -23,6 +23,8 @@ import org.eln2.mc.common.content.guns.ElectricGunItem
 import org.eln2.mc.common.content.guns.GunAttachmentItem
 import org.eln2.mc.common.content.guns.GunAttachments
 import org.eln2.mc.common.content.guns.GunItem
+import org.eln2.mc.common.content.guns.GunnerReference
+import org.eln2.mc.common.content.guns.gunnerReference
 import org.joml.Vector3f
 import kotlin.math.PI
 import kotlin.math.min
@@ -77,7 +79,7 @@ class GunItemExtensions(private val gun: GunItem) : IClientItemExtensions {
         poseStack.mulPose(Axis.XP.rotationDegrees(view.pitch - view.lowering * 18.0f))
         poseStack.mulPose(Axis.ZP.rotationDegrees(view.roll))
 
-        val reload = GunEffects.reloadPose(player)
+        val reload = GunEffects.reloadPose(player.gunnerReference)
 
         poseStack.translate(-side * reload * 0.16f, reload * 0.16f, -reload * 0.24f)
         poseStack.mulPose(Axis.XP.rotationDegrees(reload * 12.0f))
@@ -115,12 +117,13 @@ class GunItemExtensions(private val gun: GunItem) : IClientItemExtensions {
                     model.rightArm
                 }
 
-                val kick = GunEffects.recoilOf(entity) * 0.35f
+                val gunner = entity.gunnerReference
+                val kick = GunEffects.recoilOf(gunner) * 0.35f
 
                 trigger.yRot = -0.1f * side + model.head.yRot
                 support.yRot = 0.5f * side + model.head.yRot
                 trigger.xRot = -(PI.toFloat() / 2.0f) + model.head.xRot - kick
-                support.xRot = -(PI.toFloat() / 2.0f) + model.head.xRot - kick + GunEffects.reloadPose(entity) * 0.5f
+                support.xRot = -(PI.toFloat() / 2.0f) + model.head.xRot - kick + GunEffects.reloadPose(gunner) * 0.5f
             }
         )
     }
@@ -138,66 +141,83 @@ class GunItemRenderer private constructor() : BlockEntityWithoutLevelRenderer(
         pPackedLight: Int,
         pPackedOverlay: Int
     ) {
-        val gun = pStack.item as? GunItem
+        val gunner = holder?.takeIf { isHeld(pDisplayContext) }?.gunnerReference
+
+        drawGun(
+            pStack, gunner, pDisplayContext.firstPerson(), pPoseStack, pBuffer, pPackedLight, pPackedOverlay
+        )
+    }
+
+    /**
+     * Draws the gun with its attachments. The parts of the gun only move if it has a [gunner].
+     * */
+    fun drawGun(
+        stack: ItemStack,
+        gunner: GunnerReference?,
+        isFirstPerson: Boolean,
+        poseStack: PoseStack,
+        buffer: MultiBufferSource,
+        light: Int,
+        overlay: Int
+    ) {
+        val gun = stack.item as? GunItem
             ?: return
 
         val model = GunModels.of(gun)
 
         val charge = if (gun is ElectricGunItem) {
-            gun.getEnergy(pStack) / !gun.storeCapacity
+            gun.getEnergy(stack) / !gun.storeCapacity
         }
         else {
             0.0
         }
 
-        draw(model.body, pPoseStack, pBuffer, pPackedLight, pPackedOverlay, 1.0f)
-
-        val movingHolder = holder?.takeIf { isHeld(pDisplayContext) }
+        draw(model.body, poseStack, buffer, light, overlay, 1.0f)
 
         model.parts.forEach { part ->
-            drawPart(model, part, movingHolder, pPoseStack, pBuffer, pPackedLight, pPackedOverlay)
+            drawPart(model, part, gunner, poseStack, buffer, light, overlay)
         }
 
         model.lamps.forEachIndexed { index, lamp ->
             if (charge > index.toDouble() / model.lamps.size) {
-                draw(lamp, pPoseStack, pBuffer, LightTexture.FULL_BRIGHT, pPackedOverlay, 1.0f)
+                draw(lamp, poseStack, buffer, LightTexture.FULL_BRIGHT, overlay, 1.0f)
             }
             else {
-                draw(lamp, pPoseStack, pBuffer, pPackedLight, pPackedOverlay, UNLIT_LAMP)
+                draw(lamp, poseStack, buffer, light, overlay, UNLIT_LAMP)
             }
         }
 
-        GunAttachments.all(pStack).forEach { (slot, attachment) ->
+        GunAttachments.all(stack).forEach { (slot, attachment) ->
             val mount = model.mounts[slot]
                 ?: return@forEach
 
-            pPoseStack.pushPose()
-            pPoseStack.translate((mount.x - 8.0f) / 16.0f, (mount.y - 8.0f) / 16.0f, (mount.z - 8.0f) / 16.0f)
+            poseStack.pushPose()
+            poseStack.translate((mount.x - 8.0f) / 16.0f, (mount.y - 8.0f) / 16.0f, (mount.z - 8.0f) / 16.0f)
 
             draw(
                 GunModels.of(attachment.item as GunAttachmentItem).model,
-                pPoseStack, pBuffer, pPackedLight, pPackedOverlay, 1.0f
+                poseStack, buffer, light, overlay, 1.0f
             )
 
-            pPoseStack.popPose()
+            poseStack.popPose()
         }
 
-        if (movingHolder != null) {
-            (pBuffer as? MultiBufferSource.BufferSource)?.endBatch(Sheets.cutoutBlockSheet())
-            GunEffects.drawHeld(movingHolder, gun, model, pPoseStack, pBuffer, pDisplayContext.firstPerson())
+        if (gunner != null) {
+            (buffer as? MultiBufferSource.BufferSource)?.endBatch(Sheets.cutoutBlockSheet())
+            GunEffects.drawHeld(gunner, gun, model, poseStack, buffer, isFirstPerson)
         }
     }
 
     private fun drawPart(
         gun: GunModel,
         part: MovingGunPart,
-        shooter: LivingEntity?,
+        gunner: GunnerReference?,
         poseStack: PoseStack,
         buffer: MultiBufferSource,
         light: Int,
         overlay: Int
     ) {
-        val displacement = shooter?.let { GunEffects.findDisplacement(it, part) } ?: 0.0f
+        val displacement = gunner?.let { GunEffects.findDisplacement(it, part) } ?: 0.0f
         val travel = Vector3f(part.travel).mul(displacement / 16.0f)
         val axisX = gun.muzzle.x / 16.0f
         val axisY = gun.muzzle.y / 16.0f

@@ -6,9 +6,12 @@ import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.client.player.RemotePlayer
 import net.minecraft.client.resources.sounds.SoundInstance
+import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
+import net.minecraft.world.Difficulty
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.EntityType
+import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.entity.ai.attributes.Attributes
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
@@ -16,12 +19,14 @@ import net.minecraft.world.item.Items
 import net.minecraft.world.level.GameType
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
+import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
 import org.eln2.mc.LOG
 import org.eln2.mc.client.guns.GunChargingSound
 import org.eln2.mc.client.guns.GunClient
 import org.eln2.mc.client.guns.GunEffects
 import org.eln2.mc.client.guns.GunMenuScreen
+import org.eln2.mc.client.guns.CreatureView
 import org.eln2.mc.client.guns.GunActionSound
 import org.eln2.mc.client.guns.createSoundAtListener
 import org.eln2.mc.common.content.guns.AttachmentSlot
@@ -34,6 +39,7 @@ import org.eln2.mc.common.content.guns.GunItem
 import org.eln2.mc.common.content.guns.GunReloadRequest
 import org.eln2.mc.common.content.guns.GunTableMenu
 import org.eln2.mc.common.content.guns.GunTableScreen
+import org.eln2.mc.common.content.guns.GunTurretBlockEntity
 import org.eln2.mc.common.content.modules.Eln2Firearms
 import org.eln2.mc.common.content.modules.Eln2Ingredients
 import org.eln2.mc.common.content.modules.Eln2Tools
@@ -90,7 +96,7 @@ object GunScenes {
         stranger.setPos(player.x + 3.0, player.y, player.z)
 
         listOf(
-            GunActionSound(player, sequence),
+            GunActionSound(CreatureView(player), sequence),
             GunChargingSound(player, charging),
             createSoundAtListener(sounds.shot.sound.get(), 1.0)
         ).forEach {
@@ -100,7 +106,7 @@ object GunScenes {
         }
 
         listOf(
-            GunActionSound(stranger, sequence),
+            GunActionSound(CreatureView(stranger), sequence),
             GunChargingSound(stranger, charging)
         ).forEach {
             check(!it.isRelative && it.attenuation == SoundInstance.Attenuation.LINEAR && it.x == stranger.x) {
@@ -526,7 +532,81 @@ object GunScenes {
         )
     ) { buildFirearmRange(Eln2Firearms.SNIPER_RIFLE.get(), Eln2Firearms.HEAVY_CARTRIDGE.get()) }
 
+    private fun SceneBuilder.buildTurrets() {
+        val guns = listOf(
+            Eln2Firearms.AUTOMATIC_RIFLE.get() to Setup.Suppressor,
+            Eln2Firearms.SNIPER_RIFLE.get() to Setup.ScopeAndLaser,
+            Eln2Tools.COILGUN.get() to Setup.ScopeAndLight,
+            Eln2Tools.RAILGUN.get() to Setup.Laser
+        )
+
+        floor(13, 50)
+        level.dayTime = 13400L
+
+        for (x in 0..12) {
+            for (y in 0..5) {
+                level.setBlockAndUpdate(position(x, y, 0), Blocks.STONE_BRICKS.defaultBlockState())
+            }
+        }
+
+        guns.forEachIndexed { index, (gun, attachments) ->
+            val turret = position(1 + 3 * index, 0, 30)
+
+            level.setBlockAndUpdate(turret, Eln2Firearms.GUN_TURRET.block.get().defaultBlockState())
+            setup = attachments
+            (level.getBlockEntity(turret) as GunTurretBlockEntity).exchangeGun(createGun(gun))
+        }
+    }
+
+    private fun placeTurretTargets(minecraft: Minecraft) {
+        val server = checkNotNull(minecraft.singleplayerServer)
+
+        server.execute {
+            val level = server.playerList.players.first().serverLevel()
+
+            server.setDifficulty(Difficulty.NORMAL, true)
+
+            level.getEntitiesOfClass(ArmorStand::class.java, AABB(BlockPos.ZERO).inflate(1000.0)).forEach { stand ->
+                val husk = checkNotNull(EntityType.HUSK.create(level))
+
+                husk.isNoAi = true
+                husk.getAttribute(Attributes.MAX_HEALTH)?.baseValue = 1000.0
+                husk.health = 1000.0f
+                husk.moveTo(stand.x, stand.y, stand.z, 0.0f, 0.0f)
+                level.addFreshEntity(husk)
+                stand.discard()
+            }
+        }
+    }
+
+    private val TURRETS = Scene(
+        "turrets",
+        listOf(
+            Shot("waiting", Vec3(-1.5, 2.6, 35.5), Vec3(5.0, 1.0, 29.0), 60) { it.options.hideGui = true },
+            Shot("rifle", Vec3(3.2, 1.9, 28.4), Vec3(1.5, 1.0, 30.5), 40),
+            Shot("railgun", Vec3(12.4, 1.9, 32.6), Vec3(10.5, 1.0, 30.5), 40),
+            Shot("aiming", Vec3(-1.5, 2.6, 35.5), Vec3(5.0, 1.0, 26.0), 14, ::placeTurretTargets),
+            Shot("shooting", Vec3(-1.5, 2.6, 35.5), Vec3(5.0, 1.0, 26.0), 6),
+            Shot("shooting_later", Vec3(-1.5, 2.6, 35.5), Vec3(5.0, 1.0, 26.0), 7),
+            Shot("behind", Vec3(10.5, 2.9, 34.2), Vec3(10.0, 1.4, 26.0), 9),
+            Shot("front", Vec3(6.0, 2.2, 24.0), Vec3(5.6, 1.1, 30.5), 11)
+        )
+    ) {
+        buildTurrets()
+
+        for (x in listOf(2, 7, 11)) {
+            val stand = checkNotNull(EntityType.ARMOR_STAND.create(level))
+            val position = position(x, 0, 10)
+
+            stand.moveTo(position.x + 0.5, position.y.toDouble(), position.z + 0.5, 0.0f, 0.0f)
+            level.addFreshEntity(stand)
+        }
+
+        return@Scene { }
+    }
+
     val ALL = listOf(
-        COILGUN, COILGUN_CLICKS, RAILGUN, LASER, TEST_TARGET, TEST_TARGET_PLATES, AUTOMATIC_RIFLE, SNIPER_RIFLE
+        COILGUN, COILGUN_CLICKS, RAILGUN, LASER, TEST_TARGET, TEST_TARGET_PLATES, AUTOMATIC_RIFLE, SNIPER_RIFLE,
+        TURRETS
     )
 }

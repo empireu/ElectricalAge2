@@ -157,8 +157,10 @@ class FirearmItem(options: GunOptions, val firearm: FirearmOptions) : GunItem(op
         return cartridge
     }
 
+    override fun findFreeAmmunition(stack: ItemStack) = findLoadedCartridge(stack) ?: firearm.defaultCartridge.get()
+
     override fun findAmmunitionName(stack: ItemStack): Component =
-        (findLoadedCartridge(stack) ?: firearm.defaultCartridge.get()).description
+        findFreeAmmunition(stack).description
 
     override fun describeSupply(player: Player, stack: ItemStack): Component = Component.translatable(
         "gui.$MODID.gun_menu.status",

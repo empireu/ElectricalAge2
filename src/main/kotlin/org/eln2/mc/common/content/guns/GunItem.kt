@@ -117,6 +117,11 @@ abstract class GunItem(val options: GunOptions) : Item(Properties().stacksTo(1))
      * */
     protected abstract fun takeAmmunition(player: ServerPlayer, stack: ItemStack, isFree: Boolean): Item
 
+    /**
+     * Finds the ammunition that the gun shoots next when nobody has to pay for it.
+     * */
+    protected abstract fun findFreeAmmunition(stack: ItemStack): Item
+
     protected abstract fun findAmmunitionName(stack: ItemStack): Component
 
     protected abstract fun describeShots(stack: ItemStack): Component
@@ -146,8 +151,7 @@ abstract class GunItem(val options: GunOptions) : Item(Properties().stacksTo(1))
             return readiness
         }
 
-        val ammunition = takeAmmunition(player, stack, player.abilities.instabuild)
-        val shot = GunShot(this, ammunition, GunAttachments.hasSuppressor(stack))
+        val shot = createShot(stack, takeAmmunition(player, stack, player.abilities.instabuild))
         val tracker = GunShooters.trackerOf(player)
         val spread = tracker.accuracy.spread(accuracyOptions(stack), pulse)
 
@@ -157,6 +161,11 @@ abstract class GunItem(val options: GunOptions) : Item(Properties().stacksTo(1))
 
         return ShotResult.Fired
     }
+
+    fun createFreeShot(stack: ItemStack) = createShot(stack, findFreeAmmunition(stack))
+
+    private fun createShot(stack: ItemStack, ammunition: Item) =
+        GunShot(this, ammunition, GunAttachments.hasSuppressor(stack))
 
     /**
      * The pause between automatic shots is too short for the cooldown of items, which is also drawn on the item.

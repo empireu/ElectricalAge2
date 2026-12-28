@@ -1,6 +1,7 @@
 package org.eln2.mc.gametest
 
 import io.netty.buffer.Unpooled
+import net.minecraft.core.BlockPos
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.network.FriendlyByteBuf
@@ -27,6 +28,7 @@ import org.eln2.mc.common.content.guns.GunProjectiles
 import org.eln2.mc.common.content.guns.GunShooters
 import org.eln2.mc.common.content.guns.GunShot
 import org.eln2.mc.common.content.guns.GunShotMessage
+import org.eln2.mc.common.content.guns.GunnerReference
 import org.eln2.mc.common.content.guns.ShotResult
 import org.eln2.mc.common.content.modules.Eln2Firearms
 import org.eln2.mc.common.content.modules.Eln2Tools
@@ -293,13 +295,15 @@ object FirearmGameTests {
     @GameTest(template = ARENA)
     @JvmStatic
     fun shotMessageKeepsItsCartridge(helper: GameTestHelper) {
-        val message = GunShotMessage(3, 7, GunShot(RIFLE, SUBSONIC, true), Vec3.ZERO, NORTH)
+        val gunner = GunnerReference.Mount(BlockPos(1, 2, 3))
+        val message = GunShotMessage(gunner, 7, GunShot(RIFLE, SUBSONIC, true), Vec3.ZERO, NORTH)
         val buffer = FriendlyByteBuf(Unpooled.buffer())
 
         GunShotMessage.encode(message, buffer)
 
         val decoded = GunShotMessage.decode(buffer)
 
+        checkThat(decoded.gunner == message.gunner) { "The gunner became ${decoded.gunner}" }
         checkThat(decoded.shot == message.shot && decoded.velocity == NORTH) { "The message became ${decoded.shot}" }
         checkThat(decoded.shot.ballistics === SUBSONIC.ballistics) { "The bullet has other ballistics" }
 

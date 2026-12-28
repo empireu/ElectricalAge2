@@ -1,5 +1,6 @@
 package org.eln2.mc.common.content.guns
 
+import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.util.Mth
@@ -9,6 +10,7 @@ import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.Vec3
 import net.minecraftforge.network.NetworkEvent
 import org.eln2.mc.client.guns.GunEffects
+import org.eln2.mc.client.guns.GunMounts
 import java.util.function.Supplier
 
 private fun FriendlyByteBuf.writeGun(gun: GunItem) {
@@ -110,32 +112,32 @@ object GunReloadRequest {
         }
 }
 
-class GunReloadMessage(val shooterId: Int, val gun: GunItem, val isStarted: Boolean) {
+class GunReloadMessage(val gunner: GunnerReference, val gun: GunItem, val isStarted: Boolean) {
     companion object {
         fun encode(message: GunReloadMessage, buffer: FriendlyByteBuf) {
-            buffer.writeVarInt(message.shooterId)
+            buffer.writeGunner(message.gunner)
             buffer.writeGun(message.gun)
             buffer.writeBoolean(message.isStarted)
         }
 
         fun decode(buffer: FriendlyByteBuf) =
-            GunReloadMessage(buffer.readVarInt(), buffer.readGun(), buffer.readBoolean())
+            GunReloadMessage(buffer.readGunner(), buffer.readGun(), buffer.readBoolean())
 
         fun handle(message: GunReloadMessage, supplier: Supplier<NetworkEvent.Context>) =
             supplier.handleOnMainThread { GunEffects.onReload(message) }
     }
 }
 
-class GunSequenceMessage(val shooterId: Int, val gun: GunItem, val isStarted: Boolean) {
+class GunSequenceMessage(val gunner: GunnerReference, val gun: GunItem, val isStarted: Boolean) {
     companion object {
         fun encode(message: GunSequenceMessage, buffer: FriendlyByteBuf) {
-            buffer.writeVarInt(message.shooterId)
+            buffer.writeGunner(message.gunner)
             buffer.writeGun(message.gun)
             buffer.writeBoolean(message.isStarted)
         }
 
         fun decode(buffer: FriendlyByteBuf) =
-            GunSequenceMessage(buffer.readVarInt(), buffer.readGun(), buffer.readBoolean())
+            GunSequenceMessage(buffer.readGunner(), buffer.readGun(), buffer.readBoolean())
 
         fun handle(message: GunSequenceMessage, supplier: Supplier<NetworkEvent.Context>) =
             supplier.handleOnMainThread { GunEffects.onSequence(message) }
@@ -143,7 +145,7 @@ class GunSequenceMessage(val shooterId: Int, val gun: GunItem, val isStarted: Bo
 }
 
 class GunShotMessage(
-    val shooterId: Int,
+    val gunner: GunnerReference,
     val projectileId: Int,
     val shot: GunShot,
     val start: Vec3,
@@ -151,7 +153,7 @@ class GunShotMessage(
 ) {
     companion object {
         fun encode(message: GunShotMessage, buffer: FriendlyByteBuf) {
-            buffer.writeVarInt(message.shooterId)
+            buffer.writeGunner(message.gunner)
             buffer.writeVarInt(message.projectileId)
             buffer.writeShot(message.shot)
             buffer.writeVector(message.start)
@@ -159,11 +161,30 @@ class GunShotMessage(
         }
 
         fun decode(buffer: FriendlyByteBuf) = GunShotMessage(
-            buffer.readVarInt(), buffer.readVarInt(), buffer.readShot(), buffer.readVector(), buffer.readVector()
+            buffer.readGunner(), buffer.readVarInt(), buffer.readShot(), buffer.readVector(), buffer.readVector()
         )
 
         fun handle(message: GunShotMessage, supplier: Supplier<NetworkEvent.Context>) =
             supplier.handleOnMainThread { GunEffects.onShot(message) }
+    }
+}
+
+/**
+ * Turns the gun of a mount.
+ * */
+class GunAimMessage(val position: BlockPos, val yaw: Float, val pitch: Float) {
+    companion object {
+        fun encode(message: GunAimMessage, buffer: FriendlyByteBuf) {
+            buffer.writeBlockPos(message.position)
+            buffer.writeFloat(message.yaw)
+            buffer.writeFloat(message.pitch)
+        }
+
+        fun decode(buffer: FriendlyByteBuf) =
+            GunAimMessage(buffer.readBlockPos(), buffer.readFloat(), buffer.readFloat())
+
+        fun handle(message: GunAimMessage, supplier: Supplier<NetworkEvent.Context>) =
+            supplier.handleOnMainThread { GunMounts.onAim(message) }
     }
 }
 

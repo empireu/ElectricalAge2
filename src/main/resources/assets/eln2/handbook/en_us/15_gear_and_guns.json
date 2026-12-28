@@ -293,6 +293,7 @@
         "automatic_rifle",
         "sniper_rifle",
         "suppressor",
+        "gun_turret",
         "rifle_cartridge",
         "subsonic_rifle_cartridge",
         "armor_piercing_rifle_cartridge",
@@ -396,6 +397,18 @@
             "cartridge_case",
             "smokeless_powder"
           ]
+        },
+        {
+          "type": "subheading",
+          "text": "Turret"
+        },
+        {
+          "type": "paragraph",
+          "text": "The **gun turret** exists only in creative mode. Use it with any gun to mount the gun. It then shoots hostile mobs up to {gun_turret.range} away, without ammunition or energy. Lasers, lights and suppressors work on it too, and a rifle keeps shooting the cartridges that it was loaded with."
+        },
+        {
+          "type": "items",
+          "items": ["gun_turret"]
         },
         {
           "type": "related",

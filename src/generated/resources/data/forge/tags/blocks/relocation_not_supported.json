@@ -3,6 +3,7 @@
     "eln2:multipart",
     "eln2:big_block_delegate",
     "eln2:ballistic_test_target",
+    "eln2:gun_turret",
     "eln2:thermal_conduit_block",
     "eln2:thermal_radiator_block",
     "eln2:centrifugal_pump",

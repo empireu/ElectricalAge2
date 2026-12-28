@@ -58,6 +58,8 @@ class ElectricGunItem(options: GunOptions, val electric: ElectricGunOptions) : G
         return ammunition
     }
 
+    override fun findFreeAmmunition(stack: ItemStack) = electric.ammunition.get()
+
     override fun findAmmunitionName(stack: ItemStack): Component = electric.ammunition.get().description
 
     override fun describeSupply(player: Player, stack: ItemStack): Component = Component.translatable(

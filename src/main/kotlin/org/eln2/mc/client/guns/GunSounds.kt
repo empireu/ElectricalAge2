@@ -3,41 +3,42 @@ package org.eln2.mc.client.guns
 import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.client.player.AbstractClientPlayer
-import net.minecraft.client.player.LocalPlayer
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance
 import net.minecraft.client.resources.sounds.SimpleSoundInstance
 import net.minecraft.client.resources.sounds.SoundInstance
 import net.minecraft.sounds.SoundEvent
 import net.minecraft.sounds.SoundSource
 import net.minecraft.util.Mth
-import net.minecraft.world.entity.LivingEntity
 import org.eln2.mc.ClientOnly
 import org.eln2.mc.common.content.guns.ElectricGunItem
 import org.eln2.mc.common.content.guns.GunItem
+import org.eln2.mc.common.content.guns.gunnerReference
 import java.util.UUID
 
 /**
- * Follows the gun of the [shooter]. The gun of the local player is heard without a direction.
+ * Follows the gun of the [gunner]. The gun of the local player is heard without a direction.
  * */
 @ClientOnly
-abstract class HeldGunSound(protected val shooter: LivingEntity, event: SoundEvent) :
+abstract class HeldGunSound(protected val gunner: GunnerView, event: SoundEvent) :
     AbstractTickableSoundInstance(event, SoundSource.PLAYERS, SoundInstance.createUnseededRandom())
 {
     init {
-        if (shooter is LocalPlayer) {
+        if (gunner.isLocalPlayer) {
             relative = true
             attenuation = SoundInstance.Attenuation.NONE
         }
     }
 
-    protected fun follow(height: Double) {
+    protected fun follow() {
         if (relative) {
             return
         }
 
-        x = shooter.x
-        y = shooter.y + height
-        z = shooter.z
+        val position = gunner.eyePosition(1.0f)
+
+        x = position.x
+        y = position.y
+        z = position.z
     }
 }
 
@@ -48,24 +49,24 @@ fun createSoundAtListener(event: SoundEvent, pitch: Double) = SimpleSoundInstanc
 )
 
 @ClientOnly
-class GunActionSound(shooter: LivingEntity, event: SoundEvent) : HeldGunSound(shooter, event) {
+class GunActionSound(gunner: GunnerView, event: SoundEvent) : HeldGunSound(gunner, event) {
     init {
         volume = 1.6f
-        follow(shooter.eyeHeight.toDouble())
+        follow()
     }
 
     override fun tick() {
-        if (shooter.isRemoved) {
+        if (gunner.isGone) {
             stop()
             return
         }
 
-        follow(shooter.eyeHeight.toDouble())
+        follow()
     }
 }
 
 @ClientOnly
-class GunChargingSound(player: AbstractClientPlayer, event: SoundEvent) : HeldGunSound(player, event) {
+class GunChargingSound(player: AbstractClientPlayer, event: SoundEvent) : HeldGunSound(CreatureView(player), event) {
     var charge = 0.0
 
     private var target = 0.0f
@@ -87,14 +88,14 @@ class GunChargingSound(player: AbstractClientPlayer, event: SoundEvent) : HeldGu
     }
 
     private fun update() {
-        follow(HEIGHT)
+        follow()
         pitch = (0.75 + 0.55 * charge).toFloat()
     }
 
     override fun tick() {
         volume = Mth.approach(volume, target, FADE_STEP)
 
-        if (shooter.isRemoved || (volume <= 0.0f && target <= 0.0f)) {
+        if (gunner.isGone || (volume <= 0.0f && target <= 0.0f)) {
             stop()
             return
         }
@@ -103,7 +104,6 @@ class GunChargingSound(player: AbstractClientPlayer, event: SoundEvent) : HeldGu
     }
 
     companion object {
-        private const val HEIGHT = 1.0
         private const val FULL_VOLUME = 0.55f
         private const val FADE_STEP = 0.11f
     }
@@ -154,8 +154,9 @@ object GunChargingSounds {
         }
     }
 
-    private fun isDischarging(player: AbstractClientPlayer, gun: GunItem) = GunEffects.isSequenceRunning(player) ||
-        gun.options.sequenceTicks > 0 && player.cooldowns.isOnCooldown(gun)
+    private fun isDischarging(player: AbstractClientPlayer, gun: GunItem) =
+        GunEffects.isSequenceRunning(player.gunnerReference) ||
+            gun.options.sequenceTicks > 0 && player.cooldowns.isOnCooldown(gun)
 
     private fun update(player: AbstractClientPlayer, state: Charging, energy: Double) {
         if (energy > state.energy) {

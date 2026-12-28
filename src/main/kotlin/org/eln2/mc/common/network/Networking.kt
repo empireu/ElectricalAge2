@@ -15,6 +15,7 @@ import org.eln2.mc.common.content.FlashlightPowerMessage
 import org.eln2.mc.common.content.ScrewdriverItem
 import org.eln2.mc.common.content.battery.BatteryControllerSettingsMessage
 import org.eln2.mc.common.content.battery.BatteryControllerUpdateMessage
+import org.eln2.mc.common.content.guns.GunAimMessage
 import org.eln2.mc.common.content.guns.GunImpactMessage
 import org.eln2.mc.common.content.guns.GunReloadMessage
 import org.eln2.mc.common.content.guns.GunReloadRequest
@@ -213,6 +214,15 @@ object Networking {
             GunSequenceMessage::encode,
             GunSequenceMessage::decode,
             GunSequenceMessage::handle,
+            Optional.of(NetworkDirection.PLAY_TO_CLIENT)
+        )
+
+        channel.registerMessage(
+            id(),
+            GunAimMessage::class.java,
+            GunAimMessage::encode,
+            GunAimMessage::decode,
+            GunAimMessage::handle,
             Optional.of(NetworkDirection.PLAY_TO_CLIENT)
         )
 
