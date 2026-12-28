@@ -1,0 +1,34 @@
+{
+	"credit": "Made with modelstudio",
+	"texture_size": [256, 256],
+	"textures": {"0": "eln2:block/flow_control/flow_control", "particle": "eln2:block/flow_control/flow_control"},
+	"elements": [
+		{
+			"name": "controller_needle_pointer",
+			"from": [4.34, 13.42, 6.1],
+			"to": [4.66, 13.6, 8.5],
+			"faces": {
+				"north": {"uv": [12.25, 6.625, 12.3125, 6.6875], "texture": "#0"},
+				"south": {"uv": [12.3125, 6.625, 12.375, 6.6875], "texture": "#0"},
+				"west": {"uv": [12.375, 6.625, 13.0, 6.6875], "texture": "#0"},
+				"east": {"uv": [13.0, 6.625, 13.625, 6.6875], "texture": "#0"},
+				"up": {"uv": [15.5, 8.375, 15.5625, 9.0], "texture": "#0"},
+				"down": {"uv": [15.5625, 8.375, 15.625, 9.0], "texture": "#0"}
+			}
+		},
+		{
+			"name": "controller_needle_hub",
+			"from": [4.1, 13.3, 7.6],
+			"to": [4.9, 13.72, 8.4],
+			"faces": {
+				"north": {"uv": [15.6875, 2.0625, 15.875, 2.1875], "texture": "#0"},
+				"south": {"uv": [14.75, 7.625, 14.9375, 7.75], "texture": "#0"},
+				"west": {"uv": [14.9375, 7.625, 15.125, 7.75], "texture": "#0"},
+				"east": {"uv": [15.125, 7.625, 15.3125, 7.75], "texture": "#0"},
+				"up": {"uv": [15.3125, 7.625, 15.5, 7.8125], "texture": "#0"},
+				"down": {"uv": [15.5, 7.625, 15.6875, 7.8125], "texture": "#0"}
+			}
+		}
+	],
+	"display": {"thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "thirdperson_lefthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.4, 0.4, 0.4]}, "firstperson_lefthand": {"rotation": [0, 225, 0], "scale": [0.4, 0.4, 0.4]}, "ground": {"translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]}, "gui": {"rotation": [30, 225, 0], "scale": [0.625, 0.625, 0.625]}, "fixed": {"scale": [0.5, 0.5, 0.5]}}
+}

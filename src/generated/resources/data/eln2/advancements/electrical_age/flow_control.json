@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/controller",
+  "criteria": {
+    "has_flow_controller": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:flow_controller"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.flow_control.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:flow_controller"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.flow_control.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_flow_controller"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

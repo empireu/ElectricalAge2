@@ -546,6 +546,16 @@ object FlwModels {
     val STIRRED_REACTOR_IMPELLER = partialBlock("stirred_reactor/impeller")
     val STIRRED_REACTOR_CHARGE = partialBlock("stirred_reactor/charge")
 
+    val SIGNAL_VALVE_BODY = partialBlock("signal_valve/body")
+    val SIGNAL_VALVE_STEM = partialBlock("signal_valve/stem")
+
+    val FLOW_METER_BODY = partialBlock("flow_meter/body")
+    val FLOW_METER_NEEDLE = partialBlock("flow_meter/needle")
+
+    val FLOW_CONTROLLER_BODY = partialBlock("flow_controller/body")
+    val FLOW_CONTROLLER_NEEDLE = partialBlock("flow_controller/needle")
+    val FLOW_CONTROLLER_STEM = partialBlock("flow_controller/stem")
+
     val GAS_WELLHEAD_BODY = partialBlock("gas_wellhead/body")
     val GAS_WELLHEAD_SHAFT = partialBlock("gas_wellhead/shaft")
     val GAS_WELLHEAD_TABLE = partialBlock("gas_wellhead/table")

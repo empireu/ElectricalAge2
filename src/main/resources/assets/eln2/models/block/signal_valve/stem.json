@@ -1,0 +1,33 @@
+{
+	"credit": "Made with modelstudio",
+	"texture_size": [256, 256],
+	"textures": {"0": "eln2:block/flow_control/flow_control", "particle": "eln2:block/flow_control/flow_control"},
+	"elements": [
+		{
+			"name": "valve_stem_rod",
+			"from": [7.5, 11.6, 7.5],
+			"to": [8.5, 13.95, 8.5],
+			"faces": {
+				"north": {"uv": [5.625, 6.0, 5.875, 6.5625], "texture": "#0"},
+				"south": {"uv": [5.875, 6.0, 6.125, 6.5625], "texture": "#0"},
+				"west": {"uv": [6.125, 6.0, 6.375, 6.5625], "texture": "#0"},
+				"east": {"uv": [6.375, 6.0, 6.625, 6.5625], "texture": "#0"},
+				"down": {"uv": [10.0625, 2.0625, 10.3125, 2.3125], "texture": "#0"}
+			}
+		},
+		{
+			"name": "valve_stem_cap",
+			"from": [7.1, 13.92, 7.1],
+			"to": [8.9, 14.4, 8.9],
+			"faces": {
+				"north": {"uv": [10.3125, 2.0625, 10.75, 2.1875], "texture": "#0"},
+				"south": {"uv": [10.75, 2.0625, 11.1875, 2.1875], "texture": "#0"},
+				"west": {"uv": [11.1875, 2.0625, 11.625, 2.1875], "texture": "#0"},
+				"east": {"uv": [11.625, 2.0625, 12.0625, 2.1875], "texture": "#0"},
+				"up": {"uv": [10.75, 4.4375, 11.1875, 4.875], "texture": "#0"},
+				"down": {"uv": [11.1875, 4.4375, 11.625, 4.875], "texture": "#0"}
+			}
+		}
+	],
+	"display": {"thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "thirdperson_lefthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.4, 0.4, 0.4]}, "firstperson_lefthand": {"rotation": [0, 225, 0], "scale": [0.4, 0.4, 0.4]}, "ground": {"translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]}, "gui": {"rotation": [30, 225, 0], "scale": [0.625, 0.625, 0.625]}, "fixed": {"scale": [0.5, 0.5, 0.5]}}
+}

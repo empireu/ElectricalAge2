@@ -56,7 +56,76 @@
         },
         {
           "type": "related",
-          "pages": ["centrifugal_pump", "distillation_modules", "steam_overview"]
+          "pages": ["flow_control", "centrifugal_pump", "distillation_modules", "steam_overview"]
+        }
+      ]
+    },
+    {
+      "id": "flow_control",
+      "title": "Flow Control",
+      "summary": "A valve, a meter and a controller that go between two pipes. Signals connect them to the rest of your plant.",
+      "icon": "flow_controller",
+      "items": ["signal_valve", "flow_meter", "flow_controller"],
+      "keywords": ["valve", "flow", "meter", "controller", "mass", "coriolis", "limit", "signal", "threshold"],
+      "blocks": [
+        {
+          "type": "model",
+          "id": "flow_controller",
+          "caption": "A flow controller. The arrow shows where the fluid goes."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "A **signal valve** is a relay for fluids. It is open while the signal is above the threshold. Use it with an empty hand, and it opens below the threshold instead.",
+            "A **flow meter** lets everything through and gives a signal for the flow.",
+            "A **flow controller** is both in one. It lets through the flow that you ask for, and not more."
+          ]
+        },
+        {
+          "type": "ports",
+          "machine": "flow_controller",
+          "title": "Flow controller",
+          "ports": [
+            { "sides": ["left"], "kind": "fluid", "text": "Fluid goes in" },
+            { "sides": ["right"], "kind": "fluid", "text": "Fluid comes out" },
+            { "sides": ["front"], "kind": "signal", "text": "Wanted flow" },
+            { "sides": ["back"], "kind": "signal", "text": "Measured flow" }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The other two look the same, but both of their signal sides do the same job. The valve takes its signal there, and the meter gives one."
+        },
+        {
+          "type": "steps",
+          "title": "Set the scale",
+          "items": [
+            "Point at the meter or the controller with a [Screwdriver](hand_tools), sneak and scroll. This sets the flow that belongs to `100 V`.",
+            "Half of that flow is `50 V`, both for the wanted and for the measured flow.",
+            "Without a signal cable, the controller holds the full flow of its scale."
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "Flow is measured in kg/s",
+          "text": "One pipe connection moves 20 mB of water or 2000 mB of steam per second. Both are 20 kg/s, so the same scale works for liquids and gases. Look at the device to see the flow in mB/s."
+        },
+        {
+          "type": "subheading",
+          "text": "What to build with them"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Feed a reactor in the right proportion, with one controller for each fluid.",
+            "Close a fuel line when a [pyrometer](sensors_and_probes) sees too much heat, with an inverted valve.",
+            "Open a line to a flare stack when a level sensor says that a tank is full."
+          ]
+        },
+        {
+          "type": "related",
+          "pages": ["pipes_and_tanks", "sensors_and_probes", "controllers_and_math"]
         }
       ]
     },

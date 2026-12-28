@@ -238,6 +238,7 @@ object ContentManager {
         Eln2Signal.initialize()
         Eln2Grid.initialize()
         Eln2ForgeFluids.initialize()
+        Eln2FlowControl.initialize()
         Eln2Ores.initialize()
         Eln2SulfurSprings.initialize()
         Eln2Petroleum.initialize()

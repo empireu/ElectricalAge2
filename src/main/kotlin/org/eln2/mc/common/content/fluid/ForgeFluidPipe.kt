@@ -88,6 +88,11 @@ private const val PUMP_RATE = 1
 private const val PUMP_PROBE_AMOUNT = 100
 
 /**
+ * The time in ticks after which a network gives up fluid that no destination accepts.
+ * */
+private const val REMAINDER_LIFETIME = 200
+
+/**
  * Scales [PUMP_RATE] by the fluid's [org.eln2.mc.common.fluids.foundation.PhysicalFluid.gasExpansionFactor], so that gases transfer at an equal liquid-equivalent mass rate to liquids.
  * Falls back to [PUMP_RATE] for non-physical (non-thermal) fluids.
  * */
@@ -600,7 +605,7 @@ class FluidPipeNetwork(val repository: FluidPipeNetworkManager.Repository, val l
      * @param sourceSide The side of [sourcePipe] [resource] came from (used to prevent inserting the resource back).
      * */
     fun fillDiscrete(sourcePipe: FluidPipeBlockEntity, sourceSide: Direction, resource: FluidStack, action: IFluidHandler.FluidAction) : Int {
-        if(resource.isEmpty) {
+        if(resource.isEmpty || remainders.isNotEmpty()) {
             return 0
         }
 
@@ -643,9 +648,7 @@ class FluidPipeNetwork(val repository: FluidPipeNetworkManager.Repository, val l
                 IFluidHandler.FluidAction.EXECUTE
             )
 
-            if(!filled.approxEq(quantizedSimulation.amount.toDouble(), FractionalFluidStack.EPSILON)) {
-                LOG.error(DEBUGGER_BREAK("Did not fill expected amount: $filled, ${quantizedSimulation.amount}"))
-            }
+            keepRemainder(sourcePipe, sourceSide, quantizedSimulation.fractional(), OptionalDouble.EMPTY, filled)
         }
 
         return quantizedSimulation.amount
@@ -654,6 +657,60 @@ class FluidPipeNetwork(val repository: FluidPipeNetworkManager.Repository, val l
     private var fillFractionalSimulationTable = Object2DoubleOpenHashMap<IFluidHandler>().also {
         it.defaultReturnValue(0.0)
     }
+
+    private class Remainder(
+        val sourcePipe: FluidPipeBlockEntity,
+        val sourceSide: Direction,
+        val content: FractionalFluidStack,
+        val temperature: OptionalDouble
+    ) {
+        var age = 0
+    }
+
+    private val remainders = ArrayList<Remainder>()
+
+    /**
+     * Holds on to the fluid that left its source, but that the destinations did not accept after all.
+     * This happens when several destinations lead to the same tank and there is not enough room for all of them.
+     * */
+    private fun keepRemainder(
+        sourcePipe: FluidPipeBlockEntity,
+        sourceSide: Direction,
+        resource: FractionalFluidStack,
+        temperature: OptionalDouble,
+        filled: Double
+    ) {
+        val rest = resource.copyWithAmount(resource.amount - filled)
+
+        if (rest.isNotEmpty) {
+            remainders.add(Remainder(sourcePipe, sourceSide, rest, temperature))
+        }
+    }
+
+    /**
+     * Tries to deliver the [remainders].
+     * They are given up after [REMAINDER_LIFETIME], so that they can't block another fluid.
+     * */
+    private fun deliverRemainders() {
+        remainders.removeIf {
+            if (it.age++ > REMAINDER_LIFETIME || !pipes.contains(it.sourcePipe)) {
+                true
+            }
+            else {
+                it.content.amount -= fillFused(
+                    it.sourcePipe,
+                    it.sourceSide,
+                    it.content,
+                    it.temperature,
+                    IFluidHandler.FluidAction.EXECUTE
+                )
+
+                it.content.isEmpty
+            }
+        }
+    }
+
+    private var isTransferring = false
 
     /**
      * Called to move fluid from an endpoint to the rest of the endpoints.
@@ -687,6 +744,13 @@ class FluidPipeNetwork(val repository: FluidPipeNetworkManager.Repository, val l
         if (endpointList.isEmpty()) {
             return 0.0
         }
+
+        // Machines that pass fluid on can lead back into this network.
+        if (isTransferring) {
+            return 0.0
+        }
+
+        isTransferring = true
 
         try {
             val quantizedResource = resource.quantized()
@@ -769,7 +833,7 @@ class FluidPipeNetwork(val repository: FluidPipeNetworkManager.Repository, val l
 
                 if (transfer >= FractionalFluidStack.EPSILON) {
                     if (action == IFluidHandler.FluidAction.EXECUTE) {
-                        if (handler is IFractionalFluidHandler) {
+                        transfer = if (handler is IFractionalFluidHandler) {
                             if(handler is IThermalFluidHandler) {
                                 handler.fillThermal(resource.copyWithAmount(transfer), resourceTemperature, IFluidHandler.FluidAction.EXECUTE)
                             }
@@ -778,7 +842,10 @@ class FluidPipeNetwork(val repository: FluidPipeNetworkManager.Repository, val l
                             }
                         }
                         else {
-                            handler.fill(FluidStack(resource.fluid, transfer.toInt()), IFluidHandler.FluidAction.EXECUTE)
+                            handler.fill(
+                                FluidStack(resource.fluid, transfer.toInt()),
+                                IFluidHandler.FluidAction.EXECUTE
+                            ).toDouble()
                         }
                     }
 
@@ -797,6 +864,7 @@ class FluidPipeNetwork(val repository: FluidPipeNetworkManager.Repository, val l
         }
         finally {
             fillFractionalSimulationTable.clear()
+            isTransferring = false
         }
     }
 
@@ -813,6 +881,10 @@ class FluidPipeNetwork(val repository: FluidPipeNetworkManager.Repository, val l
      * */
     private fun executePump(pipe: FluidPipeBlockEntity, endpoints: ArrayList<Endpoint>) {
         for (sourceEndpoint in endpoints) {
+            if (remainders.isNotEmpty()) {
+                return
+            }
+
             val fluidSource = sourceEndpoint.capability
             val sourceSide = sourceEndpoint.pipeSide
 
@@ -913,10 +985,7 @@ class FluidPipeNetwork(val repository: FluidPipeNetworkManager.Repository, val l
                     IFluidHandler.FluidAction.EXECUTE
                 )
 
-                if(!filled.approxEq(drain.amount, FractionalFluidStack.EPSILON)) {
-                    // Can't really get much information in the logs, it concerns the entire network
-                    LOG.error(DEBUGGER_BREAK("Fused fill did not match drained amount (from $fluidSource): ${drain.amount}, $filled"))
-                }
+                keepRemainder(pipe, sourceSide, drain, drainTemperature, filled)
             }
             /**
              * Non-thermal source (thermal handlers are, by definition, fractional):
@@ -983,6 +1052,8 @@ class FluidPipeNetwork(val repository: FluidPipeNetworkManager.Repository, val l
      * Applies all automatic fluid transport, created by the pump module.
      * */
     fun update() {
+        deliverRemainders()
+
         /**
          * I'm cloning the collections because it actually doesn't work without.
          * I think me filling the mekanism tank causes a block update which triggers an endpoint re-compute on my end, which caues the error.

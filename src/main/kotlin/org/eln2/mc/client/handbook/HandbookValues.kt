@@ -335,7 +335,7 @@ object HandbookValues {
         },
         "acheson_furnace.power" to { short(Eln2Chemistry.ACHESON_FURNACE_OPTIONS.heater.load.ratedPower) },
         "acheson_furnace.power_at_240" to {
-            short(powerAt(Eln2Chemistry.ACHESON_FURNACE_OPTIONS.heater.load, Quantity(240.0, VOLT)))
+            short(rounded(powerAt(Eln2Chemistry.ACHESON_FURNACE_OPTIONS.heater.load, Quantity(240.0, VOLT)), 1000.0))
         },
         "acheson_furnace.max_voltage" to {
             short(Eln2Chemistry.ACHESON_FURNACE_OPTIONS.heater.load.breakdownPotential)
@@ -359,7 +359,9 @@ object HandbookValues {
         },
         "vacuum_arc_furnace.power" to { short(Eln2Metallurgy.VACUUM_ARC_FURNACE_OPTIONS.heater.load.ratedPower) },
         "vacuum_arc_furnace.power_at_240" to {
-            short(powerAt(Eln2Metallurgy.VACUUM_ARC_FURNACE_OPTIONS.heater.load, Quantity(240.0, VOLT)))
+            val load = Eln2Metallurgy.VACUUM_ARC_FURNACE_OPTIONS.heater.load
+
+            short(rounded(powerAt(load, Quantity(240.0, VOLT)), 1000.0))
         },
         "vacuum_arc_furnace.max_voltage" to {
             short(Eln2Metallurgy.VACUUM_ARC_FURNACE_OPTIONS.heater.load.breakdownPotential)

@@ -180,7 +180,9 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
 
         val circuit = obtain("circuit", filament, item("primitive_circuit"))
 
-        obtain("controller", circuit, item("signal_pid"))
+        val controller = obtain("controller", circuit, item("signal_pid"))
+
+        obtain("flow_control", controller, item("flow_controller"))
 
         val thyratron = obtain("thyratron", circuit, item("thyratron"))
 

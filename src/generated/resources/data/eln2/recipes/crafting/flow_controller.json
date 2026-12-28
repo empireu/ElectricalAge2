@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "eln2:flow_meter"
+    },
+    {
+      "item": "eln2:signal_valve"
+    },
+    {
+      "item": "eln2:signal_pid"
+    }
+  ],
+  "result": {
+    "item": "eln2:flow_controller"
+  }
+}

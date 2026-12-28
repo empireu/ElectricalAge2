@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": {
+      "item": "eln2:fluid_pipe"
+    },
+    "G": {
+      "item": "eln2:iron_gear"
+    },
+    "R": {
+      "item": "eln2:relay"
+    }
+  },
+  "pattern": [
+    " R ",
+    "FGF"
+  ],
+  "result": {
+    "item": "eln2:signal_valve"
+  },
+  "show_notification": true
+}

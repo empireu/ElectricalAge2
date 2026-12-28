@@ -19,6 +19,7 @@ import org.eln2.mc.common.cells.foundation.Cell
 import org.eln2.mc.common.content.modules.Eln2BasicComponents
 import org.eln2.mc.common.content.modules.Eln2Batteries
 import org.eln2.mc.common.content.modules.Eln2Chemistry
+import org.eln2.mc.common.content.modules.Eln2FlowControl
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2HeatGenerators
 import org.eln2.mc.common.content.modules.Eln2InventoryPower
@@ -106,6 +107,9 @@ object MachinePorts {
         single("lead_chamber") { Eln2Processing.LEAD_CHAMBER_BLOCK.block.get() },
         single("hydrogen_furnace") { Eln2Processing.HYDROGEN_REDUCTION_FURNACE_BLOCK.block.get() },
         single("iron_tank") { Eln2ForgeFluids.IRON_TANK.blockAndItem.block.get() },
+        single("signal_valve") { Eln2FlowControl.SIGNAL_VALVE_BLOCK.block.get() },
+        single("flow_meter") { Eln2FlowControl.FLOW_METER_BLOCK.block.get() },
+        single("flow_controller") { Eln2FlowControl.FLOW_CONTROLLER_BLOCK.block.get() },
         single("sprinkler") { Eln2Processing.SPRINKLER_BLOCK.block.get() },
         big("advanced_coal_burner", 3.4) { Eln2HeatGenerators.ADVANCED_COAL_BURNER_BLOCK_ITEM.get() },
         big("harvester", 3.4) { Eln2Kinetic.HARVESTER_BLOCK_ITEM.get() },

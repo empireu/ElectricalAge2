@@ -766,6 +766,18 @@ object Handbook3DScenes {
             )
         },
 
+        "flow_controller" to {
+            Handbook3DScene(
+                parts = listOf(
+                    partial({ FlwModels.FLOW_CONTROLLER_BODY }),
+                    partial({ FlwModels.FLOW_CONTROLLER_NEEDLE }),
+                    partial({ FlwModels.FLOW_CONTROLLER_STEM })
+                ),
+                defaultYaw = -30.0f,
+                defaultPitch = 32.0f
+            )
+        },
+
         "centrifugal_pump" to {
             Handbook3DScene(
                 parts = listOf(

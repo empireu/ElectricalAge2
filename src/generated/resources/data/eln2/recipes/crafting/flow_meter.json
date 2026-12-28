@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "eln2:probe_body"
+    },
+    "C": {
+      "item": "eln2:copper_coil"
+    },
+    "F": {
+      "item": "eln2:fluid_pipe"
+    }
+  },
+  "pattern": [
+    " B ",
+    "FCF",
+    "FFF"
+  ],
+  "result": {
+    "item": "eln2:flow_meter"
+  },
+  "show_notification": true
+}

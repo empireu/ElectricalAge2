@@ -85,8 +85,10 @@ import org.eln2.mc.common.content.battery.BatteryControllerObject
 import org.eln2.mc.common.content.battery.BatterySample
 import org.eln2.mc.common.content.battery.BatterySetting
 import org.eln2.mc.common.content.battery.IndustrialBatteryBlockEntity
+import org.eln2.mc.common.content.fluid.FlowControllerBlockEntity
 import org.eln2.mc.common.content.modules.Eln2BasicComponents
 import org.eln2.mc.common.content.modules.Eln2Batteries
+import org.eln2.mc.common.content.modules.Eln2FlowControl
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2Grid
 import org.eln2.mc.common.content.modules.Eln2HeatGenerators
@@ -3023,6 +3025,55 @@ object ShowcaseScenes {
         return@Scene null
     }
 
+    private fun SceneBuilder.signalReference(x: Int, z: Int, value: Double) {
+        val reference = part(x, z, Eln2Signal.SIGNAL_REFERENCE_PART)
+
+        reference.graph().runSuspended {
+            reference.cellAs<SignalReferenceCell>().value = value
+        }
+    }
+
+    private fun SceneBuilder.flowLine(z: Int, fluid: Fluid, device: Block): BlockEntity {
+        val pipe = Eln2ForgeFluids.FLUID_PIPE_BLOCK.block.get().defaultBlockState()
+        val tank = Eln2ForgeFluids.IRON_TANK.blockAndItem.item.get()
+
+        listOf(2, 10).forEach { bigBlock(it, z, tank) }
+        listOf(3, 4, 5, 7, 8, 9).forEach { level.setBlockAndUpdate(position(it, 0, z), pipe) }
+
+        level.getBlockEntity(position(2, 0, z))!!
+            .getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.EAST)
+            .ifPresent { it.fill(FluidStack(fluid, 4000), IFluidHandler.FluidAction.EXECUTE) }
+
+        return cellBlock(6, z, device)
+    }
+
+    private val FLOW_CONTROL = Scene(
+        "flow_control",
+        listOf(
+            Shot("overview", Vec3(8.6, 5.2, 14.2), Vec3(6.4, 0.3, 6.4), 100),
+            Shot("valve", Vec3(7.9, 2.0, 5.3), Vec3(6.5, 0.5, 3.4), 10),
+            Shot("meter", Vec3(7.7, 2.1, 8.9), Vec3(6.5, 0.6, 7.3), 10),
+            Shot("controller", Vec3(7.7, 2.1, 12.9), Vec3(6.5, 0.6, 11.3), 10),
+            Shot("controller_behind", Vec3(5.2, 2.1, 9.4), Vec3(6.5, 0.6, 11.6), 10)
+        )
+    ) {
+        floor(13, 15)
+
+        flowLine(3, Eln2ForgeFluids.DIESEL.get(), Eln2FlowControl.SIGNAL_VALVE_BLOCK.block.get())
+        flowLine(7, Eln2ForgeFluids.KEROSENE.get(), Eln2FlowControl.FLOW_METER_BLOCK.block.get())
+
+        val controller = flowLine(
+            11, Fluids.WATER, Eln2FlowControl.FLOW_CONTROLLER_BLOCK.block.get()
+        ) as FlowControllerBlockEntity
+
+        controller.cell.fullScale = 20.0
+        signalReference(6, 4, 80.0)
+        signalReference(6, 12, 60.0)
+        listOf(6, 10).forEach { part(6, it, Eln2Signal.NIXIE_DISPLAY_PART) }
+
+        return@Scene null
+    }
+
     private val THIN_FILMS = Scene(
         "thin_films",
         listOf(
@@ -3296,6 +3347,7 @@ object ShowcaseScenes {
         CERAMICS,
         LIGHT_METALS,
         THIN_FILMS,
+        FLOW_CONTROL,
         CABLES,
         ARC_FURNACE,
         BASIC_DC_MOTOR,

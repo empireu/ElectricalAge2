@@ -170,6 +170,9 @@
     "eln2:grid_pass_pole",
     "eln2:fluid_pipe",
     "eln2:iron_tank",
-    "eln2:gas_release"
+    "eln2:gas_release",
+    "eln2:signal_valve",
+    "eln2:flow_meter",
+    "eln2:flow_controller"
   ]
 }
