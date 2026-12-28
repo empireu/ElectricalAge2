@@ -13,10 +13,13 @@ import net.minecraft.world.item.crafting.CraftingRecipe
 import net.minecraft.world.item.crafting.Ingredient
 import net.minecraft.world.item.crafting.Recipe
 import net.minecraft.world.item.crafting.RecipeSerializer
+import net.minecraft.world.level.material.Fluid
 import net.minecraftforge.common.Tags
+import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
 import org.eln2.mc.MODID
+import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2Ingredients
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.processing.AlloyingRecipe
@@ -241,6 +244,78 @@ object RecipeLoopGameTests {
 
         helper.assertTrue(reactions.size >= 60, "Only ${reactions.size} reactions were checked")
         helper.assertTrue(hidden.isEmpty(), "The machines can't tell these reactions apart: $hidden")
+        helper.succeed()
+    }
+
+    private class Element(private val fluids: Map<Fluid, Double>, private val items: Map<Item, Double> = emptyMap()) {
+        fun atomsIn(stacks: List<FluidStack>) = stacks.sumOf { fluids.getOrDefault(it.fluid, 0.0) * it.amount }
+
+        fun atomsIn(ingredient: Ingredient, count: Int) = if (ingredient.isEmpty) {
+            0.0
+        }
+        else {
+            count * ingredient.items.minOf { items.getOrDefault(it.item, 0.0) }
+        }
+    }
+
+    private fun GameTestHelper.checkElement(element: Element, minimumRecipes: Int) {
+        val releasing = level.recipeManager.recipes.filterIsInstance<ReactingRecipe>()
+            .filter { element.atomsIn(it.outputFluids) > 0.0 }
+
+        val creating = releasing.filter {
+            val taken = element.atomsIn(it.inputFluids) + element.atomsIn(it.inputItem, it.inputCount)
+
+            element.atomsIn(it.outputFluids) > taken + TOLERANCE
+        }
+
+        assertTrue(releasing.size >= minimumRecipes, "Only ${releasing.size} reactions were checked")
+        assertTrue(creating.isEmpty(), "These reactions create atoms: ${creating.map { it.id }}")
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun reactionsNeverCreateNitrogen(helper: GameTestHelper) {
+        val nitrogen = Element(
+            mapOf(
+                Eln2ForgeFluids.NITROGEN.get() to 2.0 / 1000.0,
+                Eln2ForgeFluids.NITROGEN_DIOXIDE.get() to 1.0 / 1000.0,
+                Eln2ForgeFluids.AMMONIA.get() to 1.0 / 1000.0,
+                Eln2ForgeFluids.NITRIC_ACID.get() to 1.0 / 20.0,
+                Eln2ForgeFluids.AQUA_REGIA.get() to 0.5 / 40.0,
+                Eln2ForgeFluids.HEXAMETHYLENEDIAMINE.get() to 2.0 / 10.0
+            ),
+            mapOf(Eln2Ingredients.POTASSIUM_NITRATE_DUST.get() to 12.5)
+        )
+
+        helper.checkElement(nitrogen, 7)
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun reactionsNeverCreateChlorine(helper: GameTestHelper) {
+        val chlorine = Element(
+            mapOf(
+                Eln2ForgeFluids.CHLORINE.get() to 2.0 / 1000.0,
+                Eln2ForgeFluids.HYDROGEN_CHLORIDE.get() to 1.0 / 1000.0,
+                Eln2ForgeFluids.HYDROCHLORIC_ACID.get() to 1.0 / 30.0,
+                Eln2ForgeFluids.AQUA_REGIA.get() to 1.0 / 40.0,
+                Eln2ForgeFluids.CHLOROFORM.get() to 3.0 / 10.0,
+                Eln2ForgeFluids.CHLORODIFLUOROMETHANE.get() to 1.0 / 1000.0,
+                Eln2ForgeFluids.CHLOROMETHANE.get() to 1.0 / 1000.0,
+                Eln2ForgeFluids.DICHLOROETHANE.get() to 2.0 / 10.0,
+                Eln2ForgeFluids.VINYL_CHLORIDE.get() to 1.0 / 1000.0,
+                Eln2ForgeFluids.ALLYL_CHLORIDE.get() to 1.0 / 10.0,
+                Eln2ForgeFluids.EPICHLOROHYDRIN.get() to 1.0 / 10.0,
+                Eln2ForgeFluids.DIMETHYLDICHLOROSILANE.get() to 2.0 / 10.0,
+                Eln2ForgeFluids.CRUDE_TRICHLOROSILANE.get() to 3.0 / 10.0,
+                Eln2ForgeFluids.TRICHLOROSILANE_GAS.get() to 3.0 / 1000.0,
+                Eln2ForgeFluids.SILICON_TETRACHLORIDE.get() to 4.0 / 10.0,
+                Eln2ForgeFluids.TITANIUM_TETRACHLORIDE.get() to 4.0 / 20.0
+            )
+        )
+
+        helper.checkElement(chlorine, 18)
         helper.succeed()
     }
 

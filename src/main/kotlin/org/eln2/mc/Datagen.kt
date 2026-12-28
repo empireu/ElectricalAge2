@@ -2887,7 +2887,7 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
         reacting(330.0, 380.0, 20.0, 6.0)
             .withInput(FluidStack(Eln2ForgeFluids.CYCLOHEXANE.get(), 10))
             .withInput(FluidStack(Eln2ForgeFluids.NITRIC_ACID.get(), 20))
-            .withOutput(FluidStack(Eln2ForgeFluids.NITROGEN_DIOXIDE.get(), 2000))
+            .withOutput(FluidStack(Eln2ForgeFluids.NITROGEN_DIOXIDE.get(), 500))
             .withOutput(ItemStack(Eln2Ingredients.ADIPIC_ACID.get(), 2))
             .save(pWriter, resource("reacting/adipic_acid"))
 

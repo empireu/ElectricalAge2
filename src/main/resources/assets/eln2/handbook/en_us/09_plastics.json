@@ -223,8 +223,8 @@
         {
           "type": "callout",
           "kind": "note",
-          "title": "The acid comes back",
-          "text": "The second step releases nitrogen dioxide. Lead it back into the [Absorption Column](absorption_column), and it becomes nitric acid again."
+          "title": "Half of the acid comes back",
+          "text": "The second step releases nitrogen dioxide. Lead it back into the [Absorption Column](absorption_column), and it gives you half of the nitric acid again."
         },
         {
           "type": "paragraph",

@@ -15,7 +15,7 @@
   "minTemperature": 330.0,
   "outputFluids": [
     {
-      "amount": 2000,
+      "amount": 500,
       "fluid": "eln2:nitrogen_dioxide"
     }
   ],
