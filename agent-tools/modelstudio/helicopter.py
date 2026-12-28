@@ -3,7 +3,11 @@
 python agent-tools/modelstudio/helicopter.py
 """
 
+import math
+from types import SimpleNamespace
+
 import materials as m
+import numpy as np
 from armored_car import pane_material
 from studio import Model, Texture, item_model
 
@@ -17,7 +21,11 @@ SEAT = m.metal((44, 42, 38), grime=0.2, rough=0.05)
 BLACK = m.metal((28, 29, 31), edges=False, settle=0.0)
 TIP = m.metal((206, 168, 48), grime=0.12, edges=False)
 LAMP = (244, 236, 200)
+PANE = (110, 142, 156, 64)
 SIDES = (("right", -1), ("left", 1))
+SCREEN_TILT = ("x", -22.5, (8, 9.4, 27))
+WINDOW_REAR = 13.8
+WINDOW_HEIGHTS = (12.4, 14.4, 16.4, 18.4, 20.4)
 
 # The tail and the rotors are models of their own, these are the places of their origins in the pixels of the cabin:
 TAIL_SHIFT = (0, 0, -35)
@@ -28,6 +36,31 @@ TAIL_ROTOR = (11.2, 19.4, -49)
 def mirrored(side, near, far):
     """The span between two distances from the middle, on one side."""
     return tuple(sorted((8 + side * near, 8 + side * far)))
+
+
+def inside_post(bottom, top):
+    """How far to the front an upright edge can reach so that the tilted post of the windshield hides it."""
+    return 26.67 - math.tan(math.radians(22.5)) * ((bottom + top) / 2 - 9.4)
+
+
+def window_material(is_broken, step):
+    """One of the strips of a side window, cut out of a painting of the whole window."""
+
+    def paint(surface):
+        strips = len(WINDOW_HEIGHTS) - 1
+        front = [inside_post(*span) for span in zip(WINDOW_HEIGHTS, WINDOW_HEIGHTS[1:])]
+        width = round(surface.width * (front[0] - WINDOW_REAR) / (front[step] - WINDOW_REAR))
+        row, column = np.mgrid[0:surface.height * strips, 0:width]
+        whole = SimpleNamespace(width=width, height=surface.height * strips, row=row, column=column, seed=7)
+        top = surface.height * (strips - 1 - step)
+        strip = pane_material(PANE, is_broken)(whole)[top:top + surface.height]
+
+        if surface.face == "east":
+            return strip[:, surface.width - 1::-1]
+
+        return strip[:, :surface.width]
+
+    return paint
 
 
 def cabin(texture):
@@ -49,14 +82,14 @@ def cabin(texture):
 
     model.box("belly", (1.4, 3.6, -1), (14.6, 5, 24), BODY)
     model.box("floor", (-0.4, 5, -3), (16.4, 6, 25), FLOOR)
-    model.box("nose_low", (0.6, 5, 25), (15.4, 9.4, 28.4), BODY)
+    model.box("nose_low", (-0.7, 5, 25), (16.7, 9.4, 28.4), BODY)
     model.box("nose_tip", (3, 5, 28.4), (13, 8, 30.4), BODY)
     model.box("nose_pan", (3, 4, 24), (13, 5, 28.4), BODY)
     model.drum(
         "lamp", (8, 6.5, 0), 1.1, 30.4, 30.8, m.radial((8, 6.5, 0), "z", [(0.9, 1.0)], LAMP, rim=STEEL), axis="z", sides=8
     )
 
-    model.box("dashboard", (1.4, 9.4, 23.4), (14.6, 12.4, 26), m.by_face(BLACK, up=FRAME))
+    model.box("dashboard", (1.4, 9.4, 23.4), (14.6, 12.4, 25.2), m.by_face(BLACK, up=FRAME))
     model.box("gauge_panel", (4.6, 10, 23.1), (11.4, 12, 23.4), m.metal((214, 206, 176), grime=0.1))
 
     for name, x in (("right", 1.2), ("left", 9.0)):
@@ -69,18 +102,24 @@ def cabin(texture):
         low, high = mirrored(side, 7.8, 8.6)
         model.box(f"door_{name}", (low, 6, 12.6), (high, 12.4, 25), RIVETED, share="door")
         model.box(f"door_post_{name}", (low, 12.4, 12.6), (high, 21.6, 13.8), FRAME, share="door_post")
-        model.box(f"door_top_{name}", (low, 20.4, 13.8), (high, 21.6, 20.4), FRAME, share="door_top")
+        model.box(f"door_top_{name}", (low, 20.4, 13.8), (high, 21.6, 21.8), FRAME, share="door_top")
+        model.box(f"door_corner_{name}", (low, 9.4, 25), (high, 10.9, inside_post(9.4, 10.9)), BODY, share="door_corner")
+        model.box(
+            f"door_corner_top_{name}", (low, 10.9, 25), (high, 12.4, inside_post(10.9, 12.4)), BODY,
+            share="door_corner_top"
+        )
         model.box(f"rear_post_{name}", (low, 6, -3), (high, 21.6, -1.4), FRAME, share="rear_post")
         model.box(f"rail_{name}", (low, 20.4, -1.4), (high, 21.6, 12.6), FRAME, share="rail")
+        low, high = mirrored(side, 7.75, 8.65)
         model.box(
-            f"screen_post_{name}", (low, 9.2, 26.2), (high, 21.8, 27.2), FRAME, ("x", -22.5, (8, 9.4, 27)),
+            f"screen_post_{name}", (low, 9.2, 26.2), (high, 22.9, 27.2), FRAME, SCREEN_TILT,
             share="screen_post"
         )
         low, high = mirrored(side, 8.6, 8.9)
         model.box(f"door_handle_{name}", (low, 10.6, 13.8), (high, 11.2, 16), STEEL, share="door_handle")
 
-    model.box("screen_middle", (7.6, 9.2, 26.4), (8.4, 21.8, 27.1), FRAME, ("x", -22.5, (8, 9.4, 27)))
-    model.box("roof", (-0.6, 21.6, -3), (16.6, 22.8, 21.8), BODY)
+    model.box("screen_middle", (7.6, 9.2, 26.4), (8.4, 22.9, 27.1), FRAME, SCREEN_TILT)
+    model.box("roof", (-0.7, 21.6, -3), (16.7, 22.8, 22.6), BODY)
     model.box("bulkhead", (0.2, 6, -3), (15.8, 21.6, -2), RIVETED)
 
     model.box("engine", (3.4, 22.8, -8), (12.6, 27.4, 11), RIVETED)
@@ -104,15 +143,20 @@ def cabin(texture):
 
 
 def glass(texture, is_broken):
-    pane = pane_material((110, 142, 156, 64), is_broken)
+    pane = pane_material(PANE, is_broken)
     model = Model(texture)
-    tilt = ("x", -22.5, (8, 9.4, 27))
-    model.box("windshield_right", (0.2, 9.4, 26.55), (7.6, 21.6, 26.95), pane, tilt, share="windshield")
-    model.box("windshield_left", (8.4, 9.4, 26.55), (15.8, 21.6, 26.95), pane, tilt, share="windshield")
+    model.box("windshield_right", (0.2, 9.4, 26.55), (7.6, 22.8, 26.95), pane, SCREEN_TILT, share="windshield")
+    model.box("windshield_left", (8.4, 9.4, 26.55), (15.8, 22.8, 26.95), pane, SCREEN_TILT, share="windshield")
 
     for name, side in SIDES:
         low, high = mirrored(side, 8.0, 8.4)
-        model.box(f"window_{name}", (low, 12.4, 13.8), (high, 20.4, 22.8), pane, share="window")
+
+        # The front edge of the window is a staircase that hides inside the tilted post:
+        for step, (bottom, top) in enumerate(zip(WINDOW_HEIGHTS, WINDOW_HEIGHTS[1:])):
+            model.box(
+                f"window_{step}_{name}", (low, bottom, WINDOW_REAR), (high, top, inside_post(bottom, top)),
+                window_material(is_broken, step), omit=("up", "down", "north", "south"), share=f"window_{step}"
+            )
 
     if is_broken:
         for element in model.elements:
