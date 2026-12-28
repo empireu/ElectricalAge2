@@ -17,6 +17,7 @@ import net.minecraftforge.registries.ForgeRegistries
 import org.eln2.mc.MODID
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.modules.world.Eln2Ores
+import org.eln2.mc.common.content.modules.world.Eln2SulfurSprings
 
 /**
  * Checks the worldgen data that a flat world cannot exercise, without depending on terrain.
@@ -36,7 +37,15 @@ object WorldgenGameTests {
         OreWorldgen(Eln2Ores.SCHEELITE_ORE, "scheelite_ore", "add_scheelite_ore"),
         OreWorldgen(Eln2Ores.TRONA_ORE, "trona_ore", "add_trona_ore"),
         OreWorldgen(Eln2Ores.HALITE_ORE, "halite_ore", "add_halite_ore"),
-        OreWorldgen(Eln2Ores.BORAX_ORE, "borax_ore", "add_borax_ore")
+        OreWorldgen(Eln2Ores.BORAX_ORE, "borax_ore", "add_borax_ore"),
+        OreWorldgen(Eln2Ores.BAUXITE_ORE, "bauxite_ore", "add_bauxite_ore"),
+        OreWorldgen(Eln2Ores.BAUXITE_ORE, "bauxite_ore_tropical", "add_bauxite_ore_tropical"),
+        OreWorldgen(Eln2Ores.FLUORITE_ORE, "fluorite_ore", "add_fluorite_ore"),
+        OreWorldgen(Eln2Ores.RUTILE_ORE, "rutile_ore", "add_rutile_ore"),
+        OreWorldgen(Eln2Ores.PENTLANDITE_ORE, "pentlandite_ore", "add_pentlandite_ore"),
+        OreWorldgen(Eln2Ores.CHROMITE_ORE, "chromite_ore", "add_chromite_ore"),
+        OreWorldgen(Eln2Ores.SPODUMENE_ORE, "spodumene_ore", "add_spodumene_ore"),
+        OreWorldgen(Eln2Ores.URANINITE_ORE, "uraninite_ore", "add_uraninite_ore")
     )
 
     private fun placedFeature(helper: GameTestHelper, worldgen: OreWorldgen): PlacedFeature {
@@ -128,6 +137,67 @@ object WorldgenGameTests {
                 checkThat(lootData.getLootTable(block.get().lootTable) !== LootTable.EMPTY) {
                     "${block.id} has no loot table"
                 }
+            }
+        }
+
+        helper.succeed()
+    }
+
+    private fun biomesOf(helper: GameTestHelper, biomeModifier: String): List<ResourceLocation> {
+        val modifier = helper.level.registryAccess()
+            .registryOrThrow(ForgeRegistries.Keys.BIOME_MODIFIERS)
+            .get(ResourceLocation.fromNamespaceAndPath(MODID, biomeModifier))
+            as? ForgeBiomeModifiers.AddFeaturesBiomeModifier
+            ?: gameTestFail("Biome modifier $biomeModifier is not registered as an add features modifier")
+
+        return modifier.biomes().map { it.unwrapKey().get().location() }
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun saltpeterIsOnlyFoundInDeserts(helper: GameTestHelper) {
+        val biomes = biomesOf(helper, "add_saltpeter_ore")
+
+        checkThat(biomes.isNotEmpty() && biomes.all { it.path.contains("desert") }) {
+            "Saltpeter is found in $biomes"
+        }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun sulfurSpringsAreAddedToTheirBiomes(helper: GameTestHelper) {
+        val registry = helper.level.registryAccess().registryOrThrow(Registries.PLACED_FEATURE)
+
+        listOf("sulfur_spring", "sulfur_spring_rich").forEach { name ->
+            val location = ResourceLocation.fromNamespaceAndPath(MODID, name)
+            val placedFeature = registry.get(ResourceKey.create(Registries.PLACED_FEATURE, location))
+                ?: gameTestFail("Placed feature $location is not registered")
+
+            checkThat(placedFeature.feature().value().feature() === Eln2SulfurSprings.SULFUR_SPRING_FEATURE.get()) {
+                "$location places something else"
+            }
+
+            checkThat(biomesOf(helper, "add_$name").isNotEmpty()) {
+                "$location is in no biome"
+            }
+        }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun sulfurSpringBlocksHaveLootTables(helper: GameTestHelper) {
+        listOf(
+            Eln2SulfurSprings.NATIVE_SULFUR,
+            Eln2SulfurSprings.SULFUROUS_ROCK,
+            Eln2SulfurSprings.FUMAROLE,
+            Eln2SulfurSprings.GYPSUM_CRYSTALS
+        ).forEach { block ->
+            checkThat(helper.level.server.lootData.getLootTable(block.get().lootTable) !== LootTable.EMPTY) {
+                "${block.get()} has no loot table"
             }
         }
 

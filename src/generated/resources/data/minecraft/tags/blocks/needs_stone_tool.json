@@ -11,6 +11,10 @@
     "eln2:trona_ore",
     "eln2:deepslate_trona_ore",
     "eln2:halite_ore",
-    "eln2:deepslate_halite_ore"
+    "eln2:deepslate_halite_ore",
+    "eln2:fluorite_ore",
+    "eln2:deepslate_fluorite_ore",
+    "eln2:bauxite_ore",
+    "eln2:deepslate_bauxite_ore"
   ]
 }

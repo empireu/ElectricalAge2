@@ -1,0 +1,6 @@
+{
+    "type": "forge:add_features",
+    "biomes": "#eln2:bauxite_rich",
+    "features": "eln2:bauxite_ore_tropical",
+    "step": "underground_ores"
+}

@@ -209,4 +209,46 @@ object Eln2Ores : ContentModule() {
         .withMiningTagDatagen(BlockTags.NEEDS_IRON_TOOL)
         .withLootDatagen()
         .withModelDatagen(MyColor(214, 236, 240))
+
+    val FLUORITE_ORE = basicOre("fluorite")
+        .withMiningTagDatagen(BlockTags.MINEABLE_WITH_PICKAXE)
+        .withMiningTagDatagen(BlockTags.NEEDS_STONE_TOOL)
+        .withLootDatagen()
+        .withModelDatagen(MyColor(168, 116, 222))
+
+    val BAUXITE_ORE = basicOre("bauxite")
+        .withMiningTagDatagen(BlockTags.MINEABLE_WITH_PICKAXE)
+        .withMiningTagDatagen(BlockTags.NEEDS_STONE_TOOL)
+        .withLootDatagen()
+        .withModelDatagen(MyColor(186, 96, 58))
+
+    val RUTILE_ORE = basicOre("rutile")
+        .withMiningTagDatagen(BlockTags.MINEABLE_WITH_PICKAXE)
+        .withMiningTagDatagen(BlockTags.NEEDS_IRON_TOOL)
+        .withLootDatagen()
+        .withModelDatagen(MyColor(132, 48, 40))
+
+    val PENTLANDITE_ORE = basicOre("pentlandite")
+        .withMiningTagDatagen(BlockTags.MINEABLE_WITH_PICKAXE)
+        .withMiningTagDatagen(BlockTags.NEEDS_IRON_TOOL)
+        .withLootDatagen()
+        .withModelDatagen(MyColor(206, 172, 96))
+
+    val CHROMITE_ORE = basicOre("chromite")
+        .withMiningTagDatagen(BlockTags.MINEABLE_WITH_PICKAXE)
+        .withMiningTagDatagen(BlockTags.NEEDS_IRON_TOOL)
+        .withLootDatagen()
+        .withModelDatagen(MyColor(78, 62, 58))
+
+    val SPODUMENE_ORE = basicOre("spodumene")
+        .withMiningTagDatagen(BlockTags.MINEABLE_WITH_PICKAXE)
+        .withMiningTagDatagen(BlockTags.NEEDS_IRON_TOOL)
+        .withLootDatagen()
+        .withModelDatagen(MyColor(232, 178, 206))
+
+    val URANINITE_ORE = basicOre("uraninite")
+        .withMiningTagDatagen(BlockTags.MINEABLE_WITH_PICKAXE)
+        .withMiningTagDatagen(BlockTags.NEEDS_IRON_TOOL)
+        .withLootDatagen()
+        .withModelDatagen(MyColor(92, 122, 52))
 }

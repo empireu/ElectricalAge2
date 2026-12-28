@@ -11,6 +11,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.registries.Registries
 import net.minecraft.data.worldgen.features.TreeFeatures
+import net.minecraft.resources.ResourceKey
 import net.minecraft.tags.BlockTags
 import net.minecraft.util.RandomSource
 import net.minecraft.world.Difficulty
@@ -26,6 +27,7 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.entity.item.ItemEntity
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.GameType
+import net.minecraft.world.level.ChunkPos
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
@@ -34,6 +36,7 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
+import net.minecraft.world.level.levelgen.Heightmap
 import net.minecraft.world.level.material.Fluids
 import net.minecraft.world.phys.Vec3
 import net.minecraftforge.fluids.FluidStack
@@ -1261,6 +1264,94 @@ object ShowcaseScenes {
     }
 
     private const val SEARCH_RADIUS = 11
+    private const val SPRING_SPACING = 4
+
+    private var sulfurSpring: BlockPos? = null
+
+    /**
+     * Places sulfur springs into the terrain once and returns the middle of the lake that is closest to the origin.
+     * */
+    private fun SceneBuilder.placeSulfurSprings(): BlockPos {
+        sulfurSpring?.let {
+            return it
+        }
+
+        val feature = level.registryAccess()
+            .registryOrThrow(Registries.CONFIGURED_FEATURE)
+            .getOrThrow(ResourceKey.create(Registries.CONFIGURED_FEATURE, resource("sulfur_spring")))
+
+        val lakes = ArrayList<BlockPos>()
+        var attempts = 0
+        var placementTime = 0L
+
+        for (chunkX in -SEARCH_RADIUS..SEARCH_RADIUS step SPRING_SPACING) {
+            for (chunkZ in -SEARCH_RADIUS..SEARCH_RADIUS step SPRING_SPACING) {
+                val chunk = ChunkPos(chunkX, chunkZ)
+                val random = RandomSource.create(chunk.toLong())
+
+                for (neighborX in -1..1) {
+                    for (neighborZ in -1..1) {
+                        level.getChunk(chunkX + neighborX, chunkZ + neighborZ)
+                    }
+                }
+
+                attempts++
+
+                val startTime = System.nanoTime()
+                val isPlaced = feature.place(level, level.chunkSource.generator, random, chunk.worldPosition)
+
+                placementTime += System.nanoTime() - startTime
+
+                if (isPlaced) {
+                    val center = chunk.getMiddleBlockPosition(0)
+                    lakes.add(center.atY(level.getHeight(Heightmap.Types.WORLD_SURFACE, center.x, center.z)))
+                }
+            }
+        }
+
+        LOG.info("SHOWCASE SPRINGS $attempts attempts, ${placementTime / 1000000} ms, lakes at $lakes")
+
+        return lakes.minBy { it.distSqr(origin) }.also { sulfurSpring = it }
+    }
+
+    private val SULFUR_LAKE = Scene(
+        "sulfur_lake",
+        listOf(
+            Shot("overview", Vec3(20.0, 15.0, 22.0), Vec3(0.0, -1.0, 0.0), 200),
+            Shot("above", Vec3(0.5, 38.0, 10.0), Vec3(0.0, 0.0, 0.0), 60),
+            Shot("shore", Vec3(-12.0, 4.0, 9.0), Vec3(0.0, 0.0, 0.0), 60),
+            Shot("other_side", Vec3(-21.0, 14.0, -20.0), Vec3(0.0, -1.0, 0.0), 60)
+        ),
+        usesTerrain = true
+    ) {
+        origin = placeSulfurSprings()
+
+        return@Scene null
+    }
+
+    private val SULFUR_CAVE = Scene(
+        "sulfur_cave",
+        listOf(
+            Shot("overview", Vec3(-7.0, 5.0, 6.0), Vec3(5.0, 0.0, -4.0), 200),
+            Shot("other_side", Vec3(6.0, 4.0, -6.0), Vec3(-6.0, 1.0, 5.0), 60),
+            Shot("floor", Vec3(0.0, 2.0, 7.0), Vec3(0.0, 1.0, -8.0), 60)
+        ),
+        usesTerrain = true
+    ) {
+        val position = placeSulfurSprings().mutable()
+
+        while (!level.getBlockState(position).`is`(Blocks.CAVE_AIR)) {
+            position.move(Direction.DOWN)
+        }
+
+        while (level.getBlockState(position).`is`(Blocks.CAVE_AIR)) {
+            position.move(Direction.DOWN)
+        }
+
+        origin = position.above()
+
+        return@Scene null
+    }
 
     private val WATER_WHEEL = Scene(
         "water_wheel",
@@ -2870,6 +2961,8 @@ object ShowcaseScenes {
         LANDING_PARTICLES,
         RECIPE_TRANSFER,
         ADVANCEMENTS,
-        DEPOSIT
+        DEPOSIT,
+        SULFUR_LAKE,
+        SULFUR_CAVE
     ) + GunScenes.ALL + VehicleScenes.ALL + MachineScenes.ALL + HandbookScenes.ALL + ToolScenes.ALL
 }

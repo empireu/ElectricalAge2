@@ -1,0 +1,9 @@
+{
+    "forgeFluid": "eln2:acidic_water",
+    "specificHeatCapacity": 4100.0,
+    "density": 1.05,
+    "isGaseous": false,
+    "mixabilityTags": [
+        "water_miscible"
+    ]
+}

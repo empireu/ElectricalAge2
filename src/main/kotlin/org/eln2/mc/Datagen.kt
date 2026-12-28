@@ -217,6 +217,11 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .requires(Items::GLASS_BOTTLE)
             .unlockedBy("has_raw_resin", has(Eln2Ingredients.RAW_RESIN.get()))
             .save(pWriter, resource("crafting/insulating_varnish_bottle_from_resin"))
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.WHITE_DYE)
+            .requires(Eln2Ingredients.GYPSUM.get())
+            .unlockedBy("has_gypsum", has(Eln2Ingredients.GYPSUM.get()))
+            .save(pWriter, resource("crafting/white_dye_from_gypsum"))
+
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Eln2Ingredients.CREOSOTE_BRUSH.get())
             .requires(Eln2ForgeFluids.CREOSOTE.requireBottle().bottleItem.get())
             .requires(Items.BRUSH)
@@ -3691,6 +3696,23 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             unlockedBy("has_graphite_electrode", has(Eln2Processing.GRAPHITE_ELECTRODE.get()))
             unlockedBy("has_asbestos_separator", has(Eln2Processing.ASBESTOS_SEPARATOR.get()))
             save(pWriter, resource("electrolysis/brine_to_chlorine"))
+        }
+
+        SeparatedAqueousElectrolysisRecipe.Builder(Eln2Processing.ELECTROLYSIS_RECIPE).apply {
+            withAnodeElectrode(Eln2Processing.GRAPHITE_ELECTRODE.get())
+            withCathodeElectrode(Eln2Processing.GRAPHITE_ELECTRODE.get())
+            withAnodeInputFluid(FluidStack(Eln2ForgeFluids.ACIDIC_WATER.get(), 10))
+            withCathodeInputFluid(FluidStack(Fluids.WATER, 1))
+            withAnodeOutputFluid(FluidStack(Eln2ForgeFluids.DILUTE_SULFURIC_ACID.get(), 1))
+            withAnodeOutputGas(FluidStack(Eln2ForgeFluids.OXYGEN.get(), 100))
+            withCathodeOutputGas(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 200))
+            withSeparator(Eln2Processing.ASBESTOS_SEPARATOR.get())
+            withEnergyCost(10000.0)
+            withResistance(0.25)
+            unlockedBy("has_acidic_water", has(Eln2ForgeFluids.ACIDIC_WATER.bucket.get()))
+            unlockedBy("has_graphite_electrode", has(Eln2Processing.GRAPHITE_ELECTRODE.get()))
+            unlockedBy("has_asbestos_separator", has(Eln2Processing.ASBESTOS_SEPARATOR.get()))
+            save(pWriter, resource("electrolysis/acidic_water_to_dilute_sulfuric_acid"))
         }
 
         //#endregion

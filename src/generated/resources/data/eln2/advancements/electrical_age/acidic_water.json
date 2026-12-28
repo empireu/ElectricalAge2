@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/coke",
+  "criteria": {
+    "has_acidic_water_bucket": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:acidic_water_bucket"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.acidic_water.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:acidic_water_bucket"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.acidic_water.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_acidic_water_bucket"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

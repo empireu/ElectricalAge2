@@ -428,6 +428,8 @@ object Eln2Ingredients : ContentModule() {
         fromCrushing(Eln2Ores.BORAX_ORE.rawOreItem, duration = 15.0)
     }
 
+    val GYPSUM = itemDefault("gypsum")
+
     val PHOSPHORUS_DUST = DUSTS.build("phosphorus_dust", MyColor(186, 74, 58))
 
     val TUNGSTEN_TRIOXIDE_DUST = DUSTS.build("tungsten_trioxide_dust", MyColor(220, 200, 50))

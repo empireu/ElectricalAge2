@@ -154,6 +154,35 @@ object ElectrolysisGameTests {
 
     @GameTest(template = ARENA, timeoutTicks = 600)
     @JvmStatic
+    fun acidicWaterIsConcentratedToDiluteAcid(helper: GameTestHelper) {
+        val cell = helper.placeCell()
+        val acidicWater = Eln2ForgeFluids.ACIDIC_WATER.get()
+
+        helper.startSplitting(cell, acidicWater)
+
+        helper.startSequence()
+            .thenExecuteAfter(SPLITTING_TICKS) {
+                val anode = cell.fluidHandler.anode
+                val acid = anode.outputLiquidTank.amountOf(Eln2ForgeFluids.DILUTE_SULFURIC_ACID.get())
+
+                checkThat(acid >= 3.0) {
+                    "The cell made only $acid mB of acid at ${cell.cell.lastPower} W"
+                }
+
+                checkClose(100.0 - 10.0 * acid, anode.inputLiquidTank.amountOf(acidicWater), 1e-6, "Acidic water")
+                checkClose(100.0 * acid, anode.outputGasTank.amountOf(Eln2ForgeFluids.OXYGEN.get()), 1e-6, "Oxygen")
+                checkClose(
+                    200.0 * acid,
+                    cell.fluidHandler.cathode.outputGasTank.amountOf(Eln2ForgeFluids.HYDROGEN.get()),
+                    1e-6,
+                    "Hydrogen"
+                )
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 600)
+    @JvmStatic
     fun fullCellContinuesAfterItsOutputIsDrained(helper: GameTestHelper) {
         val cell = helper.placeCell()
         val output = cell.fluidHandler.cathode.outputLiquidTank

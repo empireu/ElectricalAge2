@@ -112,13 +112,14 @@
           "title": "What comes out",
           "rows": [
             ["Left end block", "Hydrogen", "And lye, when the right one gets brine"],
-            ["Right end block", "Oxygen", "Or chlorine, when it gets brine"]
+            ["Right end block", "Oxygen", "Or chlorine, when it gets brine. Acidic water also gives acid"]
           ]
         },
         {
           "type": "bullets",
           "items": [
             "For lye and chlorine, lead **brine** to the right end block and water to the left one.",
+            "For dilute sulfuric acid, lead **acidic water** from a [sulfur spring](minerals) to the right end block and water to the left one. 10 buckets give one bucket of acid.",
             "For tungsten, use **sodium tungstate solution** instead of brine. [Filaments and Tubes](vacuum_and_filaments) shows the way.",
             "Keep the oxygen. A diver, a [Controlled Atmosphere Furnace](controlled_atmosphere_furnace) and the plastic polyethylene all need it."
           ]
@@ -147,7 +148,7 @@
           "items": [
             "Place several chambers next to each other. More chambers make more acid.",
             "Lead in sulfur dioxide from a [Burner Reactor](coke_oven_and_burner_reactor), and steam.",
-            "Add nitrogen dioxide until it makes up {lead_chamber.catalyst} of the gas. It is a catalyst and is not used up.",
+            "Add nitrogen dioxide until it makes up {lead_chamber.catalyst} of the gas. It is a catalyst and is not used up. It comes from saltpeter, which lies [below deserts](minerals).",
             "Take the acid out at the **bottom**. All other sides only let gas in."
           ]
         },

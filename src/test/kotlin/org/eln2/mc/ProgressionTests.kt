@@ -207,6 +207,17 @@ class ProgressionTests {
     }
 
     @Test
+    fun sulfurSpringsReplaceTheSaltpeterOfDeserts() {
+        val obtained = obtainableWithout("raw_saltpeter", "saltpeter_ore", "deepslate_saltpeter_ore")
+
+        assertObtainable(
+            listOf("lead_acid_battery_12v", "industrial_battery"),
+            obtained,
+            "These should not need a desert"
+        )
+    }
+
+    @Test
     fun vacuumTubesNeedNoSteelAndNoCircuit() {
         listOf("steel_ingot", "primitive_circuit", "control_unit").forEach { excluded ->
             assertObtainable(listOf("vacuum_tube"), obtainableWithout(excluded), "Needs $excluded")
@@ -270,8 +281,11 @@ class ProgressionTests {
          * Found in the world, or made by the world.
          * */
         private val NATURAL = listOf(
-            "magnetite", "lead", "tin", "sulfur", "saltpeter", "asbestos", "scheelite", "trona", "halite", "borax"
-        ).flatMap { listOf("eln2:raw_$it", "eln2:${it}_ore", "eln2:deepslate_${it}_ore") }.toSet()
+            "magnetite", "lead", "tin", "sulfur", "saltpeter", "asbestos", "scheelite", "trona", "halite", "borax",
+            "fluorite", "bauxite", "rutile", "pentlandite", "chromite", "spodumene", "uraninite"
+        ).flatMap { oreItems(it) }.toSet() + setOf("eln2:gypsum", "fluid:eln2:acidic_water")
+
+        private fun oreItems(ore: String) = listOf("eln2:raw_$ore", "eln2:${ore}_ore", "eln2:deepslate_${ore}_ore")
 
         private val FLUIDS_WITHOUT_SOURCE = listOf("acetylene", "butane", "nitrogen", "propane")
             .flatMap { listOf("fluid:eln2:$it", "fluid:eln2:liquid_$it") }

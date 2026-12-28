@@ -1,0 +1,8 @@
+{
+    "values": [
+        "#minecraft:is_badlands",
+        "#minecraft:is_mountain",
+        "#minecraft:is_hill",
+        "#minecraft:is_savanna"
+    ]
+}

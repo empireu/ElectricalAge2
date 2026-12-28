@@ -4,6 +4,77 @@
   "icon": "arc_furnace",
   "pages": [
     {
+      "id": "minerals",
+      "title": "Finding Minerals",
+      "summary": "Most ores lie deep underground. A few hide in deserts, rivers and below turquoise lakes.",
+      "icon": "raw_magnetite",
+      "items": [
+        "raw_magnetite",
+        "raw_lead",
+        "raw_tin",
+        "raw_sulfur",
+        "raw_saltpeter",
+        "raw_asbestos",
+        "raw_scheelite",
+        "raw_trona",
+        "raw_halite",
+        "raw_borax",
+        "raw_fluorite",
+        "raw_bauxite",
+        "raw_rutile",
+        "raw_pentlandite",
+        "raw_chromite",
+        "raw_spodumene",
+        "raw_uraninite",
+        "native_sulfur",
+        "sulfurous_rock",
+        "fumarole",
+        "gypsum_crystals",
+        "gypsum",
+        "acidic_water_bucket"
+      ],
+      "keywords": ["ore", "mineral", "biome", "desert", "river", "sulfur", "spring", "cave", "lake", "gypsum", "saltpeter", "acid"],
+      "blocks": [
+        {
+          "type": "table",
+          "title": "Where to dig",
+          "rows": [
+            ["Magnetite", "Below rivers", "Iron"],
+            ["Saltpeter", "Just below deserts", "Nitrogen dioxide"],
+            ["Bauxite", "Near the surface of jungles, savannas and badlands. A little of it is everywhere", "No use yet"],
+            ["Trona, halite, borax", "Above the deepslate", "Lye, brine and wafers"],
+            ["Tin", "Around the deepslate line", "Bronze and solder"],
+            ["Lead, sulfur, asbestos", "In the deepslate and just above it", "Batteries, acid and insulation"],
+            ["Scheelite", "Deep in the deepslate", "Tungsten"]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Fluorite, rutile, pentlandite, chromite, spodumene and uraninite have no use yet either."
+        },
+        {
+          "type": "subheading",
+          "text": "Sulfur springs"
+        },
+        {
+          "type": "paragraph",
+          "text": "A turquoise lake with a yellow shore is a **sulfur spring**. They are rare, and a bit more common in mountains, savannas and badlands. A tunnel next to the lake winds down into a cave full of sulfur."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "The walls are **native sulfur**. Each block gives several pieces of raw sulfur.",
+            "The white crystals are **gypsum**, which makes white dye.",
+            "The lake is **acidic water**. [Electrolysis](electrolysis) turns it into dilute sulfuric acid, so you need no saltpeter and no [Lead Chamber](lead_chamber)."
+          ]
+        },
+        {
+          "type": "related",
+          "pages": ["ore_and_shaping", "electrolysis", "lead_chamber", "oil_and_gas_prospecting"]
+        }
+      ]
+    },
+    {
       "id": "ore_and_shaping",
       "title": "Crusher, Roller and Extruder",
       "summary": "The first machines of a workshop. They crush ore, roll plates and draw wire.",

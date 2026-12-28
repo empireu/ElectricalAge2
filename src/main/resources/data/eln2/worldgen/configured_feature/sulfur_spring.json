@@ -1,0 +1,26 @@
+{
+    "type": "eln2:sulfur_spring",
+    "config": {
+        "lake_radius": {
+            "type": "minecraft:uniform",
+            "value": {
+                "min_inclusive": 6,
+                "max_inclusive": 9
+            }
+        },
+        "cave_radius": {
+            "type": "minecraft:uniform",
+            "value": {
+                "min_inclusive": 12,
+                "max_inclusive": 16
+            }
+        },
+        "cave_depth": {
+            "type": "minecraft:uniform",
+            "value": {
+                "min_inclusive": 26,
+                "max_inclusive": 34
+            }
+        }
+    }
+}

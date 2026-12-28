@@ -19,6 +19,20 @@
     "eln2:halite_ore",
     "eln2:deepslate_halite_ore",
     "eln2:borax_ore",
-    "eln2:deepslate_borax_ore"
+    "eln2:deepslate_borax_ore",
+    "eln2:fluorite_ore",
+    "eln2:deepslate_fluorite_ore",
+    "eln2:bauxite_ore",
+    "eln2:deepslate_bauxite_ore",
+    "eln2:rutile_ore",
+    "eln2:deepslate_rutile_ore",
+    "eln2:pentlandite_ore",
+    "eln2:deepslate_pentlandite_ore",
+    "eln2:chromite_ore",
+    "eln2:deepslate_chromite_ore",
+    "eln2:spodumene_ore",
+    "eln2:deepslate_spodumene_ore",
+    "eln2:uraninite_ore",
+    "eln2:deepslate_uraninite_ore"
   ]
 }

@@ -1,0 +1,6 @@
+{
+    "type": "forge:add_features",
+    "biomes": "#eln2:sulfur_rich",
+    "features": "eln2:sulfur_spring_rich",
+    "step": "lakes"
+}

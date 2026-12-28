@@ -1,0 +1,21 @@
+{
+    "variants": {
+        "": [
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur"
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur",
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur",
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur",
+                "y": 270
+            }
+        ]
+    }
+}

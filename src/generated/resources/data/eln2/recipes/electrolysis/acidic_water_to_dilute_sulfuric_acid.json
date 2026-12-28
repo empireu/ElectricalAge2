@@ -1,0 +1,35 @@
+{
+  "type": "eln2:electrolysis",
+  "anodeElectrode": {
+    "item": "eln2:graphite_electrode"
+  },
+  "anodeInputFluid": {
+    "amount": 10,
+    "fluid": "eln2:acidic_water"
+  },
+  "anodeOutputFluid": {
+    "amount": 1,
+    "fluid": "eln2:dilute_sulfuric_acid"
+  },
+  "anodeOutputGas": {
+    "amount": 100,
+    "fluid": "eln2:oxygen"
+  },
+  "cathodeElectrode": {
+    "item": "eln2:graphite_electrode"
+  },
+  "cathodeInputFluid": {
+    "amount": 1,
+    "fluid": "minecraft:water"
+  },
+  "cathodeOutputGas": {
+    "amount": 200,
+    "fluid": "eln2:hydrogen"
+  },
+  "energyCost": 10000.0,
+  "resistance": 0.25,
+  "separated": true,
+  "separator": {
+    "item": "eln2:asbestos_separator"
+  }
+}

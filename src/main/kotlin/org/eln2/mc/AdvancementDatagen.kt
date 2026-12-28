@@ -269,6 +269,8 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         )
 
 
+        obtain("acidic_water", coke, item("acidic_water_bucket"))
+
         val battery = obtain(
             "battery", sulfuricAcid, item("lead_acid_battery_12v"), item("micro_grid_lead_acid_battery_12v")
         )

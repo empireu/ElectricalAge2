@@ -1,0 +1,21 @@
+{
+    "variants": {
+        "": [
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock"
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock",
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock",
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock",
+                "y": 270
+            }
+        ]
+    }
+}

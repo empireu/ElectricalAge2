@@ -13,9 +13,11 @@ import net.minecraftforge.client.event.EntityRenderersEvent
 import net.minecraftforge.fluids.FluidType
 import net.minecraftforge.registries.RegistryObject
 import org.ageseries.libage.data.CELSIUS
+import org.ageseries.libage.data.ClosedInterval
 import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.data.Temperature
 import org.ageseries.libage.data.WATT_PER_KELVIN
+import org.ageseries.libage.mathematics.geometry.Vector3d
 import org.ageseries.libage.sim.ConnectionParameters
 import org.ageseries.libage.utils.addUnique
 import org.ageseries.libage.utils.putUnique
@@ -563,6 +565,19 @@ object Eln2ForgeFluids : ContentModule() {
 
         withTranslucentLayer()
         withChemicalBottle()
+    }
+
+    val ACIDIC_WATER = basicForgeFluid("acidic_water") {
+        tintColor = MyColor(240, 128, 250, 232)
+        fogColor = Vector3d(0.33, 0.81, 0.75)
+        fog = ClosedInterval(0.5, 12.0)
+        properties {
+            FluidType.Properties.create()
+                .density(1050)
+                .viscosity(1000)
+        }
+
+        withTranslucentLayer()
     }
 
     val NITROGEN_DIOXIDE = basicForgeFluid("nitrogen_dioxide") {
