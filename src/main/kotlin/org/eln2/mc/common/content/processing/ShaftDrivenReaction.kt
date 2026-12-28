@@ -327,9 +327,13 @@ abstract class ShaftDrivenReactionBlockEntity(
             return
         }
 
-        cell.reactionPower = Quantity(!recipe.conditions.releasedHeat * drive / !recipe.conditions.duration, WATT)
+        val step = process.react(drive * dt)
 
-        if (process.react(drive * dt)) {
+        cell.reactionPower = Quantity(
+            !recipe.conditions.releasedHeat * drive * step.rate / !recipe.conditions.duration, WATT
+        )
+
+        if (step.isBatchFinished) {
             onFinished()
         }
     }

@@ -104,16 +104,13 @@ object SteamCrackerGameTests {
             .thenExecute { cracker.checkStatus(SteamCrackerStatus.TooHot) }
             .thenExecuteFor(120) { cracker.heatTo(790.0) }
             .thenExecute {
-                val made = cracker.tanks.outputs.map { Pair(it.fluid, it.amount) }
-
-                checkThat(
-                    made == listOf(
+                checkProducts(
+                    cracker.tanks,
+                    listOf(
                         Eln2ForgeFluids.VINYL_CHLORIDE.get() to 1000.0,
                         Eln2ForgeFluids.HYDROGEN_CHLORIDE.get() to 1000.0
                     )
-                ) {
-                    "The cracker made ${made.map { "${it.second} mB of ${it.first.fluidType}" }}, ${cracker.status}"
-                }
+                )
             }
             .thenSucceed()
     }

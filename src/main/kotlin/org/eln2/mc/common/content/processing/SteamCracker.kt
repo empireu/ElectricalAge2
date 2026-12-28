@@ -295,8 +295,9 @@ class SteamCrackerBlockEntity(pos: BlockPos, state: BlockState) :
             return
         }
 
-        cell.reactionPower = Quantity(!recipe.conditions.releasedHeat / !recipe.conditions.duration, WATT)
-        process.react(dt)
+        val rate = process.react(dt).rate
+
+        cell.reactionPower = Quantity(!recipe.conditions.releasedHeat * rate / !recipe.conditions.duration, WATT)
     }
 
     @ServerOnly
@@ -392,16 +393,7 @@ class SteamCrackerBlockEntity(pos: BlockPos, state: BlockState) :
             )
         }
 
-        tanks.contents.filter { !it.isEmpty }.forEach {
-            builder.add(
-                it.fluid.fluidType.description.copy()
-                    .append(": %.0f / %.0f mB".format(it.amount, options.tankCapacity))
-            )
-        }
-
-        if (progress > 0.0) {
-            builder.progress(progress)
-        }
+        process.submitDisplay(builder)
     }
 
     override fun setDestroyed() {

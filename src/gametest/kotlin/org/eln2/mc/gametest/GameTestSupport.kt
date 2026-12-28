@@ -19,6 +19,7 @@ import net.minecraft.world.level.GameType
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.material.Fluid
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.Vec3
 import net.minecraftforge.common.MinecraftForge
@@ -30,6 +31,7 @@ import org.eln2.mc.common.blocks.foundation.CellBlockEntity
 import org.eln2.mc.common.blocks.foundation.MultipartBlockEntity
 import org.eln2.mc.common.cells.foundation.Cell
 import org.eln2.mc.common.cells.foundation.CellGraph
+import org.eln2.mc.common.content.processing.ReactionTanks
 import org.eln2.mc.common.parts.PartRegistry
 import org.eln2.mc.common.parts.foundation.Part
 import org.eln2.mc.common.parts.foundation.PartWithCell
@@ -60,6 +62,16 @@ fun checkThat(condition: Boolean, message: () -> String) {
 fun checkClose(expected: Double, actual: Double, tolerance: Double, label: String) {
     checkThat(abs(expected - actual) <= tolerance) {
         "$label: expected $expected within $tolerance, got $actual"
+    }
+}
+
+fun checkProducts(tanks: ReactionTanks, expected: List<Pair<Fluid, Double>>) {
+    checkThat(tanks.outputs.map { it.fluid } == expected.map { it.first }) {
+        "The products are ${tanks.outputs.map { it.fluid.fluidType }}"
+    }
+
+    tanks.outputs.zip(expected).forEach { (tank, product) ->
+        checkClose(product.second, tank.amount, 1e-3, "${product.first.fluidType}")
     }
 }
 

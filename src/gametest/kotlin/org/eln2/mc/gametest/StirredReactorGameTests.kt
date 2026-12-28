@@ -182,10 +182,11 @@ object StirredReactorGameTests {
                 val methanol = reactor.tanks.inputs.sumOf { it.amount }
                 val formaldehyde = reactor.tanks.outputs.sumOf { it.amount }
 
-                checkThat(formaldehyde >= 10 && methanol + formaldehyde == 100.0) {
-                    "$methanol mB of methanol and $formaldehyde mB of formaldehyde, ${reactor.status}, " +
-                        "progress ${reactor.progress}"
+                checkThat(formaldehyde >= 10.0) {
+                    "The reactor made only $formaldehyde mB of formaldehyde, ${reactor.status}"
                 }
+
+                checkClose(100.0, methanol + formaldehyde, 1e-6, "Methanol and formaldehyde")
 
                 checkThat(reactor.inventory.catalyst.count == 1) {
                     "The catalyst was used up"

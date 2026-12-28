@@ -15,9 +15,11 @@ import net.minecraftforge.fluids.capability.IFluidHandler
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
 import org.ageseries.libage.data.KELVIN
+import org.ageseries.libage.data.OptionalDouble
 import org.ageseries.libage.data.Power
 import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.data.classify
+import org.ageseries.libage.sim.STANDARD_TEMPERATURE
 import org.eln2.mc.MODID
 import org.eln2.mc.common.content.PressureBoilerHeatPortCell
 import org.eln2.mc.common.content.modules.Eln2Chemistry
@@ -30,6 +32,10 @@ import org.eln2.mc.common.content.processing.FluidReactorBlockEntity
 import org.eln2.mc.common.content.processing.GasMachineStatus
 import org.eln2.mc.common.content.processing.HotGasPortBlockEntity
 import org.eln2.mc.common.content.processing.HydrogenChlorideOvenBlockEntity
+import org.eln2.mc.common.fluids.foundation.DrainOnlyThermalFluidHandler
+import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
+import org.eln2.mc.common.fluids.foundation.IThermalFluidHandler
+import org.eln2.mc.common.fluids.foundation.ThermalFluidTank
 import org.eln2.mc.mathematics.FacingDirection
 import kotlin.math.abs
 
@@ -115,7 +121,7 @@ object GasMachineGameTests {
 
                 val gas = furnace.tanks[0].amount
 
-                checkThat(furnace.tanks[0].fluid == Eln2ForgeFluids.NITROGEN_DIOXIDE.get() && gas in 500.0..1000.0) {
+                checkThat(furnace.tanks[0].fluid == Eln2ForgeFluids.NITROGEN_DIOXIDE.get() && gas in 100.0..160.0) {
                     "The furnace made $gas mB in 3 seconds"
                 }
 
@@ -129,9 +135,11 @@ object GasMachineGameTests {
                     "The furnace takes water"
                 }
 
-                checkThat(outlet.drain(100, IFluidHandler.FluidAction.EXECUTE).amount == 100) {
-                    "No gas comes out of the chamber"
-                }
+                val drained = (outlet as IThermalFluidHandler).drainThermal(100.0, IFluidHandler.FluidAction.EXECUTE)
+                    ?: gameTestFail("No gas comes out of the chamber")
+
+                checkClose(100.0, drained.packet.amount, 1e-6, "Gas from the chamber")
+                checkClose(!Eln2Chemistry.BIRKELAND_EYDE_OUTLET_TEMPERATURE, drained.temperature, 2.0, "Temperature")
             }
             .thenSucceed()
     }
@@ -291,9 +299,8 @@ object GasMachineGameTests {
             .thenExecute {
                 val acid = column.amountOf(Eln2ForgeFluids.NITRIC_ACID.get())
 
-                checkThat(acid == 60.0 && column.tanks.inputs.sumOf { it.amount } == 70.0) {
-                    "The column made $acid mB of acid, ${column.tanks.inputs.map { it.amount }} are left"
-                }
+                checkClose(60.0, acid, 1e-6, "Acid")
+                checkClose(70.0, column.tanks.inputs.sumOf { it.amount }, 1e-6, "Water that is left")
 
                 val outlet = helper.handlerAt(POSITION.above(), Direction.EAST)
                 val stack = outlet.drain(1000, IFluidHandler.FluidAction.EXECUTE)
@@ -303,6 +310,108 @@ object GasMachineGameTests {
                 }
             }
             .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    @JvmStatic
+    fun absorptionColumnFollowsASmallStreamOfGas(helper: GameTestHelper) {
+        val column = helper.placeMachine<AbsorptionColumnBlockEntity>(
+            Eln2Chemistry.ABSORPTION_COLUMN_BLOCK_ITEM.get()
+        )
+
+        val gas = Eln2ForgeFluids.NITROGEN_DIOXIDE.get()
+        val portion = 12.5
+        var tick = 0
+        var previousAcid = 0.0
+
+        column.fill(Fluids.WATER, 100)
+
+        fun addGas() {
+            val taken = column.tanks.pipeHandler.fillFractional(
+                FractionalFluidStack(gas, portion), IFluidHandler.FluidAction.EXECUTE
+            )
+
+            checkClose(portion, taken, 1e-9, "Gas that the column takes")
+        }
+
+        helper.startSequence()
+            .thenExecuteFor(100) {
+                if (tick % 5 == 0) {
+                    addGas()
+                }
+
+                val acid = column.amountOf(Eln2ForgeFluids.NITRIC_ACID.get())
+
+                if (tick > 10) {
+                    column.checkStatus(GasMachineStatus.Working)
+
+                    checkThat(acid - previousAcid < 0.5) {
+                        "The column made ${acid - previousAcid} mB of acid in one tick"
+                    }
+                }
+
+                previousAcid = acid
+                tick++
+            }
+            .thenIdle(5)
+            .thenExecute {
+                val acid = column.amountOf(Eln2ForgeFluids.NITRIC_ACID.get())
+                val gasLeft = column.tanks.inputs.filter { it.fluid == gas }.sumOf { it.amount }
+
+                checkClose(0.0, gasLeft, 1e-3, "Gas that is left")
+                checkClose(20 * portion * 60.0 / 3000.0, acid, 1e-3, "Acid from a small stream")
+            }
+            .thenIdle(30)
+            .thenExecute { column.checkStatus(GasMachineStatus.NoFeed) }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun fluidsMixTheirTemperaturesAndCoolDown(helper: GameTestHelper) {
+        val fluid = Eln2ForgeFluids.NITROGEN_DIOXIDE.get()
+        val tank = ThermalFluidTank(1000.0, { true }, { })
+
+        fun fill(amount: Double, temperature: OptionalDouble) = tank.fillThermal(
+            FractionalFluidStack(fluid, amount), temperature, IFluidHandler.FluidAction.EXECUTE
+        )
+
+        fill(100.0, OptionalDouble.wrap(400.0))
+        checkClose(400.0, !tank.temperature, 1e-9, "First fluid")
+
+        fill(300.0, OptionalDouble.wrap(300.0))
+        checkClose(325.0, !tank.temperature, 1e-9, "Mixture")
+
+        fill(400.0, OptionalDouble.EMPTY)
+        checkClose((325.0 + !STANDARD_TEMPERATURE) / 2.0, !tank.temperature, 1e-9, "Mixture with cold fluid")
+
+        val restored = ThermalFluidTank(1000.0, { true }, { })
+
+        restored.loadNbt(tank.toNbt())
+        checkClose(!tank.temperature, !restored.temperature, 1e-9, "Restored temperature")
+        checkClose(800.0, restored.amount, 1e-9, "Restored amount")
+
+        repeat(20000) { tank.coolDown(STANDARD_TEMPERATURE, 0.1) }
+        checkClose(!STANDARD_TEMPERATURE, !tank.temperature, 0.1, "Cold fluid")
+
+        tank.drainFractional(800.0, IFluidHandler.FluidAction.EXECUTE)
+
+        checkThat(tank.drainThermal(10.0, IFluidHandler.FluidAction.EXECUTE) == null) {
+            "An empty tank gives out fluid"
+        }
+
+        val outlet = DrainOnlyThermalFluidHandler(tank)
+
+        checkClose(
+            0.0,
+            outlet.fillThermal(
+                FractionalFluidStack(fluid, 10.0), OptionalDouble.EMPTY, IFluidHandler.FluidAction.EXECUTE
+            ),
+            1e-9,
+            "Fluid that an outlet takes"
+        )
+
+        helper.succeed()
     }
 
     @GameTest(template = ARENA, timeoutTicks = 400)
@@ -330,9 +439,7 @@ object GasMachineGameTests {
             .thenExecute {
                 val gas = oven.amountOf(Eln2ForgeFluids.HYDROGEN_CHLORIDE.get())
 
-                checkThat(gas == 4000.0) {
-                    "The oven made $gas mB of hydrogen chloride, ${oven.status}"
-                }
+                checkClose(4000.0, gas, 1e-3, "Hydrogen chloride")
 
                 checkThat(oven.isBurning) {
                     "The flame goes out at once when the gas ends"

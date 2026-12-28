@@ -93,11 +93,20 @@ class ReactingRecipe(
         }
     }
 
+    val isContinuous get() = inputItem.isEmpty && outputItem.isEmpty && !isCatalystUsedUp
+
     override fun matches(pContainer: SimpleContainer, pLevel: Level) = false
 
     fun matches(fluids: List<FractionalFluidStack>, item: ItemStack, catalystItem: ItemStack): Boolean {
         val hasFluids = inputFluids.all { input ->
-            fluids.any { it.fluid == input.fluid && it.amount + FractionalFluidStack.EPSILON >= input.amount }
+            val neededAmount = if (isContinuous) {
+                input.amount * MIN_SHARE
+            }
+            else {
+                input.amount - FractionalFluidStack.EPSILON
+            }
+
+            fluids.any { it.fluid == input.fluid && it.amount >= neededAmount }
         }
 
         val hasItem = inputItem.isEmpty || (inputItem.test(item) && item.count >= inputCount)
@@ -105,7 +114,7 @@ class ReactingRecipe(
         return hasFluids && hasItem && hasCatalyst(catalystItem)
     }
 
-    private fun hasCatalyst(stack: ItemStack) =
+    fun hasCatalyst(stack: ItemStack) =
         catalyst.isEmpty || (catalyst.test(stack) && stack.count >= catalystCount)
 
     class Builder(val recipe: RecipeType<ReactingRecipe>) {
@@ -285,6 +294,8 @@ class ReactingRecipe(
     companion object {
         const val MAX_FLUIDS = 2
 
+        const val MIN_SHARE = 1e-6
+
         private const val INPUT_FLUIDS = "inputFluids"
         private const val INPUT_ITEM = "inputItem"
         private const val INPUT_COUNT = "inputCount"
@@ -343,14 +354,27 @@ class ReactionTanks(capacity: Double, private val isIngredient: (Fluid) -> Boole
         accepted + FractionalFluidStack.EPSILON >= product.amount
     }
 
-    fun convert(recipe: ReactingRecipe) {
+    fun findFeed(recipe: ReactingRecipe) = recipe.inputFluids.minOfOrNull { input ->
+        inputs.filter { it.fluid == input.fluid }.sumOf { it.amount } / input.amount
+    } ?: 0.0
+
+    fun findSpace(recipe: ReactingRecipe) = recipe.outputFluids.withIndex().minOfOrNull { (index, product) ->
+        outputs[index].spaceFor(product.fluid) / product.amount
+    } ?: 0.0
+
+    fun convert(recipe: ReactingRecipe, share: Double) {
         recipe.inputFluids.forEach { input ->
-            inputs.first { it.fluid == input.fluid }
-                .drainFractional(input.fractional(), IFluidHandler.FluidAction.EXECUTE)
+            inputs.first { it.fluid == input.fluid }.drainFractional(
+                FractionalFluidStack(input.fluid, input.amount * share),
+                IFluidHandler.FluidAction.EXECUTE
+            )
         }
 
         recipe.outputFluids.forEachIndexed { index, product ->
-            outputs[index].fillFractional(product.fractional(), IFluidHandler.FluidAction.EXECUTE)
+            outputs[index].fillFractional(
+                FractionalFluidStack(product.fluid, product.amount * share),
+                IFluidHandler.FluidAction.EXECUTE
+            )
         }
     }
 

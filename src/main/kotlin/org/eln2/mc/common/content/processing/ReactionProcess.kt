@@ -12,8 +12,11 @@ import org.ageseries.libage.data.*
 import org.eln2.mc.ServerOnly
 import org.eln2.mc.integration.ComponentDisplayList
 
+data class ReactionStep(val rate: Double, val isBatchFinished: Boolean)
+
 /**
  * The charge of a machine that runs the recipes of one [recipeType], and the progress of the current reaction.
+ * Recipes with items convert whole batches, all others convert their fluids continuously.
  * */
 class ReactionProcess(
     private val blockEntity: BlockEntity,
@@ -22,6 +25,8 @@ class ReactionProcess(
 ) {
     private var isChargeChanged = true
     private var recipeId: ResourceLocation? = null
+    private var idleTicks = PATIENCE_TICKS
+    private var shownRate = 0.0
 
     var recipe: ReactingRecipe? = null
         private set
@@ -32,12 +37,19 @@ class ReactionProcess(
     val tanks = ReactionTanks(tankCapacity, ::isIngredient, ::markChanged)
     val inventory = ReactionInventory({ recipes(blockEntity.level!!, recipeType) }, ::markChanged)
 
+    private val isPatient get() = idleTicks < PATIENCE_TICKS
+
     val hasSpace: Boolean
         get() {
             val recipe = this.recipe
                 ?: return true
 
-            return tanks.hasSpaceFor(recipe.outputFluids) && inventory.hasSpaceFor(recipe.outputItem)
+            return if (recipe.isContinuous) {
+                isPatient || tanks.findSpace(recipe) >= ReactingRecipe.MIN_SHARE
+            }
+            else {
+                tanks.hasSpaceFor(recipe.outputFluids) && inventory.hasSpaceFor(recipe.outputItem)
+            }
         }
 
     private fun markChanged() {
@@ -54,7 +66,10 @@ class ReactionProcess(
      * */
     @ServerOnly
     fun updateRecipe() {
-        if (!isChargeChanged) {
+        idleTicks = minOf(idleTicks + 1, PATIENCE_TICKS)
+        shownRate *= 1.0 - RATE_SMOOTHING
+
+        if (!isChargeChanged || isWaitingForFeed()) {
             return
         }
 
@@ -64,31 +79,72 @@ class ReactionProcess(
         if (recipe?.recipeId != recipeId) {
             recipeId = recipe?.recipeId
             progress = 0.0
+            shownRate = 0.0
+            idleTicks = PATIENCE_TICKS
         }
     }
 
+    private fun isWaitingForFeed(): Boolean {
+        val recipe = this.recipe
+            ?: return false
+
+        return recipe.isContinuous &&
+            isPatient &&
+            recipe.hasCatalyst(inventory.catalyst) &&
+            tanks.findFeed(recipe) < ReactingRecipe.MIN_SHARE
+    }
+
     /**
-     * Continues the reaction for the time [dt] and converts the charge at the end.
-     * @return True, if the reaction has finished.
+     * Continues the reaction for the time [dt].
      * */
     @ServerOnly
-    fun react(dt: Double): Boolean {
+    fun react(dt: Double): ReactionStep {
         val recipe = checkNotNull(this.recipe) {
             "There is no recipe that could react"
         }
 
-        progress += dt / !recipe.conditions.duration
+        val share = dt / !recipe.conditions.duration
+
+        return if (recipe.isContinuous) {
+            reactContinuously(recipe, share)
+        }
+        else {
+            reactInBatches(recipe, share)
+        }
+    }
+
+    private fun reactContinuously(recipe: ReactingRecipe, fullShare: Double): ReactionStep {
+        val share = minOf(fullShare, tanks.findFeed(recipe), tanks.findSpace(recipe))
+
+        if (share < ReactingRecipe.MIN_SHARE) {
+            return ReactionStep(0.0, false)
+        }
+
+        val wasChargeChanged = isChargeChanged
+        val rate = share / fullShare
+
+        tanks.convert(recipe, share)
+        isChargeChanged = wasChargeChanged || tanks.findFeed(recipe) < ReactingRecipe.MIN_SHARE
+        idleTicks = 0
+        progress = (progress + share) % 1.0
+        shownRate += rate * RATE_SMOOTHING
+
+        return ReactionStep(rate, false)
+    }
+
+    private fun reactInBatches(recipe: ReactingRecipe, share: Double): ReactionStep {
+        progress += share
         blockEntity.setChanged()
 
         if (progress < 1.0) {
-            return false
+            return ReactionStep(1.0, false)
         }
 
         progress = 0.0
-        tanks.convert(recipe)
+        tanks.convert(recipe, 1.0)
         inventory.convert(recipe)
 
-        return true
+        return ReactionStep(1.0, true)
     }
 
     @ServerOnly
@@ -125,7 +181,10 @@ class ReactionProcess(
             )
         }
 
-        if (progress > 0.0) {
+        if (recipe?.isContinuous == true) {
+            builder.translatePercent("reaction_rate", shownRate)
+        }
+        else if (progress > 0.0) {
             builder.progress(progress)
         }
     }
@@ -156,6 +215,9 @@ class ReactionProcess(
         private const val TANKS = "tanks"
         private const val PROGRESS = "progress"
         private const val RECIPE = "recipe"
+
+        private const val PATIENCE_TICKS = 20
+        private const val RATE_SMOOTHING = 0.1
 
         fun recipes(level: Level, type: RecipeType<ReactingRecipe>): List<ReactingRecipe> =
             level.recipeManager.getAllRecipesFor(type)

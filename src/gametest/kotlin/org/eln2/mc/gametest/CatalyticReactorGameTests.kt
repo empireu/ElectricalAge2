@@ -90,9 +90,8 @@ object CatalyticReactorGameTests {
 
                 reactor.checkStatus(HeatedReactionStatus.Reacting)
 
-                checkThat(gas.amount == 1000.0) {
-                    "The reactor made ${gas.amount} mB at ${reactor.cell.temperature}, progress ${reactor.progress}"
-                }
+                checkClose(1500.0, gas.amount, 60.0, "Nitrogen dioxide")
+                checkClose(2000.0, reactor.tanks.inputs[0].amount + gas.amount, 1e-6, "Nitrogen atoms")
 
                 checkThat(!reactor.cell.temperature > 1060.0) {
                     "The reactor cools down to ${reactor.cell.temperature} with ${reactor.cell.inputPower}"
@@ -128,13 +127,13 @@ object CatalyticReactorGameTests {
 
                 reactor.checkStatus(HeatedReactionStatus.Reacting)
 
-                checkThat(ammonia.fluid == Eln2ForgeFluids.AMMONIA.get() && ammonia.amount == 1000.0) {
-                    "The reactor made ${ammonia.amount} mB, progress ${reactor.progress}"
+                checkThat(ammonia.fluid == Eln2ForgeFluids.AMMONIA.get()) {
+                    "The reactor made ${ammonia.fluid.fluidType}"
                 }
 
-                checkThat(reactor.tanks.inputs.map { it.amount } == listOf(1500.0, 4500.0)) {
-                    "${reactor.tanks.inputs.map { it.amount }} mB are left"
-                }
+                checkClose(1250.0, ammonia.amount, 40.0, "Ammonia")
+                checkClose(2000.0 - ammonia.amount / 2.0, reactor.tanks.inputs[0].amount, 1e-6, "Nitrogen")
+                checkClose(6000.0 - ammonia.amount * 1.5, reactor.tanks.inputs[1].amount, 1e-6, "Hydrogen")
 
                 checkThat(reactor.inventory.catalyst.count == 1) {
                     "The catalyst was used up"
@@ -144,9 +143,10 @@ object CatalyticReactorGameTests {
                     "The reactor takes $power W to stay hot"
                 }
 
+                val made = ammonia.content.roundedAmount
                 val stack = vessel.drain(8000, IFluidHandler.FluidAction.EXECUTE)
 
-                checkThat(stack.fluid == Eln2ForgeFluids.AMMONIA.get() && stack.amount == 1000) {
+                checkThat(stack.fluid == Eln2ForgeFluids.AMMONIA.get() && stack.amount == made) {
                     "${stack.amount} mB of ${stack.displayName.string} come out"
                 }
             }
@@ -175,9 +175,11 @@ object CatalyticReactorGameTests {
             .thenExecute {
                 val product = reactor.tanks.outputs[0]
 
-                checkThat(product.fluid == Eln2ForgeFluids.SULFUR_TRIOXIDE.get() && product.amount == 2000.0) {
-                    "The reactor made ${product.amount} mB, ${reactor.status}, progress ${reactor.progress}"
+                checkThat(product.fluid == Eln2ForgeFluids.SULFUR_TRIOXIDE.get()) {
+                    "The reactor made ${product.fluid.fluidType}, ${reactor.status}"
                 }
+
+                checkClose(2000.0, product.amount, 1e-3, "Sulfur trioxide")
             }
             .thenSucceed()
     }
@@ -203,12 +205,7 @@ object CatalyticReactorGameTests {
         startSequence()
             .thenIdle(150)
             .thenExecute {
-                val made = reactor.tanks.outputs.map { Pair(it.fluid, it.amount) }
-
-                checkThat(made == outputs) {
-                    "The reactor made ${made.map { "${it.second} mB of ${it.first.fluidType}" }}, ${reactor.status}, " +
-                        "progress ${reactor.progress}"
-                }
+                checkProducts(reactor.tanks, outputs)
 
                 checkThat(reactor.tanks.inputs.all { it.isEmpty }) {
                     "${reactor.tanks.inputs.map { it.amount }} mB are left"

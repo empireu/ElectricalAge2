@@ -1698,6 +1698,7 @@
     "waila.eln2.fuel_remaining": "Remaining Fuel",
     "waila.eln2.energy_remaining": "Remaining Energy",
     "waila.eln2.progress": "Progress",
+    "waila.eln2.reaction_rate": "Reaction rate",
     "waila.eln2.Irradiance": "Irradiance",
 
     "waila.eln2.relay_threshold": "Threshold",
