@@ -314,6 +314,11 @@
               "Hydrogen chloride and water",
               "Hydrochloric acid",
               "1,000 mB and 20 mB give 30 mB"
+            ],
+            [
+              "Sulfur trioxide and water",
+              "Concentrated sulfuric acid",
+              "1,000 mB and 5 mB give 13 mB"
             ]
           ]
         },
@@ -398,6 +403,264 @@
             "absorption_column",
             "stirred_reactor",
             "silicon_pipeline"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rotary_kiln",
+      "title": "Rotary Kiln",
+      "summary": "Roasts dusts in a hot drum that turns slowly. It needs a shaft and heat, but no electricity.",
+      "icon": "rotary_kiln",
+      "items": [
+        "rotary_kiln",
+        "vanadium_pentoxide"
+      ],
+      "keywords": [
+        "rotary",
+        "kiln",
+        "roast",
+        "calcine",
+        "drum",
+        "vanadium",
+        "pentoxide",
+        "magnetite",
+        "soda",
+        "catalyst"
+      ],
+      "blocks": [
+        {
+          "type": "model",
+          "id": "rotary_kiln",
+          "caption": "The shaft turns the drum through a gear. The hot end is behind the window."
+        },
+        {
+          "type": "ports",
+          "machine": "rotary_kiln",
+          "ports": [
+            {
+              "sides": [
+                "front"
+              ],
+              "kind": "shaft",
+              "text": "Turns the drum"
+            },
+            {
+              "sides": [
+                "left",
+                "right"
+              ],
+              "kind": "heat",
+              "text": "A burner"
+            },
+            {
+              "sides": [
+                "back"
+              ],
+              "kind": "fluid",
+              "text": "Gases, at the far housing"
+            },
+            {
+              "sides": [
+                "any"
+              ],
+              "kind": "items",
+              "text": "Dust goes in, the product comes out"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Ratings",
+          "rows": [
+            [
+              "Full speed",
+              "{rotary_kiln.speed}",
+              "It needs {rotary_kiln.torque}"
+            ],
+            [
+              "Slowest speed",
+              "{rotary_kiln.minimum_speed}"
+            ],
+            [
+              "Breaks at",
+              "{rotary_kiln.breakdown_temperature}"
+            ]
+          ]
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Connect a shaft in front and a [burner](burners) on the left or the right.",
+            "Put in the dust, and the additive if the recipe needs one.",
+            "Keep the temperature in the range that JEI shows. A cold kiln needs a few minutes to heat up."
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Vanadium pentoxide"
+        },
+        {
+          "type": "paragraph",
+          "text": "Magnetite holds a little vanadium. Roast 8 magnetite dust with sodium carbonate, and you get enough **vanadium pentoxide** for one [Catalytic Reactor](catalytic_reactor)."
+        },
+        {
+          "type": "related",
+          "pages": [
+            "catalytic_reactor",
+            "burners",
+            "shaft_basics"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "catalytic_reactor",
+      "title": "Catalytic Reactor",
+      "summary": "Lets gases react under pressure. The catalyst decides what comes out.",
+      "icon": "catalytic_reactor",
+      "items": [
+        "catalytic_reactor",
+        "iron_catalyst",
+        "ammonia_bucket",
+        "sulfur_trioxide_bucket",
+        "concentrated_sulfuric_acid_bucket",
+        "concentrated_sulfuric_acid_bottle"
+      ],
+      "keywords": [
+        "catalytic",
+        "reactor",
+        "catalyst",
+        "haber",
+        "bosch",
+        "contact",
+        "ammonia",
+        "sulfur",
+        "trioxide",
+        "sulfuric",
+        "shift",
+        "hydrogen",
+        "pressure"
+      ],
+      "blocks": [
+        {
+          "type": "model",
+          "id": "catalytic_reactor",
+          "caption": "The three beds hold the catalyst. The tubes below feed the heater and the compressor."
+        },
+        {
+          "type": "ports",
+          "machine": "catalytic_reactor",
+          "ports": [
+            {
+              "sides": [
+                "left"
+              ],
+              "kind": "power",
+              "text": "Plus, at the cabinet"
+            },
+            {
+              "sides": [
+                "right"
+              ],
+              "kind": "power",
+              "text": "Minus, at the cabinet"
+            },
+            {
+              "sides": [
+                "front"
+              ],
+              "kind": "signal",
+              "text": "Limits the power"
+            },
+            {
+              "sides": [
+                "any"
+              ],
+              "kind": "fluid",
+              "text": "Gases go in and out at the vessel"
+            },
+            {
+              "sides": [
+                "any"
+              ],
+              "kind": "items",
+              "text": "The catalyst"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Catalysts",
+          "rows": [
+            [
+              "Vanadium pentoxide",
+              "Sulfur trioxide",
+              "From sulfur dioxide and oxygen"
+            ],
+            [
+              "Iron catalyst",
+              "Ammonia",
+              "From nitrogen and hydrogen"
+            ],
+            [
+              "Iron catalyst",
+              "Hydrogen",
+              "From carbon monoxide and steam"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "One catalyst fills the reactor, and it is never used up. Vanadium pentoxide comes from the [Rotary Kiln](rotary_kiln). For the **iron catalyst**, heat magnetite dust in a [Hydrogen Reduction Furnace](vacuum_and_filaments)."
+        },
+        {
+          "type": "table",
+          "title": "Ratings",
+          "rows": [
+            [
+              "Power",
+              "{catalytic_reactor.power}",
+              "At 240 V"
+            ],
+            [
+              "Tank for each gas",
+              "{catalytic_reactor.tank}"
+            ],
+            [
+              "Highest voltage",
+              "{catalytic_reactor.max_voltage}"
+            ]
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "The contact process"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Burn sulfur in a [Burner Reactor](coke_oven_and_burner_reactor) and lead the sulfur dioxide in.",
+            "Add oxygen from an [Air Separator](air_separator) or from [Electrolysis](electrolysis).",
+            "Lead the sulfur trioxide to an [Absorption Column](absorption_column). With water it becomes **concentrated sulfuric acid**.",
+            "Mix it with as much water in a [Stirred Reactor](stirred_reactor) for the dilute acid that batteries need."
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "The Haber-Bosch process"
+        },
+        {
+          "type": "paragraph",
+          "text": "Nitrogen comes from an [Air Separator](air_separator). Hydrogen comes from [Electrolysis](electrolysis), or from methane in a [Steam Cracker](steam_cracker). The [Fertilizer Plant](fertilizer_and_sprinkler) needs the ammonia."
+        },
+        {
+          "type": "related",
+          "pages": [
+            "rotary_kiln",
+            "air_separator",
+            "absorption_column",
+            "fertilizer_and_sprinkler"
           ]
         }
       ]

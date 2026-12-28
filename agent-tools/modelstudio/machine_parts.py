@@ -41,16 +41,16 @@ def thyratron_glow(model, name, x, y, z, height=7.0):
     model.box(name, (x - 0.5, y + 1.1, z - 0.5), (x + 0.5, y + height * 0.6, z + 0.5), white, share="tube_glow")
 
 
-def power_terminals(model):
+def power_terminals(model, floor=0):
     """Plus on the left and minus on the right, on the ground."""
     for name, low, high, color in (("positive", 0, 1.8, m.RED), ("negative", 14.2, 16, m.BLUE)):
-        model.box(f"{name}_post", (low, 0.02, 7), (high, 2.4, 9), COPPER, share="contact")
-        model.box(f"{name}_insulator", (low + 0.1, 2.4, 6.6), (high - 0.1, 4, 9.4), m.metal(color, settle=0.0))
+        model.box(f"{name}_post", (low, floor + 0.02, 7), (high, floor + 2.4, 9), COPPER, share="contact")
+        model.box(f"{name}_insulator", (low + 0.1, floor + 2.4, 6.6), (high - 0.1, floor + 4, 9.4), m.metal(color, settle=0.0))
 
 
-def signal_socket(model):
+def signal_socket(model, floor=0):
     """At the side of the player."""
-    model.box("signal_terminal", (7, 0.02, 15), (9, 1.5, 16), m.metal(m.ORANGE, edges=False, settle=0.0))
+    model.box("signal_terminal", (7, floor + 0.02, 15), (9, floor + 1.5, 16), m.metal(m.ORANGE, edges=False, settle=0.0))
 
 
 def nozzle(model, name, center, axis, start, end, radius=2.1, band=None, omit=()):

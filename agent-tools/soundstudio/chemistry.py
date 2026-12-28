@@ -1,11 +1,12 @@
 """Synthesizes the loops of the machines for heavy chemistry.
 
 The arcs of the Birkeland-Eyde furnaces roar and crackle, the air separator thumps and hisses, water trickles through
-the absorption column and the flame of the hydrogen chloride oven rushes.
+the absorption column and the flame of the hydrogen chloride oven rushes. Dust tumbles in the drum of the rotary kiln,
+and the compressor of the catalytic reactor hums.
 Every part repeats a whole number of times, so that the loops have no seam.
 Needs numpy, scipy and soundfile.
 
-python agent-tools/soundstudio/chemistry.py [folder]
+python agent-tools/soundstudio/chemistry.py [names of the machines]
 """
 
 import sys
@@ -99,15 +100,50 @@ def hydrogen_chloride_oven():
     return np.tanh(0.7 * rush + 0.34 * burner + 0.3 * body), 0.06
 
 
-def main():
-    folder = Path(sys.argv[1]) if len(sys.argv) > 1 else OUTPUT
+def rotary_kiln():
+    random = np.random.default_rng(1885)
 
-    for build in (birkeland_eyde_furnace, air_separator, absorption_column, hydrogen_chloride_oven):
+    # The dust slides down again and again while the drum turns:
+    slide = np.maximum(tone(1.5), 0.0) ** 1.5 + 0.5 * np.maximum(tone(1.5, 2.2), 0.0) ** 2
+    dust = looped_noise(random, 300, 3400, -0.6) * (0.35 + 0.65 * slide)
+    rumble = looped_noise(random, 28, 120, -0.2) * (1.0 + 0.25 * tone(1.5, 0.8))
+    signal = 0.42 * dust + 0.75 * rumble
+
+    # The teeth of the gear knock lightly:
+    teeth = 72
+    for tooth in range(teeth):
+        time = np.arange(int(0.05 * RATE)) / RATE
+        pitch = random.uniform(150, 210)
+        grain = np.sin(2 * np.pi * pitch * time) * decay(0.05, 0.009)[:len(time)]
+        add_wrapped(signal, int(COUNT * tooth / teeth), grain * random.uniform(0.10, 0.2))
+
+    return np.tanh(signal), 0.06
+
+
+def catalytic_reactor():
+    random = np.random.default_rng(1913)
+    hum = 0.2 * tone(50.0) + 0.24 * tone(100.0, 0.4) + 0.09 * tone(200.0, 1.3) + 0.04 * tone(400.0, 2.1)
+    stroke = (TIME * 5.0) % 1.0
+    compressor = np.sin(2 * np.pi * 58.0 * stroke / 5.0) * np.exp(-stroke * 7.0)
+    gas = looped_noise(random, 700, 4800, -0.7) * (1.0 + 0.2 * tone(5.0, 1.0))
+    return np.tanh(hum + 0.34 * compressor + 0.2 * gas), 0.05
+
+
+def main():
+    builds = (
+        birkeland_eyde_furnace, air_separator, absorption_column, hydrogen_chloride_oven, rotary_kiln, catalytic_reactor
+    )
+
+    for build in builds:
         name = build.__name__
+
+        if len(sys.argv) > 1 and name not in sys.argv[1:]:
+            continue
+
         signal, loudness = build()
         signal = signal - signal.mean()
         signal *= loudness / np.sqrt(np.mean(signal ** 2))
-        path = folder / name / f"{name}.ogg"
+        path = OUTPUT / name / f"{name}.ogg"
         path.parent.mkdir(parents=True, exist_ok=True)
         soundfile.write(str(path), signal, RATE, format="OGG", subtype="VORBIS")
         decoded, rate = soundfile.read(str(path))

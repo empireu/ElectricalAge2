@@ -290,6 +290,22 @@
             }
         ]
     },
+    "rotary_kiln": {
+        "sounds": [
+            {
+                "name": "eln2:rotary_kiln/rotary_kiln",
+                "stream": false
+            }
+        ]
+    },
+    "catalytic_reactor": {
+        "sounds": [
+            {
+                "name": "eln2:catalytic_reactor/catalytic_reactor",
+                "stream": false
+            }
+        ]
+    },
     "stirred_reactor": {
         "sounds": [
             {

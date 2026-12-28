@@ -1,0 +1,23 @@
+{
+  "type": "eln2:reacting",
+  "duration": 4.0,
+  "inputFluids": [
+    {
+      "amount": 100,
+      "fluid": "eln2:concentrated_sulfuric_acid"
+    },
+    {
+      "amount": 100,
+      "fluid": "minecraft:water"
+    }
+  ],
+  "maxTemperature": 370.0,
+  "minTemperature": 280.0,
+  "outputFluids": [
+    {
+      "amount": 200,
+      "fluid": "eln2:dilute_sulfuric_acid"
+    }
+  ],
+  "releasedHeat": 40000.0
+}

@@ -2,11 +2,16 @@ package org.eln2.mc.common.content.modules
 
 import dev.engine_room.flywheel.api.visualization.VisualizerRegistry
 import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer
+import net.minecraft.client.gui.screens.MenuScreens
+import net.minecraft.world.item.Item
 import net.minecraftforge.client.event.EntityRenderersEvent
 import org.ageseries.libage.data.*
 import org.ageseries.libage.sim.ChemicalElement
+import org.ageseries.libage.sim.ConnectionParameters
 import org.ageseries.libage.sim.ThermalMassDefinition
+import org.eln2.mc.FrictionNodeDescription
 import org.eln2.mc.client.render.foundation.DummyBlockEntityRendererProvider
+import org.eln2.mc.client.render.foundation.MyColor
 import org.eln2.mc.common.blocks.BlockRegistry.blockEntityOnly
 import org.eln2.mc.common.blocks.BlockRegistry.blockItemOnly
 import org.eln2.mc.common.blocks.BlockRegistry.blockOnly
@@ -14,6 +19,7 @@ import org.eln2.mc.common.blocks.BlockRegistry.defineDelegateMap
 import org.eln2.mc.common.blocks.foundation.BigBlockItem
 import org.eln2.mc.common.cells.CellRegistry.cellMemoize
 import org.eln2.mc.common.cells.foundation.CellFactory
+import org.eln2.mc.common.containers.ContainerRegistry.menu
 import org.eln2.mc.common.content.ContinuousLoadCell
 import org.eln2.mc.common.content.RemoteControlledLoadOptions
 import org.eln2.mc.common.content.modules.ContentManager.withSelfDrop
@@ -22,6 +28,7 @@ import org.eln2.mc.common.recipes.RecipeRegistry
 import org.eln2.mc.common.sounds.SoundRegistry.soundEventVariableRange
 import org.eln2.mc.directionPoleMapPlanar
 import org.eln2.mc.mathematics.Base6Direction3d
+import org.eln2.mc.mathematics.Base6Direction3dMask
 import org.eln2.mc.monopolarMapPlanar
 import java.util.function.Supplier
 
@@ -234,6 +241,130 @@ object Eln2Chemistry : ContentModule() {
 
     //#endregion
 
+    //#region Rotary Kiln
+
+    val CALCINING_RECIPE = RecipeRegistry.register<ReactingRecipe>("calcining") {
+        ReactingRecipe.Serializer(it)
+    }
+
+    val ROTARY_KILN_OPTIONS = ShaftDrivenReactionOptions(
+        node = FrictionNodeDescription(
+            Quantity(3.0, KILOGRAM_METER2),
+            0.01,
+            Quantity(2.0, NEWTON_METER),
+            Quantity(4.0, NEWTON_METER)
+        ),
+        ratedAngularVelocity = Quantity(2.0, REVOLUTION_PER_SECOND),
+        drivingTorque = Quantity(120.0, NEWTON_METER),
+        maxTorque = Quantity(3000.0, NEWTON_METER),
+        breakdownAngularVelocity = Quantity(20.0, REVOLUTION_PER_SECOND),
+        vessel = ThermalMassDefinition(
+            ChemicalElement.Iron.asMaterial.copy(thermalConductivity = Quantity(3000.0, WATT_PER_METER_KELVIN)),
+            mass = Quantity(15.0, KILOGRAM)
+        ),
+        leakage = ConnectionParameters(conductance = Quantity(6.0, WATT_PER_KELVIN)),
+        breakdownTemperature = Quantity(1700.0, KELVIN),
+        minimumDrive = 0.2,
+        tankCapacity = 8000.0
+    )
+
+    val ROTARY_KILN_CELL = cellMemoize("rotary_kiln") {
+        val kineticMap = monopolarMapPlanar(Base6Direction3d.Back)
+        val thermalMap = monopolarMapPlanar(Base6Direction3dMask.LEFT + Base6Direction3dMask.RIGHT)
+
+        CellFactory {
+            ShaftDrivenReactionCell(it, kineticMap, thermalMap, ROTARY_KILN_OPTIONS)
+        }
+    }
+
+    val ROTARY_KILN_BLOCK = blockOnly("rotary_kiln", ::RotaryKilnBlock).withSelfDrop()
+
+    val ROTARY_KILN_BLOCK_ENTITY = blockEntityOnly("rotary_kiln", ROTARY_KILN_BLOCK, ::RotaryKilnBlockEntity)
+
+    val ROTARY_KILN_DELEGATE_MAP = defineDelegateMap("rotary_kiln") {
+        principal(0, 1, 0, machinePort)
+
+        for (z in 1..2) {
+            principal(0, 0, -z, machinePort)
+            principal(0, 1, -z, machinePort)
+        }
+    }
+
+    val ROTARY_KILN_BLOCK_ITEM = blockItemOnly("rotary_kiln") {
+        BigBlockItem(ROTARY_KILN_DELEGATE_MAP.value, ROTARY_KILN_BLOCK.get())
+    }
+
+    val ROTARY_KILN_MENU = menu("rotary_kiln", ::RotaryKilnMenu)
+
+    val ROTARY_KILN_SOUND = soundEventVariableRange("rotary_kiln")
+
+    //#endregion
+
+    //#region Catalytic Reactor
+
+    val CATALYSIS_RECIPE = RecipeRegistry.register<ReactingRecipe>("catalysis") {
+        ReactingRecipe.Serializer(it)
+    }
+
+    val CATALYTIC_REACTOR_OPTIONS = HeatedReactionOptions(
+        heater = ElectricHeaterOptions(
+            load = RemoteControlledLoadOptions(
+                ratedPower = Quantity(30.0, KILO * WATT),
+                inputResistance = Quantity(0.02, OHM),
+                inputCapacitance = Quantity(0.01, FARAD),
+                minEquivalentResistance = Quantity(1.6, OHM),
+                breakdownPotential = Quantity(600.0, VOLT)
+            ),
+            heatCapacity = Quantity(1500.0, JOULE_PER_KELVIN),
+            leakage = Quantity(40.0, WATT_PER_KELVIN),
+            gain = Quantity(800.0, WATT_PER_KELVIN)
+        ),
+        tankCapacity = 8000.0
+    )
+
+    val CATALYTIC_REACTOR_CELL = cellMemoize("catalytic_reactor") {
+        val electricalMap = directionPoleMapPlanar(Base6Direction3d.Left, Base6Direction3d.Right)
+        val signalMap = monopolarMapPlanar(Base6Direction3d.Back)
+
+        CellFactory {
+            ElectricHeaterCell(it, electricalMap, signalMap, CATALYTIC_REACTOR_OPTIONS.heater)
+        }
+    }
+
+    val CATALYTIC_REACTOR_BLOCK = blockOnly("catalytic_reactor", ::CatalyticReactorBlock).withSelfDrop()
+
+    val CATALYTIC_REACTOR_BLOCK_ENTITY =
+        blockEntityOnly("catalytic_reactor", CATALYTIC_REACTOR_BLOCK, ::CatalyticReactorBlockEntity)
+
+    val CATALYTIC_REACTOR_DELEGATE_MAP = defineDelegateMap("catalytic_reactor") {
+        principal(0, 1, 0, machinePort)
+        principal(0, 2, 0, machinePort)
+    }
+
+    val CATALYTIC_REACTOR_BLOCK_ITEM = blockItemOnly("catalytic_reactor") {
+        BigBlockItem(CATALYTIC_REACTOR_DELEGATE_MAP.value, CATALYTIC_REACTOR_BLOCK.get())
+    }
+
+    val CATALYTIC_REACTOR_MENU = menu("catalytic_reactor", ::CatalyticReactorMenu)
+
+    val CATALYTIC_REACTOR_SOUND = soundEventVariableRange("catalytic_reactor")
+
+    private val CATALYST_COLORS by lazy {
+        mapOf(
+            Eln2Ingredients.VANADIUM_PENTOXIDE.get() to MyColor(232, 142, 40),
+            Eln2Ingredients.IRON_CATALYST.get() to MyColor(92, 88, 92)
+        )
+    }
+
+    fun catalystColor(item: Item) = CATALYST_COLORS[item] ?: MyColor.WHITE
+
+    //#endregion
+
+    override fun setupScreens() {
+        MenuScreens.register(ROTARY_KILN_MENU.get(), ::rotaryKilnScreen)
+        MenuScreens.register(CATALYTIC_REACTOR_MENU.get(), ::catalyticReactorScreen)
+    }
+
     override fun registerBlockEntityVisualizers() {
         VisualizerRegistry.setVisualizer(
             PRIMITIVE_BIRKELAND_EYDE_BLOCK_ENTITY.get(),
@@ -259,6 +390,16 @@ object Eln2Chemistry : ContentModule() {
             HYDROGEN_CHLORIDE_OVEN_BLOCK_ENTITY.get(),
             SimpleBlockEntityVisualizer(::HydrogenChlorideOvenBlockEntityVisual) { true }
         )
+
+        VisualizerRegistry.setVisualizer(
+            ROTARY_KILN_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::RotaryKilnBlockEntityVisual) { true }
+        )
+
+        VisualizerRegistry.setVisualizer(
+            CATALYTIC_REACTOR_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::CatalyticReactorBlockEntityVisual) { true }
+        )
     }
 
     override fun registerBlockEntityRenderers(event: EntityRenderersEvent.RegisterRenderers) {
@@ -271,5 +412,7 @@ object Eln2Chemistry : ContentModule() {
         event.registerBlockEntityRenderer(AIR_SEPARATOR_BLOCK_ENTITY.get(), DummyBlockEntityRendererProvider())
         event.registerBlockEntityRenderer(ABSORPTION_COLUMN_BLOCK_ENTITY.get(), DummyBlockEntityRendererProvider())
         event.registerBlockEntityRenderer(HYDROGEN_CHLORIDE_OVEN_BLOCK_ENTITY.get(), DummyBlockEntityRendererProvider())
+        event.registerBlockEntityRenderer(ROTARY_KILN_BLOCK_ENTITY.get(), DummyBlockEntityRendererProvider())
+        event.registerBlockEntityRenderer(CATALYTIC_REACTOR_BLOCK_ENTITY.get(), DummyBlockEntityRendererProvider())
     }
 }

@@ -1,0 +1,27 @@
+{
+  "type": "eln2:catalysis",
+  "catalyst": {
+    "item": "eln2:vanadium_pentoxide"
+  },
+  "catalystUsedUp": false,
+  "duration": 2.0,
+  "inputFluids": [
+    {
+      "amount": 1000,
+      "fluid": "eln2:sulfur_dioxide"
+    },
+    {
+      "amount": 500,
+      "fluid": "eln2:oxygen"
+    }
+  ],
+  "maxTemperature": 760.0,
+  "minTemperature": 690.0,
+  "outputFluids": [
+    {
+      "amount": 1000,
+      "fluid": "eln2:sulfur_trioxide"
+    }
+  ],
+  "releasedHeat": 0.0
+}

@@ -3,6 +3,7 @@ package org.eln2.mc.common.content.processing
 import dev.engine_room.flywheel.api.material.Material
 import dev.engine_room.flywheel.api.visualization.VisualizationContext
 import dev.engine_room.flywheel.lib.instance.InstanceTypes
+import dev.engine_room.flywheel.lib.instance.TransformedInstance
 import dev.engine_room.flywheel.lib.model.baked.PartialModel
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
@@ -35,6 +36,7 @@ import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
 import org.eln2.mc.common.fluids.foundation.SingleFractionalFluidTank
 import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.integration.ComponentDisplayList
+import kotlin.random.Random
 
 enum class GasMachineStatus(val translationKey: String) {
     NoFeed("no_feed"),
@@ -274,3 +276,21 @@ abstract class FluidReactorBlockEntity(
 fun createEffect(ctx: VisualizationContext, model: PartialModel, material: Material) = ctx.instancerProvider()
     .instancer(InstanceTypes.TRANSFORMED, PartialModelHelper.applyMaterial(model, material))
     .createInstance()
+
+/**
+ * Shows the gas in the thyratrons of an inverter, which flickers while they switch.
+ * */
+fun TransformedInstance.glowLikeTubes(isSwitching: Boolean): TransformedInstance {
+    val brightness = if (isSwitching) {
+        0.8 + 0.2 * Random.nextDouble()
+    }
+    else {
+        IDLE_TUBE_BRIGHTNESS
+    }
+
+    this.color((190 * brightness).toInt(), (120 * brightness).toInt(), (255 * brightness).toInt(), 0xFF)
+
+    return this
+}
+
+private const val IDLE_TUBE_BRIGHTNESS = 0.12

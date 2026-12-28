@@ -488,7 +488,7 @@ object Eln2Processing : ContentModule() {
         MenuScreens.register(ARC_FURNACE_MENU.get(), ::ArcFurnaceScreen)
         MenuScreens.register(ASSEMBLER_MENU.get(), ::AssemblerScreen)
         MenuScreens.register(HEAVY_ASSEMBLY_STATION_MENU.get(), ::HeavyAssemblyStationScreen)
-        MenuScreens.register(STIRRED_REACTOR_MENU.get(), ::StirredReactorScreen)
+        MenuScreens.register(STIRRED_REACTOR_MENU.get(), ::stirredReactorScreen)
         MenuScreens.register(CONTROLLED_ATMOSPHERE_FURNACE_MENU.get(), ::controlledAtmosphereFurnaceScreen)
         MenuScreens.register(CRYSTAL_PULLER_MENU.get(), ::crystalPullerScreen)
     }
@@ -1283,7 +1283,7 @@ object Eln2Processing : ContentModule() {
         ReactingRecipe.Serializer(it)
     }
 
-    val STIRRED_REACTOR_OPTIONS = StirredReactorOptions(
+    val STIRRED_REACTOR_OPTIONS = ShaftDrivenReactionOptions(
         node = FrictionNodeDescription(
             Quantity(0.4, KILOGRAM_METER2),
             0.01,
@@ -1291,7 +1291,7 @@ object Eln2Processing : ContentModule() {
             Quantity(0.4, NEWTON_METER)
         ),
         ratedAngularVelocity = Quantity(3.0, REVOLUTION_PER_SECOND),
-        stirringTorque = Quantity(12.0, NEWTON_METER),
+        drivingTorque = Quantity(12.0, NEWTON_METER),
         maxTorque = Quantity(1500.0, NEWTON_METER),
         breakdownAngularVelocity = Quantity(30.0, REVOLUTION_PER_SECOND),
         vessel = ThermalMassDefinition(
@@ -1300,7 +1300,7 @@ object Eln2Processing : ContentModule() {
         ),
         leakage = ConnectionParameters(conductance = Quantity(3.0, WATT_PER_KELVIN)),
         breakdownTemperature = Quantity(1100.0, KELVIN),
-        minimumStirring = 0.2,
+        minimumDrive = 0.2,
         tankCapacity = 4000.0
     )
 
@@ -1309,7 +1309,7 @@ object Eln2Processing : ContentModule() {
         val thermalMap = monopolarMapPlanar(Base6Direction3dMask.LEFT + Base6Direction3dMask.RIGHT)
 
         CellFactory {
-            StirredReactorCell(it, kineticMap, thermalMap, STIRRED_REACTOR_OPTIONS)
+            ShaftDrivenReactionCell(it, kineticMap, thermalMap, STIRRED_REACTOR_OPTIONS)
         }
     }
 
@@ -1639,10 +1639,10 @@ object Eln2Processing : ContentModule() {
             breakdownPotential = Quantity(600.0, VOLT)
         ),
         energy = Quantity(40.0, KILO * JOULE),
-        hydrogen = 250.0,
+        ammonia = 250.0,
         acid = 10.0,
         fertilizer = 4,
-        hydrogenCapacity = 4000.0,
+        ammoniaCapacity = 4000.0,
         acidCapacity = 1000.0
     )
 

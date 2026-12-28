@@ -2596,6 +2596,12 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withOutput(FluidStack(Eln2ForgeFluids.HYDROCHLORIC_ACID.get(), 30))
             .save(pWriter, resource("absorbing/hydrochloric_acid"))
 
+        absorbing(1.0)
+            .withInput(FluidStack(Eln2ForgeFluids.SULFUR_TRIOXIDE.get(), 1000))
+            .withInput(FluidStack(Fluids.WATER, 5))
+            .withOutput(FluidStack(Eln2ForgeFluids.CONCENTRATED_SULFURIC_ACID.get(), 13))
+            .save(pWriter, resource("absorbing/concentrated_sulfuric_acid"))
+
         uncontrolled(
             Eln2Chemistry.GAS_BURNING_RECIPE, 1.0, Eln2Chemistry.HYDROGEN_CHLORIDE_OVEN_BLOCK_ITEM.get()
         )
@@ -2609,6 +2615,50 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withInput(FluidStack(Fluids.WATER, 20))
             .withOutput(FluidStack(Eln2ForgeFluids.HYDROCHLORIC_ACID.get(), 30))
             .save(pWriter, resource("reacting/hydrochloric_acid"))
+
+        reacting(280.0, 370.0, 40.0, 4.0)
+            .withInput(FluidStack(Eln2ForgeFluids.CONCENTRATED_SULFURIC_ACID.get(), 100))
+            .withInput(FluidStack(Fluids.WATER, 100))
+            .withOutput(FluidStack(Eln2ForgeFluids.DILUTE_SULFURIC_ACID.get(), 200))
+            .save(pWriter, resource("reacting/dilute_sulfuric_acid"))
+
+        reacting(380.0, 480.0, -20.0, 10.0)
+            .withInput(FluidStack(Eln2ForgeFluids.CONCENTRATED_SULFURIC_ACID.get(), 50))
+            .withInput(Ingredient.of(Eln2Ingredients.POTASSIUM_NITRATE_DUST.get()), 1)
+            .withOutput(FluidStack(Eln2ForgeFluids.NITRIC_ACID.get(), 200))
+            .save(pWriter, resource("reacting/nitric_acid_from_saltpeter"))
+
+        ReactingRecipe.Builder(Eln2Chemistry.CALCINING_RECIPE)
+            .withConditions(conditions(1050.0, 1250.0, 0.0, 60.0))
+            .withInput(Ingredient.of(Eln2Ingredients.MAGNETITE_DUST.get()), 8)
+            .withAdditive(Ingredient.of(Eln2Ingredients.SODIUM_CARBONATE_DUST.get()))
+            .withOutput(ItemStack(Eln2Ingredients.VANADIUM_PENTOXIDE.get()))
+            .unlockedBy("has_rotary_kiln", has(Eln2Chemistry.ROTARY_KILN_BLOCK_ITEM.get()))
+            .save(pWriter, resource("calcining/vanadium_pentoxide"))
+
+        fun catalysis(minTemperature: Double, maxTemperature: Double, duration: Double, catalyst: Item) =
+            ReactingRecipe.Builder(Eln2Chemistry.CATALYSIS_RECIPE)
+                .withConditions(conditions(minTemperature, maxTemperature, 0.0, duration))
+                .withCatalyst(Ingredient.of(catalyst))
+                .unlockedBy("has_catalytic_reactor", has(Eln2Chemistry.CATALYTIC_REACTOR_BLOCK_ITEM.get()))
+
+        catalysis(690.0, 760.0, 2.0, Eln2Ingredients.VANADIUM_PENTOXIDE.get())
+            .withInput(FluidStack(Eln2ForgeFluids.SULFUR_DIOXIDE.get(), 1000))
+            .withInput(FluidStack(Eln2ForgeFluids.OXYGEN.get(), 500))
+            .withOutput(FluidStack(Eln2ForgeFluids.SULFUR_TRIOXIDE.get(), 1000))
+            .save(pWriter, resource("catalysis/sulfur_trioxide"))
+
+        catalysis(690.0, 770.0, 4.0, Eln2Ingredients.IRON_CATALYST.get())
+            .withInput(FluidStack(Eln2ForgeFluids.NITROGEN.get(), 500))
+            .withInput(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 1500))
+            .withOutput(FluidStack(Eln2ForgeFluids.AMMONIA.get(), 1000))
+            .save(pWriter, resource("catalysis/ammonia"))
+
+        catalysis(600.0, 700.0, 2.0, Eln2Ingredients.IRON_CATALYST.get())
+            .withInput(FluidStack(Eln2ForgeFluids.CARBON_MONOXIDE.get(), 1000))
+            .withInput(FluidStack(Eln2ForgeFluids.STEAM.get(), 1000))
+            .withOutput(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 1000))
+            .save(pWriter, resource("catalysis/hydrogen"))
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.STIRRED_REACTOR_BLOCK.item.get())
             .pattern("BSH")
@@ -2867,6 +2917,18 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             Eln2Ingredients.BUBBLE_CAP.get() to 4
         )
 
+        welding(
+            Eln2Chemistry.CATALYTIC_REACTOR_BLOCK_ITEM.get(), 1, 60,
+            Eln2Ingredients.STEEL_FRAME.get() to 1,
+            Eln2Ingredients.TUBE_INVERTER.get() to 1,
+            Eln2Ingredients.CONTROL_UNIT.get() to 1,
+            Eln2Ingredients.PRESSURE_VESSEL.get() to 2,
+            Eln2Ingredients.PIPE_HEAT_EXCHANGE_ASSEMBLY.get() to 2,
+            Eln2Ingredients.ENGINE_CYLINDER.get() to 1,
+            Eln2Ingredients.COPPER_COIL.get() to 4,
+            Items.QUARTZ_BLOCK to 1
+        )
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Chemistry.ABSORPTION_COLUMN_BLOCK_ITEM.get())
             .pattern("TPT")
             .pattern("TBT")
@@ -2891,6 +2953,19 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .define('H', Eln2Ingredients.PIPE_HEAT_EXCHANGE_ASSEMBLY.get())
             .unlockedBy("has_combustion_chamber", has(Eln2Ingredients.INSULATED_COMBUSTION_CHAMBER.get()))
             .save(pWriter, resource("crafting/hydrogen_chloride_oven"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Chemistry.ROTARY_KILN_BLOCK_ITEM.get())
+            .pattern("PGP")
+            .pattern("BSB")
+            .pattern("RCR")
+            .define('P', taggedIngredient(Eln2Ingredients.STEEL_PLATE.get()))
+            .define('G', Eln2Ingredients.STEEL_GEAR.get())
+            .define('B', Eln2Ingredients.BALL_BEARING.get())
+            .define('S', Eln2Ingredients.STEEL_SHAFT.get())
+            .define('R', Items.BRICKS)
+            .define('C', Eln2Ingredients.INSULATED_COMBUSTION_CHAMBER.get())
+            .unlockedBy("has_ball_bearing", has(Eln2Ingredients.BALL_BEARING.get()))
+            .save(pWriter, resource("crafting/rotary_kiln"))
 
         welding(
             Eln2Processing.MINING_RIG_BLOCK_ITEM.get(), 1, 60,
@@ -3728,6 +3803,16 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withEnergyCost(10.0)
             .unlockedBy("has_filament_shaped_paste", has(Eln2Ingredients.FILAMENT_SHAPED_TUNGSTEN_TRIOXIDE_PASTE.get()))
             .save(pWriter, resource("hydrogen_reduction/filament_paste_to_tungsten_filament"))
+
+        HydrogenReductionRecipe.Builder(Eln2Processing.HYDROGEN_REDUCTION_RECIPE)
+            .withInput(Eln2WeightedItemIngredient(Ingredient.of(Eln2Ingredients.MAGNETITE_DUST.get())))
+            .withOutput(ItemStack(Eln2Ingredients.IRON_CATALYST.get()))
+            .withHydrogenAmount(4000)
+            .withMinimumTemperature(Quantity(450.0, CELSIUS))
+            .withOptimalTemperature(Quantity(600.0, CELSIUS))
+            .withEnergyCost(10.0)
+            .unlockedBy("has_magnetite_dust", has(Eln2Ingredients.MAGNETITE_DUST.get()))
+            .save(pWriter, resource("hydrogen_reduction/magnetite_dust_to_iron_catalyst"))
 
         //#endregion
 

@@ -1,0 +1,27 @@
+{
+  "type": "eln2:catalysis",
+  "catalyst": {
+    "item": "eln2:iron_catalyst"
+  },
+  "catalystUsedUp": false,
+  "duration": 4.0,
+  "inputFluids": [
+    {
+      "amount": 500,
+      "fluid": "eln2:nitrogen"
+    },
+    {
+      "amount": 1500,
+      "fluid": "eln2:hydrogen"
+    }
+  ],
+  "maxTemperature": 770.0,
+  "minTemperature": 690.0,
+  "outputFluids": [
+    {
+      "amount": 1000,
+      "fluid": "eln2:ammonia"
+    }
+  ],
+  "releasedHeat": 0.0
+}

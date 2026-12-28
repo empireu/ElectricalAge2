@@ -168,6 +168,12 @@ class Eln2Jei : IModPlugin {
             )
         ) { it.getAllRecipesFor(Eln2Chemistry.GAS_BURNING_RECIPE) },
         Entry(
+            CalciningPage(guiHelper, listOf(Eln2Chemistry.ROTARY_KILN_BLOCK_ITEM.get()))
+        ) { it.getAllRecipesFor(Eln2Chemistry.CALCINING_RECIPE) },
+        Entry(
+            CatalysisPage(guiHelper, listOf(Eln2Chemistry.CATALYTIC_REACTOR_BLOCK_ITEM.get()))
+        ) { it.getAllRecipesFor(Eln2Chemistry.CATALYSIS_RECIPE) },
+        Entry(
             LeadChamberPage(guiHelper, listOf(Eln2Processing.LEAD_CHAMBER_BLOCK.item.get()))
         ) { listOf(LeadChamberProcess) },
         Entry(

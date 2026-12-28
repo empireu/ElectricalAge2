@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "eln2:ball_bearing"
+    },
+    "C": {
+      "item": "eln2:insulated_combustion_chamber"
+    },
+    "G": {
+      "item": "eln2:steel_gear"
+    },
+    "P": {
+      "tag": "forge:plates/steel"
+    },
+    "R": {
+      "item": "minecraft:bricks"
+    },
+    "S": {
+      "item": "eln2:steel_shaft"
+    }
+  },
+  "pattern": [
+    "PGP",
+    "BSB",
+    "RCR"
+  ],
+  "result": {
+    "item": "eln2:rotary_kiln"
+  },
+  "show_notification": true
+}

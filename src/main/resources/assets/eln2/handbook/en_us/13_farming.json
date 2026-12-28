@@ -43,7 +43,7 @@
             { "sides": ["left"], "kind": "power", "text": "Plus" },
             { "sides": ["right"], "kind": "power", "text": "Minus" },
             { "sides": ["front"], "kind": "signal", "text": "Limits the power" },
-            { "sides": ["back"], "kind": "fluid", "text": "Hydrogen and sulfuric acid, into the reactor" },
+            { "sides": ["back"], "kind": "fluid", "text": "Ammonia and sulfuric acid, into the reactor" },
             { "sides": ["right"], "kind": "items", "text": "Fertilizer comes out" }
           ]
         },
@@ -51,13 +51,13 @@
           "type": "table",
           "title": "Ratings",
           "rows": [
-            ["{fertilizer.hydrogen} of hydrogen", "{fertilizer.count} fertilizer", "And {fertilizer.acid} of [sulfuric acid](lead_chamber)"],
+            ["{fertilizer.ammonia} of [ammonia](catalytic_reactor)", "{fertilizer.count} fertilizer", "And {fertilizer.acid} of [sulfuric acid](lead_chamber)"],
             ["Power", "{fertilizer.power}", "At 240 V"]
           ]
         },
         {
           "type": "related",
-          "pages": ["harvester", "electrolysis", "lead_chamber", "centrifugal_pump"]
+          "pages": ["harvester", "catalytic_reactor", "lead_chamber", "centrifugal_pump"]
         }
       ]
     },

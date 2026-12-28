@@ -2,11 +2,15 @@ package org.eln2.mc.common.content.processing
 
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
+import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.network.chat.Component
 import net.minecraft.sounds.SoundEvent
 import net.minecraft.world.entity.player.Inventory
+import net.minecraft.world.item.Item
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
 import net.minecraft.world.item.crafting.RecipeType
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
@@ -83,12 +87,14 @@ enum class HeatedReactionStatus(val translationKey: String) {
 data class HeatedReactionState(
     val temperature: Double,
     val progress: Double,
-    val hasCharge: Boolean,
+    val charge: Item,
     val isReacting: Boolean,
     val isBurningOff: Boolean
 ) {
+    val hasCharge get() = charge != Items.AIR
+
     fun isCloseTo(other: HeatedReactionState) =
-        hasCharge == other.hasCharge &&
+        charge == other.charge &&
             isReacting == other.isReacting &&
             isBurningOff == other.isBurningOff &&
             progress.approxEq(other.progress, PROGRESS_TOLERANCE) &&
@@ -98,12 +104,12 @@ data class HeatedReactionState(
         private const val TEMPERATURE_TOLERANCE = 10.0
         private const val PROGRESS_TOLERANCE = 0.02
 
-        val COLD = HeatedReactionState(!STANDARD_TEMPERATURE, 0.0, false, false, false)
+        val COLD = HeatedReactionState(!STANDARD_TEMPERATURE, 0.0, Items.AIR, false, false)
 
         fun serialize(state: HeatedReactionState, buffer: FriendlyByteBuf) {
             buffer.writeFloat(state.temperature.toFloat())
             buffer.writeFloat(state.progress.toFloat())
-            buffer.writeBoolean(state.hasCharge)
+            buffer.writeId(BuiltInRegistries.ITEM, state.charge)
             buffer.writeBoolean(state.isReacting)
             buffer.writeBoolean(state.isBurningOff)
         }
@@ -111,7 +117,7 @@ data class HeatedReactionState(
         fun deserialize(buffer: FriendlyByteBuf) = HeatedReactionState(
             buffer.readFloat().toDouble(),
             buffer.readFloat().toDouble(),
-            buffer.readBoolean(),
+            buffer.readById(BuiltInRegistries.ITEM)!!,
             buffer.readBoolean(),
             buffer.readBoolean()
         )
@@ -226,6 +232,11 @@ abstract class HeatedReactionBlockEntity(
     var state = HeatedReactionState.COLD
         private set
 
+    /**
+     * The item that shows in the open machine.
+     * */
+    protected open val visibleCharge: ItemStack get() = inventory.input
+
     @ClientOnly
     protected abstract val soundEvent: SoundEvent
 
@@ -325,7 +336,7 @@ abstract class HeatedReactionBlockEntity(
         val state = HeatedReactionState(
             !cell.temperature,
             progress,
-            !inventory.input.isEmpty,
+            visibleCharge.item,
             isReacting,
             isReacting && recipe!!.inputFluids.any { it.fluid.isSame(Eln2ForgeFluids.HYDROGEN.get()) }
         )

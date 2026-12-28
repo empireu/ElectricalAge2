@@ -247,6 +247,13 @@ class ProgressionTests {
         )
     }
 
+    @Test
+    fun mechanicalChemistryNeedsNoTubes() {
+        assertObtainable(
+            MECHANICAL_CHEMISTRY_MACHINES, obtainableWithout("vacuum_tube"), "These should not need electronics"
+        )
+    }
+
     companion object {
         private const val FLUID = "fluid:"
 
@@ -266,7 +273,8 @@ class ProgressionTests {
             "rf_exporter",
             "primitive_birkeland_eyde_furnace",
             "birkeland_eyde_furnace",
-            "air_separator"
+            "air_separator",
+            "catalytic_reactor"
         )
 
         private val CHEMISTRY_MACHINES = listOf(
@@ -279,7 +287,14 @@ class ProgressionTests {
             "diamond_press",
             "lead_chamber",
             "absorption_column",
-            "hydrogen_chloride_oven"
+            "hydrogen_chloride_oven",
+            "rotary_kiln"
+        )
+
+        private val MECHANICAL_CHEMISTRY_MACHINES = listOf(
+            "absorption_column",
+            "hydrogen_chloride_oven",
+            "rotary_kiln"
         )
 
         /**
@@ -329,7 +344,9 @@ class ProgressionTests {
             "eln2:gas_treating" to listOf(listOf("controlled_atmosphere_furnace")),
             "eln2:crystal_pulling" to listOf(listOf("crystal_puller")),
             "eln2:absorbing" to listOf(listOf("absorption_column")),
-            "eln2:gas_burning" to listOf(listOf("hydrogen_chloride_oven"))
+            "eln2:gas_burning" to listOf(listOf("hydrogen_chloride_oven")),
+            "eln2:calcining" to listOf(listOf("rotary_kiln")),
+            "eln2:catalysis" to listOf(listOf("catalytic_reactor"))
         )
 
         /**
@@ -378,7 +395,7 @@ class ProgressionTests {
             ),
             Triple(
                 "fertilizer",
-                listOf("eln2:fertilizer_plant", "fluid:eln2:hydrogen", "fluid:eln2:dilute_sulfuric_acid"),
+                listOf("eln2:fertilizer_plant", "fluid:eln2:ammonia", "fluid:eln2:dilute_sulfuric_acid"),
                 listOf("eln2:fertilizer")
             )
         )

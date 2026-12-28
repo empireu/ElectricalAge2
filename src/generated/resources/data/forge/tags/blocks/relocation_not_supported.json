@@ -138,6 +138,8 @@
     "eln2:air_separator",
     "eln2:absorption_column",
     "eln2:hydrogen_chloride_oven",
+    "eln2:rotary_kiln",
+    "eln2:catalytic_reactor",
     "eln2:steam_turbine",
     "eln2:steam_turbine_kinetic_port_left",
     "eln2:steam_turbine_kinetic_port_right",

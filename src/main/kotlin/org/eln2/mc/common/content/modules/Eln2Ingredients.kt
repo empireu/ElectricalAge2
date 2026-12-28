@@ -434,6 +434,10 @@ object Eln2Ingredients : ContentModule() {
 
     val TUNGSTEN_TRIOXIDE_DUST = DUSTS.build("tungsten_trioxide_dust", MyColor(220, 200, 50))
 
+    val VANADIUM_PENTOXIDE = DUSTS.build("vanadium_pentoxide", MyColor(232, 142, 40))
+
+    val IRON_CATALYST = itemDefault("iron_catalyst")
+
     val TUNGSTEN_TRIOXIDE_PASTE = itemDefault("tungsten_trioxide_paste")
     val FILAMENT_SHAPED_TUNGSTEN_TRIOXIDE_PASTE = itemDefault("filament_shaped_tungsten_trioxide_paste")
     val TUNGSTEN_FILAMENT = itemDefault("tungsten_filament")
@@ -561,7 +565,7 @@ object Eln2Ingredients : ContentModule() {
             ItemCategory.Chemicals,
             CALCIUM_CARBIDE, SULFUR_DUST.item, POTASSIUM_NITRATE_DUST.item, SODIUM_CARBONATE_DUST.item,
             SCHEELITE_DUST.item, SCHEELITE_FUSION_MIX.item, SODIUM_TUNGSTENATE_MELT.item, TUNGSTIC_ACID.item,
-            TUNGSTEN_TRIOXIDE_DUST.item
+            TUNGSTEN_TRIOXIDE_DUST.item, VANADIUM_PENTOXIDE.item
         )
     }
 }

@@ -1,0 +1,23 @@
+{
+  "type": "eln2:reacting",
+  "duration": 10.0,
+  "inputCount": 1,
+  "inputFluids": [
+    {
+      "amount": 50,
+      "fluid": "eln2:concentrated_sulfuric_acid"
+    }
+  ],
+  "inputItem": {
+    "item": "eln2:potassium_nitrate_dust"
+  },
+  "maxTemperature": 480.0,
+  "minTemperature": 380.0,
+  "outputFluids": [
+    {
+      "amount": 200,
+      "fluid": "eln2:nitric_acid"
+    }
+  ],
+  "releasedHeat": -20000.0
+}

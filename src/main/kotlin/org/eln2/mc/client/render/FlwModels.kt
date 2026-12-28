@@ -474,6 +474,18 @@ object FlwModels {
     val HYDROGEN_CHLORIDE_OVEN_FLAME_OUTER = partialBlock("hydrogen_chloride_oven/flame_outer")
     val HYDROGEN_CHLORIDE_OVEN_FLAME_INNER = partialBlock("hydrogen_chloride_oven/flame_inner")
 
+    val CATALYTIC_REACTOR_BODY = partialBlock("catalytic_reactor/body")
+    val CATALYTIC_REACTOR_BEDS = partialBlock("catalytic_reactor/beds")
+    val CATALYTIC_REACTOR_GLASS = partialBlock("catalytic_reactor/glass")
+    val CATALYTIC_REACTOR_TUBES = partialBlock("catalytic_reactor/tube_glow")
+
+    val ROTARY_KILN_BODY = partialBlock("rotary_kiln/body")
+    val ROTARY_KILN_DRUM = partialBlock("rotary_kiln/drum")
+    val ROTARY_KILN_MOUTH = partialBlock("rotary_kiln/mouth")
+    val ROTARY_KILN_WINDOW = partialBlock("rotary_kiln/window")
+    val ROTARY_KILN_DRIVE = partialBlock("rotary_kiln/drive")
+    val ROTARY_KILN_ROLLER = partialBlock("rotary_kiln/roller")
+
     val STIRRED_REACTOR_BODY = partialBlock("stirred_reactor/body")
     val STIRRED_REACTOR_DRIVE = partialBlock("stirred_reactor/drive")
     val STIRRED_REACTOR_IMPELLER = partialBlock("stirred_reactor/impeller")

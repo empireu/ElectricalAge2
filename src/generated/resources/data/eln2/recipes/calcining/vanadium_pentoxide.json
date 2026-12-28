@@ -1,0 +1,21 @@
+{
+  "type": "eln2:calcining",
+  "catalyst": {
+    "item": "eln2:sodium_carbonate_dust"
+  },
+  "catalystUsedUp": true,
+  "duration": 60.0,
+  "inputCount": 8,
+  "inputFluids": [],
+  "inputItem": {
+    "item": "eln2:magnetite_dust"
+  },
+  "maxTemperature": 1250.0,
+  "minTemperature": 1050.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 1,
+    "item": "eln2:vanadium_pentoxide"
+  },
+  "releasedHeat": 0.0
+}

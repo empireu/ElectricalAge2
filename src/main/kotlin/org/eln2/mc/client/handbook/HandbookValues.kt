@@ -175,8 +175,8 @@ object HandbookValues {
         },
 
         "reactor.speed" to { speed(Eln2Processing.STIRRED_REACTOR_OPTIONS.ratedAngularVelocity) },
-        "reactor.torque" to { short(Eln2Processing.STIRRED_REACTOR_OPTIONS.stirringTorque) },
-        "reactor.minimum_stirring" to { percent(Eln2Processing.STIRRED_REACTOR_OPTIONS.minimumStirring) },
+        "reactor.torque" to { short(Eln2Processing.STIRRED_REACTOR_OPTIONS.drivingTorque) },
+        "reactor.minimum_stirring" to { percent(Eln2Processing.STIRRED_REACTOR_OPTIONS.minimumDrive) },
         "reactor.tank" to { volume(Eln2Processing.STIRRED_REACTOR_OPTIONS.tankCapacity.roundToInt()) },
         "reactor.breakdown_temperature" to { temperature(Eln2Processing.STIRRED_REACTOR_OPTIONS.breakdownTemperature) },
 
@@ -275,9 +275,18 @@ object HandbookValues {
         "air_separator.nitrogen" to { gasRate(Eln2Chemistry.AIR_SEPARATOR_OPTIONS, AirSeparatorBlockEntity.NITROGEN) },
         "air_separator.oxygen" to { gasRate(Eln2Chemistry.AIR_SEPARATOR_OPTIONS, AirSeparatorBlockEntity.OXYGEN) },
         "air_separator.argon" to { gasRate(Eln2Chemistry.AIR_SEPARATOR_OPTIONS, AirSeparatorBlockEntity.ARGON) },
+        "rotary_kiln.speed" to { speed(Eln2Chemistry.ROTARY_KILN_OPTIONS.ratedAngularVelocity) },
+        "rotary_kiln.torque" to { short(Eln2Chemistry.ROTARY_KILN_OPTIONS.drivingTorque) },
+        "rotary_kiln.minimum_speed" to { speed(Eln2Chemistry.ROTARY_KILN_OPTIONS.minimumAngularVelocity) },
+        "rotary_kiln.breakdown_temperature" to { temperature(Eln2Chemistry.ROTARY_KILN_OPTIONS.breakdownTemperature) },
+        "catalytic_reactor.power" to { short(Eln2Chemistry.CATALYTIC_REACTOR_OPTIONS.heater.load.ratedPower) },
+        "catalytic_reactor.tank" to { volume(Eln2Chemistry.CATALYTIC_REACTOR_OPTIONS.tankCapacity.roundToInt()) },
+        "catalytic_reactor.max_voltage" to {
+            short(Eln2Chemistry.CATALYTIC_REACTOR_OPTIONS.heater.load.breakdownPotential)
+        },
         "absorption_column.tank" to { volume(Eln2Chemistry.ABSORPTION_COLUMN_CAPACITY.roundToInt()) },
         "fertilizer.power" to { short(Eln2Processing.FERTILIZER_PLANT_OPTIONS.load.ratedPower) },
-        "fertilizer.hydrogen" to { volume(Eln2Processing.FERTILIZER_PLANT_OPTIONS.hydrogen.roundToInt()) },
+        "fertilizer.ammonia" to { volume(Eln2Processing.FERTILIZER_PLANT_OPTIONS.ammonia.roundToInt()) },
         "fertilizer.acid" to { volume(Eln2Processing.FERTILIZER_PLANT_OPTIONS.acid.roundToInt()) },
         "fertilizer.count" to { "${Eln2Processing.FERTILIZER_PLANT_OPTIONS.fertilizer}" },
         "sprinkler.area" to { area(Eln2Processing.SPRINKLER_OPTIONS.radius) },

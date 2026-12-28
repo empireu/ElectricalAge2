@@ -510,6 +510,8 @@ object HandbookRepository : ResourceManagerReloadListener {
         "air_processing" to "birkeland_eyde_furnace",
         "absorbing" to "absorption_column",
         "gas_burning" to "hydrogen_chloride_oven",
+        "calcining" to "rotary_kiln",
+        "catalysis" to "catalytic_reactor",
         "pumping" to "oil_and_gas_prospecting",
         "gas_extraction" to "oil_and_gas_prospecting",
         "steam_boiling" to "pressure_boiler",

@@ -1,0 +1,51 @@
+{
+  "parent": "eln2:electrical_age/catalytic_reactor",
+  "criteria": {
+    "has_concentrated_sulfuric_acid_bottle": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:concentrated_sulfuric_acid_bottle"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_concentrated_sulfuric_acid_bucket": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:concentrated_sulfuric_acid_bucket"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.contact_process.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:concentrated_sulfuric_acid_bucket"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.contact_process.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_concentrated_sulfuric_acid_bucket",
+      "has_concentrated_sulfuric_acid_bottle"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

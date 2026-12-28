@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/sulfuric_acid",
+  "criteria": {
+    "has_rotary_kiln": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:rotary_kiln"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.rotary_kiln.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:rotary_kiln"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.rotary_kiln.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_rotary_kiln"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

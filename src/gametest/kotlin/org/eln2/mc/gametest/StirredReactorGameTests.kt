@@ -19,9 +19,9 @@ import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2Ingredients
 import org.eln2.mc.common.content.modules.Eln2Kinetic
 import org.eln2.mc.common.content.modules.Eln2Processing
-import org.eln2.mc.common.content.processing.StirredReactorBlockEntity
 import org.eln2.mc.common.content.processing.ReactionInventory
-import org.eln2.mc.common.content.processing.StirredReactorStatus
+import org.eln2.mc.common.content.processing.ShaftDrivenReactionStatus
+import org.eln2.mc.common.content.processing.StirredReactorBlockEntity
 import org.eln2.mc.common.fluids.foundation.fractional
 import org.eln2.mc.mathematics.FacingDirection
 
@@ -46,7 +46,7 @@ object StirredReactorGameTests {
         cell.thermal.thermalBody.temperature = Quantity(kelvin, KELVIN)
     }
 
-    private fun StirredReactorBlockEntity.checkStatus(expected: StirredReactorStatus) {
+    private fun StirredReactorBlockEntity.checkStatus(expected: ShaftDrivenReactionStatus) {
         checkThat(status == expected) {
             "The status is $status instead of $expected at ${cell.temperature}, progress $progress"
         }
@@ -72,10 +72,10 @@ object StirredReactorGameTests {
 
         helper.startSequence()
             .thenIdle(10)
-            .thenExecute { reactor.checkStatus(StirredReactorStatus.NotStirred) }
+            .thenExecute { reactor.checkStatus(ShaftDrivenReactionStatus.NotTurning) }
             .thenExecuteFor(40) { crank.push(false) }
             .thenExecute {
-                reactor.checkStatus(StirredReactorStatus.TooCold)
+                reactor.checkStatus(ShaftDrivenReactionStatus.TooCold)
                 reactor.heatTo(620.0)
             }
             .thenExecuteFor(REACTING_TICKS) { crank.push(false) }

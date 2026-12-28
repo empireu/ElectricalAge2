@@ -445,22 +445,4 @@ class MagneticBirkelandEydeBlockEntityVisual(
     }
 }
 
-/**
- * Colors the gas in the thyratrons, which flickers while they switch.
- * */
-private fun TransformedInstance.glowLikeTubes(isSwitching: Boolean): TransformedInstance {
-    val brightness = if (isSwitching) {
-        0.8 + 0.2 * Random.nextDouble()
-    }
-    else {
-        IDLE_TUBE_BRIGHTNESS
-    }
-
-    this.color((190 * brightness).toInt(), (120 * brightness).toInt(), (255 * brightness).toInt(), 0xFF)
-
-    return this
-}
-
-private const val IDLE_TUBE_BRIGHTNESS = 0.12
-
 //#endregion

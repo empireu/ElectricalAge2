@@ -1442,6 +1442,28 @@ def tube_inverter():
     ], L="b3bac2", P="a65ad6", Q="dc8cf4", c="4a78b8", **THYRATRON)
 
 
+@part_icon("iron_catalyst")
+def iron_catalyst():
+    return pixels([
+        "................",
+        "................",
+        "......kkkk......",
+        ".....kHLMDk.....",
+        "..kkkkLMMDkkk...",
+        ".kHLMkMMDDkHMk..",
+        ".kLMMDkkkkLMMDk.",
+        ".kMMDDkHLMkMDDk.",
+        "..kkkkHLMMDkkk..",
+        ".kHLMkLMMDDkHLk.",
+        ".kLMMDkMDDkLMMDk",
+        ".kMMDkkkkkkMMDDk",
+        "..kkkHLkHLMkkkk.",
+        "...kLMDkLMDk....",
+        "....kkkkkkk.....",
+        "................",
+    ], k="121216", D="2c2a30", M="4a464e", L="6f6a74", H="9d97a2")
+
+
 @part_icon("gun_receiver")
 def gun_receiver():
     return pixels([

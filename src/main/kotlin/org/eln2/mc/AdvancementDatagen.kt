@@ -187,6 +187,17 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         obtain("rf_exporter", thyratron, item("rf_exporter"))
         obtain("air_separator", thyratron, item("air_separator"))
 
+        val catalyticReactor = obtain("catalytic_reactor", thyratron, item("catalytic_reactor"))
+
+        obtain(
+            "contact_process", catalyticReactor,
+            item("concentrated_sulfuric_acid_bucket"), item("concentrated_sulfuric_acid_bottle")
+        )
+
+        val ammonia = obtain("ammonia", catalyticReactor, item("ammonia_bucket"), frame = FrameType.GOAL)
+
+        obtain("fertilizer", ammonia, item("fertilizer"))
+
         val birkelandEyde = obtain("birkeland_eyde", thyratron, item("primitive_birkeland_eyde_furnace"))
 
         obtain("nitric_acid", birkelandEyde, item("nitric_acid_bucket"), item("nitric_acid_bottle"))
@@ -277,6 +288,7 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
 
         obtain("acidic_water", coke, item("acidic_water_bucket"))
         obtain("hydrogen_chloride_oven", sulfuricAcid, item("hydrogen_chloride_oven"))
+        obtain("rotary_kiln", sulfuricAcid, item("rotary_kiln"))
 
         val battery = obtain(
             "battery", sulfuricAcid, item("lead_acid_battery_12v"), item("micro_grid_lead_acid_battery_12v")
@@ -289,7 +301,6 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
             item("primitive_battery_controller"), item("battery_controller")
         )
 
-        obtain("fertilizer", sulfuricAcid, item("fertilizer"))
 
         val treeTap = obtain("tree_tap", burner, item("raw_latex"), item("raw_resin"), icon = item("tree_tap"))
         val rubber = obtain("rubber", treeTap, item("rubber"))

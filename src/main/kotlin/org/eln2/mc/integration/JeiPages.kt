@@ -29,6 +29,7 @@ import org.eln2.mc.common.recipes.foundation.CatalyzedSimpleProcessingRecipe
 import org.eln2.mc.common.recipes.foundation.DirectSimpleProcessingRecipe
 import kotlin.math.ceil
 import kotlin.math.roundToInt
+import org.eln2.mc.common.content.modules.Eln2Chemistry
 
 private const val TICKS_PER_SECOND = 20.0
 
@@ -164,6 +165,44 @@ class CrystalPullingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : Reci
         page.heatedReaction(recipe, Eln2Processing.CRYSTAL_PULLER_OPTIONS)
 }
 
+class CatalysisPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<ReactingRecipe>(
+    "catalysis", ReactingRecipe::class.java, guiHelper, machines, rows = 2, hasCatalysts = true, factRows = 2
+) {
+    override fun describe(recipe: ReactingRecipe, page: PageContent) =
+        page.heatedReaction(recipe, Eln2Chemistry.CATALYTIC_REACTOR_OPTIONS)
+}
+
+class CalciningPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<ReactingRecipe>(
+    "calcining", ReactingRecipe::class.java, guiHelper, machines, rows = 2, hasCatalysts = true, factRows = 2
+) {
+    override fun describe(recipe: ReactingRecipe, page: PageContent) {
+        val conditions = recipe.conditions
+
+        recipe.inputFluids.forEach { page.input(it) }
+        page.input(recipe.inputItem.items.map { it.copyWithCount(recipe.inputCount) })
+
+        if (!recipe.catalyst.isEmpty) {
+            page.catalyst(recipe.catalyst, additiveNote(recipe))
+        }
+
+        recipe.outputFluids.forEach { page.output(it) }
+        page.output(recipe.outputItem)
+        page.time(!conditions.duration, "time_full_speed")
+        page.fact(
+            FactIcon.Temperature,
+            formatTemperatures(!conditions.minTemperature, !conditions.maxTemperature),
+            "reaction_temperature"
+        )
+    }
+}
+
+private fun additiveNote(recipe: ReactingRecipe) = if (recipe.isCatalystUsedUp) {
+    note("additive")
+}
+else {
+    note("not_consumed")
+}
+
 private fun PageContent.heatedReaction(recipe: ReactingRecipe, options: HeatedReactionOptions) {
     val conditions = recipe.conditions
 
@@ -171,7 +210,7 @@ private fun PageContent.heatedReaction(recipe: ReactingRecipe, options: HeatedRe
     input(recipe.inputItem.items.map { it.copyWithCount(recipe.inputCount) })
 
     if (!recipe.catalyst.isEmpty) {
-        catalyst(recipe.catalyst, note("additive"))
+        catalyst(recipe.catalyst, additiveNote(recipe))
     }
 
     recipe.outputFluids.forEach { output(it) }
@@ -609,7 +648,7 @@ class FertilizerPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePa
     override fun describe(recipe: FertilizerProduction, page: PageContent) {
         val options = Eln2Processing.FERTILIZER_PLANT_OPTIONS
 
-        page.input(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), options.hydrogen.toInt()))
+        page.input(FluidStack(Eln2ForgeFluids.AMMONIA.get(), options.ammonia.toInt()))
         page.input(FluidStack(Eln2ForgeFluids.DILUTE_SULFURIC_ACID.get(), options.acid.toInt()))
         page.output(ItemStack(Eln2Processing.FERTILIZER.get(), options.fertilizer))
         page.time(!options.energy / !options.load.ratedPower, "time_full_power")

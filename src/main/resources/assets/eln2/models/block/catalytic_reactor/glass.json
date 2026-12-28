@@ -1,0 +1,56 @@
+{
+	"credit": "Made with modelstudio",
+	"texture_size": [256, 256],
+	"textures": {"0": "eln2:block/catalytic_reactor/catalytic_reactor", "particle": "eln2:block/catalytic_reactor/catalytic_reactor"},
+	"elements": [
+		{
+			"name": "glass_0",
+			"from": [5.2, 0.0, 14.8],
+			"to": [10.8, 5.0, 14.95],
+			"faces": {
+				"south": {"uv": [2.4375, 6.9375, 3.125, 7.5625], "texture": "#0"}
+			}
+		},
+		{
+			"name": "glass_1",
+			"from": [5.2, 8.6, 14.8],
+			"to": [10.8, 13.6, 14.95],
+			"faces": {
+				"south": {"uv": [2.4375, 6.9375, 3.125, 7.5625], "texture": "#0"}
+			}
+		},
+		{
+			"name": "glass_2",
+			"from": [5.2, 17.2, 14.8],
+			"to": [10.8, 22.2, 14.95],
+			"faces": {
+				"south": {"uv": [2.4375, 6.9375, 3.125, 7.5625], "texture": "#0"}
+			}
+		},
+		{
+			"name": "tube_a",
+			"from": [3.25, -12.3, 10.65],
+			"to": [5.15, -6.2, 12.55],
+			"faces": {
+				"north": {"uv": [1.6875, 6.9375, 1.9375, 7.6875], "texture": "#0"},
+				"south": {"uv": [1.6875, 6.9375, 1.9375, 7.6875], "texture": "#0"},
+				"west": {"uv": [1.6875, 6.9375, 1.9375, 7.6875], "texture": "#0"},
+				"east": {"uv": [1.6875, 6.9375, 1.9375, 7.6875], "texture": "#0"},
+				"up": {"uv": [7.6875, 9.5, 7.9375, 9.75], "texture": "#0"}
+			}
+		},
+		{
+			"name": "tube_b",
+			"from": [6.05, -12.3, 10.65],
+			"to": [7.95, -6.2, 12.55],
+			"faces": {
+				"north": {"uv": [1.6875, 6.9375, 1.9375, 7.6875], "texture": "#0"},
+				"south": {"uv": [1.6875, 6.9375, 1.9375, 7.6875], "texture": "#0"},
+				"west": {"uv": [1.6875, 6.9375, 1.9375, 7.6875], "texture": "#0"},
+				"east": {"uv": [1.6875, 6.9375, 1.9375, 7.6875], "texture": "#0"},
+				"up": {"uv": [7.6875, 9.5, 7.9375, 9.75], "texture": "#0"}
+			}
+		}
+	],
+	"display": {"thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "thirdperson_lefthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.4, 0.4, 0.4]}, "firstperson_lefthand": {"rotation": [0, 225, 0], "scale": [0.4, 0.4, 0.4]}, "ground": {"translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]}, "gui": {"rotation": [30, 225, 0], "scale": [0.625, 0.625, 0.625]}, "fixed": {"scale": [0.5, 0.5, 0.5]}}
+}

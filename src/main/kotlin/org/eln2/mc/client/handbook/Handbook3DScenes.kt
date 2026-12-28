@@ -570,6 +570,38 @@ object Handbook3DScenes {
             )
         },
 
+        "rotary_kiln" to {
+            Handbook3DScene(
+                parts = listOf(
+                    partial({ FlwModels.ROTARY_KILN_BODY }),
+                    partial({ FlwModels.ROTARY_KILN_DRUM }, animation = spinAroundZ(0.5, 18.0 / 16.0, 0.8)),
+                    partial(
+                        { FlwModels.ROTARY_KILN_MOUTH }, r = 1.0f, g = 0.55f, b = 0.2f,
+                        animation = spinAroundZ(0.5, 18.0 / 16.0, 0.8)
+                    ),
+                    partial({ FlwModels.ROTARY_KILN_DRIVE }, animation = spinAroundZ(0.5, 0.5, -3.0)),
+                    partial({ FlwModels.ROTARY_KILN_WINDOW }, translucent = true)
+                ),
+                defaultYaw = -44.0f,
+                defaultPitch = 22.0f,
+                height = 158
+            )
+        },
+
+        "catalytic_reactor" to {
+            Handbook3DScene(
+                parts = listOf(
+                    partial({ FlwModels.CATALYTIC_REACTOR_BODY }),
+                    partial({ FlwModels.CATALYTIC_REACTOR_BEDS }, r = 0.95f, g = 0.52f, b = 0.18f),
+                    partial({ FlwModels.CATALYTIC_REACTOR_TUBES }, r = 0.74f, g = 0.47f, b = 1.0f),
+                    partial({ FlwModels.CATALYTIC_REACTOR_GLASS }, translucent = true)
+                ),
+                defaultYaw = -24.0f,
+                defaultPitch = 16.0f,
+                height = 164
+            )
+        },
+
         "flywheels" to {
             Handbook3DScene(
                 parts = listOf(

@@ -1,0 +1,27 @@
+{
+  "type": "eln2:catalysis",
+  "catalyst": {
+    "item": "eln2:iron_catalyst"
+  },
+  "catalystUsedUp": false,
+  "duration": 2.0,
+  "inputFluids": [
+    {
+      "amount": 1000,
+      "fluid": "eln2:carbon_monoxide"
+    },
+    {
+      "amount": 1000,
+      "fluid": "eln2:steam"
+    }
+  ],
+  "maxTemperature": 700.0,
+  "minTemperature": 600.0,
+  "outputFluids": [
+    {
+      "amount": 1000,
+      "fluid": "eln2:hydrogen"
+    }
+  ],
+  "releasedHeat": 0.0
+}

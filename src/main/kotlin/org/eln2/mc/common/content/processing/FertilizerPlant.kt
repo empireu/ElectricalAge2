@@ -56,20 +56,20 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 /**
- * The amounts are for one batch. The hydrogen reacts with nitrogen from the air and then with the acid.
+ * The amounts are for one batch. The ammonia reacts with the acid.
  * */
 data class FertilizerPlantOptions(
     val load: RemoteControlledLoadOptions,
     val energy: Quantity<Energy>,
-    val hydrogen: Double,
+    val ammonia: Double,
     val acid: Double,
     val fertilizer: Int,
-    val hydrogenCapacity: Double,
+    val ammoniaCapacity: Double,
     val acidCapacity: Double
 )
 
 enum class FertilizerPlantStatus(val translationKey: String) {
-    NoHydrogen("no_hydrogen"),
+    NoAmmonia("no_ammonia"),
     NoAcid("no_acid"),
     OutputFull("output_full"),
     SwitchedOff("switched_off"),
@@ -159,7 +159,7 @@ class FertilizerPlantBlockEntity(pos: BlockPos, state: BlockState) :
     override val delegateMap: MultiblockDelegateMap
         get() = Eln2Processing.FERTILIZER_PLANT_DELEGATE_MAP.value
 
-    val hydrogenTank = createTank(options.hydrogenCapacity) { it.isSame(Eln2ForgeFluids.HYDROGEN.get()) }
+    val ammoniaTank = createTank(options.ammoniaCapacity) { it.isSame(Eln2ForgeFluids.AMMONIA.get()) }
     val acidTank = createTank(options.acidCapacity) { it.isSame(Eln2ForgeFluids.DILUTE_SULFURIC_ACID.get()) }
 
     val inventory = object : ItemStackHandler(1) {
@@ -168,7 +168,7 @@ class FertilizerPlantBlockEntity(pos: BlockPos, state: BlockState) :
         override fun isItemValid(slot: Int, stack: ItemStack) = false
     }
 
-    var status = FertilizerPlantStatus.NoHydrogen
+    var status = FertilizerPlantStatus.NoAmmonia
         private set
 
     private var sentWorking = false
@@ -177,7 +177,7 @@ class FertilizerPlantBlockEntity(pos: BlockPos, state: BlockState) :
     var isWorking = false
         private set
 
-    private val fluidLazy = LazyOptional.of { FillOnlyFluidHandler(hydrogenTank, acidTank) }
+    private val fluidLazy = LazyOptional.of { FillOnlyFluidHandler(ammoniaTank, acidTank) }
     private val itemLazy = LazyOptional.of { inventory }
 
     private val outputSide get() = representativeFacing.clockWise
@@ -222,7 +222,7 @@ class FertilizerPlantBlockEntity(pos: BlockPos, state: BlockState) :
     override fun update() {
         val obstacle = when {
             !hasSpace -> FertilizerPlantStatus.OutputFull
-            hydrogenTank.amount + FractionalFluidStack.EPSILON < options.hydrogen -> FertilizerPlantStatus.NoHydrogen
+            ammoniaTank.amount + FractionalFluidStack.EPSILON < options.ammonia -> FertilizerPlantStatus.NoAmmonia
             acidTank.amount + FractionalFluidStack.EPSILON < options.acid -> FertilizerPlantStatus.NoAcid
             else -> null
         }
@@ -250,7 +250,7 @@ class FertilizerPlantBlockEntity(pos: BlockPos, state: BlockState) :
     }
 
     private fun finishBatch() {
-        hydrogenTank.drainFractional(options.hydrogen, IFluidHandler.FluidAction.EXECUTE)
+        ammoniaTank.drainFractional(options.ammonia, IFluidHandler.FluidAction.EXECUTE)
         acidTank.drainFractional(options.acid, IFluidHandler.FluidAction.EXECUTE)
 
         inventory.setStackInSlot(
@@ -295,14 +295,14 @@ class FertilizerPlantBlockEntity(pos: BlockPos, state: BlockState) :
 
     override fun saveAdditional(pTag: CompoundTag) {
         super.saveAdditional(pTag)
-        pTag.put(HYDROGEN, hydrogenTank.toNbt())
+        pTag.put(AMMONIA, ammoniaTank.toNbt())
         pTag.put(ACID, acidTank.toNbt())
         pTag.put(INVENTORY, inventory.serializeNBT())
     }
 
     override fun load(pTag: CompoundTag) {
         super.load(pTag)
-        hydrogenTank.loadNbt(pTag.getCompound(HYDROGEN))
+        ammoniaTank.loadNbt(pTag.getCompound(AMMONIA))
         acidTank.loadNbt(pTag.getCompound(ACID))
         inventory.deserializeNBT(pTag.getCompound(INVENTORY))
     }
@@ -311,7 +311,7 @@ class FertilizerPlantBlockEntity(pos: BlockPos, state: BlockState) :
         builder.add(status.component)
         builder.quantityInput(cell.inputPower)
 
-        listOf(hydrogenTank, acidTank).filter { !it.isEmpty }.forEach {
+        listOf(ammoniaTank, acidTank).filter { !it.isEmpty }.forEach {
             builder.add(it.fluid.fluidType.description.copy().append(": ${it.describeAmount()}"))
         }
 
@@ -336,7 +336,7 @@ class FertilizerPlantBlockEntity(pos: BlockPos, state: BlockState) :
     }
 
     companion object {
-        private const val HYDROGEN = "hydrogen"
+        private const val AMMONIA = "ammonia"
         private const val ACID = "acid"
         private const val INVENTORY = "inventory"
         private const val MAX_STACK_SIZE = 64

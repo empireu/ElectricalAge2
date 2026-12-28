@@ -152,8 +152,10 @@ import net.minecraft.world.phys.BlockHitResult
 import net.minecraftforge.common.capabilities.ForgeCapabilities
 import org.eln2.mc.common.content.modules.Eln2Chemistry
 import org.eln2.mc.common.content.processing.AirMachineBlockEntity
+import org.eln2.mc.common.content.processing.CatalyticReactorBlockEntity
 import org.eln2.mc.common.content.processing.FluidReactorBlockEntity
 import org.eln2.mc.common.content.processing.HydrogenChlorideOvenBlockEntity
+import org.eln2.mc.common.content.processing.RotaryKilnBlockEntity
 import org.eln2.mc.common.recipes.foundation.CATALYST_SLOT
 import org.eln2.mc.common.recipes.foundation.INPUT_SLOT
 
@@ -1647,7 +1649,7 @@ object ShowcaseScenes {
         }
 
         level.setBlockAndUpdate(position(11, 0, 2), Blocks.CHEST.defaultBlockState())
-        plant.hydrogenTank.fill(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 4000), IFluidHandler.FluidAction.EXECUTE)
+        plant.ammoniaTank.fill(FluidStack(Eln2ForgeFluids.AMMONIA.get(), 4000), IFluidHandler.FluidAction.EXECUTE)
 
         plant.acidTank.fill(
             FluidStack(Eln2ForgeFluids.DILUTE_SULFURIC_ACID.get(), 1000),
@@ -2875,6 +2877,72 @@ object ShowcaseScenes {
         }
     }
 
+    private val KILN_AND_REACTOR = Scene(
+        "kiln_and_reactor",
+        listOf(
+            Shot("overview", Vec3(9.6, 4.0, 12.6), Vec3(6.2, 1.2, 6.2), 80),
+            Shot("kiln", Vec3(6.6, 3.0, 10.6), Vec3(3.6, 1.0, 6.4), 10),
+            Shot("window", Vec3(4.2, 1.7, 9.6), Vec3(3.5, 1.1, 7.8), 10),
+            Shot("kiln_side", Vec3(7.4, 1.4, 7.0), Vec3(3.6, 0.9, 6.6), 10),
+            Shot("reactor", Vec3(8.4, 2.2, 10.6), Vec3(9.5, 1.5, 7.5), 10),
+            Shot("beds", Vec3(9.3, 1.9, 9.4), Vec3(9.5, 1.7, 7.5), 10),
+            Shot("behind", Vec3(12.0, 3.4, 2.4), Vec3(6.4, 1.0, 6.6), 10)
+        )
+    ) {
+        floor(13, 13)
+
+        bigBlock(3, 7, Eln2Chemistry.ROTARY_KILN_BLOCK_ITEM.get())
+        part(3, 8, Eln2Kinetic.HAND_CRANK_PART, FacingDirection.NORTH)
+
+        val kiln = level.getBlockEntity(position(3, 0, 7)) as RotaryKilnBlockEntity
+        val reactor = catalyticReactor(9, 7)
+
+        kiln.inventory.setStackInSlot(ReactionInventory.INPUT, ItemStack(Eln2Ingredients.MAGNETITE_DUST.get(), 64))
+
+        kiln.inventory.setStackInSlot(
+            ReactionInventory.CATALYST, ItemStack(Eln2Ingredients.SODIUM_CARBONATE_DUST.get(), 8)
+        )
+
+        return@Scene {
+            kiln.cell.graph.runSuspended {
+                kiln.cell.kinetic.node.angularVelocity = !kiln.options.ratedAngularVelocity
+                kiln.cell.thermal.thermalBody.temperature = Quantity(1150.0, KELVIN)
+            }
+
+            reactor.tanks.pipeHandler.fill(
+                FluidStack(Eln2ForgeFluids.SULFUR_DIOXIDE.get(), 2000), IFluidHandler.FluidAction.EXECUTE
+            )
+
+            reactor.tanks.pipeHandler.fill(
+                FluidStack(Eln2ForgeFluids.OXYGEN.get(), 1000), IFluidHandler.FluidAction.EXECUTE
+            )
+
+            reactor.tanks.pipeHandler.drain(16000, IFluidHandler.FluidAction.EXECUTE)
+        }
+    }
+
+    private fun SceneBuilder.catalyticReactor(x: Int, z: Int): CatalyticReactorBlockEntity {
+        bigBlock(x, z, Eln2Chemistry.CATALYTIC_REACTOR_BLOCK_ITEM.get())
+
+        val source = part(x - 2, z, Eln2BasicComponents.VOLTAGE_SOURCE_PART, FacingDirection.EAST)
+        val reactor = level.getBlockEntity(position(x, 0, z)) as CatalyticReactorBlockEntity
+
+        part(x - 1, z, WIRE)
+        part(x + 1, z, WIRE)
+        part(x + 2, z, Eln2BasicComponents.GROUND_PART)
+
+        source.graph().runSuspended {
+            source.cellAs<VoltageSourceCell>().voltageSource.source.potential = 240.0
+            reactor.cell.temperature = Quantity(720.0, KELVIN)
+        }
+
+        reactor.inventory.setStackInSlot(
+            ReactionInventory.CATALYST, ItemStack(Eln2Ingredients.VANADIUM_PENTOXIDE.get())
+        )
+
+        return reactor
+    }
+
     private var heavyAssemblyStationPosition = BlockPos.ZERO
 
     private val HEAVY_ASSEMBLY_STATION = Scene(
@@ -3000,6 +3068,7 @@ object ShowcaseScenes {
         CRYSTAL_PULLER,
         BIRKELAND_EYDE,
         GAS_MACHINES,
+        KILN_AND_REACTOR,
         ARC_FURNACE,
         BASIC_DC_MOTOR,
         FUEL_LEAK,

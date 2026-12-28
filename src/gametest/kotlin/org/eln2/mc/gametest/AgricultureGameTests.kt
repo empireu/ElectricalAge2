@@ -89,7 +89,7 @@ object AgricultureGameTests {
 
     @GameTest(template = ARENA, timeoutTicks = 500)
     @JvmStatic
-    fun plantMakesFertilizerFromHydrogenAndAcid(helper: GameTestHelper) {
+    fun plantMakesFertilizerFromAmmoniaAndAcid(helper: GameTestHelper) {
         val plant = helper.placePlant()
         val reactor = helper.getBlockEntity(PLANT_POSITION.north().above())!!
         val inlet = reactor.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.WEST).resolve().get()
@@ -102,12 +102,12 @@ object AgricultureGameTests {
 
         helper.startSequence()
             .thenExecuteAfter(5) {
-                checkThat(plant.status == FertilizerPlantStatus.NoHydrogen) {
+                checkThat(plant.status == FertilizerPlantStatus.NoAmmonia) {
                     "The status without fluids is ${plant.status}"
                 }
 
-                checkThat(fill(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 600)) == 600) {
-                    "The plant did not take hydrogen"
+                checkThat(fill(FluidStack(Eln2ForgeFluids.AMMONIA.get(), 600)) == 600) {
+                    "The plant did not take ammonia"
                 }
             }
             .thenExecuteAfter(5) {
@@ -133,11 +133,11 @@ object AgricultureGameTests {
                     "The plant made $product, power ${plant.cell.inputPower.classify()}, progress ${plant.cell.progress}"
                 }
 
-                checkThat(plant.hydrogenTank.amount == 100.0 && plant.acidTank.amount == 80.0) {
-                    "${plant.hydrogenTank.amount} mB of hydrogen and ${plant.acidTank.amount} mB of acid are left"
+                checkThat(plant.ammoniaTank.amount == 100.0 && plant.acidTank.amount == 80.0) {
+                    "${plant.ammoniaTank.amount} mB of ammonia and ${plant.acidTank.amount} mB of acid are left"
                 }
 
-                checkThat(plant.status == FertilizerPlantStatus.NoHydrogen) {
+                checkThat(plant.status == FertilizerPlantStatus.NoAmmonia) {
                     "The status after the last batch is ${plant.status}"
                 }
 
@@ -157,8 +157,8 @@ object AgricultureGameTests {
     fun plantStopsWhenItIsFullAndRestoresItsContents(helper: GameTestHelper) {
         val plant = helper.placePlant()
 
-        plant.hydrogenTank.fill(
-            FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 1000),
+        plant.ammoniaTank.fill(
+            FluidStack(Eln2ForgeFluids.AMMONIA.get(), 1000),
             IFluidHandler.FluidAction.EXECUTE
         )
 
@@ -179,7 +179,7 @@ object AgricultureGameTests {
 
                 restored.load(plant.saveWithFullMetadata())
 
-                checkThat(restored.hydrogenTank.amount == 1000.0 && restored.acidTank.amount == 100.0) {
+                checkThat(restored.ammoniaTank.amount == 1000.0 && restored.acidTank.amount == 100.0) {
                     "The fluids were lost"
                 }
 
