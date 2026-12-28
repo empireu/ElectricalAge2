@@ -105,6 +105,30 @@ object ElectrolysisGameTests {
             .thenSucceed()
     }
 
+    @GameTest(template = ARENA, timeoutTicks = 300)
+    @JvmStatic
+    fun ptfeSeparatorTakesMorePower(helper: GameTestHelper) {
+        val cell = helper.placeCell()
+        val inventory = cell.inventoryHandlerLazy.resolve().get() as ItemStackHandler
+        var asbestosPower = 0.0
+
+        helper.startSplitting(cell, Fluids.WATER)
+
+        helper.startSequence()
+            .thenExecuteAfter(20) {
+                asbestosPower = cell.cell.lastPower
+                inventory.setStackInSlot(2, ItemStack(Eln2Processing.PTFE_SEPARATOR.get()))
+            }
+            .thenExecuteAfter(20) {
+                val ratio = cell.cell.lastPower / asbestosPower
+
+                checkThat(ratio in 1.4..1.7) {
+                    "The PTFE separator takes $ratio times the power, which is ${cell.cell.lastPower} W"
+                }
+            }
+            .thenSucceed()
+    }
+
     private fun GameTestHelper.startSplitting(cell: ElectrolysisMainBlockEntity, anodeFluid: Fluid) {
         val inventory = cell.inventoryHandlerLazy.resolve().get()
         val electrode = ItemStack(Eln2Processing.GRAPHITE_ELECTRODE.get())

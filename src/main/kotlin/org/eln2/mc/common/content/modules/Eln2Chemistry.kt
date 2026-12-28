@@ -4,6 +4,7 @@ import dev.engine_room.flywheel.api.visualization.VisualizerRegistry
 import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer
 import net.minecraft.client.gui.screens.MenuScreens
 import net.minecraft.world.item.Item
+import net.minecraft.world.item.Items
 import net.minecraftforge.client.event.EntityRenderersEvent
 import org.ageseries.libage.data.*
 import org.ageseries.libage.sim.ChemicalElement
@@ -352,7 +353,10 @@ object Eln2Chemistry : ContentModule() {
     private val CATALYST_COLORS by lazy {
         mapOf(
             Eln2Ingredients.VANADIUM_PENTOXIDE.get() to MyColor(232, 142, 40),
-            Eln2Ingredients.IRON_CATALYST.get() to MyColor(92, 88, 92)
+            Eln2Ingredients.IRON_CATALYST.get() to MyColor(92, 88, 92),
+            Eln2Ingredients.CHROMIUM_OXIDE.get() to MyColor(84, 138, 76),
+            Eln2Ingredients.COPPER_DUST.get() to MyColor(196, 108, 66),
+            Items.CHARCOAL to MyColor(58, 52, 48)
         )
     }
 

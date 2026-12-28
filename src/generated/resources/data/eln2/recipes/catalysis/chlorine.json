@@ -1,0 +1,31 @@
+{
+  "type": "eln2:catalysis",
+  "catalyst": {
+    "item": "eln2:copper_dust"
+  },
+  "catalystUsedUp": false,
+  "duration": 4.0,
+  "inputFluids": [
+    {
+      "amount": 2000,
+      "fluid": "eln2:hydrogen_chloride"
+    },
+    {
+      "amount": 500,
+      "fluid": "eln2:oxygen"
+    }
+  ],
+  "maxTemperature": 750.0,
+  "minTemperature": 680.0,
+  "outputFluids": [
+    {
+      "amount": 1000,
+      "fluid": "eln2:chlorine"
+    },
+    {
+      "amount": 10,
+      "fluid": "minecraft:water"
+    }
+  ],
+  "releasedHeat": 0.0
+}

@@ -1,0 +1,22 @@
+{
+  "type": "eln2:reacting",
+  "duration": 10.0,
+  "inputCount": 4,
+  "inputFluids": [
+    {
+      "amount": 5,
+      "fluid": "eln2:hydrofluoric_acid"
+    }
+  ],
+  "inputItem": {
+    "item": "eln2:patterned_wafer"
+  },
+  "maxTemperature": 330.0,
+  "minTemperature": 280.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 4,
+    "item": "eln2:etched_wafer"
+  },
+  "releasedHeat": 0.0
+}

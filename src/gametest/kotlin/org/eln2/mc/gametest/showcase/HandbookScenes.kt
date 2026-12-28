@@ -303,7 +303,13 @@ object HandbookScenes {
             shot("filament_4", openScreen = showPage("vacuum_and_filaments", 1060.0)),
             shot("bakelite_1", openScreen = showPage("autoclave_and_plastics", 780.0)),
             shot("bakelite_2", openScreen = showPage("autoclave_and_plastics", 520.0)),
-            shot("fertilizer", openScreen = showPage("fertilizer_and_sprinkler", 600.0))
+            shot("fertilizer", openScreen = showPage("fertilizer_and_sprinkler", 600.0)),
+            shot("fluorine_1", openScreen = showPage("fluorine", 0.0)),
+            shot("fluorine_2", openScreen = showPage("fluorine", 260.0)),
+            shot("fluorine_3", openScreen = showPage("fluorine", 520.0)),
+            shot("fluorine_4", openScreen = showPage("fluorine", 780.0)),
+            shot("fluorine_5", openScreen = showPage("fluorine", 1040.0)),
+            shot("fluorine_6", openScreen = showPage("fluorine", 1300.0))
         )
     ) {
         floor(4, 4)

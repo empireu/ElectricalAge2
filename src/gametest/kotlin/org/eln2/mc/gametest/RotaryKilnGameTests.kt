@@ -3,6 +3,7 @@ package org.eln2.mc.gametest
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.world.item.ItemStack
+import net.minecraftforge.common.capabilities.ForgeCapabilities
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.capability.IFluidHandler
 import net.minecraftforge.gametest.GameTestHolder
@@ -85,6 +86,41 @@ object RotaryKilnGameTests {
                 checkThat(kiln.progress in 0.07..0.09) {
                     "The progress after 5 seconds is ${kiln.progress}"
                 }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 500)
+    @JvmStatic
+    fun rotaryKilnMakesHydrogenFluoride(helper: GameTestHelper) {
+        val kiln = helper.placeKiln()
+
+        val pipe = kiln.getCapability(ForgeCapabilities.FLUID_HANDLER).resolve().orElse(null)
+            ?: gameTestFail("The kiln has no tanks")
+
+        kiln.inventory.setStackInSlot(ReactionInventory.INPUT, ItemStack(Eln2Ingredients.FLUORITE_DUST.get(), 5))
+        pipe.fill(
+            FluidStack(Eln2ForgeFluids.CONCENTRATED_SULFURIC_ACID.get(), 100), IFluidHandler.FluidAction.EXECUTE
+        )
+
+        helper.startSequence()
+            .thenExecuteFor(320) {
+                kiln.turnAtFullSpeed()
+                kiln.heatTo(520.0)
+            }
+            .thenExecute {
+                val gypsum = kiln.inventory.getStackInSlot(ReactionInventory.OUTPUT)
+                val gas = pipe.drain(8000, IFluidHandler.FluidAction.EXECUTE)
+
+                checkThat(gypsum.`is`(Eln2Ingredients.GYPSUM.get()) && gypsum.count == 2) {
+                    "The kiln made $gypsum, ${kiln.status}, progress ${kiln.progress}"
+                }
+
+                checkThat(gas.fluid == Eln2ForgeFluids.HYDROGEN_FLUORIDE.get() && gas.amount == 4000) {
+                    "${gas.amount} mB of ${gas.displayName.string} come out"
+                }
+
+                checkClose(74.0, kiln.tanks.inputs.sumOf { it.amount }, 1e-6, "Acid that is left")
             }
             .thenSucceed()
     }

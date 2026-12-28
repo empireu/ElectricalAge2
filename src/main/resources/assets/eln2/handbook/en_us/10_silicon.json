@@ -147,6 +147,7 @@
         "junction_wafer",
         "oxidized_wafer",
         "patterned_wafer",
+        "etched_wafer",
         "doped_wafer",
         "mosfet_wafer",
         "mosfet_die",
@@ -157,7 +158,7 @@
         "power_module",
         "laser_diode"
       ],
-      "keywords": ["wafer", "circuit", "control", "unit", "thyratron", "inverter", "hydrogen", "mosfet", "power", "module", "photomask", "borax", "gold", "solar"],
+      "keywords": ["wafer", "etch", "circuit", "control", "unit", "thyratron", "inverter", "hydrogen", "mosfet", "power", "module", "photomask", "borax", "gold", "solar"],
       "blocks": [
         {
           "type": "subheading",
@@ -204,7 +205,8 @@
           "items": [
             "Oxidize a clean wafer in the same furnace.",
             "Print the pattern on it with photoresist and a photomask.",
-            "Dope it with borax and oxygen, and add 2 gold nuggets.",
+            "Etch 4 wafers at a time with [hydrofluoric acid](fluorine) in a stirred reactor. This opens the oxide.",
+            "Dope them with borax and oxygen, and add 2 gold nuggets to each.",
             "Saw it into 8 dies and pack them into MOSFETs."
           ]
         },

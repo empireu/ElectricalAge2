@@ -1,0 +1,10 @@
+{
+    "forgeFluid": "eln2:tetrafluoroethylene",
+    "specificHeatCapacity": 800.0,
+    "density": 4.2,
+    "isGaseous": true,
+    "mixabilityTags": [
+        "tetrafluoroethylene_miscible"
+    ],
+    "gasExpansionFactor": 100.0
+}

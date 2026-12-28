@@ -194,6 +194,13 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
             item("concentrated_sulfuric_acid_bucket"), item("concentrated_sulfuric_acid_bottle")
         )
 
+        val hydrogenFluoride = obtain(
+            "hydrogen_fluoride", catalyticReactor,
+            item("hydrofluoric_acid_bucket"), item("hydrofluoric_acid_bottle"), item("hydrogen_fluoride_bucket")
+        )
+
+        obtain("ptfe", hydrogenFluoride, item("ptfe_sheet"), frame = FrameType.GOAL)
+
         val ammonia = obtain("ammonia", catalyticReactor, item("ammonia_bucket"), frame = FrameType.GOAL)
 
         obtain("fertilizer", ammonia, item("fertilizer"))

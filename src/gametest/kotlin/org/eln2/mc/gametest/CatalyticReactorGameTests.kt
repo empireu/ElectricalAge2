@@ -5,7 +5,9 @@ import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
 import net.minecraft.world.level.material.Fluid
+import net.minecraft.world.level.material.Fluids
 import net.minecraftforge.common.capabilities.ForgeCapabilities
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.capability.IFluidHandler
@@ -149,6 +151,68 @@ object CatalyticReactorGameTests {
             }
             .thenSucceed()
     }
+
+    private fun GameTestHelper.checkReaction(
+        catalyst: Item,
+        temperature: Double,
+        inputs: List<Pair<Fluid, Int>>,
+        outputs: List<Pair<Fluid, Double>>
+    ) {
+        val reactor = placeReactor()
+        val vessel = vessel()
+
+        inputs.forEach { (fluid, amount) ->
+            checkThat(vessel.fill(fluid, amount) == amount) {
+                "The reactor does not take ${fluid.fluidType}"
+            }
+        }
+
+        reactor.putInCatalyst(catalyst)
+        reactor.heatTo(temperature)
+
+        startSequence()
+            .thenIdle(150)
+            .thenExecute {
+                val made = reactor.tanks.outputs.map { Pair(it.fluid, it.amount) }
+
+                checkThat(made == outputs) {
+                    "The reactor made ${made.map { "${it.second} mB of ${it.first.fluidType}" }}, ${reactor.status}, " +
+                        "progress ${reactor.progress}"
+                }
+
+                checkThat(reactor.tanks.inputs.all { it.isEmpty }) {
+                    "${reactor.tanks.inputs.map { it.amount }} mB are left"
+                }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 300)
+    @JvmStatic
+    fun charcoalMakesChloroform(helper: GameTestHelper) = helper.checkReaction(
+        Items.CHARCOAL, 660.0,
+        listOf(Eln2ForgeFluids.METHANE.get() to 1000, Eln2ForgeFluids.CHLORINE.get() to 3000),
+        listOf(Eln2ForgeFluids.CHLOROFORM.get() to 10.0, Eln2ForgeFluids.HYDROGEN_CHLORIDE.get() to 3000.0)
+    )
+
+    @GameTest(template = ARENA, timeoutTicks = 300)
+    @JvmStatic
+    fun chromiumOxideFluorinatesChloroform(helper: GameTestHelper) = helper.checkReaction(
+        Eln2Ingredients.CHROMIUM_OXIDE.get(), 560.0,
+        listOf(Eln2ForgeFluids.CHLOROFORM.get() to 10, Eln2ForgeFluids.HYDROGEN_FLUORIDE.get() to 2000),
+        listOf(
+            Eln2ForgeFluids.CHLORODIFLUOROMETHANE.get() to 1000.0,
+            Eln2ForgeFluids.HYDROGEN_CHLORIDE.get() to 2000.0
+        )
+    )
+
+    @GameTest(template = ARENA, timeoutTicks = 300)
+    @JvmStatic
+    fun copperGivesChlorineBack(helper: GameTestHelper) = helper.checkReaction(
+        Eln2Ingredients.COPPER_DUST.get(), 720.0,
+        listOf(Eln2ForgeFluids.HYDROGEN_CHLORIDE.get() to 2000, Eln2ForgeFluids.OXYGEN.get() to 500),
+        listOf(Eln2ForgeFluids.CHLORINE.get() to 1000.0, Fluids.WATER to 10.0)
+    )
 
     @GameTest(template = ARENA, timeoutTicks = 700)
     @JvmStatic

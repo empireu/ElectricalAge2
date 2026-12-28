@@ -1,0 +1,27 @@
+{
+  "type": "eln2:calcining",
+  "duration": 15.0,
+  "inputCount": 2,
+  "inputFluids": [
+    {
+      "amount": 26,
+      "fluid": "eln2:concentrated_sulfuric_acid"
+    }
+  ],
+  "inputItem": {
+    "item": "eln2:fluorite_dust"
+  },
+  "maxTemperature": 600.0,
+  "minTemperature": 450.0,
+  "outputFluids": [
+    {
+      "amount": 4000,
+      "fluid": "eln2:hydrogen_fluoride"
+    }
+  ],
+  "outputItem": {
+    "count": 2,
+    "item": "eln2:gypsum"
+  },
+  "releasedHeat": 0.0
+}

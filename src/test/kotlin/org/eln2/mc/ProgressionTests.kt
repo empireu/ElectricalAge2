@@ -254,6 +254,19 @@ class ProgressionTests {
         )
     }
 
+    @Test
+    fun transistorsNeedHydrofluoricAcid() {
+        val obtained = obtainableWithout("raw_fluorite", "fluorite_ore", "deepslate_fluorite_ore")
+
+        assertTrue("eln2:mosfet_die" !in obtained) { "Something else opens the oxide of a wafer" }
+
+        assertObtainable(
+            CHEMISTRY_MACHINES + HIGH_POWER_MACHINES + listOf("silicon_diode", "photovoltaic_panel"),
+            obtained,
+            "These should not need fluorite"
+        )
+    }
+
     companion object {
         private const val FLUID = "fluid:"
 

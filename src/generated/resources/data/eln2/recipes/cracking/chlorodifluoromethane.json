@@ -1,0 +1,27 @@
+{
+  "type": "eln2:cracking",
+  "duration": 10.0,
+  "inputFluids": [
+    {
+      "amount": 2000,
+      "fluid": "eln2:chlorodifluoromethane"
+    },
+    {
+      "amount": 2000,
+      "fluid": "eln2:steam"
+    }
+  ],
+  "maxTemperature": 1130.0,
+  "minTemperature": 1070.0,
+  "outputFluids": [
+    {
+      "amount": 1000,
+      "fluid": "eln2:tetrafluoroethylene"
+    },
+    {
+      "amount": 2000,
+      "fluid": "eln2:hydrogen_chloride"
+    }
+  ],
+  "releasedHeat": -60000.0
+}

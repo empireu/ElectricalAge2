@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_ptfe_powder": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:ptfe_powder"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "eln2:smelting/ptfe_powder_to_ptfe_billet"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_ptfe_powder",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "eln2:smelting/ptfe_powder_to_ptfe_billet"
+    ]
+  },
+  "sends_telemetry_event": false
+}

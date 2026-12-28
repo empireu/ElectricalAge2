@@ -54,6 +54,34 @@ object StirredReactorGameTests {
 
     @GameTest(template = ARENA, timeoutTicks = 500)
     @JvmStatic
+    fun hydrofluoricAcidEtchesWafersInTheCold(helper: GameTestHelper) {
+        val reactor = helper.placeReactor()
+
+        reactor.fill(Eln2ForgeFluids.HYDROFLUORIC_ACID.get(), 30)
+        reactor.inventory.setStackInSlot(
+            ReactionInventory.INPUT, ItemStack(Eln2Ingredients.PATTERNED_WAFER.get(), 6)
+        )
+
+        helper.startSequence()
+            .thenExecuteFor(REACTING_TICKS) {
+                reactor.cell.graph.runSuspended {
+                    reactor.cell.kinetic.node.angularVelocity = !reactor.options.ratedAngularVelocity
+                }
+            }
+            .thenExecute {
+                val product = reactor.inventory.getStackInSlot(ReactionInventory.OUTPUT)
+
+                checkThat(product.`is`(Eln2Ingredients.ETCHED_WAFER.get()) && product.count == 4) {
+                    "The reactor made $product, ${reactor.status}, progress ${reactor.progress}"
+                }
+
+                checkClose(25.0, reactor.tanks.inputs.sumOf { it.amount }, 1e-6, "Acid that is left")
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 500)
+    @JvmStatic
     fun stirredReactorNeedsStirringAndHeat(helper: GameTestHelper) {
         val reactor = helper.placeReactor()
         val crankPart = helper.placePart(8, 7, Eln2Kinetic.HAND_CRANK_PART, FacingDirection.SOUTH)

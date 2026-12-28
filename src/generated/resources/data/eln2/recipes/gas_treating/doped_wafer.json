@@ -13,7 +13,7 @@
     }
   ],
   "inputItem": {
-    "item": "eln2:patterned_wafer"
+    "item": "eln2:etched_wafer"
   },
   "maxTemperature": 1420.0,
   "minTemperature": 1270.0,

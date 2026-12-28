@@ -649,6 +649,63 @@ object Eln2ForgeFluids : ContentModule() {
         withTranslucentLayer()
     }
 
+    val HYDROGEN_FLUORIDE = basicForgeFluid("hydrogen_fluoride") {
+        tintColor = MyColor(110, 236, 226, 190)
+        properties {
+            FluidType.Properties.create()
+                .density(-300)
+                .viscosity(100)
+        }
+
+        withTranslucentLayer()
+    }
+
+    val HYDROFLUORIC_ACID = basicForgeFluid("hydrofluoric_acid") {
+        tintColor = MyColor(150, 236, 226, 176)
+        properties {
+            FluidType.Properties.create()
+                .density(1150)
+                .viscosity(1000)
+        }
+
+        withTranslucentLayer()
+        withChemicalBottle()
+    }
+
+    val CHLOROFORM = basicForgeFluid("chloroform") {
+        tintColor = MyColor(150, 214, 236, 214)
+        properties {
+            FluidType.Properties.create()
+                .density(1490)
+                .viscosity(560)
+        }
+
+        withTranslucentLayer()
+        withChemicalBottle()
+    }
+
+    val CHLORODIFLUOROMETHANE = basicForgeFluid("chlorodifluoromethane") {
+        tintColor = MyColor(100, 206, 230, 190)
+        properties {
+            FluidType.Properties.create()
+                .density(-120)
+                .viscosity(120)
+        }
+
+        withTranslucentLayer()
+    }
+
+    val TETRAFLUOROETHYLENE = basicForgeFluid("tetrafluoroethylene") {
+        tintColor = MyColor(100, 232, 210, 236)
+        properties {
+            FluidType.Properties.create()
+                .density(-110)
+                .viscosity(120)
+        }
+
+        withTranslucentLayer()
+    }
+
     val ARGON = basicForgeFluid("argon") {
         tintColor = MyColor(100, 206, 178, 250)
         properties {

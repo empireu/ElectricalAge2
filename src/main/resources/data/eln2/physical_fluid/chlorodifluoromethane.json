@@ -1,0 +1,10 @@
+{
+    "forgeFluid": "eln2:chlorodifluoromethane",
+    "specificHeatCapacity": 660.0,
+    "density": 3.66,
+    "isGaseous": true,
+    "mixabilityTags": [
+        "chlorodifluoromethane_miscible"
+    ],
+    "gasExpansionFactor": 100.0
+}

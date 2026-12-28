@@ -1,0 +1,21 @@
+{
+  "type": "eln2:calcining",
+  "catalyst": {
+    "item": "eln2:sodium_carbonate_dust"
+  },
+  "catalystUsedUp": true,
+  "duration": 40.0,
+  "inputCount": 4,
+  "inputFluids": [],
+  "inputItem": {
+    "item": "eln2:chromite_dust"
+  },
+  "maxTemperature": 1300.0,
+  "minTemperature": 1100.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 4,
+    "item": "eln2:sodium_chromate"
+  },
+  "releasedHeat": 0.0
+}

@@ -1132,9 +1132,11 @@ object Eln2Processing : ContentModule() {
         ElectrodeItem()
     }
 
-    val ASBESTOS_SEPARATOR = item("asbestos_separator") {
-        SeparatorItem()
-    }
+    val ASBESTOS_SEPARATOR = item<Item>("asbestos_separator") { SeparatorItem() }
+        .withItemTagDatagen(Eln2ConventionTags.ELECTROLYSIS_SEPARATORS)
+
+    val PTFE_SEPARATOR = item<Item>("ptfe_separator") { SeparatorItem(resistanceFactor = 0.6) }
+        .withItemTagDatagen(Eln2ConventionTags.ELECTROLYSIS_SEPARATORS)
 
     val ELECTROLYSIS_RECIPE = RecipeRegistry.register<AqueousElectrolysisRecipe>("electrolysis") {
         AqueousElectrolysisRecipe.Serializer(it)
@@ -1798,7 +1800,8 @@ object Eln2Processing : ContentModule() {
         assignCategory(
             ItemCategory.Machines,
             TREE_TAP_PART.item, EXTRUDER_ROD_DIE, EXTRUDER_WIRE_DIE, EXTRUDER_SHAFT_DIE,
-            EXTRUDER_TUBE_DIE, STEEL_CUTTING_TOOL, CARBIDE_CUTTING_TOOL, WELDING_ROD, GRAPHITE_ELECTRODE, ASBESTOS_SEPARATOR
+            EXTRUDER_TUBE_DIE, STEEL_CUTTING_TOOL, CARBIDE_CUTTING_TOOL, WELDING_ROD, GRAPHITE_ELECTRODE, ASBESTOS_SEPARATOR,
+            PTFE_SEPARATOR
         )
     }
 }

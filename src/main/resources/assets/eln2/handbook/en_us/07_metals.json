@@ -45,12 +45,14 @@
             ["Trona, halite, borax", "Above the deepslate", "Lye, brine and wafers"],
             ["Tin", "Around the deepslate line", "Bronze and solder"],
             ["Lead, sulfur, asbestos", "In the deepslate and just above it", "Batteries, acid and insulation"],
-            ["Scheelite", "Deep in the deepslate", "Tungsten"]
+            ["Fluorite", "On both sides of the deepslate line", "Hydrogen fluoride"],
+            ["Scheelite", "Deep in the deepslate", "Tungsten"],
+            ["Chromite", "In the deepslate", "Chromium oxide"]
           ]
         },
         {
           "type": "paragraph",
-          "text": "Fluorite, rutile, pentlandite, chromite, spodumene and uraninite have no use yet either."
+          "text": "Rutile, pentlandite, spodumene and uraninite have no use yet either."
         },
         {
           "type": "subheading",

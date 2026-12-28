@@ -30,6 +30,6 @@
   "resistance": 0.4,
   "separated": true,
   "separator": {
-    "item": "eln2:asbestos_separator"
+    "tag": "eln2:electrolysis_separators"
   }
 }

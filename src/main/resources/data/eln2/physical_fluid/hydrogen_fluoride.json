@@ -1,0 +1,10 @@
+{
+    "forgeFluid": "eln2:hydrogen_fluoride",
+    "specificHeatCapacity": 1450.0,
+    "density": 0.89,
+    "isGaseous": true,
+    "mixabilityTags": [
+        "hydrogen_fluoride_miscible"
+    ],
+    "gasExpansionFactor": 100.0
+}

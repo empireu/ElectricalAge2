@@ -1,0 +1,22 @@
+{
+  "type": "eln2:reacting",
+  "duration": 10.0,
+  "inputFluids": [
+    {
+      "amount": 1000,
+      "fluid": "eln2:tetrafluoroethylene"
+    },
+    {
+      "amount": 10,
+      "fluid": "minecraft:water"
+    }
+  ],
+  "maxTemperature": 360.0,
+  "minTemperature": 310.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 4,
+    "item": "eln2:ptfe_powder"
+  },
+  "releasedHeat": 40000.0
+}

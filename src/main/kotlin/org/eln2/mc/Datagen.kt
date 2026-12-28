@@ -1833,6 +1833,21 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_asbestos_fiber", has(Eln2Ingredients.ASBESTOS_FIBER.get()))
             .save(pWriter, resource("crafting/asbestos_separator"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.PTFE_SEPARATOR.get())
+            .pattern("PPP")
+            .pattern("P P")
+            .pattern("PPP")
+            .define('P', Eln2Ingredients.PTFE_SHEET.get())
+            .unlockedBy("has_ptfe_sheet", has(Eln2Ingredients.PTFE_SHEET.get()))
+            .save(pWriter, resource("crafting/ptfe_separator"))
+
+        SimpleCookingRecipeBuilder.smelting(
+            Ingredient.of(Eln2Ingredients.PTFE_POWDER.get()),
+            RecipeCategory.MISC, Eln2Ingredients.PTFE_BILLET.get(), 0.2f, 200
+        )
+            .unlockedBy("has_ptfe_powder", has(Eln2Ingredients.PTFE_POWDER.get()))
+            .save(pWriter, resource("smelting/ptfe_powder_to_ptfe_billet"))
+
         //#endregion
 
         //#region Fuses
@@ -2487,6 +2502,13 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withOutput(FluidStack(Eln2ForgeFluids.CARBON_MONOXIDE.get(), 1000))
             .save(pWriter, resource("cracking/methane"))
 
+        cracking(60.0, 10.0)
+            .withInput(FluidStack(Eln2ForgeFluids.CHLORODIFLUOROMETHANE.get(), 2000))
+            .withInput(FluidStack(Eln2ForgeFluids.STEAM.get(), 2000))
+            .withOutput(FluidStack(Eln2ForgeFluids.TETRAFLUOROETHYLENE.get(), 1000))
+            .withOutput(FluidStack(Eln2ForgeFluids.HYDROGEN_CHLORIDE.get(), 2000))
+            .save(pWriter, resource("cracking/chlorodifluoromethane"))
+
         reacting(500.0, 570.0, 25.0, 6.0)
             .withInput(FluidStack(Eln2ForgeFluids.CARBON_MONOXIDE.get(), 1000))
             .withInput(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 2000))
@@ -2554,7 +2576,7 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
 
         gasTreating(1270.0, 1420.0, 10.0)
             .withInput(FluidStack(Eln2ForgeFluids.OXYGEN.get(), 1000))
-            .withInput(Ingredient.of(Eln2Ingredients.PATTERNED_WAFER.get()), 1)
+            .withInput(Ingredient.of(Eln2Ingredients.ETCHED_WAFER.get()), 1)
             .withAdditive(Ingredient.of(Eln2Ingredients.BORAX_DUST.get()))
             .withOutput(ItemStack(Eln2Ingredients.DOPED_WAFER.get()))
             .save(pWriter, resource("gas_treating/doped_wafer"))
@@ -2586,6 +2608,18 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withOutput(ItemStack(Eln2Ingredients.SILICON_WAFER.get(), 4))
             .save(pWriter, resource("reacting/silicon_wafer"))
 
+        reacting(280.0, 330.0, 0.0, 10.0)
+            .withInput(FluidStack(Eln2ForgeFluids.HYDROFLUORIC_ACID.get(), 5))
+            .withInput(Ingredient.of(Eln2Ingredients.PATTERNED_WAFER.get()), 4)
+            .withOutput(ItemStack(Eln2Ingredients.ETCHED_WAFER.get(), 4))
+            .save(pWriter, resource("reacting/etched_wafer"))
+
+        reacting(310.0, 360.0, 40.0, 10.0)
+            .withInput(FluidStack(Eln2ForgeFluids.TETRAFLUOROETHYLENE.get(), 1000))
+            .withInput(FluidStack(Fluids.WATER, 10))
+            .withOutput(ItemStack(Eln2Ingredients.PTFE_POWDER.get(), 4))
+            .save(pWriter, resource("reacting/ptfe_powder"))
+
         fun uncontrolled(type: RecipeType<ReactingRecipe>, duration: Double, machine: BlockItem) =
             ReactingRecipe.Builder(type)
                 .withConditions(ReactionConditions.atAnyTemperature(Quantity(duration, SECOND)))
@@ -2606,6 +2640,12 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withInput(FluidStack(Fluids.WATER, 20))
             .withOutput(FluidStack(Eln2ForgeFluids.HYDROCHLORIC_ACID.get(), 30))
             .save(pWriter, resource("absorbing/hydrochloric_acid"))
+
+        absorbing(1.0)
+            .withInput(FluidStack(Eln2ForgeFluids.HYDROGEN_FLUORIDE.get(), 1000))
+            .withInput(FluidStack(Fluids.WATER, 20))
+            .withOutput(FluidStack(Eln2ForgeFluids.HYDROFLUORIC_ACID.get(), 30))
+            .save(pWriter, resource("absorbing/hydrofluoric_acid"))
 
         absorbing(1.0)
             .withInput(FluidStack(Eln2ForgeFluids.SULFUR_TRIOXIDE.get(), 1000))
@@ -2639,13 +2679,35 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withOutput(FluidStack(Eln2ForgeFluids.NITRIC_ACID.get(), 200))
             .save(pWriter, resource("reacting/nitric_acid_from_saltpeter"))
 
-        ReactingRecipe.Builder(Eln2Chemistry.CALCINING_RECIPE)
-            .withConditions(conditions(1050.0, 1250.0, 0.0, 60.0))
+        fun calcining(minTemperature: Double, maxTemperature: Double, duration: Double) =
+            ReactingRecipe.Builder(Eln2Chemistry.CALCINING_RECIPE)
+                .withConditions(conditions(minTemperature, maxTemperature, 0.0, duration))
+                .unlockedBy("has_rotary_kiln", has(Eln2Chemistry.ROTARY_KILN_BLOCK_ITEM.get()))
+
+        calcining(1050.0, 1250.0, 60.0)
             .withInput(Ingredient.of(Eln2Ingredients.MAGNETITE_DUST.get()), 8)
             .withAdditive(Ingredient.of(Eln2Ingredients.SODIUM_CARBONATE_DUST.get()))
             .withOutput(ItemStack(Eln2Ingredients.VANADIUM_PENTOXIDE.get()))
-            .unlockedBy("has_rotary_kiln", has(Eln2Chemistry.ROTARY_KILN_BLOCK_ITEM.get()))
             .save(pWriter, resource("calcining/vanadium_pentoxide"))
+
+        calcining(1100.0, 1300.0, 40.0)
+            .withInput(Ingredient.of(Eln2Ingredients.CHROMITE_DUST.get()), 4)
+            .withAdditive(Ingredient.of(Eln2Ingredients.SODIUM_CARBONATE_DUST.get()))
+            .withOutput(ItemStack(Eln2Ingredients.SODIUM_CHROMATE.get(), 4))
+            .save(pWriter, resource("calcining/sodium_chromate"))
+
+        calcining(900.0, 1100.0, 30.0)
+            .withInput(Ingredient.of(Eln2Ingredients.SODIUM_CHROMATE.get()), 4)
+            .withAdditive(Ingredient.of(Eln2Ingredients.SULFUR_DUST.get()))
+            .withOutput(ItemStack(Eln2Ingredients.CHROMIUM_OXIDE.get(), 2))
+            .save(pWriter, resource("calcining/chromium_oxide"))
+
+        calcining(450.0, 600.0, 15.0)
+            .withInput(FluidStack(Eln2ForgeFluids.CONCENTRATED_SULFURIC_ACID.get(), 26))
+            .withInput(Ingredient.of(Eln2Ingredients.FLUORITE_DUST.get()), 2)
+            .withOutput(FluidStack(Eln2ForgeFluids.HYDROGEN_FLUORIDE.get(), 4000))
+            .withOutput(ItemStack(Eln2Ingredients.GYPSUM.get(), 2))
+            .save(pWriter, resource("calcining/hydrogen_fluoride"))
 
         fun catalysis(minTemperature: Double, maxTemperature: Double, duration: Double, catalyst: Item) =
             ReactingRecipe.Builder(Eln2Chemistry.CATALYSIS_RECIPE)
@@ -2670,6 +2732,27 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withInput(FluidStack(Eln2ForgeFluids.STEAM.get(), 1000))
             .withOutput(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 1000))
             .save(pWriter, resource("catalysis/hydrogen"))
+
+        catalysis(620.0, 700.0, 6.0, Items.CHARCOAL)
+            .withInput(FluidStack(Eln2ForgeFluids.METHANE.get(), 1000))
+            .withInput(FluidStack(Eln2ForgeFluids.CHLORINE.get(), 3000))
+            .withOutput(FluidStack(Eln2ForgeFluids.CHLOROFORM.get(), 10))
+            .withOutput(FluidStack(Eln2ForgeFluids.HYDROGEN_CHLORIDE.get(), 3000))
+            .save(pWriter, resource("catalysis/chloroform"))
+
+        catalysis(520.0, 600.0, 4.0, Eln2Ingredients.CHROMIUM_OXIDE.get())
+            .withInput(FluidStack(Eln2ForgeFluids.CHLOROFORM.get(), 10))
+            .withInput(FluidStack(Eln2ForgeFluids.HYDROGEN_FLUORIDE.get(), 2000))
+            .withOutput(FluidStack(Eln2ForgeFluids.CHLORODIFLUOROMETHANE.get(), 1000))
+            .withOutput(FluidStack(Eln2ForgeFluids.HYDROGEN_CHLORIDE.get(), 2000))
+            .save(pWriter, resource("catalysis/chlorodifluoromethane"))
+
+        catalysis(680.0, 750.0, 4.0, Eln2Ingredients.COPPER_DUST.get())
+            .withInput(FluidStack(Eln2ForgeFluids.HYDROGEN_CHLORIDE.get(), 2000))
+            .withInput(FluidStack(Eln2ForgeFluids.OXYGEN.get(), 500))
+            .withOutput(FluidStack(Eln2ForgeFluids.CHLORINE.get(), 1000))
+            .withOutput(FluidStack(Fluids.WATER, 10))
+            .save(pWriter, resource("catalysis/chlorine"))
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.STIRRED_REACTOR_BLOCK.item.get())
             .pattern("BSH")
@@ -3117,6 +3200,8 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
                 .unlockedBy("has_item_to_turn", has(input))
                 .save(pWriter, resource("turning/${output.itemID.path}"))
         }
+
+        turning(Eln2Ingredients.PTFE_BILLET.get(), Eln2Ingredients.PTFE_SHEET.get(), 2, 10.0)
 
         extruding(Eln2Processing.EXTRUDER_SHAFT_DIE.get(), Eln2Ingredients.STEEL_SHAFT.get(), 1, 20.0)
         extruding(Eln2Processing.EXTRUDER_TUBE_DIE.get(), Eln2Ingredients.STEEL_TUBE.get(), 2, 20.0)
@@ -3847,7 +3932,7 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             withCathodeInputFluid(FluidStack(Fluids.WATER, 1))
             withAnodeOutputGas(FluidStack(Eln2ForgeFluids.OXYGEN.get(), 100))
             withCathodeOutputGas(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 200))
-            withSeparator(Eln2Processing.ASBESTOS_SEPARATOR.get())
+            withSeparator(Ingredient.of(Eln2ConventionTags.ELECTROLYSIS_SEPARATORS))
             withEnergyCost(10000.0)
             withResistance(0.3)
             unlockedBy("has_graphite_electrode", has(Eln2Processing.GRAPHITE_ELECTRODE.get()))
@@ -3863,7 +3948,7 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             withAnodeOutputItem(Eln2Ingredients.TUNGSTIC_ACID.get())
             withCathodeOutputFluid(FluidStack(Eln2ForgeFluids.SODIUM_HYDROXIDE_SOLUTION.get(), 1))
             withCathodeOutputGas(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 200))
-            withSeparator(Eln2Processing.ASBESTOS_SEPARATOR.get())
+            withSeparator(Ingredient.of(Eln2ConventionTags.ELECTROLYSIS_SEPARATORS))
             withEnergyCost(12000.0)
             withResistance(0.4)
             unlockedBy("has_sodium_tungstate_solution", has(Eln2ForgeFluids.SODIUM_TUNGSTATE_SOLUTION.bucket.get()))
@@ -3880,7 +3965,7 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             withAnodeOutputGas(FluidStack(Eln2ForgeFluids.CHLORINE.get(), 100))
             withCathodeOutputFluid(FluidStack(Eln2ForgeFluids.SODIUM_HYDROXIDE_SOLUTION.get(), 1))
             withCathodeOutputGas(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 100))
-            withSeparator(Eln2Processing.ASBESTOS_SEPARATOR.get())
+            withSeparator(Ingredient.of(Eln2ConventionTags.ELECTROLYSIS_SEPARATORS))
             withEnergyCost(8000.0)
             withResistance(0.25)
             unlockedBy("has_brine", has(Eln2ForgeFluids.BRINE.bucket.get()))
@@ -3897,7 +3982,7 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             withAnodeOutputFluid(FluidStack(Eln2ForgeFluids.DILUTE_SULFURIC_ACID.get(), 1))
             withAnodeOutputGas(FluidStack(Eln2ForgeFluids.OXYGEN.get(), 100))
             withCathodeOutputGas(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 200))
-            withSeparator(Eln2Processing.ASBESTOS_SEPARATOR.get())
+            withSeparator(Ingredient.of(Eln2ConventionTags.ELECTROLYSIS_SEPARATORS))
             withEnergyCost(10000.0)
             withResistance(0.25)
             unlockedBy("has_acidic_water", has(Eln2ForgeFluids.ACIDIC_WATER.bucket.get()))

@@ -335,6 +335,72 @@ def polyethylene():
     ], k="4a4a4a", D="8e8e8e", M="b4b4b4", L="dcdcdc", H="ffffff")
 
 
+@part_icon("ptfe_billet")
+def ptfe_billet():
+    return pixels([
+        "................",
+        "....kkkkkkkk....",
+        "..kkLHHHHHHLkk..",
+        ".kLHHHHHHHHHHLk.",
+        ".kHHHHHHHHHHHHk.",
+        ".kLLHHHHHHHHLLk.",
+        ".kHLLLLLLLLLLDk.",
+        ".kHLLLLLLMMMMDk.",
+        ".kHLLLLLLMMMMDk.",
+        ".kHLLLLLLMMMMDk.",
+        ".kHLLLLLLMMMMDk.",
+        ".kHLLLLLLMMMMDk.",
+        ".kLLLLLLLMMMDDk.",
+        "..kkLLLLLMMDkk..",
+        "....kkkkkkkk....",
+        "................",
+    ], k="596069", D="a9b4bd", M="cbd4da", L="e6ecef", H="ffffff")
+
+
+@part_icon("ptfe_sheet")
+def ptfe_sheet():
+    return pixels([
+        "................",
+        "................",
+        "................",
+        ".......kkkk.....",
+        ".....kkHHHLkk...",
+        "...kkHHHHHLLLkk.",
+        ".kkHHHHHHLLLLLLk",
+        "kHHHHHHHLLLLLMMk",
+        "kDHHHHHLLLLLMkk.",
+        "kLDDHHLLLLMkkDk.",
+        ".kkLDDLLMkkDDkk.",
+        ".kDkkLDkkDDkk...",
+        "..kkDDkDDkk.....",
+        "....kkDkk.......",
+        "......k.........",
+        "................",
+    ], k="596069", D="a9b4bd", M="cbd4da", L="e6ecef", H="ffffff")
+
+
+@part_icon("ptfe_separator")
+def ptfe_separator():
+    return pixels([
+        "................",
+        ".kkkkkkkkkkkkkk.",
+        ".kHHHHHHHHHHHLk.",
+        ".kHkkkkkkkkkkDk.",
+        ".kHkLpLpLpLpkDk.",
+        ".kHkpLpLpLpLkDk.",
+        ".kHkLpLpLpLpkDk.",
+        ".kHkpLpLpLpLkDk.",
+        ".kHkLpLpLpLpkDk.",
+        ".kHkpLpLpLpLkDk.",
+        ".kHkLpLpLpLpkDk.",
+        ".kHkpLpLpLpLkDk.",
+        ".kHkkkkkkkkkkDk.",
+        ".kLDDDDDDDDDDDk.",
+        ".kkkkkkkkkkkkkk.",
+        "................",
+    ], p="b4cfe2", k="596069", D="a9b4bd", M="cbd4da", L="e6ecef", H="ffffff")
+
+
 @part_icon("synthetic_rubber")
 def synthetic_rubber():
     return pixels([
@@ -1075,6 +1141,11 @@ def oxidized_wafer():
 @part_icon("patterned_wafer")
 def patterned_wafer():
     return wafer(chips, k="2a0d33", g="d9a24a", M="8a3a9e", L="d07ccc")
+
+
+@part_icon("etched_wafer")
+def etched_wafer():
+    return wafer(chips, k="1a1d26", g="93a3bd", M="8a3a9e", L="d07ccc")
 
 
 @part_icon("doped_wafer")

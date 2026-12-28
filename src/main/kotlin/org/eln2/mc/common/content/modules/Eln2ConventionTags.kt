@@ -61,6 +61,7 @@ object Eln2ConventionTags {
     val WOODEN_SLABS: TagKey<Item> = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("minecraft", "wooden_slabs"))
     val COAL_EQUIVALENT: TagKey<Item> = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("eln2", "coal_equivalent"))
     val CUTTING_TOOLS: TagKey<Item> = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("eln2", "cutting_tools"))
+    val ELECTROLYSIS_SEPARATORS: TagKey<Item> = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("eln2", "electrolysis_separators"))
 
     //#endregion
 

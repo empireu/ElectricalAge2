@@ -1,0 +1,31 @@
+{
+  "type": "eln2:catalysis",
+  "catalyst": {
+    "item": "eln2:chromium_oxide"
+  },
+  "catalystUsedUp": false,
+  "duration": 4.0,
+  "inputFluids": [
+    {
+      "amount": 10,
+      "fluid": "eln2:chloroform"
+    },
+    {
+      "amount": 2000,
+      "fluid": "eln2:hydrogen_fluoride"
+    }
+  ],
+  "maxTemperature": 600.0,
+  "minTemperature": 520.0,
+  "outputFluids": [
+    {
+      "amount": 1000,
+      "fluid": "eln2:chlorodifluoromethane"
+    },
+    {
+      "amount": 2000,
+      "fluid": "eln2:hydrogen_chloride"
+    }
+  ],
+  "releasedHeat": 0.0
+}

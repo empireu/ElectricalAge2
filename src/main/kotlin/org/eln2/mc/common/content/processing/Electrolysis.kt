@@ -774,7 +774,7 @@ open class ElectrodeItem : Item(Properties().stacksTo(1)) {
 /**
  * Marker item for electrolysis separators. Used by [ElectrolysisMainBlockEntity.ElectrolysisInventoryHandler] for slot filtering.
  * */
-open class SeparatorItem : Item(Properties().stacksTo(1)) {
+open class SeparatorItem(val resistanceFactor: Double = 1.0) : Item(Properties().stacksTo(1)) {
     override fun appendHoverText(
         pStack: ItemStack,
         pLevel: Level?,
@@ -783,6 +783,14 @@ open class SeparatorItem : Item(Properties().stacksTo(1)) {
     ) {
         super.appendHoverText(pStack, pLevel, pTooltipComponents, pIsAdvanced)
         pTooltipComponents.add(Component.translatable("tooltip.eln2.separator.use").withStyle(ChatFormatting.GRAY))
+
+        if (resistanceFactor < 1.0) {
+            pTooltipComponents.add(
+                Component.translatable(
+                    "tooltip.eln2.separator.resistance", (1.0 - resistanceFactor).formattedPercentNormalized()
+                ).withStyle(ChatFormatting.GRAY)
+            )
+        }
     }
 }
 
@@ -1554,6 +1562,12 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
 
     //#endregion
 
+    private fun separatorResistanceFactor(): Double {
+        val separator = inventoryHandler.getStackInSlot(ElectrolysisInventoryHandler.SEPARATOR_SLOT).item
+
+        return (separator as? SeparatorItem)?.resistanceFactor ?: 1.0
+    }
+
     /**
      * Builds a recipe-matching container from the current inventory and fluid state. The container type reflects the separator state:
      * [SeparatedElectrolysisContainer] when a separator is installed, [NonSeparatedElectrolysisContainer] otherwise.
@@ -1849,7 +1863,7 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
 
         if (operation != null) {
             cell.isActive = true
-            cell.processResistance = operation!!.recipe.resistance
+            cell.processResistance = operation!!.recipe.resistance * separatorResistanceFactor()
 
             val op = operation!!
             val recipe = op.recipe

@@ -374,6 +374,7 @@ object Eln2Ingredients : ContentModule() {
     val JUNCTION_WAFER = itemDefault("junction_wafer")
     val OXIDIZED_WAFER = itemDefault("oxidized_wafer")
     val PATTERNED_WAFER = itemDefault("patterned_wafer")
+    val ETCHED_WAFER = itemDefault("etched_wafer")
     val DOPED_WAFER = itemDefault("doped_wafer")
     val MOSFET_WAFER = itemDefault("mosfet_wafer")
     val DIODE_DIE = itemDefault("diode_die")
@@ -427,6 +428,21 @@ object Eln2Ingredients : ContentModule() {
     val BORAX_DUST = DUSTS.build("borax_dust", MyColor(226, 240, 244)) {
         fromCrushing(Eln2Ores.BORAX_ORE.rawOreItem, duration = 15.0)
     }
+
+    val FLUORITE_DUST = DUSTS.build("fluorite_dust", MyColor(178, 138, 214)) {
+        fromCrushing(Eln2Ores.FLUORITE_ORE.rawOreItem, duration = 15.0)
+    }
+
+    val CHROMITE_DUST = DUSTS.build("chromite_dust", MyColor(72, 60, 58)) {
+        fromCrushing(Eln2Ores.CHROMITE_ORE.rawOreItem, duration = 15.0)
+    }
+
+    val SODIUM_CHROMATE = DUSTS.build("sodium_chromate", MyColor(246, 212, 48))
+    val CHROMIUM_OXIDE = DUSTS.build("chromium_oxide", MyColor(84, 138, 76))
+
+    val PTFE_POWDER = DUSTS.build("ptfe_powder", MyColor(244, 247, 250))
+    val PTFE_BILLET = itemDefault("ptfe_billet")
+    val PTFE_SHEET = itemDefault("ptfe_sheet")
 
     val GYPSUM = itemDefault("gypsum")
 
@@ -565,7 +581,8 @@ object Eln2Ingredients : ContentModule() {
             ItemCategory.Chemicals,
             CALCIUM_CARBIDE, SULFUR_DUST.item, POTASSIUM_NITRATE_DUST.item, SODIUM_CARBONATE_DUST.item,
             SCHEELITE_DUST.item, SCHEELITE_FUSION_MIX.item, SODIUM_TUNGSTENATE_MELT.item, TUNGSTIC_ACID.item,
-            TUNGSTEN_TRIOXIDE_DUST.item, VANADIUM_PENTOXIDE.item
+            TUNGSTEN_TRIOXIDE_DUST.item, VANADIUM_PENTOXIDE.item, FLUORITE_DUST.item, CHROMITE_DUST.item,
+            SODIUM_CHROMATE.item, CHROMIUM_OXIDE.item, PTFE_POWDER.item
         )
     }
 }

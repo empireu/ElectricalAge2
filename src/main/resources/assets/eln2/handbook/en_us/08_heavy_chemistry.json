@@ -517,6 +517,10 @@
           "item": "vanadium_pentoxide"
         },
         {
+          "type": "paragraph",
+          "text": "The kiln also makes hydrogen fluoride and chromium oxide. [Fluorine and PTFE](fluorine) shows what they are for."
+        },
+        {
           "type": "related",
           "pages": [
             "catalytic_reactor",
@@ -552,7 +556,10 @@
         "sulfuric",
         "shift",
         "hydrogen",
-        "pressure"
+        "pressure",
+        "charcoal",
+        "chromium",
+        "copper"
       ],
       "blocks": [
         {
@@ -619,6 +626,21 @@
               "Iron catalyst",
               "Hydrogen",
               "From carbon monoxide and steam"
+            ],
+            [
+              "Charcoal",
+              "Chloroform",
+              "From methane and chlorine"
+            ],
+            [
+              "Chromium oxide",
+              "Chlorodifluoromethane",
+              "From chloroform and hydrogen fluoride"
+            ],
+            [
+              "Copper dust",
+              "Chlorine",
+              "From hydrogen chloride and oxygen"
             ]
           ]
         },
@@ -680,7 +702,113 @@
             "rotary_kiln",
             "air_separator",
             "absorption_column",
-            "fertilizer_and_sprinkler"
+            "fertilizer_and_sprinkler",
+            "fluorine"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fluorine",
+      "title": "Fluorine and PTFE",
+      "summary": "Hydrogen fluoride etches wafers. With chloroform it also becomes PTFE, a plastic that nothing sticks to.",
+      "icon": "ptfe_sheet",
+      "items": [
+        "fluorite_dust",
+        "chromite_dust",
+        "sodium_chromate",
+        "chromium_oxide",
+        "ptfe_powder",
+        "ptfe_billet",
+        "ptfe_sheet",
+        "ptfe_separator",
+        "hydrogen_fluoride_bucket",
+        "hydrofluoric_acid_bucket",
+        "hydrofluoric_acid_bottle",
+        "chloroform_bucket",
+        "chloroform_bottle",
+        "chlorodifluoromethane_bucket",
+        "tetrafluoroethylene_bucket"
+      ],
+      "keywords": [
+        "fluorine",
+        "fluorite",
+        "hydrofluoric",
+        "fluoride",
+        "hf",
+        "ptfe",
+        "teflon",
+        "chloroform",
+        "r-22",
+        "tfe",
+        "chromium",
+        "chromite",
+        "etching",
+        "deacon",
+        "separator"
+      ],
+      "blocks": [
+        {
+          "type": "subheading",
+          "text": "Hydrogen fluoride"
+        },
+        {
+          "type": "paragraph",
+          "text": "Heat fluorite dust with [concentrated sulfuric acid](catalytic_reactor) in a [Rotary Kiln](rotary_kiln). Hydrogen fluoride comes out of the fluid port, and gypsum is left over."
+        },
+        {
+          "type": "paragraph",
+          "text": "An [Absorption Column](absorption_column) turns the gas into **hydrofluoric acid** with water. The acid dissolves glass, so it opens the pattern on [wafers](wafers_and_circuits). A little of it is enough for many wafers."
+        },
+        {
+          "type": "chain",
+          "fluid": "hydrofluoric_acid"
+        },
+        {
+          "type": "subheading",
+          "text": "PTFE"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Lead methane and three times as much chlorine into a [Catalytic Reactor](catalytic_reactor) with charcoal. This gives **chloroform**.",
+            "Lead chloroform and hydrogen fluoride into a second reactor with chromium oxide. This gives **chlorodifluoromethane**.",
+            "Crack it with steam in a [Steam Cracker](steam_cracker). This gives **tetrafluoroethylene**.",
+            "Stir that gas with water in a [Stirred Reactor](stirred_reactor). PTFE powder settles.",
+            "Melt the powder to a billet in a furnace, and turn sheets from it in a [Lathe](lathe)."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The **PTFE separator** replaces the asbestos one in an [electrolysis](electrolysis) device. The device then takes more power at the same voltage and works faster."
+        },
+        {
+          "type": "chain",
+          "item": "ptfe_sheet"
+        },
+        {
+          "type": "subheading",
+          "text": "What to do with the hydrogen chloride"
+        },
+        {
+          "type": "paragraph",
+          "text": "Three of these steps also give hydrogen chloride, and they stop when its tank is full."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "A catalytic reactor with copper dust turns it back into **chlorine**. It needs oxygen.",
+            "An absorption column makes hydrochloric acid from it.",
+            "A [flare stack](oil_and_gas_prospecting) gets rid of it."
+          ]
+        },
+        {
+          "type": "related",
+          "pages": [
+            "rotary_kiln",
+            "catalytic_reactor",
+            "steam_cracker",
+            "wafers_and_circuits"
           ]
         }
       ]
