@@ -389,6 +389,7 @@ object HandbookValues {
         "harvester.radius" to { blocks(Eln2Kinetic.HARVESTER_OPTIONS.radius) },
         "harvester.turns" to { "${Eln2Kinetic.HARVESTER_OPTIONS.shaftTurnsPerBoomTurn.roundToInt()}" },
 
+        "vehicle.armor_plates" to { Eln2Vehicles.PLATES_PER_ARMOR_SLOT.toString() },
         "buggy.engine_power" to { short(Eln2Vehicles.BUGGY_OPTIONS.enginePower) },
         "buggy.mass" to { mass(Eln2Vehicles.BUGGY_OPTIONS.mass) },
         "buggy.tank" to { volume(Eln2Vehicles.BUGGY_OPTIONS.vehicle.tankCapacity) },

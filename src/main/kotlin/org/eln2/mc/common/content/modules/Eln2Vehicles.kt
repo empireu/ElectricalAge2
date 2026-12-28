@@ -2,6 +2,7 @@
 
 package org.eln2.mc.common.content.modules
 
+import net.minecraft.core.Direction
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.MobCategory
 import net.minecraft.world.phys.Vec3
@@ -15,6 +16,8 @@ import org.eln2.mc.client.vehicles.CarWheel
 import org.eln2.mc.common.content.guns.ArmorMaterial
 import org.eln2.mc.common.content.vehicles.CarEntity
 import org.eln2.mc.common.content.vehicles.CarOptions
+import org.eln2.mc.common.content.vehicles.VehicleArmorOptions
+import org.eln2.mc.common.content.vehicles.VehicleArmorSlot
 import org.eln2.mc.common.content.vehicles.VehicleBox
 import org.eln2.mc.common.content.vehicles.VehicleColliderSource
 import org.eln2.mc.common.content.vehicles.VehicleHeadlights
@@ -44,6 +47,8 @@ object Eln2Vehicles : ContentModule() {
     val REFUEL_SOUND = soundEventVariableRange("vehicle.refuel")
     val PLATE_SOUND = soundEventVariableRange("vehicle.plate")
 
+    const val PLATES_PER_ARMOR_SLOT = 4
+
     //#region Buggy
 
     const val BUGGY_SCALE = 1.2f
@@ -64,6 +69,16 @@ object Eln2Vehicles : ContentModule() {
                 VehiclePartOptions(ENGINE, health = 60.0, isCritical = true),
                 VehiclePartOptions(FUEL_TANK, health = 40.0, isCritical = true)
             ) + WHEELS.map { VehiclePartOptions(it, health = 30.0, isCritical = false) },
+            armor = VehicleArmorOptions(
+                plates = Eln2Tools.PLATE_OPTIONS,
+                platesPerSlot = PLATES_PER_ARMOR_SLOT,
+                slots = listOf(
+                    VehicleArmorSlot("front", Direction.SOUTH, Vec3(-0.31, 0.47, 1.3), Vec3(0.31, 0.77, 1.33)),
+                    VehicleArmorSlot("left", Direction.EAST, Vec3(0.75, 0.42, -0.45), Vec3(0.78, 1.02, 0.42)),
+                    VehicleArmorSlot("right", Direction.WEST, Vec3(-0.78, 0.42, -0.45), Vec3(-0.75, 1.02, 0.42)),
+                    VehicleArmorSlot("rear", Direction.NORTH, Vec3(-0.44, 0.44, -1.42), Vec3(0.36, 0.88, -1.39))
+                )
+            ),
             tankCapacity = 2000,
             efficiency = 0.42,
             idlePower = Quantity(4.0, KILO * WATT),
@@ -153,6 +168,16 @@ object Eln2Vehicles : ContentModule() {
                 VehiclePartOptions(FUEL_TANK, health = 90.0, isCritical = true),
                 VehiclePartOptions(WINDOWS, health = 120.0, isCritical = false)
             ) + WHEELS.map { VehiclePartOptions(it, health = 60.0, isCritical = false) },
+            armor = VehicleArmorOptions(
+                plates = Eln2Tools.PLATE_OPTIONS,
+                platesPerSlot = PLATES_PER_ARMOR_SLOT,
+                slots = listOf(
+                    VehicleArmorSlot("front", Direction.SOUTH, Vec3(-0.37, 0.84, 1.91), Vec3(0.37, 1.15, 1.94)),
+                    VehicleArmorSlot("left", Direction.EAST, Vec3(0.98, 1.08, -0.76), Vec3(1.01, 1.53, 0.04)),
+                    VehicleArmorSlot("right", Direction.WEST, Vec3(-1.01, 1.08, -0.76), Vec3(-0.98, 1.53, 0.04)),
+                    VehicleArmorSlot("rear", Direction.NORTH, Vec3(-0.44, 0.72, -1.97), Vec3(0.44, 1.0, -1.94))
+                )
+            ),
             tankCapacity = 4000,
             efficiency = 0.4,
             idlePower = Quantity(12.0, KILO * WATT),

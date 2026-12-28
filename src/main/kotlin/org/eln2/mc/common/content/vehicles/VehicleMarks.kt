@@ -17,10 +17,11 @@ class VehicleSurfacePoint(val position: Vec3, val normal: Vec3)
 
 /**
  * The trace of a shot.
+ * @param isCracked True if the surface around it has cracks, such as glass and ceramics.
  * @param size Grows with the energy of the shot, where 1 is the smallest trace.
  * */
 class VehicleMark(
-    val point: VehicleSurfacePoint, val outcome: StrikeOutcome, val isOnGlass: Boolean, val size: Double
+    val point: VehicleSurfacePoint, val outcome: StrikeOutcome, val isCracked: Boolean, val size: Double
 ) {
     fun write(buffer: ByteBuffer) {
         val position = point.position
@@ -34,7 +35,7 @@ class VehicleMark(
             buffer.put((it * NORMAL_STEPS).roundToInt().toByte())
         }
 
-        buffer.put((outcome.ordinal * 2 + isOnGlass.compareTo(false)).toByte())
+        buffer.put((outcome.ordinal * 2 + isCracked.compareTo(false)).toByte())
         buffer.put((size * SIZE_STEPS).roundToInt().coerceAtMost(Byte.MAX_VALUE.toInt()).toByte())
     }
 
@@ -78,8 +79,8 @@ class VehicleMarks {
         marks.removeFirst()
     }
 
-    fun removeFromGlass() {
-        marks.removeIf { it.isOnGlass }
+    fun removeFrom(collider: VehicleCollider) {
+        marks.removeIf { collider.contains(it.point.position, SURFACE_TOLERANCE) }
     }
 
     fun clear() = marks.clear()
@@ -105,5 +106,6 @@ class VehicleMarks {
     companion object {
         const val MAXIMUM_MARKS = 64
         private const val MARKS = "marks"
+        private const val SURFACE_TOLERANCE = 0.005
     }
 }

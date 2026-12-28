@@ -183,6 +183,8 @@ open class CarEntity(
     var previousSteeringAngle = 0.0
         private set
 
+    private var loadedOptions = carOptions
+
     private val suspension = CarSuspension()
     private var previousSpeed = 0.0
 
@@ -211,10 +213,14 @@ open class CarEntity(
     override fun follow() = steer(entityData.get(STEERING).toDouble())
 
     override fun engineWork(controls: VehicleControls?) = if (onGround() && controls != null) {
-        carOptions.engineForce(surface, speed, controls.throttle, engineCondition) * speed
+        loadedOptions.engineForce(surface, speed, controls.throttle, engineCondition) * speed
     }
     else {
         0.0
+    }
+
+    override fun onArmorChanged() {
+        loadedOptions = carOptions.copy(mass = carOptions.mass + armor.mass)
     }
 
     @OnServerThread
@@ -240,7 +246,7 @@ open class CarEntity(
 
             val isDriven = isEngineRunning && !isFlooded
 
-            speed = carOptions.nextSpeed(surface, speed, throttle, isDriven, TICK, flatTires, engineCondition)
+            speed = loadedOptions.nextSpeed(surface, speed, throttle, isDriven, TICK, flatTires, engineCondition)
             turnedDegrees = -Math.toDegrees(carOptions.turnRate(surface, speed, steeringAngle) * TICK).toFloat()
             yRot += turnedDegrees
         }

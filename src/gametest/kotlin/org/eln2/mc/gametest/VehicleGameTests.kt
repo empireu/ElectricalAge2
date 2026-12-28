@@ -1,5 +1,6 @@
 package org.eln2.mc.gametest
 
+import net.minecraft.commands.arguments.EntityAnchorArgument
 import net.minecraft.core.Direction
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
@@ -21,6 +22,7 @@ import org.ageseries.libage.data.*
 import org.eln2.mc.MODID
 import org.eln2.mc.common.content.ChargedItem
 import org.eln2.mc.common.content.PlayerPowerManager
+import org.eln2.mc.common.content.guns.ArmorMaterial
 import org.eln2.mc.common.content.guns.ElectricGunItem
 import org.eln2.mc.common.content.guns.GunRules
 import org.eln2.mc.common.content.guns.GunShooters
@@ -509,8 +511,8 @@ object VehicleGameTests {
 
             val mark = car.marks.all.last()
 
-            checkThat(mark.isOnGlass && mark.point.position.z > 0.5) {
-                "The shot at $side hits ${mark.point.position}, on glass: ${mark.isOnGlass}"
+            checkThat(mark.isCracked && mark.point.position.z > 0.5) {
+                "The shot at $side hits ${mark.point.position}, cracked: ${mark.isCracked}"
             }
         }
 
@@ -552,7 +554,7 @@ object VehicleGameTests {
 
         val copy = restored.marks.all[1]
 
-        checkThat(restored.marks.all.size == 3 && copy.outcome == StrikeOutcome.Pierced && !copy.isOnGlass) {
+        checkThat(restored.marks.all.size == 3 && copy.outcome == StrikeOutcome.Pierced && !copy.isCracked) {
             "The marks were not saved"
         }
 
@@ -575,6 +577,122 @@ object VehicleGameTests {
 
         checkThat(!car.partHealth.isDamaged && car.marks.all.isEmpty()) {
             "The repaired car has ${car.marks.all.size} marks"
+        }
+
+        helper.succeed()
+    }
+
+    private fun ServerPlayer.lookAtVehicle(vehicle: VehicleEntity, point: Vec3) =
+        lookAt(EntityAnchorArgument.Anchor.EYES, vehicle.toWorld(vehicle.restPose().transform(point)))
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun platesAreBoltedOnWhereThePlayerLooks(helper: GameTestHelper) {
+        val buggy = helper.placeVehicle(BUGGY)
+        val player = helper.placeServerPlayer(helper.arenaPlayerPosition())
+        val mass = Eln2Vehicles.BUGGY_OPTIONS.mass
+
+        player.setGameMode(GameType.SURVIVAL)
+
+        Direction.Plane.HORIZONTAL.forEach { side ->
+            val slot = buggy.armor.options.slots.first { it.facing == side }
+            val outside = Vec3.atLowerCornerOf(side.normal).scale(3.0)
+            val position = buggy.toWorld(slot.center.add(outside))
+
+            player.moveTo(position.x, buggy.y, position.z)
+            player.lookAtVehicle(buggy, slot.center)
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack(Eln2Ingredients.STEEL_PLATE.get(), 3))
+            buggy.interact(player, InteractionHand.MAIN_HAND)
+
+            checkThat(buggy.armor.mounted.none { it.slot == slot } && player.mainHandItem.count == 3) {
+                "Three plates are enough for the ${slot.id}"
+            }
+
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack(Eln2Ingredients.STEEL_PLATE.get(), 5))
+            buggy.interact(player, InteractionHand.MAIN_HAND)
+
+            checkThat(buggy.armor.mounted.any { it.slot == slot } && player.mainHandItem.count == 1) {
+                "The plates for the ${slot.id} are on ${buggy.armor.mounted.map { it.slot.id }}"
+            }
+        }
+
+        checkThat(!buggy.armor.mass > 0.02 * !mass && !buggy.armor.mass < 0.2 * !mass) {
+            "The plates have a mass of ${buggy.armor.mass}"
+        }
+
+        val restored = checkNotNull(BUGGY.create(helper.level))
+
+        restored.load(buggy.saveWithoutId(CompoundTag()))
+
+        checkThat(restored.armor.mounted.size == 4 && VehicleItem.ARMOR in checkNotNull(buggy.createItem().tag)) {
+            "The plates were not saved"
+        }
+
+        player.inventory.clearContent()
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack(Eln2Tools.SCREWDRIVER.get()))
+
+        repeat(5) {
+            buggy.interact(player, InteractionHand.MAIN_HAND)
+        }
+
+        checkThat(
+            buggy.armor.mounted.isEmpty() && player.inventory.countItem(Eln2Ingredients.STEEL_PLATE.get()) == 16
+        ) {
+            "The screwdriver leaves ${buggy.armor.mounted.size} plates"
+        }
+
+        player.leave()
+        helper.succeed()
+    }
+
+    private fun GameTestHelper.arenaPlayerPosition() = arenaPosition(8, 14)
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun addedPlatesTakeTheShotUntilTheyShatter(helper: GameTestHelper) {
+        val buggy = helper.placeVehicle(BUGGY)
+        val pose = buggy.restPose()
+        val slot = buggy.armor.options.slots.first { it.facing == Direction.NORTH }
+        val start = buggy.toWorld(pose.transform(slot.center.add(0.0, 0.0, -4.0)))
+        val end = buggy.toWorld(pose.transform(slot.center.add(0.0, 0.0, 1.0)))
+        val dent = createStrike(StrikeOutcome.Stopped, 20.0)
+
+        buggy.armor.mount(slot, ItemStack(Eln2Ingredients.BORON_CARBIDE_PLATE.get(), 4))
+
+        val (plate, engine) = buggy.findSurfaces(start, end)
+        val direction = end.subtract(start)
+
+        checkThat(plate.plate.material == ArmorMaterial.BoronCarbide && engine.plate.material == ArmorMaterial.Steel) {
+            "The shot hits ${plate.plate.material} and then ${engine.plate.material}"
+        }
+
+        checkClose(9.0, 1000.0 * !plate.plate.effectiveThickness(direction), 0.1, "Steel thickness of the new plate")
+
+        plate.strike(dent)
+
+        val weakened = buggy.findSurfaces(start, end).first()
+
+        checkClose(
+            9.0 * ArmorMaterial.BoronCarbide.strengthAfter(1),
+            1000.0 * !weakened.plate.effectiveThickness(direction),
+            0.1,
+            "Steel thickness of the cracked plate"
+        )
+
+        checkThat(!buggy.partHealth.isDamaged && buggy.marks.all.single().isCracked) {
+            "The plate did not take the shot"
+        }
+
+        repeat(8) {
+            buggy.findSurfaces(start, end).first().strike(dent)
+        }
+
+        checkThat(buggy.armor.mounted.isEmpty() && buggy.partHealth.isDamaged) {
+            "The plate never shatters"
+        }
+
+        checkThat(buggy.marks.all.none { it.isCracked }) {
+            "The cracks of the shattered plate are still there"
         }
 
         helper.succeed()

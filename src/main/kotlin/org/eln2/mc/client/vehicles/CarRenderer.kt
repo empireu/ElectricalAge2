@@ -16,6 +16,7 @@ import net.minecraft.util.Mth
 import net.minecraft.world.phys.Vec3
 import net.minecraftforge.client.model.data.ModelData
 import org.eln2.mc.ClientOnly
+import org.eln2.mc.client.guns.ArmorPlatePainter
 import org.eln2.mc.client.guns.StrikeMarkPainter
 import org.eln2.mc.common.content.vehicles.CarEntity
 import org.eln2.mc.common.content.vehicles.VehicleMark
@@ -90,6 +91,11 @@ class CarRenderer(context: EntityRendererProvider.Context, private val model: Ca
 
         glass?.let { draw(it, pPoseStack, pBuffer, Sheets.translucentCullBlockSheet(), pPackedLight) }
         pPoseStack.popPose()
+
+        pEntity.armor.mounted.forEach {
+            ArmorPlatePainter.draw(it.kind.material, it.slot, pPoseStack, pBuffer, pPackedLight)
+        }
+
         drawMarks(pEntity.marks.all, pPoseStack, pBuffer, pPackedLight)
         pPoseStack.popPose()
 
@@ -109,7 +115,7 @@ class CarRenderer(context: EntityRendererProvider.Context, private val model: Ca
             val normal = mark.point.normal
             val size = MARK_SIZE * mark.size
 
-            if (mark.isOnGlass) {
+            if (mark.isCracked) {
                 val center = mark.point.position.add(normal.scale(CRACK_DISTANCE))
 
                 StrikeMarkPainter.draw(surface, center, normal, StrikeMarkPainter.CRACK, size * CRACK_SIZE)

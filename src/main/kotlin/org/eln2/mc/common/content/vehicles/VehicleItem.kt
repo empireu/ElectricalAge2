@@ -46,6 +46,7 @@ class VehicleItem(
             stack.getTagElement(FUEL)?.let { vehicle.loadFuel(it) }
             stack.getTagElement(PARTS)?.let { vehicle.loadParts(it) }
             stack.getTagElement(MARKS)?.let { vehicle.loadMarks(it) }
+            stack.getTagElement(ARMOR)?.let { vehicle.loadArmor(it) }
 
             if (stack.hasCustomHoverName()) {
                 vehicle.customName = stack.hoverName
@@ -74,12 +75,19 @@ class VehicleItem(
                 Component.translatable("tooltip.$MODID.vehicle.damaged").withStyle(ChatFormatting.RED)
             )
         }
+
+        if (pStack.getTagElement(ARMOR) != null) {
+            pTooltipComponents.add(
+                Component.translatable("tooltip.$MODID.vehicle.armored").withStyle(ChatFormatting.AQUA)
+            )
+        }
     }
 
     companion object {
         const val FUEL = "fuel"
         const val PARTS = "parts"
         const val MARKS = "marks"
+        const val ARMOR = "armor"
     }
 }
 

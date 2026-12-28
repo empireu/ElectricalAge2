@@ -3,18 +3,13 @@ package org.eln2.mc.client.guns
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.blaze3d.vertex.VertexConsumer
 import com.mojang.math.Axis
-import dev.engine_room.flywheel.lib.model.baked.PartialModel
-import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.client.renderer.MultiBufferSource
-import net.minecraft.client.renderer.Sheets
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider
 import net.minecraft.client.renderer.texture.OverlayTexture
 import net.minecraft.network.chat.Component
-import net.minecraftforge.client.model.data.ModelData
 import org.ageseries.libage.data.*
-import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.common.content.guns.ArmorMaterial
 import org.eln2.mc.common.content.guns.BallisticTestTargetBlockEntity
 import org.eln2.mc.common.content.guns.StrikeMark
@@ -49,7 +44,7 @@ class BallisticTestTargetRenderer(
         val depth = pBlockEntity.plates.count * PLATE_DEPTH
 
         if (depth > 0.0f) {
-            drawPlates(modelOf(pBlockEntity.material), depth, pPoseStack, pBuffer, pPackedLight)
+            drawPlates(pBlockEntity.material, depth, pPoseStack, pBuffer, pPackedLight)
         }
 
         val isBrittle = pBlockEntity.material.isBrittle
@@ -79,39 +74,13 @@ class BallisticTestTargetRenderer(
         pPoseStack.popPose()
     }
 
-    private fun modelOf(material: ArmorMaterial) = when (material) {
-        ArmorMaterial.Iron -> FlwModels.BALLISTIC_TEST_TARGET_IRON
-        ArmorMaterial.BoronCarbide -> FlwModels.BALLISTIC_TEST_TARGET_BORON_CARBIDE
-        ArmorMaterial.SiliconCarbide -> FlwModels.BALLISTIC_TEST_TARGET_SILICON_CARBIDE
-        ArmorMaterial.Alumina -> FlwModels.BALLISTIC_TEST_TARGET_ALUMINA
-        ArmorMaterial.Aluminium -> FlwModels.BALLISTIC_TEST_TARGET_ALUMINIUM
-        ArmorMaterial.Titanium -> FlwModels.BALLISTIC_TEST_TARGET_TITANIUM
-        else -> FlwModels.BALLISTIC_TEST_TARGET_STEEL
-    }
-
     private fun drawPlates(
-        model: PartialModel,
-        depth: Float,
-        poseStack: PoseStack,
-        buffer: MultiBufferSource,
-        light: Int
+        material: ArmorMaterial, depth: Float, poseStack: PoseStack, buffer: MultiBufferSource, light: Int
     ) {
         poseStack.pushPose()
         poseStack.translate(0.0f, 0.0f, FRONT)
         poseStack.scale(1.0f, 1.0f, depth)
-
-        Minecraft.getInstance().blockRenderer.modelRenderer.renderModel(
-            poseStack.last(),
-            buffer.getBuffer(Sheets.cutoutBlockSheet()),
-            null,
-            model.get(),
-            1.0f, 1.0f, 1.0f,
-            light,
-            OverlayTexture.NO_OVERLAY,
-            ModelData.EMPTY,
-            null
-        )
-
+        ArmorPlatePainter.draw(material, poseStack, buffer, light)
         poseStack.popPose()
     }
 

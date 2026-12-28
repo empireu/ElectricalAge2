@@ -26,6 +26,7 @@ data class VehicleOptions(
     val seats: List<VehicleSeat>,
     val boxes: List<VehicleBox>,
     val parts: List<VehiclePartOptions>,
+    val armor: VehicleArmorOptions,
     val tankCapacity: Int,
     val efficiency: Double,
     val idlePower: Quantity<Power>,

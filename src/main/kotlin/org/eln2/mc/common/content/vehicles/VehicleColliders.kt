@@ -10,6 +10,7 @@ import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.packs.resources.ResourceManager
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener
 import net.minecraft.util.profiling.ProfilerFiller
+import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
 import org.ageseries.libage.data.*
 import org.eln2.mc.LOG
@@ -118,6 +119,9 @@ data class VehicleCollider(
     }
 
     private fun rotateDirection(vector: Vec3) = rotation?.rotateDirection(vector) ?: vector
+
+    fun contains(point: Vec3, tolerance: Double) =
+        AABB(low, high).inflate(tolerance).contains(rotation?.undo(point) ?: point)
 
     companion object {
         private val MATERIAL_CODEC: Codec<ArmorMaterial> =

@@ -53,6 +53,7 @@ import org.eln2.mc.client.dynamicLight.DynamicLightManager
 import org.eln2.mc.client.dynamicLight.DynamicLightSource
 import org.eln2.mc.client.vehicles.FuelLeak
 import org.eln2.mc.client.vehicles.VehicleEngineSound
+import org.eln2.mc.common.content.ScrewdriverItem
 import org.eln2.mc.common.content.WrenchItem
 import org.eln2.mc.common.content.guns.ArmorMaterial
 import org.eln2.mc.common.content.guns.ArmorPlate
@@ -72,13 +73,15 @@ import kotlin.math.tan
 
 /**
  * @param normal The direction of the surface in the world.
+ * @param armor The added plates, if the hit is on them.
  * */
 private class VehicleHit(
     val collider: VehicleCollider,
     val fraction: Double,
     val normal: Vec3,
     val entry: VehicleSurfacePoint,
-    val exit: VehicleSurfacePoint
+    val exit: VehicleSurfacePoint,
+    val armor: MountedArmor?
 )
 
 class VehicleBoxEntity(parent: VehicleEntity, val box: VehicleBox) : PartEntity<VehicleEntity>(parent) {
@@ -126,6 +129,8 @@ abstract class VehicleEntity(
     val partHealth = VehicleParts(options.parts)
 
     val marks = VehicleMarks()
+
+    val armor = VehicleArmor(options.armor)
 
     private val boxes = options.boxes.map { VehicleBoxEntity(this, it) }
 
@@ -184,6 +189,8 @@ abstract class VehicleEntity(
 
     protected open fun onServerTick(controls: VehicleControls?) { }
 
+    protected open fun onArmorChanged() { }
+
     open fun restPose() = VehiclePose.LEVEL
 
     open fun poseAt(partialTick: Float) = VehiclePose.LEVEL
@@ -199,6 +206,7 @@ abstract class VehicleEntity(
         entityData.define(FUEL_AMOUNT, 0)
         entityData.define(PARTS, CompoundTag())
         entityData.define(MARKS, CompoundTag())
+        entityData.define(ARMOR, CompoundTag())
         entityData.define(SEATS, CompoundTag())
     }
 
@@ -212,6 +220,11 @@ abstract class VehicleEntity(
         when (pKey) {
             PARTS -> partHealth.load(entityData.get(PARTS))
             MARKS -> marks.load(entityData.get(MARKS))
+
+            ARMOR -> {
+                armor.load(entityData.get(ARMOR))
+                onArmorChanged()
+            }
         }
     }
 
@@ -401,23 +414,33 @@ abstract class VehicleEntity(
             it.part != VehiclePartOptions.WINDOWS || !partHealth.isDestroyed(it.part)
         }
 
-        return VehicleColliders.clip(solid, localStart, localEnd).map {
+        val mounted = armor.mounted.associateBy { it.collider }
+
+        return VehicleColliders.clip(solid + mounted.keys, localStart, localEnd).map {
             VehicleHit(
                 it.collider,
                 it.fraction,
                 rotateToWorld(pose.rotate(it.normal)),
                 VehicleSurfacePoint(localStart.lerp(localEnd, it.fraction), it.normal),
-                VehicleSurfacePoint(localStart.lerp(localEnd, it.exitFraction), it.exitNormal)
+                VehicleSurfacePoint(localStart.lerp(localEnd, it.exitFraction), it.exitNormal),
+                mounted[it.collider]
             )
         }
     }
 
-    private fun plateOf(hit: VehicleHit) = ArmorPlate(hit.collider.material, hit.collider.thickness, hit.normal)
+    private fun plateOf(hit: VehicleHit) =
+        ArmorPlate(hit.collider.material, hit.collider.thickness, hit.normal, hit.armor?.strength ?: 1.0)
 
     override fun findSurfaces(start: Vec3, end: Vec3) = findColliderHits(start, end).map { hit ->
         SurfaceHit(start.lerp(end, hit.fraction), plateOf(hit)) { strike ->
             mark(hit, strike)
-            strike(hit.collider.part, strike.damage, strike.isPierced)
+
+            if (hit.armor != null) {
+                crack(hit.armor)
+            }
+            else {
+                strike(hit.collider.part, strike.damage, strike.isPierced)
+            }
         }
     }
 
@@ -429,6 +452,8 @@ abstract class VehicleEntity(
             return
         }
 
+        val isCracked = material.isBrittle || material == ArmorMaterial.Glass
+
         val points = if (strike.isPierced) {
             listOf(hit.entry, hit.exit)
         }
@@ -437,9 +462,7 @@ abstract class VehicleEntity(
         }
 
         points.forEach {
-            marks.add(
-                VehicleMark(it, strike.outcome, material == ArmorMaterial.Glass, VehicleMark.sizeOf(strike))
-            )
+            marks.add(VehicleMark(it, strike.outcome, isCracked, VehicleMark.sizeOf(strike)))
         }
 
         synchronizeMarks()
@@ -447,6 +470,80 @@ abstract class VehicleEntity(
 
     private fun synchronizeMarks() {
         entityData.set(MARKS, marks.save())
+    }
+
+    private fun synchronizeArmor() {
+        entityData.set(ARMOR, armor.save())
+        onArmorChanged()
+    }
+
+    @OnServerThread
+    private fun crack(armor: MountedArmor) {
+        if (this.armor.crack(armor)) {
+            marks.removeFrom(armor.collider)
+            synchronizeMarks()
+            playVehicleSound(SoundEvents.DEEPSLATE_BREAK, 1.2f, 1.1f)
+        }
+
+        synchronizeArmor()
+    }
+
+    /**
+     * Finds the point on the vehicle that the player looks at, or the eyes of the player when they look past it.
+     * */
+    private fun lookedAtPoint(player: Player): Vec3 {
+        val start = player.eyePosition
+        val end = start.add(player.lookAngle.scale(LOOK_DISTANCE))
+
+        return findColliderHits(start, end).firstOrNull()?.entry?.position ?: restPose().undo(toLocal(start))
+    }
+
+    @OnServerThread
+    private fun mountArmor(player: Player, stack: ItemStack) {
+        val count = armor.options.platesPerSlot
+        val slot = armor.findFreeSlot(lookedAtPoint(player))
+
+        if (slot == null) {
+            player.displayClientMessage(Component.translatable("message.$MODID.vehicle.no_armor_slot"), true)
+            return
+        }
+
+        if (stack.count < count) {
+            player.displayClientMessage(Component.translatable("message.$MODID.vehicle.armor_plates", count), true)
+            return
+        }
+
+        val plates = if (player.abilities.instabuild) {
+            stack.copyWithCount(count)
+        }
+        else {
+            stack.split(count)
+        }
+
+        armor.mount(slot, plates)
+        synchronizeArmor()
+        playVehicleSound(SoundEvents.ANVIL_USE, 0.4f, 1.4f)
+    }
+
+    @OnServerThread
+    private fun unmountArmor(player: Player) {
+        val mounted = armor.findMounted(lookedAtPoint(player))
+
+        if (mounted == null) {
+            player.displayClientMessage(Component.translatable("message.$MODID.vehicle.no_armor"), true)
+            return
+        }
+
+        armor.remove(mounted)
+        marks.removeFrom(mounted.collider)
+        synchronizeArmor()
+        synchronizeMarks()
+
+        if (!player.abilities.instabuild) {
+            player.inventory.placeItemBackInInventory(mounted.stack)
+        }
+
+        playVehicleSound(SoundEvents.ANVIL_USE, 0.4f, 1.1f)
     }
 
     @OnServerThread
@@ -472,7 +569,7 @@ abstract class VehicleEntity(
         entityData.set(PARTS, partHealth.save())
 
         if (isDestroyed && part == VehiclePartOptions.WINDOWS) {
-            marks.removeFromGlass()
+            VehicleColliders.of(options.id).filter { it.part == part }.forEach { marks.removeFrom(it) }
             synchronizeMarks()
         }
 
@@ -610,7 +707,10 @@ abstract class VehicleEntity(
         val isPierced = ARROW_PENETRATION > !plateOf(hit).effectiveThickness(direction)
 
         playVehicleSound(Eln2Vehicles.PLATE_SOUND.get(), 0.7f, 1.3f)
-        strike(hit.collider.part, amount, isPierced)
+
+        if (hit.armor == null) {
+            strike(hit.collider.part, amount, isPierced)
+        }
 
         return isPierced
     }
@@ -625,6 +725,22 @@ abstract class VehicleEntity(
         if (stack.item is WrenchItem) {
             if (!level().isClientSide) {
                 useWrench(pPlayer)
+            }
+
+            return InteractionResult.sidedSuccess(level().isClientSide)
+        }
+
+        if (stack.item is ScrewdriverItem) {
+            if (!level().isClientSide) {
+                unmountArmor(pPlayer)
+            }
+
+            return InteractionResult.sidedSuccess(level().isClientSide)
+        }
+
+        if (armor.isPlate(stack)) {
+            if (!level().isClientSide) {
+                mountArmor(pPlayer, stack)
             }
 
             return InteractionResult.sidedSuccess(level().isClientSide)
@@ -702,7 +818,7 @@ abstract class VehicleEntity(
             return
         }
 
-        if (!partHealth.isDamaged) {
+        if (!partHealth.isDamaged && marks.all.isEmpty()) {
             player.displayClientMessage(Component.translatable("message.$MODID.vehicle.intact"), true)
             return
         }
@@ -1021,7 +1137,14 @@ abstract class VehicleEntity(
 
         if (partHealth.isDamaged) {
             it.orCreateTag.put(VehicleItem.PARTS, partHealth.save())
+        }
+
+        if (marks.all.isNotEmpty()) {
             it.orCreateTag.put(VehicleItem.MARKS, marks.save())
+        }
+
+        if (armor.mounted.isNotEmpty()) {
+            it.orCreateTag.put(VehicleItem.ARMOR, armor.save())
         }
 
         if (hasCustomName()) {
@@ -1066,6 +1189,11 @@ abstract class VehicleEntity(
         synchronizeMarks()
     }
 
+    fun loadArmor(tag: CompoundTag) {
+        armor.load(tag)
+        synchronizeArmor()
+    }
+
     override fun addAdditionalSaveData(pCompound: CompoundTag) {
         val items = NonNullList.withSize(TRUNK_SIZE, ItemStack.EMPTY)
 
@@ -1077,6 +1205,7 @@ abstract class VehicleEntity(
         pCompound.put(VehicleItem.FUEL, saveFuel())
         pCompound.put(VehicleItem.PARTS, partHealth.save())
         pCompound.put(VehicleItem.MARKS, marks.save())
+        pCompound.put(VehicleItem.ARMOR, armor.save())
         pCompound.putBoolean(SAVED_IGNITION, isIgnitionOn)
         pCompound.putBoolean(SAVED_HEADLIGHTS, areHeadlightsOn)
     }
@@ -1093,6 +1222,7 @@ abstract class VehicleEntity(
         loadFuel(pCompound.getCompound(VehicleItem.FUEL))
         loadParts(pCompound.getCompound(VehicleItem.PARTS))
         loadMarks(pCompound.getCompound(VehicleItem.MARKS))
+        loadArmor(pCompound.getCompound(VehicleItem.ARMOR))
         entityData.set(IGNITION, pCompound.getBoolean(SAVED_IGNITION))
         entityData.set(HEADLIGHTS, pCompound.getBoolean(SAVED_HEADLIGHTS))
     }
@@ -1116,12 +1246,16 @@ abstract class VehicleEntity(
         private val MARKS: EntityDataAccessor<CompoundTag> =
             SynchedEntityData.defineId(VehicleEntity::class.java, EntityDataSerializers.COMPOUND_TAG)
 
+        private val ARMOR: EntityDataAccessor<CompoundTag> =
+            SynchedEntityData.defineId(VehicleEntity::class.java, EntityDataSerializers.COMPOUND_TAG)
+
         private val SEATS: EntityDataAccessor<CompoundTag> =
             SynchedEntityData.defineId(VehicleEntity::class.java, EntityDataSerializers.COMPOUND_TAG)
 
         const val TICK = 0.05
         const val REPAIR_HEALTH = 30.0
         private const val MARKS_PER_REPAIR = 6
+        private const val LOOK_DISTANCE = 8.0
         private const val TRUNK_SIZE = 27
         private const val TRUNK_REACH = 8.0
         private const val SPEED_SMOOTHING = 0.35

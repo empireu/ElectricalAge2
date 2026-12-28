@@ -4,6 +4,7 @@ import net.minecraft.client.CameraType
 import net.minecraft.client.Minecraft
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Holder
+import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.InteractionHand
@@ -28,6 +29,7 @@ import org.eln2.mc.common.content.guns.GunnerReference
 import org.eln2.mc.common.content.guns.MachineDamageSource
 import org.eln2.mc.common.content.modules.Eln2Firearms
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
+import org.eln2.mc.common.content.modules.Eln2Ingredients
 import org.eln2.mc.common.content.modules.Eln2Tools
 import org.eln2.mc.common.content.modules.Eln2Vehicles
 import org.eln2.mc.common.content.vehicles.CarEntity
@@ -231,5 +233,56 @@ object VehicleScenes {
         }
     }
 
-    val ALL = listOf(VEHICLES, HEADLIGHTS, BULLET_HOLES)
+    private val ADDED_PLATES = Scene(
+        "added_plates",
+        listOf(
+            Shot("buggy_front", Vec3(1.4, 2.0, 9.0), Vec3(4.0, 0.7, 5.4), 60),
+            Shot("buggy_rear", Vec3(6.6, 2.0, 1.6), Vec3(4.0, 0.7, 4.6), 10),
+            Shot("armored_front", Vec3(7.0, 2.2, 10.4), Vec3(10.0, 1.0, 6.4), 10),
+            Shot("armored_rear", Vec3(13.0, 1.6, 1.6), Vec3(10.0, 1.0, 5.4), 10),
+            Shot("armored_side", Vec3(6.4, 1.6, 5.2), Vec3(9.0, 1.2, 5.6), 10)
+        )
+    ) {
+        floor(21, 40)
+
+        val buggy = place(checkNotNull(Eln2Vehicles.BUGGY_ENTITY.get().create(level)), 4.0, 5.0, false)
+        val armoredCar = place(checkNotNull(Eln2Vehicles.ARMORED_CAR_ENTITY.get().create(level)), 10.0, 6.0, false)
+
+        fun plate(car: CarEntity, vararg plates: Item) {
+            val tag = CompoundTag()
+
+            car.armor.options.slots.zip(plates).forEach { (slot, plate) ->
+                tag.put(slot.id, ItemStack(plate, Eln2Vehicles.PLATES_PER_ARMOR_SLOT).save(CompoundTag()))
+            }
+
+            car.loadArmor(tag)
+        }
+
+        plate(
+            buggy, Eln2Ingredients.STEEL_PLATE.get(), Eln2Ingredients.ALUMINA_PLATE.get(),
+            Eln2Ingredients.STEEL_PLATE.get(), Eln2Ingredients.BORON_CARBIDE_PLATE.get()
+        )
+
+        plate(
+            armoredCar, Eln2Ingredients.SILICON_CARBIDE_PLATE.get(), Eln2Ingredients.STEEL_PLATE.get(),
+            Eln2Ingredients.BORON_CARBIDE_PLATE.get(), Eln2Ingredients.STEEL_PLATE.get()
+        )
+
+        val corner = Vec3.atLowerCornerOf(position(0, 0, 0))
+        val shot = GunShot(Eln2Firearms.AUTOMATIC_RIFLE.get(), Eln2Firearms.RIFLE_CARTRIDGE.get())
+        var ticks = 0
+
+        return@Scene {
+            ticks++
+
+            if (ticks == 25) {
+                val start = Vec3(5.6, 1.4, 5.5)
+                val direction = Vec3(9.0, 1.3, 5.5).subtract(start).normalize()
+
+                GunProjectiles.launch(HiddenGunner(level, corner.add(start)), shot, direction)
+            }
+        }
+    }
+
+    val ALL = listOf(VEHICLES, HEADLIGHTS, BULLET_HOLES, ADDED_PLATES)
 }
