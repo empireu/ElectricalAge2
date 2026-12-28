@@ -23,6 +23,10 @@ object FlwMaterials {
         .light(LightShaders.SMOOTH)
         .build()
 
+    val GLASS: SimpleMaterial = SimpleMaterial.builderOf(CUTOUT_TRANSLUCENT_SMOOTH_LIT)
+        .writeMask(WriteMask.COLOR)
+        .build()
+
     val OIT_NON_MIP_SMOOTH_LIT: SimpleMaterial = SimpleMaterial.builder()
         .transparency(Transparency.ORDER_INDEPENDENT)
         .mipmap(false)

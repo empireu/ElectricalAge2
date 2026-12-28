@@ -175,6 +175,7 @@ class Eln2 {
         forgeEventBus.addListener(GunClient::onComputeCameraAngles)
         forgeEventBus.addListener(GunClient::onRenderOverlay)
         forgeEventBus.addListener(GunClient::onRenderHand)
+        forgeEventBus.addListener(VehicleClient::drawGlass)
         forgeEventBus.addListener(GunEffects::render)
         forgeEventBus.addListener(::registerClientCommands)
 

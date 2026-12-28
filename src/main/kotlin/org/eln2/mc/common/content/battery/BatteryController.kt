@@ -857,7 +857,7 @@ class BatteryControllerBlockEntityVisual(
 ) : AnimatedMachineVisual<BatteryControllerBlockEntity>(ctx, blockEntity, partialTick) {
     private val models = blockEntity.variant.models.get()
     private val glow = createGlow(models.glow)
-    private val glass = models.glass?.let { createEffect(it, FlwMaterials.CUTOUT_TRANSLUCENT_SMOOTH_LIT) }
+    private val glass = models.glass?.let { createEffect(it, FlwMaterials.GLASS) }
     private val bar = createGlow(FlwModels.BATTERY_CONTROLLER_BAR)
     private val chargingLamp = createGlow(FlwModels.BATTERY_CONTROLLER_CHARGING_LAMP)
     private val dischargingLamp = createGlow(FlwModels.BATTERY_CONTROLLER_DISCHARGING_LAMP)

@@ -206,7 +206,7 @@ class HydrogenChlorideOvenBlockEntityVisual(
     ).map { createEffect(ctx, it, FlwMaterials.GLOWING) }
 
     private val window = createEffect(
-        ctx, FlwModels.HYDROGEN_CHLORIDE_OVEN_WINDOW, FlwMaterials.CUTOUT_TRANSLUCENT_SMOOTH_LIT
+        ctx, FlwModels.HYDROGEN_CHLORIDE_OVEN_WINDOW, FlwMaterials.GLASS
     )
 
     init {

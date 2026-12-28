@@ -16,6 +16,7 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.GameType
 import net.minecraft.world.level.Level
+import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.Vec3
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.capability.IFluidHandler
@@ -31,6 +32,7 @@ import org.eln2.mc.common.content.guns.MachineDamageSource
 import org.eln2.mc.common.content.modules.Eln2Firearms
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2Ingredients
+import org.eln2.mc.common.content.modules.Eln2ThinFilms
 import org.eln2.mc.common.content.modules.Eln2Tools
 import org.eln2.mc.common.content.modules.Eln2Vehicles
 import org.eln2.mc.common.content.vehicles.CarEntity
@@ -456,5 +458,67 @@ object VehicleScenes {
         }
     }
 
-    val ALL = listOf(VEHICLES, HEADLIGHTS, BULLET_HOLES, ADDED_PLATES, BURNING_METAL, HELICOPTER, FLIGHT)
+    @Volatile
+    private var isRaining = false
+
+    private val GLASS_AND_WATER = Scene(
+        "glass_and_water",
+        listOf(
+            Shot("helicopter_window", Vec3(1.6, 2.6, 5.4), Vec3(7.4, 1.6, 13.0), 60),
+            Shot("car_window", Vec3(19.4, 2.2, 4.6), Vec3(14.0, 1.2, 11.0), 10),
+            Shot("machine", Vec3(20.6, 2.6, 4.0), Vec3(19.4, 1.2, 14.0), 10),
+            Shot("sunken", Vec3(8.0, 5.0, 13.0), Vec3(12.0, -1.0, 18.0), 10),
+            Shot("from_the_water", Vec3(6.0, -0.9, 15.0), Vec3(6.6, 1.6, 8.0), 10),
+            Shot("pilot", Vec3(6.0, 2.0, 0.0), Vec3(6.0, 1.2, 20.0), 30) { sit(it, CameraType.FIRST_PERSON) },
+            Shot("pilot_in_rain", Vec3(6.0, 2.0, 0.0), Vec3(6.0, 1.6, 20.0), 130) { isRaining = true },
+            Shot("shore", Vec3(-3.0, 6.0, 1.0), Vec3(9.0, 0.0, 14.0), 10, ::getOut)
+        )
+    ) {
+        floor(24, 11)
+        isDriving = false
+        isRaining = false
+
+        for (x in -12..36) {
+            for (z in 11..44) {
+                val ground = if ((x + z) % 4 == 0) Blocks.ORANGE_CONCRETE else Blocks.SAND
+
+                level.setBlockAndUpdate(position(x, -3, z), ground.defaultBlockState())
+                level.setBlockAndUpdate(position(x, -2, z), Blocks.WATER.defaultBlockState())
+                level.setBlockAndUpdate(position(x, -1, z), Blocks.WATER.defaultBlockState())
+            }
+        }
+
+        bigBlock(19, 9, Eln2ThinFilms.COATING_CHAMBER_BLOCK_ITEM.get())
+        place(checkNotNull(Eln2Vehicles.ARMORED_CAR_ENTITY.get().create(level)), 14.0, 6.0, false)
+
+        val corner = Vec3.atLowerCornerOf(position(0, 0, 0))
+        val helicopter = checkNotNull(Eln2Vehicles.HELICOPTER_ENTITY.get().create(level))
+        val sunkenCar = checkNotNull(Eln2Vehicles.ARMORED_CAR_ENTITY.get().create(level))
+
+        helicopter.moveTo(corner.x + 6.0, corner.y, corner.z + 7.0, 0.0f, 0.0f)
+        level.addFreshEntity(helicopter)
+        sunkenCar.moveTo(corner.x + 12.0, corner.y - 2.0, corner.z + 18.0, 40.0f, 0.0f)
+        level.addFreshEntity(sunkenCar)
+
+        return@Scene {
+            if (isDriving && player.vehicle == null) {
+                player.setGameMode(GameType.CREATIVE)
+                player.startRiding(helicopter, true)
+            }
+
+            if (!isDriving && player.vehicle != null) {
+                player.stopRiding()
+                player.setGameMode(GameType.SPECTATOR)
+                level.setWeatherParameters(6000, 0, false, false)
+            }
+
+            if (isDriving && isRaining && !level.isRaining) {
+                level.setWeatherParameters(0, 6000, true, false)
+            }
+        }
+    }
+
+    val ALL = listOf(
+        VEHICLES, HEADLIGHTS, BULLET_HOLES, ADDED_PLATES, BURNING_METAL, HELICOPTER, FLIGHT, GLASS_AND_WATER
+    )
 }

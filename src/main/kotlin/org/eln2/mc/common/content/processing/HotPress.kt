@@ -48,7 +48,7 @@ class HotPressBlockEntityVisual(
     private val mold = createInstance(FlwModels.HOT_PRESS_MOLD)
     private val moldGlow = createEffect(ctx, FlwModels.HOT_PRESS_MOLD_GLOW, FlwMaterials.GLOWING)
     private val tubes = createEffect(ctx, FlwModels.HOT_PRESS_TUBE_GLOW, FlwMaterials.GLOWING)
-    private val glass = createEffect(ctx, FlwModels.HOT_PRESS_GLASS, FlwMaterials.CUTOUT_TRANSLUCENT_SMOOTH_LIT)
+    private val glass = createEffect(ctx, FlwModels.HOT_PRESS_GLASS, FlwMaterials.GLASS)
     private val lift = FramerateIndependentSmoother1d(RAM_SMOOTHING)
 
     init {

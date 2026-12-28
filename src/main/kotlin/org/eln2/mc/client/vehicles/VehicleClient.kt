@@ -6,9 +6,11 @@ import net.minecraft.client.resources.sounds.SoundInstance
 import net.minecraft.sounds.SoundSource
 import net.minecraft.world.InteractionHand
 import net.minecraftforge.client.event.InputEvent
+import net.minecraftforge.client.event.RenderLevelStageEvent
 import net.minecraftforge.client.event.ViewportEvent
 import org.ageseries.libage.data.*
 import org.eln2.mc.ClientOnly
+import org.eln2.mc.client.render.foundation.GlassRenderTypes
 import org.eln2.mc.common.content.guns.GunItem
 import org.eln2.mc.common.content.vehicles.VehicleEntity
 import kotlin.math.max
@@ -90,6 +92,36 @@ object VehicleClient {
         val relativeYaw = Math.toRadians((event.yaw - vehicle.getViewYRot(partialTick)).toDouble())
 
         event.roll += Math.toDegrees(vehicle.poseAt(partialTick).viewRoll(relativeYaw)).toFloat()
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    fun drawGlass(event: RenderLevelStageEvent) {
+        if (event.stage != RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
+            return
+        }
+
+        val minecraft = Minecraft.getInstance()
+        val level = minecraft.level ?: return
+        val dispatcher = minecraft.entityRenderDispatcher
+        val camera = event.camera.position
+        val buffers = minecraft.renderBuffers().bufferSource()
+
+        for (vehicle in level.entitiesForRendering()) {
+            if (vehicle !is VehicleEntity) {
+                continue
+            }
+
+            val isVisible = dispatcher.shouldRender(vehicle, event.frustum, camera.x, camera.y, camera.z) ||
+                vehicle.hasIndirectPassenger(event.camera.entity)
+
+            if (isVisible) {
+                val renderer = dispatcher.getRenderer(vehicle) as VehicleRenderer<VehicleEntity>
+
+                renderer.drawGlassAfterWater(vehicle, event.partialTick, camera, event.poseStack, buffers)
+            }
+        }
+
+        buffers.endBatch(GlassRenderTypes.BEFORE_WATER)
     }
 
     fun onClick(event: InputEvent.InteractionKeyMappingTriggered) {

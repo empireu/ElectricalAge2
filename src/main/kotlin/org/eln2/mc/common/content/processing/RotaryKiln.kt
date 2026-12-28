@@ -231,7 +231,7 @@ class RotaryKilnBlockEntityVisual(
     private val drum = createInstance(FlwModels.ROTARY_KILN_DRUM)
     private val drive = createInstance(FlwModels.ROTARY_KILN_DRIVE)
     private val mouth = createEffect(ctx, FlwModels.ROTARY_KILN_MOUTH, FlwMaterials.GLOWING)
-    private val window = createEffect(ctx, FlwModels.ROTARY_KILN_WINDOW, FlwMaterials.CUTOUT_TRANSLUCENT_SMOOTH_LIT)
+    private val window = createEffect(ctx, FlwModels.ROTARY_KILN_WINDOW, FlwMaterials.GLASS)
 
     private val rollers = ROLLER_DISTANCES.flatMap { z ->
         listOf(-ROLLER_OFFSET, ROLLER_OFFSET).map { x ->

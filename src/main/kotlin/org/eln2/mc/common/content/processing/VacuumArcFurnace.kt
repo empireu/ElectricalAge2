@@ -48,7 +48,7 @@ class VacuumArcFurnaceBlockEntityVisual(
     private val arc = createEffect(ctx, FlwModels.VACUUM_ARC_FURNACE_ARC, FlwMaterials.GLOWING)
     private val tubes = createEffect(ctx, FlwModels.VACUUM_ARC_FURNACE_TUBE_GLOW, FlwMaterials.GLOWING)
     private val glass = createEffect(
-        ctx, FlwModels.VACUUM_ARC_FURNACE_GLASS, FlwMaterials.CUTOUT_TRANSLUCENT_SMOOTH_LIT
+        ctx, FlwModels.VACUUM_ARC_FURNACE_GLASS, FlwMaterials.GLASS
     )
     private val travel = FramerateIndependentSmoother1d(RAM_SMOOTHING)
 

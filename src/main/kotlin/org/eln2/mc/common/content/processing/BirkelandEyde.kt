@@ -351,7 +351,7 @@ class PrimitiveBirkelandEydeBlockEntityVisual(
     private val tubes = createEffect(ctx, FlwModels.PRIMITIVE_BIRKELAND_EYDE_TUBES, FlwMaterials.GLOWING)
 
     private val glass = createEffect(
-        ctx, FlwModels.PRIMITIVE_BIRKELAND_EYDE_GLASS, FlwMaterials.CUTOUT_TRANSLUCENT_SMOOTH_LIT
+        ctx, FlwModels.PRIMITIVE_BIRKELAND_EYDE_GLASS, FlwMaterials.GLASS
     )
 
     init {
@@ -388,7 +388,7 @@ class MagneticBirkelandEydeBlockEntityVisual(
     private val spread = FramerateIndependentSmoother1d(SPREAD_SMOOTHING)
     private val tubes = createEffect(ctx, FlwModels.BIRKELAND_EYDE_TUBES, FlwMaterials.GLOWING)
     private val disc = createEffect(ctx, FlwModels.BIRKELAND_EYDE_DISC, FlwMaterials.LIGHT_BEAM)
-    private val glass = createEffect(ctx, FlwModels.BIRKELAND_EYDE_GLASS, FlwMaterials.CUTOUT_TRANSLUCENT_SMOOTH_LIT)
+    private val glass = createEffect(ctx, FlwModels.BIRKELAND_EYDE_GLASS, FlwMaterials.GLASS)
     private var poseTime = Long.MIN_VALUE
 
     init {

@@ -53,8 +53,8 @@ class CoatingChamberBlockEntityVisual(
     private val plasma = createEffect(ctx, FlwModels.COATING_CHAMBER_PLASMA, FlwMaterials.GLOWING)
     private val tubes = createEffect(ctx, FlwModels.COATING_CHAMBER_TUBE_GLOW, FlwMaterials.GLOWING)
     private val tubeGlass =
-        createEffect(ctx, FlwModels.COATING_CHAMBER_TUBE_GLASS, FlwMaterials.CUTOUT_TRANSLUCENT_SMOOTH_LIT)
-    private val jar = createEffect(ctx, FlwModels.COATING_CHAMBER_JAR, FlwMaterials.CUTOUT_TRANSLUCENT_SMOOTH_LIT)
+        createEffect(ctx, FlwModels.COATING_CHAMBER_TUBE_GLASS, FlwMaterials.GLASS)
+    private val jar = createEffect(ctx, FlwModels.COATING_CHAMBER_JAR, FlwMaterials.GLASS)
     private val speed = FramerateIndependentSmoother1d(SPEED_SMOOTHING)
     private var angle = 0.0
     private var previousTime = ClientClock.milliseconds

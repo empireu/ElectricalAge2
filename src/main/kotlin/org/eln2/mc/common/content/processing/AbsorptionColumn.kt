@@ -84,7 +84,7 @@ class AbsorptionColumnBlockEntityVisual(
     partialTick: Float
 ) : AnimatedBigBlockEntityVisual<AbsorptionColumnBlockEntity>(ctx, blockEntity, partialTick) {
     private val drops = List(DROP_COUNT) { createInstance(FlwModels.ABSORPTION_COLUMN_DROP) }
-    private val glass = createEffect(ctx, FlwModels.ABSORPTION_COLUMN_GLASS, FlwMaterials.CUTOUT_TRANSLUCENT_SMOOTH_LIT)
+    private val glass = createEffect(ctx, FlwModels.ABSORPTION_COLUMN_GLASS, FlwMaterials.GLASS)
 
     init {
         createInstance(FlwModels.ABSORPTION_COLUMN).toMachineFrame().translate(0.0, 1.0, 0.0).setChanged()

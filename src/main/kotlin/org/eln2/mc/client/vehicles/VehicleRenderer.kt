@@ -6,16 +6,20 @@ import dev.engine_room.flywheel.lib.model.baked.PartialModel
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.RenderType
-import net.minecraft.client.renderer.Sheets
 import net.minecraft.client.renderer.entity.EntityRenderer
 import net.minecraft.client.renderer.entity.EntityRendererProvider
 import net.minecraft.client.renderer.texture.OverlayTexture
 import net.minecraft.client.renderer.texture.TextureAtlas
+import net.minecraft.core.BlockPos
 import net.minecraft.resources.ResourceLocation
+import net.minecraft.util.Mth
+import net.minecraft.world.level.Level
+import net.minecraft.world.phys.Vec3
 import net.minecraftforge.client.model.data.ModelData
 import org.eln2.mc.ClientOnly
 import org.eln2.mc.client.guns.ArmorPlatePainter
 import org.eln2.mc.client.guns.StrikeMarkPainter
+import org.eln2.mc.client.render.foundation.GlassRenderTypes
 import org.eln2.mc.common.content.vehicles.VehicleEntity
 import org.eln2.mc.common.content.vehicles.VehicleMark
 import org.eln2.mc.common.content.vehicles.VehiclePartOptions
@@ -52,18 +56,16 @@ abstract class VehicleRenderer<T : VehicleEntity>(
         pEntity: T, pEntityYaw: Float, pPartialTick: Float, pPoseStack: PoseStack,
         pBuffer: MultiBufferSource, pPackedLight: Int
     ) {
-        val pose = pEntity.poseAt(pPartialTick)
-
         pPoseStack.pushPose()
-        pPoseStack.mulPose(Axis.YP.rotationDegrees(-pEntityYaw))
-        pPoseStack.translate(0.0, pose.heave, 0.0)
-        pPoseStack.mulPose(Axis.XP.rotation(-pose.pitch.toFloat()))
-        pPoseStack.mulPose(Axis.ZP.rotation(pose.roll.toFloat()))
+        moveToVehicle(pEntity, pEntityYaw, pPartialTick, pPoseStack)
         pPoseStack.pushPose()
-        pPoseStack.scale(scale, scale, scale)
-        pPoseStack.translate(-0.5, 0.0, -0.5)
+        moveToModel(pPoseStack)
         drawParts(pEntity, pPartialTick, pPoseStack, pBuffer, pPackedLight)
-        drawGlass(pEntity, pPoseStack, pBuffer, pPackedLight)
+
+        if (isWaterBetween(pEntity)) {
+            drawGlass(pEntity, pPoseStack, pBuffer, GlassRenderTypes.BEHIND_WATER, pPackedLight)
+        }
+
         pPoseStack.popPose()
 
         pEntity.armor.mounted.forEach {
@@ -76,7 +78,49 @@ abstract class VehicleRenderer<T : VehicleEntity>(
         super.render(pEntity, pEntityYaw, pPartialTick, pPoseStack, pBuffer, pPackedLight)
     }
 
-    private fun drawGlass(vehicle: T, poseStack: PoseStack, buffer: MultiBufferSource, light: Int) {
+    private fun moveToVehicle(vehicle: T, yaw: Float, partialTick: Float, poseStack: PoseStack) {
+        val pose = vehicle.poseAt(partialTick)
+
+        poseStack.mulPose(Axis.YP.rotationDegrees(-yaw))
+        poseStack.translate(0.0, pose.heave, 0.0)
+        poseStack.mulPose(Axis.XP.rotation(-pose.pitch.toFloat()))
+        poseStack.mulPose(Axis.ZP.rotation(pose.roll.toFloat()))
+    }
+
+    private fun moveToModel(poseStack: PoseStack) {
+        poseStack.scale(scale, scale, scale)
+        poseStack.translate(-0.5, 0.0, -0.5)
+    }
+
+    /**
+     * Draws the glass on top of the water, which was drawn before.
+     * */
+    fun drawGlassAfterWater(
+        vehicle: T, partialTick: Float, camera: Vec3, poseStack: PoseStack, buffer: MultiBufferSource
+    ) {
+        if (isWaterBetween(vehicle)) {
+            return
+        }
+
+        val yaw = Mth.lerp(partialTick, vehicle.yRotO, vehicle.yRot)
+
+        poseStack.pushPose()
+        poseStack.translate(
+            Mth.lerp(partialTick.toDouble(), vehicle.xOld, vehicle.x) - camera.x,
+            Mth.lerp(partialTick.toDouble(), vehicle.yOld, vehicle.y) - camera.y,
+            Mth.lerp(partialTick.toDouble(), vehicle.zOld, vehicle.z) - camera.z
+        )
+        moveToVehicle(vehicle, yaw, partialTick, poseStack)
+        moveToModel(poseStack)
+        drawGlass(
+            vehicle, poseStack, buffer, GlassRenderTypes.BEFORE_WATER, getPackedLightCoords(vehicle, partialTick)
+        )
+        poseStack.popPose()
+    }
+
+    private fun drawGlass(
+        vehicle: T, poseStack: PoseStack, buffer: MultiBufferSource, type: RenderType, light: Int
+    ) {
         if (glass == null) {
             return
         }
@@ -88,7 +132,7 @@ abstract class VehicleRenderer<T : VehicleEntity>(
             glass.intact
         }
 
-        draw(model, poseStack, buffer, Sheets.translucentCullBlockSheet(), light)
+        draw(model, poseStack, buffer, type, light)
     }
 
     private fun drawMarks(marks: List<VehicleMark>, poseStack: PoseStack, buffer: MultiBufferSource, light: Int) {
@@ -135,5 +179,18 @@ abstract class VehicleRenderer<T : VehicleEntity>(
         private const val CRACK_SIZE = 2.5
         private const val MARK_DISTANCE = 0.006
         private const val CRACK_DISTANCE = 0.004
+
+        private fun isInFluid(level: Level, position: Vec3): Boolean {
+            val block = BlockPos.containing(position)
+
+            return position.y < block.y + level.getFluidState(block).getHeight(level, block)
+        }
+
+        private fun isWaterBetween(vehicle: VehicleEntity): Boolean {
+            val level = vehicle.level()
+            val camera = Minecraft.getInstance().gameRenderer.mainCamera
+
+            return isInFluid(level, camera.position) != isInFluid(level, vehicle.boundingBox.center)
+        }
     }
 }

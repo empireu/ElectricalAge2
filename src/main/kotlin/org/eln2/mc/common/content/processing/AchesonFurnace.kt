@@ -45,7 +45,7 @@ class AchesonFurnaceBlockEntityVisual(
     private val chargeGlow = createEffect(ctx, FlwModels.ACHESON_FURNACE_CHARGE_GLOW, FlwMaterials.GLOWING)
     private val coreGlow = createEffect(ctx, FlwModels.ACHESON_FURNACE_CORE_GLOW, FlwMaterials.GLOWING)
     private val tubes = createEffect(ctx, FlwModels.ACHESON_FURNACE_TUBE_GLOW, FlwMaterials.GLOWING)
-    private val glass = createEffect(ctx, FlwModels.ACHESON_FURNACE_GLASS, FlwMaterials.CUTOUT_TRANSLUCENT_SMOOTH_LIT)
+    private val glass = createEffect(ctx, FlwModels.ACHESON_FURNACE_GLASS, FlwMaterials.GLASS)
     private val flames = MachineFlames(ctx, FLAMES)
 
     init {

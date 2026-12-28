@@ -152,7 +152,7 @@ class IndustrialBatteryBlockEntityVisual(
         .instancer(
             InstanceTypes.TRANSFORMED,
             PartialModelHelper.applyMaterial(
-                FlwModels.INDUSTRIAL_BATTERY_CASES, FlwMaterials.CUTOUT_TRANSLUCENT_SMOOTH_LIT
+                FlwModels.INDUSTRIAL_BATTERY_CASES, FlwMaterials.GLASS
             )
         )
         .createInstance()

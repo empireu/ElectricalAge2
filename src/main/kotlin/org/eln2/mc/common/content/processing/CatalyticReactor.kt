@@ -44,7 +44,7 @@ class CatalyticReactorBlockEntityVisual(
     partialTick: Float
 ) : AnimatedBigBlockEntityVisual<CatalyticReactorBlockEntity>(ctx, blockEntity, partialTick) {
     private val beds = createInstance(FlwModels.CATALYTIC_REACTOR_BEDS)
-    private val glass = createEffect(ctx, FlwModels.CATALYTIC_REACTOR_GLASS, FlwMaterials.CUTOUT_TRANSLUCENT_SMOOTH_LIT)
+    private val glass = createEffect(ctx, FlwModels.CATALYTIC_REACTOR_GLASS, FlwMaterials.GLASS)
     private val tubes = createEffect(ctx, FlwModels.CATALYTIC_REACTOR_TUBES, FlwMaterials.GLOWING)
     private val warmth = FramerateIndependentSmoother1d(WARMTH_SMOOTHING)
 
