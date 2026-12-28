@@ -33,10 +33,13 @@ ITEM_NAMES = (
 )
 
 LARGE_ITEM_NAMES = (
-    "arc_furnace", "armored_car", "assembler", "buggy", "chainsaw", "diesel_engine", "fertilizer_plant", "flare_stack",
-    "gas_wellhead", "grid_pass_pole", "gun_flashlight", "harvester", "heavy_assembly_station", "laser_sight",
-    "lead_acid_battery_12v", "pressure_boiler", "pumpjack", "scope", "steam_cracker", "steam_turbine", "thermal_radiator",
-    "transporter",
+    "absorption_column", "acheson_furnace", "air_separator", "arc_furnace", "armored_car", "assembler",
+    "birkeland_eyde_furnace", "buggy", "catalytic_reactor", "chainsaw", "coating_chamber", "crystal_puller",
+    "diamond_press", "diesel_engine", "fertilizer_plant", "flare_stack", "gas_turbine", "gas_wellhead",
+    "grid_pass_pole", "gun_flashlight", "harvester", "heavy_assembly_station", "hot_press", "hydrogen_chloride_oven",
+    "laser_sight", "lead_acid_battery_12v", "molten_salt_pot", "pressure_boiler", "primitive_birkeland_eyde_furnace",
+    "pumpjack", "rotary_kiln", "scope", "sprinkler", "steam_cracker", "steam_turbine", "thermal_radiator",
+    "transporter", "vacuum_arc_furnace",
 )
 
 # The remaining views of a vanilla block, as (rotation, scale compared to the inventory, height of the center).

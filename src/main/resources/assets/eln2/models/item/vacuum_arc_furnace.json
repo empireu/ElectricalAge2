@@ -1,3 +1,6 @@
 {
-    "parent": "eln2:block/vacuum_arc_furnace/inventory"
+    "parent": "eln2:block/vacuum_arc_furnace/inventory",
+    "display": {
+        "gui": {"rotation": [30.0, 225.0, 0.0], "translation": [-0.06, 0.38, 1.12], "scale": [0.81, 0.81, 0.81]}
+    }
 }

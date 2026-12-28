@@ -976,7 +976,7 @@ object ShowcaseScenes {
     private fun screenShot(name: String, openScreen: (Minecraft) -> Unit) =
         Shot(name, Vec3(2.0, 3.0, 8.0), Vec3(2.0, 0.0, 2.0), 20, openScreen)
 
-    private const val ITEM_SHEETS = 4
+    private const val ITEM_SHEETS = 6
 
     private val ITEMS = Scene(
         "items",

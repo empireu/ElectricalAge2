@@ -1,3 +1,6 @@
 {
-    "parent": "eln2:block/air_separator/inventory"
+    "parent": "eln2:block/air_separator/inventory",
+    "display": {
+        "gui": {"rotation": [30.0, 225.0, 0.0], "translation": [-0.08, 1.05, 0.52], "scale": [0.858, 0.858, 0.858]}
+    }
 }
