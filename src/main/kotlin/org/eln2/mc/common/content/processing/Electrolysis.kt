@@ -145,16 +145,16 @@ private class SeparatedElectrolysisContainer(
 }
 
 /**
- * Exact-match check: returns true if [tankFluids] contains a stack of the same fluid as [required] with at least the required amount.
+ * Exact-match check: returns true if [tankFluids] contains a stack of the same fluid as [required] with at least the [share] of the required amount.
  * Allows dilution by water.
  * */
-private fun fluidMatches(tankFluids: List<FractionalFluidStack>, required: FluidStack): Boolean {
+private fun fluidMatches(tankFluids: List<FractionalFluidStack>, required: FluidStack, share: Double): Boolean {
     if (required.isEmpty) {
         return true
     }
 
     return tankFluids.size == 1 && tankFluids[0].let { stack ->
-        stack.fluid == required.fluid && stack.amount >= required.amount
+        stack.fluid == required.fluid && stack.amount >= required.amount * share
     }
 }
 
@@ -192,15 +192,27 @@ sealed class AqueousElectrolysisRecipe(
         const val ANODE_ELECTRODE_SLOT = 0
         const val CATHODE_ELECTRODE_SLOT = 1
         const val SEPARATOR_SLOT = 2
+
+        const val MIN_SHARE = 1e-5
     }
 
-    override fun matches(pContainer: SimpleContainer, pLevel: Level): Boolean {
-        if (pContainer !is NonSeparatedElectrolysisContainer && pContainer !is SeparatedElectrolysisContainer) {
+    val isContinuous get() = anodeOutputItem == null && cathodeOutputItem == null
+
+    final override fun matches(pContainer: SimpleContainer, pLevel: Level) = matches(pContainer, 1.0)
+
+    fun canContinue(container: SimpleContainer) = if (isContinuous) {
+        matches(container, MIN_SHARE)
+    } else {
+        matches(container, 1.0)
+    }
+
+    protected open fun matches(container: SimpleContainer, share: Double): Boolean {
+        if (container !is NonSeparatedElectrolysisContainer && container !is SeparatedElectrolysisContainer) {
             return false
         }
 
-        return anodeElectrode.test(pContainer.getItem(ANODE_ELECTRODE_SLOT)) &&
-            cathodeElectrode.test(pContainer.getItem(CATHODE_ELECTRODE_SLOT))
+        return anodeElectrode.test(container.getItem(ANODE_ELECTRODE_SLOT)) &&
+            cathodeElectrode.test(container.getItem(CATHODE_ELECTRODE_SLOT))
     }
 
     abstract class Builder {
@@ -515,12 +527,12 @@ class NonSeparatedAqueousElectrolysisRecipe(
 ) {
     override val isSeparated = false
 
-    override fun matches(pContainer: SimpleContainer, pLevel: Level): Boolean {
-        val container = pContainer as? NonSeparatedElectrolysisContainer
+    override fun matches(container: SimpleContainer, share: Double): Boolean {
+        val fluids = (container as? NonSeparatedElectrolysisContainer)?.anodeInputLiquidFluids
             ?: return false
 
-        return super.matches(pContainer, pLevel) &&
-            fluidMatches(container.anodeInputLiquidFluids, inputFluid)
+        return super.matches(container, share) &&
+            fluidMatches(fluids, inputFluid, share)
     }
 
     class Builder(val recipe: RecipeType<AqueousElectrolysisRecipe>) : AqueousElectrolysisRecipe.Builder() {
@@ -628,14 +640,14 @@ class SeparatedAqueousElectrolysisRecipe(
 ) {
     override val isSeparated = true
 
-    override fun matches(pContainer: SimpleContainer, pLevel: Level): Boolean {
-        val container = pContainer as? SeparatedElectrolysisContainer
+    override fun matches(container: SimpleContainer, share: Double): Boolean {
+        val separated = container as? SeparatedElectrolysisContainer
             ?: return false
 
-        return super.matches(pContainer, pLevel) &&
-            separator.test(pContainer.getItem(SEPARATOR_SLOT)) &&
-            fluidMatches(container.anodeInputLiquidFluids, anodeInputFluid) &&
-            fluidMatches(container.cathodeInputLiquidFluids, cathodeInputFluid)
+        return super.matches(container, share) &&
+            separator.test(container.getItem(SEPARATOR_SLOT)) &&
+            fluidMatches(separated.anodeInputLiquidFluids, anodeInputFluid, share) &&
+            fluidMatches(separated.cathodeInputLiquidFluids, cathodeInputFluid, share)
     }
 
     class Builder(val recipe: RecipeType<AqueousElectrolysisRecipe>) : AqueousElectrolysisRecipe.Builder() {
@@ -1681,88 +1693,85 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
             }
         }
 
-        val anodeSide = fluidHandler.anode
-        val cathodeSide = if (inventoryHandler.hasSeparator()) fluidHandler.cathode else anodeSide
-
-        when (recipe) {
-            is NonSeparatedAqueousElectrolysisRecipe -> {
-                recipe.outputFluid?.let { outputFluid ->
-                    val accepted = anodeSide.outputLiquidTank.fillFractional(
-                        FractionalFluidStack(outputFluid.fluid, outputFluid.amount.toDouble()),
-                        IFluidHandler.FluidAction.SIMULATE,
-                    )
-
-                    if (accepted < outputFluid.amount.toDouble() - FractionalFluidStack.EPSILON) {
-                        return false
-                    }
-                }
-            }
-
-            is SeparatedAqueousElectrolysisRecipe -> {
-                recipe.anodeOutputFluid?.let { outputFluid ->
-                    val accepted = anodeSide.outputLiquidTank.fillFractional(
-                        FractionalFluidStack(outputFluid.fluid, outputFluid.amount.toDouble()),
-                        IFluidHandler.FluidAction.SIMULATE,
-                    )
-
-                    if (accepted < outputFluid.amount.toDouble() - FractionalFluidStack.EPSILON) {
-                        return false
-                    }
-                }
-
-                recipe.cathodeOutputFluid?.let { outputFluid ->
-                    val accepted = cathodeSide.outputLiquidTank.fillFractional(
-                        FractionalFluidStack(outputFluid.fluid, outputFluid.amount.toDouble()),
-                        IFluidHandler.FluidAction.SIMULATE,
-                    )
-
-                    if (accepted < outputFluid.amount.toDouble() - FractionalFluidStack.EPSILON) {
-                        return false
-                    }
-                }
-            }
-        }
-
-        return true
+        return findSpace(recipe) >= 1.0 - AqueousElectrolysisRecipe.MIN_SHARE
     }
 
+    private class ElectrolysisFlow(
+        val tank: MultipleFractionalFluidTank,
+        private val fluid: Fluid,
+        private val amount: Double
+    ) {
+        val feed get() = tank.getAmountOf(fluid) / amount
+
+        val space get() = tank.fillFractional(portion(1.0), IFluidHandler.FluidAction.SIMULATE) / amount
+
+        fun portion(share: Double) = FractionalFluidStack(fluid, amount * share)
+    }
+
+    private fun createFlow(tank: MultipleFractionalFluidTank, stack: FluidStack?) =
+        if (stack == null || stack.isEmpty) {
+            null
+        } else {
+            ElectrolysisFlow(tank, stack.fluid, stack.amount.toDouble())
+        }
+
+    private fun feedsOf(recipe: AqueousElectrolysisRecipe) = when (recipe) {
+        is NonSeparatedAqueousElectrolysisRecipe -> listOfNotNull(
+            createFlow(fluidHandler.anode.inputLiquidTank, recipe.inputFluid)
+        )
+
+        is SeparatedAqueousElectrolysisRecipe -> listOfNotNull(
+            createFlow(fluidHandler.anode.inputLiquidTank, recipe.anodeInputFluid),
+            createFlow(fluidHandler.cathode.inputLiquidTank, recipe.cathodeInputFluid)
+        )
+    }
+
+    private fun liquidsOf(recipe: AqueousElectrolysisRecipe) = when (recipe) {
+        is NonSeparatedAqueousElectrolysisRecipe -> listOfNotNull(
+            createFlow(fluidHandler.anode.outputLiquidTank, recipe.outputFluid)
+        )
+
+        is SeparatedAqueousElectrolysisRecipe -> listOfNotNull(
+            createFlow(fluidHandler.anode.outputLiquidTank, recipe.anodeOutputFluid),
+            createFlow(fluidHandler.cathode.outputLiquidTank, recipe.cathodeOutputFluid)
+        )
+    }
+
+    private fun gasesOf(recipe: AqueousElectrolysisRecipe) = when (recipe) {
+        is NonSeparatedAqueousElectrolysisRecipe -> listOfNotNull(
+            createFlow(fluidHandler.anode.outputGasTank, recipe.outputGas)
+        )
+
+        is SeparatedAqueousElectrolysisRecipe -> listOfNotNull(
+            createFlow(fluidHandler.anode.outputGasTank, recipe.anodeOutputGas),
+            createFlow(fluidHandler.cathode.outputGasTank, recipe.cathodeOutputGas)
+        )
+    }
+
+    private fun findFeed(recipe: AqueousElectrolysisRecipe) = feedsOf(recipe).minOfOrNull { it.feed } ?: 1.0
+
+    private fun findSpace(recipe: AqueousElectrolysisRecipe) = liquidsOf(recipe).minOfOrNull { it.space } ?: 1.0
+
     /**
-     * Consumes the input fluids from the input liquid tanks. Electrodes and separator are catalysts and are not consumed.
-     * Must only be called after [canExportOutputs] has verified space.
+     * Converts a [share] of a batch. Gases that don't fit are silently vented.
+     * Must only be called if there is enough feed and space for liquids.
      * */
-    fun consumeInputs(recipe: AqueousElectrolysisRecipe) {
-        val anodeSide = fluidHandler.anode
-        val cathodeSide = if (inventoryHandler.hasSeparator()) fluidHandler.cathode else anodeSide
+    private fun convertFluids(recipe: AqueousElectrolysisRecipe, share: Double) {
+        feedsOf(recipe).forEach {
+            it.tank.drainFractional(it.portion(share), IFluidHandler.FluidAction.EXECUTE)
+        }
 
-        when (recipe) {
-            is NonSeparatedAqueousElectrolysisRecipe -> {
-                anodeSide.inputLiquidTank.drainFractional(
-                    FractionalFluidStack(recipe.inputFluid.fluid, recipe.inputFluid.amount.toDouble()),
-                    IFluidHandler.FluidAction.EXECUTE,
-                )
-            }
-
-            is SeparatedAqueousElectrolysisRecipe -> {
-                anodeSide.inputLiquidTank.drainFractional(
-                    FractionalFluidStack(recipe.anodeInputFluid.fluid, recipe.anodeInputFluid.amount.toDouble()),
-                    IFluidHandler.FluidAction.EXECUTE,
-                )
-
-                cathodeSide.inputLiquidTank.drainFractional(
-                    FractionalFluidStack(recipe.cathodeInputFluid.fluid, recipe.cathodeInputFluid.amount.toDouble()),
-                    IFluidHandler.FluidAction.EXECUTE,
-                )
-            }
+        (liquidsOf(recipe) + gasesOf(recipe)).forEach {
+            it.tank.fillFractional(it.portion(share), IFluidHandler.FluidAction.EXECUTE)
         }
 
         setChanged()
     }
 
     /**
-     * Places all outputs into the output item slots, output liquid tanks, and output gas tanks.
-     * Gases that don't fit are silently vented. Must only be called after [canExportOutputs] has verified space for liquids and items.
+     * Places all solid products into the output item slots. Must only be called after [canExportOutputs] has verified space.
      * */
-    fun placeOutputs(recipe: AqueousElectrolysisRecipe) {
+    private fun placeItems(recipe: AqueousElectrolysisRecipe) {
         recipe.anodeOutputItem?.let { output ->
             inventoryHandler.placeProduct(ElectrolysisInventoryHandler.ANODE_OUTPUT_SLOT, output)
         }
@@ -1770,59 +1779,6 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
         recipe.cathodeOutputItem?.let { output ->
             inventoryHandler.placeProduct(ElectrolysisInventoryHandler.CATHODE_OUTPUT_SLOT, output)
         }
-
-        val anodeSide = fluidHandler.anode
-        val cathodeSide = if (inventoryHandler.hasSeparator()) fluidHandler.cathode else anodeSide
-
-        when (recipe) {
-            is NonSeparatedAqueousElectrolysisRecipe -> {
-                recipe.outputFluid?.let { outputFluid ->
-                    anodeSide.outputLiquidTank.fillFractional(
-                        FractionalFluidStack(outputFluid.fluid, outputFluid.amount.toDouble()),
-                        IFluidHandler.FluidAction.EXECUTE,
-                    )
-                }
-
-                recipe.outputGas?.let { outputGas ->
-                    anodeSide.outputGasTank.fillFractional(
-                        FractionalFluidStack(outputGas.fluid, outputGas.amount.toDouble()),
-                        IFluidHandler.FluidAction.EXECUTE,
-                    )
-                }
-            }
-
-            is SeparatedAqueousElectrolysisRecipe -> {
-                recipe.anodeOutputFluid?.let { outputFluid ->
-                    anodeSide.outputLiquidTank.fillFractional(
-                        FractionalFluidStack(outputFluid.fluid, outputFluid.amount.toDouble()),
-                        IFluidHandler.FluidAction.EXECUTE,
-                    )
-                }
-
-                recipe.cathodeOutputFluid?.let { outputFluid ->
-                    cathodeSide.outputLiquidTank.fillFractional(
-                        FractionalFluidStack(outputFluid.fluid, outputFluid.amount.toDouble()),
-                        IFluidHandler.FluidAction.EXECUTE,
-                    )
-                }
-
-                recipe.anodeOutputGas?.let { outputGas ->
-                    anodeSide.outputGasTank.fillFractional(
-                        FractionalFluidStack(outputGas.fluid, outputGas.amount.toDouble()),
-                        IFluidHandler.FluidAction.EXECUTE,
-                    )
-                }
-
-                recipe.cathodeOutputGas?.let { outputGas ->
-                    cathodeSide.outputGasTank.fillFractional(
-                        FractionalFluidStack(outputGas.fluid, outputGas.amount.toDouble()),
-                        IFluidHandler.FluidAction.EXECUTE,
-                    )
-                }
-            }
-        }
-
-        setChanged()
     }
 
     @ServerOnly
@@ -1833,12 +1789,20 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
 
     //#region Recipe State
 
-    private class Operation(val recipe: AqueousElectrolysisRecipe, var investedEnergy: Double)
+    private class Operation(
+        val recipe: AqueousElectrolysisRecipe,
+        var investedEnergy: Double,
+        var convertedShare: Double = 0.0
+    )
 
     @ServerOnly
     private var operation: Operation? = null
 
-    private data class OperationLoadingData(val operationId: ResourceLocation, val investedEnergy: Double)
+    private data class OperationLoadingData(
+        val operationId: ResourceLocation,
+        val investedEnergy: Double,
+        val convertedShare: Double
+    )
 
     @ServerOnly
     private var savedOperationData: OperationLoadingData? = null
@@ -1863,14 +1827,45 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
         }
     }
 
+    private fun findLiquidVersions() = listOf(
+        fluidHandler.anode.inputLiquidTank.version,
+        fluidHandler.anode.outputLiquidTank.version,
+        fluidHandler.cathode.inputLiquidTank.version,
+        fluidHandler.cathode.outputLiquidTank.version
+    )
+
+    @ServerOnly
+    private fun convertContinuously(operation: Operation, energyCost: Double) {
+        val recipe = operation.recipe
+        val dueShare = operation.investedEnergy / energyCost - operation.convertedShare
+
+        if (dueShare < AqueousElectrolysisRecipe.MIN_SHARE) {
+            return
+        }
+
+        val share = minOf(dueShare, findFeed(recipe), findSpace(recipe))
+
+        if (share >= AqueousElectrolysisRecipe.MIN_SHARE) {
+            convertFluids(recipe, share)
+            operation.convertedShare += share
+            lastLiquidVersions = findLiquidVersions()
+        }
+
+        if (operation.investedEnergy >= energyCost) {
+            operation.investedEnergy -= energyCost
+            operation.convertedShare -= 1.0
+            wearAnode()
+        }
+
+        if (share < dueShare) {
+            this.operation = null
+            inventoryHandler.markChanged()
+        }
+    }
+
     @ServerOnly
     fun serverTick() {
-        val liquidVersions = listOf(
-            fluidHandler.anode.inputLiquidTank.version,
-            fluidHandler.anode.outputLiquidTank.version,
-            fluidHandler.cathode.inputLiquidTank.version,
-            fluidHandler.cathode.outputLiquidTank.version
-        )
+        val liquidVersions = findLiquidVersions()
 
         val contentsChanged = inventoryHandler.wasChanged() || liquidVersions != lastLiquidVersions
 
@@ -1882,7 +1877,7 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
 
             if (contentsChanged) {
                 val container = buildRecipeContainer()
-                val stillMatches = recipe.matches(container, level!!)
+                val stillMatches = recipe.canContinue(container)
 
                 if (!stillMatches) {
                     val actualRecipe = searchForRecipe()
@@ -1934,9 +1929,11 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
 
             data.progress = (op.investedEnergy / energyCost).toFloat().coerceIn(0.0f, 1.0f)
 
-            if (op.investedEnergy >= energyCost) {
-                consumeInputs(recipe)
-                placeOutputs(recipe)
+            if (recipe.isContinuous) {
+                convertContinuously(op, energyCost)
+            } else if (op.investedEnergy >= energyCost) {
+                convertFluids(recipe, 1.0)
+                placeItems(recipe)
                 wearAnode()
                 operation = null
                 inventoryHandler.markChanged()
@@ -1956,6 +1953,7 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
 
         if (operation != null) {
             pTag.putDouble("investedEnergy", operation!!.investedEnergy)
+            pTag.putDouble("convertedShare", operation!!.convertedShare)
             pTag.putString("recipe", operation!!.recipe.recipeId.toString())
         }
     }
@@ -1970,6 +1968,7 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
             savedOperationData = OperationLoadingData(
                 ResourceLocation.parse(pTag.getString("recipe")),
                 pTag.getDouble("investedEnergy"),
+                pTag.getDouble("convertedShare"),
             )
         }
     }
@@ -1981,7 +1980,11 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
             val optional = pLevel.recipeManager.byKey(savedOperationData!!.operationId)
 
             if (optional.isPresent && optional.get() is AqueousElectrolysisRecipe) {
-                operation = Operation(optional.get() as AqueousElectrolysisRecipe, savedOperationData!!.investedEnergy)
+                operation = Operation(
+                    optional.get() as AqueousElectrolysisRecipe,
+                    savedOperationData!!.investedEnergy,
+                    savedOperationData!!.convertedShare
+                )
             }
 
             savedOperationData = null

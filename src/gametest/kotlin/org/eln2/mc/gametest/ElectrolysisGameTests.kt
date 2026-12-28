@@ -108,6 +108,41 @@ object ElectrolysisGameTests {
 
     @GameTest(template = ARENA, timeoutTicks = 300)
     @JvmStatic
+    fun brineIsSplitEveryTickUntilItIsGone(helper: GameTestHelper) {
+        val cell = helper.placeCell()
+        val lye = Eln2ForgeFluids.SODIUM_HYDROXIDE_SOLUTION.get()
+        val brineTank = cell.fluidHandler.anode.inputLiquidTank
+        val lyeTank = cell.fluidHandler.cathode.outputLiquidTank
+        var previousLye = 0.0
+
+        helper.startSplitting(cell, Eln2ForgeFluids.BRINE.get())
+        brineTank.drainFractional(97.5, IFluidHandler.FluidAction.EXECUTE)
+
+        helper.startSequence()
+            .thenIdle(20)
+            .thenExecute { previousLye = lyeTank.amountOf(lye) }
+            .thenIdle(1)
+            .thenExecuteFor(20) {
+                val made = lyeTank.amountOf(lye) - previousLye
+
+                checkThat(made > 0.0 && made < 0.1) {
+                    "The cell made $made mB of lye in one tick at ${cell.cell.lastPower} W, " +
+                        "${brineTank.amount} mB of brine are left"
+                }
+
+                previousLye += made
+            }
+            .thenWaitUntil { checkThat(brineTank.fluids.isEmpty()) { "${brineTank.amount} mB of brine are left" } }
+            .thenIdle(5)
+            .thenExecute {
+                checkClose(2.5, lyeTank.amountOf(lye), 1e-6, "Lye")
+                checkClose(0.0, cell.cell.lastPower, 1e-6, "Power without brine")
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 300)
+    @JvmStatic
     fun ptfeSeparatorTakesMorePower(helper: GameTestHelper) {
         val cell = helper.placeCell()
         val inventory = cell.inventoryHandlerLazy.resolve().get() as ItemStackHandler
