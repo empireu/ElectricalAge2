@@ -9,6 +9,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
 import net.minecraftforge.registries.ForgeRegistries
+import org.ageseries.libage.data.*
+import org.ageseries.libage.sim.ThermalMass
 import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.core.LogEvent
 import org.apache.logging.log4j.core.Logger
@@ -18,8 +20,14 @@ import org.eln2.mc.LOG
 import org.eln2.mc.MODID
 import org.eln2.mc.common.blocks.foundation.CellBlock
 import org.eln2.mc.common.blocks.foundation.CellBlockEntity
+import org.eln2.mc.common.cells.foundation.Cell
 import org.eln2.mc.common.cells.foundation.CellGraph
 import org.eln2.mc.common.cells.foundation.addPre
+import org.eln2.mc.common.content.modules.Eln2Chemistry
+import org.eln2.mc.common.content.modules.Eln2Processing
+import org.eln2.mc.common.content.processing.HotGasPortBlockEntity
+import org.eln2.mc.common.content.processing.SteamCrackerBlockEntity
+import org.eln2.mc.common.content.processing.StirredReactorBlockEntity
 import org.eln2.mc.mathematics.FacingDirection
 import java.util.UUID
 import java.util.concurrent.ConcurrentLinkedQueue
@@ -226,6 +234,56 @@ object CellLifecycleGameTests {
 
                 checkThat(oldSolvers.sumOf { capture.countReportsOf(it) } == 0) {
                     "The frame stepped solvers that were already destroyed"
+                }
+            }
+            .thenSucceed()
+    }
+
+    private class HeatedCell(
+        val blockEntity: CellBlockEntity<*>,
+        val cell: Cell,
+        val body: ThermalMass,
+        val setPower: (Quantity<Power>) -> Unit
+    )
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun reactionsStopHeatingWhenTheirChunkUnloads(helper: GameTestHelper) {
+        val reactor = helper.placeCellBlock(
+            arenaPosition(4, 4), Eln2Processing.STIRRED_REACTOR_BLOCK.block.get()
+        ) as StirredReactorBlockEntity
+
+        val cracker = helper.placeCellBlock(
+            arenaPosition(4, 10), Eln2Processing.STEAM_CRACKER_BLOCK.get()
+        ) as SteamCrackerBlockEntity
+
+        val port = helper.placeCellBlock(
+            arenaPosition(10, 4), Eln2Chemistry.HOT_GAS_PORT_BLOCK.get()
+        ) as HotGasPortBlockEntity
+
+        val machines = listOf(
+            HeatedCell(reactor, reactor.cell, reactor.cell.thermal.thermalBody) { reactor.cell.reactionPower = it },
+            HeatedCell(cracker, cracker.cell, cracker.cell.thermal.thermalBody) { cracker.cell.reactionPower = it },
+            HeatedCell(port, port.cell, port.cell.thermal.thermalBody) { port.cell.gasPower = it }
+        )
+
+        val initialTemperatures = machines.map { !it.body.temperature }
+
+        machines.forEach {
+            it.setPower(Quantity(50.0, KILO * WATT))
+            it.blockEntity.onChunkUnloaded()
+        }
+
+        helper.startSequence()
+            .thenIdle(20)
+            .thenExecute {
+                machines.zip(initialTemperatures).forEach { (machine, initialTemperature) ->
+                    checkClose(
+                        initialTemperature, !machine.body.temperature, 1.0,
+                        "Temperature of ${machine.blockEntity.blockState.block}"
+                    )
+
+                    machine.cell.container = machine.blockEntity
                 }
             }
             .thenSucceed()

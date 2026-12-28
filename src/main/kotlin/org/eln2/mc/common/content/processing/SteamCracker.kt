@@ -121,6 +121,12 @@ class SteamCrackerCell(
     }
 
     @OnServerThread
+    override fun onContainerUnloading() {
+        super.onContainerUnloading()
+        reactionPower = Quantity(0.0)
+    }
+
+    @OnServerThread
     private fun serverEnd(dt: Double, phase: ServerPhase) {
         (container as? SteamCrackerBlockEntity)?.update(dt)
     }

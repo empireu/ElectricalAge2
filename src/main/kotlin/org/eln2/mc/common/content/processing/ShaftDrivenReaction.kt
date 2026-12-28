@@ -189,6 +189,12 @@ class ShaftDrivenReactionCell(
     }
 
     @OnServerThread
+    override fun onContainerUnloading() {
+        super.onContainerUnloading()
+        reactionPower = Quantity(0.0)
+    }
+
+    @OnServerThread
     private fun serverEnd(dt: Double, phase: ServerPhase) {
         (container as? ShaftDrivenReactionBlockEntity)?.update(dt)
     }

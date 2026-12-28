@@ -90,6 +90,12 @@ class HotGasPortCell(
         thermal.thermalBody.energy = Quantity(!thermal.thermalBody.energy + !power * dt)
         setChanged()
     }
+
+    @OnServerThread
+    override fun onContainerUnloading() {
+        super.onContainerUnloading()
+        gasPower = Quantity(0.0)
+    }
 }
 
 class HotGasPortBlock : MultiblockDelegateUprightHorizontalDirectionCellBlock<HotGasPortCell>() {
@@ -350,7 +356,11 @@ class PrimitiveBirkelandEydeBlockEntityVisual(
 
     init {
         createInstance(FlwModels.PRIMITIVE_BIRKELAND_EYDE_BASE).toMachineFrame().setChanged()
-        createInstance(FlwModels.PRIMITIVE_BIRKELAND_EYDE_CHAMBER).toMachineFrame().translate(0.0, 1.0, 0.0).setChanged()
+        createInstance(FlwModels.PRIMITIVE_BIRKELAND_EYDE_CHAMBER)
+            .toMachineFrame()
+            .translate(0.0, 1.0, 0.0)
+            .setChanged()
+
         glass.toMachineFrame().translate(0.0, 1.0, 0.0).setChanged()
         tubes.toMachineFrame()
         pose()
@@ -422,7 +432,11 @@ class MagneticBirkelandEydeBlockEntityVisual(
         val brightness = (255.0 * (1.0 - DISC_FLICKER * Random.nextDouble())).toInt()
 
         disc.toMachineFrame()
-            .translate(0.5, MagneticBirkelandEydeBlockEntity.DISC_HEIGHT, 0.5 - MagneticBirkelandEydeBlockEntity.DISC_DISTANCE)
+            .translate(
+                0.5,
+                MagneticBirkelandEydeBlockEntity.DISC_HEIGHT,
+                0.5 - MagneticBirkelandEydeBlockEntity.DISC_DISTANCE
+            )
             .rotate(Quaternionf().rotationZ((Random.nextDouble() * 2.0 * PI).toFloat()))
             .scale(size, size, 1.0f)
             .translate(-0.5, -0.5, -0.5)
