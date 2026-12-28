@@ -314,6 +314,237 @@
           ]
         }
       ]
+    },
+    {
+      "id": "nickel_and_platinum",
+      "title": "Nickel and Platinum",
+      "summary": "One ore gives nickel, cobalt, platinum, ruthenium and iridium, one after another.",
+      "icon": "platinum_ingot",
+      "items": [
+        "pentlandite_dust",
+        "crude_nickel_oxide",
+        "crude_nickel",
+        "nickel_carbonyl_bucket",
+        "nickel_ingot",
+        "nickel_residue",
+        "cobalt_sulfate_solution_bucket",
+        "cobalt_sulfate_solution_bottle",
+        "cobalt_ingot",
+        "precious_metal_concentrate",
+        "aqua_regia_bucket",
+        "aqua_regia_bottle",
+        "chloroplatinic_acid_bucket",
+        "chloroplatinic_acid_bottle",
+        "ammonium_chloroplatinate",
+        "platinum_sponge",
+        "platinum_ingot",
+        "platinum_wire",
+        "platinum_gauze",
+        "ruthenium_iridium_residue",
+        "ruthenium_iridium_chloride",
+        "raw_metal_oxide_electrode",
+        "metal_oxide_electrode"
+      ],
+      "keywords": [
+        "nickel",
+        "pentlandite",
+        "mond",
+        "carbonyl",
+        "cobalt",
+        "platinum",
+        "ruthenium",
+        "iridium",
+        "aqua",
+        "regia",
+        "gauze",
+        "mmo",
+        "electrode",
+        "anode",
+        "catalyst",
+        "precious"
+      ],
+      "blocks": [
+        {
+          "type": "subheading",
+          "text": "Nickel"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Crush pentlandite and roast the dust in a [Rotary Kiln](rotary_kiln). This also gives sulfur dioxide for acid.",
+            "Heat the oxide in hydrogen in a [Controlled Atmosphere Furnace](controlled_atmosphere_furnace). This gives **crude nickel**.",
+            "Heat the crude nickel in carbon monoxide, but only to about {60 C}. The nickel becomes a gas, **nickel carbonyl**. A dark residue stays behind.",
+            "Heat the gas alone to about {230 C}. It gives pure **nickel**, and all of the carbon monoxide comes back."
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "Go around in a circle",
+          "text": "Lead the carbon monoxide back into the first furnace. You only need to buy it once."
+        },
+        {
+          "type": "chain",
+          "item": "nickel_ingot"
+        },
+        {
+          "type": "subheading",
+          "text": "Cobalt"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Stir the residue with dilute sulfuric acid in a [Stirred Reactor](stirred_reactor). The cobalt dissolves, and a **precious metal concentrate** is left.",
+            "Lead the cobalt sulfate solution into an [Electrolysis](electrolysis) device without a separator. Cobalt grows on the cathode, and the acid comes back."
+          ]
+        },
+        {
+          "type": "chain",
+          "item": "cobalt_ingot"
+        },
+        {
+          "type": "subheading",
+          "text": "Platinum"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Mix one part of nitric acid with three parts of hydrochloric acid in a [Stirred Reactor](stirred_reactor). This is **aqua regia**.",
+            "Dissolve the concentrate in it. This gives **chloroplatinic acid**. Ruthenium and iridium don't dissolve.",
+            "Add ammonia. A yellow salt falls out.",
+            "Heat the salt in a furnace, and melt the sponge in an [Arc Furnace](arc_furnace)."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Draw **platinum wire** in an [Extruder](ore_and_shaping) and weave it into **platinum gauze**. In a [Catalytic Reactor](catalytic_reactor) it turns ammonia into nitrogen dioxide, for nitric acid."
+        },
+        {
+          "type": "chain",
+          "item": "platinum_ingot"
+        },
+        {
+          "type": "subheading",
+          "text": "Metal oxide electrodes"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Heat the ruthenium and iridium residue with rock salt dust in chlorine. This gives a chloride.",
+            "Paint two titanium plates with it.",
+            "Bake the electrode in a furnace."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "As the anode of an [Electrolysis](electrolysis) device it never wears away, and saves a quarter of the energy."
+        },
+        {
+          "type": "chain",
+          "item": "ruthenium_iridium_chloride"
+        },
+        {
+          "type": "related",
+          "pages": [
+            "electrolysis",
+            "catalytic_reactor",
+            "vacuum_arc_furnace",
+            "superalloys_and_carbide"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "superalloys_and_carbide",
+      "title": "Superalloys and Carbide",
+      "summary": "Alloys for extreme heat, and tools for the hardest work.",
+      "icon": "superalloy_ingot",
+      "items": [
+        "chromium_ingot",
+        "nichrome_ingot",
+        "nichrome_wire",
+        "nichrome_heating_element",
+        "crude_superalloy_ingot",
+        "superalloy_ingot",
+        "carbide_blend",
+        "cemented_carbide",
+        "cemented_carbide_cutting_tool"
+      ],
+      "keywords": [
+        "superalloy",
+        "chromium",
+        "nichrome",
+        "heating",
+        "element",
+        "cobalt",
+        "carbide",
+        "cemented",
+        "tungsten",
+        "tool",
+        "lathe",
+        "alloy"
+      ],
+      "blocks": [
+        {
+          "type": "subheading",
+          "text": "Chromium"
+        },
+        {
+          "type": "paragraph",
+          "text": "Melt **chromium oxide** with aluminium in an [Arc Furnace](arc_furnace). The aluminium takes the oxygen away. The oxide comes from chromite, in two steps in the [Rotary Kiln](rotary_kiln)."
+        },
+        {
+          "type": "subheading",
+          "text": "Nichrome"
+        },
+        {
+          "type": "paragraph",
+          "text": "Four parts of nickel and one part of chromium make **nichrome**. It keeps its resistance when it gets hot. A nichrome heating element runs directly at `240 V` in a [Hydrogen Reduction Furnace](vacuum_and_filaments), and doesn't burn out."
+        },
+        {
+          "type": "subheading",
+          "text": "Superalloy"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Melt five nickel, two chromium, one cobalt and one aluminium ingot in an [Arc Furnace](arc_furnace).",
+            "Remelt the crude alloy in a [Vacuum Arc Furnace](vacuum_arc_furnace). This removes the gas and the slag in it."
+          ]
+        },
+        {
+          "type": "chain",
+          "item": "superalloy_ingot"
+        },
+        {
+          "type": "subheading",
+          "text": "Cemented carbide"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Mix seven parts of tungsten carbide with one cobalt ingot.",
+            "Press the blend in a [Hot Press](ceramics). The cobalt melts and binds the hard grains."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "A lathe tool of cemented carbide is twice as fast as one of plain tungsten carbide."
+        },
+        {
+          "type": "chain",
+          "item": "cemented_carbide"
+        },
+        {
+          "type": "related",
+          "pages": [
+            "nickel_and_platinum",
+            "arc_furnace",
+            "vacuum_arc_furnace",
+            "lathe"
+          ]
+        }
+      ]
     }
   ]
 }

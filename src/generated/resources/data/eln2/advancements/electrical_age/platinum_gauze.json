@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/platinum",
+  "criteria": {
+    "has_platinum_gauze": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:platinum_gauze"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.platinum_gauze.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:platinum_gauze"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.platinum_gauze.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_platinum_gauze"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

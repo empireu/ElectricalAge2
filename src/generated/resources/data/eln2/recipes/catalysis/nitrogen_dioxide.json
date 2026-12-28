@@ -1,0 +1,31 @@
+{
+  "type": "eln2:catalysis",
+  "catalyst": {
+    "item": "eln2:platinum_gauze"
+  },
+  "catalystUsedUp": false,
+  "duration": 2.0,
+  "inputFluids": [
+    {
+      "amount": 1000,
+      "fluid": "eln2:ammonia"
+    },
+    {
+      "amount": 1750,
+      "fluid": "eln2:oxygen"
+    }
+  ],
+  "maxTemperature": 1200.0,
+  "minTemperature": 1050.0,
+  "outputFluids": [
+    {
+      "amount": 1000,
+      "fluid": "eln2:nitrogen_dioxide"
+    },
+    {
+      "amount": 1500,
+      "fluid": "eln2:steam"
+    }
+  ],
+  "releasedHeat": 0.0
+}

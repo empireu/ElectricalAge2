@@ -496,6 +496,110 @@ def titanium_sponge():
     return pixels(SPONGE, k="26262a", o="3a3a40", D="5e5d64", M="84838b", L="a8a7ae", H="d2d1d8")
 
 
+@part_icon("platinum_sponge")
+def platinum_sponge():
+    return pixels(SPONGE, k="34363a", o="6c6f74", D="9a9ea2", M="bcc0c2", L="dadddd", H="f8faf8")
+
+
+@part_icon("platinum_gauze")
+def platinum_gauze():
+    return pixels([
+        "................",
+        ".kkkkkkkkkkkkkk.",
+        ".kHHHHHHHHHHHMk.",
+        ".kHkLkLkLkLkMDk.",
+        ".kHLHLHLHLHLMDk.",
+        ".kHkLkLkLkLkMDk.",
+        ".kHLHLHLHLHLMDk.",
+        ".kHkLkLkLkLkMDk.",
+        ".kHLHLHLHLHLMDk.",
+        ".kHkLkLkLkLkMDk.",
+        ".kHLHLHLHLHLMDk.",
+        ".kHkLkLkLkLkMDk.",
+        ".kHMMMMMMMMMMDk.",
+        ".kMDDDDDDDDDDDk.",
+        ".kkkkkkkkkkkkkk.",
+        "................",
+    ], k="3c4046", D="8b9094", M="b4b9bb", L="dde0df", H="fbfcfa")
+
+
+@part_icon("cemented_carbide")
+def cemented_carbide():
+    return pixels([
+        "................",
+        ".......kk.......",
+        "......kHLk......",
+        "......kHLk......",
+        ".....kHLLMk.....",
+        ".....kHLLMk.....",
+        "....kHLLLMMk....",
+        "....kHLkkMMk....",
+        "...kHLkBBkMMk...",
+        "...kHLkBBkMMk...",
+        "..kHLLLkkMMMDk..",
+        ".kHLLLMMMMMMDDk.",
+        ".kkkkkkkkkkkkkk.",
+        ".kDDDDDDDDDDDDk.",
+        "..kkkkkkkkkkkk..",
+        "................",
+    ], k="14161c", D="363c4c", M="59627a", L="7f8aa6", H="c4cde2", B="0a0b0f")
+
+
+@part_icon("cemented_carbide_cutting_tool")
+def cemented_carbide_cutting_tool():
+    return pixels([
+        "...........kkkk.",
+        "..........kWXXYk",
+        ".........kkXXYYk",
+        "........kHLkYYk.",
+        ".......kHLLMkk..",
+        "......kHLLMDk...",
+        ".....kkLLMDk....",
+        "....oakkMDk.....",
+        "...oabckkk......",
+        "..oabco.........",
+        ".oabco..........",
+        "oabco...........",
+        "obco............",
+        "ooo.............",
+        "................",
+        "................",
+    ], **STEEL_PIXELS, a="dcb27b", b="9a6a3d", c="754b29", o="2a180b", W="d6def2", X="7482a6", Y="3f496a")
+
+
+@part_icon("raw_metal_oxide_electrode")
+def raw_metal_oxide_electrode():
+    return diagonal(
+        (-12, 6, 4, ("c0705a", "96492f", "74331f", "562315")), (7, 13, 1, ("cfccd4", "a6a3ac", "7c7a84")),
+        outline="1e1210"
+    )
+
+
+@part_icon("metal_oxide_electrode")
+def metal_oxide_electrode():
+    return diagonal(
+        (
+            -12, 6, 4, ("6a6486", "443f5c", "2e2a42", "1c1a2a"),
+            lambda along, across: ("b4b1bc", "9b98a4", "827f8c", "6a6774") if (along + across) % 3 == 0 else None
+        ),
+        (7, 13, 1, ("cfccd4", "a6a3ac", "7c7a84")),
+        outline="0e0d14"
+    )
+
+
+@part_icon("nichrome_heating_element")
+def nichrome_heating_element():
+    return diagonal(
+        (
+            -8, 8, 3, ("f4f6fb", "d4dae6", "a8b0c0"),
+            lambda along, across: ("e0b48a", "b98458", "8a5c38") if (along + 8) % 2 == 0 else None
+        ),
+        (-13, -8, 4, ("d9dee4", "a5acb5", "7a818b", "565c66")),
+        (8, 13, 4, ("d9dee4", "a5acb5", "7a818b", "565c66")),
+        outline="23262d"
+    )
+
+
 @part_icon("silicon_carbide")
 def silicon_carbide():
     return pixels([

@@ -1,0 +1,22 @@
+{
+  "type": "eln2:calcining",
+  "duration": 20.0,
+  "inputCount": 4,
+  "inputFluids": [],
+  "inputItem": {
+    "item": "eln2:pentlandite_dust"
+  },
+  "maxTemperature": 1200.0,
+  "minTemperature": 1000.0,
+  "outputFluids": [
+    {
+      "amount": 1000,
+      "fluid": "eln2:sulfur_dioxide"
+    }
+  ],
+  "outputItem": {
+    "count": 4,
+    "item": "eln2:crude_nickel_oxide"
+  },
+  "releasedHeat": 0.0
+}

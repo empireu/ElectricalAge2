@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_ammonium_chloroplatinate": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:ammonium_chloroplatinate"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "eln2:smelting/platinum_sponge"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_ammonium_chloroplatinate",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "eln2:smelting/platinum_sponge"
+    ]
+  },
+  "sends_telemetry_event": false
+}

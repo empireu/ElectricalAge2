@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "eln2:vacuum_arc_remelting/superalloy_ingot"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_vacuum_arc_furnace": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:vacuum_arc_furnace"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_vacuum_arc_furnace",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "eln2:vacuum_arc_remelting/superalloy_ingot"
+    ]
+  },
+  "sends_telemetry_event": true
+}

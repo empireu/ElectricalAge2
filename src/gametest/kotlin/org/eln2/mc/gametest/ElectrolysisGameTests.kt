@@ -19,6 +19,7 @@ import org.eln2.mc.common.content.modules.Eln2Ingredients
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.processing.ElectrolysisMainBlockEntity
 import org.eln2.mc.common.content.processing.ElectrolysisMainBlockEntity.ElectrolysisInventoryHandler.Companion.ANODE_OUTPUT_SLOT
+import org.eln2.mc.common.content.processing.ElectrolysisMainBlockEntity.ElectrolysisInventoryHandler.Companion.CATHODE_OUTPUT_SLOT
 import org.eln2.mc.common.content.processing.ElectrolysisProxyBlockEntity
 import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
 import org.eln2.mc.common.fluids.foundation.MultipleFractionalFluidTank
@@ -143,6 +144,103 @@ object ElectrolysisGameTests {
         cell.fluidHandler.cathode.inputLiquidTank.fillFractional(
             FractionalFluidStack(Fluids.WATER, 100.0), IFluidHandler.FluidAction.EXECUTE
         )
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 300)
+    @JvmStatic
+    fun graphiteAnodeWearsAwayAndIsReplacedFromBelow(helper: GameTestHelper) {
+        val cell = helper.placeCell()
+        val inventory = cell.inventoryHandlerLazy.resolve().get() as ItemStackHandler
+        val electrode = ItemStack(Eln2Processing.GRAPHITE_ELECTRODE.get())
+
+        helper.startSplitting(cell, Fluids.WATER)
+        inventory.setStackInSlot(0, electrode.copy().also { it.damageValue = it.maxDamage - 2 })
+
+        val anodePort = listOf(POSITION.west(), POSITION.east())
+            .map { helper.getBlockEntity(it) as ElectrolysisProxyBlockEntity }
+            .single { it.isLeftDelegate() }
+
+        helper.startSequence()
+            .thenExecuteAfter(140) {
+                checkThat(inventory.getStackInSlot(0).isEmpty) {
+                    "The anode is still there, with ${inventory.getStackInSlot(0).damageValue} operations"
+                }
+
+                checkThat(inventory.getStackInSlot(1).damageValue == 0) { "The cathode wears away" }
+                checkClose(0.0, cell.cell.lastPower, 1e-6, "Power without an anode")
+
+                val port = anodePort.getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.DOWN).resolve().get()
+
+                checkThat((0 until port.slots).any { port.insertItem(it, electrode.copy(), false).isEmpty }) {
+                    "The port below does not take an electrode"
+                }
+
+                checkThat((0 until port.slots).all { port.extractItem(it, 1, true).isEmpty }) {
+                    "The port below gives the electrode back"
+                }
+            }
+            .thenExecuteAfter(20) {
+                checkThat(cell.cell.lastPower > 1000.0) { "The device takes ${cell.cell.lastPower} W with a new anode" }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 300)
+    @JvmStatic
+    fun metalOxideAnodeLastsAndSavesEnergy(helper: GameTestHelper) {
+        val cell = helper.placeCell()
+        val inventory = cell.inventoryHandlerLazy.resolve().get() as ItemStackHandler
+
+        helper.startSplitting(cell, Fluids.WATER)
+        inventory.setStackInSlot(0, ItemStack(Eln2Processing.METAL_OXIDE_ELECTRODE.get()))
+
+        helper.startSequence()
+            .thenExecuteAfter(SPLITTING_TICKS) {
+                val hydrogen = cell.fluidHandler.cathode.outputGasTank.amountOf(Eln2ForgeFluids.HYDROGEN.get())
+                val energy = cell.cell.lastPower * SPLITTING_TICKS / 20.0
+
+                checkThat(!inventory.getStackInSlot(0).isDamaged) { "The metal oxide anode wears away" }
+
+                // An operation gives 200 mB and takes 10 kJ with a graphite anode.
+                checkThat(hydrogen in 0.8 * energy / 7500.0 * 200.0..energy / 7500.0 * 200.0) {
+                    "The device made $hydrogen mB of hydrogen out of $energy J"
+                }
+
+                checkThat(hydrogen > energy / 10000.0 * 200.0) { "The device does not save energy" }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 400)
+    @JvmStatic
+    fun cobaltGrowsOnTheCathode(helper: GameTestHelper) {
+        val cell = helper.placeCell()
+        val inventory = cell.inventoryHandlerLazy.resolve().get()
+        val electrode = ItemStack(Eln2Processing.GRAPHITE_ELECTRODE.get())
+
+        inventory.insertItem(0, electrode.copy(), false)
+        inventory.insertItem(1, electrode.copy(), false)
+
+        cell.fluidHandler.anode.inputLiquidTank.fillFractional(
+            FractionalFluidStack(Eln2ForgeFluids.COBALT_SULFATE_SOLUTION.get(), 40.0), IFluidHandler.FluidAction.EXECUTE
+        )
+
+        helper.startSequence()
+            .thenExecuteAfter(280) {
+                val cobalt = inventory.getStackInSlot(CATHODE_OUTPUT_SLOT)
+
+                checkThat(cobalt.`is`(Eln2Ingredients.COBALT_INGOT.get()) && cobalt.count == 1) {
+                    "There is $cobalt at the cathode, the device takes ${cell.cell.lastPower} W"
+                }
+
+                checkClose(
+                    20.0,
+                    cell.fluidHandler.anode.outputLiquidTank.amountOf(Eln2ForgeFluids.DILUTE_SULFURIC_ACID.get()),
+                    1e-6,
+                    "Acid that comes back"
+                )
+            }
+            .thenSucceed()
     }
 
     @GameTest(template = ARENA, timeoutTicks = 600)

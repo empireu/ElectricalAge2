@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "eln2:ruthenium_iridium_chloride"
+    },
+    "P": {
+      "tag": "forge:plates/titanium"
+    }
+  },
+  "pattern": [
+    "C",
+    "P",
+    "P"
+  ],
+  "result": {
+    "item": "eln2:raw_metal_oxide_electrode"
+  },
+  "show_notification": true
+}

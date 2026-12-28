@@ -1,0 +1,32 @@
+{
+  "type": "eln2:arc_smelting",
+  "duration": 300,
+  "inputItems": [
+    {
+      "options": [
+        {
+          "ingredient": {
+            "tag": "forge:ingots/nickel"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 4
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "tag": "forge:ingots/chromium"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 1
+    }
+  ],
+  "result": {
+    "count": 5,
+    "item": "eln2:nichrome_ingot"
+  }
+}

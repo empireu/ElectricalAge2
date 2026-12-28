@@ -2190,6 +2190,65 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_iron_wire", has(Eln2Ingredients.IRON_WIRE.get()))
             .save(pWriter, resource("crafting/low_voltage_iron_heating_element"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2HeatingElements.NICHROME_HEATING_ELEMENT.get())
+            .pattern("WWW")
+            .pattern("WAW")
+            .pattern("WWW")
+            .define('W', Eln2Ingredients.NICHROME_WIRE.get())
+            .define('A', Eln2Ingredients.ALUMINA.get())
+            .unlockedBy("has_nichrome_wire", has(Eln2Ingredients.NICHROME_WIRE.get()))
+            .save(pWriter, resource("crafting/nichrome_heating_element"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.PLATINUM_GAUZE.get())
+            .pattern("WW")
+            .pattern("WW")
+            .define('W', Eln2Ingredients.PLATINUM_WIRE.get())
+            .unlockedBy("has_platinum_wire", has(Eln2Ingredients.PLATINUM_WIRE.get()))
+            .save(pWriter, resource("crafting/platinum_gauze"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.RAW_METAL_OXIDE_ELECTRODE.get())
+            .pattern("C")
+            .pattern("P")
+            .pattern("P")
+            .define('C', Eln2Ingredients.RUTHENIUM_IRIDIUM_CHLORIDE.get())
+            .define('P', taggedIngredient(Eln2Ingredients.TITANIUM_PLATE.get()))
+            .unlockedBy("has_ruthenium_iridium_chloride", has(Eln2Ingredients.RUTHENIUM_IRIDIUM_CHLORIDE.get()))
+            .save(pWriter, resource("crafting/raw_metal_oxide_electrode"))
+
+        SimpleCookingRecipeBuilder.smelting(
+            Ingredient.of(Eln2Ingredients.RAW_METAL_OXIDE_ELECTRODE.get()),
+            RecipeCategory.MISC,
+            Eln2Processing.METAL_OXIDE_ELECTRODE.get(),
+            0.5f,
+            200
+        )
+            .unlockedBy("has_raw_metal_oxide_electrode", has(Eln2Ingredients.RAW_METAL_OXIDE_ELECTRODE.get()))
+            .save(pWriter, resource("smelting/metal_oxide_electrode"))
+
+        SimpleCookingRecipeBuilder.smelting(
+            Ingredient.of(Eln2Ingredients.AMMONIUM_CHLOROPLATINATE.get()),
+            RecipeCategory.MISC,
+            Eln2Ingredients.PLATINUM_SPONGE.get(),
+            0.5f,
+            200
+        )
+            .unlockedBy("has_ammonium_chloroplatinate", has(Eln2Ingredients.AMMONIUM_CHLOROPLATINATE.get()))
+            .save(pWriter, resource("smelting/platinum_sponge"))
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Eln2Ingredients.CARBIDE_BLEND.get(), 8)
+            .requires(Eln2Ingredients.TUNGSTEN_CARBIDE.get(), 7)
+            .requires(Ingredient.of(Eln2ConventionTags.INGOT_COBALT))
+            .unlockedBy("has_cobalt_ingot", has(Eln2Ingredients.COBALT_INGOT.get()))
+            .save(pWriter, resource("crafting/carbide_blend"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, Eln2Processing.CEMENTED_CARBIDE_CUTTING_TOOL.get())
+            .pattern("T")
+            .pattern("S")
+            .define('T', Eln2Ingredients.CEMENTED_CARBIDE.get())
+            .define('S', Eln2Processing.STEEL_CUTTING_TOOL.get())
+            .unlockedBy("has_cemented_carbide", has(Eln2Ingredients.CEMENTED_CARBIDE.get()))
+            .save(pWriter, resource("crafting/cemented_carbide_cutting_tool"))
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.HYDROGEN_REDUCTION_FURNACE_BLOCK.item.get())
             .pattern("AAA")
             .pattern("WBW")
@@ -2612,6 +2671,32 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withOutput(ItemStack(Eln2Ingredients.DOPED_WAFER.get()))
             .save(pWriter, resource("gas_treating/doped_wafer"))
 
+        gasTreating(600.0, 750.0, 15.0)
+            .withInput(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 2000))
+            .withInput(Ingredient.of(Eln2Ingredients.CRUDE_NICKEL_OXIDE.get()), 4)
+            .withOutput(ItemStack(Eln2Ingredients.CRUDE_NICKEL.get(), 4))
+            .save(pWriter, resource("gas_treating/crude_nickel"))
+
+        gasTreating(320.0, 350.0, 15.0)
+            .withInput(FluidStack(Eln2ForgeFluids.CARBON_MONOXIDE.get(), 4000))
+            .withInput(Ingredient.of(Eln2Ingredients.CRUDE_NICKEL.get()), 4)
+            .withOutput(FluidStack(Eln2ForgeFluids.NICKEL_CARBONYL.get(), 1000))
+            .withOutput(ItemStack(Eln2Ingredients.NICKEL_RESIDUE.get()))
+            .save(pWriter, resource("gas_treating/nickel_carbonyl"))
+
+        gasTreating(470.0, 530.0, 15.0)
+            .withInput(FluidStack(Eln2ForgeFluids.NICKEL_CARBONYL.get(), 1000))
+            .withOutput(FluidStack(Eln2ForgeFluids.CARBON_MONOXIDE.get(), 4000))
+            .withOutput(ItemStack(Eln2Ingredients.NICKEL_INGOT.get(), 4))
+            .save(pWriter, resource("gas_treating/nickel_ingot"))
+
+        gasTreating(850.0, 950.0, 20.0)
+            .withInput(FluidStack(Eln2ForgeFluids.CHLORINE.get(), 1000))
+            .withInput(Ingredient.of(Eln2Ingredients.RUTHENIUM_IRIDIUM_RESIDUE.get()), 1)
+            .withAdditive(Ingredient.of(Eln2Ingredients.ROCK_SALT_DUST.get()), 2)
+            .withOutput(ItemStack(Eln2Ingredients.RUTHENIUM_IRIDIUM_CHLORIDE.get()))
+            .save(pWriter, resource("gas_treating/ruthenium_iridium_chloride"))
+
         gasTreating(1100.0, 1250.0, 20.0)
             .withInput(FluidStack(Eln2ForgeFluids.CHLORINE.get(), 2000))
             .withInput(Ingredient.of(Eln2Ingredients.RUTILE_DUST.get()), 1)
@@ -2665,6 +2750,32 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withInput(Ingredient.of(Eln2Ingredients.PATTERNED_WAFER.get()), 4)
             .withOutput(ItemStack(Eln2Ingredients.ETCHED_WAFER.get(), 4))
             .save(pWriter, resource("reacting/etched_wafer"))
+
+        reacting(330.0, 380.0, 10.0, 10.0)
+            .withInput(FluidStack(Eln2ForgeFluids.DILUTE_SULFURIC_ACID.get(), 80))
+            .withInput(Ingredient.of(Eln2Ingredients.NICKEL_RESIDUE.get()), 4)
+            .withOutput(FluidStack(Eln2ForgeFluids.COBALT_SULFATE_SOLUTION.get(), 80))
+            .withOutput(ItemStack(Eln2Ingredients.PRECIOUS_METAL_CONCENTRATE.get()))
+            .save(pWriter, resource("reacting/cobalt_sulfate_solution"))
+
+        reacting(275.0, 330.0, 2.0, 4.0)
+            .withInput(FluidStack(Eln2ForgeFluids.NITRIC_ACID.get(), 10))
+            .withInput(FluidStack(Eln2ForgeFluids.HYDROCHLORIC_ACID.get(), 30))
+            .withOutput(FluidStack(Eln2ForgeFluids.AQUA_REGIA.get(), 40))
+            .save(pWriter, resource("reacting/aqua_regia"))
+
+        reacting(340.0, 390.0, 10.0, 15.0)
+            .withInput(FluidStack(Eln2ForgeFluids.AQUA_REGIA.get(), 40))
+            .withInput(Ingredient.of(Eln2Ingredients.PRECIOUS_METAL_CONCENTRATE.get()), 1)
+            .withOutput(FluidStack(Eln2ForgeFluids.CHLOROPLATINIC_ACID.get(), 20))
+            .withOutput(ItemStack(Eln2Ingredients.RUTHENIUM_IRIDIUM_RESIDUE.get()))
+            .save(pWriter, resource("reacting/chloroplatinic_acid"))
+
+        reacting(280.0, 340.0, 5.0, 10.0)
+            .withInput(FluidStack(Eln2ForgeFluids.CHLOROPLATINIC_ACID.get(), 20))
+            .withInput(FluidStack(Eln2ForgeFluids.AMMONIA.get(), 500))
+            .withOutput(ItemStack(Eln2Ingredients.AMMONIUM_CHLOROPLATINATE.get()))
+            .save(pWriter, resource("reacting/ammonium_chloroplatinate"))
 
         reacting(400.0, 470.0, 2.0, 10.0)
             .withInput(FluidStack(Eln2ForgeFluids.SODIUM_HYDROXIDE_SOLUTION.get(), 10))
@@ -2782,6 +2893,12 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withOutput(ItemStack(Eln2Ingredients.GYPSUM.get(), 2))
             .save(pWriter, resource("calcining/hydrogen_fluoride"))
 
+        calcining(1000.0, 1200.0, 20.0)
+            .withInput(Ingredient.of(Eln2Ingredients.PENTLANDITE_DUST.get()), 4)
+            .withOutput(FluidStack(Eln2ForgeFluids.SULFUR_DIOXIDE.get(), 1000))
+            .withOutput(ItemStack(Eln2Ingredients.CRUDE_NICKEL_OXIDE.get(), 4))
+            .save(pWriter, resource("calcining/crude_nickel_oxide"))
+
         calcining(1150.0, 1350.0, 20.0)
             .withInput(Ingredient.of(Eln2Ingredients.ALUMINIUM_HYDROXIDE.get()), 4)
             .withOutput(ItemStack(Eln2Ingredients.ALUMINA.get(), 4))
@@ -2848,6 +2965,7 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
 
         hotPressing(Eln2Ingredients.BORON_CARBIDE.get(), 2, Eln2Ingredients.BORON_CARBIDE_PLATE.get(), 2250.0, 2450.0)
         hotPressing(Eln2Ingredients.ALUMINA.get(), 3, Eln2Ingredients.ALUMINA_PLATE.get(), 1850.0, 2050.0)
+        hotPressing(Eln2Ingredients.CARBIDE_BLEND.get(), 2, Eln2Ingredients.CEMENTED_CARBIDE.get(), 1650.0, 1800.0)
 
         ReactingRecipe.Builder(Eln2Metallurgy.VACUUM_ARC_REMELTING_RECIPE)
             .withConditions(absorbingHeat(1950.0, 2250.0, 4.0, 80.0))
@@ -2855,6 +2973,13 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withOutput(ItemStack(Eln2Ingredients.TITANIUM_INGOT.get(), 4))
             .unlockedBy("has_vacuum_arc_furnace", has(Eln2Metallurgy.VACUUM_ARC_FURNACE_BLOCK_ITEM.get()))
             .save(pWriter, resource("vacuum_arc_remelting/titanium_ingot"))
+
+        ReactingRecipe.Builder(Eln2Metallurgy.VACUUM_ARC_REMELTING_RECIPE)
+            .withConditions(absorbingHeat(1680.0, 1900.0, 4.0, 80.0))
+            .withInput(Ingredient.of(Eln2Ingredients.CRUDE_SUPERALLOY_INGOT.get()), 4)
+            .withOutput(ItemStack(Eln2Ingredients.SUPERALLOY_INGOT.get(), 4))
+            .unlockedBy("has_vacuum_arc_furnace", has(Eln2Metallurgy.VACUUM_ARC_FURNACE_BLOCK_ITEM.get()))
+            .save(pWriter, resource("vacuum_arc_remelting/superalloy_ingot"))
 
         hotPressing(
             Eln2Ingredients.SILICON_CARBIDE.get(), 4, Eln2Ingredients.SILICON_CARBIDE_PLATE.get(), 2100.0, 2300.0
@@ -2894,6 +3019,13 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withInput(FluidStack(Eln2ForgeFluids.STEAM.get(), 1000))
             .withOutput(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 1000))
             .save(pWriter, resource("catalysis/hydrogen"))
+
+        catalysis(1050.0, 1200.0, 2.0, Eln2Ingredients.PLATINUM_GAUZE.get())
+            .withInput(FluidStack(Eln2ForgeFluids.AMMONIA.get(), 1000))
+            .withInput(FluidStack(Eln2ForgeFluids.OXYGEN.get(), 1750))
+            .withOutput(FluidStack(Eln2ForgeFluids.NITROGEN_DIOXIDE.get(), 1000))
+            .withOutput(FluidStack(Eln2ForgeFluids.STEAM.get(), 1500))
+            .save(pWriter, resource("catalysis/nitrogen_dioxide"))
 
         catalysis(620.0, 700.0, 6.0, Items.CHARCOAL)
             .withInput(FluidStack(Eln2ForgeFluids.METHANE.get(), 1000))
@@ -3818,6 +3950,31 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
         )
 
         arcSmelting(
+            "platinum_ingot", 400, ItemStack(Eln2Ingredients.PLATINUM_INGOT.get()),
+            Ingredient.of(Eln2Ingredients.PLATINUM_SPONGE.get()) to 1
+        )
+
+        arcSmelting(
+            "chromium_ingot", 300, ItemStack(Eln2Ingredients.CHROMIUM_INGOT.get(), 2),
+            Ingredient.of(Eln2Ingredients.CHROMIUM_OXIDE.get()) to 2,
+            Ingredient.of(Eln2ConventionTags.INGOT_ALUMINIUM) to 2
+        )
+
+        arcSmelting(
+            "nichrome_ingot", 300, ItemStack(Eln2Ingredients.NICHROME_INGOT.get(), 5),
+            Ingredient.of(Eln2ConventionTags.INGOT_NICKEL) to 4,
+            Ingredient.of(Eln2ConventionTags.INGOT_CHROMIUM) to 1
+        )
+
+        arcSmelting(
+            "crude_superalloy_ingot", 400, ItemStack(Eln2Ingredients.CRUDE_SUPERALLOY_INGOT.get(), 8),
+            Ingredient.of(Eln2ConventionTags.INGOT_NICKEL) to 5,
+            Ingredient.of(Eln2ConventionTags.INGOT_CHROMIUM) to 2,
+            Ingredient.of(Eln2ConventionTags.INGOT_COBALT) to 1,
+            Ingredient.of(Eln2ConventionTags.INGOT_ALUMINIUM) to 1
+        )
+
+        arcSmelting(
             "bronze_ingot", 240, ItemStack(Eln2Ingredients.BRONZE_INGOT.get(), 8),
             Ingredient.of(Eln2ConventionTags.INGOT_COPPER) to 6,
             Ingredient.of(Eln2ConventionTags.INGOT_TIN) to 2
@@ -4135,7 +4292,20 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
         //#region Electrolysis
 
         NonSeparatedAqueousElectrolysisRecipe.Builder(Eln2Processing.ELECTROLYSIS_RECIPE).apply {
-            withAnodeElectrode(Eln2Processing.GRAPHITE_ELECTRODE.get())
+            withAnodeElectrode(Ingredient.of(Eln2ConventionTags.ELECTROLYSIS_ANODES))
+            withCathodeElectrode(Eln2Processing.GRAPHITE_ELECTRODE.get())
+            withInputFluid(FluidStack(Eln2ForgeFluids.COBALT_SULFATE_SOLUTION.get(), 20))
+            withOutputFluid(FluidStack(Eln2ForgeFluids.DILUTE_SULFURIC_ACID.get(), 20))
+            withOutputGas(FluidStack(Eln2ForgeFluids.OXYGEN.get(), 500))
+            withCathodeOutputItem(Eln2Ingredients.COBALT_INGOT.get())
+            withEnergyCost(60000.0)
+            withResistance(0.3)
+            unlockedBy("has_cobalt_sulfate_solution", has(Eln2ForgeFluids.COBALT_SULFATE_SOLUTION.bucket.get()))
+            save(pWriter, resource("electrolysis/cobalt_ingot"))
+        }
+
+        NonSeparatedAqueousElectrolysisRecipe.Builder(Eln2Processing.ELECTROLYSIS_RECIPE).apply {
+            withAnodeElectrode(Ingredient.of(Eln2ConventionTags.ELECTROLYSIS_ANODES))
             withCathodeElectrode(Eln2Processing.GRAPHITE_ELECTRODE.get())
             withInputFluid(FluidStack(Fluids.WATER, 1))
             withOutputGas(FluidStack(Eln2ForgeFluids.HHO_GAS.get(), 100))
@@ -4146,7 +4316,7 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
         }
 
         SeparatedAqueousElectrolysisRecipe.Builder(Eln2Processing.ELECTROLYSIS_RECIPE).apply {
-            withAnodeElectrode(Eln2Processing.GRAPHITE_ELECTRODE.get())
+            withAnodeElectrode(Ingredient.of(Eln2ConventionTags.ELECTROLYSIS_ANODES))
             withCathodeElectrode(Eln2Processing.GRAPHITE_ELECTRODE.get())
             withAnodeInputFluid(FluidStack(Fluids.WATER, 1))
             withCathodeInputFluid(FluidStack(Fluids.WATER, 1))
@@ -4161,7 +4331,7 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
         }
 
         SeparatedAqueousElectrolysisRecipe.Builder(Eln2Processing.ELECTROLYSIS_RECIPE).apply {
-            withAnodeElectrode(Eln2Processing.GRAPHITE_ELECTRODE.get())
+            withAnodeElectrode(Ingredient.of(Eln2ConventionTags.ELECTROLYSIS_ANODES))
             withCathodeElectrode(Eln2Processing.GRAPHITE_ELECTRODE.get())
             withAnodeInputFluid(FluidStack(Eln2ForgeFluids.SODIUM_TUNGSTATE_SOLUTION.get(), 1))
             withCathodeInputFluid(FluidStack(Fluids.WATER, 1))
@@ -4178,7 +4348,7 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
         }
 
         SeparatedAqueousElectrolysisRecipe.Builder(Eln2Processing.ELECTROLYSIS_RECIPE).apply {
-            withAnodeElectrode(Eln2Processing.GRAPHITE_ELECTRODE.get())
+            withAnodeElectrode(Ingredient.of(Eln2ConventionTags.ELECTROLYSIS_ANODES))
             withCathodeElectrode(Eln2Processing.GRAPHITE_ELECTRODE.get())
             withAnodeInputFluid(FluidStack(Eln2ForgeFluids.BRINE.get(), 1))
             withCathodeInputFluid(FluidStack(Fluids.WATER, 1))
@@ -4195,7 +4365,7 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
         }
 
         SeparatedAqueousElectrolysisRecipe.Builder(Eln2Processing.ELECTROLYSIS_RECIPE).apply {
-            withAnodeElectrode(Eln2Processing.GRAPHITE_ELECTRODE.get())
+            withAnodeElectrode(Ingredient.of(Eln2ConventionTags.ELECTROLYSIS_ANODES))
             withCathodeElectrode(Eln2Processing.GRAPHITE_ELECTRODE.get())
             withAnodeInputFluid(FluidStack(Eln2ForgeFluids.ACIDIC_WATER.get(), 10))
             withCathodeInputFluid(FluidStack(Fluids.WATER, 1))

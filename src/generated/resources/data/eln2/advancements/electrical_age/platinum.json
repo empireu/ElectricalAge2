@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/nickel",
+  "criteria": {
+    "has_platinum_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:platinum_ingot"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.platinum.description"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:platinum_ingot"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.platinum.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_platinum_ingot"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

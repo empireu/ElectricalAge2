@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_ruthenium_iridium_chloride": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:ruthenium_iridium_chloride"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "eln2:crafting/raw_metal_oxide_electrode"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_ruthenium_iridium_chloride",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "eln2:crafting/raw_metal_oxide_electrode"
+    ]
+  },
+  "sends_telemetry_event": false
+}

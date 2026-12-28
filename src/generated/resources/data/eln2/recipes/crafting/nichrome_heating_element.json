@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "eln2:alumina"
+    },
+    "W": {
+      "item": "eln2:nichrome_wire"
+    }
+  },
+  "pattern": [
+    "WWW",
+    "WAW",
+    "WWW"
+  ],
+  "result": {
+    "item": "eln2:nichrome_heating_element"
+  },
+  "show_notification": true
+}

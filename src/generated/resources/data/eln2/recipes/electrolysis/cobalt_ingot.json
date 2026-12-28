@@ -1,0 +1,28 @@
+{
+  "type": "eln2:electrolysis",
+  "anodeElectrode": {
+    "tag": "eln2:electrolysis_anodes"
+  },
+  "cathodeElectrode": {
+    "item": "eln2:graphite_electrode"
+  },
+  "cathodeOutputItem": {
+    "count": 1,
+    "item": "eln2:cobalt_ingot"
+  },
+  "energyCost": 60000.0,
+  "inputFluid": {
+    "amount": 20,
+    "fluid": "eln2:cobalt_sulfate_solution"
+  },
+  "outputFluid": {
+    "amount": 20,
+    "fluid": "eln2:dilute_sulfuric_acid"
+  },
+  "outputGas": {
+    "amount": 500,
+    "fluid": "eln2:oxygen"
+  },
+  "resistance": 0.3,
+  "separated": false
+}

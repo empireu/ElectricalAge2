@@ -21,6 +21,10 @@ object Eln2ConventionTags {
     val INGOT_STEEL = forgeTag("ingots/steel")
     val INGOT_ALUMINIUM = forgeTag("ingots/aluminum")
     val INGOT_TITANIUM = forgeTag("ingots/titanium")
+    val INGOT_NICKEL = forgeTag("ingots/nickel")
+    val INGOT_COBALT = forgeTag("ingots/cobalt")
+    val INGOT_CHROMIUM = forgeTag("ingots/chromium")
+    val INGOT_PLATINUM = forgeTag("ingots/platinum")
 
     val INGOT_IRON = forgeTag("ingots/iron")
     val INGOT_COPPER = forgeTag("ingots/copper")
@@ -68,6 +72,7 @@ object Eln2ConventionTags {
     val WOODEN_SLABS: TagKey<Item> = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("minecraft", "wooden_slabs"))
     val COAL_EQUIVALENT: TagKey<Item> = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("eln2", "coal_equivalent"))
     val CUTTING_TOOLS: TagKey<Item> = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("eln2", "cutting_tools"))
+    val ELECTROLYSIS_ANODES: TagKey<Item> = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("eln2", "electrolysis_anodes"))
     val ELECTROLYSIS_SEPARATORS: TagKey<Item> = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("eln2", "electrolysis_separators"))
 
     //#endregion

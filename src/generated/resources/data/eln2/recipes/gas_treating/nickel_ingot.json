@@ -1,0 +1,23 @@
+{
+  "type": "eln2:gas_treating",
+  "duration": 15.0,
+  "inputFluids": [
+    {
+      "amount": 1000,
+      "fluid": "eln2:nickel_carbonyl"
+    }
+  ],
+  "maxTemperature": 530.0,
+  "minTemperature": 470.0,
+  "outputFluids": [
+    {
+      "amount": 4000,
+      "fluid": "eln2:carbon_monoxide"
+    }
+  ],
+  "outputItem": {
+    "count": 4,
+    "item": "eln2:nickel_ingot"
+  },
+  "releasedHeat": 0.0
+}

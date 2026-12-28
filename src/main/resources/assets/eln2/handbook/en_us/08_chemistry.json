@@ -101,7 +101,7 @@
         {
           "type": "steps",
           "items": [
-            "Put in two graphite electrodes.",
+            "Put in two graphite electrodes. The anode wears away slowly.",
             "Add an asbestos separator to keep the two sides apart. Without it, water gives a mixture of hydrogen and oxygen. A [PTFE separator](fluorine) is faster.",
             "Lead water to the back of both end blocks.",
             "Connect the power. At `240 V` it takes about 5 kW, and more voltage makes it faster."
@@ -118,6 +118,7 @@
         {
           "type": "bullets",
           "items": [
+            "The anode sits in the right end block. A graphite one lasts for about an hour at `240 V`. Pipes and hoppers can put a new one in from below. A [metal oxide electrode](nickel_and_platinum) lasts forever.",
             "For lye and chlorine, lead **brine** to the right end block and water to the left one.",
             "For dilute sulfuric acid, lead **acidic water** from a [sulfur spring](minerals) to the right end block and water to the left one. 10 buckets give one bucket of acid.",
             "For tungsten, use **sodium tungstate solution** instead of brine. [Filaments and Tubes](vacuum_and_filaments) shows the way.",
@@ -345,8 +346,8 @@
         {
           "type": "bullets",
           "items": [
-            "Put an iron heating element into it. Without one, it stays cold.",
-            "The furnace works from {750 C}, best at {900 C}. The element burns out at {hydrogen_furnace.element_temperature}, and `240 V` get it there quickly. Use a [converter](batteries_and_converters) to lower the voltage.",
+            "Put a heating element into it. Without one, it stays cold.",
+            "The furnace works from {750 C}, best at {900 C}. An iron element burns out at {hydrogen_furnace.element_temperature}, and `240 V` get it there quickly. Use a [converter](batteries_and_converters) to lower the voltage, or a [nichrome element](superalloys_and_carbide) that runs at `240 V`.",
             "Each filament takes 5000 mB of hydrogen."
           ]
         },

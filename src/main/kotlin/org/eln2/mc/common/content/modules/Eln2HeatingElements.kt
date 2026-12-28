@@ -40,7 +40,23 @@ object Eln2HeatingElements : ContentModule() {
         }
         .register()
 
+    val NICHROME_HEATING_ELEMENT = HeatingElementBuilder("nichrome_heating_element")
+        .setMaxTemperature(Quantity(1250.0, CELSIUS))
+        .setGeometry(Quantity(15.0, METER), Quantity(0.3, MILLI * METER))
+        .setResistivityCurve {
+            withPoint(293.15, 1.08e-6)
+            withPoint(573.15, 1.12e-6)
+            withPoint(773.15, 1.14e-6)
+            withPoint(1073.15, 1.11e-6)
+            withPoint(1273.15, 1.12e-6)
+            withPoint(1523.15, 1.14e-6)
+        }
+        .register()
+
     init {
-        assignCategory(ItemCategory.Electrical, BURNT_HEATING_ELEMENT, LOW_VOLTAGE_IRON_HEATING_ELEMENT)
+        assignCategory(
+            ItemCategory.Electrical,
+            BURNT_HEATING_ELEMENT, LOW_VOLTAGE_IRON_HEATING_ELEMENT, NICHROME_HEATING_ELEMENT
+        )
     }
 }

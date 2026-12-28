@@ -1,0 +1,27 @@
+{
+  "type": "eln2:reacting",
+  "duration": 10.0,
+  "inputCount": 4,
+  "inputFluids": [
+    {
+      "amount": 80,
+      "fluid": "eln2:dilute_sulfuric_acid"
+    }
+  ],
+  "inputItem": {
+    "item": "eln2:nickel_residue"
+  },
+  "maxTemperature": 380.0,
+  "minTemperature": 330.0,
+  "outputFluids": [
+    {
+      "amount": 80,
+      "fluid": "eln2:cobalt_sulfate_solution"
+    }
+  ],
+  "outputItem": {
+    "count": 1,
+    "item": "eln2:precious_metal_concentrate"
+  },
+  "releasedHeat": 10000.0
+}

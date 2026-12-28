@@ -1,0 +1,23 @@
+{
+  "type": "eln2:reacting",
+  "duration": 4.0,
+  "inputFluids": [
+    {
+      "amount": 10,
+      "fluid": "eln2:nitric_acid"
+    },
+    {
+      "amount": 30,
+      "fluid": "eln2:hydrochloric_acid"
+    }
+  ],
+  "maxTemperature": 330.0,
+  "minTemperature": 275.0,
+  "outputFluids": [
+    {
+      "amount": 40,
+      "fluid": "eln2:aqua_regia"
+    }
+  ],
+  "releasedHeat": 2000.0
+}

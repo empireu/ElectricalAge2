@@ -326,7 +326,21 @@ object HandbookScenes {
             shot("titanium_1", openScreen = showPage("vacuum_arc_furnace", 0.0)),
             shot("titanium_2", openScreen = showPage("vacuum_arc_furnace", 300.0)),
             shot("titanium_3", openScreen = showPage("vacuum_arc_furnace", 600.0)),
-            shot("titanium_4", openScreen = showPage("vacuum_arc_furnace", 900.0))
+            shot("titanium_4", openScreen = showPage("vacuum_arc_furnace", 900.0)),
+            shot("nickel_1", openScreen = showPage("nickel_and_platinum", 0.0)),
+            shot("nickel_2", openScreen = showPage("nickel_and_platinum", 320.0)),
+            shot("nickel_3", openScreen = showPage("nickel_and_platinum", 640.0)),
+            shot("nickel_4", openScreen = showPage("nickel_and_platinum", 960.0)),
+            shot("nickel_5", openScreen = showPage("nickel_and_platinum", 1280.0)),
+            shot("nickel_6", openScreen = showPage("nickel_and_platinum", 1600.0)),
+            shot("nickel_7", openScreen = showPage("nickel_and_platinum", 1920.0)),
+            shot("nickel_8", openScreen = showPage("nickel_and_platinum", 2240.0)),
+            shot("nickel_9", openScreen = showPage("nickel_and_platinum", 2560.0)),
+            shot("superalloys_1", openScreen = showPage("superalloys_and_carbide", 0.0)),
+            shot("superalloys_2", openScreen = showPage("superalloys_and_carbide", 320.0)),
+            shot("superalloys_3", openScreen = showPage("superalloys_and_carbide", 640.0)),
+            shot("superalloys_4", openScreen = showPage("superalloys_and_carbide", 960.0)),
+            shot("superalloys_5", openScreen = showPage("superalloys_and_carbide", 1280.0))
         )
     ) {
         floor(4, 4)

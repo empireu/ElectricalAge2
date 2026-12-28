@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "eln2:tungsten_carbide"
+    },
+    {
+      "item": "eln2:tungsten_carbide"
+    },
+    {
+      "item": "eln2:tungsten_carbide"
+    },
+    {
+      "item": "eln2:tungsten_carbide"
+    },
+    {
+      "item": "eln2:tungsten_carbide"
+    },
+    {
+      "item": "eln2:tungsten_carbide"
+    },
+    {
+      "item": "eln2:tungsten_carbide"
+    },
+    {
+      "tag": "forge:ingots/cobalt"
+    }
+  ],
+  "result": {
+    "count": 8,
+    "item": "eln2:carbide_blend"
+  }
+}

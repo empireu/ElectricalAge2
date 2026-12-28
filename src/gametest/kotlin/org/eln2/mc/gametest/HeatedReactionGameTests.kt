@@ -92,6 +92,40 @@ object HeatedReactionGameTests {
         )
     }
 
+    @GameTest(template = ARENA, timeoutTicks = 900)
+    @JvmStatic
+    fun nickelBecomesAGasAndComesBack(helper: GameTestHelper) {
+        val setup = helper.placeFurnace()
+        val tanks = setup.machine.tanks
+
+        setup.insert(Eln2Ingredients.CRUDE_NICKEL.get(), 4)
+        setup.fill(Eln2ForgeFluids.CARBON_MONOXIDE.get(), 4000)
+
+        helper.startSequence()
+            .thenIdle(5)
+            .thenExecute { setup.heatTo(335.0) }
+            .thenIdle(330)
+            .thenExecute {
+                val gas = tanks.outputs.single { it.fluid == Eln2ForgeFluids.NICKEL_CARBONYL.get() }
+
+                setup.checkOutput(Eln2Ingredients.NICKEL_RESIDUE.get(), 1)
+                checkClose(1000.0, gas.amount, 1e-6, "Nickel carbonyl")
+                setup.machine.inventory.setStackInSlot(ReactionInventory.OUTPUT, ItemStack.EMPTY)
+                tanks.pipeHandler.drain(8000, IFluidHandler.FluidAction.EXECUTE)
+                setup.fill(Eln2ForgeFluids.NICKEL_CARBONYL.get(), 1000)
+            }
+            .thenIdle(5)
+            .thenExecute { setup.heatTo(500.0) }
+            .thenIdle(330)
+            .thenExecute {
+                val gas = tanks.outputs.single { it.fluid == Eln2ForgeFluids.CARBON_MONOXIDE.get() }
+
+                setup.checkOutput(Eln2Ingredients.NICKEL_INGOT.get(), 4)
+                checkClose(4000.0, gas.amount, 1e-6, "Carbon monoxide that comes back")
+            }
+            .thenSucceed()
+    }
+
     @GameTest(template = ARENA, timeoutTicks = 500)
     @JvmStatic
     fun controlledAtmosphereFurnaceGrowsPolysilicon(helper: GameTestHelper) {

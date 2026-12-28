@@ -1,0 +1,27 @@
+{
+  "type": "eln2:reacting",
+  "duration": 15.0,
+  "inputCount": 1,
+  "inputFluids": [
+    {
+      "amount": 40,
+      "fluid": "eln2:aqua_regia"
+    }
+  ],
+  "inputItem": {
+    "item": "eln2:precious_metal_concentrate"
+  },
+  "maxTemperature": 390.0,
+  "minTemperature": 340.0,
+  "outputFluids": [
+    {
+      "amount": 20,
+      "fluid": "eln2:chloroplatinic_acid"
+    }
+  ],
+  "outputItem": {
+    "count": 1,
+    "item": "eln2:ruthenium_iridium_residue"
+  },
+  "releasedHeat": 10000.0
+}

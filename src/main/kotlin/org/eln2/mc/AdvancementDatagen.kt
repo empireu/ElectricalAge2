@@ -215,7 +215,17 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
 
         val sodium = obtain("sodium", moltenSaltPot, item("sodium_ingot"))
 
-        obtain("titanium", sodium, item("titanium_ingot"), frame = FrameType.CHALLENGE)
+        val titanium = obtain("titanium", sodium, item("titanium_ingot"), frame = FrameType.CHALLENGE)
+
+        val nickel = obtain("nickel", moltenSaltPot, item("nickel_ingot"))
+
+        obtain("superalloy", titanium, item("superalloy_ingot"), frame = FrameType.CHALLENGE)
+        obtain("cemented_carbide", nickel, item("cemented_carbide"))
+
+        val platinum = obtain("platinum", nickel, item("platinum_ingot"), frame = FrameType.GOAL)
+
+        obtain("platinum_gauze", platinum, item("platinum_gauze"))
+        obtain("metal_oxide_electrode", platinum, item("metal_oxide_electrode"), frame = FrameType.GOAL)
 
         val ammonia = obtain("ammonia", catalyticReactor, item("ammonia_bucket"), frame = FrameType.GOAL)
 

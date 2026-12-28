@@ -1,0 +1,27 @@
+{
+  "type": "eln2:gas_treating",
+  "catalyst": {
+    "item": "eln2:rock_salt_dust"
+  },
+  "catalystCount": 2,
+  "catalystUsedUp": true,
+  "duration": 20.0,
+  "inputCount": 1,
+  "inputFluids": [
+    {
+      "amount": 1000,
+      "fluid": "eln2:chlorine"
+    }
+  ],
+  "inputItem": {
+    "item": "eln2:ruthenium_iridium_residue"
+  },
+  "maxTemperature": 950.0,
+  "minTemperature": 850.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 1,
+    "item": "eln2:ruthenium_iridium_chloride"
+  },
+  "releasedHeat": 0.0
+}

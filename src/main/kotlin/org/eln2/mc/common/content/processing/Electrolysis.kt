@@ -757,9 +757,14 @@ class SeparatedAqueousElectrolysisRecipe(
 //#region Items
 
 /**
- * Marker item for electrolysis electrodes. Used by [ElectrolysisMainBlockEntity.ElectrolysisInventoryHandler] for slot filtering.
+ * An electrode for the electrolysis device.
+ * @param operations The number of operations after which it is used up as an anode, or 0 if it lasts forever.
+ * @param energyFactor The share of the energy that an operation needs with this anode.
  * */
-open class ElectrodeItem : Item(Properties().stacksTo(1)) {
+open class ElectrodeItem(
+    private val operations: Int = 0,
+    val energyFactor: Double = 1.0
+) : Item(properties(operations)) {
     override fun appendHoverText(
         pStack: ItemStack,
         pLevel: Level?,
@@ -767,7 +772,29 @@ open class ElectrodeItem : Item(Properties().stacksTo(1)) {
         pIsAdvanced: TooltipFlag,
     ) {
         super.appendHoverText(pStack, pLevel, pTooltipComponents, pIsAdvanced)
-        pTooltipComponents.add(Component.translatable("tooltip.eln2.electrode.use").withStyle(ChatFormatting.GRAY))
+
+        fun line(key: String, vararg arguments: Any) = pTooltipComponents.add(
+            Component.translatable("tooltip.eln2.electrode.$key", *arguments).withStyle(ChatFormatting.GRAY)
+        )
+
+        line("use")
+
+        if (operations > 0) {
+            line("wear", (1.0 - pStack.damageValue / operations.toDouble()).formattedPercentNormalized())
+        }
+
+        if (energyFactor < 1.0) {
+            line("energy", (1.0 - energyFactor).formattedPercentNormalized())
+        }
+    }
+
+    companion object {
+        private fun properties(operations: Int) = if (operations > 0) {
+            Properties().durability(operations).setNoRepair()
+        }
+        else {
+            Properties().stacksTo(1)
+        }
     }
 }
 
@@ -1190,41 +1217,35 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
     }
 
     /**
-     * Extract-only wrapper for a single slot of a parent [IItemHandler]. Used by the delegate bottom faces.
+     * Gives out the solid product of one side and takes in a new electrode. Used by the delegate bottom faces.
      * */
-    class SingleSlotExtractHandler(val parent: IItemHandler, val slot: Int) : IItemHandler {
-        override fun getSlots() = 1
+    class SideItemHandler(
+        private val inventory: ElectrolysisInventoryHandler,
+        private val outputSlot: Int,
+        private val electrodeSlot: Int
+    ) : IItemHandler {
+        private fun slotOf(slot: Int) = if (slot == OUTPUT) outputSlot else electrodeSlot
 
-        override fun getStackInSlot(pSlot: Int): ItemStack {
-            if (pSlot != 0) {
-                return ItemStack.EMPTY
-            }
+        override fun getSlots() = 2
 
-            return parent.getStackInSlot(slot)
+        override fun getStackInSlot(pSlot: Int): ItemStack = inventory.getStackInSlot(slotOf(pSlot))
+
+        override fun insertItem(pSlot: Int, pStack: ItemStack, pSimulate: Boolean): ItemStack =
+            inventory.insertItem(slotOf(pSlot), pStack, pSimulate)
+
+        override fun extractItem(pSlot: Int, pAmount: Int, pSimulate: Boolean): ItemStack = if (pSlot == OUTPUT) {
+            inventory.extractItem(outputSlot, pAmount, pSimulate)
+        }
+        else {
+            ItemStack.EMPTY
         }
 
-        override fun insertItem(pSlot: Int, pStack: ItemStack, pSimulate: Boolean): ItemStack {
-            return pStack
-        }
+        override fun getSlotLimit(pSlot: Int) = inventory.getSlotLimit(slotOf(pSlot))
 
-        override fun extractItem(pSlot: Int, pAmount: Int, pSimulate: Boolean): ItemStack {
-            if (pSlot != 0) {
-                return ItemStack.EMPTY
-            }
+        override fun isItemValid(pSlot: Int, pStack: ItemStack) = inventory.isItemValid(slotOf(pSlot), pStack)
 
-            return parent.extractItem(slot, pAmount, pSimulate)
-        }
-
-        override fun getSlotLimit(pSlot: Int): Int {
-            if (pSlot != 0) {
-                return 0
-            }
-
-            return parent.getSlotLimit(slot)
-        }
-
-        override fun isItemValid(pSlot: Int, pStack: ItemStack): Boolean {
-            return false
+        companion object {
+            private const val OUTPUT = 0
         }
     }
 
@@ -1545,8 +1566,21 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
     override val droppedInventory
         get() = inventoryHandler
 
-    val leftItemLazy: LazyOptional<SingleSlotExtractHandler> = LazyOptional.of { SingleSlotExtractHandler(inventoryHandler, ElectrolysisInventoryHandler.ANODE_OUTPUT_SLOT) }
-    val rightItemLazy: LazyOptional<SingleSlotExtractHandler> = LazyOptional.of { SingleSlotExtractHandler(inventoryHandler, ElectrolysisInventoryHandler.CATHODE_OUTPUT_SLOT) }
+    val leftItemLazy: LazyOptional<IItemHandler> = LazyOptional.of {
+        SideItemHandler(
+            inventoryHandler,
+            ElectrolysisInventoryHandler.ANODE_OUTPUT_SLOT,
+            ElectrolysisInventoryHandler.ANODE_ELECTRODE_SLOT
+        )
+    }
+
+    val rightItemLazy: LazyOptional<IItemHandler> = LazyOptional.of {
+        SideItemHandler(
+            inventoryHandler,
+            ElectrolysisInventoryHandler.CATHODE_OUTPUT_SLOT,
+            ElectrolysisInventoryHandler.CATHODE_ELECTRODE_SLOT
+        )
+    }
 
     val fluidHandler = ElectrolysisFluidHandler(TANK_CAPACITY)
     val leftInputLiquidLazy: LazyOptional<IFractionalFluidHandler> = LazyOptional.of { SidedInputLiquidHandler(fluidHandler, inventoryHandler, isLeft = true) }
@@ -1566,6 +1600,19 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
         val separator = inventoryHandler.getStackInSlot(ElectrolysisInventoryHandler.SEPARATOR_SLOT).item
 
         return (separator as? SeparatorItem)?.resistanceFactor ?: 1.0
+    }
+
+    private val anode: ItemStack
+        get() = inventoryHandler.getStackInSlot(ElectrolysisInventoryHandler.ANODE_ELECTRODE_SLOT)
+
+    private fun energyCostOf(recipe: AqueousElectrolysisRecipe) =
+        recipe.energyCost * ((anode.item as? ElectrodeItem)?.energyFactor ?: 1.0)
+
+    @ServerOnly
+    private fun wearAnode() {
+        if (anode.isDamageableItem && anode.hurt(1, level!!.random, null)) {
+            inventoryHandler.setStackInSlot(ElectrolysisInventoryHandler.ANODE_ELECTRODE_SLOT, ItemStack.EMPTY)
+        }
     }
 
     /**
@@ -1878,11 +1925,14 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
                 setChanged()
             }
 
-            data.progress = (op.investedEnergy / recipe.energyCost).toFloat().coerceIn(0.0f, 1.0f)
+            val energyCost = energyCostOf(recipe)
 
-            if (op.investedEnergy >= recipe.energyCost) {
+            data.progress = (op.investedEnergy / energyCost).toFloat().coerceIn(0.0f, 1.0f)
+
+            if (op.investedEnergy >= energyCost) {
                 consumeInputs(recipe)
                 placeOutputs(recipe)
+                wearAnode()
                 operation = null
                 inventoryHandler.markChanged()
                 setChanged()
@@ -1952,6 +2002,10 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
         }
 
         builder.quantityInput(Quantity(cell.lastPower, WATT))
+
+        if (anode.isDamageableItem) {
+            builder.translatePercent("anode_left", 1.0 - anode.damageValue / anode.maxDamage.toDouble())
+        }
     }
 }
 

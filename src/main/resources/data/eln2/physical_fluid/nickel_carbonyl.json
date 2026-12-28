@@ -1,0 +1,10 @@
+{
+    "forgeFluid": "eln2:nickel_carbonyl",
+    "specificHeatCapacity": 850.0,
+    "density": 7.6,
+    "isGaseous": true,
+    "mixabilityTags": [
+        "nickel_carbonyl_miscible"
+    ],
+    "gasExpansionFactor": 100.0
+}

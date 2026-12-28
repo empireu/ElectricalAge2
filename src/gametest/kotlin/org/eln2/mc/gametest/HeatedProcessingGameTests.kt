@@ -12,7 +12,9 @@ import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
 import org.ageseries.libage.data.KELVIN
 import org.ageseries.libage.data.Quantity
+import org.ageseries.libage.sim.STANDARD_TEMPERATURE
 import org.eln2.mc.MODID
+import org.eln2.mc.common.content.modules.Eln2HeatingElements
 import org.eln2.mc.common.content.modules.Eln2Ingredients
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.modules.Eln2Tools
@@ -75,6 +77,27 @@ object HeatedProcessingGameTests {
                 }
             }
             .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun nichromeElementHoldsTheGridVoltage(helper: GameTestHelper) {
+        val furnace = helper.placeCellBlock(
+            POSITION, Eln2Processing.HYDROGEN_REDUCTION_FURNACE_BLOCK.block.get()
+        ) as HydrogenReductionFurnaceBlockEntity
+
+        val element = Eln2HeatingElements.NICHROME_HEATING_ELEMENT.get()
+        val leakage = !furnace.cell.leakageParameters.conductance
+
+        fun balance(potential: Double, temperature: Double) =
+            potential * potential / element.resistanceAt(Quantity(temperature, KELVIN)) -
+                leakage * (temperature - !STANDARD_TEMPERATURE)
+
+        checkThat(balance(240.0, 1173.0) > 0.0) { "The furnace does not reach its best temperature at 240 V" }
+
+        checkThat(balance(255.0, !element.maxTemperature) < 0.0) { "The element burns out at 255 V" }
+
+        helper.succeed()
     }
 
     @GameTest(template = ARENA)

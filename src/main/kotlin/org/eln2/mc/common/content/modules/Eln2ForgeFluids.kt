@@ -706,6 +706,53 @@ object Eln2ForgeFluids : ContentModule() {
         withTranslucentLayer()
     }
 
+    val NICKEL_CARBONYL = basicForgeFluid("nickel_carbonyl") {
+        tintColor = MyColor(110, 206, 214, 172)
+        properties {
+            FluidType.Properties.create()
+                .density(-100)
+                .viscosity(100)
+        }
+
+        withTranslucentLayer()
+    }
+
+    val COBALT_SULFATE_SOLUTION = basicForgeFluid("cobalt_sulfate_solution") {
+        tintColor = MyColor(190, 220, 70, 110)
+        properties {
+            FluidType.Properties.create()
+                .density(1200)
+                .viscosity(1000)
+        }
+
+        withTranslucentLayer()
+        withChemicalBottle()
+    }
+
+    val AQUA_REGIA = basicForgeFluid("aqua_regia") {
+        tintColor = MyColor(190, 236, 132, 36)
+        properties {
+            FluidType.Properties.create()
+                .density(1210)
+                .viscosity(1000)
+        }
+
+        withTranslucentLayer()
+        withChemicalBottle()
+    }
+
+    val CHLOROPLATINIC_ACID = basicForgeFluid("chloroplatinic_acid") {
+        tintColor = MyColor(200, 196, 70, 22)
+        properties {
+            FluidType.Properties.create()
+                .density(1250)
+                .viscosity(1000)
+        }
+
+        withTranslucentLayer()
+        withChemicalBottle()
+    }
+
     val TITANIUM_TETRACHLORIDE = basicForgeFluid("titanium_tetrachloride") {
         tintColor = MyColor(160, 240, 232, 170)
         properties {

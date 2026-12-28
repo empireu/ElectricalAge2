@@ -510,6 +510,56 @@ object Eln2Ingredients : ContentModule() {
 
     //#endregion
 
+    //#region Nickel and Precious Metals
+
+    val PENTLANDITE_DUST = DUSTS.build("pentlandite_dust", MyColor(178, 152, 96)) {
+        fromCrushing(Eln2Ores.PENTLANDITE_ORE.rawOreItem, duration = 15.0)
+    }
+
+    val CRUDE_NICKEL_OXIDE = DUSTS.build("crude_nickel_oxide", MyColor(78, 92, 70))
+    val CRUDE_NICKEL = DUSTS.build("crude_nickel", MyColor(132, 128, 116))
+    val NICKEL_RESIDUE = DUSTS.build("nickel_residue", MyColor(56, 52, 56))
+    val PRECIOUS_METAL_CONCENTRATE = DUSTS.build("precious_metal_concentrate", MyColor(92, 90, 104))
+    val RUTHENIUM_IRIDIUM_RESIDUE = DUSTS.build("ruthenium_iridium_residue", MyColor(48, 46, 58))
+    val RUTHENIUM_IRIDIUM_CHLORIDE = DUSTS.build("ruthenium_iridium_chloride", MyColor(112, 44, 34))
+    val AMMONIUM_CHLOROPLATINATE = DUSTS.build("ammonium_chloroplatinate", MyColor(244, 188, 40))
+
+    val NICKEL_INGOT = INGOTS.register("nickel_ingot", MyColor(212, 206, 182))
+        .withItemTagDatagen(Eln2ConventionTags.INGOT_NICKEL)
+
+    val COBALT_INGOT = INGOTS.register("cobalt_ingot", MyColor(126, 146, 190))
+        .withItemTagDatagen(Eln2ConventionTags.INGOT_COBALT)
+
+    val CHROMIUM_INGOT = INGOTS.register("chromium_ingot", MyColor(196, 210, 226))
+        .withItemTagDatagen(Eln2ConventionTags.INGOT_CHROMIUM)
+
+    val PLATINUM_SPONGE = itemDefault("platinum_sponge")
+
+    val PLATINUM_INGOT = INGOTS.register("platinum_ingot", MyColor(228, 230, 230))
+        .withItemTagDatagen(Eln2ConventionTags.INGOT_PLATINUM)
+
+    val PLATINUM_WIRE = WIRES.build("platinum_wire", PLATINUM_INGOT.tint) {
+        sourceItemForExtruding = PLATINUM_INGOT
+        extrudingCount = 4
+    }
+
+    val PLATINUM_GAUZE = itemDefault("platinum_gauze")
+    val RAW_METAL_OXIDE_ELECTRODE = itemDefault("raw_metal_oxide_electrode")
+
+    val NICHROME_INGOT = INGOTS.register("nichrome_ingot", MyColor(186, 178, 160))
+
+    val NICHROME_WIRE = WIRES.build("nichrome_wire", NICHROME_INGOT.tint) {
+        sourceItemForExtruding = NICHROME_INGOT
+        extrudingCount = 2
+    }
+
+    val CRUDE_SUPERALLOY_INGOT = INGOTS.register("crude_superalloy_ingot", MyColor(128, 122, 116))
+    val SUPERALLOY_INGOT = INGOTS.register("superalloy_ingot", MyColor(172, 178, 190))
+    val CARBIDE_BLEND = DUSTS.build("carbide_blend", MyColor(94, 98, 112))
+    val CEMENTED_CARBIDE = itemDefault("cemented_carbide")
+
+    //#endregion
+
     val PHOSPHORUS_DUST = DUSTS.build("phosphorus_dust", MyColor(186, 74, 58))
 
     val TUNGSTEN_TRIOXIDE_DUST = DUSTS.build("tungsten_trioxide_dust", MyColor(220, 200, 50))
@@ -648,7 +698,10 @@ object Eln2Ingredients : ContentModule() {
             TUNGSTEN_TRIOXIDE_DUST.item, VANADIUM_PENTOXIDE.item, FLUORITE_DUST.item, CHROMITE_DUST.item,
             SODIUM_CHROMATE.item, CHROMIUM_OXIDE.item, PTFE_POWDER.item,
             BORIC_ACID.item, BORON_OXIDE.item, BORON_CARBIDE.item,
-            BAUXITE_DUST.item, ALUMINIUM_HYDROXIDE.item, ALUMINA.item, CRYOLITE, RUTILE_DUST.item
+            BAUXITE_DUST.item, ALUMINIUM_HYDROXIDE.item, ALUMINA.item, CRYOLITE, RUTILE_DUST.item,
+            PENTLANDITE_DUST.item, CRUDE_NICKEL_OXIDE.item, CRUDE_NICKEL.item, NICKEL_RESIDUE.item,
+            PRECIOUS_METAL_CONCENTRATE.item, RUTHENIUM_IRIDIUM_RESIDUE.item, RUTHENIUM_IRIDIUM_CHLORIDE.item,
+            AMMONIUM_CHLOROPLATINATE.item, CARBIDE_BLEND.item
         )
     }
 }

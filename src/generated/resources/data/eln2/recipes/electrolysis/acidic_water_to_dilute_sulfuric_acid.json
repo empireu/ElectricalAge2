@@ -1,7 +1,7 @@
 {
   "type": "eln2:electrolysis",
   "anodeElectrode": {
-    "item": "eln2:graphite_electrode"
+    "tag": "eln2:electrolysis_anodes"
   },
   "anodeInputFluid": {
     "amount": 10,

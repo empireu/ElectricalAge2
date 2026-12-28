@@ -1,0 +1,21 @@
+{
+  "type": "eln2:arc_smelting",
+  "duration": 400,
+  "inputItems": [
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:platinum_sponge"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 1
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "eln2:platinum_ingot"
+  }
+}

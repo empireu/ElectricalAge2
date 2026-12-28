@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_cemented_carbide": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:cemented_carbide"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "eln2:crafting/cemented_carbide_cutting_tool"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_cemented_carbide",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "eln2:crafting/cemented_carbide_cutting_tool"
+    ]
+  },
+  "sends_telemetry_event": false
+}

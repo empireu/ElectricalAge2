@@ -73,6 +73,36 @@ object CatalyticReactorGameTests {
 
     @GameTest(template = ARENA, timeoutTicks = 300)
     @JvmStatic
+    fun platinumGauzeBurnsAmmonia(helper: GameTestHelper) {
+        val reactor = helper.placeReactor()
+        val vessel = helper.vessel()
+
+        vessel.fill(Eln2ForgeFluids.AMMONIA.get(), 2000)
+        vessel.fill(Eln2ForgeFluids.OXYGEN.get(), 3500)
+        reactor.putInCatalyst(Eln2Ingredients.PLATINUM_GAUZE.get())
+
+        helper.startSequence()
+            .thenIdle(20)
+            .thenExecute { reactor.heatTo(1125.0) }
+            .thenIdle(60)
+            .thenExecute {
+                val gas = reactor.tanks.outputs.single { it.fluid == Eln2ForgeFluids.NITROGEN_DIOXIDE.get() }
+
+                reactor.checkStatus(HeatedReactionStatus.Reacting)
+
+                checkThat(gas.amount == 1000.0) {
+                    "The reactor made ${gas.amount} mB at ${reactor.cell.temperature}, progress ${reactor.progress}"
+                }
+
+                checkThat(!reactor.cell.temperature > 1060.0) {
+                    "The reactor cools down to ${reactor.cell.temperature} with ${reactor.cell.inputPower}"
+                }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 300)
+    @JvmStatic
     fun ironCatalystMakesAmmonia(helper: GameTestHelper) {
         val reactor = helper.placeReactor()
         val vessel = helper.vessel()

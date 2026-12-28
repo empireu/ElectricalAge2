@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/nickel",
+  "criteria": {
+    "has_cemented_carbide": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:cemented_carbide"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.cemented_carbide.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:cemented_carbide"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.cemented_carbide.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_cemented_carbide"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

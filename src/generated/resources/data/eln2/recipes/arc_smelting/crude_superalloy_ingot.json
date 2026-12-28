@@ -1,0 +1,54 @@
+{
+  "type": "eln2:arc_smelting",
+  "duration": 400,
+  "inputItems": [
+    {
+      "options": [
+        {
+          "ingredient": {
+            "tag": "forge:ingots/nickel"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 5
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "tag": "forge:ingots/chromium"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 2
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "tag": "forge:ingots/cobalt"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 1
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "tag": "forge:ingots/aluminum"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 1
+    }
+  ],
+  "result": {
+    "count": 8,
+    "item": "eln2:crude_superalloy_ingot"
+  }
+}

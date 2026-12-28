@@ -559,7 +559,9 @@
         "pressure",
         "charcoal",
         "chromium",
-        "copper"
+        "copper",
+        "ostwald",
+        "platinum"
       ],
       "blocks": [
         {
@@ -641,6 +643,11 @@
               "Copper dust",
               "Chlorine",
               "From hydrogen chloride and oxygen"
+            ],
+            [
+              "Platinum gauze",
+              "Nitrogen dioxide",
+              "From ammonia and oxygen"
             ]
           ]
         },
@@ -687,6 +694,14 @@
         {
           "type": "paragraph",
           "text": "Nitrogen comes from an [Air Separator](air_separator). Hydrogen comes from [Electrolysis](electrolysis), or from methane in a [Steam Cracker](steam_cracker). The [Fertilizer Plant](fertilizer_and_sprinkler) needs the ammonia."
+        },
+        {
+          "type": "subheading",
+          "text": "The Ostwald process"
+        },
+        {
+          "type": "paragraph",
+          "text": "**Platinum gauze** burns ammonia to nitrogen dioxide. An [Absorption Column](absorption_column) turns that into nitric acid. This takes far less power than a [Birkeland-Eyde Furnace](birkeland_eyde_furnace), but you need nitric acid to win the first [platinum](nickel_and_platinum)."
         },
         {
           "type": "chain",

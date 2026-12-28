@@ -937,6 +937,10 @@ object Eln2Processing : ContentModule() {
     val CARBIDE_CUTTING_TOOL = item<Item>("carbide_cutting_tool") { CuttingToolItem(speed = 2.0) }
         .withItemTagDatagen(Eln2ConventionTags.CUTTING_TOOLS)
 
+    val CEMENTED_CARBIDE_CUTTING_TOOL =
+        item<Item>("cemented_carbide_cutting_tool") { CuttingToolItem(speed = 4.0) }
+            .withItemTagDatagen(Eln2ConventionTags.CUTTING_TOOLS)
+
     //#endregion
 
     //#region Rolling Machine
@@ -1128,9 +1132,13 @@ object Eln2Processing : ContentModule() {
         Item(Item.Properties())
     }
 
-    val GRAPHITE_ELECTRODE = item("graphite_electrode") {
-        ElectrodeItem()
-    }
+    val GRAPHITE_ELECTRODE = item<Item>("graphite_electrode") {
+        ElectrodeItem(operations = 2000)
+    }.withItemTagDatagen(Eln2ConventionTags.ELECTROLYSIS_ANODES)
+
+    val METAL_OXIDE_ELECTRODE = item<Item>("metal_oxide_electrode") {
+        ElectrodeItem(energyFactor = 0.75)
+    }.withItemTagDatagen(Eln2ConventionTags.ELECTROLYSIS_ANODES)
 
     val ASBESTOS_SEPARATOR = item<Item>("asbestos_separator") { SeparatorItem() }
         .withItemTagDatagen(Eln2ConventionTags.ELECTROLYSIS_SEPARATORS)
@@ -1800,7 +1808,8 @@ object Eln2Processing : ContentModule() {
         assignCategory(
             ItemCategory.Machines,
             TREE_TAP_PART.item, EXTRUDER_ROD_DIE, EXTRUDER_WIRE_DIE, EXTRUDER_SHAFT_DIE,
-            EXTRUDER_TUBE_DIE, STEEL_CUTTING_TOOL, CARBIDE_CUTTING_TOOL, WELDING_ROD, GRAPHITE_ELECTRODE, ASBESTOS_SEPARATOR,
+            EXTRUDER_TUBE_DIE, STEEL_CUTTING_TOOL, CARBIDE_CUTTING_TOOL,
+            CEMENTED_CARBIDE_CUTTING_TOOL, WELDING_ROD, GRAPHITE_ELECTRODE, METAL_OXIDE_ELECTRODE, ASBESTOS_SEPARATOR,
             PTFE_SEPARATOR
         )
     }
