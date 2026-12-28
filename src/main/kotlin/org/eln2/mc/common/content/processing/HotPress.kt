@@ -63,7 +63,7 @@ class HotPressBlockEntityVisual(
     override fun pose() {
         val state = blockEntity.state
 
-        tubes.glowLikeTubes(state.temperature > WARM_TEMPERATURE).setChanged()
+        tubes.glowLikeTubes(state.isPowered).setChanged()
 
         lift.update(
             if (state.isReacting) {
@@ -103,7 +103,6 @@ class HotPressBlockEntityVisual(
     }
 
     companion object {
-        private const val WARM_TEMPERATURE = 320.0
         private const val GLOWING_TEMPERATURE = 750.0
         private const val RAM_SMOOTHING = 0.8
         private const val RAM_LIFT = 4.0 / 16.0

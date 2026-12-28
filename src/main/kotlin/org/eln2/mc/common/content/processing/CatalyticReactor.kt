@@ -58,7 +58,7 @@ class CatalyticReactorBlockEntityVisual(
     override fun pose() {
         val state = blockEntity.state
 
-        tubes.glowLikeTubes(state.temperature > WARM_TEMPERATURE).setChanged()
+        tubes.glowLikeTubes(state.isPowered).setChanged()
 
         warmth.update(
             if (state.isReacting) {
@@ -92,6 +92,5 @@ class CatalyticReactorBlockEntityVisual(
     companion object {
         private const val WARMTH_SMOOTHING = 1.0
         private const val WARMTH_SHARE = 0.55
-        private const val WARM_TEMPERATURE = 320.0
     }
 }

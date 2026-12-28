@@ -88,6 +88,7 @@ data class HeatedReactionState(
     val temperature: Double,
     val progress: Double,
     val charge: Item,
+    val isPowered: Boolean,
     val isReacting: Boolean,
     val isBurningOff: Boolean
 ) {
@@ -95,6 +96,7 @@ data class HeatedReactionState(
 
     fun isCloseTo(other: HeatedReactionState) =
         charge == other.charge &&
+            isPowered == other.isPowered &&
             isReacting == other.isReacting &&
             isBurningOff == other.isBurningOff &&
             progress.approxEq(other.progress, PROGRESS_TOLERANCE) &&
@@ -104,12 +106,13 @@ data class HeatedReactionState(
         private const val TEMPERATURE_TOLERANCE = 10.0
         private const val PROGRESS_TOLERANCE = 0.02
 
-        val COLD = HeatedReactionState(!STANDARD_TEMPERATURE, 0.0, Items.AIR, false, false)
+        val COLD = HeatedReactionState(!STANDARD_TEMPERATURE, 0.0, Items.AIR, false, false, false)
 
         fun serialize(state: HeatedReactionState, buffer: FriendlyByteBuf) {
             buffer.writeFloat(state.temperature.toFloat())
             buffer.writeFloat(state.progress.toFloat())
             buffer.writeId(BuiltInRegistries.ITEM, state.charge)
+            buffer.writeBoolean(state.isPowered)
             buffer.writeBoolean(state.isReacting)
             buffer.writeBoolean(state.isBurningOff)
         }
@@ -118,6 +121,7 @@ data class HeatedReactionState(
             buffer.readFloat().toDouble(),
             buffer.readFloat().toDouble(),
             buffer.readById(BuiltInRegistries.ITEM)!!,
+            buffer.readBoolean(),
             buffer.readBoolean(),
             buffer.readBoolean()
         )
@@ -224,7 +228,10 @@ abstract class HeatedReactionBlockEntity(
     ComponentDisplay
 {
     private val process = ReactionProcess(this, recipeType, options.tankCapacity)
-    private var sentState = HeatedReactionState.COLD
+
+    @ServerOnly
+    var sentState = HeatedReactionState.COLD
+        private set
 
     val recipe get() = process.recipe
     val progress get() = process.progress
@@ -258,7 +265,7 @@ abstract class HeatedReactionBlockEntity(
     private val sound = MachineSound(this, { soundEvent }) {
         when {
             this.state.isReacting -> SoundInfo(pitch = 1.0, volume = 0.8)
-            this.state.temperature > AUDIBLE_TEMPERATURE -> SoundInfo(pitch = 0.92, volume = 0.35)
+            this.state.isPowered -> SoundInfo(pitch = 0.92, volume = 0.35)
             else -> SoundInfo.QUIET
         }
     }
@@ -351,6 +358,7 @@ abstract class HeatedReactionBlockEntity(
             !cell.temperature,
             progress,
             visibleCharge.item,
+            !cell.inputPower > POWERED_SHARE * !options.heater.load.ratedPower,
             isReacting,
             isReacting && recipe!!.inputFluids.any { it.fluid.isSame(Eln2ForgeFluids.HYDROGEN.get()) }
         )
@@ -405,7 +413,7 @@ abstract class HeatedReactionBlockEntity(
 
     companion object {
         private const val GLOWING_TEMPERATURE = 850.0
-        private const val AUDIBLE_TEMPERATURE = 400.0
+        private const val POWERED_SHARE = 0.01
     }
 }
 

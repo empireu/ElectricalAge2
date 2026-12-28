@@ -340,4 +340,30 @@ object LightMetalsGameTests {
             }
             .thenSucceed()
     }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    @JvmStatic
+    fun arcGoesOutWithoutPowerWhileTheFurnaceIsHot(helper: GameTestHelper) {
+        val furnace = helper.placeHeatedMachine(Eln2Metallurgy.VACUUM_ARC_FURNACE_BLOCK_ITEM.get(), 8, 400.0)
+
+        furnace.putIn(ReactionInventory.INPUT, ItemStack(Eln2Ingredients.TITANIUM_SPONGE.get(), 4))
+
+        helper.startSequence()
+            .thenIdle(5)
+            .thenExecute { furnace.heatTo(2100.0) }
+            .thenIdle(20)
+            .thenExecute {
+                checkThat(furnace.sentState.isPowered) { "The hot furnace takes ${furnace.cell.inputPower.classify()}" }
+                helper.breakPartAt(7, 8)
+            }
+            .thenIdle(40)
+            .thenExecute {
+                val state = furnace.sentState
+
+                checkThat(!state.isPowered && state.hasCharge && state.temperature > 1500.0) {
+                    "Without power the clients see $state"
+                }
+            }
+            .thenSucceed()
+    }
 }

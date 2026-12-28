@@ -65,7 +65,7 @@ class VacuumArcFurnaceBlockEntityVisual(
         val state = blockEntity.state
 
         travel.update(state.progress)
-        tubes.glowLikeTubes(state.temperature > WARM_TEMPERATURE).setChanged()
+        tubes.glowLikeTubes(state.isPowered).setChanged()
         ram.toChamberFrame().translate(0.0, -RAM_TRAVEL * travel.value, 0.0).setChanged()
 
         if (state.hasCharge) {
@@ -85,8 +85,7 @@ class VacuumArcFurnaceBlockEntityVisual(
             pool.setZeroTransform().setChanged()
         }
 
-        // The arc burns as soon as the furnace heats its charge:
-        if (state.hasCharge && state.temperature > WARM_TEMPERATURE) {
+        if (state.hasCharge && state.isPowered) {
             val brightness = 0.7 + 0.3 * Random.nextDouble()
 
             arc.toChamberFrame()
@@ -105,7 +104,6 @@ class VacuumArcFurnaceBlockEntityVisual(
     }
 
     companion object {
-        private const val WARM_TEMPERATURE = 320.0
         private const val GLOWING_TEMPERATURE = 750.0
         private const val RAM_SMOOTHING = 1.0
         private const val RAM_TRAVEL = 6.0 / 16.0

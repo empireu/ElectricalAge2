@@ -62,7 +62,7 @@ class AchesonFurnaceBlockEntityVisual(
         val state = blockEntity.state
         val glow = HeatGlow.evaluate(state.temperature)
 
-        tubes.glowLikeTubes(state.temperature > WARM_TEMPERATURE).setChanged()
+        tubes.glowLikeTubes(state.isPowered).setChanged()
         coreGlow.color(glow.x.toInt(), glow.y.toInt(), glow.z.toInt(), 0xFF).setChanged()
 
         if (state.hasCharge) {
@@ -85,8 +85,6 @@ class AchesonFurnaceBlockEntityVisual(
     }
 
     companion object {
-        private const val WARM_TEMPERATURE = 320.0
-
         private val FLAMES = listOf(
             Vec3(-4.0, 15.7, 0.0), Vec3(2.0, 15.7, 0.4), Vec3(8.6, 15.7, -1.4), Vec3(15.0, 15.7, 1.0),
             Vec3(20.6, 15.7, 0.8), Vec3(-6.4, 13.3, 7.8), Vec3(5.2, 13.3, 7.9), Vec3(18.2, 13.3, 7.7),

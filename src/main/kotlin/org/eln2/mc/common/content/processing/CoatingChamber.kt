@@ -70,7 +70,7 @@ class CoatingChamberBlockEntityVisual(
     override fun pose() {
         val state = blockEntity.state
 
-        tubes.glowLikeTubes(state.temperature > WARM_TEMPERATURE).setChanged()
+        tubes.glowLikeTubes(state.isPowered).setChanged()
         turnCarrier(state)
 
         if (state.temperature > GLOWING_TEMPERATURE) {
@@ -85,7 +85,7 @@ class CoatingChamberBlockEntityVisual(
         }
 
         // Metals evaporate from the glowing wire, but a plasma knocks them off the target while the chamber is colder:
-        if (state.isReacting && state.temperature < GLOWING_TEMPERATURE) {
+        if (state.isPowered && state.isReacting && state.temperature < GLOWING_TEMPERATURE) {
             val brightness = 0.86 + 0.14 * Random.nextDouble()
 
             plasma.toMachineFrame()
@@ -133,7 +133,6 @@ class CoatingChamberBlockEntityVisual(
     }
 
     companion object {
-        private const val WARM_TEMPERATURE = 320.0
         private const val GLOWING_TEMPERATURE = 900.0
         private const val FILAMENT_EXCESS = 900.0
         private const val COLD_WIRE = 70
