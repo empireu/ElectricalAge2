@@ -3,24 +3,16 @@ package org.eln2.mc.common.content.processing
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.nbt.CompoundTag
-import net.minecraft.nbt.Tag
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation
 import net.minecraft.sounds.SoundEvent
-import net.minecraft.world.Containers
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.item.crafting.RecipeType
-import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
-import net.minecraft.world.level.block.entity.BlockEntity
-import net.minecraft.world.level.block.entity.BlockEntityTicker
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
-import net.minecraft.world.level.block.state.StateDefinition
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
-import net.minecraft.world.level.material.Fluid
 import net.minecraftforge.common.capabilities.Capability
 import net.minecraftforge.common.capabilities.ForgeCapabilities
 import net.minecraftforge.common.util.LazyOptional
@@ -37,10 +29,7 @@ import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.network.serverToClient.BulkPacketHandlerBlockEntity
 import org.eln2.mc.common.network.serverToClient.ClientSidePacketHandlerBuilder
 import org.eln2.mc.common.network.serverToClient.sendBulkPacket
-import org.eln2.mc.common.sounds.foundation.SimpleLoopingBlockEntitySoundInstance
 import org.eln2.mc.common.sounds.foundation.SoundInfo
-import org.eln2.mc.common.sounds.foundation.SoundInstanceTickEvent
-import org.eln2.mc.extensions.eln2StandardBlockProperties
 import org.eln2.mc.extensions.getQuantity
 import org.eln2.mc.extensions.putQuantity
 import org.eln2.mc.integration.ComponentDisplay
@@ -197,57 +186,7 @@ class ElectricHeaterCell(
 
 //#region Block
 
-abstract class HeatedReactionBlock(lightLevel: Int) : UprightHorizontalDirectionCellBlock<ElectricHeaterCell>(
-    eln2StandardBlockProperties().noOcclusion().lightLevel {
-        if (it.getValue(BlockStateProperties.LIT)) {
-            lightLevel
-        }
-        else {
-            0
-        }
-    }
-) {
-    init {
-        registerDefaultState(defaultBlockState().setValue(BlockStateProperties.LIT, false))
-    }
-
-    override fun createBlockStateDefinition(pBuilder: StateDefinition.Builder<Block, BlockState>) {
-        super.createBlockStateDefinition(pBuilder)
-        pBuilder.add(BlockStateProperties.LIT)
-    }
-
-    @Deprecated("Deprecated in Java")
-    override fun skipRendering(pState: BlockState, pAdjacentState: BlockState, pDirection: Direction) = true
-
-    override fun <T : BlockEntity> getTicker(
-        pLevel: Level,
-        pState: BlockState,
-        pBlockEntityType: BlockEntityType<T>
-    ): BlockEntityTicker<T>? {
-        if (!pLevel.isClientSide) {
-            return null
-        }
-
-        return BlockEntityTicker { _, _, _, blockEntity ->
-            (blockEntity as? HeatedReactionBlockEntity)?.clientTick()
-        }
-    }
-
-    @Suppress("OVERRIDE_DEPRECATION")
-    override fun onRemove(
-        pState: BlockState,
-        pLevel: Level,
-        pPos: BlockPos,
-        pNewState: BlockState,
-        pMovedByPiston: Boolean
-    ) {
-        if (!pState.`is`(pNewState.block) && !pLevel.isClientSide) {
-            (pLevel.getBlockEntity(pPos) as? HeatedReactionBlockEntity)?.onDestroyed()
-        }
-
-        super.onRemove(pState, pLevel, pPos, pNewState, pMovedByPiston)
-    }
-}
+abstract class HeatedReactionBlock(lightLevel: Int) : LitCellMachineBlock<ElectricHeaterCell>(lightLevel)
 
 /**
  * Heats its charge with electricity and lets it react while the temperature is inside the window of the recipe.
@@ -257,27 +196,24 @@ abstract class HeatedReactionBlockEntity(
     state: BlockState,
     type: BlockEntityType<*>,
     val options: HeatedReactionOptions,
-    private val recipeType: RecipeType<ReactingRecipe>
+    recipeType: RecipeType<ReactingRecipe>
 ) : CellBlockEntity<ElectricHeaterCell>(pos, state, type),
+    MachineBlockEntity,
     BulkPacketHandlerBlockEntity,
     HeatedMachine,
     ComponentDisplay
 {
-    private var isChargeChanged = true
-    private var recipeId: ResourceLocation? = null
+    private val process = ReactionProcess(this, recipeType, options.tankCapacity)
     private var sentState = HeatedReactionState.COLD
 
-    var recipe: ReactingRecipe? = null
-        private set
-
-    var progress = 0.0
-        protected set
+    val recipe get() = process.recipe
+    val progress get() = process.progress
+    val tanks get() = process.tanks
+    val inventory get() = process.inventory
 
     var status = HeatedReactionStatus.NoCharge
         private set
 
-    val tanks = ReactionTanks(options.tankCapacity, ::isIngredient, ::markChanged)
-    val inventory = ReactionInventory({ recipes(level!!, recipeType) }, ::markChanged)
     val menuData = ReactionMenuData()
 
     private val fluidLazy = LazyOptional.of { tanks.pipeHandler }
@@ -291,18 +227,15 @@ abstract class HeatedReactionBlockEntity(
         private set
 
     @ClientOnly
-    private var sound: SimpleLoopingBlockEntitySoundInstance<HeatedReactionBlockEntity>? = null
-
-    @ClientOnly
     protected abstract val soundEvent: SoundEvent
 
-    private fun markChanged() {
-        isChargeChanged = true
-        setChanged()
-    }
-
-    private fun isIngredient(fluid: Fluid) = recipes(level!!, recipeType).any { recipe ->
-        recipe.inputFluids.any { it.fluid == fluid }
+    @ClientOnly
+    private val sound = MachineSound(this, { soundEvent }) {
+        when {
+            this.state.isReacting -> SoundInfo(pitch = 1.0, volume = 0.8)
+            this.state.temperature > AUDIBLE_TEMPERATURE -> SoundInfo(pitch = 0.92, volume = 0.35)
+            else -> SoundInfo.QUIET
+        }
     }
 
     override fun <T> getCapability(cap: Capability<T>, side: Direction?): LazyOptional<T> = when {
@@ -319,15 +252,10 @@ abstract class HeatedReactionBlockEntity(
 
     @ServerOnly
     override fun update(dt: Double) {
-        if (isChargeChanged) {
-            isChargeChanged = false
-            selectRecipe()
-        }
+        process.updateRecipe()
 
         val recipe = this.recipe
-        val isReady = recipe != null &&
-            tanks.hasSpaceFor(recipe.outputFluids) &&
-            inventory.hasSpaceFor(recipe.outputItem)
+        val isReady = recipe != null && process.hasSpace
 
         cell.target = if (isReady) {
             recipe!!.conditions.middleTemperature
@@ -339,7 +267,7 @@ abstract class HeatedReactionBlockEntity(
         status = evaluateStatus(recipe, isReady)
 
         if (status == HeatedReactionStatus.Reacting) {
-            react(recipe!!, dt)
+            process.react(dt)
         }
         else if (progress > 0.0) {
             onInterrupted()
@@ -353,14 +281,8 @@ abstract class HeatedReactionBlockEntity(
     @ServerOnly
     protected open fun onInterrupted() { }
 
-    private fun selectRecipe() {
-        recipe = ReactingRecipe.select(recipes(level!!, recipeType), tanks, inventory)
-
-        if (recipe?.recipeId != recipeId) {
-            recipeId = recipe?.recipeId
-            progress = 0.0
-        }
-    }
+    @ServerOnly
+    protected fun startOver() = process.startOver()
 
     protected open fun evaluateStatus(recipe: ReactingRecipe?, isReady: Boolean): HeatedReactionStatus {
         if (recipe == null) {
@@ -381,24 +303,11 @@ abstract class HeatedReactionBlockEntity(
         }
     }
 
-    private fun react(recipe: ReactingRecipe, dt: Double) {
-        progress += dt / !recipe.conditions.duration
-        setChanged()
-
-        if (progress >= 1.0) {
-            progress = 0.0
-            tanks.convert(recipe)
-            inventory.convert(recipe)
-        }
-    }
-
     private fun updateMenu() {
         menuData.temperature = cell.temperature
-        menuData.setWindow(recipe?.conditions)
-        menuData.progress = progress
         menuData.drive = (!cell.inputPower / !options.heater.load.ratedPower).coerceIn(0.0, 1.0)
         menuData.status = status.ordinal
-        tanks.contents.forEachIndexed { index, fluid -> menuData.setFluid(index, fluid.quantized()) }
+        process.updateMenu(menuData)
     }
 
     private fun updateLight() {
@@ -437,15 +346,7 @@ abstract class HeatedReactionBlockEntity(
     }
 
     @ServerOnly
-    open fun onDestroyed() {
-        for (slot in 0 until inventory.slots) {
-            Containers.dropItemStack(
-                level!!,
-                blockPos.x.toDouble(), blockPos.y.toDouble(), blockPos.z.toDouble(),
-                inventory.getStackInSlot(slot)
-            )
-        }
-    }
+    override fun onDestroyed() = process.dropItems()
 
     @ClientOnly
     override val clientSidePacketHandlerLazy = createClientSideHandler()
@@ -458,74 +359,28 @@ abstract class HeatedReactionBlockEntity(
     }
 
     @ClientOnly
-    open fun clientTick() {
-        if (sound != null) {
-            return
-        }
-
-        sound = SimpleLoopingBlockEntitySoundInstance(this, soundEvent).also { sound ->
-            sound.events.registerHandler<SoundInstanceTickEvent> {
-                sound.soundInfo = when {
-                    state.isReacting -> SoundInfo(pitch = 1.0, volume = 0.8)
-                    state.temperature > AUDIBLE_TEMPERATURE -> SoundInfo(pitch = 0.92, volume = 0.35)
-                    else -> SoundInfo.QUIET
-                }
-            }
-
-            sound.registerOnAudioManager()
-        }
-    }
+    override fun clientTick() = sound.tick()
 
     override fun saveAdditional(pTag: CompoundTag) {
         super.saveAdditional(pTag)
-        pTag.put(INVENTORY, inventory.serializeNBT())
-        pTag.put(TANKS, tanks.save())
-        pTag.putDouble(PROGRESS, progress)
-
-        recipeId?.also {
-            pTag.putString(RECIPE, it.toString())
-        }
+        process.save(pTag)
     }
 
     override fun load(pTag: CompoundTag) {
         super.load(pTag)
-        inventory.deserializeNBT(pTag.getCompound(INVENTORY))
-        tanks.load(pTag.getList(TANKS, Tag.TAG_COMPOUND.toInt()))
-        progress = pTag.getDouble(PROGRESS)
-        isChargeChanged = true
-
-        if (pTag.contains(RECIPE)) {
-            recipeId = ResourceLocation.parse(pTag.getString(RECIPE))
-        }
+        process.load(pTag)
     }
 
     override fun submitDisplay(builder: ComponentDisplayList) {
         builder.add(status.component)
         builder.quantity(cell.temperature)
         builder.quantityInput(cell.inputPower)
-
-        tanks.contents.filter { !it.isEmpty }.forEach {
-            builder.add(
-                it.fluid.fluidType.description.copy()
-                    .append(": %.0f / %.0f mB".format(it.amount, options.tankCapacity))
-            )
-        }
-
-        if (progress > 0.0) {
-            builder.progress(progress)
-        }
+        process.submitDisplay(builder)
     }
 
     companion object {
-        private const val INVENTORY = "inventory"
-        private const val TANKS = "tanks"
-        private const val PROGRESS = "progress"
-        private const val RECIPE = "recipe"
         private const val GLOWING_TEMPERATURE = 850.0
         private const val AUDIBLE_TEMPERATURE = 400.0
-
-        fun recipes(level: Level, type: RecipeType<ReactingRecipe>): List<ReactingRecipe> =
-            level.recipeManager.getAllRecipesFor(type)
     }
 }
 

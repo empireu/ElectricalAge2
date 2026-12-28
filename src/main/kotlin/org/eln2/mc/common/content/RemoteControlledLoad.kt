@@ -2,6 +2,7 @@
 
 package org.eln2.mc.common.content
 
+import com.google.common.util.concurrent.AtomicDouble
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.FriendlyByteBuf
 import org.ageseries.libage.data.*
@@ -156,9 +157,10 @@ abstract class RemoteControlledLoadCell(
 }
 
 /**
- * Implemented by the block entities of a [BatchLoadCell], which updates them after the simulation of every tick.
+ * Implemented by the block entities of a [BatchLoadCell] or a [ContinuousLoadCell].
+ * They are updated after the simulation of every tick.
  * */
-interface BatchMachine {
+interface PoweredMachine {
     @OnServerThread
     fun update()
 }
@@ -208,7 +210,7 @@ class BatchLoadCell(
 
     @OnServerThread
     private fun serverEnd(dt: Double, phase: ServerPhase) {
-        (container as? BatchMachine)?.update()
+        (container as? PoweredMachine)?.update()
     }
 
     override fun saveCellData() = CompoundTag().also {
@@ -221,6 +223,46 @@ class BatchLoadCell(
 
     companion object {
         private const val ABSORBED_ENERGY = "absorbedEnergy"
+    }
+}
+
+/**
+ * Takes its rated power while [isReady] is set, and hands the energy to its machine every tick.
+ * */
+class ContinuousLoadCell(
+    ci: CellCreateInfo,
+    electricalMap: PoleMap,
+    signalMap: MonopoleMap,
+    loadOptions: RemoteControlledLoadOptions
+) : RemoteControlledLoadCell(ci, electricalMap, signalMap, loadOptions) {
+    @CrossThreadAccess @Volatile
+    var isReady = false
+
+    @CrossThreadAccess
+    private val absorbedEnergy = AtomicDouble()
+
+    override val demandedPower: Double
+        get() = if (isReady) {
+            !loadOptions.ratedPower * powerCommand
+        }
+        else {
+            0.0
+        }
+
+    override fun consume(energy: Double, dt: Double) {
+        absorbedEnergy.addAndGet(energy)
+    }
+
+    @OnServerThread
+    fun takeEnergy() = Quantity<Energy>(absorbedEnergy.getAndSet(0.0))
+
+    override fun subscribeServerThread(subscribers: SubscriberCollection<ServerPhase>) {
+        subscribers.addEnd(this::serverEnd)
+    }
+
+    @OnServerThread
+    private fun serverEnd(dt: Double, phase: ServerPhase) {
+        (container as? PoweredMachine)?.update()
     }
 }
 

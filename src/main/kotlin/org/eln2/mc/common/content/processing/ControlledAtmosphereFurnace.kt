@@ -148,7 +148,7 @@ class ControlledAtmosphereFurnaceMenu(
         pContainerId,
         playerInventory,
         ReactionInventory({
-            HeatedReactionBlockEntity.recipes(playerInventory.player.level(), Eln2Processing.GAS_TREATING_RECIPE)
+            ReactionProcess.recipes(playerInventory.player.level(), Eln2Processing.GAS_TREATING_RECIPE)
         }) { },
         ReactionMenuData(),
         ContainerLevelAccess.NULL

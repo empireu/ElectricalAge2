@@ -58,8 +58,8 @@ import org.eln2.mc.common.cells.foundation.*
 import org.eln2.mc.common.containers.ContainerHelper
 import org.eln2.mc.common.containers.MyAbstractContainerScreen
 import org.eln2.mc.common.content.BatchLoadCell
-import org.eln2.mc.common.content.BatchMachine
 import org.eln2.mc.common.content.LoadFault
+import org.eln2.mc.common.content.PoweredMachine
 import org.eln2.mc.common.content.RemoteControlledLoadOptions
 import org.eln2.mc.common.content.deliverItems
 import org.eln2.mc.common.content.modules.Eln2Processing
@@ -470,7 +470,7 @@ class AssemblerBlock : UprightHorizontalDirectionCellBlock<BatchLoadCell>() {
 class AssemblerBlockEntity(pos: BlockPos, state: BlockState) :
     CellBlockEntity<BatchLoadCell>(pos, state, Eln2Processing.ASSEMBLER_BLOCK_ENTITY.get()),
     BigBlockRepresentativeBlockEntity<AssemblerBlockEntity>,
-    BatchMachine,
+    PoweredMachine,
     BulkPacketHandlerBlockEntity,
     ComponentDisplay
 {

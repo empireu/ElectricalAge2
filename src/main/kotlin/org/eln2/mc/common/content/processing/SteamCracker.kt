@@ -7,10 +7,8 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.nbt.CompoundTag
-import net.minecraft.nbt.Tag
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.player.Player
@@ -22,7 +20,6 @@ import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityTicker
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
-import net.minecraft.world.level.material.Fluid
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.Vec3
 import net.minecraftforge.common.capabilities.Capability
@@ -219,20 +216,16 @@ class SteamCrackerBlockEntity(pos: BlockPos, state: BlockState) :
 
     private val options get() = Eln2Processing.STEAM_CRACKER_OPTIONS
 
-    private var isChargeChanged = true
-    private var recipeId: ResourceLocation? = null
+    private val process = ReactionProcess(this, Eln2Processing.CRACKING_RECIPE, options.tankCapacity)
     private var sentState = SteamCrackerState.COLD
 
-    var recipe: ReactingRecipe? = null
-        private set
-
-    var progress = 0.0
-        private set
+    val recipe get() = process.recipe
+    val progress get() = process.progress
+    val tanks get() = process.tanks
 
     var status = SteamCrackerStatus.NoFeed
         private set
 
-    val tanks = ReactionTanks(options.tankCapacity, ::isIngredient, ::markChanged)
     override val playerFluidHandler get() = tanks.playerHandler
 
     private val feedLazy = LazyOptional.of { tanks.feedHandler }
@@ -244,15 +237,6 @@ class SteamCrackerBlockEntity(pos: BlockPos, state: BlockState) :
 
     @ClientOnly
     private var sound: SimpleLoopingBlockEntitySoundInstance<SteamCrackerBlockEntity>? = null
-
-    private fun markChanged() {
-        isChargeChanged = true
-        setChanged()
-    }
-
-    private fun isIngredient(fluid: Fluid) = recipes(level!!).any { recipe ->
-        recipe.inputFluids.any { it.fluid == fluid }
-    }
 
     private fun getFluidPort(side: Direction?) = when (side) {
         representativeFacing -> feedLazy
@@ -277,25 +261,11 @@ class SteamCrackerBlockEntity(pos: BlockPos, state: BlockState) :
 
     @ServerOnly
     fun update(dt: Double) {
-        if (isChargeChanged) {
-            isChargeChanged = false
-            selectRecipe()
-        }
+        process.updateRecipe()
 
         status = evaluateStatus()
         crack(dt)
         sendState(SteamCrackerState(!cell.temperature, status == SteamCrackerStatus.Cracking))
-    }
-
-    private fun selectRecipe() {
-        recipe = recipes(level!!).firstOrNull {
-            it.matches(tanks.inputs.map { tank -> tank.content }, ItemStack.EMPTY, ItemStack.EMPTY)
-        }
-
-        if (recipe?.recipeId != recipeId) {
-            recipeId = recipe?.recipeId
-            progress = 0.0
-        }
     }
 
     private fun evaluateStatus(): SteamCrackerStatus {
@@ -303,7 +273,7 @@ class SteamCrackerBlockEntity(pos: BlockPos, state: BlockState) :
             ?: return SteamCrackerStatus.NoFeed
 
         return when {
-            !tanks.hasSpaceFor(recipe.outputFluids) -> SteamCrackerStatus.OutputFull
+            !process.hasSpace -> SteamCrackerStatus.OutputFull
             cell.temperature < recipe.conditions.minTemperature -> SteamCrackerStatus.TooCold
             cell.temperature > recipe.conditions.maxTemperature -> SteamCrackerStatus.TooHot
             else -> SteamCrackerStatus.Cracking
@@ -319,16 +289,8 @@ class SteamCrackerBlockEntity(pos: BlockPos, state: BlockState) :
             return
         }
 
-        val rate = 1.0 / !recipe.conditions.duration
-
-        cell.reactionPower = Quantity(!recipe.conditions.releasedHeat * rate, WATT)
-        progress += rate * dt
-        setChanged()
-
-        if (progress >= 1.0) {
-            progress = 0.0
-            tanks.convert(recipe)
-        }
+        cell.reactionPower = Quantity(!recipe.conditions.releasedHeat / !recipe.conditions.duration, WATT)
+        process.react(dt)
     }
 
     @ServerOnly
@@ -405,23 +367,12 @@ class SteamCrackerBlockEntity(pos: BlockPos, state: BlockState) :
 
     override fun saveAdditional(pTag: CompoundTag) {
         super.saveAdditional(pTag)
-        pTag.put(TANKS, tanks.save())
-        pTag.putDouble(PROGRESS, progress)
-
-        recipeId?.also {
-            pTag.putString(RECIPE, it.toString())
-        }
+        process.save(pTag)
     }
 
     override fun load(pTag: CompoundTag) {
         super.load(pTag)
-        tanks.load(pTag.getList(TANKS, Tag.TAG_COMPOUND.toInt()))
-        progress = pTag.getDouble(PROGRESS)
-        isChargeChanged = true
-
-        if (pTag.contains(RECIPE)) {
-            recipeId = ResourceLocation.parse(pTag.getString(RECIPE))
-        }
+        process.load(pTag)
     }
 
     override fun submitDisplay(builder: ComponentDisplayList) {
@@ -453,18 +404,12 @@ class SteamCrackerBlockEntity(pos: BlockPos, state: BlockState) :
     }
 
     companion object {
-        private const val TANKS = "tanks"
-        private const val PROGRESS = "progress"
-        private const val RECIPE = "recipe"
         private const val TEMPERATURE_TOLERANCE = 4.0
         private const val WISP_RATE = 0.25
         private const val VENT_HEIGHT = 30.4 / 16.0
         private const val VENT_OFFSET = 3.4 / 16.0
         private const val SILENT_TEMPERATURE = 600.0
         private const val LOUD_TEMPERATURE = 1100.0
-
-        fun recipes(level: Level): List<ReactingRecipe> =
-            level.recipeManager.getAllRecipesFor(Eln2Processing.CRACKING_RECIPE)
     }
 }
 

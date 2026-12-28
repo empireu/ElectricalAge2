@@ -10,13 +10,10 @@ import net.minecraft.core.Direction
 import net.minecraft.core.SectionPos
 import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.nbt.CompoundTag
-import net.minecraft.nbt.Tag
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
-import net.minecraft.world.Containers
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.player.Inventory
@@ -31,7 +28,6 @@ import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityTicker
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
-import net.minecraft.world.level.material.Fluid
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.Vec3
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions
@@ -317,22 +313,18 @@ class StirredReactorBlockEntity(pos: BlockPos, state: BlockState) :
 {
     private val options get() = Eln2Processing.STIRRED_REACTOR_OPTIONS
 
-    private var isChargeChanged = true
-    private var recipeId: ResourceLocation? = null
+    private val process = ReactionProcess(this, Eln2Processing.REACTING_RECIPE, options.tankCapacity)
     private var sentState = StirredReactorState.EMPTY
 
-    var recipe: ReactingRecipe? = null
-        private set
-
-    var progress = 0.0
-        private set
+    val recipe get() = process.recipe
+    val progress get() = process.progress
+    val tanks get() = process.tanks
+    val inventory get() = process.inventory
 
     var status = StirredReactorStatus.NoCharge
         private set
 
-    val tanks = ReactionTanks(options.tankCapacity, ::isIngredient, ::markChanged)
     override val playerFluidHandler get() = tanks.playerHandler
-    val inventory = ReactionInventory({ recipes(level!!) }, ::markChanged)
     val menuData = ReactionMenuData()
 
     private val fluidLazy = LazyOptional.of { tanks.pipeHandler }
@@ -353,15 +345,6 @@ class StirredReactorBlockEntity(pos: BlockPos, state: BlockState) :
 
     @ClientOnly
     private var sound: SimpleLoopingBlockEntitySoundInstance<StirredReactorBlockEntity>? = null
-
-    private fun markChanged() {
-        isChargeChanged = true
-        setChanged()
-    }
-
-    private fun isIngredient(fluid: Fluid) = recipes(level!!).any { recipe ->
-        recipe.inputFluids.any { it.fluid == fluid }
-    }
 
     override fun <T> getCapability(cap: Capability<T>, side: Direction?): LazyOptional<T> = when (cap) {
         ForgeCapabilities.FLUID_HANDLER -> when (side) {
@@ -384,10 +367,7 @@ class StirredReactorBlockEntity(pos: BlockPos, state: BlockState) :
 
     @ServerOnly
     fun update(dt: Double) {
-        if (isChargeChanged) {
-            isChargeChanged = false
-            selectRecipe()
-        }
+        process.updateRecipe()
 
         val stirring = options.stirring(cell.kinetic.node.angularVelocity)
 
@@ -396,11 +376,9 @@ class StirredReactorBlockEntity(pos: BlockPos, state: BlockState) :
         cell.fill = tanks.fill
 
         menuData.temperature = cell.temperature
-        menuData.setWindow(recipe?.conditions)
-        menuData.progress = progress
         menuData.drive = stirring
         menuData.status = status.ordinal
-        tanks.contents.forEachIndexed { index, fluid -> menuData.setFluid(index, fluid.quantized()) }
+        process.updateMenu(menuData)
 
         sendState(
             StirredReactorState(
@@ -412,22 +390,12 @@ class StirredReactorBlockEntity(pos: BlockPos, state: BlockState) :
         )
     }
 
-    private fun selectRecipe() {
-        recipe = ReactingRecipe.select(recipes(level!!), tanks, inventory)
-
-        if (recipe?.recipeId != recipeId) {
-            recipeId = recipe?.recipeId
-            progress = 0.0
-        }
-    }
-
     private fun evaluateStatus(stirring: Double): StirredReactorStatus {
         val recipe = this.recipe
             ?: return StirredReactorStatus.NoCharge
 
         return when {
-            !tanks.hasSpaceFor(recipe.outputFluids) -> StirredReactorStatus.OutputFull
-            !inventory.hasSpaceFor(recipe.outputItem) -> StirredReactorStatus.OutputFull
+            !process.hasSpace -> StirredReactorStatus.OutputFull
             stirring < options.minimumStirring -> StirredReactorStatus.NotStirred
             cell.temperature < recipe.conditions.minTemperature -> StirredReactorStatus.TooCold
             cell.temperature > recipe.conditions.maxTemperature -> StirredReactorStatus.TooHot
@@ -444,19 +412,13 @@ class StirredReactorBlockEntity(pos: BlockPos, state: BlockState) :
             return
         }
 
-        val rate = stirring / !recipe.conditions.duration
+        cell.reactionPower = Quantity(
+            !recipe.conditions.releasedHeat * stirring / !recipe.conditions.duration, WATT
+        )
 
-        cell.reactionPower = Quantity(!recipe.conditions.releasedHeat * rate, WATT)
-        progress += rate * dt
-        setChanged()
-
-        if (progress < 1.0) {
+        if (!process.react(stirring * dt)) {
             return
         }
-
-        progress = 0.0
-        tanks.convert(recipe)
-        inventory.convert(recipe)
 
         level!!.playSound(
             null, blockPos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, FINISH_VOLUME, FINISH_PITCH
@@ -487,15 +449,7 @@ class StirredReactorBlockEntity(pos: BlockPos, state: BlockState) :
     }
 
     @ServerOnly
-    fun dropContents() {
-        for (slot in 0 until inventory.slots) {
-            Containers.dropItemStack(
-                level!!,
-                blockPos.x.toDouble(), blockPos.y.toDouble(), blockPos.z.toDouble(),
-                inventory.getStackInSlot(slot)
-            )
-        }
-    }
+    fun dropContents() = process.dropItems()
 
     @ClientOnly
     override val clientSidePacketHandlerLazy = createClientSideHandler()
@@ -561,25 +515,12 @@ class StirredReactorBlockEntity(pos: BlockPos, state: BlockState) :
 
     override fun saveAdditional(pTag: CompoundTag) {
         super.saveAdditional(pTag)
-        pTag.put(INVENTORY, inventory.serializeNBT())
-        pTag.put(TANKS, tanks.save())
-        pTag.putDouble(PROGRESS, progress)
-
-        recipeId?.also {
-            pTag.putString(RECIPE, it.toString())
-        }
+        process.save(pTag)
     }
 
     override fun load(pTag: CompoundTag) {
         super.load(pTag)
-        inventory.deserializeNBT(pTag.getCompound(INVENTORY))
-        tanks.load(pTag.getList(TANKS, Tag.TAG_COMPOUND.toInt()))
-        progress = pTag.getDouble(PROGRESS)
-        isChargeChanged = true
-
-        if (pTag.contains(RECIPE)) {
-            recipeId = ResourceLocation.parse(pTag.getString(RECIPE))
-        }
+        process.load(pTag)
     }
 
     override fun submitDisplay(builder: ComponentDisplayList) {
@@ -592,35 +533,19 @@ class StirredReactorBlockEntity(pos: BlockPos, state: BlockState) :
 
         builder.quantity(cell.kinetic.node.angularVelocityQuantity)
 
-        tanks.contents.filter { !it.isEmpty }.forEach {
-            builder.add(
-                it.fluid.fluidType.description.copy()
-                    .append(": %.0f / %.0f mB".format(it.amount, options.tankCapacity))
-            )
-        }
-
-        if (progress > 0.0) {
-            builder.progress(progress)
-        }
+        process.submitDisplay(builder)
     }
 
     companion object {
         const val FLOOR_HEIGHT = 3.2 / 16.0
         const val CHARGE_HEIGHT = 8.0 / 16.0
 
-        private const val INVENTORY = "inventory"
-        private const val TANKS = "tanks"
-        private const val PROGRESS = "progress"
-        private const val RECIPE = "recipe"
         private const val FINISH_VOLUME = 0.25f
         private const val FINISH_PITCH = 0.9f
         private const val BUBBLE_RATE = 1.0
         private const val BUBBLE_SCALE = 0.9f
         private const val BUBBLE_HEIGHT = 0.02
         private const val MIN_AUDIBLE_STIRRING = 0.03
-
-        fun recipes(level: Level): List<ReactingRecipe> =
-            level.recipeManager.getAllRecipesFor(Eln2Processing.REACTING_RECIPE)
     }
 }
 
@@ -647,7 +572,9 @@ class StirredReactorMenu(
     constructor(pContainerId: Int, playerInventory: Inventory) : this(
         pContainerId,
         playerInventory,
-        ReactionInventory({ StirredReactorBlockEntity.recipes(playerInventory.player.level()) }) { },
+        ReactionInventory({
+            ReactionProcess.recipes(playerInventory.player.level(), Eln2Processing.REACTING_RECIPE)
+        }) { },
         ReactionMenuData(),
         ContainerLevelAccess.NULL
     )

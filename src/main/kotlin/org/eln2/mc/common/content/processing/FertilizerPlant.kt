@@ -38,8 +38,8 @@ import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.AnimatedBigBlockEntityVisual
 import org.eln2.mc.common.blocks.foundation.*
 import org.eln2.mc.common.content.BatchLoadCell
-import org.eln2.mc.common.content.BatchMachine
 import org.eln2.mc.common.content.LoadFault
+import org.eln2.mc.common.content.PoweredMachine
 import org.eln2.mc.common.content.RemoteControlledLoadOptions
 import org.eln2.mc.common.content.deliverItems
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
@@ -150,7 +150,7 @@ class FertilizerPlantBlock : UprightHorizontalDirectionCellBlock<BatchLoadCell>(
 class FertilizerPlantBlockEntity(pos: BlockPos, state: BlockState) :
     CellBlockEntity<BatchLoadCell>(pos, state, Eln2Processing.FERTILIZER_PLANT_BLOCK_ENTITY.get()),
     BigBlockRepresentativeBlockEntity<FertilizerPlantBlockEntity>,
-    BatchMachine,
+    PoweredMachine,
     BulkPacketHandlerBlockEntity,
     ComponentDisplay
 {

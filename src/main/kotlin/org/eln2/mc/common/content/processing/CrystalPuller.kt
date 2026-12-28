@@ -107,9 +107,8 @@ class CrystalPullerBlockEntity(pos: BlockPos, state: BlockState) :
 
     @ServerOnly
     override fun onInterrupted() {
-        progress = 0.0
+        startOver()
         remainingLostTicks = LOST_TICKS
-        setChanged()
 
         level!!.playSound(null, blockPos, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, LOST_VOLUME, LOST_PITCH)
     }
@@ -151,7 +150,7 @@ class CrystalPullerMenu(
         pContainerId,
         playerInventory,
         ReactionInventory({
-            HeatedReactionBlockEntity.recipes(playerInventory.player.level(), Eln2Processing.CRYSTAL_PULLING_RECIPE)
+            ReactionProcess.recipes(playerInventory.player.level(), Eln2Processing.CRYSTAL_PULLING_RECIPE)
         }) { },
         ReactionMenuData(),
         ContainerLevelAccess.NULL
