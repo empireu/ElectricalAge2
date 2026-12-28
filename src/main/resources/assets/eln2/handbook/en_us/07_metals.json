@@ -9,7 +9,6 @@
       "summary": "Most ores lie deep underground. A few hide in deserts, rivers and below turquoise lakes.",
       "icon": "raw_magnetite",
       "items": [
-        "raw_magnetite",
         "raw_lead",
         "raw_tin",
         "raw_sulfur",
@@ -39,20 +38,22 @@
           "type": "table",
           "title": "Where to dig",
           "rows": [
-            ["Magnetite", "Below rivers", "Iron"],
+            ["[Magnetite](magnetite)", "Below rivers", "Iron and magnets"],
             ["Saltpeter", "Just below deserts", "Nitrogen dioxide"],
-            ["Bauxite", "Near the surface of jungles, savannas and badlands. A little of it is everywhere", "No use yet"],
+            ["Bauxite", "Near the surface of jungles, savannas and badlands. A little of it is everywhere", "Aluminium"],
             ["Trona, halite, borax", "Above the deepslate", "Lye, brine and wafers"],
             ["Tin", "Around the deepslate line", "Bronze and solder"],
             ["Lead, sulfur, asbestos", "In the deepslate and just above it", "Batteries, acid and insulation"],
             ["Fluorite", "On both sides of the deepslate line", "Hydrogen fluoride"],
             ["Scheelite", "Deep in the deepslate", "Tungsten"],
-            ["Chromite", "In the deepslate", "Chromium oxide"]
+            ["Chromite", "In the deepslate", "Chromium oxide"],
+            ["Rutile", "In the deepslate and just above it", "Titanium"],
+            ["Pentlandite", "In the deepslate", "Nickel and platinum"]
           ]
         },
         {
           "type": "paragraph",
-          "text": "Rutile, pentlandite, spodumene and uraninite have no use yet either."
+          "text": "Spodumene and uraninite have no use yet."
         },
         {
           "type": "subheading",
@@ -73,6 +74,63 @@
         {
           "type": "related",
           "pages": ["ore_and_shaping", "electrolysis", "lead_chamber", "oil_and_gas_prospecting"]
+        }
+      ]
+    },
+    {
+      "id": "magnetite",
+      "title": "Magnetite",
+      "summary": "A magnetic iron ore below rivers. It gives you iron, and magnets for the first generators and motors.",
+      "icon": "raw_magnetite",
+      "items": ["raw_magnetite", "magnetite_dust", "crude_magnet"],
+      "keywords": ["magnetite", "magnet", "iron", "river", "ore", "generator", "motor", "vanadium"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Magnetite lies only below rivers, from the river bed down to a height of 40. Dig under the water or into the bank."
+        },
+        {
+          "type": "subheading",
+          "text": "Iron"
+        },
+        {
+          "type": "paragraph",
+          "text": "Smelt raw magnetite in any furnace. Each piece gives one iron ingot, so a river helps when you find no other iron. An [Electric Arc Furnace](arc_furnace) makes 12 ingots out of 8 pieces."
+        },
+        {
+          "type": "subheading",
+          "text": "Magnets"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Grind raw magnetite in a [Crusher](ore_and_shaping). This gives **magnetite dust**.",
+            "Get raw resin with a [Tree Tap](autoclave_and_plastics).",
+            "Craft the dust with the resin. This gives a **crude magnet**."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "A [Thermoelectric Generator](heat_engines) needs one magnet, and a [brushed motor](motors_and_alternator) needs four. Keep some magnetite for them before you smelt the rest."
+        },
+        {
+          "type": "subheading",
+          "text": "Later uses"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "A [Rotary Kiln](rotary_kiln) gets **vanadium pentoxide** out of magnetite dust.",
+            "Hydrogen turns the dust into an **iron catalyst** for the [Catalytic Reactor](catalytic_reactor)."
+          ]
+        },
+        {
+          "type": "items",
+          "items": ["raw_magnetite", "magnetite_dust", "crude_magnet"]
+        },
+        {
+          "type": "related",
+          "pages": ["minerals", "ore_and_shaping", "heat_engines", "motors_and_alternator"]
         }
       ]
     },
