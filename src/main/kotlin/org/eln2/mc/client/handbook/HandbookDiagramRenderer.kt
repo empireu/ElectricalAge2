@@ -16,7 +16,7 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 
 object HandbookDiagramRenderer {
-    private const val HEADER_HEIGHT = 14
+    const val HEADER_HEIGHT = 14
     private const val LEGEND_HEIGHT = 12
     private const val LABEL_SCALE = 0.7f
     private const val LABEL_ROW_HEIGHT = 8
@@ -33,7 +33,7 @@ object HandbookDiagramRenderer {
 
     private const val BAR_TEXT_SCALE = 0.76f
 
-    private fun renderFrame(
+    fun renderFrame(
         graphics: GuiGraphics,
         font: Font,
         title: String,

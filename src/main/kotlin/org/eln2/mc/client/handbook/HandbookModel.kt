@@ -215,6 +215,12 @@ sealed interface HandbookBlock {
     data class ModelFigureRef(val id: String, val caption: String) : HandbookBlock
     data class SchematicFigureRef(val id: String, val caption: String) : HandbookBlock
     data class PlotFigureRef(val id: String, val caption: String) : HandbookBlock
+    data class ProcessChart(
+        val itemId: String?,
+        val fluidId: String?,
+        val startItemIds: List<String>,
+        val caption: String
+    ) : HandbookBlock
     data class ItemRow(val title: String?, val itemIds: List<String>) : HandbookBlock
     data class RelatedLinks(val pageIds: List<String>) : HandbookBlock
 }

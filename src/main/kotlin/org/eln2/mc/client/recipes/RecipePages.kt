@@ -1,6 +1,5 @@
-package org.eln2.mc.integration
+package org.eln2.mc.client.recipes
 
-import mezz.jei.api.helpers.IGuiHelper
 import net.minecraft.network.chat.Component
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
@@ -17,6 +16,7 @@ import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.data.Temperature
 import org.ageseries.libage.data.classify
 import org.eln2.mc.Eln2Config
+import org.eln2.mc.common.content.modules.Eln2Chemistry
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2Ingredients
 import org.eln2.mc.common.content.modules.Eln2Petroleum
@@ -29,7 +29,6 @@ import org.eln2.mc.common.recipes.foundation.CatalyzedSimpleProcessingRecipe
 import org.eln2.mc.common.recipes.foundation.DirectSimpleProcessingRecipe
 import kotlin.math.ceil
 import kotlin.math.roundToInt
-import org.eln2.mc.common.content.modules.Eln2Chemistry
 
 private const val TICKS_PER_SECOND = 20.0
 
@@ -59,8 +58,8 @@ private fun PageContent.time(seconds: Double, description: String = "time") {
 
 //#region Machines
 
-class SingleItemPage(name: String, guiHelper: IGuiHelper, machines: List<ItemLike>) :
-    RecipePage<DirectSimpleProcessingRecipe>(name, DirectSimpleProcessingRecipe::class.java, guiHelper, machines)
+class SingleItemPage(name: String, machines: List<ItemLike>) :
+    RecipePage<DirectSimpleProcessingRecipe>(name, DirectSimpleProcessingRecipe::class.java, machines)
 {
     override fun describe(recipe: DirectSimpleProcessingRecipe, page: PageContent) {
         page.input(recipe.input)
@@ -69,8 +68,8 @@ class SingleItemPage(name: String, guiHelper: IGuiHelper, machines: List<ItemLik
     }
 }
 
-class CatalyzedPage(name: String, guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<CatalyzedSimpleProcessingRecipe>(
-    name, CatalyzedSimpleProcessingRecipe::class.java, guiHelper, machines, hasCatalysts = true
+class CatalyzedPage(name: String, machines: List<ItemLike>) : RecipePage<CatalyzedSimpleProcessingRecipe>(
+    name, CatalyzedSimpleProcessingRecipe::class.java, machines, hasCatalysts = true
 ) {
     override fun describe(recipe: CatalyzedSimpleProcessingRecipe, page: PageContent) {
         page.input(recipe.input)
@@ -80,8 +79,8 @@ class CatalyzedPage(name: String, guiHelper: IGuiHelper, machines: List<ItemLike
     }
 }
 
-class AlloyingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<AlloyingRecipe>(
-    "alloying", AlloyingRecipe::class.java, guiHelper, machines, rows = 2
+class AlloyingPage(machines: List<ItemLike>) : RecipePage<AlloyingRecipe>(
+    "alloying", AlloyingRecipe::class.java, machines, rows = 2
 ) {
     override fun describe(recipe: AlloyingRecipe, page: PageContent) {
         page.input(recipe.inputItems)
@@ -95,8 +94,8 @@ class AlloyingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage
     }
 }
 
-class CruciblePage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<AlloyingRecipe>(
-    "crucible", AlloyingRecipe::class.java, guiHelper, machines, rows = 2
+class CruciblePage(machines: List<ItemLike>) : RecipePage<AlloyingRecipe>(
+    "crucible", AlloyingRecipe::class.java, machines, rows = 2
 ) {
     override fun describe(recipe: AlloyingRecipe, page: PageContent) {
         page.input(recipe.inputItems)
@@ -110,22 +109,13 @@ class CruciblePage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage
     }
 }
 
-class ReactingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<ReactingRecipe>(
-    "reacting", ReactingRecipe::class.java, guiHelper, machines, rows = 2, hasCatalysts = true, factRows = 2
+class ReactingPage(machines: List<ItemLike>) : RecipePage<ReactingRecipe>(
+    "reacting", ReactingRecipe::class.java, machines, rows = 2, hasCatalysts = true, factRows = 2
 ) {
     override fun describe(recipe: ReactingRecipe, page: PageContent) {
         val conditions = recipe.conditions
 
-        recipe.inputFluids.forEach { page.input(it) }
-
-        if (!recipe.inputItem.isEmpty) {
-            page.input(recipe.inputItem.items.map { it.copyWithCount(recipe.inputCount) })
-        }
-
-        if (!recipe.catalyst.isEmpty) {
-            page.catalyst(recipe.catalyst, note("not_consumed"))
-        }
-
+        page.reactants(recipe)
         recipe.outputFluids.forEach { page.output(it) }
         page.output(recipe.outputItem)
         page.time(!conditions.duration, "time_full_speed")
@@ -141,8 +131,8 @@ class ReactingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage
 /**
  * For machines that don't control their temperature.
  * */
-class FluidReactionPage(name: String, guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<ReactingRecipe>(
-    name, ReactingRecipe::class.java, guiHelper, machines, rows = 2
+class FluidReactionPage(name: String, machines: List<ItemLike>) : RecipePage<ReactingRecipe>(
+    name, ReactingRecipe::class.java, machines, rows = 2
 ) {
     override fun describe(recipe: ReactingRecipe, page: PageContent) {
         recipe.inputFluids.forEach { page.input(it) }
@@ -151,40 +141,34 @@ class FluidReactionPage(name: String, guiHelper: IGuiHelper, machines: List<Item
     }
 }
 
-class GasTreatingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<ReactingRecipe>(
-    "gas_treating", ReactingRecipe::class.java, guiHelper, machines, rows = 2, hasCatalysts = true, factRows = 2
+class GasTreatingPage(machines: List<ItemLike>) : RecipePage<ReactingRecipe>(
+    "gas_treating", ReactingRecipe::class.java, machines, rows = 2, hasCatalysts = true, factRows = 2
 ) {
     override fun describe(recipe: ReactingRecipe, page: PageContent) =
         page.heatedReaction(recipe, Eln2Processing.CONTROLLED_ATMOSPHERE_FURNACE_OPTIONS)
 }
 
-class CrystalPullingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<ReactingRecipe>(
-    "crystal_pulling", ReactingRecipe::class.java, guiHelper, machines, hasCatalysts = true, factRows = 2
+class CrystalPullingPage(machines: List<ItemLike>) : RecipePage<ReactingRecipe>(
+    "crystal_pulling", ReactingRecipe::class.java, machines, hasCatalysts = true, factRows = 2
 ) {
     override fun describe(recipe: ReactingRecipe, page: PageContent) =
         page.heatedReaction(recipe, Eln2Processing.CRYSTAL_PULLER_OPTIONS)
 }
 
-class CatalysisPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<ReactingRecipe>(
-    "catalysis", ReactingRecipe::class.java, guiHelper, machines, rows = 2, hasCatalysts = true, factRows = 2
+class CatalysisPage(machines: List<ItemLike>) : RecipePage<ReactingRecipe>(
+    "catalysis", ReactingRecipe::class.java, machines, rows = 2, hasCatalysts = true, factRows = 2
 ) {
     override fun describe(recipe: ReactingRecipe, page: PageContent) =
         page.heatedReaction(recipe, Eln2Chemistry.CATALYTIC_REACTOR_OPTIONS)
 }
 
-class CalciningPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<ReactingRecipe>(
-    "calcining", ReactingRecipe::class.java, guiHelper, machines, rows = 2, hasCatalysts = true, factRows = 2
+class CalciningPage(machines: List<ItemLike>) : RecipePage<ReactingRecipe>(
+    "calcining", ReactingRecipe::class.java, machines, rows = 2, hasCatalysts = true, factRows = 2
 ) {
     override fun describe(recipe: ReactingRecipe, page: PageContent) {
         val conditions = recipe.conditions
 
-        recipe.inputFluids.forEach { page.input(it) }
-        page.input(recipe.inputItem.items.map { it.copyWithCount(recipe.inputCount) })
-
-        if (!recipe.catalyst.isEmpty) {
-            page.catalyst(recipe.catalyst, additiveNote(recipe))
-        }
-
+        page.reactants(recipe)
         recipe.outputFluids.forEach { page.output(it) }
         page.output(recipe.outputItem)
         page.time(!conditions.duration, "time_full_speed")
@@ -196,23 +180,22 @@ class CalciningPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePag
     }
 }
 
-private fun additiveNote(recipe: ReactingRecipe) = if (recipe.isCatalystUsedUp) {
-    note("additive")
-}
-else {
-    note("not_consumed")
+private fun PageContent.reactants(recipe: ReactingRecipe) {
+    recipe.inputFluids.forEach { input(it) }
+
+    if (!recipe.inputItem.isEmpty) {
+        input(recipe.inputItem.items.map { it.copyWithCount(recipe.inputCount) })
+    }
+
+    if (!recipe.catalyst.isEmpty) {
+        catalyst(recipe.catalyst, note(if (recipe.isCatalystUsedUp) "additive" else "not_consumed"))
+    }
 }
 
 private fun PageContent.heatedReaction(recipe: ReactingRecipe, options: HeatedReactionOptions) {
     val conditions = recipe.conditions
 
-    recipe.inputFluids.forEach { input(it) }
-    input(recipe.inputItem.items.map { it.copyWithCount(recipe.inputCount) })
-
-    if (!recipe.catalyst.isEmpty) {
-        catalyst(recipe.catalyst, additiveNote(recipe))
-    }
-
+    reactants(recipe)
     recipe.outputFluids.forEach { output(it) }
     output(recipe.outputItem)
     time(!conditions.duration)
@@ -224,8 +207,8 @@ private fun PageContent.heatedReaction(recipe: ReactingRecipe, options: HeatedRe
     )
 }
 
-class CrackingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<ReactingRecipe>(
-    "cracking", ReactingRecipe::class.java, guiHelper, machines, rows = 2, factRows = 2
+class CrackingPage(machines: List<ItemLike>) : RecipePage<ReactingRecipe>(
+    "cracking", ReactingRecipe::class.java, machines, rows = 2, factRows = 2
 ) {
     override fun describe(recipe: ReactingRecipe, page: PageContent) {
         val conditions = recipe.conditions
@@ -242,8 +225,8 @@ class CrackingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage
     }
 }
 
-class WeldingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<AlloyingRecipe>(
-    "welding", AlloyingRecipe::class.java, guiHelper, machines, rows = 4, hasCatalysts = true, factRows = 2
+class WeldingPage(machines: List<ItemLike>) : RecipePage<AlloyingRecipe>(
+    "welding", AlloyingRecipe::class.java, machines, rows = 4, hasCatalysts = true, factRows = 2
 ) {
     override fun describe(recipe: AlloyingRecipe, page: PageContent) {
         val options = Eln2Processing.HEAVY_ASSEMBLY_STATION_OPTIONS
@@ -258,8 +241,8 @@ class WeldingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<
     }
 }
 
-class ArcSmeltingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<AlloyingRecipe>(
-    "arc_smelting", AlloyingRecipe::class.java, guiHelper, machines, rows = 2, factRows = 2
+class ArcSmeltingPage(machines: List<ItemLike>) : RecipePage<AlloyingRecipe>(
+    "arc_smelting", AlloyingRecipe::class.java, machines, rows = 2, factRows = 2
 ) {
     override fun describe(recipe: AlloyingRecipe, page: PageContent) {
         val options = Eln2Processing.ARC_FURNACE_OPTIONS
@@ -273,8 +256,8 @@ class ArcSmeltingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipeP
     }
 }
 
-class CokingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<CokingRecipe>(
-    "coking", CokingRecipe::class.java, guiHelper, machines, rows = 2
+class CokingPage(machines: List<ItemLike>) : RecipePage<CokingRecipe>(
+    "coking", CokingRecipe::class.java, machines, rows = 2
 ) {
     override fun describe(recipe: CokingRecipe, page: PageContent) {
         page.input(recipe.inputItems)
@@ -284,8 +267,8 @@ class CokingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<C
     }
 }
 
-class BurningPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<BurningRecipe>(
-    "burning", BurningRecipe::class.java, guiHelper, machines, rows = 2, factRows = 2
+class BurningPage(machines: List<ItemLike>) : RecipePage<BurningRecipe>(
+    "burning", BurningRecipe::class.java, machines, rows = 2, factRows = 2
 ) {
     override fun describe(recipe: BurningRecipe, page: PageContent) {
         page.input(recipe.inputItems)
@@ -300,8 +283,8 @@ class BurningPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<
     }
 }
 
-class VulcanizingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<VulcanizingRecipe>(
-    "vulcanizing", VulcanizingRecipe::class.java, guiHelper, machines, factRows = 2
+class VulcanizingPage(machines: List<ItemLike>) : RecipePage<VulcanizingRecipe>(
+    "vulcanizing", VulcanizingRecipe::class.java, machines, factRows = 2
 ) {
     override fun describe(recipe: VulcanizingRecipe, page: PageContent) {
         page.input(recipe.input)
@@ -316,8 +299,8 @@ class VulcanizingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipeP
     }
 }
 
-class HydrogenReductionPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<HydrogenReductionRecipe>(
-    "hydrogen_reduction", HydrogenReductionRecipe::class.java, guiHelper, machines, rows = 2, factRows = 2
+class HydrogenReductionPage(machines: List<ItemLike>) : RecipePage<HydrogenReductionRecipe>(
+    "hydrogen_reduction", HydrogenReductionRecipe::class.java, machines, rows = 2, factRows = 2
 ) {
     override fun describe(recipe: HydrogenReductionRecipe, page: PageContent) {
         val flowRate = HydrogenReductionFurnaceBlockEntity.HYDROGEN_FLOW_RATE * TICKS_PER_SECOND
@@ -332,8 +315,8 @@ class HydrogenReductionPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : R
     }
 }
 
-class ElectrolysisPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<AqueousElectrolysisRecipe>(
-    "electrolysis", AqueousElectrolysisRecipe::class.java, guiHelper, machines, rows = 3, hasCatalysts = true
+class ElectrolysisPage(machines: List<ItemLike>) : RecipePage<AqueousElectrolysisRecipe>(
+    "electrolysis", AqueousElectrolysisRecipe::class.java, machines, rows = 3, hasCatalysts = true
 ) {
     override fun describe(recipe: AqueousElectrolysisRecipe, page: PageContent) {
         val anode = note("anode")
@@ -421,8 +404,8 @@ class PhaseChange(
     }
 }
 
-class PhaseChangePage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<PhaseChange>(
-    "phase_change", PhaseChange::class.java, guiHelper, machines, factRows = 2
+class PhaseChangePage(machines: List<ItemLike>) : RecipePage<PhaseChange>(
+    "phase_change", PhaseChange::class.java, machines, factRows = 2
 ) {
     override fun describe(recipe: PhaseChange, page: PageContent) {
         val properties = PhysicalFluidManager.requireProperties(recipe.fluid)
@@ -469,8 +452,8 @@ class Fractionation(val plan: FractionationPlan, val trays: Int, val needsExactT
     }
 }
 
-class FractionationPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<Fractionation>(
-    "fractionation", Fractionation::class.java, guiHelper, machines, rows = 3, factRows = 2
+class FractionationPage(machines: List<ItemLike>) : RecipePage<Fractionation>(
+    "fractionation", Fractionation::class.java, machines, rows = 3, factRows = 2
 ) {
     override fun describe(recipe: Fractionation, page: PageContent) {
         val plan = recipe.plan
@@ -508,9 +491,11 @@ class AirProcess(val machine: ItemLike, val options: AirMachineOptions)
 /**
  * Shows what a machine makes from air in one second.
  * */
-class AirPage(guiHelper: IGuiHelper, private val processes: List<AirProcess>) : RecipePage<AirProcess>(
-    "air_processing", AirProcess::class.java, guiHelper, processes.map { it.machine }, hasCatalysts = true
+class AirPage(processes: List<AirProcess>) : RecipePage<AirProcess>(
+    "air_processing", AirProcess::class.java, processes.map { it.machine }, rows = 2, hasCatalysts = true
 ) {
+    override fun machineOf(recipe: AirProcess) = recipe.machine
+
     override fun describe(recipe: AirProcess, page: PageContent) {
         page.catalyst(ItemStack(recipe.machine), note("takes_air"))
 
@@ -525,8 +510,8 @@ class AirPage(guiHelper: IGuiHelper, private val processes: List<AirProcess>) : 
 
 object LeadChamberProcess
 
-class LeadChamberPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<LeadChamberProcess>(
-    "lead_chamber", LeadChamberProcess::class.java, guiHelper, machines, hasCatalysts = true
+class LeadChamberPage(machines: List<ItemLike>) : RecipePage<LeadChamberProcess>(
+    "lead_chamber", LeadChamberProcess::class.java, machines, hasCatalysts = true
 ) {
     override fun describe(recipe: LeadChamberProcess, page: PageContent) {
         val sulfurDioxide = LeadChamberBlockEntity.LeadChamberSimulation.SULFUR_DIOXIDE_PER_ACID
@@ -552,8 +537,8 @@ class LeadChamberPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipeP
 
 //#region Other Processes
 
-class TreeExtractionPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<TreeExtractionManager.Entry>(
-    "tree_extraction", TreeExtractionManager.Entry::class.java, guiHelper, machines
+class TreeExtractionPage(machines: List<ItemLike>) : RecipePage<TreeExtractionManager.Entry>(
+    "tree_extraction", TreeExtractionManager.Entry::class.java, machines
 ) {
     override fun describe(recipe: TreeExtractionManager.Entry, page: PageContent) {
         fun seconds(progress: Double, interval: Int) =
@@ -570,8 +555,8 @@ class TreeExtractionPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : Reci
 
 object OilPumping
 
-class PumpingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<OilPumping>(
-    "pumping", OilPumping::class.java, guiHelper, machines, hasCatalysts = true, factRows = 2
+class PumpingPage(machines: List<ItemLike>) : RecipePage<OilPumping>(
+    "pumping", OilPumping::class.java, machines, hasCatalysts = true, factRows = 2
 ) {
     override fun describe(recipe: OilPumping, page: PageContent) {
         val options = Eln2Petroleum.PUMPJACK_OPTIONS
@@ -588,8 +573,8 @@ class PumpingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<
 
 object GasExtraction
 
-class GasExtractionPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<GasExtraction>(
-    "gas_extraction", GasExtraction::class.java, guiHelper, machines, hasCatalysts = true, factRows = 2
+class GasExtractionPage(machines: List<ItemLike>) : RecipePage<GasExtraction>(
+    "gas_extraction", GasExtraction::class.java, machines, hasCatalysts = true, factRows = 2
 ) {
     override fun describe(recipe: GasExtraction, page: PageContent) {
         val options = Eln2Petroleum.GAS_WELLHEAD_OPTIONS
@@ -605,8 +590,8 @@ class GasExtractionPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : Recip
 
 object SteamBoiling
 
-class SteamBoilingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<SteamBoiling>(
-    "steam_boiling", SteamBoiling::class.java, guiHelper, machines, factRows = 2
+class SteamBoilingPage(machines: List<ItemLike>) : RecipePage<SteamBoiling>(
+    "steam_boiling", SteamBoiling::class.java, machines, factRows = 2
 ) {
     override fun describe(recipe: SteamBoiling, page: PageContent) {
         val options = Eln2SteamTurbine.PRESSURE_BOILER_OPTIONS
@@ -621,8 +606,8 @@ class SteamBoilingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : Recipe
 
 object SteamExpanding
 
-class SteamExpandingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<SteamExpanding>(
-    "steam_expanding", SteamExpanding::class.java, guiHelper, machines, factRows = 2
+class SteamExpandingPage(machines: List<ItemLike>) : RecipePage<SteamExpanding>(
+    "steam_expanding", SteamExpanding::class.java, machines, factRows = 2
 ) {
     override fun describe(recipe: SteamExpanding, page: PageContent) {
         val model = Eln2SteamTurbine.STEAM_TURBINE_MODEL
@@ -642,8 +627,8 @@ private fun PageContent.drillingEnergy(joules: Double) =
 
 object FertilizerProduction
 
-class FertilizerPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<FertilizerProduction>(
-    "fertilizer", FertilizerProduction::class.java, guiHelper, machines, factRows = 2
+class FertilizerPage(machines: List<ItemLike>) : RecipePage<FertilizerProduction>(
+    "fertilizer", FertilizerProduction::class.java, machines, factRows = 2
 ) {
     override fun describe(recipe: FertilizerProduction, page: PageContent) {
         val options = Eln2Processing.FERTILIZER_PLANT_OPTIONS
@@ -659,8 +644,8 @@ class FertilizerPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePa
 
 object DiamondPressing
 
-class DiamondPressingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<DiamondPressing>(
-    "diamond_pressing", DiamondPressing::class.java, guiHelper, machines, factRows = 3
+class DiamondPressingPage(machines: List<ItemLike>) : RecipePage<DiamondPressing>(
+    "diamond_pressing", DiamondPressing::class.java, machines, factRows = 3
 ) {
     override fun describe(recipe: DiamondPressing, page: PageContent) {
         val options = Eln2Processing.DIAMOND_PRESS_OPTIONS

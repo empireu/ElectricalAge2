@@ -2,7 +2,6 @@ package org.eln2.mc.integration
 
 import mezz.jei.api.constants.VanillaTypes
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder
-import mezz.jei.api.gui.builder.IRecipeSlotBuilder
 import mezz.jei.api.gui.builder.ITooltipBuilder
 import mezz.jei.api.gui.drawable.IDrawable
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView
@@ -12,16 +11,19 @@ import mezz.jei.api.recipe.IFocusGroup
 import mezz.jei.api.recipe.RecipeIngredientRole
 import mezz.jei.api.recipe.RecipeType
 import mezz.jei.api.recipe.category.IRecipeCategory
+import mezz.jei.api.registration.IRecipeCatalystRegistration
+import mezz.jei.api.registration.IRecipeRegistration
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.network.chat.Component
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.crafting.Ingredient
-import net.minecraft.world.level.ItemLike
-import net.minecraft.world.level.material.Fluid
-import net.minecraftforge.fluids.FluidStack
+import net.minecraft.world.item.crafting.RecipeManager
 import org.eln2.mc.client.handbook.HandbookRepository
-import org.eln2.mc.common.recipes.foundation.Eln2WeightedItemRecipeRequirements
+import org.eln2.mc.client.recipes.Eln2RecipePages
+import org.eln2.mc.client.recipes.FactIcon
+import org.eln2.mc.client.recipes.PageContent
+import org.eln2.mc.client.recipes.PageIngredient
+import org.eln2.mc.client.recipes.ProcessFact
 import org.eln2.mc.resource
 import java.util.WeakHashMap
 import kotlin.math.max
@@ -65,141 +67,24 @@ private class PagePanel(private val u: Int, private val v: Int) {
     }
 }
 
-/**
- * The order matches the icons in the texture.
- * */
-enum class FactIcon {
-    Time,
-    Energy,
-    Power,
-    Temperature,
-    Cooling,
-    Flame,
-    Shaft,
-    Torque,
-    Pressure,
-    Resistance,
-    Density,
-    Heat,
-    Trays,
-    Catalyst,
-    Rate,
-    Fuel;
-
-    fun draw(graphics: GuiGraphics, x: Int, y: Int) {
-        graphics.blitPage(x, y, ordinal * SPACING, TEXTURE_V, SIZE, SIZE)
-    }
-
-    companion object {
-        const val SIZE = 9
-        private const val SPACING = 10
-        private const val TEXTURE_V = 60
-    }
+private fun FactIcon.draw(graphics: GuiGraphics, x: Int, y: Int) {
+    graphics.blitPage(x, y, ordinal * FACT_ICON_SPACING, FACT_ICON_V, FACT_ICON_SIZE, FACT_ICON_SIZE)
 }
 
-class ProcessFact(val icon: FactIcon, val text: String, val description: Component)
+private const val FACT_ICON_SIZE = 9
+private const val FACT_ICON_SPACING = 10
+private const val FACT_ICON_V = 60
 
-class PageContent {
-    class Slot(val label: String?, val note: Component?, val fill: (IRecipeSlotBuilder) -> Unit)
-
-    val inputs = ArrayList<Slot>()
-    val catalysts = ArrayList<Slot>()
-    val outputs = ArrayList<Slot>()
-    val facts = ArrayList<ProcessFact>()
-
-    fun input(ingredient: Ingredient, note: Component? = null) {
-        inputs.add(slot(ingredient, note))
-    }
-
-    fun input(stacks: List<ItemStack>, note: Component? = null) {
-        inputs.add(slot(stacks, note))
-    }
-
-    fun input(fluid: FluidStack, note: Component? = null) {
-        inputs.add(slot(fluid, note))
-    }
-
-    fun input(requirements: Eln2WeightedItemRecipeRequirements) {
-        requirements.requirements.forEach { requirement ->
-            input(
-                requirement.options.flatMap { option ->
-                    val count = requirement.countNeeded(option)
-
-                    option.ingredient.items.map { it.copyWithCount(count) }
-                }
-            )
-        }
-    }
-
-    fun catalyst(ingredient: Ingredient, note: Component? = null) {
-        catalysts.add(slot(ingredient, note))
-    }
-
-    fun catalyst(stack: ItemStack, note: Component? = null) {
-        catalysts.add(slot(listOf(stack), note))
-    }
-
-    fun catalyst(fluid: FluidStack, note: Component? = null) {
-        catalysts.add(slot(fluid, note))
-    }
-
-    fun output(stack: ItemStack?, note: Component? = null) {
-        if (stack != null && !stack.isEmpty) {
-            outputs.add(slot(listOf(stack), note))
-        }
-    }
-
-    fun output(fluid: FluidStack?, note: Component? = null) {
-        if (fluid != null && !fluid.isEmpty) {
-            outputs.add(slot(fluid, note))
-        }
-    }
-
-    fun output(fluid: Fluid, amount: Double, note: Component? = null) {
-        output(FluidStack(fluid, amount.toInt()), note)
-    }
-
-    fun fact(icon: FactIcon, text: String, description: String, vararg arguments: Any) {
-        facts.add(ProcessFact(icon, text, Component.translatable("jei.eln2.fact.$description", *arguments)))
-    }
-
-    private fun slot(ingredient: Ingredient, note: Component?) = Slot(null, note) {
-        it.addIngredients(ingredient)
-    }
-
-    private fun slot(stacks: List<ItemStack>, note: Component?) = Slot(null, note) {
-        it.addItemStacks(stacks)
-    }
-
-    private fun slot(fluid: FluidStack, note: Component?) = Slot(formatFluidAmount(fluid.amount), note) {
-        it.addFluidStack(fluid.fluid, fluid.amount.toLong())
-        it.setFluidRenderer(fluid.amount.toLong(), false, SLOT_CONTENT_SIZE, SLOT_CONTENT_SIZE)
-    }
-
-    companion object {
-        private const val SLOT_CONTENT_SIZE = 16
-        private const val BUCKET = 1000
-
-        fun formatFluidAmount(amount: Int) = if (amount >= BUCKET && amount % (BUCKET / 10) == 0) {
-            "${(amount / BUCKET.toDouble()).toString().removeSuffix(".0")} B"
-        }
-        else {
-            "$amount mB"
-        }
-    }
-}
-
-abstract class RecipePage<T : Any>(
-    name: String,
-    recipeClass: Class<T>,
-    guiHelper: IGuiHelper,
-    val machines: List<ItemLike>,
-    private val rows: Int = 1,
-    private val hasCatalysts: Boolean = false,
-    private val factRows: Int = 1
+class RecipePageCategory<T : Any>(
+    private val entry: Eln2RecipePages.Entry<T>,
+    guiHelper: IGuiHelper
 ) : IRecipeCategory<T> {
-    private val pageType = RecipeType(resource(name), recipeClass)
-    private val pageTitle = Component.translatable("recipe.eln2.$name")
+    private val page = entry.page
+    private val machines = page.machines
+    private val rows = page.rows
+    private val hasCatalysts = page.hasCatalysts
+    private val pageType = RecipeType(resource(page.name), page.recipeClass)
+    private val pageTitle = Component.translatable("recipe.eln2.${page.name}")
     private val machine = ItemStack(machines.first())
     private val pageIcon = guiHelper.createDrawableItemStack(machine)
     private val arrowTimer = guiHelper.createTickTimer(ARROW_TICKS, ARROW_WIDTH, false)
@@ -207,12 +92,20 @@ abstract class RecipePage<T : Any>(
 
     private val processHeight = max(rows * CELL_HEIGHT + PADDING, if (hasCatalysts) 64 else 44)
     private val factsTop = processHeight + 2
-    private val factsHeight = factRows * FACT_HEIGHT + 5
+    private val factsHeight = page.factRows * FACT_HEIGHT + 5
 
-    protected abstract fun describe(recipe: T, page: PageContent)
+    fun registerRecipes(registration: IRecipeRegistration, recipeManager: RecipeManager) {
+        registration.addRecipes(pageType, entry.recipes(recipeManager))
+    }
+
+    fun registerCatalysts(registration: IRecipeCatalystRegistration) {
+        machines.forEach {
+            registration.addRecipeCatalyst(ItemStack(it), pageType)
+        }
+    }
 
     private fun contentOf(recipe: T) = contents.getOrPut(recipe) {
-        PageContent().also { describe(recipe, it) }
+        page.describe(recipe)
     }
 
     override fun getRecipeType() = pageType
@@ -283,7 +176,15 @@ abstract class RecipePage<T : Any>(
                 slot.setBackground(SLOT, -1, -1)
             }
 
-            placed.slot.fill(slot)
+            when (val ingredient = placed.slot.ingredient) {
+                is PageIngredient.Items -> slot.addItemStacks(ingredient.alternatives)
+                is PageIngredient.Fluid -> {
+                    val amount = ingredient.stack.amount.toLong()
+
+                    slot.addFluidStack(ingredient.stack.fluid, amount)
+                    slot.setFluidRenderer(amount, false, SLOT_CONTENT_SIZE, SLOT_CONTENT_SIZE)
+                }
+            }
 
             placed.slot.note?.let { note ->
                 slot.addRichTooltipCallback { _, tooltip -> tooltip.add(note) }
@@ -302,7 +203,7 @@ abstract class RecipePage<T : Any>(
             .toList()
 
         val candidates = focusedMachines + machines.map { it.asItem() }
-        val page = HandbookRepository.pageForRecipeCategory(pageType.uid, candidates)
+        val handbookPage = HandbookRepository.pageForRecipeCategory(pageType.uid, candidates)
             ?: return
 
         val button = HandbookJeiButtonWidget(
@@ -310,7 +211,7 @@ abstract class RecipePage<T : Any>(
             y = machineTop + 1,
             width = HandbookJeiButtonWidget.ICON_SIZE,
             height = HandbookJeiButtonWidget.ICON_SIZE,
-            page = page
+            page = handbookPage
         )
 
         builder.addWidget(button)
@@ -346,9 +247,10 @@ abstract class RecipePage<T : Any>(
     }
 
     private fun drawLabel(graphics: GuiGraphics, placed: PlacedSlot) {
-        val label = placed.slot.label
+        val fluid = placed.slot.ingredient as? PageIngredient.Fluid
             ?: return
 
+        val label = formatFluidAmount(fluid.stack.amount)
         val bottom = placed.y + SLOT_SIZE + if (placed.isLarge) 5 else 1
         val pose = graphics.pose()
 
@@ -431,6 +333,8 @@ abstract class RecipePage<T : Any>(
         private const val WIDTH = 166
         private const val PADDING = 6
         private const val SLOT_SIZE = 18
+        private const val SLOT_CONTENT_SIZE = 16
+        private const val BUCKET = 1000
         private const val CELL_WIDTH = 22
         private const val CELL_HEIGHT = 25
         private const val CATALYST_WIDTH = 19
@@ -453,5 +357,12 @@ abstract class RecipePage<T : Any>(
         private val FACT_PANEL = PagePanel(66, 0)
 
         private val font get() = Minecraft.getInstance().font
+
+        private fun formatFluidAmount(amount: Int) = if (amount >= BUCKET && amount % (BUCKET / 10) == 0) {
+            "${(amount / BUCKET.toDouble()).toString().removeSuffix(".0")} B"
+        }
+        else {
+            "$amount mB"
+        }
     }
 }

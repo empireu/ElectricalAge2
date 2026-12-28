@@ -161,6 +161,10 @@
           ]
         },
         {
+          "type": "chain",
+          "fluid": "dilute_sulfuric_acid"
+        },
+        {
           "type": "related",
           "pages": ["coke_oven_and_burner_reactor", "batteries_and_converters", "fertilizer_and_sprinkler"]
         }
@@ -283,11 +287,6 @@
           "text": "Bakelite"
         },
         {
-          "type": "schematic",
-          "id": "chemistry_bakelite",
-          "caption": "Bakelite needs both a phenol and a formaldehyde branch."
-        },
-        {
           "type": "steps",
           "items": [
             "Bake 8 logs in a [Coke Oven](coke_oven_and_burner_reactor) and condense the wood gas to methanol.",
@@ -296,6 +295,10 @@
             "Let both react to **phenolic resin**.",
             "Cure the resin in the autoclave. With paper and copper plates, the resin becomes circuit boards instead."
           ]
+        },
+        {
+          "type": "chain",
+          "item": "bakelite"
         },
         {
           "type": "related",
@@ -350,6 +353,10 @@
         {
           "type": "paragraph",
           "text": "Put the filament and a glass envelope together, and pump the air out in a **vacuum sealing station**. It has the same `50 V` motor as the other [workshop machines](ore_and_shaping), and takes up to a minute for each piece."
+        },
+        {
+          "type": "chain",
+          "item": "tungsten_filament"
         },
         {
           "type": "related",

@@ -2,6 +2,7 @@ package org.eln2.mc.integration
 
 import com.mojang.blaze3d.platform.InputConstants
 import mezz.jei.api.constants.VanillaTypes
+import mezz.jei.api.forge.ForgeTypes
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder
 import mezz.jei.api.gui.builder.ITooltipBuilder
 import mezz.jei.api.gui.drawable.IDrawable
@@ -11,6 +12,7 @@ import mezz.jei.api.gui.inputs.IJeiUserInput
 import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder
 import mezz.jei.api.gui.widgets.IRecipeWidget
 import mezz.jei.api.helpers.IGuiHelper
+import mezz.jei.api.ingredients.IIngredientType
 import mezz.jei.api.recipe.IFocusGroup
 import mezz.jei.api.recipe.RecipeIngredientRole
 import mezz.jei.api.recipe.RecipeType
@@ -23,11 +25,14 @@ import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.navigation.ScreenPosition
 import net.minecraft.client.gui.navigation.ScreenRectangle
+import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.Recipe
 import net.minecraftforge.client.event.ScreenEvent
 import net.minecraftforge.common.MinecraftForge
+import net.minecraftforge.fluids.FluidStack
+import net.minecraftforge.fluids.FluidType
 import org.eln2.mc.MODID
 import org.eln2.mc.client.handbook.HandbookGraphics
 import org.eln2.mc.client.handbook.HandbookJeiBridge
@@ -392,12 +397,8 @@ object HandbookJeiRuntimeHook {
     fun attach(runtime: IJeiRuntime) {
         HandbookJeiBridge.isRecipeScreen = { it is IRecipesGui }
 
-        HandbookJeiBridge.showRecipes = { stack, previousScreen ->
-            val focus = runtime.jeiHelpers.focusFactory.createFocus(
-                RecipeIngredientRole.OUTPUT,
-                VanillaTypes.ITEM_STACK,
-                stack
-            )
+        fun <V> showRecipes(type: IIngredientType<V>, ingredient: V, previousScreen: Screen?) {
+            val focus = runtime.jeiHelpers.focusFactory.createFocus(RecipeIngredientRole.OUTPUT, type, ingredient)
 
             val hasRecipes = runtime.recipeManager
                 .createRecipeCategoryLookup()
@@ -415,6 +416,14 @@ object HandbookJeiRuntimeHook {
             }
         }
 
+        HandbookJeiBridge.showRecipes = { stack, previousScreen ->
+            showRecipes(VanillaTypes.ITEM_STACK, stack, previousScreen)
+        }
+
+        HandbookJeiBridge.showFluidRecipes = { fluid, previousScreen ->
+            showRecipes(ForgeTypes.FLUID_STACK, FluidStack(fluid, FluidType.BUCKET_VOLUME), previousScreen)
+        }
+
         HandbookJeiBridge.getIngredientUnderMouse = {
             runtime.recipesGui.getIngredientUnderMouse(VanillaTypes.ITEM_STACK).orElse(null)
                 ?: runtime.ingredientListOverlay.getIngredientUnderMouse(VanillaTypes.ITEM_STACK)
@@ -424,6 +433,7 @@ object HandbookJeiRuntimeHook {
 
     fun detach() {
         HandbookJeiBridge.showRecipes = null
+        HandbookJeiBridge.showFluidRecipes = null
         HandbookJeiBridge.getIngredientUnderMouse = null
         HandbookJeiBridge.isRecipeScreen = { false }
     }

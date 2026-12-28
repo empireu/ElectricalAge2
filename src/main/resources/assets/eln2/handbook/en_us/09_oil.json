@@ -296,6 +296,14 @@
           ]
         },
         {
+          "type": "chain",
+          "item": "synthetic_rubber"
+        },
+        {
+          "type": "chain",
+          "item": "polyethylene"
+        },
+        {
           "type": "related",
           "pages": ["fractionating_column", "stirred_reactor", "autoclave_and_plastics", "burners"]
         }

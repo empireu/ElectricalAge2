@@ -1095,6 +1095,11 @@ object ShowcaseScenes {
             "fractionation",
             "tree_extraction",
             "lead_chamber",
+            "air_processing",
+            "absorbing",
+            "gas_burning",
+            "calcining",
+            "catalysis",
             "fertilizer",
             "diamond_pressing"
         ).map { name ->

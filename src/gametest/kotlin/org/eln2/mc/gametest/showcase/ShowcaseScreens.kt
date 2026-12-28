@@ -25,7 +25,7 @@ import net.minecraftforge.client.model.data.ModelData
 import net.minecraftforge.registries.ForgeRegistries
 import org.eln2.mc.MODID
 import org.eln2.mc.common.blocks.foundation.MultiblockDelegateUprightHorizontalDirectionCellBlock
-import org.eln2.mc.integration.RecipePage
+import org.eln2.mc.integration.RecipePageCategory
 import org.eln2.mc.resource
 
 @JeiPlugin
@@ -59,7 +59,7 @@ class ShowcaseJeiPlugin : IModPlugin {
 
             val problems = runtime.recipeManager.createRecipeCategoryLookup().get()
                 .toList()
-                .filterIsInstance<RecipePage<*>>()
+                .filterIsInstance<RecipePageCategory<*>>()
                 .mapNotNull { findProblem(runtime, it) }
 
             check(problems.isEmpty()) { problems.joinToString() }
@@ -83,12 +83,12 @@ class ShowcaseJeiPlugin : IModPlugin {
         }
 
         fun processButtonPosition(minecraft: Minecraft): Pair<Int, Int> {
-            val page = firstRecipe(minecraft).recipeCategory as RecipePage<*>
+            val page = firstRecipe(minecraft).recipeCategory as RecipePageCategory<*>
 
-            return page.width / 2 + 12 to read(page, "machineTop", RecipePage::class.java) as Int + 1
+            return page.width / 2 + 12 to read(page, "machineTop", RecipePageCategory::class.java) as Int + 1
         }
 
-        private fun <T : Any> findProblem(runtime: IJeiRuntime, page: RecipePage<T>): String? {
+        private fun <T : Any> findProblem(runtime: IJeiRuntime, page: RecipePageCategory<T>): String? {
             val recipes = runtime.recipeManager.createRecipeLookup(page.recipeType).get().toList()
             val overflowing = recipes.count { !page.fits(it) }
 

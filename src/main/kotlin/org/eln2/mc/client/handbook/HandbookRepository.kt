@@ -11,6 +11,7 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.material.Fluid
 import net.minecraftforge.registries.ForgeRegistries
 import org.eln2.mc.LOG
 import org.eln2.mc.MODID
@@ -256,6 +257,7 @@ object HandbookRepository : ResourceManagerReloadListener {
             is HandbookBlock.ModelFigureRef -> listOf(block.caption)
             is HandbookBlock.SchematicFigureRef -> listOf(block.caption)
             is HandbookBlock.PlotFigureRef -> listOf(block.caption)
+            is HandbookBlock.ProcessChart -> listOf(block.caption)
             is HandbookBlock.ItemRow -> listOfNotNull(block.title)
             is HandbookBlock.RelatedLinks -> emptyList()
         }
@@ -267,7 +269,7 @@ object HandbookRepository : ResourceManagerReloadListener {
             .firstOrNull { !it.isEmpty } ?: ItemStack.EMPTY
     }
 
-    private fun resolveItem(itemId: String): Item? {
+    fun resolveItem(itemId: String): Item? {
         val location = parseItemLocation(itemId)
         val item = ForgeRegistries.ITEMS.getValue(location)
 
@@ -283,6 +285,16 @@ object HandbookRepository : ResourceManagerReloadListener {
             ?: return ItemStack.EMPTY
 
         return ItemStack(item)
+    }
+
+    fun resolveFluid(fluidId: String): Fluid? {
+        val location = parseItemLocation(fluidId)
+
+        if (!ForgeRegistries.FLUIDS.containsKey(location)) {
+            return null
+        }
+
+        return ForgeRegistries.FLUIDS.getValue(location)
     }
 
     fun normalizeItemId(itemId: String): String {
@@ -470,6 +482,19 @@ object HandbookRepository : ResourceManagerReloadListener {
                 id = json.get("id").asString,
                 caption = json.get("caption")?.asString ?: ""
             )
+            "chain" -> {
+                val itemId = json.get("item")?.asString
+                val fluidId = json.get("fluid")?.asString
+
+                check((itemId == null) != (fluidId == null)) { "A chain needs either an item or a fluid" }
+
+                HandbookBlock.ProcessChart(
+                    itemId,
+                    fluidId,
+                    readStringList(json.get("from")),
+                    json.get("caption")?.asString ?: ""
+                )
+            }
             "items" -> HandbookBlock.ItemRow(json.get("title")?.asString, readStringList(json.get("items")))
             "related" -> HandbookBlock.RelatedLinks(readStringList(json.get("pages")))
             else -> error("Unknown handbook block type '$type'")

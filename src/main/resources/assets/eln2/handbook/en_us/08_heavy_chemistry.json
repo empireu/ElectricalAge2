@@ -331,6 +331,14 @@
           ]
         },
         {
+          "type": "chain",
+          "fluid": "nitric_acid"
+        },
+        {
+          "type": "chain",
+          "fluid": "hydrochloric_acid"
+        },
+        {
           "type": "related",
           "pages": [
             "birkeland_eyde_furnace",
@@ -505,6 +513,10 @@
           "text": "Magnetite holds a little vanadium. Roast 8 magnetite dust with sodium carbonate, and you get enough **vanadium pentoxide** for one [Catalytic Reactor](catalytic_reactor)."
         },
         {
+          "type": "chain",
+          "item": "vanadium_pentoxide"
+        },
+        {
           "type": "related",
           "pages": [
             "catalytic_reactor",
@@ -653,6 +665,14 @@
         {
           "type": "paragraph",
           "text": "Nitrogen comes from an [Air Separator](air_separator). Hydrogen comes from [Electrolysis](electrolysis), or from methane in a [Steam Cracker](steam_cracker). The [Fertilizer Plant](fertilizer_and_sprinkler) needs the ammonia."
+        },
+        {
+          "type": "chain",
+          "fluid": "concentrated_sulfuric_acid"
+        },
+        {
+          "type": "chain",
+          "fluid": "ammonia"
         },
         {
           "type": "related",

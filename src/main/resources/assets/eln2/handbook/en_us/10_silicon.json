@@ -12,11 +12,6 @@
       "keywords": ["silicon", "semiconductor", "trichlorosilane", "polysilicon", "boule", "wafer", "mosfet", "hcl", "quartz"],
       "blocks": [
         {
-          "type": "schematic",
-          "id": "silicon_refinement",
-          "caption": "The hydrogen chloride goes around in a circle, so you need little new chlorine."
-        },
-        {
           "type": "steps",
           "items": [
             "Melt 4 quartz and 2 coke in an [Electric Arc Furnace](arc_furnace). The silicon is still too dirty.",
@@ -27,6 +22,11 @@
             "Melt 8 polysilicon in a [Crystal Puller](crystal_puller) and pull one large crystal.",
             "Saw the crystal into wafers and turn them into [electronics](wafers_and_circuits)."
           ]
+        },
+        {
+          "type": "chain",
+          "item": "silicon_wafer",
+          "caption": "The furnace gives hydrogen chloride back. Lead it to the reactor, and you need little new chlorine."
         },
         {
           "type": "related",
@@ -223,6 +223,11 @@
             "power_mosfet",
             "power_module"
           ]
+        },
+        {
+          "type": "chain",
+          "item": "mosfet_die",
+          "from": ["silicon_wafer", "photoresist", "photomask"]
         },
         {
           "type": "related",

@@ -56,6 +56,10 @@
           ]
         },
         {
+          "type": "chain",
+          "item": "fertilizer"
+        },
+        {
           "type": "related",
           "pages": ["harvester", "catalytic_reactor", "lead_chamber", "centrifugal_pump"]
         }

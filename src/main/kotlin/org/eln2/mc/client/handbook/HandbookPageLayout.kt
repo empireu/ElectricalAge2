@@ -1,16 +1,21 @@
 package org.eln2.mc.client.handbook
 
 import net.minecraft.ChatFormatting
+import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.network.chat.Component
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.material.Fluid
 import org.eln2.mc.LOG
+import org.eln2.mc.client.recipes.ProcessCatalog
+import org.eln2.mc.client.recipes.ProcessMaterial
 import kotlin.math.max
 import kotlin.math.min
 
 interface HandbookNavigator {
     fun openPage(pageId: String)
     fun showRecipes(stack: ItemStack)
+    fun showRecipes(fluid: Fluid)
 }
 
 abstract class HandbookElement(val height: Int) {
@@ -676,6 +681,8 @@ class HandbookPageLayouter(
                 addFigure(PlotElement(HandbookDiagrams.resolvePlot(block.id), width), block.caption)
             }
 
+            is HandbookBlock.ProcessChart -> addProcessChart(page, block)
+
             is HandbookBlock.ItemRow -> addItems(page, block)
 
             is HandbookBlock.RelatedLinks -> addRelated(block)
@@ -778,6 +785,27 @@ class HandbookPageLayouter(
 
         add(element, 3)
         add(TextElement(text(caption, width, HandbookTextStyle.Caption), navigator), 6)
+    }
+
+    private fun addProcessChart(page: HandbookPage, block: HandbookBlock.ProcessChart) {
+        val level = Minecraft.getInstance().level
+            ?: return
+
+        val product = block.fluidId?.let(HandbookRepository::resolveFluid)?.let(ProcessMaterial::OfFluid)
+            ?: block.itemId?.let(HandbookRepository::resolveItem)?.let(ProcessMaterial::OfItem)
+            ?: return
+
+        val machines = page.itemIds.mapNotNull(HandbookRepository::resolveItem).toSet()
+
+        val startMaterials = block.startItemIds
+            .mapNotNull(HandbookRepository::resolveItem)
+            .map(ProcessMaterial::OfItem)
+            .toSet()
+
+        val chain = ProcessCatalog.findChain(level, product, startMaterials, machines)
+            ?: return
+
+        addFigure(ProcessChartElement(font, chain, page, width, navigator), block.caption)
     }
 
     private fun addItems(page: HandbookPage, block: HandbookBlock.ItemRow) {

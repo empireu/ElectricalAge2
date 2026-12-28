@@ -179,29 +179,6 @@ object HandbookDiagrams {
             )
         },
 
-        "chemistry_bakelite" to {
-            HandbookSchematic(
-                title = "The way to bakelite",
-                height = 150,
-                nodes = listOf(
-                    SchematicNode(0f, 2f, 22f, 42f, "Methanol", "From wood gas", Fluid, "coke_oven"),
-                    SchematicNode(29f, 2f, 24f, 42f, "Formaldehyde", "", Fluid, "stirred_reactor"),
-                    SchematicNode(0f, 54f, 22f, 42f, "Creosote, lye", "From coal and brine", Fluid),
-                    SchematicNode(29f, 54f, 24f, 42f, "Phenol", "", Fluid, "stirred_reactor"),
-                    SchematicNode(60f, 28f, 18f, 42f, "Resin", "", Item, "phenolic_resin"),
-                    SchematicNode(83f, 28f, 17f, 42f, "Bakelite", "", Item, "bakelite")
-                ),
-                edges = listOf(
-                    SchematicEdge(listOf(22f to 23f, 29f to 23f), Fluid),
-                    SchematicEdge(listOf(22f to 75f, 29f to 75f), Fluid),
-                    SchematicEdge(listOf(53f to 23f, 57f to 23f, 57f to 40f, 60f to 40f), Fluid),
-                    SchematicEdge(listOf(53f to 75f, 57f to 75f, 57f to 58f, 60f to 58f), Fluid),
-                    SchematicEdge(listOf(78f to 49f, 83f to 49f), Item)
-                ),
-                legendDomains = listOf(Fluid, Item)
-            )
-        },
-
         "oil_fractionation" to {
             HandbookSchematic(
                 title = "From the well to the products",
@@ -221,41 +198,6 @@ object HandbookDiagrams {
                     SchematicEdge(listOf(50f to 63f, 62f to 63f), Fluid),
                     SchematicEdge(listOf(50f to 88f, 62f to 88f), Fluid)
                 )
-            )
-        },
-
-        "silicon_refinement" to {
-            val gasFurnace = "controlled_atmosphere_furnace"
-
-            HandbookSchematic(
-                title = "How silicon gets clean",
-                height = 170,
-                nodes = listOf(
-                    SchematicNode(0f, 16f, 19f, 38f, "Arc furnace", "Raw silicon", Electrical, "arc_furnace"),
-                    SchematicNode(26f, 16f, 20f, 38f, "Reactor", "", Fluid, "stirred_reactor"),
-                    SchematicNode(53f, 16f, 20f, 38f, "Distillation", "", Thermal, "insulated_distillation_module"),
-                    SchematicNode(80f, 16f, 20f, 38f, "Gas furnace", "Polysilicon", Electrical, gasFurnace),
-                    SchematicNode(76f, 64f, 24f, 34f, "Crystal puller", "", Electrical, "crystal_puller"),
-                    SchematicNode(42f, 64f, 24f, 34f, "Lathe", "Wafers", Kinetic, "silicon_wafer"),
-                    SchematicNode(8f, 64f, 24f, 34f, "Electronics", "", Item, "power_module")
-                ),
-                edges = listOf(
-                    SchematicEdge(listOf(19f to 35f, 26f to 35f), Item),
-                    SchematicEdge(listOf(46f to 35f, 53f to 35f), Fluid),
-                    SchematicEdge(listOf(73f to 35f, 80f to 35f), Fluid),
-                    SchematicEdge(
-                        listOf(90f to 16f, 90f to 6f, 36f to 6f, 36f to 16f),
-                        Fluid,
-                        label = "Hydrogen chloride",
-                        labelX = 63f,
-                        labelY = 6f,
-                        dashed = true
-                    ),
-                    SchematicEdge(listOf(88f to 54f, 88f to 64f), Item),
-                    SchematicEdge(listOf(76f to 81f, 66f to 81f), Item),
-                    SchematicEdge(listOf(42f to 81f, 32f to 81f), Item)
-                ),
-                legendDomains = listOf(Item, Fluid)
             )
         },
 

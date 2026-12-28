@@ -6,6 +6,7 @@ import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.material.Fluid
 import net.minecraft.world.phys.Vec3
 import net.minecraftforge.client.ForgeHooksClient
 import org.eln2.mc.LOG
@@ -23,6 +24,7 @@ import org.eln2.mc.client.handbook.HandbookTheme
 import org.eln2.mc.client.handbook.HandbookValues
 import org.eln2.mc.client.handbook.ModelViewportState
 import org.eln2.mc.client.handbook.PlacedHandbookElement
+import org.eln2.mc.client.handbook.ProcessChartElement
 import org.eln2.mc.client.screens.HandbookScreen
 import org.eln2.mc.common.content.modules.Eln2Kinetic
 import org.eln2.mc.common.content.modules.Eln2Processing
@@ -86,7 +88,7 @@ private class HandbookSheetScreen(private val columns: List<List<PlacedHandbookE
 }
 
 object HandbookScenes {
-    private const val FIGURE_SHEETS = 18
+    private const val FIGURE_SHEETS = 24
     private const val PAGE_SHEETS = 90
     private const val SHEET_DELAY = 2
     private const val SCREEN_DELAY = 10
@@ -96,6 +98,8 @@ object HandbookScenes {
         override fun openPage(pageId: String) {}
 
         override fun showRecipes(stack: ItemStack) {}
+
+        override fun showRecipes(fluid: Fluid) {}
     }
 
     private fun shot(name: String, delay: Int = SCREEN_DELAY, openScreen: (Minecraft) -> Unit) =
@@ -124,7 +128,8 @@ object HandbookScenes {
             page.blocks.filter {
                 it is HandbookBlock.ModelFigureRef ||
                     it is HandbookBlock.SchematicFigureRef ||
-                    it is HandbookBlock.PlotFigureRef
+                    it is HandbookBlock.PlotFigureRef ||
+                    it is HandbookBlock.ProcessChart
             }
         }
 
@@ -156,6 +161,19 @@ object HandbookScenes {
 
         check(labels.none { it.startsWith("handbook.") }) {
             "Some handbook labels have no translation: $labels"
+        }
+
+        val pages = HandbookRepository.document.allPages.filter { page ->
+            page.blocks.any { it is HandbookBlock.ProcessChart }
+        }
+
+        pages.forEach { page ->
+            val charts = page.blocks.filterIsInstance<HandbookBlock.ProcessChart>()
+            val shownCharts = layOut(listOf(page)).count { it is ProcessChartElement }
+
+            check(shownCharts == charts.size) {
+                "The page ${page.id} only shows $shownCharts of the charts $charts"
+            }
         }
     }
 
@@ -271,6 +289,28 @@ object HandbookScenes {
         return@Scene null
     }
 
+    private val HANDBOOK_CHARTS = Scene(
+        "handbook_charts",
+        listOf(
+            shot("wafer_1", openScreen = showPage("silicon_pipeline", 260.0)),
+            shot("wafer_2", openScreen = showPage("silicon_pipeline", 530.0)),
+            shot("wafer_3", openScreen = showPage("silicon_pipeline", 800.0)),
+            shot("mosfet_1", openScreen = showPage("wafers_and_circuits", 520.0)),
+            shot("mosfet_2", openScreen = showPage("wafers_and_circuits", 1e6)),
+            shot("filament_1", openScreen = showPage("vacuum_and_filaments", 250.0)),
+            shot("filament_2", openScreen = showPage("vacuum_and_filaments", 520.0)),
+            shot("filament_3", openScreen = showPage("vacuum_and_filaments", 790.0)),
+            shot("filament_4", openScreen = showPage("vacuum_and_filaments", 1060.0)),
+            shot("bakelite_1", openScreen = showPage("autoclave_and_plastics", 780.0)),
+            shot("bakelite_2", openScreen = showPage("autoclave_and_plastics", 520.0)),
+            shot("fertilizer", openScreen = showPage("fertilizer_and_sprinkler", 600.0))
+        )
+    ) {
+        floor(4, 4)
+
+        return@Scene null
+    }
+
     private val HANDBOOK_FIGURES = Scene(
         "handbook_figures",
         List(FIGURE_SHEETS) { index ->
@@ -293,5 +333,5 @@ object HandbookScenes {
         return@Scene null
     }
 
-    val ALL = listOf(HANDBOOK, HANDBOOK_FIGURES, HANDBOOK_PAGES)
+    val ALL = listOf(HANDBOOK, HANDBOOK_CHARTS, HANDBOOK_FIGURES, HANDBOOK_PAGES)
 }
