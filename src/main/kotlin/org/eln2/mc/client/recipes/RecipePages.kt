@@ -187,7 +187,14 @@ private fun PageContent.reactants(recipe: ReactingRecipe) {
         input(recipe.catalyst.items.map { it.copyWithCount(recipe.catalystCount) })
     }
     else {
-        catalyst(recipe.catalyst, note(if (recipe.isCatalystUsedUp) "additive" else "not_consumed"))
+        val key = if (recipe.isCatalystUsedUp) {
+            "additive"
+        }
+        else {
+            "not_consumed"
+        }
+
+        catalyst(recipe.catalyst, note(key))
     }
 }
 

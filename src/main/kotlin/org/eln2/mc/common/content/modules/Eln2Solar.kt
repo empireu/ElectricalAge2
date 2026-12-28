@@ -27,7 +27,9 @@ object Eln2Solar : ContentModule() {
             COATED_PHOTOVOLTAIC_PANEL_PART to FlwModels.COATED_PHOTOVOLTAIC_PANEL,
             PASSIVATED_PHOTOVOLTAIC_PANEL_PART to FlwModels.PASSIVATED_PHOTOVOLTAIC_PANEL
         ).forEach { (panel, model) ->
-            setPartVisualizer<PhotovoltaicPanelPart>(panel.part.get()) { ctx, part -> BasicPartVisual(ctx, part, model) }
+            setPartVisualizer<PhotovoltaicPanelPart>(panel.part.get()) { ctx, part ->
+                BasicPartVisual(ctx, part, model)
+            }
         }
     }
 

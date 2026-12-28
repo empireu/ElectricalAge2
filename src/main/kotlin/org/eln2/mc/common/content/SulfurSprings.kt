@@ -79,7 +79,14 @@ class FumaroleBlock : Block(
         .strength(1.5f, 6.0f)
         .sound(SoundType.TUFF)
         .requiresCorrectToolForDrops()
-        .lightLevel { if (it.getValue(LIT)) LIGHT_LEVEL else 0 }
+        .lightLevel {
+            if (it.getValue(LIT)) {
+                LIGHT_LEVEL
+            }
+            else {
+                0
+            }
+        }
 ) {
     init {
         registerDefaultState(getStateDefinition().any().setValue(LIT, false))
@@ -226,7 +233,13 @@ class SulfurCave(
     val path: List<BlockPos>
 
     private val noise = SimplexNoise(random)
-    private val winding = if (random.nextBoolean()) 1.0 else -1.0
+    private val winding = if (random.nextBoolean()) {
+        1.0
+    }
+    else {
+        -1.0
+    }
+
     private val exitX: Double
     private val exitZ: Double
 
@@ -373,7 +386,9 @@ class SulfurCave(
     }
 
     private fun cover() {
-        val open = cells.long2ObjectEntrySet().filter { it.value != SulfurSpringCell.Basin }.map { it.longKey to it.value }
+        val open = cells.long2ObjectEntrySet()
+            .filter { it.value != SulfurSpringCell.Basin }
+            .map { it.longKey to it.value }
 
         open.filter { it.second == SulfurSpringCell.Acid }.forEach { (key, _) ->
             Direction.entries.filter { it != Direction.UP }.forEach { direction ->
@@ -498,7 +513,12 @@ class SulfurSpringFeature : Feature<SulfurSpringConfiguration>(SulfurSpringConfi
             }
         }
 
-        return if (highest - lowest > MAX_HEIGHT_DIFFERENCE) null else lowest
+        return if (highest - lowest > MAX_HEIGHT_DIFFERENCE) {
+            null
+        }
+        else {
+            lowest
+        }
     }
 
     private fun entranceHeight(lake: SulfurLake, terrain: Terrain, surface: Int, angle: Double): Int {
@@ -551,7 +571,12 @@ class SulfurSpringFeature : Feature<SulfurSpringConfiguration>(SulfurSpringConfi
 
             val height = position.y
 
-            return if (level.getBlockState(position.above()).fluidState.isEmpty) height else null
+            return if (level.getBlockState(position.above()).fluidState.isEmpty) {
+                height
+            }
+            else {
+                null
+            }
         }
 
         private fun isGround(state: BlockState) = state.isSolid && !isTree(state)
@@ -676,7 +701,12 @@ class SulfurSpringFeature : Feature<SulfurSpringConfiguration>(SulfurSpringConfi
         }
 
         private fun crust(x: Int, z: Int) =
-            if (noise.getValue(x * CRUST_SCALE, z * CRUST_SCALE) > CRUST_THRESHOLD) sulfur else rock
+            if (noise.getValue(x * CRUST_SCALE, z * CRUST_SCALE) > CRUST_THRESHOLD) {
+                sulfur
+            }
+            else {
+                rock
+            }
 
         private fun material(x: Int, y: Int, z: Int): BlockState {
             if (y == 0) {

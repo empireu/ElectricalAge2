@@ -125,7 +125,12 @@ class DieselEngineCell(
 
     @Replicator
     fun replicator(target: DieselEngineBlockEntity) = FuelEngineReplicator(
-        this, target, DieselCombustionState.STOPPED, ::combustionState, DieselCombustionState::approxEq, target::sendCombustion
+        this,
+        target,
+        DieselCombustionState.STOPPED,
+        ::combustionState,
+        DieselCombustionState::approxEq,
+        target::sendCombustion
     )
 
     private fun evaluateFuelRack(speed: Double): Double {

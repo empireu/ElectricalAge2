@@ -1224,7 +1224,12 @@ class ElectrolysisMainBlockEntity(pPos: BlockPos, pBlockState: BlockState) :
         private val outputSlot: Int,
         private val electrodeSlot: Int
     ) : IItemHandler {
-        private fun slotOf(slot: Int) = if (slot == OUTPUT) outputSlot else electrodeSlot
+        private fun slotOf(slot: Int) = if (slot == OUTPUT) {
+            outputSlot
+        }
+        else {
+            electrodeSlot
+        }
 
         override fun getSlots() = 2
 

@@ -111,7 +111,9 @@ object LightMetalsGameTests {
                     val inventory = it.process.inventory
 
                     checkStack(
-                        inventory.getStackInSlot(MoltenSaltPotInventory.OUTPUT), Eln2Ingredients.ALUMINIUM_INGOT.get(), 1
+                        inventory.getStackInSlot(MoltenSaltPotInventory.OUTPUT),
+                        Eln2Ingredients.ALUMINIUM_INGOT.get(),
+                        1
                     )
 
                     checkStack(inventory.feed, Eln2Ingredients.ALUMINA.get(), 8)

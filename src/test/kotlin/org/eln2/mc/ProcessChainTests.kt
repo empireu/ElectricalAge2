@@ -62,9 +62,13 @@ class ProcessChainTests {
         assertEquals(listOf(listOf("cast")), ProcessChainFinder(steps).find("part")!!.describe())
         assertEquals(listOf("clay"), ProcessChainFinder(steps).find("part")!!.node("cast").rawInputs)
 
-        val preferring = ProcessChainFinder(steps, costOf = { if (it.startsWith("long")) 0.4 else 1.0 })
+        val costs = mapOf("long 1" to 0.4, "long 2" to 0.4)
+        val preferring = ProcessChainFinder(steps, costOf = { costs[it] ?: 1.0 })
 
-        assertEquals(listOf(listOf("long 1"), listOf("long 2"), listOf("polish")), preferring.find("mirror")!!.describe())
+        assertEquals(
+            listOf(listOf("long 1"), listOf("long 2"), listOf("polish")),
+            preferring.find("mirror")!!.describe()
+        )
     }
 
     @Test
@@ -101,7 +105,7 @@ class ProcessChainTests {
         )
 
         val expectedChain = listOf(listOf("mix"), listOf("split brine"), listOf("burn"), listOf("absorb"))
-        val finder = ProcessChainFinder(steps, rawCostOf = { if (it == "spring") 9.0 else 0.0 })
+        val finder = ProcessChainFinder(steps, rawCostOf = { mapOf("spring" to 9.0)[it] ?: 0.0 })
 
         assertEquals(expectedChain, finder.find("acid")!!.describe())
         assertEquals(setOf("chlorine", "hydrogen"), finder.find("acid")!!.node("split brine").usedOutputs)

@@ -307,7 +307,10 @@ object GasTurbineGameTests {
             "A boiler gets only ${!OPTIONS.exhaustHeat(cycle, 500.0)} W"
         }
 
-        checkClose(0.0, !OPTIONS.exhaustHeat(cycle, cycle.exhaust), 1e-9, "Heat into an exchanger as hot as the exhaust")
+        checkClose(
+            0.0, !OPTIONS.exhaustHeat(cycle, cycle.exhaust), 1e-9,
+            "Heat into an exchanger as hot as the exhaust"
+        )
         checkClose(0.0, !OPTIONS.exhaustHeat(cycle, 1500.0), 1e-9, "Heat into an exchanger that is hotter")
 
         checkThat(OPTIONS.breakdownTemperature > Quantity(!OPTIONS.cycle.maxExhaustTemperature, KELVIN)) {

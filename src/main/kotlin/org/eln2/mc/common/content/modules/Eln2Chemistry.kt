@@ -415,7 +415,9 @@ object Eln2Chemistry : ContentModule() {
 
     val ACHESON_FURNACE_BLOCK = blockOnly("acheson_furnace", ::AchesonFurnaceBlock).withSelfDrop()
 
-    val ACHESON_FURNACE_BLOCK_ENTITY = blockEntityOnly("acheson_furnace", ACHESON_FURNACE_BLOCK, ::AchesonFurnaceBlockEntity)
+    val ACHESON_FURNACE_BLOCK_ENTITY = blockEntityOnly(
+        "acheson_furnace", ACHESON_FURNACE_BLOCK, ::AchesonFurnaceBlockEntity
+    )
 
     val ACHESON_FURNACE_DELEGATE_MAP = defineDelegateMap("acheson_furnace") {
         delegate(0, 1, 0, AABB(0.05, 0.0, 0.0, 0.95, 0.9, 0.95))
@@ -443,7 +445,9 @@ object Eln2Chemistry : ContentModule() {
         )
     }
 
-    val ACHESON_FURNACE_MENU = menu("acheson_furnace") { id, inventory -> ACHESON_FURNACE.createClientMenu(id, inventory) }
+    val ACHESON_FURNACE_MENU = menu("acheson_furnace") { id, inventory ->
+        ACHESON_FURNACE.createClientMenu(id, inventory)
+    }
 
     val ACHESON_FURNACE_SOUND = soundEventVariableRange("acheson_furnace")
 

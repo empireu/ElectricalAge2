@@ -111,7 +111,12 @@ class ProcessChartElement private constructor(
             y + card.y,
             card.width,
             card.height,
-            if (isMachineHovered) HandbookTheme.ACCENT_SOFT else HandbookTheme.PAPER_CARD,
+            if (isMachineHovered) {
+                HandbookTheme.ACCENT_SOFT
+            }
+            else {
+                HandbookTheme.PAPER_CARD
+            },
             HandbookTheme.PAPER_RULE_STRONG
         )
 
@@ -142,7 +147,12 @@ class ProcessChartElement private constructor(
                 titleX.toFloat(),
                 (titleY + index * TITLE_LINE_HEIGHT).toFloat(),
                 card.titleScale,
-                if (card.target != null) HandbookTheme.ACCENT_HOVER else HandbookTheme.INK_PRIMARY
+                if (card.target != null) {
+                    HandbookTheme.ACCENT_HOVER
+                }
+                else {
+                    HandbookTheme.INK_PRIMARY
+                }
             )
         }
 
