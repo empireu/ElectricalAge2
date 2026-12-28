@@ -103,7 +103,10 @@ def cabin(texture):
         model.box(f"door_{name}", (low, 6, 12.6), (high, 12.4, 25), RIVETED, share="door")
         model.box(f"door_post_{name}", (low, 12.4, 12.6), (high, 21.6, 13.8), FRAME, share="door_post")
         model.box(f"door_top_{name}", (low, 20.4, 13.8), (high, 21.6, 21.8), FRAME, share="door_top")
-        model.box(f"door_corner_{name}", (low, 9.4, 25), (high, 10.9, inside_post(9.4, 10.9)), BODY, share="door_corner")
+        model.box(
+            f"door_corner_{name}", (low, 9.4, 25), (high, 10.9, inside_post(9.4, 10.9)), BODY,
+            share="door_corner"
+        )
         model.box(
             f"door_corner_top_{name}", (low, 10.9, 25), (high, 12.4, inside_post(10.9, 12.4)), BODY,
             share="door_corner_top"

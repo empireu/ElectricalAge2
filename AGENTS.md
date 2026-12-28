@@ -188,6 +188,8 @@ IMPORTANT: Always use the fractional and thermal fluid handlers of ELN2 (`common
 - **Ports**: expose an `IFractionalFluidHandler`. If the fluid exchanges heat with the machine, expose an `IThermalFluidHandler`. Inputs must refuse to be drained, otherwise pipes pull the fluid back out.
 - **Transfers**: when pushing into or pulling from another block, check for `IThermalFluidHandler` first, then for `IFractionalFluidHandler`. Use the whole millibucket methods of `IFluidHandler` only for blocks of other mods.
 - **Exceptions**: items such as buckets, bottles and worn tanks, and vehicles, which are filled through the item handlers of Forge.
+- **Continuous processing**: a process that only converts fluids must run continuously. Convert a small share every tick, in proportion to the time or the energy, and slow down to the feed that arrives. Never wait for a whole batch and convert it at once. Only processes with solid items work in batches. `ReactionProcess` handles both.
+- **Hot products**: machines with a high-energy process (such as arc furnaces, fractionating columns and molten salt cells) must give out their fluids at a sensible temperature. Use `ThermalFluidTank` and `DrainOnlyThermalFluidHandler`. Calculate the heat that the flow carries away first, and check that the power of the machine covers it.
 
 ### Networking
 
