@@ -434,6 +434,46 @@ def bullet_crack(seed):
     return master(echo(signal, random, 0.8, 2600.0, 0.3), 2.0, 0.8, 0.3)
 
 
+def bullet_whizz(seed):
+    """The air that closes behind a bullet: a hiss and a thin whistle that both fall as it passes."""
+    random = np.random.default_rng(seed)
+    time = timeline(0.34)
+    center = 0.04
+    after = time - center
+    envelope = np.where(after < 0.0, np.exp(-(after / 0.014) ** 2), np.exp(-np.maximum(after, 0.0) / 0.065))
+    pitch = random.uniform(3000.0, 3900.0) * (1.0 - 0.36 * np.tanh(after / 0.05))
+    phase = 2.0 * np.pi * np.cumsum(pitch) / RATE
+    whistle = (np.sin(phase) + 0.3 * np.sin(2.0 * phase)) * (1.0 + 0.3 * np.sin(2.0 * np.pi * 85.0 * time))
+    bright = normalized(filtered(noise(random, time), 3000, 12000))
+    dark = normalized(filtered(noise(random, time), 1000, 4500))
+    fall = 0.5 + 0.5 * np.tanh(after / 0.03)
+    return master((0.75 * whistle + 0.8 * bright * (1.0 - fall) + 0.7 * dark * fall) * envelope, 1.3, 0.85, 0.1)
+
+
+def ricochet_whine(seed):
+    """A bent bullet that tumbles away: a falling whine that throbs with every turn."""
+    random = np.random.default_rng(seed)
+    time = timeline(1.0)
+    pitch = random.uniform(1000.0, 1300.0) + random.uniform(1700.0, 2300.0) * np.exp(-time / 0.3)
+    turning = 2.0 * np.pi * np.cumsum(random.uniform(38.0, 55.0) * np.exp(-time / 1.2)) / RATE
+    phase = 2.0 * np.pi * np.cumsum(pitch * (1.0 + 0.025 * np.sin(turning))) / RATE
+    whine = np.sin(phase) + 0.45 * np.sin(2.0 * phase) + 0.2 * np.sin(3.0 * phase)
+    air = normalized(filtered(noise(random, time), 1500, 7000))
+    throb = 0.62 + 0.38 * np.sin(turning + 1.0)
+    signal = (whine + 0.35 * air) * throb * decay(time, 0.0, 0.24, 0.006)
+    return master(echo(signal, random, 0.9, 2400.0, 0.2), 1.3, 0.8, 0.35)
+
+
+def distant_shot(seed, length, brightness, boom):
+    """A shot from far away: the air has swallowed the bright part, and the landscape answers."""
+    random = np.random.default_rng(seed)
+    time = timeline(length)
+    blast = normalized(lowpass(noise(random, time) * decay(time, 0.0, 0.035, 0.004), brightness))
+    low = sweep(time, 0.0, 135.0, 44.0, 0.04) * decay(time, 0.0, 0.13, 0.005)
+    signal = echo(blast + boom * low, random, 0.9 * length, 0.7 * brightness, 0.75)
+    return master(signal, 1.7, 0.85, 0.45 * length)
+
+
 def main():
     folder = Path(sys.argv[1]) if len(sys.argv) > 1 else OUTPUT
 
@@ -451,6 +491,17 @@ def main():
         "gun/sonic_boom": sonic_boom(11),
         "gun/crack0": bullet_crack(21),
         "gun/crack1": bullet_crack(22),
+        "gun/whizz0": bullet_whizz(51),
+        "gun/whizz1": bullet_whizz(52),
+        "gun/whizz2": bullet_whizz(53),
+        "gun/whizz3": bullet_whizz(54),
+        "gun/ricochet0": ricochet_whine(61),
+        "gun/ricochet1": ricochet_whine(62),
+        "gun/ricochet2": ricochet_whine(63),
+        "automatic_rifle/distant_shot0": distant_shot(71, 1.5, 1100.0, 0.8),
+        "automatic_rifle/distant_shot1": distant_shot(72, 1.5, 1000.0, 0.8),
+        "sniper_rifle/distant_shot": distant_shot(73, 2.8, 800.0, 1.2),
+        "railgun/distant_shot": distant_shot(74, 3.0, 900.0, 1.5),
         "automatic_rifle/shot0": powder_shot(31, 0.95, 1.0, 0.05, 0.9, 0.22, 1900.0),
         "automatic_rifle/shot1": powder_shot(32, 0.95, 1.0, 0.052, 0.9, 0.22, 1800.0),
         "automatic_rifle/shot2": powder_shot(33, 0.95, 1.0, 0.048, 0.95, 0.22, 2000.0),

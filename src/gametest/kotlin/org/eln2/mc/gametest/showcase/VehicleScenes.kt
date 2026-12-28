@@ -176,7 +176,7 @@ object VehicleScenes {
         return@Scene { }
     }
 
-    private class HiddenGunner(override val level: ServerLevel, override val origin: Vec3) : Gunner {
+    class HiddenGunner(override val level: ServerLevel, override val origin: Vec3) : Gunner {
         override val velocity: Vec3 get() = Vec3.ZERO
         override val reference = GunnerReference.Mount(BlockPos.containing(origin))
         override val player get() = null

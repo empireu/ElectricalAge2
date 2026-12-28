@@ -77,7 +77,35 @@
             {
                 "name": "eln2:railgun/sequence",
                 "stream": false,
-                "attenuation_distance": 32
+                "attenuation_distance": 51
+            }
+        ]
+    },
+    "railgun.distant_shot": {
+        "sounds": [
+            {
+                "name": "eln2:railgun/distant_shot",
+                "stream": false
+            }
+        ]
+    },
+    "automatic_rifle.distant_shot": {
+        "sounds": [
+            {
+                "name": "eln2:automatic_rifle/distant_shot0",
+                "stream": false
+            },
+            {
+                "name": "eln2:automatic_rifle/distant_shot1",
+                "stream": false
+            }
+        ]
+    },
+    "sniper_rifle.distant_shot": {
+        "sounds": [
+            {
+                "name": "eln2:sniper_rifle/distant_shot",
+                "stream": false
             }
         ]
     },
@@ -113,7 +141,8 @@
         "sounds": [
             {
                 "name": "eln2:automatic_rifle/reload",
-                "stream": false
+                "stream": false,
+                "attenuation_distance": 26
             }
         ]
     },
@@ -137,7 +166,8 @@
         "sounds": [
             {
                 "name": "eln2:sniper_rifle/reload",
-                "stream": false
+                "stream": false,
+                "attenuation_distance": 26
             }
         ]
     },
@@ -145,6 +175,43 @@
         "sounds": [
             {
                 "name": "eln2:sniper_rifle/bolt",
+                "stream": false,
+                "attenuation_distance": 26
+            }
+        ]
+    },
+    "gun.whizz": {
+        "sounds": [
+            {
+                "name": "eln2:gun/whizz0",
+                "stream": false
+            },
+            {
+                "name": "eln2:gun/whizz1",
+                "stream": false
+            },
+            {
+                "name": "eln2:gun/whizz2",
+                "stream": false
+            },
+            {
+                "name": "eln2:gun/whizz3",
+                "stream": false
+            }
+        ]
+    },
+    "gun.ricochet": {
+        "sounds": [
+            {
+                "name": "eln2:gun/ricochet0",
+                "stream": false
+            },
+            {
+                "name": "eln2:gun/ricochet1",
+                "stream": false
+            },
+            {
+                "name": "eln2:gun/ricochet2",
                 "stream": false
             }
         ]

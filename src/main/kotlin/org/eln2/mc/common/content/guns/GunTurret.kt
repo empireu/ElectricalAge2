@@ -50,7 +50,10 @@ import org.eln2.mc.client.guns.GunMounts
 import org.eln2.mc.common.content.modules.Eln2Firearms
 import org.eln2.mc.extensions.eln2StandardBlockProperties
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.hypot
+import kotlin.math.max
+import kotlin.math.min
 import kotlin.random.Random
 
 /**
@@ -274,7 +277,9 @@ class GunTurretBlockEntity(pos: BlockPos, state: BlockState) :
             return
         }
 
-        updateTarget()
+        val ballistics = gun.createFreeShot(gunStack).ballistics
+
+        updateTarget(min(!options.range, REACH_SHARE * !ballistics.maximumDistance))
         accuracy.update(gun.accuracyOptions(gunStack), AIMING, TICK)
 
         val target = target
@@ -286,7 +291,6 @@ class GunTurretBlockEntity(pos: BlockPos, state: BlockState) :
             return
         }
 
-        val ballistics = gun.createFreeShot(gunStack).ballistics
         val direction = FireControl.findDirection(ballistics, pivot, aimPoint, velocityOf(target))
         val isAimed = turnTo(direction.findYaw(), direction.findPitch())
 
@@ -345,8 +349,8 @@ class GunTurretBlockEntity(pos: BlockPos, state: BlockState) :
         (gunStack.item as? GunItem)?.let { sendToWitnesses(GunSequenceMessage(gunner.reference, it, false)) }
     }
 
-    private fun updateTarget() {
-        if (target?.let { isTarget(it) } == false) {
+    private fun updateTarget(reach: Double) {
+        if (target?.let { isTarget(it, reach) } == false) {
             target = null
         }
 
@@ -357,18 +361,18 @@ class GunTurretBlockEntity(pos: BlockPos, state: BlockState) :
         nextSearchTime = ticks + SEARCH_INTERVAL
 
         if (target?.let { findVisiblePoint(it) } == null) {
-            target = findTarget()
+            target = findTarget(reach)
         }
     }
 
-    private fun isTarget(entity: LivingEntity) = entity is Enemy &&
+    private fun isTarget(entity: LivingEntity, reach: Double) = entity is Enemy &&
         entity.isAlive &&
         !entity.isInvulnerable &&
         entity.level() === level &&
-        entity.position().distanceTo(pivot) <= !options.range
+        entity.position().distanceTo(pivot) <= reach
 
-    private fun findTarget() = level!!
-        .getEntitiesOfClass(LivingEntity::class.java, AABB(pivot, pivot).inflate(!options.range)) { isTarget(it) }
+    private fun findTarget(reach: Double) = level!!
+        .getEntitiesOfClass(LivingEntity::class.java, AABB(pivot, pivot).inflate(reach)) { isTarget(it, reach) }
         .sortedBy { it.distanceToSqr(pivot) }
         .take(MAXIMUM_CANDIDATES)
         .firstOrNull { findVisiblePoint(it) != null }
@@ -378,12 +382,26 @@ class GunTurretBlockEntity(pos: BlockPos, state: BlockState) :
      * */
     private fun findVisiblePoint(entity: LivingEntity) =
         listOf(entity.boundingBox.center, entity.eyePosition).firstOrNull { point ->
-            val hit = level!!.clip(
-                ClipContext(pivot, point, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, null)
-            )
-
-            hit.type == HitResult.Type.MISS && point.subtract(pivot).findPitch().toDouble() in options.pitches
+            point.subtract(pivot).findPitch().toDouble() in options.pitches && isPathLoaded(point) && isPathFree(point)
         }
+
+    private fun isPathFree(point: Vec3): Boolean {
+        val hit = level!!.clip(
+            ClipContext(pivot, point, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, null)
+        )
+
+        return hit.type == HitResult.Type.MISS
+    }
+
+    private fun isPathLoaded(point: Vec3): Boolean {
+        val steps = max(1, ceil(pivot.distanceTo(point) / LOADED_PATH_STEP).toInt())
+
+        return (0..steps).all { step ->
+            val position = BlockPos.containing(pivot.lerp(point, step.toDouble() / steps))
+
+            level!!.hasChunksAt(position, position)
+        }
+    }
 
     private fun velocityOf(entity: LivingEntity) =
         Vec3(entity.x - entity.xo, entity.y - entity.yo, entity.z - entity.zo).scale(1.0 / TICK)
@@ -464,7 +482,9 @@ class GunTurretBlockEntity(pos: BlockPos, state: BlockState) :
         private const val TICK = GunProjectile.TICK
         private const val SEARCH_INTERVAL = 10
         private const val SEQUENCE_PATIENCE = 20
-        private const val MAXIMUM_CANDIDATES = 8
+        private const val MAXIMUM_CANDIDATES = 64
+        private const val REACH_SHARE = 0.9
+        private const val LOADED_PATH_STEP = 8.0
         private const val PLAYER_CLEARANCE = 1.2
         private const val AIM_TOLERANCE = 0.8f
         private const val SMALLEST_TURN = 0.01f

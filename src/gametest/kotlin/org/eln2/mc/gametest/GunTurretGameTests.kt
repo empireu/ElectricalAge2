@@ -33,7 +33,9 @@ object GunTurretGameTests {
             }
 
             for (y in 0..3) {
-                setBlock(arenaPosition(x, 0).above(y), Blocks.BARRIER)
+                listOf(
+                    arenaPosition(x, 0), arenaPosition(x, 15), arenaPosition(0, x), arenaPosition(15, x)
+                ).forEach { setBlock(it.above(y), Blocks.BARRIER) }
             }
         }
 
@@ -186,7 +188,7 @@ object GunTurretGameTests {
         )
 
         guns.forEach { (name, ballistics) ->
-            listOf(10.0, 45.0, 120.0).forEach { distance ->
+            listOf(10.0, 45.0, 120.0, 190.0).forEach { distance ->
                 checkClose(0.0, miss(ballistics, distance), 0.1, "Miss of the $name gun at $distance m")
             }
         }

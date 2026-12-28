@@ -9,6 +9,7 @@ import net.minecraft.client.resources.sounds.SoundInstance
 import net.minecraft.sounds.SoundEvent
 import net.minecraft.sounds.SoundSource
 import net.minecraft.util.Mth
+import net.minecraft.world.phys.Vec3
 import org.eln2.mc.ClientOnly
 import org.eln2.mc.common.content.guns.ElectricGunItem
 import org.eln2.mc.common.content.guns.GunItem
@@ -49,9 +50,14 @@ fun createSoundAtListener(event: SoundEvent, pitch: Double) = SimpleSoundInstanc
 )
 
 @ClientOnly
+fun createSoundAt(event: SoundEvent, position: Vec3, volume: Double, pitch: Double) = SimpleSoundInstance(
+    event.location, SoundSource.PLAYERS, volume.toFloat(), pitch.toFloat(), SoundInstance.createUnseededRandom(),
+    false, 0, SoundInstance.Attenuation.NONE, position.x, position.y, position.z, false
+)
+
+@ClientOnly
 class GunActionSound(gunner: GunnerView, event: SoundEvent) : HeldGunSound(gunner, event) {
     init {
-        volume = 1.6f
         follow()
     }
 

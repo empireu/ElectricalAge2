@@ -7,13 +7,11 @@ import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.client.player.LocalPlayer
 import net.minecraft.client.renderer.MultiBufferSource
-import net.minecraft.client.resources.sounds.SimpleSoundInstance
 import net.minecraft.client.resources.sounds.SoundInstance
 import net.minecraft.core.particles.BlockParticleOption
 import net.minecraft.core.particles.ItemParticleOption
 import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.sounds.SoundEvent
-import net.minecraft.sounds.SoundSource
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.ClipContext
 import net.minecraft.world.phys.HitResult
@@ -35,14 +33,14 @@ import org.eln2.mc.common.content.guns.GunAttachmentItem
 import org.eln2.mc.common.content.guns.GunAttachments
 import org.eln2.mc.common.content.guns.GunImpactMessage
 import org.eln2.mc.common.content.guns.GunItem
-import org.eln2.mc.common.content.guns.GunProjectiles
 import org.eln2.mc.common.content.guns.GunReloadMessage
+import org.eln2.mc.common.content.guns.GunReport
 import org.eln2.mc.common.content.guns.GunSequenceMessage
 import org.eln2.mc.common.content.guns.GunShotMessage
 import org.eln2.mc.common.content.guns.GunnerReference
 import org.eln2.mc.common.content.guns.ImpactKind
+import org.eln2.mc.common.content.guns.ProjectilePassDetector
 import org.eln2.mc.common.content.guns.SPEED_OF_SOUND
-import org.eln2.mc.common.content.guns.gunnerReference
 import org.eln2.mc.common.content.modules.Eln2Firearms
 import org.eln2.mc.common.content.modules.Eln2Tools
 import org.joml.Matrix4f
@@ -61,14 +59,23 @@ object GunEffects {
     private const val SHOT_RECOIL_TIME = 0.35
     private const val SHOT_MEMORY_TIME = 2.0
     private const val CONFIRMATION_TICKS = 20
-    private const val SOUND_BLOCKS_PER_VOLUME = 16.0
+    private const val LOUD_SHARE = 0.15
+    private const val SMALLEST_VOLUME = 0.01
+    private const val DISTANT_SOUND_START = 16.0
+    private const val DISTANT_SOUND_END = 64.0
+    private const val CRACK_RANGE = 128.0
+    private const val BOOM_RANGE = 160.0
+    private const val PASSING_RANGE = 48.0
+    private const val RICOCHET_RANGE = 64.0
+    private const val IMPACT_RANGE = 48.0
+    private const val HEAVY_IMPACT_RANGE = 128.0
     private const val OWN_CRACK_DISTANCE = 24.0
     private const val CRACK_DISTANCE = 24.0
     private const val RELOAD_POSE_TIME = 0.16
     private const val RELOAD_END = 0.9
     private const val MUZZLE_BLEND_DISTANCE = 14.0
     private const val TRACER_TIME = 1.1
-    private const val PASSING_DISTANCE = 6.0
+    private const val PASSING_DISTANCE = 8.0
     private const val BOOM_DISTANCE = 32.0
     private const val MINIMUM_SLUG_ANGLE = 0.0034
     private const val SLUG_LENGTH = 0.45
@@ -82,14 +89,13 @@ object GunEffects {
 
     private class SlugVisual(
         val gun: GunItem,
-        val gunner: GunnerReference,
         var flight: BallisticFlight,
-        val muzzleOffset: Vec3
+        val muzzleOffset: Vec3,
+        var passDetector: ProjectilePassDetector?
     ) {
         var previousPosition: Vec3 = flight.position
         var position: Vec3 = flight.position
         var isStopped = false
-        var hasPassed = false
 
         val isSupersonic get() = flight.velocity.length() > SPEED_OF_SOUND
 
@@ -139,6 +145,8 @@ object GunEffects {
     val unconfirmedShots get() = predictedShots
 
     private val level: ClientLevel? get() = Minecraft.getInstance().level
+
+    private val listener: Vec3 get() = Minecraft.getInstance().gameRenderer.mainCamera.position
 
     private fun secondsSince(time: Long) = (ClientClock.asLong - time) * NANOSECOND
 
@@ -286,16 +294,10 @@ object GunEffects {
             smoke(gunner, direction)
         }
 
-        val report = gun.options.sounds.findReport(isSuppressed)
-        val pitch = Random.nextDouble(0.96, 1.04)
-
         if (gunner.isLocalPlayer) {
-            Minecraft.getInstance().soundManager.play(createSoundAtListener(report.sound.get(), pitch))
-        }
-        else {
-            val volume = (!report.range / SOUND_BLOCKS_PER_VOLUME).toFloat()
+            val sound = gun.options.sounds.findReport(isSuppressed).sound.get()
 
-            playSound(report.sound.get(), gunner.eyePosition(1.0f), volume, pitch, true)
+            Minecraft.getInstance().soundManager.play(createSoundAtListener(sound, randomShotPitch()))
         }
 
         if (style.leavesTracer && gunner.isLocalPlayer) {
@@ -357,23 +359,44 @@ object GunEffects {
         )
     }
 
-    private fun playSound(event: SoundEvent, position: Vec3, volume: Float, pitch: Double, isDelayed: Boolean) {
-        val minecraft = Minecraft.getInstance()
-        val distance = minecraft.gameRenderer.mainCamera.position.distanceTo(position)
+    private fun randomShotPitch() = Random.nextDouble(0.96, 1.04)
 
-        val sound = SimpleSoundInstance(
-            event, SoundSource.PLAYERS, volume, pitch.toFloat(), SoundInstance.createUnseededRandom(),
-            position.x, position.y, position.z
-        )
+    private fun findVolume(distance: Double, range: Double) =
+        max(0.0, 1.0 - distance / range) / (1.0 + distance / (LOUD_SHARE * range))
 
+    private fun playSound(event: SoundEvent, position: Vec3, range: Double, pitch: Double, share: Double = 1.0) {
+        val soundManager = Minecraft.getInstance().soundManager
+        val distance = listener.distanceTo(position)
+        val volume = share * findVolume(distance, range)
+
+        if (volume < SMALLEST_VOLUME) {
+            return
+        }
+
+        val sound = createSoundAt(event, position, volume, pitch)
         val delay = (distance / SPEED_OF_SOUND / TICK).toInt()
 
-        if (isDelayed && delay > 0) {
-            minecraft.soundManager.playDelayed(sound, delay)
+        if (delay > 0) {
+            soundManager.playDelayed(sound, delay)
         }
         else {
-            minecraft.soundManager.play(sound)
+            soundManager.play(sound)
         }
+    }
+
+    private fun playReport(report: GunReport, position: Vec3) {
+        val pitch = randomShotPitch()
+        val distance = listener.distanceTo(position)
+
+        val distantShare = if (report.distantSound == null) {
+            0.0
+        }
+        else {
+            smoothstep((distance - DISTANT_SOUND_START) / (DISTANT_SOUND_END - DISTANT_SOUND_START))
+        }
+
+        playSound(report.sound.get(), position, !report.range, pitch, 1.0 - distantShare)
+        report.distantSound?.let { playSound(it.get(), position, !report.range, pitch, distantShare) }
     }
 
     fun onShot(message: GunShotMessage) {
@@ -395,6 +418,10 @@ object GunEffects {
             }
         }
 
+        if (!isOwn) {
+            playReport(message.shot.report, message.start)
+        }
+
         if (isOwn && message.shot.isSuppressed && message.velocity.length() > SPEED_OF_SOUND) {
             crack(message.start.add(message.velocity.normalize().scale(OWN_CRACK_DISTANCE)))
         }
@@ -408,7 +435,7 @@ object GunEffects {
             tracers.put(message.projectileId, Tracer(style, muzzle, end, ClientClock.asLong))
 
             if (!isOwn) {
-                boom(message.start, end)
+                boom(message.start, end, message.velocity.length())
             }
 
             return
@@ -416,7 +443,14 @@ object GunEffects {
 
         val flight = BallisticFlight(message.shot.ballistics, message.start, message.velocity)
 
-        slugs.put(message.projectileId, SlugVisual(gun, message.gunner, flight, offset))
+        val passDetector = if (isOwn) {
+            null
+        }
+        else {
+            ProjectilePassDetector()
+        }
+
+        slugs.put(message.projectileId, SlugVisual(gun, flight, offset, passDetector))
     }
 
     private fun findTracerEnd(level: ClientLevel, message: GunShotMessage): Vec3 {
@@ -439,20 +473,19 @@ object GunEffects {
     }
 
     private fun crack(position: Vec3) =
-        playSound(Eln2Firearms.CRACK_SOUND.get(), position, 2.5f, Random.nextDouble(0.92, 1.08), true)
+        playSound(Eln2Firearms.CRACK_SOUND.get(), position, CRACK_RANGE, Random.nextDouble(0.92, 1.08))
 
-    private fun boom(start: Vec3, end: Vec3) {
-        val listener = Minecraft.getInstance().gameRenderer.mainCamera.position
-        val closest = GunProjectiles.closestPoint(listener, start, end)
-        val distance = closest.distanceTo(listener)
+    private fun boom(start: Vec3, end: Vec3, speed: Double) {
+        val pass = ProjectilePassDetector().advance(listener, start, end, speed)
+            ?: return
 
-        if (distance > BOOM_DISTANCE) {
+        if (pass.distance > BOOM_DISTANCE) {
             return
         }
 
-        val strength = 1.0 - distance / BOOM_DISTANCE
+        val strength = 1.0 - pass.distance / BOOM_DISTANCE
 
-        playSound(Eln2Tools.SONIC_BOOM_SOUND.get(), closest, 6.0f, 0.9 + 0.2 * Random.nextDouble(), true)
+        playSound(Eln2Tools.SONIC_BOOM_SOUND.get(), pass.position, BOOM_RANGE, Random.nextDouble(0.9, 1.1))
         GunClient.shake(2.6 * strength * strength)
     }
 
@@ -466,12 +499,30 @@ object GunEffects {
             tracer?.end = message.position
         }
 
+        if (slug != null && (message.isFinal || message.velocity != null)) {
+            finishFlight(slug, message.position)
+        }
+
         if (message.isFinal) {
             slugs.remove(message.projectileId)
         }
 
         if (message.velocity != null) {
+            val pitch = if (style.leavesTracer) {
+                0.7
+            }
+            else {
+                1.0
+            }
+
+            playSound(
+                Eln2Firearms.RICOCHET_SOUND.get(), message.position, RICOCHET_RANGE,
+                pitch * Random.nextDouble(0.88, 1.12)
+            )
+
             if (slug != null) {
+                slug.passDetector = ProjectilePassDetector()
+
                 slug.flight = BallisticFlight(
                     slug.flight.options, message.position, message.velocity, slug.flight.distance
                 )
@@ -566,11 +617,11 @@ object GunEffects {
             else -> Eln2Tools.STONE_IMPACT_SOUND.get()
         }
 
-        val volume = if (isHeavy) {
-            5.0f
+        val range = if (isHeavy) {
+            HEAVY_IMPACT_RANGE
         }
         else {
-            1.4f
+            IMPACT_RANGE
         }
 
         val pitch = if (isHeavy) {
@@ -580,10 +631,10 @@ object GunEffects {
             1.1
         }
 
-        sound?.let { playSound(it, position, volume, pitch * Random.nextDouble(0.92, 1.08), true) }
+        sound?.let { playSound(it, position, range, pitch * Random.nextDouble(0.92, 1.08)) }
 
         if (isHeavy) {
-            playSound(Eln2Tools.HEAVY_IMPACT_SOUND.get(), position, volume, Random.nextDouble(0.94, 1.06), true)
+            playSound(Eln2Tools.HEAVY_IMPACT_SOUND.get(), position, range, Random.nextDouble(0.94, 1.06))
             lightUp(message)
         }
 
@@ -678,33 +729,27 @@ object GunEffects {
             slug.isStopped = true
         }
 
-        checkPassing(slug)
+        checkPassing(slug, slug.previousPosition, slug.position)
     }
 
-    private fun checkPassing(slug: SlugVisual) {
-        val player = Minecraft.getInstance().player ?: return
+    private fun finishFlight(slug: SlugVisual, end: Vec3) {
+        if (end.subtract(slug.position).dot(slug.flight.velocity) > 0.0) {
+            checkPassing(slug, slug.position, end)
+        }
+    }
 
-        if (slug.hasPassed || slug.gunner == player.gunnerReference) {
-            return
+    private fun checkPassing(slug: SlugVisual, start: Vec3, end: Vec3) {
+        val pass = slug.passDetector?.advance(listener, start, end, slug.flight.velocity.length())
+            ?: return
+
+        if (slug.isSupersonic && pass.distance < CRACK_DISTANCE) {
+            crack(pass.position)
         }
 
-        val closest = GunProjectiles.closestPoint(player.eyePosition, slug.previousPosition, slug.position)
-        val isBehind = closest.distanceToSqr(slug.position) < 1e-6
-
-        val distance = closest.distanceTo(player.eyePosition)
-
-        if (slug.isSupersonic) {
-            if (distance < CRACK_DISTANCE && !isBehind) {
-                slug.hasPassed = true
-                crack(closest)
+        if (pass.distance < PASSING_DISTANCE) {
+            slug.gun.options.sounds.passing?.let {
+                playSound(it.get(), pass.position, PASSING_RANGE, Random.nextDouble(0.9, 1.15))
             }
-
-            return
-        }
-
-        if (distance < PASSING_DISTANCE && !isBehind) {
-            slug.hasPassed = true
-            playSound(Eln2Tools.SLUG_PASSING_SOUND.get(), closest, 1.0f, Random.nextDouble(0.9, 1.15), false)
         }
     }
 

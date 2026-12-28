@@ -136,6 +136,7 @@ object Eln2Tools : ContentModule() {
 
     val COILGUN_SHOT_SOUND = soundEventVariableRange("coilgun.shot")
     val RAILGUN_SHOT_SOUND = soundEventVariableRange("railgun.shot")
+    val RAILGUN_DISTANT_SHOT_SOUND = soundEventVariableRange("railgun.distant_shot")
     val RAILGUN_SEQUENCE_SOUND = soundEventVariableRange("railgun.sequence")
     val GUN_CHARGING_SOUND = soundEventVariableRange("gun.charging")
     val SLUG_PASSING_SOUND = soundEventVariableRange("gun.passing")
@@ -188,7 +189,10 @@ object Eln2Tools : ContentModule() {
             kickback = 0.13,
             push = 0.0
         ),
-        sounds = GunSounds(GunReport(COILGUN_SHOT_SOUND, Quantity(64.0, METER))),
+        sounds = GunSounds(
+            shot = GunReport(COILGUN_SHOT_SOUND, Quantity(64.0, METER)),
+            passing = SLUG_PASSING_SOUND
+        ),
         slots = listOf(AttachmentSlot.Sight, AttachmentSlot.Side),
         defaultAttachments = listOf(IRON_SIGHTS)
     )
@@ -243,7 +247,7 @@ object Eln2Tools : ContentModule() {
             push = 0.55
         ),
         sounds = GunSounds(
-            shot = GunReport(RAILGUN_SHOT_SOUND, Quantity(160.0, METER)),
+            shot = GunReport(RAILGUN_SHOT_SOUND, Quantity(160.0, METER), RAILGUN_DISTANT_SHOT_SOUND),
             sequence = RAILGUN_SEQUENCE_SOUND
         ),
         slots = listOf(AttachmentSlot.Sight, AttachmentSlot.Side),

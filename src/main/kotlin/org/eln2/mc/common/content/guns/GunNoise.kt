@@ -5,6 +5,8 @@ import net.minecraft.world.entity.monster.Monster
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
 import org.ageseries.libage.data.*
+import kotlin.math.max
+import kotlin.math.sqrt
 
 /**
  * Monsters walk toward shots that they hear.
@@ -48,5 +50,54 @@ object GunNoise {
                 monster.navigation.moveTo(source.x, source.y, source.z, WALKING_SPEED)
             }
         }
+    }
+}
+
+class ProjectilePass(val position: Vec3, val distance: Double)
+
+class ProjectilePassDetector {
+    private var isApproaching = false
+    private var isFinished = false
+
+    fun advance(listener: Vec3, start: Vec3, end: Vec3, speed: Double): ProjectilePass? {
+        val length = start.distanceTo(end)
+
+        if (isFinished || length < SMALLEST_LENGTH) {
+            return null
+        }
+
+        val direction = end.subtract(start).scale(1.0 / length)
+        val closest = listener.subtract(start).dot(direction)
+        val distance = start.add(direction.scale(closest)).distanceTo(listener)
+        val source = closest - findShockWaveLead(distance, speed)
+
+        if (source > length) {
+            isApproaching = true
+
+            return null
+        }
+
+        isFinished = true
+
+        if (source < 0.0 && !isApproaching) {
+            return null
+        }
+
+        return ProjectilePass(start.add(direction.scale(max(source, 0.0))), distance)
+    }
+
+    private fun findShockWaveLead(distance: Double, speed: Double): Double {
+        val mach = speed / SPEED_OF_SOUND
+
+        return if (mach > 1.0) {
+            distance / sqrt(mach * mach - 1.0)
+        }
+        else {
+            0.0
+        }
+    }
+
+    companion object {
+        private const val SMALLEST_LENGTH = 1e-6
     }
 }

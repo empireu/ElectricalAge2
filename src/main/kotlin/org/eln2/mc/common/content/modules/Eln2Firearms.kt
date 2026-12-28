@@ -70,13 +70,17 @@ object Eln2Firearms : ContentModule() {
     }
 
     val AUTOMATIC_RIFLE_SHOT_SOUND = soundEventVariableRange("automatic_rifle.shot")
+    val AUTOMATIC_RIFLE_DISTANT_SHOT_SOUND = soundEventVariableRange("automatic_rifle.distant_shot")
     val AUTOMATIC_RIFLE_SUPPRESSED_SHOT_SOUND = soundEventVariableRange("automatic_rifle.suppressed_shot")
     val AUTOMATIC_RIFLE_RELOAD_SOUND = soundEventVariableRange("automatic_rifle.reload")
     val SNIPER_RIFLE_SHOT_SOUND = soundEventVariableRange("sniper_rifle.shot")
+    val SNIPER_RIFLE_DISTANT_SHOT_SOUND = soundEventVariableRange("sniper_rifle.distant_shot")
     val SNIPER_RIFLE_SUPPRESSED_SHOT_SOUND = soundEventVariableRange("sniper_rifle.suppressed_shot")
     val SNIPER_RIFLE_RELOAD_SOUND = soundEventVariableRange("sniper_rifle.reload")
     val SNIPER_RIFLE_BOLT_SOUND = soundEventVariableRange("sniper_rifle.bolt")
     val CRACK_SOUND = soundEventVariableRange("gun.crack")
+    val WHIZZ_SOUND = soundEventVariableRange("gun.whizz")
+    val RICOCHET_SOUND = soundEventVariableRange("gun.ricochet")
 
     val AUTOMATIC_RIFLE = item("automatic_rifle") {
         FirearmItem(
@@ -103,8 +107,11 @@ object Eln2Firearms : ContentModule() {
                     push = 0.0
                 ),
                 sounds = GunSounds(
-                    shot = GunReport(AUTOMATIC_RIFLE_SHOT_SOUND, Quantity(160.0, METER)),
-                    suppressedShot = GunReport(AUTOMATIC_RIFLE_SUPPRESSED_SHOT_SOUND, Quantity(24.0, METER))
+                    shot = GunReport(
+                        AUTOMATIC_RIFLE_SHOT_SOUND, Quantity(160.0, METER), AUTOMATIC_RIFLE_DISTANT_SHOT_SOUND
+                    ),
+                    suppressedShot = GunReport(AUTOMATIC_RIFLE_SUPPRESSED_SHOT_SOUND, Quantity(24.0, METER)),
+                    passing = WHIZZ_SOUND
                 ),
                 slots = listOf(AttachmentSlot.Sight, AttachmentSlot.Side, AttachmentSlot.Muzzle),
                 defaultAttachments = listOf(Eln2Tools.IRON_SIGHTS),
@@ -145,9 +152,12 @@ object Eln2Firearms : ContentModule() {
                     push = 0.12
                 ),
                 sounds = GunSounds(
-                    shot = GunReport(SNIPER_RIFLE_SHOT_SOUND, Quantity(224.0, METER)),
+                    shot = GunReport(
+                        SNIPER_RIFLE_SHOT_SOUND, Quantity(224.0, METER), SNIPER_RIFLE_DISTANT_SHOT_SOUND
+                    ),
                     suppressedShot = GunReport(SNIPER_RIFLE_SUPPRESSED_SHOT_SOUND, Quantity(32.0, METER)),
-                    cycle = SNIPER_RIFLE_BOLT_SOUND
+                    cycle = SNIPER_RIFLE_BOLT_SOUND,
+                    passing = WHIZZ_SOUND
                 ),
                 slots = listOf(AttachmentSlot.Sight, AttachmentSlot.Side, AttachmentSlot.Muzzle),
                 defaultAttachments = listOf(Eln2Tools.SCOPE)
@@ -163,7 +173,7 @@ object Eln2Firearms : ContentModule() {
     }
 
     val GUN_TURRET_OPTIONS = GunTurretOptions(
-        range = Quantity(48.0, METER),
+        range = Quantity(256.0, METER),
         turnRate = 240.0,
         pitches = -60.0..35.0
     )

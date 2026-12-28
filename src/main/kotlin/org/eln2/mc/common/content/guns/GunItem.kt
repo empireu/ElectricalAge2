@@ -45,13 +45,18 @@ data class GunRecoilOptions(
  * The bang of a shot.
  * @param range Distance at which players still hear it.
  * */
-data class GunReport(val sound: Supplier<SoundEvent>, val range: Quantity<Distance>)
+data class GunReport(
+    val sound: Supplier<SoundEvent>,
+    val range: Quantity<Distance>,
+    val distantSound: Supplier<SoundEvent>? = null
+)
 
 data class GunSounds(
     val shot: GunReport,
     val suppressedShot: GunReport = shot,
     val sequence: Supplier<SoundEvent>? = null,
-    val cycle: Supplier<SoundEvent>? = null
+    val cycle: Supplier<SoundEvent>? = null,
+    val passing: Supplier<SoundEvent>? = null
 ) {
     fun findReport(isSuppressed: Boolean) = if (isSuppressed) {
         suppressedShot
