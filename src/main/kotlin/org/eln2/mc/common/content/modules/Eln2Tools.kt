@@ -61,7 +61,10 @@ import org.eln2.mc.common.content.guns.GunTableMenu
 import org.eln2.mc.common.content.guns.GunTableScreen
 import org.eln2.mc.common.content.guns.LaserOptions
 import org.eln2.mc.common.content.guns.SightOptions
-import org.eln2.mc.common.content.guns.TestPlate
+import org.eln2.mc.common.content.guns.PlateCarrierItem
+import org.eln2.mc.common.content.guns.PlateCarrierOptions
+import org.eln2.mc.common.content.guns.PlateKind
+import org.eln2.mc.common.content.guns.PlateOptions
 import org.eln2.mc.common.content.modules.ContentManager.withItemTint
 import org.eln2.mc.common.content.modules.ContentManager.withSelfDrop
 import org.eln2.mc.common.content.modules.ContentManager.withTagDatagen
@@ -243,17 +246,36 @@ object Eln2Tools : ContentModule() {
 
     val GUN_TABLE_MENU = menu("gun_table", ::GunTableMenu)
 
-    val BALLISTIC_TEST_TARGET_OPTIONS = BallisticTestTargetOptions(
-        plates = listOf(
-            TestPlate(Eln2ConventionTags.PLATE_STEEL, ArmorMaterial.Steel),
-            TestPlate(Eln2ConventionTags.PLATE_IRON, ArmorMaterial.Iron),
-            TestPlate(Eln2ConventionTags.PLATE_BORON_CARBIDE, ArmorMaterial.BoronCarbide),
-            TestPlate(Eln2ConventionTags.PLATE_SILICON_CARBIDE, ArmorMaterial.SiliconCarbide),
-            TestPlate(Eln2ConventionTags.PLATE_ALUMINA, ArmorMaterial.Alumina),
-            TestPlate(Eln2ConventionTags.PLATE_ALUMINIUM, ArmorMaterial.Aluminium),
-            TestPlate(Eln2ConventionTags.PLATE_TITANIUM, ArmorMaterial.Titanium)
+    val PLATE_OPTIONS = PlateOptions(
+        kinds = listOf(
+            PlateKind(Eln2ConventionTags.PLATE_STEEL, ArmorMaterial.Steel, Quantity(7.85, G_PER_CM3)),
+            PlateKind(Eln2ConventionTags.PLATE_IRON, ArmorMaterial.Iron, Quantity(7.87, G_PER_CM3)),
+            PlateKind(Eln2ConventionTags.PLATE_BORON_CARBIDE, ArmorMaterial.BoronCarbide, Quantity(2.52, G_PER_CM3)),
+            PlateKind(
+                Eln2ConventionTags.PLATE_SILICON_CARBIDE, ArmorMaterial.SiliconCarbide, Quantity(3.21, G_PER_CM3)
+            ),
+            PlateKind(Eln2ConventionTags.PLATE_ALUMINA, ArmorMaterial.Alumina, Quantity(3.95, G_PER_CM3)),
+            PlateKind(Eln2ConventionTags.PLATE_ALUMINIUM, ArmorMaterial.Aluminium, Quantity(2.7, G_PER_CM3)),
+            PlateKind(Eln2ConventionTags.PLATE_TITANIUM, ArmorMaterial.Titanium, Quantity(4.51, G_PER_CM3))
         ),
-        plateThickness = Quantity(5.0, MILLI * METER),
+        thickness = Quantity(5.0, MILLI * METER)
+    )
+
+    val PLATE_CARRIER_OPTIONS = PlateCarrierOptions(
+        plates = PLATE_OPTIONS,
+        plateArea = Quantity(0.075, METER2),
+        armorPerPlate = 2.0,
+        toughnessPerPlate = 0.5,
+        slowdownPerKilogram = 0.01,
+        coveredHeight = 0.4..0.82,
+        coveredAngle = 65.0,
+        bluntFactor = 0.12
+    )
+
+    val PLATE_CARRIER = item("plate_carrier") { PlateCarrierItem(PLATE_CARRIER_OPTIONS) }
+
+    val BALLISTIC_TEST_TARGET_OPTIONS = BallisticTestTargetOptions(
+        plates = PLATE_OPTIONS,
         maximumPlates = 16,
         maximumMarks = 24
     )
@@ -404,7 +426,7 @@ object Eln2Tools : ContentModule() {
             HANDBOOK, WRENCH, SCREWDRIVER, DRILL, CHAINSAW, FLASHLIGHT,
             COILGUN, RAILGUN, TUNGSTEN_SABOT, IRON_SIGHTS, SCOPE, GUN_FLASHLIGHT, LASER_SIGHT,
             GUN_TABLE.item, BALLISTIC_TEST_TARGET.item,
-            EXOSKELETON, DIVING_HELMET, OXYGEN_TANK, MINERS_HELMET
+            PLATE_CARRIER, EXOSKELETON, DIVING_HELMET, OXYGEN_TANK, MINERS_HELMET
         )
 
         METAL_EQUIPMENT.forEach {

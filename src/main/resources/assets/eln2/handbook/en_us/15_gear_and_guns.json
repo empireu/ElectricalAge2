@@ -97,6 +97,60 @@
       ]
     },
     {
+      "id": "plate_carrier",
+      "title": "Plate Carrier",
+      "summary": "A nylon vest that holds two armor plates and stops what the plates can stop.",
+      "icon": "plate_carrier",
+      "items": ["plate_carrier"],
+      "keywords": ["armor", "plate", "carrier", "vest", "ceramic", "boron carbide", "titanium", "protection", "bullet"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Right-click the carrier in your inventory with an armor plate to put it into the front pocket, then with a second one for the back. Right-click it with nothing in your hand to take a plate out."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "**Every plate gives armor points.** The stronger its material, the more.",
+            "**Shots from guns must go through the plate first.** A shot that the plate stops only bruises you. One that goes through is weaker.",
+            "**The plates cover your chest and your back**, not your sides, head and legs.",
+            "**Weight slows you down**, about 1% for each kilogram."
+          ]
+        },
+        {
+          "type": "table",
+          "title": "One plate of {target.plate} is as strong as",
+          "rows": [
+            ["Boron carbide", "{plate.boron_carbide.strength}", "{plate.boron_carbide.mass} for a pair"],
+            ["Silicon carbide", "{plate.silicon_carbide.strength}", "{plate.silicon_carbide.mass} for a pair"],
+            ["Alumina", "{plate.alumina.strength}", "{plate.alumina.mass} for a pair"],
+            ["Steel", "{plate.steel.strength}", "{plate.steel.mass} for a pair"],
+            ["Titanium", "{plate.titanium.strength}", "{plate.titanium.mass} for a pair"],
+            ["Iron", "{plate.iron.strength}", "{plate.iron.mass} for a pair"],
+            ["Aluminium", "{plate.aluminium.strength}", "{plate.aluminium.mass} for a pair"]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "caution",
+          "title": "Ceramics crack",
+          "text": "Every shot from a gun cracks a [ceramic](ceramics) plate, and after a few shots it shatters. A cracked plate stays cracked. Crush it to get some of the powder back."
+        },
+        {
+          "type": "paragraph",
+          "text": "A slug from a coilgun goes through iron and aluminium, but not through steel. No plate stops a sabot from a railgun. Try it on a [Ballistic Test Target](guns_and_attachments) before you rely on it."
+        },
+        {
+          "type": "items",
+          "items": ["plate_carrier"]
+        },
+        {
+          "type": "related",
+          "pages": ["guns_and_attachments", "ceramics", "nylon"]
+        }
+      ]
+    },
+    {
       "id": "tesla_coil_and_transporter",
       "title": "Tesla Coil and Transporter",
       "summary": "One strikes monsters with lightning, the other one takes you to another place in a moment.",

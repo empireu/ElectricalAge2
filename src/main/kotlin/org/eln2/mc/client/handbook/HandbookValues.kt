@@ -5,6 +5,7 @@ import org.ageseries.libage.data.AngularVelocity
 import org.ageseries.libage.data.CELSIUS
 import org.ageseries.libage.data.JOULE
 import org.ageseries.libage.data.KELVIN
+import org.ageseries.libage.data.METER
 import org.ageseries.libage.data.Mass
 import org.ageseries.libage.data.Potential
 import org.ageseries.libage.data.Power
@@ -22,6 +23,8 @@ import org.eln2.mc.LOG
 import org.eln2.mc.client.guns.GunClient
 import org.eln2.mc.common.content.FlywheelOptions
 import org.eln2.mc.common.content.RemoteControlledLoadOptions
+import org.eln2.mc.common.content.guns.ArmorMaterial
+import org.eln2.mc.common.content.guns.millimeters
 import org.eln2.mc.common.content.modules.Eln2Batteries
 import org.eln2.mc.common.content.modules.Eln2Chemistry
 import org.eln2.mc.common.content.modules.Eln2HeatGenerators
@@ -227,7 +230,8 @@ object HandbookValues {
         "diesel.tank" to { volume(Eln2Petroleum.DIESEL_ENGINE_OPTIONS.tankCapacity.roundToInt()) },
 
         "cobblestone_generator.rate" to {
-            "${(SECONDS_PER_MINUTE * TICKS_PER_SECOND / CobblestoneGeneratorBlockEntity.TICKS_PER_STONE).roundToInt()} stones per minute"
+            val stones = SECONDS_PER_MINUTE * TICKS_PER_SECOND / CobblestoneGeneratorBlockEntity.TICKS_PER_STONE
+            "${stones.roundToInt()} stones per minute"
         },
         "cobblestone_generator.power" to { short(CobblestoneGeneratorBlockEntity.LOAD_POWER) },
 
@@ -418,8 +422,22 @@ object HandbookValues {
         "coilgun.energy_per_shot" to { short(Eln2Tools.COILGUN_OPTIONS.shotEnergy) },
         "coilgun.flat_range" to { blocks(!Eln2Tools.COILGUN_OPTIONS.ballistics.flatDistance) },
         "coilgun.piercing" to { "${Eln2Tools.COILGUN_OPTIONS.ballistics.maximumTargets}" },
-        "target.plate" to { short(Eln2Tools.BALLISTIC_TEST_TARGET_OPTIONS.plateThickness) },
+        "target.plate" to { short(Eln2Tools.PLATE_OPTIONS.thickness) },
         "target.maximum_plates" to { "${Eln2Tools.BALLISTIC_TEST_TARGET_OPTIONS.maximumPlates}" },
+        "plate.steel.strength" to { plateStrength(ArmorMaterial.Steel) },
+        "plate.steel.mass" to { pairOfPlatesMass(ArmorMaterial.Steel) },
+        "plate.titanium.strength" to { plateStrength(ArmorMaterial.Titanium) },
+        "plate.titanium.mass" to { pairOfPlatesMass(ArmorMaterial.Titanium) },
+        "plate.iron.strength" to { plateStrength(ArmorMaterial.Iron) },
+        "plate.iron.mass" to { pairOfPlatesMass(ArmorMaterial.Iron) },
+        "plate.aluminium.strength" to { plateStrength(ArmorMaterial.Aluminium) },
+        "plate.aluminium.mass" to { pairOfPlatesMass(ArmorMaterial.Aluminium) },
+        "plate.boron_carbide.strength" to { plateStrength(ArmorMaterial.BoronCarbide) },
+        "plate.boron_carbide.mass" to { pairOfPlatesMass(ArmorMaterial.BoronCarbide) },
+        "plate.silicon_carbide.strength" to { plateStrength(ArmorMaterial.SiliconCarbide) },
+        "plate.silicon_carbide.mass" to { pairOfPlatesMass(ArmorMaterial.SiliconCarbide) },
+        "plate.alumina.strength" to { plateStrength(ArmorMaterial.Alumina) },
+        "plate.alumina.mass" to { pairOfPlatesMass(ArmorMaterial.Alumina) },
         "railgun.energy_per_shot" to { short(Eln2Tools.RAILGUN_OPTIONS.shotEnergy) },
         "railgun.piercing" to { "${Eln2Tools.RAILGUN_OPTIONS.ballistics.maximumTargets}" }
     )
@@ -494,6 +512,15 @@ object HandbookValues {
         short(Quantity(0.5 * !options.inertia * !options.burstAngularVelocity * !options.burstAngularVelocity, JOULE))
 
     private fun mass(quantity: Quantity<Mass>) = "${(!quantity).roundToInt()} kg"
+
+    private fun plateStrength(material: ArmorMaterial) =
+        "${millimeters(Quantity(!Eln2Tools.PLATE_OPTIONS.thickness * material.steelFactor, METER))} of steel"
+
+    private fun pairOfPlatesMass(material: ArmorMaterial): String {
+        val kind = Eln2Tools.PLATE_OPTIONS.kinds.first { it.material == material }
+
+        return String.format(Locale.ROOT, "%.1f kg", 2.0 * !Eln2Tools.PLATE_CARRIER_OPTIONS.massOf(kind))
+    }
 
     private fun volume(milliBuckets: Int) = String.format(Locale.ROOT, "%,d mB", milliBuckets)
 

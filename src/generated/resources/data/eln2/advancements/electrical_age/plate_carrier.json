@@ -1,0 +1,39 @@
+{
+  "parent": "eln2:electrical_age/nylon",
+  "criteria": {
+    "has_plate_carrier": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:plate_carrier"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.plate_carrier.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:plate_carrier",
+      "nbt": "{Damage:0}"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.plate_carrier.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_plate_carrier"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

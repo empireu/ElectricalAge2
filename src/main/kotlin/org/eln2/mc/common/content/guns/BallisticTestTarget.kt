@@ -13,12 +13,10 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
-import net.minecraft.tags.TagKey
 import net.minecraft.world.Containers
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.player.Player
-import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.item.context.BlockPlaceContext
@@ -44,15 +42,8 @@ import org.eln2.mc.extensions.eln2StandardBlockProperties
 import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.integration.ComponentDisplayList
 
-class TestPlate(val tag: TagKey<Item>, val material: ArmorMaterial)
-
-data class BallisticTestTargetOptions(
-    val plates: List<TestPlate>,
-    val plateThickness: Quantity<Distance>,
-    val maximumPlates: Int,
-    val maximumMarks: Int
-) {
-    fun materialOf(stack: ItemStack) = plates.firstOrNull { stack.`is`(it.tag) }?.material
+data class BallisticTestTargetOptions(val plates: PlateOptions, val maximumPlates: Int, val maximumMarks: Int) {
+    fun materialOf(stack: ItemStack) = plates.kindOf(stack)?.material
 }
 
 /**
@@ -169,10 +160,8 @@ class BallisticTestTargetBlock : HorizontalDirectionalBlock(eln2StandardBlockPro
         pMovedByPiston: Boolean
     ) {
         if (!pState.`is`(pNewState.block)) {
-            (pLevel.getBlockEntity(pPos) as? BallisticTestTargetBlockEntity)?.let {
-                Containers.dropItemStack(
-                    pLevel, pPos.x.toDouble(), pPos.y.toDouble(), pPos.z.toDouble(), it.plates
-                )
+            (pLevel.getBlockEntity(pPos) as? BallisticTestTargetBlockEntity)?.removePlates()?.forEach {
+                Containers.dropItemStack(pLevel, pPos.x.toDouble(), pPos.y.toDouble(), pPos.z.toDouble(), it)
             }
         }
 
@@ -205,6 +194,11 @@ class BallisticTestTargetBlockEntity(pos: BlockPos, state: BlockState) :
     var plates: ItemStack = ItemStack.EMPTY
         private set
 
+    /**
+     * Hits on the front plate, the others are whole.
+     * */
+    private var frontHits = 0
+
     var lastStrike: SurfaceStrike? = null
         private set
 
@@ -214,13 +208,13 @@ class BallisticTestTargetBlockEntity(pos: BlockPos, state: BlockState) :
 
     val material get() = options.materialOf(plates) ?: ArmorMaterial.Paper
 
-    private val strength get() = material.strengthAfter(mutableMarks.size)
+    private val strength get() = material.strengthAfter(frontHits)
 
     private val thickness get() = if (plates.isEmpty) {
         PAPER_THICKNESS
     }
     else {
-        Quantity(!options.plateThickness * plates.count, METER)
+        Quantity(!options.plates.thickness * plates.count, METER)
     }
 
     fun canInsert(stack: ItemStack) = options.materialOf(stack) != null &&
@@ -229,7 +223,11 @@ class BallisticTestTargetBlockEntity(pos: BlockPos, state: BlockState) :
 
     @OnServerThread
     fun insertPlate(stack: ItemStack) {
-        plates = stack.copyWithCount(plates.count + 1)
+        if (plates.isEmpty) {
+            frontHits = stack.plateHits
+        }
+
+        plates = stack.copyWithCount(plates.count + 1).also { it.plateHits = 0 }
         level!!.playSound(null, blockPos, SoundEvents.ARMOR_EQUIP_IRON, SoundSource.BLOCKS, 0.8f, 0.9f)
         clearMarks()
     }
@@ -243,14 +241,28 @@ class BallisticTestTargetBlockEntity(pos: BlockPos, state: BlockState) :
             1
         }
 
-        val taken = plates.split(count)
+        val taken = removePlates(count)
 
-        if (!taken.isEmpty) {
+        if (taken.isNotEmpty()) {
             level!!.playSound(null, blockPos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.4f, 1.0f)
-            player.inventory.placeItemBackInInventory(taken)
+            taken.forEach { player.inventory.placeItemBackInInventory(it) }
         }
 
         clearMarks()
+    }
+
+    /**
+     * Takes plates out from the front. The first one keeps its cracks, so it is a stack of its own.
+     * */
+    @OnServerThread
+    fun removePlates(count: Int = plates.count): List<ItemStack> {
+        val others = plates.split(count)
+        val front = others.split(1)
+
+        front.plateHits = frontHits
+        frontHits = 0
+
+        return listOf(front, others).filter { !it.isEmpty }
     }
 
     private fun clearMarks() {
@@ -300,8 +312,12 @@ class BallisticTestTargetBlockEntity(pos: BlockPos, state: BlockState) :
             mutableMarks.removeFirst()
         }
 
-        if (strength < SHATTERED_STRENGTH) {
-            shatterPlate()
+        if (material.isBrittle) {
+            frontHits++
+
+            if (material.isShatteredAfter(frontHits)) {
+                shatterPlate()
+            }
         }
 
         synchronize()
@@ -309,6 +325,7 @@ class BallisticTestTargetBlockEntity(pos: BlockPos, state: BlockState) :
 
     private fun shatterPlate() {
         plates.shrink(1)
+        frontHits = 0
         mutableMarks.clear()
         level!!.playSound(null, blockPos, SoundEvents.DEEPSLATE_BREAK, SoundSource.BLOCKS, 1.0f, 1.3f)
     }
@@ -340,6 +357,7 @@ class BallisticTestTargetBlockEntity(pos: BlockPos, state: BlockState) :
     override fun saveAdditional(pTag: CompoundTag) {
         super.saveAdditional(pTag)
         pTag.put(PLATES, plates.save(CompoundTag()))
+        pTag.putInt(FRONT_HITS, frontHits)
         pTag.put(MARKS, mutableMarks.mapTo(ListTag()) { it.save() })
         lastStrike?.let { pTag.put(LAST_STRIKE, it.save()) }
     }
@@ -347,6 +365,7 @@ class BallisticTestTargetBlockEntity(pos: BlockPos, state: BlockState) :
     override fun load(pTag: CompoundTag) {
         super.load(pTag)
         plates = ItemStack.of(pTag.getCompound(PLATES))
+        frontHits = pTag.getInt(FRONT_HITS)
         mutableMarks.clear()
 
         pTag.getList(MARKS, Tag.TAG_COMPOUND.toInt()).forEach {
@@ -367,10 +386,10 @@ class BallisticTestTargetBlockEntity(pos: BlockPos, state: BlockState) :
 
     companion object {
         private const val PLATES = "plates"
+        private const val FRONT_HITS = "frontHits"
         private const val MARKS = "marks"
         private const val LAST_STRIKE = "lastStrike"
         private const val FOOT_HEIGHT = 1.5 / 16.0
-        private const val SHATTERED_STRENGTH = 0.2
         private val PAPER_THICKNESS = Quantity(0.2, MILLI * METER)
     }
 }

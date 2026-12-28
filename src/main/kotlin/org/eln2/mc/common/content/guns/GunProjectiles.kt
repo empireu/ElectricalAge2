@@ -22,6 +22,7 @@ import net.minecraftforge.common.MinecraftForge
 import net.minecraftforge.entity.PartEntity
 import net.minecraftforge.event.level.BlockEvent
 import org.ageseries.libage.data.*
+import org.eln2.mc.common.content.modules.Eln2Tools
 import org.eln2.mc.common.network.Networking
 import org.eln2.mc.resource
 import kotlin.math.max
@@ -177,8 +178,19 @@ class GunProjectile(
         }
 
         val direction = flight.velocity.normalize()
+        val source = gun.options.createDamageSource(level, shooter)
 
-        entity.hurt(gun.options.createDamageSource(level, shooter), damage.toFloat())
+        if (entity is LivingEntity) {
+            val surface = PlateCarrierItem.findSurface(entity, position, direction)
+            val bluntDamage = damage * Eln2Tools.PLATE_CARRIER_OPTIONS.bluntFactor
+
+            if (surface != null && !strikeSurface(surface)) {
+                entity.hurt(source, bluntDamage.toFloat())
+                return false
+            }
+        }
+
+        entity.hurt(source, damage.toFloat())
 
         if (entity is LivingEntity) {
             entity.knockback(options.knockback, -direction.x, -direction.z)

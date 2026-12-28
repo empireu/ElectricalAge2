@@ -2572,6 +2572,14 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_pressure_vessel", has(Eln2Ingredients.PRESSURE_VESSEL.get()))
             .save(pWriter, resource("crafting/oxygen_tank"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, Eln2Tools.PLATE_CARRIER.get())
+            .pattern("N N")
+            .pattern("NNN")
+            .pattern("NNN")
+            .define('N', Eln2Ingredients.NYLON.get())
+            .unlockedBy("has_nylon", has(Eln2Ingredients.NYLON.get()))
+            .save(pWriter, resource("crafting/plate_carrier"))
+
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, Eln2Tools.FLASHLIGHT.get())
             .pattern("GLG")
             .pattern("ICP")
@@ -4617,6 +4625,19 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
 
                 LOG.info("Added dust crushing recipe from {} to {}", crushingInfo.sourceItem.get().itemID, dustItem.itemID)
             }
+        }
+
+        listOf(
+            Triple(Eln2Ingredients.BORON_CARBIDE_PLATE.get(), Eln2Ingredients.BORON_CARBIDE.get(), 1),
+            Triple(Eln2Ingredients.SILICON_CARBIDE_PLATE.get(), Eln2Ingredients.SILICON_CARBIDE.get(), 2),
+            Triple(Eln2Ingredients.ALUMINA_PLATE.get(), Eln2Ingredients.ALUMINA.get(), 1)
+        ).forEach { (plate, powder, count) ->
+            DirectSimpleProcessingRecipeBuilder(Eln2Processing.CRUSHING_RECIPE)
+                .withInput(plate)
+                .withOutput(powder, count)
+                .withDuration(10.0)
+                .unlockedBy("has_item_to_crush", has(plate))
+                .save(pWriter, resource("crushing/${plate.itemID.path}_to_${powder.itemID.path}"))
         }
 
         listOf(

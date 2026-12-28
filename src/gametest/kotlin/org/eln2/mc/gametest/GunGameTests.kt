@@ -7,9 +7,15 @@ import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.EntityType
+import net.minecraft.world.entity.EquipmentSlot
+import net.minecraft.world.entity.SlotAccess
+import net.minecraft.world.entity.ai.attributes.Attributes
 import net.minecraft.world.entity.animal.IronGolem
+import net.minecraft.world.entity.monster.Zombie
+import net.minecraft.world.inventory.ClickAction
 import net.minecraft.world.inventory.ClickType
 import net.minecraft.world.inventory.ContainerLevelAccess
+import net.minecraft.world.inventory.Slot
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
@@ -36,10 +42,12 @@ import org.eln2.mc.common.content.guns.GunItem
 import org.eln2.mc.common.content.guns.GunProjectiles
 import org.eln2.mc.common.content.guns.GunShooters
 import org.eln2.mc.common.content.guns.GunTableMenu
+import org.eln2.mc.common.content.guns.PlatePocket
 import org.eln2.mc.common.content.guns.ShooterMotion
 import org.eln2.mc.common.content.guns.ShotResult
 import org.eln2.mc.common.content.guns.StrikeOutcome
 import org.eln2.mc.common.content.guns.SurfaceStrike
+import org.eln2.mc.common.content.guns.plateHits
 import org.eln2.mc.common.content.modules.Eln2Ingredients
 import org.eln2.mc.common.content.modules.Eln2InventoryPower
 import org.eln2.mc.common.content.modules.Eln2Tools
@@ -60,7 +68,11 @@ object GunGameTests {
     private val RAILGUN get() = Eln2Tools.RAILGUN.get()
     private val OPTIONS get() = Eln2Tools.COILGUN_OPTIONS
     private val POWER_CELL get() = Eln2InventoryPower.LEAD_ACID_POWER_CELL.get()
+    private val CARRIER get() = Eln2Tools.PLATE_CARRIER.get()
     private val NORTH = Vec3(0.0, 0.0, -1.0)
+    private const val FACING_SHOOTER = 0.0f
+    private const val FACING_AWAY = 180.0f
+    private const val FACING_ASIDE = 90.0f
 
     private fun GameTestHelper.placeShooter(gun: GunItem, energy: Double): ServerPlayer {
         for (x in LANE - 1..LANE + 1) {
@@ -633,6 +645,185 @@ object GunGameTests {
                 }
             }
             .thenSucceed()
+    }
+
+    private fun carrierWith(front: Item, back: Item = Items.AIR) = ItemStack(CARRIER).also {
+        CARRIER.setPlate(it, PlatePocket.Front, ItemStack(front))
+        CARRIER.setPlate(it, PlatePocket.Back, ItemStack(back))
+    }
+
+    /**
+     * The shots fly to the north, so a zombie that faces south is hit on the front.
+     * */
+    private fun GameTestHelper.placeWearer(z: Int, carrier: ItemStack, bodyYaw: Float): Zombie {
+        val zombie = spawnWithNoFreeWill(EntityType.ZOMBIE, arenaPosition(LANE, z))
+
+        zombie.setItemSlot(EquipmentSlot.CHEST, carrier)
+        zombie.yRot = bodyYaw
+        zombie.yBodyRot = bodyYaw
+        zombie.yHeadRot = bodyYaw
+
+        return zombie
+    }
+
+    private fun GameTestHelper.shootWearer(carrier: ItemStack, bodyYaw: Float): Double {
+        val shooter = placeShooter(COILGUN, 12000.0)
+        val zombie = placeWearer(10, carrier, bodyYaw)
+        val chest = zombie.position().add(0.0, zombie.bbHeight * 0.6, 0.0)
+
+        GunProjectiles.launch(shooter, COILGUN, chest.subtract(shooter.eyePosition).normalize())
+        val damage = (zombie.maxHealth - zombie.health).toDouble()
+
+        zombie.discard()
+        shooter.leave()
+
+        return damage
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun wornPlatesStopSlugsFromTheirSide(helper: GameTestHelper) {
+        val steel = Eln2Ingredients.STEEL_PLATE.get()
+        val unprotected = helper.shootWearer(carrierWith(Items.AIR), FACING_SHOOTER)
+        val front = helper.shootWearer(carrierWith(steel), FACING_SHOOTER)
+        val iron = helper.shootWearer(carrierWith(Eln2Ingredients.IRON_PLATE.get()), FACING_SHOOTER)
+        val exposedBack = helper.shootWearer(carrierWith(steel), FACING_AWAY)
+        val coveredBack = helper.shootWearer(carrierWith(Items.AIR, steel), FACING_AWAY)
+        val side = helper.shootWearer(carrierWith(steel, steel), FACING_ASIDE)
+
+        checkThat(unprotected > 8.0) { "The slug only does $unprotected damage" }
+        checkThat(front in 0.1..2.0) { "The slug does $front damage through a steel plate" }
+        checkThat(coveredBack in 0.1..2.0) { "The slug does $coveredBack damage through the plate on the back" }
+        checkThat(iron > front && iron < 0.5 * unprotected) { "The slug does $iron damage through an iron plate" }
+        checkThat(exposedBack > 0.5 * unprotected) { "The front plate protects the back, damage $exposedBack" }
+        checkThat(side > 0.5 * unprotected) { "The plates protect the side, damage $side" }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun wornCeramicsCrackAndShatter(helper: GameTestHelper) {
+        val shooter = helper.placeShooter(COILGUN, 12000.0)
+        val plate = Eln2Ingredients.ALUMINA_PLATE.get()
+        val zombie = helper.placeWearer(10, carrierWith(plate, plate), FACING_SHOOTER)
+        val chest = zombie.position().add(0.0, zombie.bbHeight * 0.6, 0.0)
+        val hits = ArrayList<Int>()
+
+        repeat(4) {
+            zombie.health = zombie.maxHealth
+            zombie.invulnerableTime = 0
+            GunProjectiles.launch(shooter, COILGUN, chest.subtract(shooter.eyePosition).normalize())
+            hits.add(CARRIER.plateIn(zombie.getItemBySlot(EquipmentSlot.CHEST), PlatePocket.Front).plateHits)
+        }
+
+        val carrier = zombie.getItemBySlot(EquipmentSlot.CHEST)
+
+        checkThat(hits == listOf(1, 2, 3, 0)) { "The plate had $hits hits" }
+        checkThat(CARRIER.plateIn(carrier, PlatePocket.Front).isEmpty) { "The front plate did not shatter" }
+        checkThat(CARRIER.plateIn(carrier, PlatePocket.Back).plateHits == 0) { "The back plate cracked" }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun platesGiveArmorAndWeight(helper: GameTestHelper) {
+        val zombie = helper.placeWearer(10, carrierWith(Items.AIR), FACING_SHOOTER)
+        val steel = Eln2Ingredients.STEEL_PLATE.get()
+
+        fun wear(carrier: ItemStack) = zombie.setItemSlot(EquipmentSlot.CHEST, carrier)
+
+        fun measure() = Pair(
+            zombie.getAttributeValue(Attributes.ARMOR), zombie.getAttributeValue(Attributes.MOVEMENT_SPEED)
+        )
+
+        var empty = Pair(0.0, 0.0)
+
+        helper.startSequence()
+            .thenExecuteAfter(2) {
+                empty = measure()
+                wear(carrierWith(steel, steel))
+            }
+            .thenExecuteAfter(2) {
+                val (armor, speed) = measure()
+
+                checkClose(4.0, armor - empty.first, 1e-6, "Armor of two steel plates")
+                checkClose(0.941, speed / empty.second, 0.002, "Speed with two steel plates")
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun crackedPlatesStayCracked(helper: GameTestHelper) {
+        val shooter = helper.placeShooter(COILGUN, 12000.0)
+        val plate = Eln2Ingredients.BORON_CARBIDE_PLATE.get()
+        val target = helper.placeTarget(8, plate, 2)
+
+        GunProjectiles.launch(shooter, COILGUN, NORTH)
+
+        helper.runAfterDelay(10) {
+            shooter.inventory.clearContent()
+            target.takePlates(shooter, true)
+
+            val plates = shooter.inventory.items.filter { it.`is`(plate) }
+            val cracked = plates.first { it.plateHits > 0 }
+
+            checkThat(plates.sumOf { it.count } == 2 && cracked.count == 1 && cracked.plateHits == 1) {
+                "The target gave back $plates"
+            }
+
+            target.insertPlate(cracked)
+            checkThat(!target.canInsert(cracked)) { "The target stacks cracked plates" }
+            checkThat(target.removePlates().single().plateHits == 1) { "The target repaired a plate" }
+
+            helper.succeed()
+        }
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun carrierTakesPlatesFromTheCursor(helper: GameTestHelper) {
+        val player = helper.placeServerPlayer(arenaPosition(LANE, 10))
+        val carrier = ItemStack(CARRIER)
+        val slot = Slot(player.inventory, 9, 0, 0)
+        var cursor = ItemStack(Eln2Ingredients.TITANIUM_PLATE.get(), 3)
+
+        val access = object : SlotAccess {
+            override fun get() = cursor
+
+            override fun set(pCarried: ItemStack): Boolean {
+                cursor = pCarried
+                return true
+            }
+        }
+
+        slot.set(carrier)
+
+        fun click(button: ClickAction) =
+            CARRIER.overrideOtherStackedOnMe(carrier, cursor, slot, button, player, access)
+
+        checkThat(!click(ClickAction.PRIMARY)) { "A left click fills the carrier" }
+        repeat(3) { click(ClickAction.SECONDARY) }
+        checkThat(cursor.count == 1) { "The carrier took ${3 - cursor.count} plates" }
+
+        cursor = ItemStack.EMPTY
+        checkThat(click(ClickAction.SECONDARY)) { "The carrier keeps its plates" }
+
+        checkThat(
+            cursor.`is`(Eln2Ingredients.TITANIUM_PLATE.get()) &&
+                CARRIER.plateIn(carrier, PlatePocket.Back).isEmpty &&
+                !CARRIER.plateIn(carrier, PlatePocket.Front).isEmpty
+        ) {
+            "The carrier gave $cursor"
+        }
+
+        cursor = ItemStack(Items.DIRT)
+        checkThat(!click(ClickAction.SECONDARY) && cursor.count == 1) { "The carrier takes dirt" }
+
+        player.leave()
+        helper.succeed()
     }
 
     @GameTest(template = ARENA)

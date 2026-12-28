@@ -84,6 +84,8 @@ import org.eln2.mc.common.content.battery.BatteryControllerBlockEntity
 import org.eln2.mc.common.content.battery.BatteryControllerObject
 import org.eln2.mc.common.content.battery.BatterySample
 import org.eln2.mc.common.content.battery.BatterySetting
+import org.eln2.mc.common.content.guns.PlatePocket
+import org.eln2.mc.common.content.guns.plateHits
 import org.eln2.mc.common.content.battery.IndustrialBatteryBlockEntity
 import org.eln2.mc.common.content.fluid.FlowControllerBlockEntity
 import org.eln2.mc.common.content.modules.Eln2BasicComponents
@@ -2287,6 +2289,47 @@ object ShowcaseScenes {
         return@Scene null
     }
 
+    private val PLATE_CARRIER = Scene(
+        "plate_carrier",
+        listOf(
+            Shot("front", Vec3(4.5, 1.7, 7.6), Vec3(4.5, 1.0, 4.5), 40),
+            Shot("behind", Vec3(5.2, 1.8, 1.4), Vec3(4.5, 1.0, 4.5), 20),
+            screenShot("tooltip") { minecraft ->
+                val carrier = Eln2Tools.PLATE_CARRIER.get()
+                val cracked = ItemStack(Eln2Ingredients.BORON_CARBIDE_PLATE.get()).also { it.plateHits = 1 }
+                val filled = ItemStack(carrier)
+
+                carrier.setPlate(filled, PlatePocket.Front, cracked)
+                carrier.setPlate(filled, PlatePocket.Back, ItemStack(Eln2Ingredients.STEEL_PLATE.get()))
+                minecraft.setScreen(TooltipScreen(listOf(ItemStack(carrier), filled, cracked)))
+            }
+        )
+    ) {
+        floor(9, 9)
+
+        val plate = ItemStack(Eln2Ingredients.TITANIUM_PLATE.get())
+
+        listOf(
+            emptyList(),
+            listOf(PlatePocket.Front),
+            listOf(PlatePocket.Back),
+            PlatePocket.entries
+        ).forEachIndexed { index, pockets ->
+            val stand = ArmorStand(EntityType.ARMOR_STAND, level)
+            val position = position(3 + index, 0, 4)
+            val carrier = Eln2Tools.PLATE_CARRIER.get()
+            val stack = ItemStack(carrier)
+
+            pockets.forEach { carrier.setPlate(stack, it, plate) }
+            stand.readAdditionalSaveData(CompoundTag().also { it.putBoolean("ShowArms", true) })
+            stand.moveTo(position.x.toDouble(), position.y.toDouble(), position.z + 0.5, 0.0f, 0.0f)
+            stand.setItemSlot(EquipmentSlot.CHEST, stack)
+            level.addFreshEntity(stand)
+        }
+
+        return@Scene null
+    }
+
     private val METAL_EQUIPMENT = Scene(
         "metal_equipment",
         listOf(
@@ -3415,6 +3458,7 @@ object ShowcaseScenes {
         CHAINSAW,
         MINERS_HELMET,
         DIVING_GEAR,
+        PLATE_CARRIER,
         BUCKET_ELEVATOR,
         BUGGY,
         BUGGY_NIGHT,

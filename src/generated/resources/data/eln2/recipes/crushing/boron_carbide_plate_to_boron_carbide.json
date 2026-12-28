@@ -1,0 +1,11 @@
+{
+  "type": "eln2:crushing",
+  "duration": 10.0,
+  "ingredient": {
+    "item": "eln2:boron_carbide_plate"
+  },
+  "result": {
+    "count": 1,
+    "item": "eln2:boron_carbide"
+  }
+}

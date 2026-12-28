@@ -9,6 +9,8 @@ import org.ageseries.libage.utils.addUnique
 import org.ageseries.libage.utils.putUnique
 import org.eln2.mc.client.render.foundation.MyColor
 import org.eln2.mc.common.ModEvents
+import org.eln2.mc.common.content.guns.ArmorMaterial
+import org.eln2.mc.common.content.guns.CeramicPlateItem
 import org.eln2.mc.common.content.modules.ContentManager.withItemTagDatagen
 import org.eln2.mc.common.content.modules.world.Eln2Ores
 import org.eln2.mc.common.content.processing.ReusableItem
@@ -468,12 +470,12 @@ object Eln2Ingredients : ContentModule() {
     val BORON_OXIDE = DUSTS.build("boron_oxide", MyColor(208, 224, 230))
     val BORON_CARBIDE = DUSTS.build("boron_carbide", MyColor(66, 68, 76))
 
-    val BORON_CARBIDE_PLATE = itemDefault("boron_carbide_plate")
+    val BORON_CARBIDE_PLATE = item<Item>("boron_carbide_plate") { CeramicPlateItem(ArmorMaterial.BoronCarbide) }
         .withItemTagDatagen(Eln2ConventionTags.PLATE_BORON_CARBIDE)
 
     val SILICON_CARBIDE = itemDefault("silicon_carbide")
 
-    val SILICON_CARBIDE_PLATE = itemDefault("silicon_carbide_plate")
+    val SILICON_CARBIDE_PLATE = item<Item>("silicon_carbide_plate") { CeramicPlateItem(ArmorMaterial.SiliconCarbide) }
         .withItemTagDatagen(Eln2ConventionTags.PLATE_SILICON_CARBIDE)
 
     val SYNTHETIC_GRAPHITE = itemDefault("synthetic_graphite")
@@ -493,7 +495,7 @@ object Eln2Ingredients : ContentModule() {
     val RAW_CARBON_ANODE = itemDefault("raw_carbon_anode")
     val CARBON_ANODE = itemDefault("carbon_anode")
 
-    val ALUMINA_PLATE = itemDefault("alumina_plate")
+    val ALUMINA_PLATE = item<Item>("alumina_plate") { CeramicPlateItem(ArmorMaterial.Alumina) }
         .withItemTagDatagen(Eln2ConventionTags.PLATE_ALUMINA)
 
     val ALUMINIUM_INGOT = INGOTS.register("aluminium_ingot", MyColor(214, 220, 228))

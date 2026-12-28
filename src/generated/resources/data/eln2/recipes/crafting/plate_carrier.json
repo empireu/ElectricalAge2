@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "N": {
+      "item": "eln2:nylon"
+    }
+  },
+  "pattern": [
+    "N N",
+    "NNN",
+    "NNN"
+  ],
+  "result": {
+    "item": "eln2:plate_carrier"
+  },
+  "show_notification": true
+}
