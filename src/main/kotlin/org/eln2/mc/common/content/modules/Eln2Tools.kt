@@ -44,6 +44,7 @@ import org.eln2.mc.common.content.MinersHelmetItem
 import org.eln2.mc.common.content.OxygenTankItem
 import org.eln2.mc.common.content.OxygenTankOptions
 import org.eln2.mc.common.content.ScrewdriverItem
+import org.eln2.mc.common.content.VillageSuppliesModifier
 import org.eln2.mc.common.content.WrenchItem
 import org.eln2.mc.common.content.guns.ArmorMaterial
 import org.eln2.mc.common.content.guns.AttachmentSlot
@@ -76,6 +77,7 @@ import org.eln2.mc.common.content.modules.ContentManager.withTagDatagen
 import org.eln2.mc.common.items.ItemCategory
 import org.eln2.mc.common.items.ItemRegistry.item
 import org.eln2.mc.common.items.ItemRegistry.itemDefault
+import org.eln2.mc.common.loot.LootModifierRegistry.lootModifier
 import org.eln2.mc.common.sounds.SoundRegistry.soundEventVariableRange
 import org.joml.Vector3f
 
@@ -109,6 +111,8 @@ object Eln2Tools : ContentModule() {
     }
 
     val MINERS_COMPASS = item("miners_compass") { MinersCompassItem(range = 24.0) }
+
+    val VILLAGE_SUPPLIES = lootModifier("village_supplies") { VillageSuppliesModifier.CODEC }
 
     val METAL_DETECTOR_SOUND = soundEventVariableRange("metal_detector")
 

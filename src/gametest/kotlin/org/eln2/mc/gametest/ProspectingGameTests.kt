@@ -1,16 +1,24 @@
 package org.eln2.mc.gametest
 
 import net.minecraft.core.BlockPos
+import net.minecraft.core.registries.Registries
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
+import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.ChunkPos
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.entity.ChestBlockEntity
+import net.minecraft.world.level.levelgen.structure.BuiltinStructures
+import net.minecraft.world.level.levelgen.structure.StructureStart
+import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer
+import net.minecraft.world.level.levelgen.structure.structures.BuriedTreasurePieces
 import net.minecraft.world.level.storage.loot.BuiltInLootTables
 import net.minecraft.world.level.storage.loot.LootParams
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets
@@ -28,10 +36,12 @@ import org.eln2.mc.common.content.MinersCompassItem
 import org.eln2.mc.common.content.OreSearch
 import org.eln2.mc.common.content.PlayerPowerManager
 import org.eln2.mc.common.content.PowerCellChargerBlockEntity
+import org.eln2.mc.common.content.SuppliedVillages
 import org.eln2.mc.common.content.modules.Eln2Ingredients
 import org.eln2.mc.common.content.modules.Eln2InventoryPower
 import org.eln2.mc.common.content.modules.Eln2Tools
 import org.eln2.mc.common.content.modules.world.Eln2Ores
+import org.eln2.mc.resource
 
 @GameTestHolder(MODID)
 @PrefixGameTestTemplate(false)
@@ -236,33 +246,88 @@ object ProspectingGameTests {
 
     @GameTest(template = ARENA)
     @JvmStatic
-    fun villageSmithsKeepProspectorSupplies(helper: GameTestHelper) {
-        val helmet = Eln2Tools.MINERS_HELMET.get()
-        val carbide = Eln2Ingredients.CALCIUM_CARBIDE.get()
+    fun prospectorSuppliesHaveAHelmetWithCarbide(helper: GameTestHelper) {
+        val chests = helper.rollChests(resource("chests/prospector_supplies"))
 
-        listOf(
-            BuiltInLootTables.VILLAGE_TOOLSMITH,
-            BuiltInLootTables.VILLAGE_WEAPONSMITH,
-            BuiltInLootTables.VILLAGE_CARTOGRAPHER
-        ).forEach { table ->
-            val chests = helper.rollChests(table)
+        checkThat(chests.shareWith(Eln2Tools.MINERS_HELMET.get()) == 1.0) {
+            "Some supplies have no helmet"
+        }
 
-            checkClose(0.5, chests.shareWith(helmet), 0.1, "Share of chests with a helmet in $table")
-            checkClose(0.4, chests.shareWith(Eln2Tools.MINERS_COMPASS.get()), 0.1, "Share with a compass in $table")
+        checkClose(0.5, chests.shareWith(Eln2Tools.MINERS_COMPASS.get()), 0.1, "Share of supplies with a compass")
 
-            chests.filter { chest -> chest.any { it.`is`(helmet) } }.forEach { chest ->
-                val count = chest.filter { it.`is`(carbide) }.sumOf { it.count }
+        chests.forEach { chest ->
+            val count = chest.filter { it.`is`(Eln2Ingredients.CALCIUM_CARBIDE.get()) }.sumOf { it.count }
 
-                checkThat(count in 4..8) {
-                    "A helmet in $table comes with $count carbide"
-                }
+            checkThat(count in 4..8) {
+                "A helmet comes with $count carbide"
             }
         }
 
-        val otherChests = helper.rollChests(BuiltInLootTables.VILLAGE_PLAINS_HOUSE)
+        helper.succeed()
+    }
 
-        checkThat(otherChests.shareWith(helmet) == 0.0) {
-            "Plains houses have helmets too"
+    private fun GameTestHelper.placeVillage(startChunk: ChunkPos, chests: List<BlockPos>) {
+        val village = level.registryAccess().registryOrThrow(Registries.STRUCTURE)
+            .getOrThrow(BuiltinStructures.VILLAGE_PLAINS)
+
+        val pieces = PiecesContainer(chests.map { BuriedTreasurePieces.BuriedTreasurePiece(absolutePos(it)) })
+
+        level.getChunk(startChunk.x, startChunk.z)
+            .setStartForStructure(village, StructureStart(village, startChunk, 0, pieces))
+
+        chests.forEach {
+            level.getChunkAt(absolutePos(it)).addReferenceForStructure(village, startChunk.toLong())
+        }
+    }
+
+    private fun GameTestHelper.removeVillage(startChunk: ChunkPos) {
+        val village = level.registryAccess().registryOrThrow(Registries.STRUCTURE)
+            .getOrThrow(BuiltinStructures.VILLAGE_PLAINS)
+
+        level.getChunk(startChunk.x, startChunk.z).setStartForStructure(village, StructureStart.INVALID_START)
+    }
+
+    private fun GameTestHelper.openChest(position: BlockPos): List<ItemStack> {
+        val chest = placeBlock(position, Blocks.CHEST) as ChestBlockEntity
+        chest.setLootTable(BuiltInLootTables.VILLAGE_PLAINS_HOUSE, 1L)
+        chest.unpackLootTable(null)
+
+        return List(chest.containerSize) { chest.getItem(it) }
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun firstChestOfEachVillageHasSupplies(helper: GameTestHelper) {
+        val helmet = Eln2Tools.MINERS_HELMET.get()
+        val first = POSITION
+        val second = POSITION.offset(3, 0, 0)
+        val outside = POSITION.offset(0, 0, 3)
+        val neighbor = POSITION.offset(3, 0, 3)
+
+        val villageChunk = ChunkPos(helper.absolutePos(POSITION))
+        val neighborChunk = ChunkPos(villageChunk.x + 1, villageChunk.z)
+
+        helper.level.dataStorage.set(SuppliedVillages.STORAGE_NAME, SuppliedVillages())
+        helper.placeVillage(villageChunk, listOf(first, second))
+        helper.placeVillage(neighborChunk, listOf(neighbor))
+
+        try {
+            listOf(outside to 0, first to 1, second to 0, neighbor to 1).forEach { (position, expected) ->
+                val helmets = helper.openChest(position).count { it.`is`(helmet) }
+
+                checkThat(helmets == expected) {
+                    "The chest at $position has $helmets helmets instead of $expected"
+                }
+            }
+        } finally {
+            helper.removeVillage(villageChunk)
+            helper.removeVillage(neighborChunk)
+        }
+
+        val saved = SuppliedVillages.load(SuppliedVillages.getFor(helper.level).save(CompoundTag()))
+
+        checkThat(!saved.add(villageChunk) && !saved.add(neighborChunk)) {
+            "The supplied villages are forgotten when the world is saved"
         }
 
         helper.succeed()

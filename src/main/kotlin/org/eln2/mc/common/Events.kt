@@ -25,7 +25,6 @@ import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions
 import net.minecraftforge.common.data.ForgeAdvancementProvider
 import net.minecraftforge.data.event.GatherDataEvent
 import net.minecraftforge.event.AddReloadListenerEvent
-import net.minecraftforge.event.LootTableLoadEvent
 import net.minecraftforge.event.TickEvent
 import net.minecraftforge.event.entity.living.LivingBreatheEvent
 import net.minecraftforge.event.entity.living.LivingEvent
@@ -554,11 +553,6 @@ object ForgeEvents {
         ChargedItem.clearAll()
         GunShooters.clearAll()
         GunProjectiles.clearAll()
-    }
-
-    @SubscribeEvent @JvmStatic
-    fun onLootTableLoaded(event: LootTableLoadEvent) {
-        VillageLoot.onTableLoaded(event)
     }
 
     @SubscribeEvent @JvmStatic

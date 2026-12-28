@@ -74,6 +74,7 @@ import org.eln2.mc.common.fluids.ForgeFluidRegistry
 import org.eln2.mc.common.grids.TerminalHighlightRenderer
 import org.eln2.mc.common.items.CreativeTabRegistry
 import org.eln2.mc.common.items.ItemRegistry
+import org.eln2.mc.common.loot.LootModifierRegistry
 import org.eln2.mc.common.network.Networking
 import org.eln2.mc.common.parts.PartRegistry
 import org.eln2.mc.common.recipes.RecipeRegistry
@@ -119,6 +120,7 @@ class Eln2 {
         ContainerRegistry.setup(modEventBus)
         RecipeRegistry.setup(modEventBus)
         SoundRegistry.setup(modEventBus)
+        LootModifierRegistry.setup(modEventBus)
         ForgeFluidRegistry.setup(modEventBus)
         FeatureRegistry.setup(modEventBus)
 

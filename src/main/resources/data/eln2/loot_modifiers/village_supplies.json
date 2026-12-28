@@ -1,0 +1,5 @@
+{
+  "type": "eln2:village_supplies",
+  "conditions": [],
+  "supplies": "eln2:chests/prospector_supplies"
+}

@@ -155,7 +155,7 @@
         },
         {
           "type": "paragraph",
-          "text": "Hold it and follow the red tip. It points at the nearest iron ore or [magnetite](magnetite) within {miners_compass.range}. You can craft one, or find it in the chests of toolsmiths, weaponsmiths and cartographers in villages."
+          "text": "Hold it and follow the red tip. It points at the nearest iron ore or [magnetite](magnetite) within {miners_compass.range}. You can craft one, or look in villages. The first chest that you open in a village sometimes has one."
         },
         {
           "type": "bullets",
