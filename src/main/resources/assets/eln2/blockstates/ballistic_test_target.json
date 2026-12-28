@@ -1,0 +1,19 @@
+{
+    "variants": {
+        "facing=north": {
+            "model": "eln2:block/gun/ballistic_test_target"
+        },
+        "facing=east": {
+            "model": "eln2:block/gun/ballistic_test_target",
+            "y": 90
+        },
+        "facing=south": {
+            "model": "eln2:block/gun/ballistic_test_target",
+            "y": 180
+        },
+        "facing=west": {
+            "model": "eln2:block/gun/ballistic_test_target",
+            "y": 270
+        }
+    }
+}

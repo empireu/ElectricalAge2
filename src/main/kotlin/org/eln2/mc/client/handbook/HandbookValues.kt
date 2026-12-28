@@ -330,6 +330,8 @@ object HandbookValues {
         "coilgun.energy_per_shot" to { short(Eln2Tools.COILGUN_OPTIONS.shotEnergy) },
         "coilgun.flat_range" to { blocks(!Eln2Tools.COILGUN_OPTIONS.ballistics.flatDistance) },
         "coilgun.piercing" to { "${Eln2Tools.COILGUN_OPTIONS.ballistics.maximumTargets}" },
+        "target.plate" to { short(Eln2Tools.BALLISTIC_TEST_TARGET_OPTIONS.plateThickness) },
+        "target.maximum_plates" to { "${Eln2Tools.BALLISTIC_TEST_TARGET_OPTIONS.maximumPlates}" },
         "railgun.energy_per_shot" to { short(Eln2Tools.RAILGUN_OPTIONS.shotEnergy) },
         "railgun.piercing" to { "${Eln2Tools.RAILGUN_OPTIONS.ballistics.maximumTargets}" }
     )

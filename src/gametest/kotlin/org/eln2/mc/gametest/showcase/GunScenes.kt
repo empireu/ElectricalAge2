@@ -6,13 +6,16 @@ import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.client.player.RemotePlayer
 import net.minecraft.client.resources.sounds.SoundInstance
+import net.minecraft.core.Direction
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.ai.attributes.Attributes
+import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.GameType
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.HorizontalDirectionalBlock
 import net.minecraft.world.phys.Vec3
 import org.eln2.mc.LOG
 import org.eln2.mc.client.guns.GunChargingSound
@@ -21,10 +24,12 @@ import org.eln2.mc.client.guns.GunMenuScreen
 import org.eln2.mc.client.guns.GunSequenceSound
 import org.eln2.mc.client.guns.createSoundAtListener
 import org.eln2.mc.common.content.guns.AttachmentSlot
+import org.eln2.mc.common.content.guns.BallisticTestTargetBlockEntity
 import org.eln2.mc.common.content.guns.GunAttachments
 import org.eln2.mc.common.content.guns.GunItem
 import org.eln2.mc.common.content.guns.GunTableMenu
 import org.eln2.mc.common.content.guns.GunTableScreen
+import org.eln2.mc.common.content.modules.Eln2Ingredients
 import org.eln2.mc.common.content.modules.Eln2Tools
 import java.util.UUID
 
@@ -179,6 +184,50 @@ object GunScenes {
         }
     }
 
+    private fun SceneBuilder.buildTargets(): () -> Unit {
+        val equipGun = buildRange(Eln2Tools.RAILGUN.get())
+
+        fun placeTarget(x: Int, z: Int, plate: Item, count: Int) {
+            val target = position(x, 1, z)
+
+            level.setBlockAndUpdate(target.below(), Blocks.STONE_BRICKS.defaultBlockState())
+
+            level.setBlockAndUpdate(
+                target,
+                Eln2Tools.BALLISTIC_TEST_TARGET.block.get().defaultBlockState()
+                    .setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH)
+            )
+
+            repeat(count) {
+                (level.getBlockEntity(target) as BallisticTestTargetBlockEntity).insertPlate(ItemStack(plate))
+            }
+        }
+
+        placeTarget(3, 42, Eln2Ingredients.IRON_PLATE.get(), 6)
+        placeTarget(4, 42, Eln2Ingredients.STEEL_PLATE.get(), 16)
+        placeTarget(5, 42, Items.AIR, 0)
+
+        return equipGun
+    }
+
+    private fun target(name: String, x: Double, delay: Int, action: (Minecraft) -> Unit = { }) =
+        Shot(name, Vec3(x, 1.7, 44.6), Vec3(x, 1.4, 42.5), delay, action)
+
+    private val TEST_TARGET = Scene(
+        "test_target",
+        listOf(
+            target("before", 4.5, 60) { look(it) },
+            target("charging", 4.5, 40) { shoot(it) },
+            target("steel", 4.5, 40),
+            target("iron_charging", 3.5, 40) { shoot(it) },
+            target("iron", 3.5, 30),
+            target("paper_charging", 5.6, 40) { shoot(it) },
+            target("paper", 5.6, 30),
+            Shot("overview", Vec3(6.8, 2.4, 45.2), Vec3(4.5, 1.4, 42.5), 40) { it.options.hideGui = true },
+            Shot("behind", Vec3(3.2, 2.0, 40.6), Vec3(4.3, 1.4, 42.5), 20) { }
+        )
+    ) { buildTargets() }
+
     private val COILGUN = Scene(
         "coilgun",
         listOf(
@@ -328,5 +377,5 @@ object GunScenes {
         }
     }
 
-    val ALL = listOf(COILGUN, COILGUN_CLICKS, RAILGUN, LASER)
+    val ALL = listOf(COILGUN, COILGUN_CLICKS, RAILGUN, LASER, TEST_TARGET)
 }

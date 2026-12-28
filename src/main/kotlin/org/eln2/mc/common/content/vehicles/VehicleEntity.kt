@@ -386,8 +386,8 @@ abstract class VehicleEntity(
     private fun plateOf(hit: ColliderHit) = ArmorPlate(hit.collider.material, hit.collider.thickness, hit.normal)
 
     override fun findSurfaces(start: Vec3, end: Vec3) = findColliderHits(start, end).map { hit ->
-        SurfaceHit(start.lerp(end, hit.fraction), plateOf(hit)) { damage, isPierced ->
-            strike(hit.collider.part, damage, isPierced)
+        SurfaceHit(start.lerp(end, hit.fraction), plateOf(hit)) { strike ->
+            strike(hit.collider.part, strike.damage, strike.isPierced)
         }
     }
 

@@ -28,10 +28,20 @@ import kotlin.math.max
 import kotlin.random.Random
 import kotlin.random.asJavaRandom
 
-class SurfaceHit(val position: Vec3, val plate: ArmorPlate, val strike: (damage: Double, isPierced: Boolean) -> Unit)
+class SurfaceHit(val position: Vec3, val plate: ArmorPlate, val strike: (SurfaceStrike) -> Unit)
 
 interface BallisticTarget {
     fun findSurfaces(start: Vec3, end: Vec3): List<SurfaceHit>
+}
+
+/**
+ * Implemented by the block entities of blocks with an armor plate. Projectiles don't break these blocks.
+ * */
+interface ArmoredBlockEntity {
+    /**
+     * Finds the plate that was hit, or null if the hit missed the armor.
+     * */
+    fun findSurface(hit: BlockHitResult, shooter: ServerPlayer): SurfaceHit?
 }
 
 enum class ImpactKind {
@@ -190,8 +200,25 @@ class GunProjectile(
         val resistance = !plate.effectiveThickness(direction)
         val power = penetration * flight.energyFactor
 
-        if (power > resistance) {
-            surface.strike(damage, true)
+        val outcome = when {
+            power > resistance -> StrikeOutcome.Pierced
+            plate.deflects(direction) -> StrikeOutcome.Deflected
+            else -> StrikeOutcome.Stopped
+        }
+
+        surface.strike(
+            SurfaceStrike(
+                damage,
+                outcome,
+                Quantity(flight.velocity.length(), METER_PER_SECOND),
+                flight.energy,
+                plate.obliquity(direction),
+                Quantity(power, METER),
+                Quantity(resistance, METER)
+            )
+        )
+
+        if (outcome == StrikeOutcome.Pierced) {
             penetration -= resistance / max(flight.energyFactor, MINIMUM_ENERGY_FACTOR)
             damageFactor *= 1.0 - resistance / power
             impact(surface.position, plate.normal, plate.material.impactKind, null, false)
@@ -199,9 +226,7 @@ class GunProjectile(
             return true
         }
 
-        surface.strike(damage, false)
-
-        if (!plate.deflects(direction)) {
+        if (outcome == StrikeOutcome.Stopped) {
             impact(surface.position, plate.normal, plate.material.impactKind, null, true)
 
             return false
@@ -222,14 +247,35 @@ class GunProjectile(
     }
 
     private fun strikeBlock(hit: BlockHitResult) {
+        val armoredBlock = level.getBlockEntity(hit.blockPos) as? ArmoredBlockEntity
+        val surface = armoredBlock?.findSurface(hit, shooter)
+
+        if (surface != null) {
+            if (strikeSurface(surface)) {
+                leaveBlock(hit)
+            }
+
+            return
+        }
+
         val state = level.getBlockState(hit.blockPos)
         val normal = Vec3.atLowerCornerOf(hit.direction.normal)
 
         impact(hit.location, normal, ImpactKind.Block, state, true)
 
-        if (options.breaksBlocks) {
+        if (options.breaksBlocks && armoredBlock == null) {
             breakBlock(hit.blockPos, state)
         }
+    }
+
+    private fun leaveBlock(hit: BlockHitResult) {
+        val direction = flight.velocity.normalize()
+        val outside = hit.location.add(direction.scale(BLOCK_DIAGONAL))
+        val exit = AABB(hit.blockPos).clip(outside, hit.location).orElse(hit.location)
+
+        flight = BallisticFlight(
+            options, exit.add(direction.scale(SURFACE_CLEARANCE)), flight.velocity, flight.distance
+        )
     }
 
     private fun breakBlock(position: BlockPos, state: BlockState) {
@@ -275,6 +321,7 @@ class GunProjectile(
         private const val VOID_DEPTH = 64
         private const val RICOCHET_SPEED = 0.6
         private const val SURFACE_CLEARANCE = 0.02
+        private const val BLOCK_DIAGONAL = 2.0
         private const val MINIMUM_ENERGY_FACTOR = 0.05
         private val PICKAXE by lazy { ItemStack(Items.NETHERITE_PICKAXE) }
     }

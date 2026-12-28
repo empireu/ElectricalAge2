@@ -2251,6 +2251,17 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_coilgun", has(Eln2Tools.COILGUN.get()))
             .save(pWriter, resource("crafting/gun_table"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, Eln2Tools.BALLISTIC_TEST_TARGET.item.get())
+            .pattern("ICI")
+            .pattern("IPI")
+            .pattern("S S")
+            .define('I', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .define('C', Eln2Ingredients.CONTROL_UNIT.get())
+            .define('P', Items.PAPER)
+            .define('S', taggedIngredient(Eln2Ingredients.STEEL_PLATE.get()))
+            .unlockedBy("has_coilgun", has(Eln2Tools.COILGUN.get()))
+            .save(pWriter, resource("crafting/ballistic_test_target"))
+
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, Eln2Tools.IRON_SIGHTS.get())
             .pattern("N N")
             .pattern(" P ")

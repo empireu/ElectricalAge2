@@ -165,8 +165,8 @@
       "title": "Coilgun and Railgun",
       "summary": "Both shoot metal with magnetism and charge from the power cells in your inventory.",
       "icon": "railgun",
-      "items": ["coilgun", "railgun", "tungsten_sabot", "gun_table", "iron_sights", "scope", "gun_flashlight", "laser_sight"],
-      "keywords": ["gun", "coilgun", "railgun", "sabot", "nugget", "scope", "laser", "flashlight", "table", "aim"],
+      "items": ["coilgun", "railgun", "tungsten_sabot", "gun_table", "iron_sights", "scope", "gun_flashlight", "laser_sight", "ballistic_test_target"],
+      "keywords": ["gun", "coilgun", "railgun", "sabot", "nugget", "scope", "laser", "flashlight", "table", "aim", "target", "penetration", "armor", "ballistic"],
       "blocks": [
         {
           "type": "model",
@@ -204,6 +204,25 @@
           "type": "items",
           "title": "Guns and attachments",
           "items": ["coilgun", "railgun", "tungsten_sabot", "gun_table", "scope", "laser_sight"]
+        },
+        {
+          "type": "subheading",
+          "text": "Measuring shots"
+        },
+        {
+          "type": "paragraph",
+          "text": "Shoot at a **ballistic test target** to see the speed and energy of the shot, and how much steel it goes through. A plate resists more when the shot hits it at an angle, and a very flat shot bounces off."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Use the target with an iron or steel plate to add {target.plate} of armor, up to {target.maximum_plates} plates.",
+            "Use it with an empty hand to take a plate back, or sneak to take all of them. This also clears the marks."
+          ]
+        },
+        {
+          "type": "items",
+          "items": ["ballistic_test_target"]
         },
         {
           "type": "related",

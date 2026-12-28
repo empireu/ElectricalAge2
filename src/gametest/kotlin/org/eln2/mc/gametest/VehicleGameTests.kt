@@ -16,6 +16,7 @@ import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.capability.IFluidHandler
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
+import org.ageseries.libage.data.*
 import org.eln2.mc.MODID
 import org.eln2.mc.common.content.ChargedItem
 import org.eln2.mc.common.content.PlayerPowerManager
@@ -23,6 +24,8 @@ import org.eln2.mc.common.content.guns.GunItem
 import org.eln2.mc.common.content.guns.GunRules
 import org.eln2.mc.common.content.guns.GunShooters
 import org.eln2.mc.common.content.guns.ShotResult
+import org.eln2.mc.common.content.guns.StrikeOutcome
+import org.eln2.mc.common.content.guns.SurfaceStrike
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2Ingredients
 import org.eln2.mc.common.content.modules.Eln2Tools
@@ -106,12 +109,22 @@ object VehicleGameTests {
     private fun ServerPlayer.shootAt(target: Vec3) =
         GunShooters.fire(this, target.subtract(eyePosition).normalize(), 0.0)
 
+    private val PIERCING_STRIKE = SurfaceStrike(
+        damage = 1.0,
+        outcome = StrikeOutcome.Pierced,
+        speed = Quantity(100.0, METER_PER_SECOND),
+        energy = Quantity(50.0, JOULE),
+        angle = 0.0,
+        penetration = Quantity(2.0, MILLI * METER),
+        resistance = Quantity(1.0, MILLI * METER)
+    )
+
     private fun partsBetween(vehicle: VehicleEntity, start: Vec3, end: Vec3): List<String> {
         val struck = ArrayList<String>()
         val before = vehicle.options.parts.associate { Pair(it.id, vehicle.partHealth.fraction(it.id)) }
 
         vehicle.findSurfaces(vehicle.toWorld(start), vehicle.toWorld(end)).forEach { surface ->
-            surface.strike(1.0, true)
+            surface.strike(PIERCING_STRIKE)
 
             vehicle.options.parts
                 .filter { vehicle.partHealth.fraction(it.id) < before.getValue(it.id) && it.id !in struck }

@@ -14,10 +14,13 @@ import net.minecraft.world.item.PickaxeItem
 import net.minecraft.world.item.ShovelItem
 import net.minecraft.world.item.SwordItem
 import net.minecraft.world.level.block.Block
+import net.minecraftforge.client.event.EntityRenderersEvent
 import org.ageseries.libage.data.*
 import org.ageseries.libage.utils.addUnique
+import org.eln2.mc.client.guns.BallisticTestTargetRenderer
 import org.eln2.mc.client.render.foundation.MyColor
 import org.eln2.mc.common.blocks.BlockRegistry.blockAndItem
+import org.eln2.mc.common.blocks.BlockRegistry.blockEntityOnly
 import org.eln2.mc.common.containers.ContainerRegistry.menu
 import org.eln2.mc.common.content.CarbideLampOptions
 import org.eln2.mc.common.content.ChainsawItem
@@ -39,8 +42,12 @@ import org.eln2.mc.common.content.OxygenTankItem
 import org.eln2.mc.common.content.OxygenTankOptions
 import org.eln2.mc.common.content.ScrewdriverItem
 import org.eln2.mc.common.content.WrenchItem
+import org.eln2.mc.common.content.guns.ArmorMaterial
 import org.eln2.mc.common.content.guns.AttachmentSlot
 import org.eln2.mc.common.content.guns.BallisticOptions
+import org.eln2.mc.common.content.guns.BallisticTestTargetBlock
+import org.eln2.mc.common.content.guns.BallisticTestTargetBlockEntity
+import org.eln2.mc.common.content.guns.BallisticTestTargetOptions
 import org.eln2.mc.common.content.guns.GunAccuracyOptions
 import org.eln2.mc.common.content.guns.GunAttachment
 import org.eln2.mc.common.content.guns.GunAttachmentItem
@@ -54,6 +61,7 @@ import org.eln2.mc.common.content.guns.GunTableMenu
 import org.eln2.mc.common.content.guns.GunTableScreen
 import org.eln2.mc.common.content.guns.LaserOptions
 import org.eln2.mc.common.content.guns.SightOptions
+import org.eln2.mc.common.content.guns.TestPlate
 import org.eln2.mc.common.content.modules.ContentManager.withItemTint
 import org.eln2.mc.common.content.modules.ContentManager.withSelfDrop
 import org.eln2.mc.common.content.modules.ContentManager.withTagDatagen
@@ -150,6 +158,7 @@ object Eln2Tools : ContentModule() {
             crouchingFactor = 0.7
         ),
         ballistics = BallisticOptions(
+            mass = Quantity(9.0, GRAM),
             muzzleSpeed = Quantity(95.0, METER_PER_SECOND),
             speedVariation = 0.012,
             drag = 0.0022,
@@ -199,6 +208,7 @@ object Eln2Tools : ContentModule() {
             crouchingFactor = 0.6
         ),
         ballistics = BallisticOptions(
+            mass = Quantity(14.0, GRAM),
             muzzleSpeed = Quantity(1900.0, METER_PER_SECOND),
             speedVariation = 0.004,
             drag = 0.0002,
@@ -232,6 +242,24 @@ object Eln2Tools : ContentModule() {
         .withSelfDrop()
 
     val GUN_TABLE_MENU = menu("gun_table", ::GunTableMenu)
+
+    val BALLISTIC_TEST_TARGET_OPTIONS = BallisticTestTargetOptions(
+        plates = listOf(
+            TestPlate(Eln2ConventionTags.PLATE_STEEL, ArmorMaterial.Steel),
+            TestPlate(Eln2ConventionTags.PLATE_IRON, ArmorMaterial.Iron)
+        ),
+        plateThickness = Quantity(5.0, MILLI * METER),
+        maximumPlates = 16,
+        maximumMarks = 24
+    )
+
+    val BALLISTIC_TEST_TARGET = blockAndItem<Block>("ballistic_test_target") { BallisticTestTargetBlock() }
+        .withTagDatagen(BlockTags.MINEABLE_WITH_PICKAXE)
+        .withSelfDrop()
+
+    val BALLISTIC_TEST_TARGET_BLOCK_ENTITY = blockEntityOnly(
+        "ballistic_test_target", BALLISTIC_TEST_TARGET, ::BallisticTestTargetBlockEntity
+    )
 
     val CHAINSAW_OPTIONS = ChainsawOptions(
         storeCapacity = Quantity(30.0, KILO * JOULE),
@@ -361,12 +389,16 @@ object Eln2Tools : ContentModule() {
         MenuScreens.register(GUN_TABLE_MENU.get(), ::GunTableScreen)
     }
 
+    override fun registerBlockEntityRenderers(event: EntityRenderersEvent.RegisterRenderers) {
+        event.registerBlockEntityRenderer(BALLISTIC_TEST_TARGET_BLOCK_ENTITY.get(), ::BallisticTestTargetRenderer)
+    }
+
     init {
         assignCategory(
             ItemCategory.Gear,
             HANDBOOK, WRENCH, SCREWDRIVER, DRILL, CHAINSAW, FLASHLIGHT,
             COILGUN, RAILGUN, TUNGSTEN_SABOT, IRON_SIGHTS, SCOPE, GUN_FLASHLIGHT, LASER_SIGHT,
-            GUN_TABLE.item,
+            GUN_TABLE.item, BALLISTIC_TEST_TARGET.item,
             EXOSKELETON, DIVING_HELMET, OXYGEN_TANK, MINERS_HELMET
         )
 

@@ -1,6 +1,7 @@
 package org.eln2.mc.gametest
 
 import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.server.level.ServerPlayer
@@ -14,6 +15,7 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.GameType
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.HorizontalDirectionalBlock
 import net.minecraft.world.phys.Vec3
 import net.minecraftforge.common.MinecraftForge
 import net.minecraftforge.event.level.BlockEvent
@@ -27,6 +29,7 @@ import org.eln2.mc.common.content.guns.ArmorMaterial
 import org.eln2.mc.common.content.guns.ArmorPlate
 import org.eln2.mc.common.content.guns.AttachmentSlot
 import org.eln2.mc.common.content.guns.BallisticFlight
+import org.eln2.mc.common.content.guns.BallisticTestTargetBlockEntity
 import org.eln2.mc.common.content.guns.GunAccuracyState
 import org.eln2.mc.common.content.guns.GunAttachments
 import org.eln2.mc.common.content.guns.GunItem
@@ -35,6 +38,9 @@ import org.eln2.mc.common.content.guns.GunShooters
 import org.eln2.mc.common.content.guns.GunTableMenu
 import org.eln2.mc.common.content.guns.ShooterMotion
 import org.eln2.mc.common.content.guns.ShotResult
+import org.eln2.mc.common.content.guns.StrikeOutcome
+import org.eln2.mc.common.content.guns.SurfaceStrike
+import org.eln2.mc.common.content.modules.Eln2Ingredients
 import org.eln2.mc.common.content.modules.Eln2InventoryPower
 import org.eln2.mc.common.content.modules.Eln2Tools
 import java.util.function.Consumer
@@ -532,6 +538,111 @@ object GunGameTests {
         }
 
         helper.succeed()
+    }
+
+    private fun GameTestHelper.placeTarget(z: Int, plate: Item, count: Int): BallisticTestTargetBlockEntity {
+        val position = arenaPosition(LANE, z).above()
+
+        setBlock(position.below(), Blocks.STONE)
+
+        setBlock(
+            position,
+            Eln2Tools.BALLISTIC_TEST_TARGET.block.get().defaultBlockState()
+                .setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH)
+        )
+
+        val target = getBlockEntity(position) as BallisticTestTargetBlockEntity
+
+        repeat(count) {
+            checkThat(target.canInsert(ItemStack(plate))) {
+                "The target does not take plate $it"
+            }
+
+            target.insertPlate(ItemStack(plate))
+        }
+
+        return target
+    }
+
+    private fun BallisticTestTargetBlockEntity.checkOutcome(expected: StrikeOutcome) {
+        val strike = lastStrike
+
+        checkThat(strike != null && strike.outcome == expected && marks.size == 1) {
+            "Expected $expected with one mark, got ${strike?.outcome} with ${marks.size}"
+        }
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun testTargetMeasuresSlugsUntilAPlateStopsThem(helper: GameTestHelper) {
+        val shooter = helper.placeShooter(COILGUN, 12000.0)
+        val paper = helper.placeTarget(10, Items.AIR, 0)
+        val iron = helper.placeTarget(8, Eln2Ingredients.IRON_PLATE.get(), 1)
+        val steel = helper.placeTarget(6, Eln2Ingredients.STEEL_PLATE.get(), 1)
+        val hidden = helper.placeTarget(4, Items.AIR, 0)
+
+        GunProjectiles.launch(shooter, COILGUN, NORTH)
+
+        helper.runAfterDelay(10) {
+            paper.checkOutcome(StrikeOutcome.Pierced)
+            iron.checkOutcome(StrikeOutcome.Pierced)
+            steel.checkOutcome(StrikeOutcome.Stopped)
+
+            checkThat(hidden.lastStrike == null) {
+                "The slug went through steel"
+            }
+
+            val strike = paper.lastStrike!!
+            val copy = SurfaceStrike.load(strike.save())
+
+            checkClose(95.0, !strike.speed, 5.0, "Speed of the slug")
+            checkClose(0.5 * 0.009 * !strike.speed * !strike.speed, !strike.energy, 1e-6, "Energy of the slug")
+            checkClose(0.0, strike.angle, 1.0, "Angle of the slug")
+            checkClose(3.0e-3, !iron.lastStrike!!.resistance, 1e-5, "Resistance of an iron plate")
+            checkClose(!strike.energy, !copy.energy, 1e-9, "Saved energy")
+            checkClose(!strike.penetration, !copy.penetration, 1e-12, "Saved penetration")
+            helper.succeed()
+        }
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun testTargetSurvivesSabots(helper: GameTestHelper) {
+        val shooter = helper.placeShooter(RAILGUN, 200000.0)
+        val thin = helper.placeTarget(9, Eln2Ingredients.STEEL_PLATE.get(), 4)
+        val thick = helper.placeTarget(6, Eln2Ingredients.STEEL_PLATE.get(), 16)
+
+        checkThat(!thick.canInsert(ItemStack(Eln2Ingredients.STEEL_PLATE.get()))) {
+            "The target takes more plates than it holds"
+        }
+
+        checkThat(!thin.canInsert(ItemStack(Eln2Ingredients.IRON_PLATE.get()))) {
+            "The target mixes plates"
+        }
+
+        GunProjectiles.launch(shooter, RAILGUN, NORTH)
+
+        helper.runAfterDelay(5) {
+            thin.checkOutcome(StrikeOutcome.Pierced)
+            thick.checkOutcome(StrikeOutcome.Stopped)
+
+            checkClose(
+                !thin.lastStrike!!.penetration - !thin.lastStrike!!.resistance, !thick.lastStrike!!.penetration,
+                1e-3, "Penetration that is left behind the first target"
+            )
+
+            checkThat(!thin.isRemoved && !thick.isRemoved) {
+                "The sabot broke a target"
+            }
+
+            thin.takePlates(shooter, true)
+
+            checkThat(shooter.inventory.countItem(Eln2Ingredients.STEEL_PLATE.get()) == 4 && thin.marks.isEmpty()) {
+                "The plates did not come back"
+            }
+
+            helper.succeed()
+        }
     }
 
     @GameTest(template = ARENA)
