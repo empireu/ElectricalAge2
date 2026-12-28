@@ -71,6 +71,7 @@ data class HelicopterOptions(
 
     /**
      * Without controls, the helicopter stops and sinks slowly until it stands on the ground.
+     * It stays on the ground until the pilot climbs.
      * */
     fun next(state: FlightState, controls: VehicleControls?, conditions: FlightConditions, dt: Double): FlightState {
         val lift = if (conditions.hasRotor) {
@@ -134,6 +135,7 @@ data class HelicopterOptions(
         val target = when {
             controls == null -> -LANDING_SPEED
             controls.lift > 0.0 -> controls.lift * !climbSpeed
+            conditions.isOnGround -> -LANDING_SPEED
             else -> controls.lift * !descentSpeed
         }
 

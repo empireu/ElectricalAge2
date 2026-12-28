@@ -421,8 +421,12 @@ object VehicleScenes {
                 checkFlight(minecraft) { abs(it.flight.forwardSpeed) < 3.0 && abs(it.flight.verticalSpeed) < 0.5 }
                 hold(minecraft, minecraft.options.keySprint)
             },
-            Shot("landed", Vec3(9.0, 2.0, 0.0), Vec3(9.0, 1.6, 40.0), 10) { minecraft ->
+            Shot("parked", Vec3(9.0, 2.0, 0.0), Vec3(9.0, 1.6, 40.0), 40) { minecraft ->
                 checkFlight(minecraft) { it.onGround() }
+                hold(minecraft, minecraft.options.keyUp)
+            },
+            Shot("landed", Vec3(9.0, 2.0, 0.0), Vec3(9.0, 1.6, 40.0), 10) { minecraft ->
+                checkFlight(minecraft) { it.onGround() && it.flight.forwardSpeed == 0.0 }
                 hold(minecraft)
                 getOut(minecraft)
             }

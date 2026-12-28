@@ -73,6 +73,12 @@ object HelicopterGameTests {
             "A turn to the left does not lean to the left: $turning"
         }
 
+        val parked = fly(5.0, VehicleControls(1.0, 1.0), IN_THE_AIR.copy(isOnGround = true))
+
+        checkThat(parked.verticalSpeed < 0.0 && parked.forwardSpeed == 0.0 && parked.yawRate == 0.0) {
+            "On the ground, the throttle moves the helicopter: $parked"
+        }
+
         helper.succeed()
     }
 
