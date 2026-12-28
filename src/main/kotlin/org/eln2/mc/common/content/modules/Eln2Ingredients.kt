@@ -439,6 +439,9 @@ object Eln2Ingredients : ContentModule() {
     val GLASS_ENVELOPE = itemDefault("glass_envelope")
     val UNSEALED_VACUUM_TUBE = itemDefault("unsealed_vacuum_tube")
     val VACUUM_TUBE = itemDefault("vacuum_tube")
+    val UNSEALED_THYRATRON = itemDefault("unsealed_thyratron")
+    val THYRATRON = itemDefault("thyratron")
+    val TUBE_INVERTER = itemDefault("tube_inverter")
     val UNSEALED_240V_100W_LIGHT_BULB = itemDefault("unsealed_240v_100w_light_bulb")
 
     val SCHEELITE_FUSION_MIX = DUSTS.build("scheelite_fusion_mix", MyColor(245, 235, 195))

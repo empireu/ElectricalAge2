@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "eln2:crafting/tube_inverter"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_thyratron": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:thyratron"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_thyratron",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "eln2:crafting/tube_inverter"
+    ]
+  },
+  "sends_telemetry_event": false
+}

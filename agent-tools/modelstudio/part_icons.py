@@ -1373,6 +1373,75 @@ def pulse_capacitor():
     ], k="10162a", L="b3bac2", M="7c8490", H="e3e8ec", a="1c3763", b="2f5690", c="5c8ccc", w="e8e4d6", v="a8a494", x="9a7124", y="cf9f3c", z="f7dd86")
 
 
+THYRATRON = dict(k="1b1826", W="f4f8ff", G="b9c6d8", S="7f8ca6", M="8b929c", D="5a606b", B="a5633c", b="74402a", z="f7dd86")
+
+
+@part_icon("unsealed_thyratron")
+def unsealed_thyratron():
+    return pixels([
+        "................",
+        ".......zz.......",
+        "....kkk..kkk....",
+        "....kWGGGGGk....",
+        "...kWGGGGGGSk...",
+        "...kWGkkkkGSk...",
+        "...kGGMDDDGSk...",
+        "...kGGGGGGGSk...",
+        "...kGGGzzGGSk...",
+        "...kGGzGGzGSk...",
+        "...kGGzGGzGSk...",
+        "...kGGGGGGGSk...",
+        "....kkkkkkkk....",
+        "....kBBBBbbk....",
+        "....kkkkkkkk....",
+        ".....z.zz.z.....",
+    ], **THYRATRON)
+
+
+@part_icon("thyratron")
+def thyratron():
+    return pixels([
+        ".......kk.......",
+        "......kMDk......",
+        ".....kkMDkk.....",
+        "....kWGGGGGk....",
+        "...kWGGGGGGSk...",
+        "...kWGkkkkGSk...",
+        "...kGGMDDDGSk...",
+        "...kGPPPPPPSk...",
+        "...kGPQQQQPSk...",
+        "...kGPQwwQPSk...",
+        "...kGPQQQQPSk...",
+        "...kGGPPPPGSk...",
+        "....kkkkkkkk....",
+        "....kBBBBbbk....",
+        "....kkkkkkkk....",
+        ".....z.zz.z.....",
+    ], P="a65ad6", Q="dc8cf4", w="ffe6ff", **THYRATRON)
+
+
+@part_icon("tube_inverter")
+def tube_inverter():
+    return pixels([
+        "................",
+        "..kkkk..kkkk....",
+        ".kWGGSkkWGGSk...",
+        ".kGPPSkkGPPSkkk.",
+        ".kGQQSkkGQQSkck.",
+        ".kGQQSkkGQQSkck.",
+        ".kGPPSkkGPPSkck.",
+        ".kkkkkkkkkkkkck.",
+        "..kBbk..kBbk.kk.",
+        ".kkkkkkkkkkkkkk.",
+        ".kLMMMMMMMMMMDk.",
+        ".kMzDDzDDzDDMDk.",
+        ".kMMMMMMMMMMMDk.",
+        ".kDDDDDDDDDDDDk.",
+        ".kkkkkkkkkkkkkk.",
+        "................",
+    ], L="b3bac2", P="a65ad6", Q="dc8cf4", c="4a78b8", **THYRATRON)
+
+
 @part_icon("gun_receiver")
 def gun_receiver():
     return pixels([

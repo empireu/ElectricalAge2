@@ -494,16 +494,16 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .save(pWriter, resource("crafting/suction_collector"))
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2PowerDevices.RF_EXPORTER_BLOCK.item.get())
-            .pattern("CKC")
+            .pattern("CTC")
             .pattern("RBR")
             .pattern("PMP")
             .define('C', Eln2Ingredients.COPPER_COIL.get())
-            .define('K', Eln2Ingredients.CAPACITOR.get())
+            .define('T', Eln2Ingredients.TUBE_INVERTER.get())
             .define('R', Items.REDSTONE)
             .define('B', Items.REDSTONE_BLOCK)
             .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
             .define('M', Eln2Ingredients.MACHINE_FRAME.get())
-            .unlockedBy("has_capacitor", has(Eln2Ingredients.CAPACITOR.get()))
+            .unlockedBy("has_tube_inverter", has(Eln2Ingredients.TUBE_INVERTER.get()))
             .save(pWriter, resource("crafting/rf_exporter"))
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.SPRINKLER_BLOCK.item.get(), 2)
@@ -1489,6 +1489,37 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withDuration(60.0)
             .unlockedBy("has_unsealed_tube", has(Eln2Ingredients.UNSEALED_VACUUM_TUBE.get()))
             .save(pWriter, resource("vacuum_sealing/vacuum_tube"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.UNSEALED_THYRATRON.get(), 2)
+            .pattern("GPG")
+            .pattern("FHF")
+            .pattern("WPW")
+            .define('G', Eln2Ingredients.GLASS_ENVELOPE.get())
+            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .define('F', Eln2Ingredients.TUNGSTEN_FILAMENT.get())
+            .define('H', Eln2ForgeFluids.HYDROGEN.bucket.get())
+            .define('W', Eln2Ingredients.COPPER_WIRE.get())
+            .unlockedBy("has_hydrogen", has(Eln2ForgeFluids.HYDROGEN.bucket.get()))
+            .save(pWriter, resource("crafting/unsealed_thyratron"))
+
+        DirectSimpleProcessingRecipeBuilder(Eln2Processing.VACUUM_SEALING_RECIPE)
+            .withInput(Eln2Ingredients.UNSEALED_THYRATRON.get())
+            .withOutput(Eln2Ingredients.THYRATRON.get())
+            .withDuration(30.0)
+            .unlockedBy("has_unsealed_thyratron", has(Eln2Ingredients.UNSEALED_THYRATRON.get()))
+            .save(pWriter, resource("vacuum_sealing/thyratron"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.TUBE_INVERTER.get())
+            .pattern("TCT")
+            .pattern("ILI")
+            .pattern("TKT")
+            .define('T', Eln2Ingredients.THYRATRON.get())
+            .define('C', Eln2Ingredients.PRIMITIVE_CIRCUIT.get())
+            .define('I', Eln2Ingredients.INDUCTOR.get())
+            .define('L', Eln2Ingredients.LAMINATED_CORE.get())
+            .define('K', Eln2Ingredients.CAPACITOR.get())
+            .unlockedBy("has_thyratron", has(Eln2Ingredients.THYRATRON.get()))
+            .save(pWriter, resource("crafting/tube_inverter"))
 
         //#endregion
 
@@ -2754,6 +2785,7 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             Eln2Processing.ARC_FURNACE_BLOCK_ITEM.get(), 1, 60,
             Eln2Ingredients.STEEL_FRAME.get() to 1,
             Eln2Ingredients.CONTROL_UNIT.get() to 1,
+            Eln2Ingredients.TUBE_INVERTER.get() to 1,
             Eln2Ingredients.INSULATED_COMBUSTION_CHAMBER.get() to 2,
             Eln2Processing.GRAPHITE_ELECTRODE.get() to 3,
             Eln2Ingredients.LAMINATED_CORE.get() to 2,

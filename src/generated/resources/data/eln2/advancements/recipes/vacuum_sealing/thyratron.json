@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "eln2:vacuum_sealing/thyratron"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_unsealed_thyratron": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:unsealed_thyratron"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_unsealed_thyratron",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "eln2:vacuum_sealing/thyratron"
+    ]
+  },
+  "sends_telemetry_event": true
+}

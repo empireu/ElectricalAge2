@@ -1,0 +1,11 @@
+{
+  "type": "eln2:vacuum_sealing",
+  "duration": 30.0,
+  "ingredient": {
+    "item": "eln2:unsealed_thyratron"
+  },
+  "result": {
+    "count": 1,
+    "item": "eln2:thyratron"
+  }
+}

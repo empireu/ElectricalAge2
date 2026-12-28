@@ -28,6 +28,17 @@
       "options": [
         {
           "ingredient": {
+            "item": "eln2:tube_inverter"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 1
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
             "item": "eln2:insulated_combustion_chamber"
           },
           "value": 1

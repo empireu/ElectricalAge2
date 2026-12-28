@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": {
+      "item": "eln2:tungsten_filament"
+    },
+    "G": {
+      "item": "eln2:glass_envelope"
+    },
+    "H": {
+      "item": "eln2:hydrogen_bucket"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    },
+    "W": {
+      "item": "eln2:copper_wire"
+    }
+  },
+  "pattern": [
+    "GPG",
+    "FHF",
+    "WPW"
+  ],
+  "result": {
+    "count": 2,
+    "item": "eln2:unsealed_thyratron"
+  },
+  "show_notification": true
+}

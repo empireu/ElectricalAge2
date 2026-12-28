@@ -1,28 +1,28 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_capacitor": {
-      "conditions": {
-        "items": [
-          {
-            "items": [
-              "eln2:capacitor"
-            ]
-          }
-        ]
-      },
-      "trigger": "minecraft:inventory_changed"
-    },
     "has_the_recipe": {
       "conditions": {
         "recipe": "eln2:crafting/rf_exporter"
       },
       "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_tube_inverter": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:tube_inverter"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
     }
   },
   "requirements": [
     [
-      "has_capacitor",
+      "has_tube_inverter",
       "has_the_recipe"
     ]
   ],

@@ -138,6 +138,9 @@
       "items": [
         "primitive_circuit",
         "control_unit",
+        "unsealed_thyratron",
+        "thyratron",
+        "tube_inverter",
         "solid_state_circuit",
         "rough_silicon_wafer",
         "silicon_wafer",
@@ -154,7 +157,7 @@
         "power_module",
         "laser_diode"
       ],
-      "keywords": ["wafer", "circuit", "control", "unit", "mosfet", "power", "module", "photomask", "borax", "gold", "solar"],
+      "keywords": ["wafer", "circuit", "control", "unit", "thyratron", "inverter", "hydrogen", "mosfet", "power", "module", "photomask", "borax", "gold", "solar"],
       "blocks": [
         {
           "type": "subheading",
@@ -163,6 +166,22 @@
         {
           "type": "paragraph",
           "text": "Machines that run by themselves need a control unit. It is built around a primitive circuit, which needs a [vacuum tube](vacuum_and_filaments), solder and a circuit board from the [autoclave](autoclave_and_plastics)."
+        },
+        {
+          "type": "subheading",
+          "text": "Tube inverters"
+        },
+        {
+          "type": "paragraph",
+          "text": "The grid carries direct current. A strong machine has to switch it on and off very quickly before its coils can change the voltage. A small vacuum tube can't do that, but a **thyratron** can. It is a tube with a little hydrogen inside."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Put 2 filaments, 2 glass envelopes and a bucket of [hydrogen](electrolysis) together.",
+            "Close both tubes in a [vacuum sealing station](vacuum_and_filaments).",
+            "Build 4 thyratrons and a primitive circuit into a **tube inverter**. The [Arc Furnace](arc_furnace) and the [RF Exporter](rf_exporter) need one."
+          ]
         },
         {
           "type": "subheading",

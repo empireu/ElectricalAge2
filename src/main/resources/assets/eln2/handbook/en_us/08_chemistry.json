@@ -348,7 +348,7 @@
         },
         {
           "type": "paragraph",
-          "text": "Put the filament and a glass envelope together, and pump the air out in a **vacuum sealing station**. It has the same `50 V` motor as the other [workshop machines](ore_and_shaping), and takes a minute for each piece."
+          "text": "Put the filament and a glass envelope together, and pump the air out in a **vacuum sealing station**. It has the same `50 V` motor as the other [workshop machines](ore_and_shaping), and takes up to a minute for each piece."
         },
         {
           "type": "related",

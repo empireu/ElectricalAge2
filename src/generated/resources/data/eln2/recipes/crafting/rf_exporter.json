@@ -8,9 +8,6 @@
     "C": {
       "item": "eln2:copper_coil"
     },
-    "K": {
-      "item": "eln2:capacitor"
-    },
     "M": {
       "item": "eln2:machine_frame"
     },
@@ -19,10 +16,13 @@
     },
     "R": {
       "item": "minecraft:redstone"
+    },
+    "T": {
+      "item": "eln2:tube_inverter"
     }
   },
   "pattern": [
-    "CKC",
+    "CTC",
     "RBR",
     "PMP"
   ],

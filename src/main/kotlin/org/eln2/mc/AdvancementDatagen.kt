@@ -169,7 +169,6 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         val motor = obtain("motor", generator, item("brushed_dc_motor"))
 
         obtain("cooling_fan", motor, item("cooling_fan"))
-        obtain("rf_exporter", generator, item("rf_exporter"))
 
         val electrolysis = obtain("electrolysis", generator, item("electrolysis"))
         val filament = obtain("tungsten_filament", electrolysis, item("tungsten_filament"))
@@ -182,6 +181,10 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         val circuit = obtain("circuit", filament, item("primitive_circuit"))
 
         obtain("controller", circuit, item("signal_pid"))
+
+        val thyratron = obtain("thyratron", circuit, item("thyratron"))
+
+        obtain("rf_exporter", thyratron, item("rf_exporter"))
 
         val controlUnit = obtain("control_unit", circuit, item("control_unit"))
         val arcFurnace = obtain("arc_furnace", controlUnit, item("arc_furnace"))

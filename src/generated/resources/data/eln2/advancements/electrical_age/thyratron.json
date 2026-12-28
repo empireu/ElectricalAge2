@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/circuit",
+  "criteria": {
+    "has_thyratron": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:thyratron"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.thyratron.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:thyratron"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.thyratron.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_thyratron"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
