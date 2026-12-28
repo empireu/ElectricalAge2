@@ -118,7 +118,7 @@ abstract class VehicleEntity(
     type: EntityType<out VehicleEntity>, level: Level, val options: VehicleOptions
 ) : Entity(type, level), BallisticTarget {
     val tank = FluidTank(options.tankCapacity) {
-        FluidFuelManager.getFuel(it.fluid)?.isCompressionIgnited == true
+        options.fuel.accepts(it.fluid)
     }
 
     val trunk = object : SimpleContainer(TRUNK_SIZE) {
@@ -191,6 +191,11 @@ abstract class VehicleEntity(
 
     protected open fun onArmorChanged() { }
 
+    /**
+     * Called on both sides after every step, with the way in blocks.
+     * */
+    protected open fun onMoved(movement: Vec3) { }
+
     open fun restPose() = VehiclePose.LEVEL
 
     open fun poseAt(partialTick: Float) = VehiclePose.LEVEL
@@ -256,6 +261,7 @@ abstract class VehicleEntity(
         val movement = position().subtract(lastPosition ?: position())
 
         lastPosition = position()
+        onMoved(movement)
 
         if (!isControlledByLocalInstance) {
             speed += (movement.dot(heading) / TICK - speed) * SPEED_SMOOTHING
@@ -382,6 +388,9 @@ abstract class VehicleEntity(
             playVehicleSound(SoundEvents.LEVER_CLICK, 0.4f, 1.6f)
         }
     }
+
+    @OnServerThread
+    protected fun playImpact() = playVehicleSound(Eln2Vehicles.PLATE_SOUND.get(), 1.2f, 0.7f)
 
     private fun playVehicleSound(sound: SoundEvent, volume: Float, pitch: Float) =
         level().playSound(null, x, y + 0.6, z, sound, soundSource, volume, pitch)
@@ -791,8 +800,10 @@ abstract class VehicleEntity(
 
             contained == null || contained.isEmpty -> Component.translatable("message.$MODID.vehicle.empty")
 
-            !tank.isFluidValid(contained) -> Component.translatable("message.$MODID.vehicle.wrong_fuel")
-                .withStyle(ChatFormatting.RED)
+            !tank.isFluidValid(contained) -> {
+                Component.translatable("message.$MODID.vehicle.wrong_fuel.${options.fuel.id}")
+                    .withStyle(ChatFormatting.RED)
+            }
 
             else -> Component.translatable("message.$MODID.vehicle.full", tank.fluidAmount, tank.capacity)
         }
@@ -1115,10 +1126,12 @@ abstract class VehicleEntity(
             "message.$MODID.vehicle.engine_off", Component.keybind("key.use")
         ).withStyle(ChatFormatting.YELLOW)
         !isEngineRunning -> Component.translatable("message.$MODID.vehicle.no_fuel").withStyle(ChatFormatting.RED)
-        else -> Component.translatable(
-            "message.$MODID.vehicle.status", "%.0f".format(abs(speed) * 3.6), "%.0f".format(fuelLevel * 100.0)
-        )
+        else -> createDrivingStatus()
     }
+
+    protected open fun createDrivingStatus(): Component = Component.translatable(
+        "message.$MODID.vehicle.status", "%.0f".format(abs(speed) * 3.6), "%.0f".format(fuelLevel * 100.0)
+    )
 
     override fun remove(pReason: RemovalReason) {
         if (!level().isClientSide && pReason.shouldDestroy()) {

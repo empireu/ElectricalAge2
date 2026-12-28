@@ -13,6 +13,7 @@
     "MixinDebugRenderer",
     "MixinRebuildTask",
     "MixinRenderRegionCache",
+    "client.MixinCamera",
     "client.MixinItemInHandRenderer",
     "client.MixinLevelRenderer",
     "client.MixinLocalPlayer",

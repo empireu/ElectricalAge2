@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/gas_turbine",
+  "criteria": {
+    "has_helicopter": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:helicopter"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.helicopter.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:helicopter"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.helicopter.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_helicopter"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

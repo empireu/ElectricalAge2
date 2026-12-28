@@ -3700,6 +3700,18 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
         )
 
         welding(
+            Eln2Vehicles.HELICOPTER_ITEM.get(), 1, 120,
+            Eln2Ingredients.VEHICLE_CHASSIS.get() to 1,
+            Eln2Petroleum.GAS_TURBINE_BLOCK_ITEM.get() to 1,
+            Eln2Kinetic.IRON_GEARBOX_4.partInfo.item.get() to 1,
+            Eln2Ingredients.ALUMINIUM_PLATE.get() to 24,
+            Eln2Ingredients.TITANIUM_PLATE.get() to 8,
+            Eln2Ingredients.CONTROL_UNIT.get() to 1,
+            Items.GLASS to 4,
+            Eln2InventoryPower.LEAD_ACID_POWER_CELL.get() to 1
+        )
+
+        welding(
             Eln2Processing.ARC_FURNACE_BLOCK_ITEM.get(), 1, 60,
             Eln2Ingredients.STEEL_FRAME.get() to 1,
             Eln2Ingredients.CONTROL_UNIT.get() to 1,

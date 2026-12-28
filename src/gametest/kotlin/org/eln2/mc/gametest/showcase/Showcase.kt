@@ -299,6 +299,10 @@ object Showcase {
     }
 
     private fun aim(player: ServerPlayer, origin: BlockPos, shot: Shot) {
+        if (player.isPassenger) {
+            return
+        }
+
         val camera = Vec3.atLowerCornerOf(origin).add(shot.camera)
         val direction = Vec3.atLowerCornerOf(origin).add(shot.target).subtract(camera)
         val yaw = Math.toDegrees(-atan2(direction.x, direction.z)).toFloat()

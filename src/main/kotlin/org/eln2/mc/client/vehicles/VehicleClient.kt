@@ -7,9 +7,11 @@ import net.minecraft.sounds.SoundSource
 import net.minecraft.world.InteractionHand
 import net.minecraftforge.client.event.InputEvent
 import net.minecraftforge.client.event.ViewportEvent
+import org.ageseries.libage.data.*
 import org.eln2.mc.ClientOnly
 import org.eln2.mc.common.content.guns.GunItem
 import org.eln2.mc.common.content.vehicles.VehicleEntity
+import kotlin.math.max
 
 /**
  * The vehicle of the local player is heard without a direction.
@@ -57,6 +59,25 @@ class VehicleEngineSound(private val vehicle: VehicleEntity) : AbstractTickableS
 
 @ClientOnly
 object VehicleClient {
+    /**
+     * The largest distance of the camera behind the player, which is more than usual for a long vehicle.
+     * */
+    fun cameraDistance(distance: Double): Double {
+        val vehicle = Minecraft.getInstance().cameraEntity?.vehicle as? VehicleEntity
+            ?: return distance
+
+        return max(distance, !vehicle.options.cameraDistance)
+    }
+
+    /**
+     * How the local player moves a helicopter up or down, from -1 to 1.
+     * */
+    fun readLift(): Double {
+        val options = Minecraft.getInstance().options
+
+        return options.keyJump.isDown.compareTo(false).toDouble() - options.keySprint.isDown.compareTo(false)
+    }
+
     fun leanCamera(event: ViewportEvent.ComputeCameraAngles) {
         val vehicle = event.camera.entity.vehicle as? VehicleEntity
             ?: return

@@ -55,6 +55,12 @@ object VehicleGameTests {
     private val BUGGY get() = Eln2Vehicles.BUGGY_ENTITY.get()
     private val ARMORED_CAR get() = Eln2Vehicles.ARMORED_CAR_ENTITY.get()
 
+    private val VEHICLES get() = listOf(
+        Eln2Vehicles.BUGGY_OPTIONS.vehicle,
+        Eln2Vehicles.ARMORED_CAR_OPTIONS.vehicle,
+        Eln2Vehicles.HELICOPTER_OPTIONS.vehicle
+    )
+
     private fun GameTestHelper.prepare() {
         for (x in 0..15) {
             for (z in 0..15) {
@@ -144,18 +150,18 @@ object VehicleGameTests {
     @GameTest(template = ARENA)
     @JvmStatic
     fun everyPartOfAVehicleCanBeHit(helper: GameTestHelper) {
-        listOf(Eln2Vehicles.BUGGY_OPTIONS, Eln2Vehicles.ARMORED_CAR_OPTIONS).forEach { options ->
-            val colliders = VehicleColliders.of(options.vehicle.id)
+        VEHICLES.forEach { options ->
+            val colliders = VehicleColliders.of(options.id)
 
-            options.vehicle.parts.forEach { part ->
+            options.parts.forEach { part ->
                 checkThat(colliders.any { it.part == part.id }) {
-                    "${options.vehicle.id} has no collider for ${part.id}"
+                    "${options.id} has no collider for ${part.id}"
                 }
             }
 
             colliders.forEach { collider ->
-                checkThat(options.vehicle.parts.any { it.id == collider.part }) {
-                    "${options.vehicle.id} does not have the part ${collider.part} of ${collider.name}"
+                checkThat(options.parts.any { it.id == collider.part }) {
+                    "${options.id} does not have the part ${collider.part} of ${collider.name}"
                 }
             }
         }
@@ -479,8 +485,8 @@ object VehicleGameTests {
         check(Direction.Axis.Y, Vec3(0.0, 0.0, 1.0), Vec3(1.0, 0.0, 0.0))
         check(Direction.Axis.Z, Vec3(1.0, 0.0, 0.0), Vec3(0.0, 1.0, 0.0))
 
-        listOf(Eln2Vehicles.BUGGY_OPTIONS, Eln2Vehicles.ARMORED_CAR_OPTIONS).forEach { options ->
-            VehicleColliders.of(options.vehicle.id).forEach { collider ->
+        VEHICLES.forEach { options ->
+            VehicleColliders.of(options.id).forEach { collider ->
                 val center = collider.low.lerp(collider.high, 0.5)
                 val position = collider.rotation?.transform(center) ?: center
 
@@ -488,7 +494,7 @@ object VehicleGameTests {
                     val start = position.add(Vec3.atLowerCornerOf(it.normal).scale(8.0))
 
                     checkThat(collider.clip(start, position) != null) {
-                        "A shot from $it misses ${collider.name} of ${options.vehicle.id}"
+                        "A shot from $it misses ${collider.name} of ${options.id}"
                     }
                 }
             }

@@ -29,6 +29,14 @@ class VehicleColliderSource(
         private val skipped = ArrayList<String>()
         internal val glassPanes = ArrayList<Triple<String, String, Quantity<Distance>>>()
         internal val wheels = ArrayList<VehicleCollider>()
+        internal val attachments = ArrayList<Pair<String, Vec3>>()
+
+        /**
+         * Adds another model, which is moved by a number of pixels.
+         * */
+        fun attach(model: String, shift: Vec3) {
+            attachments.add(Pair(model, shift))
+        }
 
         fun plate(prefix: String, part: String, material: ArmorMaterial, millimeters: Double) {
             rules.add(ColliderRule(prefix, part, material, Quantity(millimeters, MILLI * METER)))
@@ -68,9 +76,11 @@ class VehicleColliderSource(
     private val builder = Builder(scale).also(configure)
 
     fun createColliders(files: ExistingFileHelper): List<VehicleCollider> {
-        val plates = readElements(files, model).mapNotNull { element ->
-            builder.findRule(element.get("name").asString)?.let {
-                createCollider(element, it.part, it.material, it.thickness)
+        val plates = (listOf(Pair(model, Vec3.ZERO)) + builder.attachments).flatMap { (model, shift) ->
+            readElements(files, model).mapNotNull { element ->
+                builder.findRule(element.get("name").asString)?.let {
+                    createCollider(element, it.part, it.material, it.thickness, shift)
+                }
             }
         }
 
@@ -90,21 +100,22 @@ class VehicleColliderSource(
     }
 
     private fun createCollider(
-        element: JsonObject, part: String, material: ArmorMaterial, thickness: Quantity<Distance>
+        element: JsonObject, part: String, material: ArmorMaterial, thickness: Quantity<Distance>,
+        shift: Vec3 = Vec3.ZERO
     ): VehicleCollider {
+        fun position(name: String) = toMeters(element.getAsJsonArray(name).toVector().add(shift), scale)
+
         val rotation = element.getAsJsonObject("rotation")?.let {
             ColliderRotation(
                 checkNotNull(Direction.Axis.byName(it.get("axis").asString)),
                 it.get("angle").asDouble,
-                toMeters(it.getAsJsonArray("origin").toVector(), scale)
+                toMeters(it.getAsJsonArray("origin").toVector().add(shift), scale)
             )
         }
 
         return VehicleCollider(
             element.get("name").asString, part, material, thickness,
-            toMeters(element.getAsJsonArray("from").toVector(), scale),
-            toMeters(element.getAsJsonArray("to").toVector(), scale),
-            rotation
+            position("from"), position("to"), rotation
         )
     }
 

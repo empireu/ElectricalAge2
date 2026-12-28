@@ -6,7 +6,7 @@
     {
       "id": "vehicle_operation",
       "title": "Driving and Repairing",
-      "summary": "Vehicles run on diesel. The dashboard starts the engine, and a wrench with steel plates repairs the damage.",
+      "summary": "Cars run on diesel. The dashboard starts the engine, and a wrench with steel plates repairs the damage.",
       "icon": "buggy",
       "items": ["tire"],
       "keywords": ["vehicle", "drive", "dashboard", "fuel", "diesel", "repair", "tire", "road", "asphalt", "trunk", "armor", "plates"],
@@ -131,6 +131,61 @@
         {
           "type": "related",
           "pages": ["vehicle_operation", "buggy", "heavy_assembly_station", "guns_and_attachments"]
+        }
+      ]
+    },
+    {
+      "id": "helicopter",
+      "title": "Helicopter",
+      "summary": "Four seats over a gas turbine. It hovers by itself, but trees and hard landings break it.",
+      "icon": "helicopter",
+      "items": ["helicopter"],
+      "keywords": ["helicopter", "fly", "rotor", "turbine", "kerosene", "hover", "climb", "land", "tail"],
+      "blocks": [
+        {
+          "type": "model",
+          "id": "helicopter",
+          "caption": "The two seats in the back look out of the open sides."
+        },
+        {
+          "type": "steps",
+          "title": "Fly",
+          "items": [
+            "Fill it with kerosene, diesel or naphtha.",
+            "Start the engine on the dashboard, and wait until the rotor has its full speed.",
+            "Hold jump to climb and sprint to sink. Without either, it keeps its height.",
+            "Forward and back tilt the helicopter, left and right turn it. When you let go, it slows down and hovers."
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "title": "Keep the rotor clear",
+          "text": "The blades reach far over the sides of the cabin. Blocks and leaves break them, and without its rotor the helicopter falls."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "A landing with the sprint key is always soft enough. Hitting something faster than that damages the body and everybody inside.",
+            "When the engine stops, the fall keeps the rotor turning. You come down fast, but you can survive it.",
+            "Without its tail rotor, the helicopter spins and can't be steered.",
+            "When the pilot gets out in the air, it stops and sinks to the ground.",
+            "The passengers in the back can shoot. The thin skin stops neither arrows nor bullets. [Added plates](vehicle_operation) fit on the doors and in front of the engine, but with their weight it needs more fuel."
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Ratings",
+          "rows": [
+            ["Power to hover", "{helicopter.hover_power}"],
+            ["Mass", "{helicopter.mass}"],
+            ["Tank", "{helicopter.tank}"],
+            ["Seats", "4"]
+          ]
+        },
+        {
+          "type": "related",
+          "pages": ["vehicle_operation", "gas_turbine", "heavy_assembly_station", "guns_and_attachments"]
         }
       ]
     }

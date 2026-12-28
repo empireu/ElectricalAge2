@@ -69,7 +69,10 @@ class DashboardScreen(private val vehicle: VehicleEntity) : Screen(vehicle.displ
             "%.0f%%".format(vehicle.partHealth.condition * 100.0)
         )
 
-        drawDial(pGuiGraphics, 2, "speed", speed / MAXIMUM_SPEED, "%.0f km/h".format(speed))
+        drawDial(
+            pGuiGraphics, 2, "speed", abs(vehicle.speed) / !vehicle.options.speedometerRange, "%.0f km/h".format(speed)
+        )
+
         drawParts(pGuiGraphics)
 
         super.render(pGuiGraphics, pMouseX, pMouseY, pPartialTick)
@@ -192,7 +195,6 @@ class DashboardScreen(private val vehicle: VehicleEntity) : Screen(vehicle.displ
         private const val PART_WIDTH = 57
         private const val PART_HEIGHT = 15
         private const val SMALL_TEXT = 0.7f
-        private const val MAXIMUM_SPEED = 90.0
         private const val RIGHT_BUTTON = 1
         private const val TITLE_COLOR = 0xFFD8E0E4.toInt()
         private const val TEXT_COLOR = 0xFFE8E4D4.toInt()

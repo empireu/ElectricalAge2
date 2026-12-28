@@ -114,6 +114,13 @@ object FlwModels {
     val BUGGY_KNUCKLE_RIGHT = partialBlock("buggy/knuckle_right")
     val BUGGY_TIE_ROD = partialBlock("buggy/tie_rod")
 
+    val HELICOPTER_CABIN = partialBlock("helicopter/cabin")
+    val HELICOPTER_GLASS = partialBlock("helicopter/glass")
+    val HELICOPTER_BROKEN_GLASS = partialBlock("helicopter/broken_glass")
+    val HELICOPTER_TAIL = partialBlock("helicopter/tail")
+    val HELICOPTER_MAIN_ROTOR = partialBlock("helicopter/main_rotor")
+    val HELICOPTER_TAIL_ROTOR = partialBlock("helicopter/tail_rotor")
+
     val ARMORED_CAR_HULL = partialBlock("armored_car/hull")
     val ARMORED_CAR_GLASS = partialBlock("armored_car/glass")
     val ARMORED_CAR_BROKEN_GLASS = partialBlock("armored_car/broken_glass")

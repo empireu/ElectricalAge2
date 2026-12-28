@@ -1,6 +1,7 @@
 package org.eln2.mc.gametest.showcase
 
 import net.minecraft.client.CameraType
+import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Holder
@@ -34,9 +35,11 @@ import org.eln2.mc.common.content.modules.Eln2Tools
 import org.eln2.mc.common.content.modules.Eln2Vehicles
 import org.eln2.mc.common.content.vehicles.CarEntity
 import org.eln2.mc.common.content.vehicles.CarOptions
+import org.eln2.mc.common.content.vehicles.HelicopterEntity
 import org.eln2.mc.common.content.vehicles.VehicleControls
 import org.eln2.mc.common.content.vehicles.VehicleEntity
 import org.eln2.mc.common.content.vehicles.VehiclePartOptions
+import kotlin.math.abs
 import kotlin.math.sin
 
 object VehicleScenes {
@@ -312,5 +315,142 @@ object VehicleScenes {
         }
     }
 
-    val ALL = listOf(VEHICLES, HEADLIGHTS, BULLET_HOLES, ADDED_PLATES, BURNING_METAL)
+    private val HELICOPTER = Scene(
+        "helicopter",
+        listOf(
+            Shot("front", Vec3(4.4, 3.2, 17.4), Vec3(9.0, 1.6, 9.0), 60),
+            Shot("side", Vec3(0.6, 2.2, 8.0), Vec3(9.0, 1.6, 7.4), 10),
+            Shot("rear", Vec3(14.0, 4.6, 0.0), Vec3(8.6, 1.4, 7.8), 10),
+            Shot("close", Vec3(5.6, 2.0, 12.2), Vec3(9.0, 1.4, 9.8), 10),
+            Shot("flying", Vec3(11.0, 2.0, 18.0), Vec3(17.0, 9.0, 9.0), 10),
+            Shot("pilot", Vec3(9.0, 2.0, 0.0), Vec3(9.0, 1.6, 40.0), 20) { sit(it, CameraType.FIRST_PERSON) },
+            Shot("behind", Vec3(9.0, 2.0, 0.0), Vec3(9.0, 1.6, 40.0), 10) { sit(it, CameraType.THIRD_PERSON_BACK) },
+            Shot("dashboard", Vec3(9.0, 2.0, 0.0), Vec3(9.0, 1.6, 40.0), 10) {
+                sit(it, CameraType.FIRST_PERSON)
+                openDashboard(it)
+            },
+            Shot("parked", Vec3(4.0, 5.0, 18.0), Vec3(10.0, 1.0, 5.0), 10, ::getOut)
+        )
+    ) {
+        floor(21, 40)
+        isDriving = false
+
+        val corner = Vec3.atLowerCornerOf(position(0, 0, 0))
+
+        fun placeHelicopter(x: Double, height: Double, yaw: Float): HelicopterEntity {
+            val helicopter = checkNotNull(Eln2Vehicles.HELICOPTER_ENTITY.get().create(level))
+
+            helicopter.moveTo(corner.x + x, corner.y + height, corner.z + 8.0, yaw, 0.0f)
+            helicopter.tank.fill(FluidStack(Eln2ForgeFluids.KEROSENE.get(), 9000), IFluidHandler.FluidAction.EXECUTE)
+            level.addFreshEntity(helicopter)
+
+            return helicopter
+        }
+
+        val parked = placeHelicopter(9.0, 0.0, 0.0f)
+        val flying = placeHelicopter(18.0, 16.0, 30.0f)
+
+        flying.setIgnition(true)
+        flying.setHeadlights(true)
+
+        return@Scene {
+            if (isDriving && player.vehicle == null) {
+                player.setGameMode(GameType.CREATIVE)
+                player.startRiding(parked, true)
+                parked.setIgnition(true)
+            }
+
+            if (!isDriving && player.vehicle != null) {
+                player.stopRiding()
+                player.setGameMode(GameType.SPECTATOR)
+            }
+        }
+    }
+
+    private fun hold(minecraft: Minecraft, vararg keys: KeyMapping) {
+        val options = minecraft.options
+
+        listOf(options.keyJump, options.keySprint, options.keyUp, options.keyLeft).forEach {
+            it.isDown = it in keys
+        }
+    }
+
+    private fun checkFlight(minecraft: Minecraft, isExpected: (HelicopterEntity) -> Boolean) {
+        val helicopter = checkNotNull(minecraft.player?.vehicle as? HelicopterEntity) {
+            "The player is not in the helicopter"
+        }
+
+        val server = checkNotNull(minecraft.singleplayerServer?.getLevel(helicopter.level().dimension()))
+        val original = checkNotNull(server.getEntity(helicopter.id) as? HelicopterEntity)
+        val distance = original.position().distanceTo(helicopter.position())
+
+        println(
+            "Flight: ${helicopter.flight}, height ${helicopter.y}, $distance m from the server, " +
+                "condition ${original.partHealth.condition}, fuel ${original.fuelLevel}"
+        )
+
+        check(distance < MAXIMUM_LAG && !original.partHealth.isDamaged && isExpected(helicopter)) {
+            "The helicopter does not fly as expected"
+        }
+    }
+
+    private const val MAXIMUM_LAG = 5.0
+
+    private val FLIGHT = Scene(
+        "flight",
+        listOf(
+            Shot("climbing", Vec3(9.0, 2.0, 0.0), Vec3(9.0, 1.6, 40.0), 70) {
+                sit(it, CameraType.THIRD_PERSON_BACK)
+                hold(it, it.options.keyJump)
+            },
+            Shot("cruising", Vec3(9.0, 2.0, 0.0), Vec3(9.0, 1.6, 40.0), 70) { minecraft ->
+                checkFlight(minecraft) { it.flight.verticalSpeed > 6.0 }
+                hold(minecraft, minecraft.options.keyUp)
+            },
+            Shot("turning", Vec3(9.0, 2.0, 0.0), Vec3(9.0, 1.6, 40.0), 25) { minecraft ->
+                checkFlight(minecraft) { it.flight.forwardSpeed > 8.0 && it.flight.pitch < -0.2 }
+                hold(minecraft, minecraft.options.keyUp, minecraft.options.keyLeft)
+            },
+            Shot("cockpit", Vec3(9.0, 2.0, 0.0), Vec3(9.0, 1.6, 40.0), 6) { sit(it, CameraType.FIRST_PERSON) },
+            Shot("hovering", Vec3(9.0, 2.0, 0.0), Vec3(9.0, 1.6, 40.0), 200) { minecraft ->
+                checkFlight(minecraft) { it.flight.yawRate > 0.5 && it.flight.roll < -0.1 }
+                sit(minecraft, CameraType.THIRD_PERSON_BACK)
+                hold(minecraft)
+            },
+            Shot("landing", Vec3(9.0, 2.0, 0.0), Vec3(9.0, 1.6, 40.0), 200) { minecraft ->
+                checkFlight(minecraft) { abs(it.flight.forwardSpeed) < 3.0 && abs(it.flight.verticalSpeed) < 0.5 }
+                hold(minecraft, minecraft.options.keySprint)
+            },
+            Shot("landed", Vec3(9.0, 2.0, 0.0), Vec3(9.0, 1.6, 40.0), 10) { minecraft ->
+                checkFlight(minecraft) { it.onGround() }
+                hold(minecraft)
+                getOut(minecraft)
+            }
+        )
+    ) {
+        floor(21, 40)
+        isDriving = false
+
+        val corner = Vec3.atLowerCornerOf(position(0, 0, 0))
+        val helicopter = checkNotNull(Eln2Vehicles.HELICOPTER_ENTITY.get().create(level))
+
+        helicopter.moveTo(corner.x + 9.0, corner.y, corner.z + 8.0, 0.0f, 0.0f)
+        helicopter.tank.fill(FluidStack(Eln2ForgeFluids.KEROSENE.get(), 9000), IFluidHandler.FluidAction.EXECUTE)
+        helicopter.setIgnition(true)
+        level.addFreshEntity(helicopter)
+
+        return@Scene {
+            if (isDriving && player.vehicle == null) {
+                player.setGameMode(GameType.SURVIVAL)
+                player.startRiding(helicopter, true)
+            }
+
+            if (!isDriving && player.vehicle != null) {
+                player.stopRiding()
+                player.setGameMode(GameType.SPECTATOR)
+            }
+        }
+    }
+
+    val ALL = listOf(VEHICLES, HEADLIGHTS, BULLET_HOLES, ADDED_PLATES, BURNING_METAL, HELICOPTER, FLIGHT)
 }

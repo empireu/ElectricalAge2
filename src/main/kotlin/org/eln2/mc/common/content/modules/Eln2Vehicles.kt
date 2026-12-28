@@ -13,13 +13,19 @@ import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.vehicles.CarModel
 import org.eln2.mc.client.vehicles.CarRenderer
 import org.eln2.mc.client.vehicles.CarWheel
+import org.eln2.mc.client.vehicles.HelicopterModel
+import org.eln2.mc.client.vehicles.HelicopterRenderer
+import org.eln2.mc.client.vehicles.VehicleGlass
 import org.eln2.mc.common.content.guns.ArmorMaterial
 import org.eln2.mc.common.content.vehicles.CarEntity
 import org.eln2.mc.common.content.vehicles.CarOptions
+import org.eln2.mc.common.content.vehicles.HelicopterEntity
+import org.eln2.mc.common.content.vehicles.HelicopterOptions
 import org.eln2.mc.common.content.vehicles.VehicleArmorOptions
 import org.eln2.mc.common.content.vehicles.VehicleArmorSlot
 import org.eln2.mc.common.content.vehicles.VehicleBox
 import org.eln2.mc.common.content.vehicles.VehicleColliderSource
+import org.eln2.mc.common.content.vehicles.VehicleFuel
 import org.eln2.mc.common.content.vehicles.VehicleHeadlights
 import org.eln2.mc.common.content.vehicles.VehicleItem
 import org.eln2.mc.common.content.vehicles.VehicleOptions
@@ -27,6 +33,8 @@ import org.eln2.mc.common.content.vehicles.VehiclePartOptions
 import org.eln2.mc.common.content.vehicles.VehiclePartOptions.Companion.BODY
 import org.eln2.mc.common.content.vehicles.VehiclePartOptions.Companion.ENGINE
 import org.eln2.mc.common.content.vehicles.VehiclePartOptions.Companion.FUEL_TANK
+import org.eln2.mc.common.content.vehicles.VehiclePartOptions.Companion.ROTOR
+import org.eln2.mc.common.content.vehicles.VehiclePartOptions.Companion.TAIL_ROTOR
 import org.eln2.mc.common.content.vehicles.VehiclePartOptions.Companion.WHEELS
 import org.eln2.mc.common.content.vehicles.VehiclePartOptions.Companion.WHEEL_FRONT_LEFT
 import org.eln2.mc.common.content.vehicles.VehiclePartOptions.Companion.WHEEL_FRONT_RIGHT
@@ -46,8 +54,12 @@ object Eln2Vehicles : ContentModule() {
     val BREAKDOWN_SOUND = soundEventVariableRange("vehicle.breakdown")
     val REFUEL_SOUND = soundEventVariableRange("vehicle.refuel")
     val PLATE_SOUND = soundEventVariableRange("vehicle.plate")
+    val HELICOPTER_SOUND = soundEventVariableRange("vehicle.helicopter")
 
     const val PLATES_PER_ARMOR_SLOT = 4
+
+    private val CAR_SPEEDOMETER_RANGE = Quantity(25.0, METER_PER_SECOND)
+    private val CAR_CAMERA_DISTANCE = Quantity(4.0, METER)
 
     //#region Buggy
 
@@ -79,6 +91,7 @@ object Eln2Vehicles : ContentModule() {
                     VehicleArmorSlot("rear", Direction.NORTH, Vec3(-0.44, 0.44, -1.42), Vec3(0.36, 0.88, -1.39))
                 )
             ),
+            fuel = VehicleFuel.Diesel,
             tankCapacity = 2000,
             efficiency = 0.42,
             idlePower = Quantity(4.0, KILO * WATT),
@@ -96,7 +109,9 @@ object Eln2Vehicles : ContentModule() {
             blastFactor = 1.0,
             meleeFactor = 1.0,
             engineSound = { Eln2Petroleum.DIESEL_ENGINE_SOUND.get() },
-            enginePitch = 1.0
+            enginePitch = 1.0,
+            speedometerRange = CAR_SPEEDOMETER_RANGE,
+            cameraDistance = CAR_CAMERA_DISTANCE
         ),
         mass = Quantity(800.0, KILOGRAM),
         enginePower = Quantity(40.0, KILO * WATT),
@@ -178,6 +193,7 @@ object Eln2Vehicles : ContentModule() {
                     VehicleArmorSlot("rear", Direction.NORTH, Vec3(-0.44, 0.72, -1.97), Vec3(0.44, 1.0, -1.94))
                 )
             ),
+            fuel = VehicleFuel.Diesel,
             tankCapacity = 4000,
             efficiency = 0.4,
             idlePower = Quantity(12.0, KILO * WATT),
@@ -195,7 +211,9 @@ object Eln2Vehicles : ContentModule() {
             blastFactor = 0.25,
             meleeFactor = 0.1,
             engineSound = { Eln2Petroleum.DIESEL_ENGINE_SOUND.get() },
-            enginePitch = 0.72
+            enginePitch = 0.72,
+            speedometerRange = CAR_SPEEDOMETER_RANGE,
+            cameraDistance = CAR_CAMERA_DISTANCE
         ),
         mass = Quantity(4500.0, KILOGRAM),
         enginePower = Quantity(110.0, KILO * WATT),
@@ -262,16 +280,140 @@ object Eln2Vehicles : ContentModule() {
 
     //#endregion
 
-    val COLLIDER_SOURCES = listOf(BUGGY_COLLIDERS, ARMORED_CAR_COLLIDERS)
+    //#region Helicopter
+
+    const val HELICOPTER_SCALE = 1.5f
+
+    private val HELICOPTER_TAIL_SHIFT = Vec3(0.0, 0.0, -35.0)
+
+    val HELICOPTER_OPTIONS = HelicopterOptions(
+        vehicle = VehicleOptions(
+            id = resource("helicopter"),
+            seats = listOf(
+                VehicleSeat(Vec3(0.37, 0.47, 0.75), canShoot = false),
+                VehicleSeat(Vec3(-0.37, 0.47, 0.75), canShoot = false),
+                VehicleSeat(Vec3(0.37, 0.47, -0.48), canShoot = true),
+                VehicleSeat(Vec3(-0.37, 0.47, -0.48), canShoot = true)
+            ),
+            boxes = listOf(
+                VehicleBox(offset = 1.5, width = 1.7f, height = 2.2f),
+                VehicleBox(offset = -1.9, width = 1.6f, height = 2.2f),
+                VehicleBox(offset = -3.5, width = 1.7f, height = 2.0f),
+                VehicleBox(offset = -5.0, width = 1.4f, height = 3.0f)
+            ),
+            parts = listOf(
+                VehiclePartOptions(BODY, health = 300.0, isCritical = true, damageFactor = 0.3),
+                VehiclePartOptions(ENGINE, health = 80.0, isCritical = true),
+                VehiclePartOptions(FUEL_TANK, health = 60.0, isCritical = true),
+                VehiclePartOptions(ROTOR, health = 60.0, isCritical = true),
+                VehiclePartOptions(TAIL_ROTOR, health = 30.0, isCritical = false),
+                VehiclePartOptions(WINDOWS, health = 40.0, isCritical = false)
+            ),
+            armor = VehicleArmorOptions(
+                plates = Eln2Tools.PLATE_OPTIONS,
+                platesPerSlot = PLATES_PER_ARMOR_SLOT,
+                slots = listOf(
+                    VehicleArmorSlot("left", Direction.EAST, Vec3(0.84, 0.58, 0.56), Vec3(0.87, 1.0, 1.58)),
+                    VehicleArmorSlot("right", Direction.WEST, Vec3(-0.87, 0.58, 0.56), Vec3(-0.84, 1.0, 1.58)),
+                    VehicleArmorSlot("engine_left", Direction.EAST, Vec3(0.47, 2.15, -1.4), Vec3(0.5, 2.54, -0.3)),
+                    VehicleArmorSlot("engine_right", Direction.WEST, Vec3(-0.5, 2.15, -1.4), Vec3(-0.47, 2.54, -0.3))
+                )
+            ),
+            fuel = VehicleFuel.Turbine,
+            tankCapacity = 12000,
+            efficiency = 0.28,
+            idlePower = Quantity(60.0, KILO * WATT),
+            headlights = VehicleHeadlights(
+                lamps = listOf(Vec3(0.0, 0.61, 2.16)),
+                intensity = 0.9f,
+                range = 64.0f,
+                halfAngle = 26.0f,
+                drop = 0.3
+            ),
+            exhaust = Vec3(0.22, 2.34, -1.8),
+            engine = Vec3(0.0, 2.4, -0.6),
+            dismountDistance = 1.7,
+            maxHeadAngle = 130.0f,
+            blastFactor = 0.8,
+            meleeFactor = 0.6,
+            engineSound = { HELICOPTER_SOUND.get() },
+            enginePitch = 0.72,
+            speedometerRange = Quantity(50.0, METER_PER_SECOND),
+            cameraDistance = Quantity(11.0, METER)
+        ),
+        mass = Quantity(1200.0, KILOGRAM),
+        hoverPower = Quantity(190.0, KILO * WATT),
+        thrustFactor = 1.45,
+        dragFactor = 2.1,
+        maximumTilt = 0.35,
+        tiltRate = 0.9,
+        turnRate = 1.4,
+        climbSpeed = Quantity(8.0, METER_PER_SECOND),
+        descentSpeed = Quantity(5.0, METER_PER_SECOND),
+        rotorRadius = Quantity(3.3, METER),
+        rotorHeight = Quantity(2.95, METER),
+        spinUpTime = Quantity(6.0, SECOND),
+        spinDownTime = Quantity(9.0, SECOND)
+    )
+
+    val HELICOPTER_ENTITY: RegistryObject<EntityType<HelicopterEntity>> = EntityRegistry.entity(
+        "helicopter", MobCategory.MISC,
+        { type, level -> HelicopterEntity(type, level, HELICOPTER_OPTIONS) { HELICOPTER_ITEM.get() } }
+    ) {
+        it.sized(2.0f, 2.7f).clientTrackingRange(16).updateInterval(2)
+    }
+
+    val HELICOPTER_ITEM: RegistryObject<VehicleItem> = item("helicopter") {
+        VehicleItem(
+            HELICOPTER_ENTITY, listOf("helicopter.purpose", "vehicle.use", "helicopter.fuel", "vehicle.wrench")
+        )
+    }
+
+    val HELICOPTER_COLLIDERS = VehicleColliderSource(
+        resource("helicopter"), "block/helicopter/cabin", HELICOPTER_SCALE.toDouble()
+    ) {
+        attach("block/helicopter/tail", HELICOPTER_TAIL_SHIFT)
+
+        listOf(
+            "belly", "floor", "nose_low", "nose_tip", "nose_pan", "door", "roof", "bulkhead", "fairing", "tail_root",
+            "boom", "fin", "stabilizer"
+        ).forEach {
+            plate(it, BODY, ArmorMaterial.Aluminium, 1.5)
+        }
+
+        listOf("skid", "strut", "door_post", "door_top", "rear_post", "rail", "screen").forEach {
+            plate(it, BODY, ArmorMaterial.Steel, 1.5)
+        }
+
+        plate("seat", BODY, ArmorMaterial.SheetMetal, 1.0)
+        plate("bench", BODY, ArmorMaterial.SheetMetal, 1.0)
+        plate("dashboard", BODY, ArmorMaterial.SheetMetal, 1.0)
+        plate("engine", ENGINE, ArmorMaterial.Aluminium, 2.0)
+        plate("intake", ENGINE, ArmorMaterial.Aluminium, 2.0)
+        plate("fuel_tank", FUEL_TANK, ArmorMaterial.Aluminium, 1.5)
+        plate("mast", ROTOR, ArmorMaterial.Steel, 6.0)
+        plate("tail_gearbox", TAIL_ROTOR, ArmorMaterial.Steel, 3.0)
+        plate("tail_shaft", TAIL_ROTOR, ArmorMaterial.Steel, 3.0)
+
+        skip(
+            "lamp", "gauge_panel", "stick", "door_handle", "engine_grille", "exhaust", "fuel_cap", "stripe",
+            "tail_lamp"
+        )
+
+        glass("block/helicopter/glass", WINDOWS, 4.0)
+    }
+
+    //#endregion
+
+    val COLLIDER_SOURCES = listOf(BUGGY_COLLIDERS, ARMORED_CAR_COLLIDERS, HELICOPTER_COLLIDERS)
 
     init {
-        assignCategory(ItemCategory.Gear, BUGGY_ITEM, ARMORED_CAR_ITEM)
+        assignCategory(ItemCategory.Gear, BUGGY_ITEM, ARMORED_CAR_ITEM, HELICOPTER_ITEM)
     }
 
     private fun createBuggyModel() = CarModel(
         body = FlwModels.BUGGY_BODY,
         glass = null,
-        brokenGlass = null,
         wheel = FlwModels.BUGGY_WHEEL,
         tieRod = FlwModels.BUGGY_TIE_ROD,
         steeringArm = 3.1,
@@ -287,8 +429,7 @@ object Eln2Vehicles : ContentModule() {
 
     private fun createArmoredCarModel() = CarModel(
         body = FlwModels.ARMORED_CAR_HULL,
-        glass = FlwModels.ARMORED_CAR_GLASS,
-        brokenGlass = FlwModels.ARMORED_CAR_BROKEN_GLASS,
+        glass = VehicleGlass(FlwModels.ARMORED_CAR_GLASS, FlwModels.ARMORED_CAR_BROKEN_GLASS),
         wheel = FlwModels.ARMORED_CAR_WHEEL,
         tieRod = FlwModels.ARMORED_CAR_TIE_ROD,
         steeringArm = 3.1,
@@ -304,8 +445,23 @@ object Eln2Vehicles : ContentModule() {
         shadow = 1.6f
     )
 
+    private fun createHelicopterModel() = HelicopterModel(
+        cabin = FlwModels.HELICOPTER_CABIN,
+        glass = VehicleGlass(FlwModels.HELICOPTER_GLASS, FlwModels.HELICOPTER_BROKEN_GLASS),
+        tail = FlwModels.HELICOPTER_TAIL,
+        mainRotor = FlwModels.HELICOPTER_MAIN_ROTOR,
+        tailRotor = FlwModels.HELICOPTER_TAIL_ROTOR,
+        tailShift = HELICOPTER_TAIL_SHIFT,
+        mast = Vec3(8.0, 31.4, 8.0),
+        tailRotorHub = Vec3(11.2, 19.4, -49.0),
+        mainRotorScale = 1.5f,
+        scale = HELICOPTER_SCALE,
+        shadow = 2.0f
+    )
+
     override fun registerBlockEntityRenderers(event: EntityRenderersEvent.RegisterRenderers) {
         event.registerEntityRenderer(BUGGY_ENTITY.get()) { CarRenderer(it, createBuggyModel()) }
         event.registerEntityRenderer(ARMORED_CAR_ENTITY.get()) { CarRenderer(it, createArmoredCarModel()) }
+        event.registerEntityRenderer(HELICOPTER_ENTITY.get()) { HelicopterRenderer(it, createHelicopterModel()) }
     }
 }

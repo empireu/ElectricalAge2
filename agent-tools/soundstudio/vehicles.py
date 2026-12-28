@@ -1,4 +1,4 @@
-"""Synthesizes the sounds of the vehicles. The engine itself uses the sound of the diesel engine.
+"""Synthesizes the sounds of the vehicles. The engine of a car uses the sound of the diesel engine.
 
 Needs numpy, scipy and soundfile.
 
@@ -11,7 +11,12 @@ from pathlib import Path
 import numpy as np
 import soundfile
 
+import chemistry
+from chemistry import looped_noise, tone
 from guns import OUTPUT, RATE, decay, filtered, lowpass, master, noise, normalized, sweep, timeline
+
+
+BLADE_RATE = 13.0 + 1.0 / 3.0
 
 
 def cranking(random, time, end, rate=9.0):
@@ -99,6 +104,27 @@ def plate(seed):
     return master(0.8 * hit + 0.7 * normalized(ring), 1.4, 0.75, 0.15)
 
 
+def helicopter(seed):
+    """A loop with whole beats of the four blades, over a small turbine and the buzz of the tail rotor."""
+    random = np.random.default_rng(seed)
+    beats = round(BLADE_RATE * chemistry.LENGTH)
+    position = chemistry.TIME / chemistry.LENGTH * beats
+    phase = position % 1.0
+    blade = np.floor(position).astype(int) % 4
+    strength = np.array([1.0, 0.86, 0.95, 0.82])[blade]
+
+    # Every blade slaps the air that the blade before it has pushed down:
+    slap = np.minimum(phase / 0.06, 1.0) * np.exp(-5.5 * phase) * strength
+    seconds = phase / BLADE_RATE
+    thump = np.sin(2.0 * np.pi * (52.0 * seconds + 1.9 * (1.0 - np.exp(-seconds / 0.012)))) * slap
+    air = looped_noise(random, 110, 1500, -0.55) * (0.18 + slap)
+    turbine = 0.05 * tone(1420.0) + 0.03 * tone(2130.0, 0.4) + 0.14 * looped_noise(random, 1200, 6000, -0.4)
+    tail = 0.07 * tone(86.0) + 0.05 * tone(172.0, 0.8) + 0.03 * tone(258.0, 0.2)
+    signal = np.tanh(1.5 * thump + 2.1 * air + turbine + tail)
+    signal -= signal.mean()
+    return signal * 0.11 / np.sqrt(np.mean(signal ** 2))
+
+
 def main():
     folder = Path(sys.argv[1]) if len(sys.argv) > 1 else OUTPUT
 
@@ -109,6 +135,7 @@ def main():
         "vehicle/refuel": refuel(7),
         "vehicle/plate0": plate(8),
         "vehicle/plate1": plate(9),
+        "vehicle/helicopter": helicopter(11),
     }
 
     for name, signal in sounds.items():

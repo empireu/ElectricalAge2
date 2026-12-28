@@ -285,8 +285,11 @@ class FluidFuel(
     val isCompressionIgnited: Boolean,
     val isTurbineFuel: Boolean
 ) {
-    val heatingValue: Quantity<ForgeFluidEnergyDensity>
-        get() = liquidHeatingValue / PhysicalFluidManager.requireProperties(fluid).gasExpansionFactor
+    private val gasExpansionFactor get() = PhysicalFluidManager.requireProperties(fluid).gasExpansionFactor
+
+    val isLiquid get() = gasExpansionFactor == 1.0
+
+    val heatingValue: Quantity<ForgeFluidEnergyDensity> get() = liquidHeatingValue / gasExpansionFactor
 }
 
 object FluidFuelManager : SimpleJsonResourceReloadListener(GsonBuilder().create(), "fluid_fuel") {

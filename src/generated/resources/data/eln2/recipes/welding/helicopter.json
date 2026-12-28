@@ -1,0 +1,98 @@
+{
+  "type": "eln2:welding",
+  "duration": 2400,
+  "inputItems": [
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:vehicle_chassis"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 1
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:gas_turbine"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 1
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:iron_gearbox_4"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 1
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "tag": "forge:plates/aluminum"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 24
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "tag": "forge:plates/titanium"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 8
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:control_unit"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 1
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 4
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:lead_acid_power_cell"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 1
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "eln2:helicopter"
+  }
+}

@@ -16,6 +16,8 @@ data class VehiclePartOptions(
         const val ENGINE = "engine"
         const val FUEL_TANK = "fuel_tank"
         const val WINDOWS = "windows"
+        const val ROTOR = "rotor"
+        const val TAIL_ROTOR = "tail_rotor"
         const val WHEEL_FRONT_LEFT = "wheel_front_left"
         const val WHEEL_FRONT_RIGHT = "wheel_front_right"
         const val WHEEL_REAR_LEFT = "wheel_rear_left"

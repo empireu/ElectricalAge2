@@ -222,6 +222,14 @@
             }
         ]
     },
+    "vehicle.helicopter": {
+        "sounds": [
+            {
+                "name": "eln2:vehicle/helicopter",
+                "stream": false
+            }
+        ]
+    },
     "vehicle.starter": {
         "sounds": [
             {

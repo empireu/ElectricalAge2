@@ -3,8 +3,11 @@ package org.eln2.mc.common.content.vehicles
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.sounds.SoundEvent
 import net.minecraft.util.Mth
+import net.minecraft.world.level.material.Fluid
 import net.minecraft.world.phys.Vec3
 import org.ageseries.libage.data.*
+import org.eln2.mc.common.fluids.foundation.FluidFuel
+import org.eln2.mc.common.fluids.foundation.FluidFuelManager
 import java.util.function.Supplier
 import kotlin.math.cos
 import kotlin.math.sin
@@ -27,6 +30,7 @@ data class VehicleOptions(
     val boxes: List<VehicleBox>,
     val parts: List<VehiclePartOptions>,
     val armor: VehicleArmorOptions,
+    val fuel: VehicleFuel,
     val tankCapacity: Int,
     val efficiency: Double,
     val idlePower: Quantity<Power>,
@@ -38,10 +42,19 @@ data class VehicleOptions(
     val blastFactor: Double,
     val meleeFactor: Double,
     val engineSound: Supplier<SoundEvent>,
-    val enginePitch: Double
+    val enginePitch: Double,
+    val speedometerRange: Quantity<Velocity>,
+    val cameraDistance: Quantity<Distance>
 )
 
-data class VehicleControls(val throttle: Double, val steering: Double)
+enum class VehicleFuel(val id: String, private val burns: (FluidFuel) -> Boolean) {
+    Diesel("diesel", FluidFuel::isCompressionIgnited),
+    Turbine("turbine", { it.isTurbineFuel && it.isLiquid });
+
+    fun accepts(fluid: Fluid) = FluidFuelManager.getFuel(fluid)?.let(burns) == true
+}
+
+data class VehicleControls(val throttle: Double, val steering: Double, val lift: Double = 0.0)
 
 data class VehiclePose(val pitch: Double, val roll: Double, val heave: Double) {
     fun interpolate(target: VehiclePose, fraction: Double) = VehiclePose(

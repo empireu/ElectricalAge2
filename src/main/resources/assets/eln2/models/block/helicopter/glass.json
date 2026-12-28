@@ -1,0 +1,62 @@
+{
+	"credit": "Made with modelstudio",
+	"texture_size": [512, 512],
+	"textures": {"0": "eln2:block/helicopter/helicopter", "particle": "eln2:block/helicopter/helicopter"},
+	"elements": [
+		{
+			"name": "windshield_right",
+			"from": [0.2, 9.4, 26.55],
+			"to": [7.6, 21.6, 26.95],
+			"rotation": {"angle": -22.5, "axis": "x", "origin": [8.0, 9.4, 27.0]},
+			"faces": {
+				"north": {"uv": [3.28125, 1.75, 3.75, 2.5], "texture": "#0"},
+				"south": {"uv": [3.28125, 1.75, 3.75, 2.5], "texture": "#0"},
+				"west": {"uv": [3.75, 1.75, 3.78125, 2.5], "texture": "#0"},
+				"east": {"uv": [3.75, 1.75, 3.78125, 2.5], "texture": "#0"},
+				"up": {"uv": [5.5625, 4.03125, 6.03125, 4.0625], "texture": "#0"},
+				"down": {"uv": [5.09375, 4.03125, 5.5625, 4.0625], "texture": "#0"}
+			}
+		},
+		{
+			"name": "windshield_left",
+			"from": [8.4, 9.4, 26.55],
+			"to": [15.8, 21.6, 26.95],
+			"rotation": {"angle": -22.5, "axis": "x", "origin": [8.0, 9.4, 27.0]},
+			"faces": {
+				"north": {"uv": [3.28125, 1.75, 3.75, 2.5], "texture": "#0"},
+				"south": {"uv": [3.28125, 1.75, 3.75, 2.5], "texture": "#0"},
+				"west": {"uv": [3.75, 1.75, 3.78125, 2.5], "texture": "#0"},
+				"east": {"uv": [3.75, 1.75, 3.78125, 2.5], "texture": "#0"},
+				"up": {"uv": [5.5625, 4.03125, 6.03125, 4.0625], "texture": "#0"},
+				"down": {"uv": [5.09375, 4.03125, 5.5625, 4.0625], "texture": "#0"}
+			}
+		},
+		{
+			"name": "window_right",
+			"from": [-0.4, 12.4, 13.8],
+			"to": [0.0, 20.4, 22.8],
+			"faces": {
+				"north": {"uv": [4.75, 2.71875, 4.78125, 3.21875], "texture": "#0"},
+				"south": {"uv": [4.75, 2.71875, 4.78125, 3.21875], "texture": "#0"},
+				"west": {"uv": [1.8125, 2.71875, 2.375, 3.21875], "texture": "#0"},
+				"east": {"uv": [1.8125, 2.71875, 2.375, 3.21875], "texture": "#0"},
+				"up": {"uv": [0.53125, 2.71875, 0.5625, 3.28125], "texture": "#0"},
+				"down": {"uv": [0.5, 2.71875, 0.53125, 3.28125], "texture": "#0"}
+			}
+		},
+		{
+			"name": "window_left",
+			"from": [16.0, 12.4, 13.8],
+			"to": [16.4, 20.4, 22.8],
+			"faces": {
+				"north": {"uv": [4.75, 2.71875, 4.78125, 3.21875], "texture": "#0"},
+				"south": {"uv": [4.75, 2.71875, 4.78125, 3.21875], "texture": "#0"},
+				"west": {"uv": [1.8125, 2.71875, 2.375, 3.21875], "texture": "#0"},
+				"east": {"uv": [1.8125, 2.71875, 2.375, 3.21875], "texture": "#0"},
+				"up": {"uv": [0.53125, 2.71875, 0.5625, 3.28125], "texture": "#0"},
+				"down": {"uv": [0.5, 2.71875, 0.53125, 3.28125], "texture": "#0"}
+			}
+		}
+	],
+	"display": {"thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "thirdperson_lefthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.4, 0.4, 0.4]}, "firstperson_lefthand": {"rotation": [0, 225, 0], "scale": [0.4, 0.4, 0.4]}, "ground": {"translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]}, "gui": {"rotation": [30, 225, 0], "scale": [0.625, 0.625, 0.625]}, "fixed": {"scale": [0.5, 0.5, 0.5]}}
+}

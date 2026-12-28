@@ -936,6 +936,21 @@ object Handbook3DScenes {
             )
         },
 
+        "helicopter" to {
+            val scale = 0.85f
+            Handbook3DScene(
+                parts = listOf(
+                    partial({ FlwModels.HELICOPTER_CABIN }, x = -0.5f, z = 0.6f, scale = scale),
+                    partial({ FlwModels.HELICOPTER_GLASS }, x = -0.5f, z = 0.6f, scale = scale, translucent = true),
+                    partial({ FlwModels.HELICOPTER_TAIL }, x = -0.5f, z = -1.26f, scale = scale),
+                    partial({ FlwModels.HELICOPTER_MAIN_ROTOR }, x = -0.71f, y = 1.03f, z = 0.39f, scale = 1.3f)
+                ),
+                defaultYaw = -42.0f,
+                defaultPitch = 22.0f,
+                height = 176
+            )
+        },
+
         "armored_car" to {
             val scale = 1.3f
             Handbook3DScene(
