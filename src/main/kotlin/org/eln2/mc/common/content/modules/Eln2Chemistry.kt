@@ -41,6 +41,8 @@ object Eln2Chemistry : ContentModule() {
 
     val BIRKELAND_EYDE_SOUND = soundEventVariableRange("birkeland_eyde_furnace")
 
+    val BIRKELAND_EYDE_OUTLET_TEMPERATURE = Quantity(350.0, KELVIN)
+
     val PRIMITIVE_BIRKELAND_EYDE_OPTIONS = AirMachineOptions(
         load = RemoteControlledLoadOptions(
             ratedPower = Quantity(25.0, KILO * WATT),
@@ -49,7 +51,9 @@ object Eln2Chemistry : ContentModule() {
             minEquivalentResistance = Quantity(2.0, OHM),
             breakdownPotential = Quantity(600.0, VOLT)
         ),
-        products = listOf(AirProduct({ Eln2ForgeFluids.NITROGEN_DIOXIDE.get() }, amount = 12.0)),
+        products = listOf(
+            AirProduct({ Eln2ForgeFluids.NITROGEN_DIOXIDE.get() }, amount = 2.0, BIRKELAND_EYDE_OUTLET_TEMPERATURE)
+        ),
         tankCapacity = 8000.0
     )
 
@@ -86,7 +90,9 @@ object Eln2Chemistry : ContentModule() {
             minEquivalentResistance = Quantity(1.4, OHM),
             breakdownPotential = Quantity(1000.0, VOLT)
         ),
-        products = listOf(AirProduct({ Eln2ForgeFluids.NITROGEN_DIOXIDE.get() }, amount = 14.0)),
+        products = listOf(
+            AirProduct({ Eln2ForgeFluids.NITROGEN_DIOXIDE.get() }, amount = 2.5, BIRKELAND_EYDE_OUTLET_TEMPERATURE)
+        ),
         tankCapacity = 16000.0
     )
 

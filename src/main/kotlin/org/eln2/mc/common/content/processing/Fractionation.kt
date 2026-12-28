@@ -35,15 +35,15 @@ import org.eln2.mc.*
 import org.eln2.mc.common.blocks.foundation.CellBlockEntity
 import org.eln2.mc.common.blocks.foundation.UprightHorizontalDirectionCellBlock
 import org.eln2.mc.common.cells.foundation.*
-import org.eln2.mc.common.content.DrainOnlyFluidHandler
 import org.eln2.mc.common.content.ThermalWireObject
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.fluids.foundation.BoilingTransformation
+import org.eln2.mc.common.fluids.foundation.DrainOnlyThermalFluidHandler
 import org.eln2.mc.common.fluids.foundation.FluidTransformationManager
 import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
-import org.eln2.mc.common.fluids.foundation.IFractionalFluidHandler
-import org.eln2.mc.common.fluids.foundation.MultipleFractionalFluidTank
+import org.eln2.mc.common.fluids.foundation.IThermalFluidHandler
 import org.eln2.mc.common.fluids.foundation.PhysicalFluidManager
+import org.eln2.mc.common.fluids.foundation.ThermalFluidTank
 import org.eln2.mc.extensions.eln2StandardBlockProperties
 import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.integration.ComponentDisplayList
@@ -299,11 +299,24 @@ class FractionatingColumn(private val base: FractionatorBaseBlockEntity) {
             scan()
         }
 
+        coolProducts(dt)
         updatePlan()
 
         val processed = process(dt)
 
         feedRate += (processed / dt - feedRate) * RATE_SMOOTHING
+    }
+
+    private fun coolProducts(dt: Double) {
+        val ambientTemperature = base.cell.environmentData.ambientTemperature
+
+        base.residueTank.coolDown(ambientTemperature, dt)
+        trays.forEach { it.tank.coolDown(ambientTemperature, dt) }
+
+        condenser?.also {
+            it.tank.coolDown(ambientTemperature, dt)
+            it.gasTank.coolDown(ambientTemperature, dt)
+        }
     }
 
     private fun process(dt: Double): Double {
@@ -354,14 +367,14 @@ class FractionatingColumn(private val base: FractionatorBaseBlockEntity) {
         base.takeFeed(processed)
 
         plan.cuts.forEachIndexed { index, cut ->
-            distribute(sections[index], cut.product, processed * cut.yield)
+            distribute(sections[index], cut, processed * cut.yield)
         }
 
         plan.gas?.also {
-            condenser.gasTank.add(it.product, processed * it.yield)
+            condenser.gasTank.add(it.product, processed * it.yield, plan.condenserTemperature)
         }
 
-        base.residueTank.add(plan.residue, processed * plan.residueYield)
+        base.residueTank.add(plan.residue, processed * plan.residueYield, plan.baseTemperature)
 
         baseBody.energy -= Quantity(processed * !plan.baseHeat, JOULE)
         condenserBody.energy += Quantity(processed * !plan.condenserHeat, JOULE)
@@ -401,18 +414,18 @@ class FractionatingColumn(private val base: FractionatorBaseBlockEntity) {
         return limit
     }
 
-    private fun distribute(section: List<FractionatorDraw>, product: Fluid, amount: Double) {
+    private fun distribute(section: List<FractionatorDraw>, cut: FractionationCut, amount: Double) {
         var remaining = amount
 
         while (remaining > FractionalFluidStack.EPSILON) {
-            val draw = section.maxBy { it.tank.spaceFor(product) }
-            val accepted = min(remaining, draw.tank.spaceFor(product))
+            val draw = section.maxBy { it.tank.spaceFor(cut.product) }
+            val accepted = min(remaining, draw.tank.spaceFor(cut.product))
 
             if (accepted <= 0.0) {
                 return
             }
 
-            draw.tank.add(product, accepted)
+            draw.tank.add(cut.product, accepted, cut.drawTemperature)
             remaining -= accepted
         }
     }
@@ -429,42 +442,35 @@ class FractionatingColumn(private val base: FractionatorBaseBlockEntity) {
     }
 }
 
-class SingleFluidTank(capacity: Double, private val onChanged: (SingleFluidTank) -> Unit) :
-    MultipleFractionalFluidTank(capacity, true)
+class SingleFluidTank(capacity: Double, private val onTankChanged: (SingleFluidTank) -> Unit) :
+    ThermalFluidTank(capacity, { true }, { })
 {
-    val fluid: Fluid
-        get() = fluids.firstOrNull()?.fluid ?: Fluids.EMPTY
-
-    fun spaceFor(fluid: Fluid) = if (amount < FractionalFluidStack.EPSILON || this.fluid == fluid) {
-        remainingCapacity
-    }
-    else {
-        0.0
-    }
-
-    fun add(fluid: Fluid, amount: Double) {
+    fun add(fluid: Fluid, amount: Double, temperature: Quantity<Temperature>) {
         if (this.fluid != fluid) {
             fluids.clear()
         }
 
+        mix(this.amount, amount, temperature)
         mergeStack(FractionalFluidStack(fluid, amount), false)
         incrementVersion()
     }
 
     override fun incrementVersion() {
         super.incrementVersion()
-        onChanged(this)
+        onTankChanged(this)
     }
 
-    fun saveNbt() = CompoundTag().also {
+    override fun toNbt() = CompoundTag().also {
         if (fluids.isNotEmpty()) {
             it.putString(FLUID, ForgeRegistries.FLUIDS.getKey(fluid).toString())
             it.putDouble(AMOUNT, amount)
+            saveTemperature(it)
         }
     }
 
-    fun loadNbt(tag: CompoundTag) {
+    override fun loadNbt(tag: CompoundTag) {
         fluids.clear()
+        loadTemperature(tag)
 
         if (tag.contains(FLUID)) {
             val fluid = ForgeRegistries.FLUIDS.getValue(ResourceLocation.parse(tag.getString(FLUID)))
@@ -537,7 +543,7 @@ class FractionatorBaseBlockEntity(pos: BlockPos, state: BlockState) :
     val column = FractionatingColumn(this)
 
     class PortHandler(private val blockEntity: FractionatorBaseBlockEntity) :
-        IFractionalFluidHandler by blockEntity.residueTank
+        IThermalFluidHandler by blockEntity.residueTank
     {
         override fun isFluidValid(tank: Int, stack: FluidStack) = accepts(stack.fluid)
 
@@ -558,6 +564,12 @@ class FractionatorBaseBlockEntity(pos: BlockPos, state: BlockState) :
             else {
                 0.0
             }
+
+        override fun fillThermal(
+            resource: FractionalFluidStack,
+            temperature: OptionalDouble,
+            action: IFluidHandler.FluidAction
+        ) = fillFractional(resource, action)
     }
 
     private val fluidLazy = LazyOptional.of { PortHandler(this) }
@@ -582,8 +594,8 @@ class FractionatorBaseBlockEntity(pos: BlockPos, state: BlockState) :
 
     override fun saveAdditional(pTag: CompoundTag) {
         super.saveAdditional(pTag)
-        pTag.put(FEED, feedTank.saveNbt())
-        pTag.put(RESIDUE, residueTank.saveNbt())
+        pTag.put(FEED, feedTank.toNbt())
+        pTag.put(RESIDUE, residueTank.toNbt())
     }
 
     override fun load(pTag: CompoundTag) {
@@ -625,7 +637,7 @@ private fun ComponentDisplayList.tankRow(key: String, tank: SingleFluidTank) {
         Component.translatable("waila.$MODID.fractionation_empty")
     }
     else {
-        tank.fluid.fluidType.description.copy().append(" %.0f / %.0f mB".format(tank.amount, tank.capacity))
+        tank.fluid.fluidType.description.copy().append(" ${tank.describeAmount()}")
     }
 
     this.add(Component.translatable("waila.$MODID.$key").append(": ").append(content))
@@ -718,7 +730,7 @@ class FractionatorTrayBlockEntity(pos: BlockPos, state: BlockState) :
         FractionatorSightGlass.update(this, it)
     }
 
-    private val fluidLazy = LazyOptional.of { DrainOnlyFluidHandler(tank) }
+    private val fluidLazy = LazyOptional.of { DrainOnlyThermalFluidHandler(tank) }
 
     override fun <T> getCapability(cap: Capability<T>, side: Direction?): LazyOptional<T> =
         if (cap == ForgeCapabilities.FLUID_HANDLER) {
@@ -735,7 +747,7 @@ class FractionatorTrayBlockEntity(pos: BlockPos, state: BlockState) :
 
     override fun saveAdditional(pTag: CompoundTag) {
         super.saveAdditional(pTag)
-        pTag.put(TANK, tank.saveNbt())
+        pTag.put(TANK, tank.toNbt())
     }
 
     override fun load(pTag: CompoundTag) {
@@ -804,8 +816,8 @@ class FractionatorCondenserBlockEntity(pos: BlockPos, state: BlockState) :
 
     val gasTank = SingleFluidTank(Eln2Processing.FRACTIONATION_OPTIONS.gasTankCapacity) { setChanged() }
 
-    private val fluidLazy = LazyOptional.of { DrainOnlyFluidHandler(tank) }
-    private val gasLazy = LazyOptional.of { DrainOnlyFluidHandler(gasTank) }
+    private val fluidLazy = LazyOptional.of { DrainOnlyThermalFluidHandler(tank) }
+    private val gasLazy = LazyOptional.of { DrainOnlyThermalFluidHandler(gasTank) }
 
     override fun <T> getCapability(cap: Capability<T>, side: Direction?): LazyOptional<T> =
         if (cap == ForgeCapabilities.FLUID_HANDLER) {
@@ -823,8 +835,8 @@ class FractionatorCondenserBlockEntity(pos: BlockPos, state: BlockState) :
 
     override fun saveAdditional(pTag: CompoundTag) {
         super.saveAdditional(pTag)
-        pTag.put(TANK, tank.saveNbt())
-        pTag.put(GAS, gasTank.saveNbt())
+        pTag.put(TANK, tank.toNbt())
+        pTag.put(GAS, gasTank.toNbt())
     }
 
     override fun load(pTag: CompoundTag) {
@@ -834,7 +846,7 @@ class FractionatorCondenserBlockEntity(pos: BlockPos, state: BlockState) :
     }
 
     override fun getUpdateTag(): CompoundTag = CompoundTag().also {
-        it.put(TANK, tank.saveNbt())
+        it.put(TANK, tank.toNbt())
     }
 
     override fun handleUpdateTag(tag: CompoundTag) {

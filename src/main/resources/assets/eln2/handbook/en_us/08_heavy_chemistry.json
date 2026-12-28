@@ -118,7 +118,11 @@
         },
         {
           "type": "paragraph",
-          "text": "The gas leaves the large furnace at {birkeland_eyde.gas_temperature}. Up to {birkeland_eyde.heat} of its power comes out as heat at the grate on the far side. Put a [Pressure Boiler](pressure_boiler) with its side against the grate, or lead the heat away with thermal wires."
+          "text": "The grate on the far side of the large furnace gets up to {birkeland_eyde.gas_temperature} hot. Up to {birkeland_eyde.heat} of the power comes out there as heat. Put a [Pressure Boiler](pressure_boiler) with its side against the grate, or lead the heat away with thermal wires."
+        },
+        {
+          "type": "paragraph",
+          "text": "The walls of both furnaces cool the nitrogen dioxide to {birkeland_eyde.outlet_temperature}. A pipe can lead it straight into an [Absorption Column](absorption_column)."
         },
         {
           "type": "callout",
@@ -327,7 +331,7 @@
           "items": [
             "Lead in the gas and the water with one pipe each.",
             "Take the acid out with an extraction valve, or with a bucket. The column stops when it holds {absorption_column.tank} of acid.",
-            "One column takes 1,000 mB of gas per second. A large [Birkeland-Eyde Furnace](birkeland_eyde_furnace) needs two."
+            "One column takes 1,000 mB of gas per second. That is enough for four large [Birkeland-Eyde Furnaces](birkeland_eyde_furnace)."
           ]
         },
         {

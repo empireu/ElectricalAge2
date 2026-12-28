@@ -28,7 +28,7 @@ import org.eln2.mc.LOG
 import org.eln2.mc.ServerOnly
 import org.eln2.mc.common.containers.AutomationItemHandler
 import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
-import org.eln2.mc.common.fluids.foundation.SingleFractionalFluidTank
+import org.eln2.mc.common.fluids.foundation.ThermalFluidTank
 import org.eln2.mc.common.fluids.foundation.fractional
 import org.eln2.mc.common.recipes.RecipeRegistry
 import org.eln2.mc.common.recipes.foundation.*
@@ -331,7 +331,7 @@ class MoltenElectrolysisProcess(
 
     val inventory = MoltenSaltPotInventory({ recipes(blockEntity.level!!, recipeType) }, isSaltLocked, ::markChanged)
 
-    val tank = SingleFractionalFluidTank(tankCapacity, { true }, blockEntity::setChanged)
+    val tank = ThermalFluidTank(tankCapacity, { true }, blockEntity::setChanged)
 
     val hasAnode get() = recipe?.anode?.test(inventory.anode) == true
     val hasFeed get() = recipe?.hasFeed(inventory.feed) == true
@@ -380,7 +380,7 @@ class MoltenElectrolysisProcess(
      * Splits as much feed as the [charge] is enough for.
      * */
     @ServerOnly
-    fun electrolyze(charge: Quantity<ElectricalCharge>) {
+    fun electrolyze(charge: Quantity<ElectricalCharge>, gasTemperature: Quantity<Temperature>) {
         val recipe = checkNotNull(this.recipe) {
             "There is no salt in the pot"
         }
@@ -400,7 +400,11 @@ class MoltenElectrolysisProcess(
         inventory.convert(recipe)
 
         if (!recipe.outputFluid.isEmpty) {
-            tank.fillFractional(recipe.outputFluid.fractional(), IFluidHandler.FluidAction.EXECUTE)
+            tank.fillThermal(
+                recipe.outputFluid.fractional(),
+                OptionalDouble.wrap(!gasTemperature),
+                IFluidHandler.FluidAction.EXECUTE
+            )
         }
 
         wearAnode(recipe)

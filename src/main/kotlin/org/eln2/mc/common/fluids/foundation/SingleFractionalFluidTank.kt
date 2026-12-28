@@ -5,7 +5,7 @@ import net.minecraft.world.level.material.Fluid
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.capability.IFluidHandler
 
-class SingleFractionalFluidTank(
+open class SingleFractionalFluidTank(
     capacity: Double,
     private val isAccepted: (Fluid) -> Boolean,
     private val onChanged: () -> Unit
@@ -30,11 +30,18 @@ class SingleFractionalFluidTank(
 
     private fun hasRoomFor(fluid: Fluid) = accepts(fluid) && (isEmpty || this.fluid == fluid)
 
-    fun describeAmount() = "%.0f / %.0f mB".format(amount, capacity)
+    fun spaceFor(fluid: Fluid) = if (isEmpty || this.fluid == fluid) {
+        remainingCapacity
+    }
+    else {
+        0.0
+    }
 
-    fun toNbt() = content.toNbt()
+    open fun describeAmount() = "%.0f / %.0f mB".format(amount, capacity)
 
-    fun loadNbt(tag: CompoundTag) {
+    open fun toNbt() = content.toNbt()
+
+    open fun loadNbt(tag: CompoundTag) {
         content = FractionalFluidStack.fromNbt(tag)
     }
 

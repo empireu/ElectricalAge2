@@ -4,6 +4,8 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.material.Fluid
 import net.minecraft.world.level.material.Fluids
 import net.minecraftforge.common.capabilities.ForgeCapabilities
@@ -31,6 +33,7 @@ import org.eln2.mc.common.content.processing.FractionatorCondenserBlockEntity
 import org.eln2.mc.common.content.processing.FractionatorSightGlass
 import org.eln2.mc.common.content.processing.FractionatorTrayBlockEntity
 import org.eln2.mc.common.content.processing.SingleFluidTank
+import org.eln2.mc.common.fluids.foundation.IThermalFluidHandler
 import org.eln2.mc.mathematics.FacingDirection
 
 @GameTestHolder(MODID)
@@ -67,7 +70,7 @@ object FractionationGameTests {
         val column get() = base.column
 
         fun feed(amount: Double, fluid: Fluid = CRUDE_OIL) {
-            base.feedTank.add(fluid, amount)
+            base.feedTank.add(fluid, amount, AMBIENT)
         }
 
         private fun edit(blockEntityGraph: () -> Unit) {
@@ -206,6 +209,21 @@ object FractionationGameTests {
                 checkHolds(tower.condenser.tank, NAPHTHA, NAPHTHA_YIELD * processed, 1e-3, "Condenser")
                 checkHolds(tower.trays[0].tank, KEROSENE, KEROSENE_YIELD * processed, 1e-3, "Tray")
                 checkHolds(tower.base.residueTank, HEAVY_OIL, HEAVY_OIL_YIELD * processed, 1e-3, "Base")
+
+                fun checkOutlet(blockEntity: BlockEntity, side: Direction, expected: Double, label: String) {
+                    val outlet = blockEntity.getCapability(ForgeCapabilities.FLUID_HANDLER, side).resolve().orElse(null)
+                    val drained = (outlet as IThermalFluidHandler).drainThermal(1.0, IFluidHandler.FluidAction.EXECUTE)
+                        ?: gameTestFail("$label gives nothing")
+
+                    checkClose(expected, drained.temperature, 15.0, "Temperature of $label")
+                }
+
+                val (naphtha, kerosene) = plan.cuts
+
+                checkOutlet(tower.base, Direction.WEST, !plan.baseTemperature, "the residue")
+                checkOutlet(tower.trays[0], Direction.WEST, !kerosene.drawTemperature, "the kerosene")
+                checkOutlet(tower.condenser, Direction.WEST, !naphtha.drawTemperature, "the naphtha")
+                checkOutlet(tower.condenser, Direction.UP, !plan.condenserTemperature, "the gas")
             }
             .thenSucceed()
     }
@@ -310,7 +328,7 @@ object FractionationGameTests {
         val tower = helper.placeTower(1)
 
         tower.feed(500.0)
-        tower.trays[0].tank.add(KEROSENE, tower.trays[0].tank.capacity - 1.0)
+        tower.trays[0].tank.add(KEROSENE, tower.trays[0].tank.capacity - 1.0, AMBIENT)
 
         helper.startSequence()
             .thenExecuteFor(150) {
@@ -509,8 +527,8 @@ object FractionationGameTests {
         }
 
         tower.feed(500.0)
-        condenser.tank.add(NAPHTHA, 100.0)
-        condenser.gasTank.add(PETROLEUM_GAS, condenser.gasTank.capacity)
+        condenser.tank.add(NAPHTHA, 100.0, AMBIENT)
+        condenser.gasTank.add(PETROLEUM_GAS, condenser.gasTank.capacity, AMBIENT)
 
         helper.startSequence()
             .thenExecuteFor(40) { hold() }
@@ -540,7 +558,7 @@ object FractionationGameTests {
     fun basePortsTakeFeedAndGiveResidue(helper: GameTestHelper) {
         val tower = helper.placeTower(1)
 
-        tower.base.residueTank.add(BITUMEN, 100.0)
+        tower.base.residueTank.add(BITUMEN, 100.0, AMBIENT)
 
         val handler = tower.base.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.WEST).resolve().orElse(null)
             ?: gameTestFail("The base has no fluid handler")
@@ -574,21 +592,22 @@ object FractionationGameTests {
         val tower = helper.placeTower(1)
 
         tower.feed(123.25)
-        tower.base.residueTank.add(BITUMEN, 45.5)
-        tower.trays[0].tank.add(DIESEL, 67.75)
+        tower.base.residueTank.add(BITUMEN, 45.5, AMBIENT)
+        tower.trays[0].tank.add(DIESEL, 67.75, Quantity(550.0, KELVIN))
 
         val baseTag = tower.base.saveWithoutMetadata()
         val trayTag = tower.trays[0].saveWithoutMetadata()
 
         tower.base.feedTank.fluids.clear()
         tower.base.residueTank.fluids.clear()
-        tower.trays[0].tank.fluids.clear()
+        tower.trays[0].tank.loadNbt(CompoundTag())
         tower.base.load(baseTag)
         tower.trays[0].load(trayTag)
 
         checkHolds(tower.base.feedTank, CRUDE_OIL, 123.25, 1e-9, "Feed")
         checkHolds(tower.base.residueTank, BITUMEN, 45.5, 1e-9, "Residue")
         checkHolds(tower.trays[0].tank, DIESEL, 67.75, 1e-9, "Tray")
+        checkClose(550.0, !tower.trays[0].tank.temperature, 1e-9, "Temperature of the tray")
         helper.succeed()
     }
 }

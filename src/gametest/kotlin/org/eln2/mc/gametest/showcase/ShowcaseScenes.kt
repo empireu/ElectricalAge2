@@ -47,6 +47,7 @@ import org.ageseries.libage.data.KELVIN
 import org.ageseries.libage.data.OptionalDouble
 import org.ageseries.libage.data.PASCAL
 import org.ageseries.libage.data.Quantity
+import org.ageseries.libage.sim.STANDARD_TEMPERATURE
 import org.eln2.mc.MINUS
 import org.eln2.mc.PLUS
 import org.eln2.mc.Eln2AdvancementDatagen.Companion.FOLDER as ADVANCEMENT_FOLDER
@@ -2421,12 +2422,14 @@ object ShowcaseScenes {
             repeat(trayCount) { index ->
                 val tray = section(x, index + 1, Eln2Processing.FRACTIONATING_TRAY_BLOCK.block.get())
 
-                (tray as FractionatorDraw).tank.add(Eln2ForgeFluids.DIESEL.get(), 600.0 + 700.0 * index)
+                (tray as FractionatorDraw).tank.add(
+                    Eln2ForgeFluids.DIESEL.get(), 600.0 + 700.0 * index, STANDARD_TEMPERATURE
+                )
             }
 
             val condenser = section(x, trayCount + 1, Eln2Processing.FRACTIONATING_CONDENSER_BLOCK.block.get())
 
-            (condenser as FractionatorDraw).tank.add(Eln2ForgeFluids.NAPHTHA.get(), 1100.0)
+            (condenser as FractionatorDraw).tank.add(Eln2ForgeFluids.NAPHTHA.get(), 1100.0, STANDARD_TEMPERATURE)
         }
 
         tower(5, 2)

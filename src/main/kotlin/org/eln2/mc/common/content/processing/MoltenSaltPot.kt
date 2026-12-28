@@ -46,9 +46,9 @@ import org.eln2.mc.common.cells.foundation.*
 import org.eln2.mc.common.containers.ContainerHelper
 import org.eln2.mc.common.containers.MyAbstractContainerScreen
 import org.eln2.mc.common.containers.dropContents
-import org.eln2.mc.common.content.DrainOnlyFluidHandler
 import org.eln2.mc.common.content.PoweredMachine
 import org.eln2.mc.common.content.modules.Eln2Metallurgy
+import org.eln2.mc.common.fluids.foundation.DrainOnlyThermalFluidHandler
 import org.eln2.mc.common.grids.GridMaterialCategory
 import org.eln2.mc.common.grids.GridNode
 import org.eln2.mc.common.network.serverToClient.BulkPacketHandlerBlockEntity
@@ -358,7 +358,7 @@ class MoltenSaltPotBlockEntity(pos: BlockPos, state: BlockState) :
 
     private var sentState = MoltenSaltPotState.EMPTY
 
-    private val fluidLazy = LazyOptional.of { DrainOnlyFluidHandler(process.tank) }
+    private val fluidLazy = LazyOptional.of { DrainOnlyThermalFluidHandler(process.tank) }
     private val itemLazy = LazyOptional.of { process.inventory.pipeHandler }
 
     override val delegateMap: MultiblockDelegateMap
@@ -410,14 +410,18 @@ class MoltenSaltPotBlockEntity(pos: BlockPos, state: BlockState) :
         itemLazy.invalidate()
     }
 
+    private val gasTemperature: Quantity<Temperature>
+        get() = Quantity(0.5 * (!cell.bath.temperature + !cell.environmentData.ambientTemperature))
+
     @OnServerThread
     override fun update() {
         process.updateRecipe()
+        process.tank.coolDown(cell.environmentData.ambientTemperature, TICK_DURATION)
 
         val charge = cell.takeCharge()
 
         if (process.hasAnode && process.hasFeed && process.hasSpace) {
-            process.electrolyze(charge)
+            process.electrolyze(charge, gasTemperature)
         }
 
         cell.meltingTemperature = process.recipe?.meltingTemperature
@@ -537,10 +541,7 @@ class MoltenSaltPotBlockEntity(pos: BlockPos, state: BlockState) :
         val product = process.tank.content
 
         if (!product.isEmpty) {
-            builder.add(
-                product.fluid.fluidType.description.copy()
-                    .append(": %.0f / %.0f mB".format(product.amount, process.tank.capacity))
-            )
+            builder.add(product.fluid.fluidType.description.copy().append(": ${process.tank.describeAmount()}"))
         }
 
         if (process.progress > 0.0) {
@@ -549,6 +550,7 @@ class MoltenSaltPotBlockEntity(pos: BlockPos, state: BlockState) :
     }
 
     companion object {
+        private const val TICK_DURATION = 1.0 / 20.0
         private const val MIN_CURRENT = 1.0
         private const val WORKING_FRACTION = 0.95
         private const val OVERHEATING_RATIO = 1.3

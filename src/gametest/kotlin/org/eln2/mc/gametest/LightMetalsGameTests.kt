@@ -289,6 +289,10 @@ object LightMetalsGameTests {
                 checkStack(inventory.anode, Eln2Processing.GRAPHITE_ELECTRODE.get(), 1)
                 checkClose(recipe.outputFluid.amount.toDouble(), pot.process.tank.content.amount, 0.01, "Chlorine")
 
+                val halfway = (!pot.cell.bath.temperature + !STANDARD_TEMPERATURE) / 2.0
+
+                checkClose(halfway, !pot.process.tank.temperature, 40.0, "Temperature of the chlorine")
+
                 checkThat(inventory.extractItem(MoltenSaltPotInventory.SALT, 4, true).isEmpty) {
                     "The molten salt can be taken out by hand"
                 }

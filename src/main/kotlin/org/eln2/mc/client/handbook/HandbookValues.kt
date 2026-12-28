@@ -321,6 +321,7 @@ object HandbookValues {
             )
         },
         "birkeland_eyde.gas_temperature" to { temperature(Eln2Chemistry.HOT_GAS_OPTIONS.gasTemperature) },
+        "birkeland_eyde.outlet_temperature" to { temperature(Eln2Chemistry.BIRKELAND_EYDE_OUTLET_TEMPERATURE) },
         "birkeland_eyde.max_voltage" to { short(Eln2Chemistry.BIRKELAND_EYDE_OPTIONS.load.breakdownPotential) },
         "air_separator.power" to { short(Eln2Chemistry.AIR_SEPARATOR_OPTIONS.load.ratedPower) },
         "air_separator.nitrogen" to { gasRate(Eln2Chemistry.AIR_SEPARATOR_OPTIONS, AirSeparatorBlockEntity.NITROGEN) },

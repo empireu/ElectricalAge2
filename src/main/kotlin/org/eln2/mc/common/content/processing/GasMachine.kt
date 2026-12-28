@@ -21,19 +21,20 @@ import net.minecraftforge.common.capabilities.ForgeCapabilities
 import net.minecraftforge.common.util.LazyOptional
 import net.minecraftforge.fluids.capability.IFluidHandler
 import org.ageseries.libage.data.*
+import org.ageseries.libage.sim.STANDARD_TEMPERATURE
 import org.eln2.mc.MODID
 import org.eln2.mc.OnServerThread
 import org.eln2.mc.ServerOnly
 import org.eln2.mc.client.render.foundation.PartialModelHelper
 import org.eln2.mc.common.blocks.foundation.CellBlockEntity
 import org.eln2.mc.common.content.ContinuousLoadCell
-import org.eln2.mc.common.content.DrainOnlyFluidHandler
 import org.eln2.mc.common.content.LoadFault
 import org.eln2.mc.common.content.PoweredMachine
 import org.eln2.mc.common.content.RemoteControlledLoadOptions
 import org.eln2.mc.common.content.fluid.PlayerFluidHandlerProvider
+import org.eln2.mc.common.fluids.foundation.DrainOnlyThermalFluidHandler
 import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
-import org.eln2.mc.common.fluids.foundation.SingleFractionalFluidTank
+import org.eln2.mc.common.fluids.foundation.ThermalFluidTank
 import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.integration.ComponentDisplayList
 import kotlin.random.Random
@@ -63,7 +64,11 @@ enum class GasMachineStatus(val translationKey: String) {
 /**
  * @param amount The amount that one kilojoule makes, in mB.
  * */
-class AirProduct(private val fluidSupplier: () -> Fluid, val amount: Double) {
+class AirProduct(
+    private val fluidSupplier: () -> Fluid,
+    val amount: Double,
+    val temperature: Quantity<Temperature> = STANDARD_TEMPERATURE
+) {
     val fluid: Fluid get() = fluidSupplier()
 }
 
@@ -92,7 +97,7 @@ abstract class AirMachineBlockEntity(
     val options: AirMachineOptions
 ) : CellBlockEntity<ContinuousLoadCell>(pos, state, type), MachineBlockEntity, PoweredMachine, ComponentDisplay {
     val tanks = options.products.map { product ->
-        SingleFractionalFluidTank(options.tankCapacity, { it.isSame(product.fluid) }, ::setChanged)
+        ThermalFluidTank(options.tankCapacity, { it.isSame(product.fluid) }, ::setChanged)
     }
 
     var status = GasMachineStatus.NoPower
@@ -101,7 +106,7 @@ abstract class AirMachineBlockEntity(
     protected val indicator = WorkIndicator(this)
 
     private var isPaused = false
-    private val outputs = tanks.map { tank -> LazyOptional.of { DrainOnlyFluidHandler(tank) } }
+    private val outputs = tanks.map { tank -> LazyOptional.of { DrainOnlyThermalFluidHandler(tank) } }
 
     /**
      * Gets the index of the product that leaves on the given [side], or null if there is none.
@@ -126,6 +131,7 @@ abstract class AirMachineBlockEntity(
 
     @OnServerThread
     override fun update() {
+        tanks.forEach { it.coolDown(cell.environmentData.ambientTemperature, TICK_DURATION) }
         produce(cell.takeEnergy())
 
         val lowestFill = tanks.minOf { it.amount / it.capacity }
@@ -153,8 +159,9 @@ abstract class AirMachineBlockEntity(
         }
 
         options.products.forEachIndexed { index, product ->
-            tanks[index].fillFractional(
+            tanks[index].fillThermal(
                 FractionalFluidStack(product.fluid, product.amount * !energy / AirMachineOptions.JOULES_PER_KILOJOULE),
+                OptionalDouble.wrap(!product.temperature),
                 IFluidHandler.FluidAction.EXECUTE
             )
         }
@@ -188,6 +195,7 @@ abstract class AirMachineBlockEntity(
     companion object {
         private const val TANKS = "tanks"
         private const val RESUMING_FILL = 0.9
+        private const val TICK_DURATION = 1.0 / 20.0
     }
 }
 
