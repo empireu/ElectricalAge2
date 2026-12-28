@@ -43,6 +43,8 @@ object Eln2ConventionTags {
     val PLATE_COPPER = forgeTag("plates/copper")
     val PLATE_BRONZE = forgeTag("plates/bronze")
     val PLATE_STEEL = forgeTag("plates/steel")
+    val PLATE_BORON_CARBIDE = forgeTag("plates/boron_carbide")
+    val PLATE_SILICON_CARBIDE = forgeTag("plates/silicon_carbide")
 
     //#endregion
 

@@ -216,7 +216,7 @@
         {
           "type": "bullets",
           "items": [
-            "Use the target with an iron or steel plate to add {target.plate} of armor, up to {target.maximum_plates} plates.",
+            "Use the target with a plate of iron, steel or [ceramics](ceramics) to add {target.plate} of armor, up to {target.maximum_plates} plates.",
             "Use it with an empty hand to take a plate back, or sneak to take all of them. This also clears the marks."
           ]
         },

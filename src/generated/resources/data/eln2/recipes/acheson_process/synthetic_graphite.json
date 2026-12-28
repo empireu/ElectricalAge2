@@ -1,0 +1,17 @@
+{
+  "type": "eln2:acheson_process",
+  "duration": 130.0,
+  "inputCount": 16,
+  "inputFluids": [],
+  "inputItem": {
+    "item": "eln2:carbon_putty"
+  },
+  "maxTemperature": 3100.0,
+  "minTemperature": 2900.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 16,
+    "item": "eln2:synthetic_graphite"
+  },
+  "releasedHeat": -6000000.0
+}

@@ -1,0 +1,22 @@
+{
+  "type": "eln2:reacting",
+  "duration": 10.0,
+  "inputCount": 2,
+  "inputFluids": [
+    {
+      "amount": 50,
+      "fluid": "eln2:dilute_sulfuric_acid"
+    }
+  ],
+  "inputItem": {
+    "item": "eln2:borax_dust"
+  },
+  "maxTemperature": 380.0,
+  "minTemperature": 330.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 4,
+    "item": "eln2:boric_acid"
+  },
+  "releasedHeat": 1000.0
+}

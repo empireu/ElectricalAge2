@@ -129,9 +129,37 @@ def catalytic_reactor():
     return np.tanh(hum + 0.34 * compressor + 0.2 * gas), 0.05
 
 
+def acheson_furnace():
+    random = np.random.default_rng(1893)
+    hum = 0.42 * tone(50.0) + 0.34 * tone(100.0, 0.7) + 0.15 * tone(150.0, 1.9) + 0.07 * tone(300.0, 0.3)
+    swell = 1.0 + 0.1 * tone(0.67) + 0.06 * tone(1.33, 1.4)
+    flames = looped_noise(random, 110, 780, -0.5) * (1.0 + 0.2 * tone(3.0, 0.5) + 0.14 * tone(4.67, 2.0))
+    signal = hum * swell + 0.42 * flames
+
+    # The heap settles and cracks:
+    for _ in range(26):
+        pitch = random.uniform(700, 2400)
+        length = random.uniform(0.01, 0.03)
+        time = np.arange(int(length * RATE)) / RATE
+        grain = random.normal(0, 1, len(time)) * np.sin(2 * np.pi * pitch * time) * np.exp(-time / (0.25 * length))
+        add_wrapped(signal, int(random.integers(COUNT)), grain * random.uniform(0.15, 0.5))
+
+    return np.tanh(signal), 0.07
+
+
+def hot_press():
+    random = np.random.default_rng(1951)
+    inverter = 0.05 * tone(3000.0) + 0.03 * tone(3003.0, 0.6) + 0.02 * tone(6000.0, 1.0)
+    hum = 0.3 * tone(100.0) + 0.14 * tone(200.0, 0.8)
+    pump = looped_noise(random, 90, 420, -0.4) * (1.0 + 0.45 * tone(24.0))
+    oil = looped_noise(random, 900, 3200, -0.8) * (1.0 + 0.3 * tone(0.67, 1.2))
+    return np.tanh(inverter + hum + 0.4 * pump + 0.08 * oil), 0.05
+
+
 def main():
     builds = (
-        birkeland_eyde_furnace, air_separator, absorption_column, hydrogen_chloride_oven, rotary_kiln, catalytic_reactor
+        birkeland_eyde_furnace, air_separator, absorption_column, hydrogen_chloride_oven, rotary_kiln,
+        catalytic_reactor, acheson_furnace, hot_press
     )
 
     for build in builds:

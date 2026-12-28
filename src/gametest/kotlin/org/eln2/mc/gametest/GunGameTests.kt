@@ -607,6 +607,36 @@ object GunGameTests {
 
     @GameTest(template = ARENA)
     @JvmStatic
+    fun ceramicPlateCracksAndShatters(helper: GameTestHelper) {
+        val shooter = helper.placeShooter(COILGUN, 12000.0)
+        val target = helper.placeTarget(8, Eln2Ingredients.BORON_CARBIDE_PLATE.get(), 2)
+        val resistances = ArrayList<Double>()
+        val sequence = helper.startSequence()
+
+        repeat(4) {
+            sequence
+                .thenExecute { GunProjectiles.launch(shooter, COILGUN, NORTH) }
+                .thenIdle(8)
+                .thenExecute { resistances.add(!target.lastStrike!!.resistance) }
+        }
+
+        sequence
+            .thenExecute {
+                checkClose(18.0e-3, resistances[0], 1e-4, "Resistance of two new plates")
+
+                resistances.zipWithNext().forEach { (before, after) ->
+                    checkClose(0.65, after / before, 0.01, "Strength that is left after a hit")
+                }
+
+                checkThat(target.plates.count == 1 && target.marks.isEmpty()) {
+                    "${target.plates} with ${target.marks.size} marks are left"
+                }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
     fun testTargetSurvivesSabots(helper: GameTestHelper) {
         val shooter = helper.placeShooter(RAILGUN, 200000.0)
         val thin = helper.placeTarget(9, Eln2Ingredients.STEEL_PLATE.get(), 4)

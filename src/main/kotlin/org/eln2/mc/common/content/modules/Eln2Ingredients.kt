@@ -444,6 +444,21 @@ object Eln2Ingredients : ContentModule() {
     val PTFE_BILLET = itemDefault("ptfe_billet")
     val PTFE_SHEET = itemDefault("ptfe_sheet")
 
+    val BORIC_ACID = DUSTS.build("boric_acid", MyColor(236, 240, 238))
+    val BORON_OXIDE = DUSTS.build("boron_oxide", MyColor(208, 224, 230))
+    val BORON_CARBIDE = DUSTS.build("boron_carbide", MyColor(66, 68, 76))
+
+    val BORON_CARBIDE_PLATE = itemDefault("boron_carbide_plate")
+        .withItemTagDatagen(Eln2ConventionTags.PLATE_BORON_CARBIDE)
+
+    val SILICON_CARBIDE = itemDefault("silicon_carbide")
+
+    val SILICON_CARBIDE_PLATE = itemDefault("silicon_carbide_plate")
+        .withItemTagDatagen(Eln2ConventionTags.PLATE_SILICON_CARBIDE)
+
+    val SYNTHETIC_GRAPHITE = itemDefault("synthetic_graphite")
+    val GRAPHITE_MOLD = itemDefault("graphite_mold")
+
     val GYPSUM = itemDefault("gypsum")
 
     val PHOSPHORUS_DUST = DUSTS.build("phosphorus_dust", MyColor(186, 74, 58))
@@ -582,7 +597,8 @@ object Eln2Ingredients : ContentModule() {
             CALCIUM_CARBIDE, SULFUR_DUST.item, POTASSIUM_NITRATE_DUST.item, SODIUM_CARBONATE_DUST.item,
             SCHEELITE_DUST.item, SCHEELITE_FUSION_MIX.item, SODIUM_TUNGSTENATE_MELT.item, TUNGSTIC_ACID.item,
             TUNGSTEN_TRIOXIDE_DUST.item, VANADIUM_PENTOXIDE.item, FLUORITE_DUST.item, CHROMITE_DUST.item,
-            SODIUM_CHROMATE.item, CHROMIUM_OXIDE.item, PTFE_POWDER.item
+            SODIUM_CHROMATE.item, CHROMIUM_OXIDE.item, PTFE_POWDER.item,
+            BORIC_ACID.item, BORON_OXIDE.item, BORON_CARBIDE.item
         )
     }
 }

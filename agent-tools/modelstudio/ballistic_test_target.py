@@ -64,10 +64,25 @@ def plates(texture, material):
     return model
 
 
+def tiles(color):
+    """Square ceramic tiles with thin joints."""
+
+    def paint(surface):
+        colors = m.metal(color, grime=0.08, edges=False, settle=0.0)(surface)
+
+        if surface.face in ("north", "south"):
+            x, y = surface.position[..., 0] - 1.5, surface.position[..., 1] - 2.0
+            colors[(x % 4.33 < 0.5) | (y % 4.5 < 0.5)] *= 0.62
+
+        return colors
+
+    return paint
+
+
 def draw_marks():
-    """Draws a hole, a scrape and a dent beside each other."""
+    """Draws a hole, a scrape, a dent and cracks beside each other."""
     size = 16
-    image = Image.new("RGBA", (3 * size, size))
+    image = Image.new("RGBA", (4 * size, size))
     random = np.random.default_rng(7)
 
     for kind in range(3):
@@ -89,6 +104,17 @@ def draw_marks():
 
                 image.putpixel((kind * size + x, y), (*color, 255))
 
+    for angle in np.arange(7) * 2 * np.pi / 7 + 0.3:
+        x, y = 7.5, 7.5
+
+        for step in range(int(random.uniform(9, 14))):
+            angle += random.uniform(-0.45, 0.45)
+            x, y = x + 0.6 * np.cos(angle), y + 0.6 * np.sin(angle)
+
+            if 0 <= round(x) < size and 0 <= round(y) < size:
+                shade = 16 if step < 7 else 40
+                image.putpixel((3 * size + round(x), round(y)), (shade, shade, shade + 4, 255))
+
     image.save(ASSETS / "eln2/textures/block/gun/strike_marks.png")
 
 
@@ -97,10 +123,14 @@ def main():
     model = frame(texture)
     steel = plates(texture, m.metal((128, 132, 138), grime=0.1))
     iron = plates(texture, m.metal((178, 172, 164), grime=0.14))
-    texture.reserve(model, steel, iron)
+    boron_carbide = plates(texture, tiles((76, 78, 86)))
+    silicon_carbide = plates(texture, tiles((92, 104, 100)))
+    texture.reserve(model, steel, iron, boron_carbide, silicon_carbide)
     print(model.save("gun/ballistic_test_target"))
     print(steel.save("gun/ballistic_test_target_steel"))
     print(iron.save("gun/ballistic_test_target_iron"))
+    print(boron_carbide.save("gun/ballistic_test_target_boron_carbide"))
+    print(silicon_carbide.save("gun/ballistic_test_target_silicon_carbide"))
     print(texture.save())
     facing_blockstate("ballistic_test_target", "gun/ballistic_test_target", faces_player=False)
     item_model("ballistic_test_target", "gun/ballistic_test_target")

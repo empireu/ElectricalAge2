@@ -479,6 +479,21 @@ object FlwModels {
     val CATALYTIC_REACTOR_GLASS = partialBlock("catalytic_reactor/glass")
     val CATALYTIC_REACTOR_TUBES = partialBlock("catalytic_reactor/tube_glow")
 
+    val ACHESON_FURNACE_BODY = partialBlock("acheson_furnace/body")
+    val ACHESON_FURNACE_CHARGE = partialBlock("acheson_furnace/charge")
+    val ACHESON_FURNACE_CHARGE_GLOW = partialBlock("acheson_furnace/charge_glow")
+    val ACHESON_FURNACE_CORE_GLOW = partialBlock("acheson_furnace/core_glow")
+    val ACHESON_FURNACE_GLASS = partialBlock("acheson_furnace/tube_glass")
+    val ACHESON_FURNACE_TUBE_GLOW = partialBlock("acheson_furnace/tube_glow")
+    val ACHESON_FURNACE_FLAME = partialBlock("acheson_furnace/flame")
+
+    val HOT_PRESS_BODY = partialBlock("hot_press/body")
+    val HOT_PRESS_RAM = partialBlock("hot_press/ram")
+    val HOT_PRESS_MOLD = partialBlock("hot_press/mold")
+    val HOT_PRESS_MOLD_GLOW = partialBlock("hot_press/mold_glow")
+    val HOT_PRESS_GLASS = partialBlock("hot_press/tube_glass")
+    val HOT_PRESS_TUBE_GLOW = partialBlock("hot_press/tube_glow")
+
     val ROTARY_KILN_BODY = partialBlock("rotary_kiln/body")
     val ROTARY_KILN_DRUM = partialBlock("rotary_kiln/drum")
     val ROTARY_KILN_MOUTH = partialBlock("rotary_kiln/mouth")
@@ -568,6 +583,8 @@ object FlwModels {
     val LASER_SIGHT = partialBlock("gun/laser_sight")
     val BALLISTIC_TEST_TARGET_STEEL = partialBlock("gun/ballistic_test_target_steel")
     val BALLISTIC_TEST_TARGET_IRON = partialBlock("gun/ballistic_test_target_iron")
+    val BALLISTIC_TEST_TARGET_BORON_CARBIDE = partialBlock("gun/ballistic_test_target_boron_carbide")
+    val BALLISTIC_TEST_TARGET_SILICON_CARBIDE = partialBlock("gun/ballistic_test_target_silicon_carbide")
 
     fun partialBlock(path: String): PartialModel = PartialModel.of(resource("block/$path"))
     fun polarBlock(path: String): PolarModel = PolarModel(resource("block/$path"))

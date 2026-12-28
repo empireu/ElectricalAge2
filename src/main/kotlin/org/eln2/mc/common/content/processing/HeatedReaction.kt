@@ -137,7 +137,7 @@ interface HeatedMachine {
 }
 
 /**
- * Holds its hot zone at the [target] temperature, as long as the grid supplies enough power.
+ * Holds its hot zone at the temperature of the [reaction], as long as the grid supplies enough power.
  * */
 class ElectricHeaterCell(
     ci: CellCreateInfo,
@@ -146,16 +146,30 @@ class ElectricHeaterCell(
     val options: ElectricHeaterOptions
 ) : RemoteControlledLoadCell(ci, electricalMap, signalMap, options.load) {
     @CrossThreadAccess @Volatile
-    var target = STANDARD_TEMPERATURE
+    var reaction: ReactionConditions? = null
 
     @CrossThreadAccess @Volatile
     var temperature = STANDARD_TEMPERATURE
 
+    private val absorbedPower: Double
+        get() {
+            val reaction = this.reaction
+                ?: return 0.0
+
+            return !reaction.absorbedPower * reaction.speed(temperature)
+        }
+
     override val demandedPower: Double
-        get() = options.demandedPower(target, temperature).coerceAtMost(!loadOptions.ratedPower * powerCommand)
+        get() {
+            val target = reaction?.middleTemperature
+                ?: STANDARD_TEMPERATURE
+
+            return (options.demandedPower(target, temperature) + absorbedPower)
+                .coerceAtMost(!loadOptions.ratedPower * powerCommand)
+        }
 
     override fun consume(energy: Double, dt: Double) {
-        val loss = !options.holdingPower(temperature) * dt
+        val loss = (!options.holdingPower(temperature) + absorbedPower) * dt
         val change = (energy - loss) / !options.heatCapacity
 
         if (change.approxEq(0.0)) {
@@ -268,17 +282,17 @@ abstract class HeatedReactionBlockEntity(
         val recipe = this.recipe
         val isReady = recipe != null && process.hasSpace
 
-        cell.target = if (isReady) {
-            recipe!!.conditions.middleTemperature
+        cell.reaction = if (isReady) {
+            recipe!!.conditions
         }
         else {
-            STANDARD_TEMPERATURE
+            null
         }
 
         status = evaluateStatus(recipe, isReady)
 
         if (status == HeatedReactionStatus.Reacting) {
-            process.react(dt)
+            process.react(dt * recipe!!.conditions.speed(cell.temperature))
         }
         else if (progress > 0.0) {
             onInterrupted()

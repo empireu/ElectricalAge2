@@ -214,6 +214,8 @@ class BallisticTestTargetBlockEntity(pos: BlockPos, state: BlockState) :
 
     val material get() = options.materialOf(plates) ?: ArmorMaterial.Paper
 
+    private val strength get() = material.strengthAfter(mutableMarks.size)
+
     private val thickness get() = if (plates.isEmpty) {
         PAPER_THICKNESS
     }
@@ -270,7 +272,7 @@ class BallisticTestTargetBlockEntity(pos: BlockPos, state: BlockState) :
             return null
         }
 
-        val plate = ArmorPlate(material, thickness, Vec3.atLowerCornerOf(hit.direction.normal))
+        val plate = ArmorPlate(material, thickness, Vec3.atLowerCornerOf(hit.direction.normal), strength)
 
         return SurfaceHit(hit.location, plate) { strike ->
             record(hit, strike)
@@ -298,12 +300,26 @@ class BallisticTestTargetBlockEntity(pos: BlockPos, state: BlockState) :
             mutableMarks.removeFirst()
         }
 
+        if (strength < SHATTERED_STRENGTH) {
+            shatterPlate()
+        }
+
         synchronize()
+    }
+
+    private fun shatterPlate() {
+        plates.shrink(1)
+        mutableMarks.clear()
+        level!!.playSound(null, blockPos, SoundEvents.DEEPSLATE_BREAK, SoundSource.BLOCKS, 1.0f, 1.3f)
     }
 
     override fun submitDisplay(builder: ComponentDisplayList) {
         if (!plates.isEmpty) {
             builder.translateRow("target_plates", "${plates.count} x ${plates.hoverName.string}")
+        }
+
+        if (material.isBrittle) {
+            builder.translateRow("target_strength", "%.0f %%".format(strength * 100.0))
         }
 
         val strike = lastStrike
@@ -354,6 +370,7 @@ class BallisticTestTargetBlockEntity(pos: BlockPos, state: BlockState) :
         private const val MARKS = "marks"
         private const val LAST_STRIKE = "lastStrike"
         private const val FOOT_HEIGHT = 1.5 / 16.0
+        private const val SHATTERED_STRENGTH = 0.2
         private val PAPER_THICKNESS = Quantity(0.2, MILLI * METER)
     }
 }

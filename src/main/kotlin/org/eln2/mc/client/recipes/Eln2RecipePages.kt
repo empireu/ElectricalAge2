@@ -77,10 +77,19 @@ object Eln2RecipePages {
                 ReactingPage(listOf(Eln2Processing.STIRRED_REACTOR_BLOCK.item.get()))
             ) { it.getAllRecipesFor(Eln2Processing.REACTING_RECIPE) },
             Entry(
-                GasTreatingPage(listOf(Eln2Processing.CONTROLLED_ATMOSPHERE_FURNACE_BLOCK.item.get()))
+                HeatedReactionPage(
+                    "gas_treating",
+                    Eln2Processing.CONTROLLED_ATMOSPHERE_FURNACE_BLOCK.item.get(),
+                    Eln2Processing.CONTROLLED_ATMOSPHERE_FURNACE_OPTIONS,
+                    rows = 2
+                )
             ) { it.getAllRecipesFor(Eln2Processing.GAS_TREATING_RECIPE) },
             Entry(
-                CrystalPullingPage(listOf(Eln2Processing.CRYSTAL_PULLER_BLOCK_ITEM.get()))
+                HeatedReactionPage(
+                    "crystal_pulling",
+                    Eln2Processing.CRYSTAL_PULLER_BLOCK_ITEM.get(),
+                    Eln2Processing.CRYSTAL_PULLER_OPTIONS
+                )
             ) { it.getAllRecipesFor(Eln2Processing.CRYSTAL_PULLING_RECIPE) },
             Entry(
                 CrackingPage(listOf(Eln2Processing.STEAM_CRACKER_BLOCK_ITEM.get()))
@@ -142,8 +151,31 @@ object Eln2RecipePages {
                 CalciningPage(listOf(Eln2Chemistry.ROTARY_KILN_BLOCK_ITEM.get()))
             ) { it.getAllRecipesFor(Eln2Chemistry.CALCINING_RECIPE) },
             Entry(
-                CatalysisPage(listOf(Eln2Chemistry.CATALYTIC_REACTOR_BLOCK_ITEM.get()))
+                HeatedReactionPage(
+                    "catalysis",
+                    Eln2Chemistry.CATALYTIC_REACTOR_BLOCK_ITEM.get(),
+                    Eln2Chemistry.CATALYTIC_REACTOR_OPTIONS,
+                    rows = 2
+                )
             ) { it.getAllRecipesFor(Eln2Chemistry.CATALYSIS_RECIPE) },
+            Entry(
+                HeatedReactionPage(
+                    "acheson_process",
+                    Eln2Chemistry.ACHESON_FURNACE_BLOCK_ITEM.get(),
+                    Eln2Chemistry.ACHESON_FURNACE_OPTIONS,
+                    rows = 2,
+                    hasCatalysts = false,
+                    factRows = 3
+                )
+            ) { it.getAllRecipesFor(Eln2Chemistry.ACHESON_PROCESS_RECIPE) },
+            Entry(
+                HeatedReactionPage(
+                    "hot_pressing",
+                    Eln2Chemistry.HOT_PRESS_BLOCK_ITEM.get(),
+                    Eln2Chemistry.HOT_PRESS_OPTIONS,
+                    factRows = 3
+                )
+            ) { it.getAllRecipesFor(Eln2Chemistry.HOT_PRESSING_RECIPE) },
             Entry(
                 LeadChamberPage(listOf(Eln2Processing.LEAD_CHAMBER_BLOCK.item.get()))
             ) { listOf(LeadChamberProcess) },

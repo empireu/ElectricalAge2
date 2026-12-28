@@ -298,6 +298,22 @@
             }
         ]
     },
+    "acheson_furnace": {
+        "sounds": [
+            {
+                "name": "eln2:acheson_furnace/acheson_furnace",
+                "stream": false
+            }
+        ]
+    },
+    "hot_press": {
+        "sounds": [
+            {
+                "name": "eln2:hot_press/hot_press",
+                "stream": false
+            }
+        ]
+    },
     "catalytic_reactor": {
         "sounds": [
             {

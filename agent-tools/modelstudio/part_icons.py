@@ -379,6 +379,102 @@ def ptfe_sheet():
     ], k="596069", D="a9b4bd", M="cbd4da", L="e6ecef", H="ffffff")
 
 
+CERAMIC_PLATE = [
+    "................",
+    "...kkkkkkkkkk...",
+    "..kHHHHHHHHHMk..",
+    ".kHLLLLjLLLLMDk.",
+    ".kHLLLLjLLLLMDk.",
+    ".kHLLLLjLLLLMDk.",
+    ".kHLLLMjLLLMMDk.",
+    ".kjjjjjjjjjjjDk.",
+    ".kHLLLLjLLLLMDk.",
+    ".kHLLLLjLLLLMDk.",
+    ".kHLLLLjLLLMMDk.",
+    ".kHLLLMjLLMMMDk.",
+    "..kMMMMjMMMMDk..",
+    "...kDDDjDDDDk...",
+    "....kkkkkkkk....",
+    "................",
+]
+
+
+@part_icon("boron_carbide_plate")
+def boron_carbide_plate():
+    return pixels(CERAMIC_PLATE, k="16171c", j="23252c", D="2d3038", M="3f434e", L="535866", H="7b8294")
+
+
+@part_icon("silicon_carbide_plate")
+def silicon_carbide_plate():
+    return pixels(CERAMIC_PLATE, k="161c1a", j="25302c", D="31403a", M="455950", L="5b7268", H="87a396")
+
+
+@part_icon("silicon_carbide")
+def silicon_carbide():
+    return pixels([
+        "................",
+        ".......kk.......",
+        "......kGCk......",
+        ".....kGCCBk.....",
+        "..kk.kGCBBk.kk..",
+        ".kPVkkGCBBkkYGk.",
+        ".kPVVkCCBNkYGGk.",
+        "kPVVNkCBBNkYGCNk",
+        "kPVNNkCBNkYGCCNk",
+        "kVVNkkBBNkYGCNNk",
+        "kVNNkPPkNkGCCNk.",
+        ".kNkPPVVkkGCNNk.",
+        ".kkPPVVVNkCNNk..",
+        "..kPVVNNNkkkk...",
+        "...kkkkkk.......",
+        "................",
+    ], k="14141e", N="262a48", B="2f5a9e", C="2f9ab0", G="58c9a2", Y="b9d96c", P="c078d8", V="6a48b4")
+
+
+@part_icon("synthetic_graphite")
+def synthetic_graphite():
+    return pixels([
+        "................",
+        "................",
+        "........kkkk....",
+        "......kkHHLLkk..",
+        "....kkHHLLLLLMk.",
+        "..kkHHLLLLLMMMk.",
+        ".kHHLLLSLLMMMDk.",
+        ".kLLLLLLMMMkkDk.",
+        ".kMLLSLMMkkDDDk.",
+        ".kMMLLMkkDDDDDk.",
+        ".kMMMMkMDDDDDk..",
+        ".kDMMMkDDDDkk...",
+        "..kDDMkDDkk.....",
+        "...kkDkkk.......",
+        ".....kk.........",
+        "................",
+    ], k="121215", D="2a2b30", M="3a3c42", L="4e5058", H="6c6f79", S="8b8f9b")
+
+
+@part_icon("graphite_mold")
+def graphite_mold():
+    return pixels([
+        "................",
+        ".....kkkkkk.....",
+        "...kkHHHHLLkk...",
+        "..kHHkkkkkkLLk..",
+        ".kHLkddddddkLMk.",
+        ".kHLkddddddkLMk.",
+        ".kHHLkkkkkkLMMk.",
+        ".kHLLLLLLLMMMDk.",
+        ".kHLLLLLLLMMMDk.",
+        ".kHLLLLLLMMMDDk.",
+        ".kHLLLLLLMMMDDk.",
+        ".kLLLLLLMMMMDDk.",
+        "..kLLLLMMMMDDk..",
+        "...kkMMMMDDkk...",
+        ".....kkkkkk.....",
+        "................",
+    ], k="121215", d="1a1a1f", D="2a2b30", M="3a3c42", L="4e5058", H="6c6f79")
+
+
 @part_icon("ptfe_separator")
 def ptfe_separator():
     return pixels([

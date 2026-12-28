@@ -537,6 +537,8 @@ object HandbookRepository : ResourceManagerReloadListener {
         "gas_burning" to "hydrogen_chloride_oven",
         "calcining" to "rotary_kiln",
         "catalysis" to "catalytic_reactor",
+        "acheson_process" to "acheson_furnace",
+        "hot_pressing" to "hot_press",
         "pumping" to "oil_and_gas_prospecting",
         "gas_extraction" to "oil_and_gas_prospecting",
         "steam_boiling" to "pressure_boiler",

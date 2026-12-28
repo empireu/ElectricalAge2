@@ -812,6 +812,213 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ceramics",
+      "title": "Hard Ceramics",
+      "summary": "Silicon carbide, boron carbide and graphite need extreme heat, and a lot of power.",
+      "icon": "silicon_carbide",
+      "items": [
+        "acheson_furnace",
+        "hot_press",
+        "silicon_carbide",
+        "silicon_carbide_plate",
+        "boric_acid",
+        "boron_oxide",
+        "boron_carbide",
+        "boron_carbide_plate",
+        "synthetic_graphite",
+        "graphite_mold"
+      ],
+      "keywords": [
+        "acheson",
+        "carborundum",
+        "silicon",
+        "carbide",
+        "boron",
+        "graphite",
+        "ceramic",
+        "hot",
+        "press",
+        "mold",
+        "armor",
+        "plate",
+        "coke",
+        "sand",
+        "borax",
+        "boric"
+      ],
+      "blocks": [
+        {
+          "type": "subheading",
+          "text": "Acheson furnace"
+        },
+        {
+          "type": "model",
+          "id": "acheson_furnace",
+          "caption": "The current flows through a graphite core. Burning carbon monoxide escapes from the heap."
+        },
+        {
+          "type": "ports",
+          "machine": "acheson_furnace",
+          "ports": [
+            {
+              "sides": [
+                "left"
+              ],
+              "kind": "power",
+              "text": "Plus, at the cabinet"
+            },
+            {
+              "sides": [
+                "right"
+              ],
+              "kind": "power",
+              "text": "Minus, at the cabinet"
+            },
+            {
+              "sides": [
+                "front"
+              ],
+              "kind": "signal",
+              "text": "Limits the power"
+            },
+            {
+              "sides": [
+                "any"
+              ],
+              "kind": "items",
+              "text": "Anywhere at the furnace"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Its reactions take up heat all the time. The more power is left after the losses, the faster they run."
+        },
+        {
+          "type": "table",
+          "title": "Ratings",
+          "rows": [
+            [
+              "Power",
+              "{acheson_furnace.power}",
+              "At 400 V"
+            ],
+            [
+              "Power on a weaker grid",
+              "{acheson_furnace.power_at_240}",
+              "At 240 V"
+            ],
+            [
+              "Highest voltage",
+              "{acheson_furnace.max_voltage}"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "title": "Raise the voltage",
+          "text": "At 240 V, silicon carbide takes far longer, and graphite never gets hot enough. Raise the voltage of your [Alternator](motors_and_alternator) to about 400 V."
+        },
+        {
+          "type": "chain",
+          "item": "silicon_carbide"
+        },
+        {
+          "type": "subheading",
+          "text": "Hot press"
+        },
+        {
+          "type": "model",
+          "id": "hot_press",
+          "caption": "The copper coil heats the graphite mold without touching it, while the ram presses down."
+        },
+        {
+          "type": "ports",
+          "machine": "hot_press",
+          "ports": [
+            {
+              "sides": [
+                "left"
+              ],
+              "kind": "power",
+              "text": "Plus"
+            },
+            {
+              "sides": [
+                "right"
+              ],
+              "kind": "power",
+              "text": "Minus"
+            },
+            {
+              "sides": [
+                "front"
+              ],
+              "kind": "signal",
+              "text": "Limits the power"
+            },
+            {
+              "sides": [
+                "any"
+              ],
+              "kind": "items",
+              "text": "Powder in, plates out"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Put a **graphite mold** in the lower slot. It isn't used up. Drill one from synthetic graphite in a [Lathe](lathe) with a drill bit."
+        },
+        {
+          "type": "table",
+          "title": "Ratings",
+          "rows": [
+            [
+              "Power",
+              "{hot_press.power}",
+              "At 240 V"
+            ],
+            [
+              "Highest voltage",
+              "{hot_press.max_voltage}"
+            ]
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Boron carbide armor"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Stir borax dust with dilute sulfuric acid in a [Stirred Reactor](stirred_reactor). This gives **boric acid**.",
+            "Heat the boric acid in a furnace. It becomes **boron oxide**.",
+            "Bake boron oxide with coke in the Acheson furnace. This gives **boron carbide**.",
+            "Press the powder into a plate in the hot press."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Ceramic plates stop more than steel plates of the same thickness, but every hit cracks them. After a few hits they shatter. Try them in a [Ballistic Test Target](guns_and_attachments)."
+        },
+        {
+          "type": "chain",
+          "item": "boron_carbide_plate"
+        },
+        {
+          "type": "related",
+          "pages": [
+            "arc_furnace",
+            "stirred_reactor",
+            "motors_and_alternator",
+            "lathe"
+          ]
+        }
+      ]
     }
   ]
 }

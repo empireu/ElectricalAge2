@@ -588,6 +588,37 @@ object Handbook3DScenes {
             )
         },
 
+        "acheson_furnace" to {
+            Handbook3DScene(
+                parts = listOf(
+                    partial({ FlwModels.ACHESON_FURNACE_BODY }),
+                    partial({ FlwModels.ACHESON_FURNACE_CHARGE }),
+                    partial({ FlwModels.ACHESON_FURNACE_CHARGE_GLOW }, r = 1.0f, g = 0.62f, b = 0.24f),
+                    partial({ FlwModels.ACHESON_FURNACE_TUBE_GLOW }, r = 0.74f, g = 0.47f, b = 1.0f),
+                    partial({ FlwModels.ACHESON_FURNACE_GLASS }, translucent = true)
+                ),
+                defaultYaw = -36.0f,
+                defaultPitch = 24.0f,
+                height = 158
+            )
+        },
+
+        "hot_press" to {
+            Handbook3DScene(
+                parts = listOf(
+                    partial({ FlwModels.HOT_PRESS_BODY }),
+                    partial({ FlwModels.HOT_PRESS_RAM }),
+                    partial({ FlwModels.HOT_PRESS_MOLD }),
+                    partial({ FlwModels.HOT_PRESS_MOLD_GLOW }, r = 1.0f, g = 0.72f, b = 0.34f),
+                    partial({ FlwModels.HOT_PRESS_TUBE_GLOW }, r = 0.74f, g = 0.47f, b = 1.0f),
+                    partial({ FlwModels.HOT_PRESS_GLASS }, translucent = true)
+                ),
+                defaultYaw = -24.0f,
+                defaultPitch = 16.0f,
+                height = 164
+            )
+        },
+
         "catalytic_reactor" to {
             Handbook3DScene(
                 parts = listOf(

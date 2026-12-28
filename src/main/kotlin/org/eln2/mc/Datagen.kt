@@ -31,6 +31,7 @@ import org.ageseries.libage.data.CELSIUS
 import org.ageseries.libage.data.JOULE
 import org.ageseries.libage.data.KELVIN
 import org.ageseries.libage.data.KILO
+import org.ageseries.libage.data.MEGA
 import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.data.SECOND
 import org.eln2.mc.common.blocks.BlockRegistry
@@ -2608,6 +2609,12 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withOutput(ItemStack(Eln2Ingredients.SILICON_WAFER.get(), 4))
             .save(pWriter, resource("reacting/silicon_wafer"))
 
+        reacting(330.0, 380.0, 1.0, 10.0)
+            .withInput(FluidStack(Eln2ForgeFluids.DILUTE_SULFURIC_ACID.get(), 50))
+            .withInput(Ingredient.of(Eln2Ingredients.BORAX_DUST.get()), 2)
+            .withOutput(ItemStack(Eln2Ingredients.BORIC_ACID.get(), 4))
+            .save(pWriter, resource("reacting/boric_acid"))
+
         reacting(280.0, 330.0, 0.0, 10.0)
             .withInput(FluidStack(Eln2ForgeFluids.HYDROFLUORIC_ACID.get(), 5))
             .withInput(Ingredient.of(Eln2Ingredients.PATTERNED_WAFER.get()), 4)
@@ -2708,6 +2715,62 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withOutput(FluidStack(Eln2ForgeFluids.HYDROGEN_FLUORIDE.get(), 4000))
             .withOutput(ItemStack(Eln2Ingredients.GYPSUM.get(), 2))
             .save(pWriter, resource("calcining/hydrogen_fluoride"))
+
+        fun absorbingHeat(minTemperature: Double, maxTemperature: Double, energy: Double, duration: Double) =
+            ReactionConditions(
+                Quantity(minTemperature, KELVIN),
+                Quantity(maxTemperature, KELVIN),
+                Quantity(-energy, MEGA * JOULE),
+                Quantity(duration, SECOND)
+            )
+
+        fun achesonProcess(minTemperature: Double, maxTemperature: Double, energy: Double, duration: Double) =
+            ReactingRecipe.Builder(Eln2Chemistry.ACHESON_PROCESS_RECIPE)
+                .withConditions(absorbingHeat(minTemperature, maxTemperature, energy, duration))
+                .unlockedBy("has_acheson_furnace", has(Eln2Chemistry.ACHESON_FURNACE_BLOCK_ITEM.get()))
+
+        achesonProcess(2200.0, 2500.0, 11.0, 200.0)
+            .withInput(Ingredient.of(Items.SAND, Items.QUARTZ), 16)
+            .withAdditive(Ingredient.of(Eln2Ingredients.COKE.get()), 12)
+            .withOutput(ItemStack(Eln2Ingredients.SILICON_CARBIDE.get(), 16))
+            .save(pWriter, resource("acheson_process/silicon_carbide"))
+
+        achesonProcess(2450.0, 2700.0, 7.5, 150.0)
+            .withInput(Ingredient.of(Eln2Ingredients.BORON_OXIDE.get()), 8)
+            .withAdditive(Ingredient.of(Eln2Ingredients.COKE.get()), 7)
+            .withOutput(ItemStack(Eln2Ingredients.BORON_CARBIDE.get(), 4))
+            .save(pWriter, resource("acheson_process/boron_carbide"))
+
+        achesonProcess(2900.0, 3100.0, 6.0, 130.0)
+            .withInput(Ingredient.of(Eln2Ingredients.CARBON_PUTTY.get()), 16)
+            .withOutput(ItemStack(Eln2Ingredients.SYNTHETIC_GRAPHITE.get(), 16))
+            .save(pWriter, resource("acheson_process/synthetic_graphite"))
+
+        fun hotPressing(powder: Item, count: Int, plate: Item, minTemperature: Double, maxTemperature: Double) =
+            ReactingRecipe.Builder(Eln2Chemistry.HOT_PRESSING_RECIPE)
+                .withConditions(absorbingHeat(minTemperature, maxTemperature, 1.0, 60.0))
+                .withInput(Ingredient.of(powder), count)
+                .withCatalyst(Ingredient.of(Eln2Ingredients.GRAPHITE_MOLD.get()))
+                .withOutput(ItemStack(plate))
+                .unlockedBy("has_hot_press", has(Eln2Chemistry.HOT_PRESS_BLOCK_ITEM.get()))
+                .save(pWriter, resource("hot_pressing/${plate.itemID.path}"))
+
+        hotPressing(Eln2Ingredients.BORON_CARBIDE.get(), 2, Eln2Ingredients.BORON_CARBIDE_PLATE.get(), 2250.0, 2450.0)
+
+        hotPressing(
+            Eln2Ingredients.SILICON_CARBIDE.get(), 4, Eln2Ingredients.SILICON_CARBIDE_PLATE.get(), 2100.0, 2300.0
+        )
+
+        SimpleCookingRecipeBuilder.smelting(
+            Ingredient.of(Eln2Ingredients.BORIC_ACID.get()),
+            RecipeCategory.MISC,
+            Eln2Ingredients.BORON_OXIDE.get(),
+            0.1f,
+            200
+        ).apply {
+            unlockedBy("has_boric_acid", has(Eln2Ingredients.BORIC_ACID.get()))
+            save(pWriter, resource("smelting/boron_oxide"))
+        }
 
         fun catalysis(minTemperature: Double, maxTemperature: Double, duration: Double, catalyst: Item) =
             ReactingRecipe.Builder(Eln2Chemistry.CATALYSIS_RECIPE)
@@ -3023,6 +3086,29 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             Items.QUARTZ_BLOCK to 1
         )
 
+        welding(
+            Eln2Chemistry.ACHESON_FURNACE_BLOCK_ITEM.get(), 1, 60,
+            Eln2Ingredients.STEEL_FRAME.get() to 1,
+            Eln2Ingredients.TUBE_INVERTER.get() to 2,
+            Eln2Ingredients.CONTROL_UNIT.get() to 1,
+            Eln2Ingredients.COPPER_COIL.get() to 3,
+            Eln2Ingredients.COPPER_PLATE.get() to 8,
+            Eln2Processing.GRAPHITE_ELECTRODE.get() to 8,
+            Items.BRICKS to 24
+        )
+
+        welding(
+            Eln2Chemistry.HOT_PRESS_BLOCK_ITEM.get(), 1, 60,
+            Eln2Ingredients.STEEL_FRAME.get() to 1,
+            Eln2Ingredients.TUBE_INVERTER.get() to 1,
+            Eln2Ingredients.CONTROL_UNIT.get() to 1,
+            Eln2Ingredients.STEEL_SHAFT.get() to 4,
+            Eln2Ingredients.ENGINE_CYLINDER.get() to 2,
+            Eln2Kinetic.CENTRIFUGAL_PUMP_BLOCK.item.get() to 1,
+            Eln2Ingredients.COPPER_COIL.get() to 4,
+            steelPlate to 6
+        )
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Chemistry.ABSORPTION_COLUMN_BLOCK_ITEM.get())
             .pattern("TPT")
             .pattern("TBT")
@@ -3214,6 +3300,7 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
         turning(Eln2Ingredients.BRONZE_INGOT.get(), Eln2Ingredients.IMPELLER.get(), 1, 20.0)
         turning(Items.GLASS, Eln2Ingredients.LENS.get(), 2, 15.0)
         turning(Items.COPPER_INGOT, Eln2Ingredients.HEAT_SINK.get(), 1, 15.0)
+        turning(Eln2Ingredients.SYNTHETIC_GRAPHITE.get(), Eln2Processing.GRAPHITE_ELECTRODE.get(), 2, 15.0)
 
         AlloyingRecipe.Builder(Eln2Processing.CRUCIBLE_RECIPE)
             .withInput(Eln2WeightedItemIngredient(Ingredient.of(Eln2ConventionTags.INGOT_IRON)), 4)
@@ -3308,6 +3395,10 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
         sawing(
             Eln2Ingredients.STEEL_SHAFT.get(), Eln2Ingredients.GUN_BARREL.get(),
             Eln2Ingredients.DRILL_BIT.get(), 1, 40.0
+        )
+        sawing(
+            Eln2Ingredients.SYNTHETIC_GRAPHITE.get(), Eln2Ingredients.GRAPHITE_MOLD.get(),
+            Eln2Ingredients.DRILL_BIT.get(), 1, 20.0
         )
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.DIAMOND_SAW_BLADE.get())

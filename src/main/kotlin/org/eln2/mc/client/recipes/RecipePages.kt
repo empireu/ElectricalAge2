@@ -141,25 +141,17 @@ class FluidReactionPage(name: String, machines: List<ItemLike>) : RecipePage<Rea
     }
 }
 
-class GasTreatingPage(machines: List<ItemLike>) : RecipePage<ReactingRecipe>(
-    "gas_treating", ReactingRecipe::class.java, machines, rows = 2, hasCatalysts = true, factRows = 2
+class HeatedReactionPage(
+    name: String,
+    machine: ItemLike,
+    private val options: HeatedReactionOptions,
+    rows: Int = 1,
+    hasCatalysts: Boolean = true,
+    factRows: Int = 2
+) : RecipePage<ReactingRecipe>(
+    name, ReactingRecipe::class.java, listOf(machine), rows, hasCatalysts, factRows
 ) {
-    override fun describe(recipe: ReactingRecipe, page: PageContent) =
-        page.heatedReaction(recipe, Eln2Processing.CONTROLLED_ATMOSPHERE_FURNACE_OPTIONS)
-}
-
-class CrystalPullingPage(machines: List<ItemLike>) : RecipePage<ReactingRecipe>(
-    "crystal_pulling", ReactingRecipe::class.java, machines, hasCatalysts = true, factRows = 2
-) {
-    override fun describe(recipe: ReactingRecipe, page: PageContent) =
-        page.heatedReaction(recipe, Eln2Processing.CRYSTAL_PULLER_OPTIONS)
-}
-
-class CatalysisPage(machines: List<ItemLike>) : RecipePage<ReactingRecipe>(
-    "catalysis", ReactingRecipe::class.java, machines, rows = 2, hasCatalysts = true, factRows = 2
-) {
-    override fun describe(recipe: ReactingRecipe, page: PageContent) =
-        page.heatedReaction(recipe, Eln2Chemistry.CATALYTIC_REACTOR_OPTIONS)
+    override fun describe(recipe: ReactingRecipe, page: PageContent) = page.heatedReaction(recipe, options)
 }
 
 class CalciningPage(machines: List<ItemLike>) : RecipePage<ReactingRecipe>(
@@ -187,7 +179,14 @@ private fun PageContent.reactants(recipe: ReactingRecipe) {
         input(recipe.inputItem.items.map { it.copyWithCount(recipe.inputCount) })
     }
 
-    if (!recipe.catalyst.isEmpty) {
+    if (recipe.catalyst.isEmpty) {
+        return
+    }
+
+    if (recipe.catalystCount > 1) {
+        input(recipe.catalyst.items.map { it.copyWithCount(recipe.catalystCount) })
+    }
+    else {
         catalyst(recipe.catalyst, note(if (recipe.isCatalystUsedUp) "additive" else "not_consumed"))
     }
 }
@@ -200,6 +199,11 @@ private fun PageContent.heatedReaction(recipe: ReactingRecipe, options: HeatedRe
     output(recipe.outputItem)
     time(!conditions.duration)
     fact(FactIcon.Power, options.heater.holdingPower(conditions.middleTemperature).classify(), "holding_power")
+
+    if (!conditions.absorbedPower > 0.0) {
+        fact(FactIcon.Energy, (-conditions.releasedHeat).classify(), "absorbed_heat")
+    }
+
     fact(
         FactIcon.Temperature,
         formatTemperatures(!conditions.minTemperature, !conditions.maxTemperature),

@@ -6,6 +6,7 @@ import org.ageseries.libage.data.CELSIUS
 import org.ageseries.libage.data.JOULE
 import org.ageseries.libage.data.KELVIN
 import org.ageseries.libage.data.Mass
+import org.ageseries.libage.data.Potential
 import org.ageseries.libage.data.Power
 import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.data.ScaleClassifier
@@ -19,6 +20,7 @@ import org.eln2.mc.JOULES_PER_FE
 import org.eln2.mc.LOG
 import org.eln2.mc.client.guns.GunClient
 import org.eln2.mc.common.content.FlywheelOptions
+import org.eln2.mc.common.content.RemoteControlledLoadOptions
 import org.eln2.mc.common.content.modules.Eln2Batteries
 import org.eln2.mc.common.content.modules.Eln2Chemistry
 import org.eln2.mc.common.content.modules.Eln2HeatGenerators
@@ -284,6 +286,15 @@ object HandbookValues {
         "catalytic_reactor.max_voltage" to {
             short(Eln2Chemistry.CATALYTIC_REACTOR_OPTIONS.heater.load.breakdownPotential)
         },
+        "acheson_furnace.power" to { short(Eln2Chemistry.ACHESON_FURNACE_OPTIONS.heater.load.ratedPower) },
+        "acheson_furnace.power_at_240" to {
+            short(powerAt(Eln2Chemistry.ACHESON_FURNACE_OPTIONS.heater.load, Quantity(240.0, VOLT)))
+        },
+        "acheson_furnace.max_voltage" to {
+            short(Eln2Chemistry.ACHESON_FURNACE_OPTIONS.heater.load.breakdownPotential)
+        },
+        "hot_press.power" to { short(Eln2Chemistry.HOT_PRESS_OPTIONS.heater.load.ratedPower) },
+        "hot_press.max_voltage" to { short(Eln2Chemistry.HOT_PRESS_OPTIONS.heater.load.breakdownPotential) },
         "absorption_column.tank" to { volume(Eln2Chemistry.ABSORPTION_COLUMN_CAPACITY.roundToInt()) },
         "fertilizer.power" to { short(Eln2Processing.FERTILIZER_PLANT_OPTIONS.load.ratedPower) },
         "fertilizer.ammonia" to { volume(Eln2Processing.FERTILIZER_PLANT_OPTIONS.ammonia.roundToInt()) },
@@ -409,6 +420,11 @@ object HandbookValues {
     private fun flow(milliBucketsPerSecond: Double) = "${milliBucketsPerSecond.roundToInt()} mB/s"
 
     private fun gasRate(options: AirMachineOptions, product: Int) = flow(options.rate(options.products[product]))
+
+    private fun powerAt(load: RemoteControlledLoadOptions, potential: Quantity<Potential>) = minOf(
+        load.ratedPower,
+        Quantity(!potential * !potential / !load.minEquivalentResistance, WATT)
+    )
 
     private fun percent(fraction: Double) = "${(fraction * 100.0).roundToInt()}%"
 

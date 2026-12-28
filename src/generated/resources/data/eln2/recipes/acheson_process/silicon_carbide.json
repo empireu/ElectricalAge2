@@ -1,0 +1,27 @@
+{
+  "type": "eln2:acheson_process",
+  "catalyst": {
+    "item": "eln2:coke"
+  },
+  "catalystCount": 12,
+  "catalystUsedUp": true,
+  "duration": 200.0,
+  "inputCount": 16,
+  "inputFluids": [],
+  "inputItem": [
+    {
+      "item": "minecraft:sand"
+    },
+    {
+      "item": "minecraft:quartz"
+    }
+  ],
+  "maxTemperature": 2500.0,
+  "minTemperature": 2200.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 16,
+    "item": "eln2:silicon_carbide"
+  },
+  "releasedHeat": -1.1E7
+}

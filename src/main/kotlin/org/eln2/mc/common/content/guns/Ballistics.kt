@@ -12,6 +12,7 @@ import kotlin.math.acos
 import kotlin.math.ceil
 import kotlin.math.exp
 import kotlin.math.max
+import kotlin.math.pow
 
 data class BallisticOptions(
     val mass: Quantity<Mass>,
@@ -68,22 +69,42 @@ class BallisticFlight(
     }
 }
 
-enum class ArmorMaterial(val steelFactor: Double, val ricochetAngle: Double, val impactKind: ImpactKind) {
+/**
+ * @param steelFactor Thickness of steel that is as strong as this material with a thickness of 1.
+ * @param strengthPerHit The share of its strength that a plate keeps after a hit.
+ * */
+enum class ArmorMaterial(
+    val steelFactor: Double,
+    val ricochetAngle: Double,
+    val impactKind: ImpactKind,
+    val strengthPerHit: Double = 1.0
+) {
     Steel(1.0, 72.0, ImpactKind.Metal),
     Iron(0.6, 76.0, ImpactKind.Metal),
     SheetMetal(0.8, 80.0, ImpactKind.Metal),
     Glass(0.35, 82.0, ImpactKind.Glass),
     Rubber(0.1, 91.0, ImpactKind.Rubber),
-    Paper(0.05, 91.0, ImpactKind.Rubber)
+    Paper(0.05, 91.0, ImpactKind.Rubber),
+    BoronCarbide(1.8, 88.0, ImpactKind.Glass, 0.65),
+    SiliconCarbide(1.4, 88.0, ImpactKind.Glass, 0.75);
+
+    val isBrittle get() = strengthPerHit < 1.0
+
+    fun strengthAfter(hits: Int) = strengthPerHit.pow(hits)
 }
 
-class ArmorPlate(val material: ArmorMaterial, val thickness: Quantity<Distance>, val normal: Vec3) {
+class ArmorPlate(
+    val material: ArmorMaterial,
+    val thickness: Quantity<Distance>,
+    val normal: Vec3,
+    val strength: Double = 1.0
+) {
     fun obliquity(direction: Vec3) = Math.toDegrees(acos((-direction.normalize().dot(normal)).coerceIn(0.0, 1.0)))
 
     fun effectiveThickness(direction: Vec3): Quantity<Distance> {
         val cosine = max(-direction.normalize().dot(normal), MINIMUM_COSINE)
 
-        return Quantity(!thickness * material.steelFactor / cosine, METER)
+        return Quantity(!thickness * material.steelFactor * strength / cosine, METER)
     }
 
     fun deflects(direction: Vec3) = obliquity(direction) >= material.ricochetAngle

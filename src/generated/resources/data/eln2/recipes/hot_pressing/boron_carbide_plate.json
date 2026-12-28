@@ -1,0 +1,21 @@
+{
+  "type": "eln2:hot_pressing",
+  "catalyst": {
+    "item": "eln2:graphite_mold"
+  },
+  "catalystUsedUp": false,
+  "duration": 60.0,
+  "inputCount": 2,
+  "inputFluids": [],
+  "inputItem": {
+    "item": "eln2:boron_carbide"
+  },
+  "maxTemperature": 2450.0,
+  "minTemperature": 2250.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 1,
+    "item": "eln2:boron_carbide_plate"
+  },
+  "releasedHeat": -1000000.0
+}

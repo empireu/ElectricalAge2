@@ -5,6 +5,7 @@ import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer
 import net.minecraft.client.gui.screens.MenuScreens
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.Items
+import net.minecraft.world.phys.AABB
 import net.minecraftforge.client.event.EntityRenderersEvent
 import org.ageseries.libage.data.*
 import org.ageseries.libage.sim.ChemicalElement
@@ -346,7 +347,21 @@ object Eln2Chemistry : ContentModule() {
         BigBlockItem(CATALYTIC_REACTOR_DELEGATE_MAP.value, CATALYTIC_REACTOR_BLOCK.get())
     }
 
-    val CATALYTIC_REACTOR_MENU = menu("catalytic_reactor", ::CatalyticReactorMenu)
+    val CATALYTIC_REACTOR: HeatedReactionMachine by lazy {
+        HeatedReactionMachine(
+            "catalytic_reactor",
+            CATALYTIC_REACTOR_OPTIONS,
+            CATALYSIS_RECIPE,
+            CATALYTIC_REACTOR_BLOCK,
+            CATALYTIC_REACTOR_MENU,
+            maxTemperature = 1273.15,
+            driveColor = 0xFFFFC04A.toInt()
+        )
+    }
+
+    val CATALYTIC_REACTOR_MENU = menu("catalytic_reactor") { id, inventory ->
+        CATALYTIC_REACTOR.createClientMenu(id, inventory)
+    }
 
     val CATALYTIC_REACTOR_SOUND = soundEventVariableRange("catalytic_reactor")
 
@@ -364,9 +379,140 @@ object Eln2Chemistry : ContentModule() {
 
     //#endregion
 
+    //#region Acheson Furnace
+
+    val ACHESON_PROCESS_RECIPE = RecipeRegistry.register<ReactingRecipe>("acheson_process") {
+        ReactingRecipe.Serializer(it)
+    }
+
+    val ACHESON_FURNACE_OPTIONS = HeatedReactionOptions(
+        heater = ElectricHeaterOptions(
+            load = RemoteControlledLoadOptions(
+                ratedPower = Quantity(80.0, KILO * WATT),
+                inputResistance = Quantity(0.02, OHM),
+                inputCapacitance = Quantity(0.01, FARAD),
+                minEquivalentResistance = Quantity(1.9, OHM),
+                breakdownPotential = Quantity(600.0, VOLT)
+            ),
+            heatCapacity = Quantity(2500.0, JOULE_PER_KELVIN),
+            leakage = Quantity(12.0, WATT_PER_KELVIN),
+            gain = Quantity(1500.0, WATT_PER_KELVIN)
+        ),
+        tankCapacity = 0.0
+    )
+
+    val ACHESON_FURNACE_CELL = cellMemoize("acheson_furnace") {
+        val electricalMap = directionPoleMapPlanar(Base6Direction3d.Left, Base6Direction3d.Right)
+        val signalMap = monopolarMapPlanar(Base6Direction3d.Back)
+
+        CellFactory {
+            ElectricHeaterCell(it, electricalMap, signalMap, ACHESON_FURNACE_OPTIONS.heater)
+        }
+    }
+
+    val ACHESON_FURNACE_BLOCK = blockOnly("acheson_furnace", ::AchesonFurnaceBlock).withSelfDrop()
+
+    val ACHESON_FURNACE_BLOCK_ENTITY = blockEntityOnly("acheson_furnace", ACHESON_FURNACE_BLOCK, ::AchesonFurnaceBlockEntity)
+
+    val ACHESON_FURNACE_DELEGATE_MAP = defineDelegateMap("acheson_furnace") {
+        delegate(0, 1, 0, AABB(0.05, 0.0, 0.0, 0.95, 0.9, 0.95))
+
+        for (x in -1..1) {
+            for (z in -2..-1) {
+                principal(x, 0, z, machinePort)
+            }
+        }
+    }
+
+    val ACHESON_FURNACE_BLOCK_ITEM = blockItemOnly("acheson_furnace") {
+        BigBlockItem(ACHESON_FURNACE_DELEGATE_MAP.value, ACHESON_FURNACE_BLOCK.get())
+    }
+
+    val ACHESON_FURNACE: HeatedReactionMachine by lazy {
+        HeatedReactionMachine(
+            "acheson_furnace",
+            ACHESON_FURNACE_OPTIONS,
+            ACHESON_PROCESS_RECIPE,
+            ACHESON_FURNACE_BLOCK,
+            ACHESON_FURNACE_MENU,
+            maxTemperature = 3273.15,
+            driveColor = 0xFFFF8A3A.toInt()
+        )
+    }
+
+    val ACHESON_FURNACE_MENU = menu("acheson_furnace") { id, inventory -> ACHESON_FURNACE.createClientMenu(id, inventory) }
+
+    val ACHESON_FURNACE_SOUND = soundEventVariableRange("acheson_furnace")
+
+    //#endregion
+
+    //#region Hot Press
+
+    val HOT_PRESSING_RECIPE = RecipeRegistry.register<ReactingRecipe>("hot_pressing") {
+        ReactingRecipe.Serializer(it)
+    }
+
+    val HOT_PRESS_OPTIONS = HeatedReactionOptions(
+        heater = ElectricHeaterOptions(
+            load = RemoteControlledLoadOptions(
+                ratedPower = Quantity(50.0, KILO * WATT),
+                inputResistance = Quantity(0.015, OHM),
+                inputCapacitance = Quantity(0.01, FARAD),
+                minEquivalentResistance = Quantity(1.0, OHM),
+                breakdownPotential = Quantity(600.0, VOLT)
+            ),
+            heatCapacity = Quantity(800.0, JOULE_PER_KELVIN),
+            leakage = Quantity(14.0, WATT_PER_KELVIN),
+            gain = Quantity(900.0, WATT_PER_KELVIN)
+        ),
+        tankCapacity = 0.0
+    )
+
+    val HOT_PRESS_CELL = cellMemoize("hot_press") {
+        val electricalMap = directionPoleMapPlanar(Base6Direction3d.Left, Base6Direction3d.Right)
+        val signalMap = monopolarMapPlanar(Base6Direction3d.Back)
+
+        CellFactory {
+            ElectricHeaterCell(it, electricalMap, signalMap, HOT_PRESS_OPTIONS.heater)
+        }
+    }
+
+    val HOT_PRESS_BLOCK = blockOnly("hot_press", ::HotPressBlock).withSelfDrop()
+
+    val HOT_PRESS_BLOCK_ENTITY = blockEntityOnly("hot_press", HOT_PRESS_BLOCK, ::HotPressBlockEntity)
+
+    val HOT_PRESS_DELEGATE_MAP = defineDelegateMap("hot_press") {
+        principal(0, 1, 0, machinePort)
+        principal(0, 2, 0, machinePort)
+    }
+
+    val HOT_PRESS_BLOCK_ITEM = blockItemOnly("hot_press") {
+        BigBlockItem(HOT_PRESS_DELEGATE_MAP.value, HOT_PRESS_BLOCK.get())
+    }
+
+    val HOT_PRESS: HeatedReactionMachine by lazy {
+        HeatedReactionMachine(
+            "hot_press",
+            HOT_PRESS_OPTIONS,
+            HOT_PRESSING_RECIPE,
+            HOT_PRESS_BLOCK,
+            HOT_PRESS_MENU,
+            maxTemperature = 2773.15,
+            driveColor = 0xFFFF9A4A.toInt()
+        )
+    }
+
+    val HOT_PRESS_MENU = menu("hot_press") { id, inventory -> HOT_PRESS.createClientMenu(id, inventory) }
+
+    val HOT_PRESS_SOUND = soundEventVariableRange("hot_press")
+
+    //#endregion
+
     override fun setupScreens() {
         MenuScreens.register(ROTARY_KILN_MENU.get(), ::rotaryKilnScreen)
-        MenuScreens.register(CATALYTIC_REACTOR_MENU.get(), ::catalyticReactorScreen)
+        MenuScreens.register(CATALYTIC_REACTOR_MENU.get(), CATALYTIC_REACTOR::createScreen)
+        MenuScreens.register(ACHESON_FURNACE_MENU.get(), ACHESON_FURNACE::createScreen)
+        MenuScreens.register(HOT_PRESS_MENU.get(), HOT_PRESS::createScreen)
     }
 
     override fun registerBlockEntityVisualizers() {
@@ -404,6 +550,16 @@ object Eln2Chemistry : ContentModule() {
             CATALYTIC_REACTOR_BLOCK_ENTITY.get(),
             SimpleBlockEntityVisualizer(::CatalyticReactorBlockEntityVisual) { true }
         )
+
+        VisualizerRegistry.setVisualizer(
+            ACHESON_FURNACE_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::AchesonFurnaceBlockEntityVisual) { true }
+        )
+
+        VisualizerRegistry.setVisualizer(
+            HOT_PRESS_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::HotPressBlockEntityVisual) { true }
+        )
     }
 
     override fun registerBlockEntityRenderers(event: EntityRenderersEvent.RegisterRenderers) {
@@ -418,5 +574,7 @@ object Eln2Chemistry : ContentModule() {
         event.registerBlockEntityRenderer(HYDROGEN_CHLORIDE_OVEN_BLOCK_ENTITY.get(), DummyBlockEntityRendererProvider())
         event.registerBlockEntityRenderer(ROTARY_KILN_BLOCK_ENTITY.get(), DummyBlockEntityRendererProvider())
         event.registerBlockEntityRenderer(CATALYTIC_REACTOR_BLOCK_ENTITY.get(), DummyBlockEntityRendererProvider())
+        event.registerBlockEntityRenderer(ACHESON_FURNACE_BLOCK_ENTITY.get(), DummyBlockEntityRendererProvider())
+        event.registerBlockEntityRenderer(HOT_PRESS_BLOCK_ENTITY.get(), DummyBlockEntityRendererProvider())
     }
 }

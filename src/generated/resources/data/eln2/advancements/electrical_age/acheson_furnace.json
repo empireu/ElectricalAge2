@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/thyratron",
+  "criteria": {
+    "has_acheson_furnace": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:acheson_furnace"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.acheson_furnace.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:acheson_furnace"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.acheson_furnace.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_acheson_furnace"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -246,7 +246,9 @@ object Eln2Tools : ContentModule() {
     val BALLISTIC_TEST_TARGET_OPTIONS = BallisticTestTargetOptions(
         plates = listOf(
             TestPlate(Eln2ConventionTags.PLATE_STEEL, ArmorMaterial.Steel),
-            TestPlate(Eln2ConventionTags.PLATE_IRON, ArmorMaterial.Iron)
+            TestPlate(Eln2ConventionTags.PLATE_IRON, ArmorMaterial.Iron),
+            TestPlate(Eln2ConventionTags.PLATE_BORON_CARBIDE, ArmorMaterial.BoronCarbide),
+            TestPlate(Eln2ConventionTags.PLATE_SILICON_CARBIDE, ArmorMaterial.SiliconCarbide)
         ),
         plateThickness = Quantity(5.0, MILLI * METER),
         maximumPlates = 16,

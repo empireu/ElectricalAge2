@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/acheson_furnace",
+  "criteria": {
+    "has_synthetic_graphite": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:synthetic_graphite"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.synthetic_graphite.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:synthetic_graphite"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.synthetic_graphite.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_synthetic_graphite"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

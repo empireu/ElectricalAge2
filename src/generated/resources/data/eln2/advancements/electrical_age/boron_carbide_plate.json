@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/synthetic_graphite",
+  "criteria": {
+    "has_boron_carbide_plate": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:boron_carbide_plate"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.boron_carbide_plate.description"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:boron_carbide_plate"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.boron_carbide_plate.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_boron_carbide_plate"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

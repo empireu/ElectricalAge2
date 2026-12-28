@@ -309,7 +309,13 @@ object HandbookScenes {
             shot("fluorine_3", openScreen = showPage("fluorine", 520.0)),
             shot("fluorine_4", openScreen = showPage("fluorine", 780.0)),
             shot("fluorine_5", openScreen = showPage("fluorine", 1040.0)),
-            shot("fluorine_6", openScreen = showPage("fluorine", 1300.0))
+            shot("fluorine_6", openScreen = showPage("fluorine", 1300.0)),
+            shot("ceramics_1", openScreen = showPage("ceramics", 0.0)),
+            shot("ceramics_2", openScreen = showPage("ceramics", 300.0)),
+            shot("ceramics_3", openScreen = showPage("ceramics", 600.0)),
+            shot("ceramics_4", openScreen = showPage("ceramics", 900.0)),
+            shot("ceramics_5", openScreen = showPage("ceramics", 1200.0)),
+            shot("ceramics_6", openScreen = showPage("ceramics", 1500.0))
         )
     ) {
         floor(4, 4)

@@ -1,6 +1,7 @@
 package org.eln2.mc.client.guns
 
 import com.mojang.blaze3d.vertex.PoseStack
+import com.mojang.blaze3d.vertex.VertexConsumer
 import com.mojang.math.Axis
 import dev.engine_room.flywheel.lib.model.baked.PartialModel
 import net.minecraft.client.Minecraft
@@ -53,11 +54,24 @@ class BallisticTestTargetRenderer(
             drawPlates(modelOf(pBlockEntity.material), depth, pPoseStack, pBuffer, pPackedLight)
         }
 
-        pBlockEntity.marks.forEach { mark ->
-            drawMark(mark, mark.isBehind, depth, pPoseStack, pBuffer, pPackedLight)
+        val isBrittle = pBlockEntity.material.isBrittle
 
-            if (mark.outcome == StrikeOutcome.Pierced) {
-                drawMark(mark, !mark.isBehind, depth, pPoseStack, pBuffer, pPackedLight)
+        pBlockEntity.marks.forEach { mark ->
+            val sides = if (mark.outcome == StrikeOutcome.Pierced) {
+                BOTH_SIDES
+            }
+            else {
+                listOf(mark.isBehind)
+            }
+
+            sides.forEach { isBehind ->
+                val surface = MarkedSurface(isBehind, depth, pPoseStack.last(), pBuffer.getBuffer(MARKS), pPackedLight)
+
+                if (isBrittle) {
+                    drawMark(mark, CRACK, CRACK_SIZE, CRACK_DISTANCE, surface)
+                }
+
+                drawMark(mark, mark.outcome.ordinal, MARK_SIZE, MARK_DISTANCE, surface)
             }
         }
 
@@ -67,6 +81,8 @@ class BallisticTestTargetRenderer(
 
     private fun modelOf(material: ArmorMaterial) = when (material) {
         ArmorMaterial.Iron -> FlwModels.BALLISTIC_TEST_TARGET_IRON
+        ArmorMaterial.BoronCarbide -> FlwModels.BALLISTIC_TEST_TARGET_BORON_CARBIDE
+        ArmorMaterial.SiliconCarbide -> FlwModels.BALLISTIC_TEST_TARGET_SILICON_CARBIDE
         else -> FlwModels.BALLISTIC_TEST_TARGET_STEEL
     }
 
@@ -96,41 +112,45 @@ class BallisticTestTargetRenderer(
         poseStack.popPose()
     }
 
-    private fun drawMark(
-        mark: StrikeMark,
-        isBehind: Boolean,
-        depth: Float,
-        poseStack: PoseStack,
-        buffer: MultiBufferSource,
-        light: Int
-    ) {
-        val size = MARK_SIZE * max(1.0f, log10(max(mark.energy, 1.0f)))
-        val u = mark.outcome.ordinal / MARK_KINDS
-        val pose = poseStack.last()
-        val consumer = buffer.getBuffer(MARKS)
+    private class MarkedSurface(
+        val isBehind: Boolean,
+        val depth: Float,
+        val pose: PoseStack.Pose,
+        val consumer: VertexConsumer,
+        val light: Int
+    )
 
-        val z = if (isBehind) {
-            FRONT + depth + MARK_DISTANCE
+    /**
+     * Draws one of the pictures, without the part that would hang over the edge of the plates.
+     * */
+    private fun drawMark(mark: StrikeMark, picture: Int, scale: Float, distance: Float, surface: MarkedSurface) {
+        val size = scale * max(1.0f, log10(max(mark.energy, 1.0f)))
+
+        val z = if (surface.isBehind) {
+            FRONT + surface.depth + distance
         }
         else {
-            FRONT - MARK_DISTANCE
+            FRONT - distance
         }
 
-        val normal = if (isBehind) {
+        val normal = if (surface.isBehind) {
             1.0f
         }
         else {
             -1.0f
         }
 
-        fun vertex(x: Float, y: Float) {
-            consumer
-                .vertex(pose.pose(), mark.x + (x - 0.5f) * size, mark.y + (y - 0.5f) * size, z)
+        fun vertex(cornerX: Float, cornerY: Float) {
+            val x = (mark.x + (cornerX - 0.5f) * size).coerceIn(PLATE_LEFT, PLATE_RIGHT)
+            val y = (mark.y + (cornerY - 0.5f) * size).coerceIn(PLATE_BOTTOM, PLATE_TOP)
+
+            surface.consumer
+                .vertex(surface.pose.pose(), x, y, z)
                 .color(255, 255, 255, 255)
-                .uv(u + x / MARK_KINDS, y)
+                .uv((picture + (x - mark.x) / size + 0.5f) / PICTURES, (y - mark.y) / size + 0.5f)
                 .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(light)
-                .normal(pose.normal(), 0.0f, 0.0f, normal)
+                .uv2(surface.light)
+                .normal(surface.pose.normal(), 0.0f, 0.0f, normal)
                 .endVertex()
         }
 
@@ -180,7 +200,15 @@ class BallisticTestTargetRenderer(
 
     companion object {
         private val MARKS = RenderType.entityCutoutNoCull(resource("textures/block/gun/strike_marks.png"))
-        private const val MARK_KINDS = 3.0f
+        private const val PICTURES = 4.0f
+        private const val CRACK = 3
+        private const val CRACK_SIZE = 2.3f / 16.0f
+        private const val CRACK_DISTANCE = 0.008f
+        private val BOTH_SIDES = listOf(false, true)
+        private const val PLATE_LEFT = 1.5f / 16.0f
+        private const val PLATE_RIGHT = 14.5f / 16.0f
+        private const val PLATE_BOTTOM = 2.0f / 16.0f
+        private const val PLATE_TOP = 11.0f / 16.0f
         private const val FRONT = 6.0f / 16.0f
         private const val PLATE_DEPTH = 0.25f / 16.0f
         private const val MARK_SIZE = 0.9f / 16.0f

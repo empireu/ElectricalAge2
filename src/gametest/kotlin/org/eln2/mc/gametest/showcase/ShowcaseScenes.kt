@@ -152,7 +152,6 @@ import net.minecraft.world.phys.BlockHitResult
 import net.minecraftforge.common.capabilities.ForgeCapabilities
 import org.eln2.mc.common.content.modules.Eln2Chemistry
 import org.eln2.mc.common.content.processing.AirMachineBlockEntity
-import org.eln2.mc.common.content.processing.CatalyticReactorBlockEntity
 import org.eln2.mc.common.content.processing.FluidReactorBlockEntity
 import org.eln2.mc.common.content.processing.HydrogenChlorideOvenBlockEntity
 import org.eln2.mc.common.content.processing.RotaryKilnBlockEntity
@@ -1100,6 +1099,8 @@ object ShowcaseScenes {
             "gas_burning",
             "calcining",
             "catalysis",
+            "acheson_process",
+            "hot_pressing",
             "fertilizer",
             "diamond_pressing"
         ).map { name ->
@@ -2619,7 +2620,6 @@ object ShowcaseScenes {
     private val STIRRED_REACTOR = Scene(
         "stirred_reactor",
         listOf(
-            Shot("empty", Vec3(5.9, 1.7, 6.6), Vec3(4.5, 0.6, 4.5), 40),
             Shot("reacting", Vec3(5.9, 1.7, 6.6), Vec3(4.5, 0.6, 4.5), 120),
             Shot("window", Vec3(4.3, 0.9, 6.1), Vec3(4.5, 0.5, 4.5), 10),
             Shot("gearbox", Vec3(6.2, 1.9, 2.6), Vec3(4.5, 0.6, 4.2), 10),
@@ -2926,20 +2926,62 @@ object ShowcaseScenes {
         }
     }
 
-    private fun SceneBuilder.catalyticReactor(x: Int, z: Int): CatalyticReactorBlockEntity {
-        bigBlock(x, z, Eln2Chemistry.CATALYTIC_REACTOR_BLOCK_ITEM.get())
+    private val CERAMICS = Scene(
+        "ceramics",
+        listOf(
+            Shot("overview", Vec3(9.8, 4.6, 13.0), Vec3(6.2, 0.9, 6.4), 100),
+            Shot("furnace", Vec3(6.6, 2.8, 10.4), Vec3(4.2, 0.9, 6.4), 10),
+            Shot("heap", Vec3(5.4, 2.6, 7.6), Vec3(4.0, 0.9, 5.6), 10),
+            Shot("behind", Vec3(1.2, 2.2, 2.6), Vec3(4.4, 0.7, 5.8), 10),
+            Shot("press", Vec3(10.2, 2.2, 10.6), Vec3(11.4, 1.5, 7.5), 10),
+            Shot("mold", Vec3(11.0, 1.9, 9.2), Vec3(11.5, 1.4, 7.5), 10)
+        )
+    ) {
+        floor(16, 13)
+
+        val furnace = heatedMachine(4, 7, Eln2Chemistry.ACHESON_FURNACE_BLOCK_ITEM.get(), 400.0, 2350.0)
+        val press = heatedMachine(11, 7, Eln2Chemistry.HOT_PRESS_BLOCK_ITEM.get(), 240.0, 2350.0)
+
+        furnace.inventory.setStackInSlot(ReactionInventory.INPUT, ItemStack(Items.SAND, 64))
+        furnace.inventory.setStackInSlot(ReactionInventory.CATALYST, ItemStack(Eln2Ingredients.COKE.get(), 64))
+
+        press.inventory.setStackInSlot(
+            ReactionInventory.INPUT, ItemStack(Eln2Ingredients.BORON_CARBIDE.get(), 64)
+        )
+
+        press.inventory.setStackInSlot(
+            ReactionInventory.CATALYST, ItemStack(Eln2Ingredients.GRAPHITE_MOLD.get())
+        )
+
+        return@Scene null
+    }
+
+    private fun SceneBuilder.heatedMachine(
+        x: Int,
+        z: Int,
+        item: Item,
+        potential: Double,
+        temperature: Double
+    ): HeatedReactionBlockEntity {
+        bigBlock(x, z, item)
 
         val source = part(x - 2, z, Eln2BasicComponents.VOLTAGE_SOURCE_PART, FacingDirection.EAST)
-        val reactor = level.getBlockEntity(position(x, 0, z)) as CatalyticReactorBlockEntity
+        val machine = level.getBlockEntity(position(x, 0, z)) as HeatedReactionBlockEntity
 
         part(x - 1, z, WIRE)
         part(x + 1, z, WIRE)
         part(x + 2, z, Eln2BasicComponents.GROUND_PART)
 
         source.graph().runSuspended {
-            source.cellAs<VoltageSourceCell>().voltageSource.source.potential = 240.0
-            reactor.cell.temperature = Quantity(720.0, KELVIN)
+            source.cellAs<VoltageSourceCell>().voltageSource.source.potential = potential
+            machine.cell.temperature = Quantity(temperature, KELVIN)
         }
+
+        return machine
+    }
+
+    private fun SceneBuilder.catalyticReactor(x: Int, z: Int): HeatedReactionBlockEntity {
+        val reactor = heatedMachine(x, z, Eln2Chemistry.CATALYTIC_REACTOR_BLOCK_ITEM.get(), 240.0, 720.0)
 
         reactor.inventory.setStackInSlot(
             ReactionInventory.CATALYST, ItemStack(Eln2Ingredients.VANADIUM_PENTOXIDE.get())
@@ -3074,6 +3116,7 @@ object ShowcaseScenes {
         BIRKELAND_EYDE,
         GAS_MACHINES,
         KILN_AND_REACTOR,
+        CERAMICS,
         ARC_FURNACE,
         BASIC_DC_MOTOR,
         FUEL_LEAK,

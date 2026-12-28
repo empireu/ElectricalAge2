@@ -125,6 +125,8 @@ object MachinePorts {
         big("hydrogen_chloride_oven", 3.0) { Eln2Chemistry.HYDROGEN_CHLORIDE_OVEN_BLOCK_ITEM.get() },
         big("rotary_kiln", 4.2) { Eln2Chemistry.ROTARY_KILN_BLOCK_ITEM.get() },
         big("catalytic_reactor", 3.8) { Eln2Chemistry.CATALYTIC_REACTOR_BLOCK_ITEM.get() },
+        big("acheson_furnace", 4.4) { Eln2Chemistry.ACHESON_FURNACE_BLOCK_ITEM.get() },
+        big("hot_press", 3.8) { Eln2Chemistry.HOT_PRESS_BLOCK_ITEM.get() },
         big("arc_furnace", 4.2) { Eln2Processing.ARC_FURNACE_BLOCK_ITEM.get() },
         big("assembler", 3.8) { Eln2Processing.ASSEMBLER_BLOCK_ITEM.get() },
         big("heavy_assembly_station", 4.6) { Eln2Processing.HEAVY_ASSEMBLY_STATION_BLOCK_ITEM.get() },

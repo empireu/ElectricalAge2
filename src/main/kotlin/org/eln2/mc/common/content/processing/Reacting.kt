@@ -24,6 +24,7 @@ import net.minecraftforge.items.ItemHandlerHelper
 import net.minecraftforge.items.ItemStackHandler
 import net.minecraftforge.registries.ForgeRegistries
 import org.ageseries.libage.data.*
+import org.ageseries.libage.mathematics.map
 import org.eln2.mc.LOG
 import org.eln2.mc.common.content.DrainOnlyFluidHandler
 import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
@@ -36,6 +37,7 @@ import org.eln2.mc.common.recipes.foundation.*
 import org.eln2.mc.extensions.asFluidStack
 import org.eln2.mc.extensions.eln2Unlock
 import java.util.function.Consumer
+import kotlin.math.max
 
 data class ReactionConditions(
     val minTemperature: Quantity<Temperature>,
@@ -44,6 +46,21 @@ data class ReactionConditions(
     val duration: Quantity<Time>
 ) {
     val middleTemperature get() = Quantity<Temperature>(0.5 * (!minTemperature + !maxTemperature))
+
+    /**
+     * The heat that the reaction takes up at its full speed.
+     * */
+    val absorbedPower get() = Quantity<Power>(max(-!releasedHeat, 0.0) / !duration)
+
+    /**
+     * Gets the speed of the reaction, from 0 to 1.
+     * A reaction that takes up heat slows down towards the lower end of the window, so it never uses more heat than there is.
+     * */
+    fun speed(temperature: Quantity<Temperature>) = when {
+        temperature < minTemperature || temperature > maxTemperature -> 0.0
+        !releasedHeat < 0.0 -> map(!temperature, !minTemperature, !middleTemperature, 0.0, 1.0).coerceAtMost(1.0)
+        else -> 1.0
+    }
 
     companion object {
         private val HIGHEST_TEMPERATURE = Quantity(10000.0, KELVIN)
@@ -67,7 +84,8 @@ class ReactingRecipe(
     val outputFluids: List<FluidStack>,
     val outputItem: ItemStack,
     val conditions: ReactionConditions,
-    val isCatalystUsedUp: Boolean
+    val isCatalystUsedUp: Boolean,
+    val catalystCount: Int
 ) : Eln2CustomRecipe<ReactingRecipe>, Eln2NonStandardRecipe {
     init {
         require(inputFluids.size <= MAX_FLUIDS && outputFluids.size <= MAX_FLUIDS) {
@@ -84,8 +102,11 @@ class ReactingRecipe(
 
         val hasItem = inputItem.isEmpty || (inputItem.test(item) && item.count >= inputCount)
 
-        return hasFluids && hasItem && (catalyst.isEmpty || catalyst.test(catalystItem))
+        return hasFluids && hasItem && hasCatalyst(catalystItem)
     }
+
+    private fun hasCatalyst(stack: ItemStack) =
+        catalyst.isEmpty || (catalyst.test(stack) && stack.count >= catalystCount)
 
     class Builder(val recipe: RecipeType<ReactingRecipe>) {
         var inputFluids = emptyList<FluidStack>()
@@ -96,6 +117,7 @@ class ReactingRecipe(
         var outputItem: ItemStack = ItemStack.EMPTY
         var conditions: ReactionConditions? = null
         var isCatalystUsedUp = false
+        var catalystCount = 1
         val advancement: Advancement.Builder = Advancement.Builder.advancement()
 
         fun withInput(fluid: FluidStack) = this.also { inputFluids = inputFluids + fluid }
@@ -107,8 +129,9 @@ class ReactingRecipe(
 
         fun withCatalyst(ingredient: Ingredient) = this.also { catalyst = ingredient }
 
-        fun withAdditive(ingredient: Ingredient) = this.also {
+        fun withAdditive(ingredient: Ingredient, count: Int = 1) = this.also {
             catalyst = ingredient
+            catalystCount = count
             isCatalystUsedUp = true
         }
 
@@ -158,6 +181,10 @@ class ReactingRecipe(
                 if (!parent.catalyst.isEmpty) {
                     json.add(CATALYST, parent.catalyst.toJson())
                     json.addProperty(CATALYST_USED_UP, parent.isCatalystUsedUp)
+
+                    if (parent.catalystCount > 1) {
+                        json.addProperty(CATALYST_COUNT, parent.catalystCount)
+                    }
                 }
 
                 json.add(OUTPUT_FLUIDS, fluidsToJson(parent.outputFluids))
@@ -216,7 +243,8 @@ class ReactingRecipe(
                 Quantity(GsonHelper.getAsDouble(pSerializedRecipe, RELEASED_HEAT), JOULE),
                 Quantity(GsonHelper.getAsDouble(pSerializedRecipe, DURATION), SECOND)
             ),
-            GsonHelper.getAsBoolean(pSerializedRecipe, CATALYST_USED_UP, false)
+            GsonHelper.getAsBoolean(pSerializedRecipe, CATALYST_USED_UP, false),
+            GsonHelper.getAsInt(pSerializedRecipe, CATALYST_COUNT, 1)
         )
 
         override fun fromNetwork(pRecipeId: ResourceLocation, pBuffer: FriendlyByteBuf) = ReactingRecipe(
@@ -234,7 +262,8 @@ class ReactingRecipe(
                 Quantity(pBuffer.readDouble(), JOULE),
                 Quantity(pBuffer.readDouble(), SECOND)
             ),
-            pBuffer.readBoolean()
+            pBuffer.readBoolean(),
+            pBuffer.readInt()
         )
 
         override fun toNetwork(pBuffer: FriendlyByteBuf, pRecipe: ReactingRecipe) {
@@ -249,6 +278,7 @@ class ReactingRecipe(
             pBuffer.writeDouble(!pRecipe.conditions.releasedHeat)
             pBuffer.writeDouble(!pRecipe.conditions.duration)
             pBuffer.writeBoolean(pRecipe.isCatalystUsedUp)
+            pBuffer.writeInt(pRecipe.catalystCount)
         }
     }
 
@@ -260,6 +290,7 @@ class ReactingRecipe(
         private const val INPUT_COUNT = "inputCount"
         private const val CATALYST = "catalyst"
         private const val CATALYST_USED_UP = "catalystUsedUp"
+        private const val CATALYST_COUNT = "catalystCount"
         private const val OUTPUT_FLUIDS = "outputFluids"
         private const val OUTPUT_ITEM = "outputItem"
         private const val MIN_TEMPERATURE = "minTemperature"
@@ -407,7 +438,7 @@ class ReactionInventory(
         }
 
         if (recipe.isCatalystUsedUp) {
-            extractItem(CATALYST, 1, false)
+            extractItem(CATALYST, recipe.catalystCount, false)
         }
 
         if (!recipe.outputItem.isEmpty) {

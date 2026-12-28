@@ -1,0 +1,22 @@
+{
+  "type": "eln2:acheson_process",
+  "catalyst": {
+    "item": "eln2:coke"
+  },
+  "catalystCount": 7,
+  "catalystUsedUp": true,
+  "duration": 150.0,
+  "inputCount": 8,
+  "inputFluids": [],
+  "inputItem": {
+    "item": "eln2:boron_oxide"
+  },
+  "maxTemperature": 2700.0,
+  "minTemperature": 2450.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 4,
+    "item": "eln2:boron_carbide"
+  },
+  "releasedHeat": -7500000.0
+}

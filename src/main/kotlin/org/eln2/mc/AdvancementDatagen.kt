@@ -201,6 +201,14 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
 
         obtain("ptfe", hydrogenFluoride, item("ptfe_sheet"), frame = FrameType.GOAL)
 
+        val achesonFurnace = obtain("acheson_furnace", thyratron, item("acheson_furnace"))
+
+        obtain("silicon_carbide", achesonFurnace, item("silicon_carbide"))
+
+        val graphite = obtain("synthetic_graphite", achesonFurnace, item("synthetic_graphite"))
+
+        obtain("boron_carbide_plate", graphite, item("boron_carbide_plate"), frame = FrameType.GOAL)
+
         val ammonia = obtain("ammonia", catalyticReactor, item("ammonia_bucket"), frame = FrameType.GOAL)
 
         obtain("fertilizer", ammonia, item("fertilizer"))
