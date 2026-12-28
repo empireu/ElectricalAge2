@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "eln2:cartridge_case"
+    },
+    {
+      "item": "eln2:cartridge_case"
+    },
+    {
+      "item": "eln2:cartridge_case"
+    },
+    {
+      "item": "eln2:cartridge_case"
+    },
+    {
+      "item": "eln2:cartridge_case"
+    },
+    {
+      "item": "eln2:cartridge_case"
+    },
+    {
+      "item": "eln2:smokeless_powder"
+    },
+    {
+      "tag": "forge:ingots/lead"
+    },
+    {
+      "tag": "forge:plates/copper"
+    }
+  ],
+  "result": {
+    "count": 6,
+    "item": "eln2:rifle_cartridge"
+  }
+}

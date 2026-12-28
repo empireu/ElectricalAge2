@@ -36,9 +36,9 @@ import org.eln2.mc.common.content.guns.ArmorPlate
 import org.eln2.mc.common.content.guns.AttachmentSlot
 import org.eln2.mc.common.content.guns.BallisticFlight
 import org.eln2.mc.common.content.guns.BallisticTestTargetBlockEntity
+import org.eln2.mc.common.content.guns.ElectricGunItem
 import org.eln2.mc.common.content.guns.GunAccuracyState
 import org.eln2.mc.common.content.guns.GunAttachments
-import org.eln2.mc.common.content.guns.GunItem
 import org.eln2.mc.common.content.guns.GunProjectiles
 import org.eln2.mc.common.content.guns.GunShooters
 import org.eln2.mc.common.content.guns.GunTableMenu
@@ -67,6 +67,7 @@ object GunGameTests {
     private val COILGUN get() = Eln2Tools.COILGUN.get()
     private val RAILGUN get() = Eln2Tools.RAILGUN.get()
     private val OPTIONS get() = Eln2Tools.COILGUN_OPTIONS
+    private val ELECTRIC_OPTIONS get() = Eln2Tools.ELECTRIC_COILGUN_OPTIONS
     private val POWER_CELL get() = Eln2InventoryPower.LEAD_ACID_POWER_CELL.get()
     private val CARRIER get() = Eln2Tools.PLATE_CARRIER.get()
     private val NORTH = Vec3(0.0, 0.0, -1.0)
@@ -74,7 +75,7 @@ object GunGameTests {
     private const val FACING_AWAY = 180.0f
     private const val FACING_ASIDE = 90.0f
 
-    private fun GameTestHelper.placeShooter(gun: GunItem, energy: Double): ServerPlayer {
+    private fun GameTestHelper.placeShooter(gun: ElectricGunItem, energy: Double): ServerPlayer {
         for (x in LANE - 1..LANE + 1) {
             for (z in 0..15) {
                 setBlock(arenaPosition(x, z).below(), Blocks.STONE)
@@ -89,7 +90,7 @@ object GunGameTests {
         gun.setEnergy(stack, energy)
         player.setGameMode(GameType.SURVIVAL)
         player.setItemInHand(InteractionHand.MAIN_HAND, stack)
-        player.inventory.setItem(9, ItemStack(gun.options.ammunition.get(), ROUNDS))
+        player.inventory.setItem(9, ItemStack(gun.electric.ammunition.get(), ROUNDS))
         player.xRot = 0.0f
         player.yRot = 180.0f
         player.yHeadRot = 180.0f
@@ -111,10 +112,10 @@ object GunGameTests {
 
     private fun ServerPlayer.shoot() = GunShooters.fire(this, NORTH, 0.0)
 
-    private val ServerPlayer.energy get() = (mainHandItem.item as GunItem).getEnergy(mainHandItem)
+    private val ServerPlayer.energy get() = (mainHandItem.item as ElectricGunItem).getEnergy(mainHandItem)
 
     private val ServerPlayer.rounds
-        get() = inventory.countItem((mainHandItem.item as GunItem).options.ammunition.get())
+        get() = inventory.countItem((mainHandItem.item as ElectricGunItem).electric.ammunition.get())
 
     private val IronGolem.damageTaken get() = (maxHealth - health).toDouble()
 
@@ -130,7 +131,8 @@ object GunGameTests {
     @GameTest(template = ARENA)
     @JvmStatic
     fun slugsFlyFlatBeforeTheyDrop(helper: GameTestHelper) {
-        val flight = BallisticFlight(OPTIONS.ballistics, Vec3.ZERO, NORTH.scale(!OPTIONS.ballistics.muzzleSpeed))
+        val ballistics = ELECTRIC_OPTIONS.ballistics
+        val flight = BallisticFlight(ballistics, Vec3.ZERO, NORTH.scale(!ballistics.muzzleSpeed))
 
         while (flight.distance < 40.0) {
             flight.advance(0.01)
@@ -238,8 +240,8 @@ object GunGameTests {
     @JvmStatic
     fun grazingShotsBounceOffArmor(helper: GameTestHelper) {
         val plate = ArmorPlate(ArmorMaterial.Steel, Quantity(12.0, MILLI * METER), Vec3(0.0, 0.0, 1.0))
-        val sabot = !Eln2Tools.RAILGUN_OPTIONS.ballistics.penetration
-        val slug = !OPTIONS.ballistics.penetration
+        val sabot = !Eln2Tools.ELECTRIC_RAILGUN_OPTIONS.ballistics.penetration
+        val slug = !ELECTRIC_OPTIONS.ballistics.penetration
 
         fun direction(degrees: Double) = Vec3(sin(Math.toRadians(degrees)), 0.0, -cos(Math.toRadians(degrees)))
 
@@ -293,12 +295,11 @@ object GunGameTests {
                 }
             }
             .thenExecuteAfter(6) {
-                val factor = OPTIONS.ballistics.pierceFactor
+                val damage = ELECTRIC_OPTIONS.ballistics.damage
+                val factor = ELECTRIC_OPTIONS.ballistics.pierceFactor
 
                 listOf(1.0, factor, factor * factor, 0.0).forEachIndexed { index, expected ->
-                    checkClose(
-                        OPTIONS.ballistics.damage * expected, golems[index].damageTaken, 1.5, "Damage of target $index"
-                    )
+                    checkClose(damage * expected, golems[index].damageTaken, 1.5, "Damage of target $index")
                 }
 
                 shooter.leave()
@@ -355,7 +356,7 @@ object GunGameTests {
                 val energy = shooter.energy
                 val used = cellsBefore - shooter.energyInCells()
 
-                checkClose(!OPTIONS.chargingPower * 5.0, energy, 250.0, "Energy after 5 seconds")
+                checkClose(!ELECTRIC_OPTIONS.chargingPower * 5.0, energy, 250.0, "Energy after 5 seconds")
 
                 checkThat(used >= energy) {
                     "The cells lost $used J, but the coilgun has $energy J"
@@ -369,13 +370,13 @@ object GunGameTests {
 
                 shooter.live()
 
-                checkThat(energy >= !OPTIONS.shotEnergy - 250.0) {
+                checkThat(energy >= !ELECTRIC_OPTIONS.shotEnergy - 250.0) {
                     "The coilgun lost its charge when it was put away, it has $energy J"
                 }
             }
             .thenExecuteFor(40) { shooter.live() }
             .thenExecute {
-                checkThat(COILGUN.getEnergy(shooter.inventory.getItem(0)) < !OPTIONS.chargingPower * 5.5) {
+                checkThat(COILGUN.getEnergy(shooter.inventory.getItem(0)) < !ELECTRIC_OPTIONS.chargingPower * 5.5) {
                     "The coilgun charges while it is not held"
                 }
 
@@ -593,7 +594,7 @@ object GunGameTests {
         val steel = helper.placeTarget(6, Eln2Ingredients.STEEL_PLATE.get(), 1)
         val hidden = helper.placeTarget(4, Items.AIR, 0)
 
-        GunProjectiles.launch(shooter, COILGUN, NORTH)
+        GunProjectiles.launch(shooter, COILGUN.createShot(), NORTH)
 
         helper.runAfterDelay(10) {
             paper.checkOutcome(StrikeOutcome.Pierced)
@@ -627,7 +628,7 @@ object GunGameTests {
 
         repeat(4) {
             sequence
-                .thenExecute { GunProjectiles.launch(shooter, COILGUN, NORTH) }
+                .thenExecute { GunProjectiles.launch(shooter, COILGUN.createShot(), NORTH) }
                 .thenIdle(8)
                 .thenExecute { resistances.add(!target.lastStrike!!.resistance) }
         }
@@ -671,7 +672,7 @@ object GunGameTests {
         val zombie = placeWearer(10, carrier, bodyYaw)
         val chest = zombie.position().add(0.0, zombie.bbHeight * 0.6, 0.0)
 
-        GunProjectiles.launch(shooter, COILGUN, chest.subtract(shooter.eyePosition).normalize())
+        GunProjectiles.launch(shooter, COILGUN.createShot(), chest.subtract(shooter.eyePosition).normalize())
         val damage = (zombie.maxHealth - zombie.health).toDouble()
 
         zombie.discard()
@@ -713,7 +714,7 @@ object GunGameTests {
         repeat(4) {
             zombie.health = zombie.maxHealth
             zombie.invulnerableTime = 0
-            GunProjectiles.launch(shooter, COILGUN, chest.subtract(shooter.eyePosition).normalize())
+            GunProjectiles.launch(shooter, COILGUN.createShot(), chest.subtract(shooter.eyePosition).normalize())
             hits.add(CARRIER.plateIn(zombie.getItemBySlot(EquipmentSlot.CHEST), PlatePocket.Front).plateHits)
         }
 
@@ -761,7 +762,7 @@ object GunGameTests {
         val plate = Eln2Ingredients.BORON_CARBIDE_PLATE.get()
         val target = helper.placeTarget(8, plate, 2)
 
-        GunProjectiles.launch(shooter, COILGUN, NORTH)
+        GunProjectiles.launch(shooter, COILGUN.createShot(), NORTH)
 
         helper.runAfterDelay(10) {
             shooter.inventory.clearContent()
@@ -841,7 +842,7 @@ object GunGameTests {
             "The target mixes plates"
         }
 
-        GunProjectiles.launch(shooter, RAILGUN, NORTH)
+        GunProjectiles.launch(shooter, RAILGUN.createShot(), NORTH)
 
         helper.runAfterDelay(5) {
             thin.checkOutcome(StrikeOutcome.Pierced)
@@ -976,9 +977,10 @@ object GunGameTests {
         }
 
         fun sidewaysSpeed(): Double {
-            val offset = GunProjectiles.launch(shooter, COILGUN, NORTH).position.subtract(shooter.eyePosition)
+            val projectile = GunProjectiles.launch(shooter, COILGUN.createShot(), NORTH)
+            val offset = projectile.position.subtract(shooter.eyePosition)
 
-            return !OPTIONS.ballistics.muzzleSpeed * offset.x / -offset.z
+            return !ELECTRIC_OPTIONS.ballistics.muzzleSpeed * offset.x / -offset.z
         }
 
         repeat(6) { move(0.0) }

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": {
+      "tag": "forge:plates/steel"
+    },
+    "T": {
+      "item": "eln2:steel_tube"
+    }
+  },
+  "pattern": [
+    "PPP",
+    "TTT"
+  ],
+  "result": {
+    "item": "eln2:suppressor"
+  },
+  "show_notification": true
+}

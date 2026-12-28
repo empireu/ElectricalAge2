@@ -10,6 +10,7 @@ object KeyMappingRegistry {
         event.register(SpecPlacementOverlayClient.CYCLE_ORIENTATION)
         event.register(SpecPlacementOverlayClient.CYCLE_SNAP_MODE)
         event.register(GunClient.MENU)
+        event.register(GunClient.RELOAD)
         event.register(HandbookClient.OPEN_HANDBOOK)
     }
 }

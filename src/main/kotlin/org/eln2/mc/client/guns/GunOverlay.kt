@@ -15,6 +15,7 @@ import net.minecraftforge.client.gui.overlay.IGuiOverlay
 import org.eln2.mc.ClientOnly
 import org.eln2.mc.MODID
 import org.eln2.mc.client.render.foundation.GlowColor
+import org.eln2.mc.common.content.guns.ElectricGunItem
 import org.joml.Matrix4f
 import kotlin.math.PI
 import kotlin.math.cos
@@ -81,11 +82,17 @@ object GunOverlay : IGuiOverlay {
         RenderSystem.enableDepthTest()
 
         if (!player.abilities.instabuild) {
-            val shots = (gun.getEnergy(player.mainHandItem) / !gun.options.shotEnergy).toInt()
-            val ammunition = gun.countAmmunition(player)
-            val text = Component.translatable("gun.$MODID.status", shots, ammunition)
+            val shots = gun.countReadyShots(player.mainHandItem)
+            val ammunition = gun.countAmmunition(player, player.mainHandItem)
 
-            val color = if (shots == 0 || ammunition == 0) {
+            val text = if (GunClient.isReloading) {
+                Component.translatable("gun.$MODID.reloading")
+            }
+            else {
+                Component.translatable("gun.$MODID.status", shots, ammunition)
+            }
+
+            val color = if (shots == 0 || (gun is ElectricGunItem && ammunition == 0)) {
                 LOW_COLOR
             }
             else {

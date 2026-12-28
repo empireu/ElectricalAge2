@@ -17,6 +17,15 @@ private fun FriendlyByteBuf.writeGun(gun: GunItem) {
 
 private fun FriendlyByteBuf.readGun() = readById<Item>(BuiltInRegistries.ITEM) as GunItem
 
+private fun FriendlyByteBuf.writeShot(shot: GunShot) {
+    writeGun(shot.gun)
+    writeId(BuiltInRegistries.ITEM, shot.ammunition)
+    writeBoolean(shot.isSuppressed)
+}
+
+private fun FriendlyByteBuf.readShot() =
+    GunShot(readGun(), checkNotNull(readById<Item>(BuiltInRegistries.ITEM)), readBoolean())
+
 private fun FriendlyByteBuf.writeVector(vector: Vec3) {
     writeDouble(vector.x)
     writeDouble(vector.y)
@@ -87,6 +96,36 @@ class GunSwitchMessage(val slot: AttachmentSlot, val isOn: Boolean) {
     }
 }
 
+/**
+ * Asks the server to reload the held gun.
+ * */
+object GunReloadRequest {
+    fun encode(message: GunReloadRequest, buffer: FriendlyByteBuf) { }
+
+    fun decode(buffer: FriendlyByteBuf) = GunReloadRequest
+
+    fun handle(message: GunReloadRequest, supplier: Supplier<NetworkEvent.Context>) =
+        supplier.handleOnMainThread { context ->
+            context.sender?.let { GunShooters.beginReload(it) }
+        }
+}
+
+class GunReloadMessage(val shooterId: Int, val gun: GunItem, val isStarted: Boolean) {
+    companion object {
+        fun encode(message: GunReloadMessage, buffer: FriendlyByteBuf) {
+            buffer.writeVarInt(message.shooterId)
+            buffer.writeGun(message.gun)
+            buffer.writeBoolean(message.isStarted)
+        }
+
+        fun decode(buffer: FriendlyByteBuf) =
+            GunReloadMessage(buffer.readVarInt(), buffer.readGun(), buffer.readBoolean())
+
+        fun handle(message: GunReloadMessage, supplier: Supplier<NetworkEvent.Context>) =
+            supplier.handleOnMainThread { GunEffects.onReload(message) }
+    }
+}
+
 class GunSequenceMessage(val shooterId: Int, val gun: GunItem, val isStarted: Boolean) {
     companion object {
         fun encode(message: GunSequenceMessage, buffer: FriendlyByteBuf) {
@@ -106,7 +145,7 @@ class GunSequenceMessage(val shooterId: Int, val gun: GunItem, val isStarted: Bo
 class GunShotMessage(
     val shooterId: Int,
     val projectileId: Int,
-    val gun: GunItem,
+    val shot: GunShot,
     val start: Vec3,
     val velocity: Vec3
 ) {
@@ -114,13 +153,13 @@ class GunShotMessage(
         fun encode(message: GunShotMessage, buffer: FriendlyByteBuf) {
             buffer.writeVarInt(message.shooterId)
             buffer.writeVarInt(message.projectileId)
-            buffer.writeGun(message.gun)
+            buffer.writeShot(message.shot)
             buffer.writeVector(message.start)
             buffer.writeVector(message.velocity)
         }
 
         fun decode(buffer: FriendlyByteBuf) = GunShotMessage(
-            buffer.readVarInt(), buffer.readVarInt(), buffer.readGun(), buffer.readVector(), buffer.readVector()
+            buffer.readVarInt(), buffer.readVarInt(), buffer.readShot(), buffer.readVector(), buffer.readVector()
         )
 
         fun handle(message: GunShotMessage, supplier: Supplier<NetworkEvent.Context>) =

@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/nitric_acid",
+  "criteria": {
+    "has_automatic_rifle": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:automatic_rifle"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.automatic_rifle.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:automatic_rifle"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.automatic_rifle.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_automatic_rifle"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

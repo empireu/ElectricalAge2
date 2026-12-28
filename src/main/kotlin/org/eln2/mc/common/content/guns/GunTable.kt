@@ -159,7 +159,7 @@ class GunTableMenu(
     }
 
     inner class AttachmentMenuSlot(val attachmentSlot: AttachmentSlot) : Slot(
-        attachments, attachmentSlot.ordinal, ATTACHMENT_X, ATTACHMENT_Y + 18 * attachmentSlot.ordinal
+        attachments, attachmentSlot.ordinal, findX(attachmentSlot), findY(attachmentSlot)
     ) {
         override fun mayPlace(pStack: ItemStack) = GunAttachments.canInstall(gun, attachmentSlot, pStack)
 
@@ -227,7 +227,22 @@ class GunTableMenu(
         const val GUN_Y = 35
         const val ATTACHMENT_X = 143
         const val ATTACHMENT_Y = 17
+        const val MUZZLE_Y = 59
         val TABLE_SLOTS = 1 + AttachmentSlot.entries.size
+
+        private fun findX(slot: AttachmentSlot) = if (slot == AttachmentSlot.Muzzle) {
+            GUN_X
+        }
+        else {
+            ATTACHMENT_X
+        }
+
+        private fun findY(slot: AttachmentSlot) = if (slot == AttachmentSlot.Muzzle) {
+            MUZZLE_Y
+        }
+        else {
+            ATTACHMENT_Y + 18 * slot.ordinal
+        }
     }
 }
 

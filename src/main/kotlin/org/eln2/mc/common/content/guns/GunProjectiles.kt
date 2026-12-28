@@ -55,13 +55,13 @@ enum class ImpactKind {
 
 class GunProjectile(
     val id: Int,
-    val gun: GunItem,
+    val shot: GunShot,
     val shooter: ServerPlayer,
     val level: ServerLevel,
     start: Vec3,
     velocity: Vec3
 ) {
-    private val options = gun.options.ballistics
+    private val options = shot.ballistics
     private val struckEntities = HashSet<Entity>()
     private var flight = BallisticFlight(options, start, velocity)
     private var damageFactor = 1.0
@@ -178,7 +178,7 @@ class GunProjectile(
         }
 
         val direction = flight.velocity.normalize()
-        val source = gun.options.createDamageSource(level, shooter)
+        val source = shot.gun.options.createDamageSource(level, shooter)
 
         if (entity is LivingEntity) {
             val surface = PlateCarrierItem.findSurface(entity, position, direction)
@@ -322,7 +322,7 @@ class GunProjectile(
 
         GunProjectiles.sendToWitnesses(
             level, position, position,
-            GunImpactMessage(id, gun, position, normal, kind, state, isFinal, velocity)
+            GunImpactMessage(id, shot.gun, position, normal, kind, state, isFinal, velocity)
         )
     }
 
@@ -346,19 +346,20 @@ object GunProjectiles {
     private val projectiles = HashMap<ResourceKey<Level>, ArrayList<GunProjectile>>()
     private var nextId = 0
 
-    fun launch(shooter: ServerPlayer, gun: GunItem, direction: Vec3): GunProjectile {
-        val options = gun.options.ballistics
+    fun launch(shooter: ServerPlayer, shot: GunShot, direction: Vec3): GunProjectile {
+        val options = shot.ballistics
         val level = shooter.serverLevel()
         val variation = 1.0 + options.speedVariation * Random.asJavaRandom().nextGaussian().coerceIn(-2.5, 2.5)
         val velocity = direction.scale(!options.muzzleSpeed * variation).add(GunShooters.trackerOf(shooter).velocity)
-        val projectile = GunProjectile(nextId++, gun, shooter, level, shooter.eyePosition, velocity)
+        val projectile = GunProjectile(nextId++, shot, shooter, level, shooter.eyePosition, velocity)
         val end = shooter.eyePosition.add(velocity.normalize().scale(!options.maximumDistance))
 
         sendToWitnesses(
             level, shooter.eyePosition, end,
-            GunShotMessage(shooter.id, projectile.id, gun, shooter.eyePosition, velocity)
+            GunShotMessage(shooter.id, projectile.id, shot, shooter.eyePosition, velocity)
         )
 
+        GunNoise.alertMonsters(shooter, shot, velocity)
         projectile.step()
 
         if (!projectile.isFinished) {

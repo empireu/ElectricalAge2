@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "eln2:cartridge_case"
+    },
+    {
+      "item": "eln2:cartridge_case"
+    },
+    {
+      "item": "eln2:cartridge_case"
+    },
+    {
+      "item": "eln2:cartridge_case"
+    },
+    {
+      "item": "eln2:cartridge_case"
+    },
+    {
+      "item": "eln2:cartridge_case"
+    },
+    {
+      "item": "eln2:smokeless_powder"
+    },
+    {
+      "item": "eln2:cemented_carbide"
+    },
+    {
+      "tag": "forge:plates/copper"
+    }
+  ],
+  "result": {
+    "count": 6,
+    "item": "eln2:armor_piercing_rifle_cartridge"
+  }
+}

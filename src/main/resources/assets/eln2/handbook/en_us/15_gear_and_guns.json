@@ -283,6 +283,125 @@
           "pages": ["power_cells_and_tools", "armored_car", "wafers_and_circuits"]
         }
       ]
+    },
+    {
+      "id": "firearms",
+      "title": "Rifles",
+      "summary": "They burn powder instead of electricity, so they need cartridges but no power cells.",
+      "icon": "automatic_rifle",
+      "items": [
+        "automatic_rifle",
+        "sniper_rifle",
+        "suppressor",
+        "rifle_cartridge",
+        "subsonic_rifle_cartridge",
+        "armor_piercing_rifle_cartridge",
+        "heavy_cartridge",
+        "armor_piercing_heavy_cartridge",
+        "cartridge_case",
+        "smokeless_powder"
+      ],
+      "keywords": [
+        "gun",
+        "rifle",
+        "automatic",
+        "sniper",
+        "bullet",
+        "cartridge",
+        "ammo",
+        "ammunition",
+        "magazine",
+        "reload",
+        "suppressor",
+        "silencer",
+        "powder",
+        "subsonic",
+        "armor piercing"
+      ],
+      "blocks": [
+        {
+          "type": "model",
+          "id": "rifles",
+          "caption": "Automatic rifle at the top, sniper rifle below."
+        },
+        {
+          "type": "paragraph",
+          "text": "Press `{key.gun_reload}` to reload. The gun takes the first fitting cartridge in your inventory, and looks at your off hand first. Put another kind there to switch to it."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "The **automatic rifle** shoots {automatic_rifle.rate} times a second while you hold the attack button. Its magazine holds {automatic_rifle.capacity} rifle cartridges.",
+            "The **sniper rifle** needs a moment to open and close its bolt after each shot. It holds {sniper_rifle.capacity} heavy cartridges and comes with a scope."
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Cartridges",
+          "rows": [
+            ["Rifle", "{rifle_cartridge.penetration}", "{rifle_cartridge.speed}"],
+            ["Rifle, subsonic", "{subsonic_rifle_cartridge.penetration}", "{subsonic_rifle_cartridge.speed}"],
+            [
+              "Rifle, armor-piercing",
+              "{armor_piercing_rifle_cartridge.penetration}",
+              "{armor_piercing_rifle_cartridge.speed}"
+            ],
+            ["Heavy", "{heavy_cartridge.penetration}", "{heavy_cartridge.speed}"],
+            [
+              "Heavy, armor-piercing",
+              "{armor_piercing_heavy_cartridge.penetration}",
+              "{armor_piercing_heavy_cartridge.speed}"
+            ]
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Quiet shots"
+        },
+        {
+          "type": "paragraph",
+          "text": "Monsters walk toward shots that they hear. A rifle is heard from {gun.hearing} away, with a **suppressor** only from {gun.suppressed_hearing}. A gun table puts it on the muzzle."
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "The crack stays",
+          "text": "A bullet that is faster than sound cracks along its whole path, and a suppressor can't hide that. Monsters then walk toward the path of the bullet. Only subsonic cartridges are really quiet."
+        },
+        {
+          "type": "subheading",
+          "text": "Making cartridges"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Make [nitric acid](absorption_column) and concentrated [sulfuric acid](catalytic_reactor).",
+            "Mix both with paper in a stirred reactor to get smokeless powder. Keep it cool.",
+            "Turn bronze ingots into cases on a [lathe](lathe) with a drill bit.",
+            "Craft cases, powder and a bullet together. The bullet is lead, lead with copper, or cemented carbide with copper."
+          ]
+        },
+        {
+          "type": "items",
+          "title": "Rifles and cartridges",
+          "items": [
+            "automatic_rifle",
+            "sniper_rifle",
+            "suppressor",
+            "rifle_cartridge",
+            "subsonic_rifle_cartridge",
+            "armor_piercing_rifle_cartridge",
+            "heavy_cartridge",
+            "armor_piercing_heavy_cartridge",
+            "cartridge_case",
+            "smokeless_powder"
+          ]
+        },
+        {
+          "type": "related",
+          "pages": ["guns_and_attachments", "plate_carrier"]
+        }
+      ]
     }
   ]
 }

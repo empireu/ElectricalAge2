@@ -1,0 +1,14 @@
+{
+  "type": "eln2:turning",
+  "catalyst": {
+    "item": "eln2:drill_bit"
+  },
+  "duration": 10.0,
+  "ingredient": {
+    "tag": "forge:ingots/bronze"
+  },
+  "result": {
+    "count": 8,
+    "item": "eln2:cartridge_case"
+  }
+}

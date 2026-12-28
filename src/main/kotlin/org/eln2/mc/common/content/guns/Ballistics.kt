@@ -14,6 +14,8 @@ import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.pow
 
+const val SPEED_OF_SOUND = 343.0
+
 data class BallisticOptions(
     val mass: Quantity<Mass>,
     val muzzleSpeed: Quantity<Velocity>,

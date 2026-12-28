@@ -1,0 +1,87 @@
+{
+    "parent": "builtin/entity",
+    "textures": {
+        "particle": "eln2:block/gun/sniper_rifle"
+    },
+    "display": {
+        "thirdperson_righthand": {
+            "translation": [
+                0,
+                0.6,
+                1.0
+            ],
+            "scale": [
+                0.72,
+                0.72,
+                0.72
+            ]
+        },
+        "thirdperson_lefthand": {
+            "translation": [
+                0,
+                0.6,
+                1.0
+            ],
+            "scale": [
+                0.72,
+                0.72,
+                0.72
+            ]
+        },
+        "firstperson_righthand": {
+            "scale": [
+                0.62,
+                0.62,
+                0.62
+            ]
+        },
+        "firstperson_lefthand": {
+            "scale": [
+                0.62,
+                0.62,
+                0.62
+            ]
+        },
+        "ground": {
+            "translation": [
+                0,
+                3,
+                0
+            ],
+            "scale": [
+                0.4,
+                0.4,
+                0.4
+            ]
+        },
+        "gui": {
+            "rotation": [
+                20,
+                125,
+                0
+            ],
+            "translation": [
+                0.6,
+                0.6,
+                0
+            ],
+            "scale": [
+                0.46,
+                0.46,
+                0.46
+            ]
+        },
+        "fixed": {
+            "rotation": [
+                0,
+                90,
+                0
+            ],
+            "scale": [
+                0.6000000000000001,
+                0.6000000000000001,
+                0.6000000000000001
+            ]
+        }
+    }
+}

@@ -634,6 +634,13 @@ object FlwModels {
     val COILGUN_LAMPS = List(3) { partialBlock("gun/coilgun_lamp_$it") }
     val RAILGUN = partialBlock("gun/railgun")
     val RAILGUN_LAMPS = List(4) { partialBlock("gun/railgun_lamp_$it") }
+    val AUTOMATIC_RIFLE = partialBlock("gun/automatic_rifle")
+    val AUTOMATIC_RIFLE_BOLT = partialBlock("gun/automatic_rifle_bolt")
+    val AUTOMATIC_RIFLE_MAGAZINE = partialBlock("gun/automatic_rifle_magazine")
+    val SNIPER_RIFLE = partialBlock("gun/sniper_rifle")
+    val SNIPER_RIFLE_BOLT = partialBlock("gun/sniper_rifle_bolt")
+    val SNIPER_RIFLE_MAGAZINE = partialBlock("gun/sniper_rifle_magazine")
+    val SUPPRESSOR = partialBlock("gun/suppressor")
     val IRON_SIGHTS = partialBlock("gun/iron_sights")
     val SCOPE = partialBlock("gun/scope")
     val GUN_FLASHLIGHT = partialBlock("gun/flashlight")

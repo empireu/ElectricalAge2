@@ -20,7 +20,7 @@ import org.ageseries.libage.data.*
 import org.eln2.mc.MODID
 import org.eln2.mc.common.content.ChargedItem
 import org.eln2.mc.common.content.PlayerPowerManager
-import org.eln2.mc.common.content.guns.GunItem
+import org.eln2.mc.common.content.guns.ElectricGunItem
 import org.eln2.mc.common.content.guns.GunRules
 import org.eln2.mc.common.content.guns.GunShooters
 import org.eln2.mc.common.content.guns.ShotResult
@@ -87,14 +87,14 @@ object VehicleGameTests {
         return rider
     }
 
-    private fun GameTestHelper.placeShooter(gun: Supplier<out GunItem>): ServerPlayer {
+    private fun GameTestHelper.placeShooter(gun: Supplier<out ElectricGunItem>): ServerPlayer {
         val player = placeServerPlayer(arenaPosition(8, 14))
         val stack = ItemStack(gun.get())
 
         gun.get().setEnergy(stack, 1e6)
         player.setGameMode(GameType.SURVIVAL)
         player.setItemInHand(InteractionHand.MAIN_HAND, stack)
-        player.inventory.setItem(9, ItemStack(gun.get().options.ammunition.get(), 8))
+        player.inventory.setItem(9, ItemStack(gun.get().electric.ammunition.get(), 8))
         player.setOnGround(true)
 
         return player
@@ -256,8 +256,8 @@ object VehicleGameTests {
                 }
 
                 checkThat(
-                    thickness > 2.0 * !Eln2Tools.COILGUN_OPTIONS.ballistics.penetration &&
-                        thickness < !Eln2Tools.RAILGUN_OPTIONS.ballistics.penetration
+                    thickness > 2.0 * !Eln2Tools.ELECTRIC_COILGUN_OPTIONS.ballistics.penetration &&
+                        thickness < !Eln2Tools.ELECTRIC_RAILGUN_OPTIONS.ballistics.penetration
                 ) {
                     "The side of the armored car is $thickness m thick"
                 }

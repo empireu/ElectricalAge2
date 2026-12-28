@@ -24,8 +24,11 @@ import org.eln2.mc.client.guns.GunClient
 import org.eln2.mc.common.content.FlywheelOptions
 import org.eln2.mc.common.content.RemoteControlledLoadOptions
 import org.eln2.mc.common.content.guns.ArmorMaterial
+import org.eln2.mc.common.content.guns.CartridgeItem
+import org.eln2.mc.common.content.guns.GunNoise
 import org.eln2.mc.common.content.guns.millimeters
 import org.eln2.mc.common.content.modules.Eln2Batteries
+import org.eln2.mc.common.content.modules.Eln2Firearms
 import org.eln2.mc.common.content.modules.Eln2Chemistry
 import org.eln2.mc.common.content.modules.Eln2HeatGenerators
 import org.eln2.mc.common.content.modules.Eln2HeatingElements
@@ -67,6 +70,7 @@ object HandbookValues {
     private val values: Map<String, () -> String> = mapOf(
         "key.handbook" to { HandbookClient.OPEN_HANDBOOK.translatedKeyMessage.string },
         "key.gun_menu" to { GunClient.MENU.translatedKeyMessage.string },
+        "key.gun_reload" to { GunClient.RELOAD.translatedKeyMessage.string },
 
         "load.max_voltage" to { short(Eln2Processing.ASSEMBLER_OPTIONS.load.breakdownPotential) },
 
@@ -419,9 +423,9 @@ object HandbookValues {
         "transporter.base_energy" to { short(Eln2PowerDevices.TRANSPORTER_OPTIONS.baseEnergy) },
         "transporter.receiver_energy" to { short(Eln2PowerDevices.TRANSPORTER_OPTIONS.receptionEnergy) },
 
-        "coilgun.energy_per_shot" to { short(Eln2Tools.COILGUN_OPTIONS.shotEnergy) },
-        "coilgun.flat_range" to { blocks(!Eln2Tools.COILGUN_OPTIONS.ballistics.flatDistance) },
-        "coilgun.piercing" to { "${Eln2Tools.COILGUN_OPTIONS.ballistics.maximumTargets}" },
+        "coilgun.energy_per_shot" to { short(Eln2Tools.ELECTRIC_COILGUN_OPTIONS.shotEnergy) },
+        "coilgun.flat_range" to { blocks(!Eln2Tools.ELECTRIC_COILGUN_OPTIONS.ballistics.flatDistance) },
+        "coilgun.piercing" to { "${Eln2Tools.ELECTRIC_COILGUN_OPTIONS.ballistics.maximumTargets}" },
         "target.plate" to { short(Eln2Tools.PLATE_OPTIONS.thickness) },
         "target.maximum_plates" to { "${Eln2Tools.BALLISTIC_TEST_TARGET_OPTIONS.maximumPlates}" },
         "plate.steel.strength" to { plateStrength(ArmorMaterial.Steel) },
@@ -438,8 +442,29 @@ object HandbookValues {
         "plate.silicon_carbide.mass" to { pairOfPlatesMass(ArmorMaterial.SiliconCarbide) },
         "plate.alumina.strength" to { plateStrength(ArmorMaterial.Alumina) },
         "plate.alumina.mass" to { pairOfPlatesMass(ArmorMaterial.Alumina) },
-        "railgun.energy_per_shot" to { short(Eln2Tools.RAILGUN_OPTIONS.shotEnergy) },
-        "railgun.piercing" to { "${Eln2Tools.RAILGUN_OPTIONS.ballistics.maximumTargets}" }
+        "automatic_rifle.capacity" to { "${Eln2Firearms.AUTOMATIC_RIFLE.get().firearm.capacity}" },
+        "automatic_rifle.rate" to {
+            "${(TICKS_PER_SECOND / Eln2Firearms.AUTOMATIC_RIFLE.get().options.cooldownTicks).roundToInt()}"
+        },
+        "sniper_rifle.capacity" to { "${Eln2Firearms.SNIPER_RIFLE.get().firearm.capacity}" },
+        "gun.hearing" to { hearingDistance(suppressed = false) },
+        "gun.suppressed_hearing" to { hearingDistance(suppressed = true) },
+        "rifle_cartridge.penetration" to { penetration(Eln2Firearms.RIFLE_CARTRIDGE.get()) },
+        "rifle_cartridge.speed" to { muzzleSpeed(Eln2Firearms.RIFLE_CARTRIDGE.get()) },
+        "subsonic_rifle_cartridge.penetration" to { penetration(Eln2Firearms.SUBSONIC_RIFLE_CARTRIDGE.get()) },
+        "subsonic_rifle_cartridge.speed" to { muzzleSpeed(Eln2Firearms.SUBSONIC_RIFLE_CARTRIDGE.get()) },
+        "armor_piercing_rifle_cartridge.penetration" to {
+            penetration(Eln2Firearms.ARMOR_PIERCING_RIFLE_CARTRIDGE.get())
+        },
+        "armor_piercing_rifle_cartridge.speed" to { muzzleSpeed(Eln2Firearms.ARMOR_PIERCING_RIFLE_CARTRIDGE.get()) },
+        "heavy_cartridge.penetration" to { penetration(Eln2Firearms.HEAVY_CARTRIDGE.get()) },
+        "heavy_cartridge.speed" to { muzzleSpeed(Eln2Firearms.HEAVY_CARTRIDGE.get()) },
+        "armor_piercing_heavy_cartridge.penetration" to {
+            penetration(Eln2Firearms.ARMOR_PIERCING_HEAVY_CARTRIDGE.get())
+        },
+        "armor_piercing_heavy_cartridge.speed" to { muzzleSpeed(Eln2Firearms.ARMOR_PIERCING_HEAVY_CARTRIDGE.get()) },
+        "railgun.energy_per_shot" to { short(Eln2Tools.ELECTRIC_RAILGUN_OPTIONS.shotEnergy) },
+        "railgun.piercing" to { "${Eln2Tools.ELECTRIC_RAILGUN_OPTIONS.ballistics.maximumTargets}" }
     )
 
     val keys: Set<String> get() = values.keys
@@ -512,6 +537,17 @@ object HandbookValues {
         short(Quantity(0.5 * !options.inertia * !options.burstAngularVelocity * !options.burstAngularVelocity, JOULE))
 
     private fun mass(quantity: Quantity<Mass>) = "${(!quantity).roundToInt()} kg"
+
+    private fun penetration(cartridge: CartridgeItem) =
+        "${millimeters(cartridge.ballistics.penetration)} of steel"
+
+    private fun muzzleSpeed(cartridge: CartridgeItem) = cartridge.ballistics.muzzleSpeed.classify()
+
+    private fun hearingDistance(suppressed: Boolean): String {
+        val report = Eln2Firearms.AUTOMATIC_RIFLE.get().options.sounds.findReport(suppressed)
+
+        return blocks(GunNoise.findHearingDistance(report))
+    }
 
     private fun plateStrength(material: ArmorMaterial) =
         "${millimeters(Quantity(!Eln2Tools.PLATE_OPTIONS.thickness * material.steelFactor, METER))} of steel"

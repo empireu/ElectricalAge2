@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/automatic_rifle",
+  "criteria": {
+    "has_sniper_rifle": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:sniper_rifle"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.sniper_rifle.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:sniper_rifle"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.sniper_rifle.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_sniper_rifle"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

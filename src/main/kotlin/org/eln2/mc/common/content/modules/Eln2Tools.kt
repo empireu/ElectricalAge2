@@ -48,13 +48,15 @@ import org.eln2.mc.common.content.guns.BallisticOptions
 import org.eln2.mc.common.content.guns.BallisticTestTargetBlock
 import org.eln2.mc.common.content.guns.BallisticTestTargetBlockEntity
 import org.eln2.mc.common.content.guns.BallisticTestTargetOptions
+import org.eln2.mc.common.content.guns.ElectricGunItem
+import org.eln2.mc.common.content.guns.ElectricGunOptions
 import org.eln2.mc.common.content.guns.GunAccuracyOptions
 import org.eln2.mc.common.content.guns.GunAttachment
 import org.eln2.mc.common.content.guns.GunAttachmentItem
 import org.eln2.mc.common.content.guns.GunDamage
-import org.eln2.mc.common.content.guns.GunItem
 import org.eln2.mc.common.content.guns.GunOptions
 import org.eln2.mc.common.content.guns.GunRecoilOptions
+import org.eln2.mc.common.content.guns.GunReport
 import org.eln2.mc.common.content.guns.GunSounds
 import org.eln2.mc.common.content.guns.GunTableBlock
 import org.eln2.mc.common.content.guns.GunTableMenu
@@ -142,24 +144,11 @@ object Eln2Tools : ContentModule() {
     val STONE_IMPACT_SOUND = soundEventVariableRange("gun.stone_impact")
     val HEAVY_IMPACT_SOUND = soundEventVariableRange("gun.heavy_impact")
 
-    val COILGUN_OPTIONS = GunOptions(
+    val ELECTRIC_COILGUN_OPTIONS = ElectricGunOptions(
         storeCapacity = Quantity(12.0, KILO * JOULE),
         chargingPower = Quantity(400.0, WATT),
         shotEnergy = Quantity(2.0, KILO * JOULE),
         ammunition = { Items.IRON_NUGGET },
-        sequenceTicks = 0,
-        cooldownTicks = 12,
-        aimTime = Quantity(0.25, SECOND),
-        accuracy = GunAccuracyOptions(
-            hipSpread = 1.8,
-            aimedSpread = 0.16,
-            movementSpread = 0.45,
-            airborneSpread = 4.0,
-            turningSpread = 0.012,
-            shotSpread = 1.6,
-            heartbeatSpread = 1.1,
-            crouchingFactor = 0.7
-        ),
         ballistics = BallisticOptions(
             mass = Quantity(9.0, GRAM),
             muzzleSpeed = Quantity(95.0, METER_PER_SECOND),
@@ -174,6 +163,22 @@ object Eln2Tools : ContentModule() {
             knockback = 0.25,
             breaksBlocks = false
         ),
+        chargingSound = GUN_CHARGING_SOUND
+    )
+
+    val COILGUN_OPTIONS = GunOptions(
+        cooldownTicks = 12,
+        aimTime = Quantity(0.25, SECOND),
+        accuracy = GunAccuracyOptions(
+            hipSpread = 1.8,
+            aimedSpread = 0.16,
+            movementSpread = 0.45,
+            airborneSpread = 4.0,
+            turningSpread = 0.012,
+            shotSpread = 1.6,
+            heartbeatSpread = 1.1,
+            crouchingFactor = 0.7
+        ),
         damageType = GunDamage.SLUG,
         recoil = GunRecoilOptions(
             pitch = 2.2,
@@ -183,33 +188,20 @@ object Eln2Tools : ContentModule() {
             kickback = 0.13,
             push = 0.0
         ),
-        sounds = GunSounds(COILGUN_SHOT_SOUND, GUN_CHARGING_SOUND),
+        sounds = GunSounds(GunReport(COILGUN_SHOT_SOUND, Quantity(64.0, METER))),
         slots = listOf(AttachmentSlot.Sight, AttachmentSlot.Side),
         defaultAttachments = listOf(IRON_SIGHTS)
     )
 
-    val COILGUN = item("coilgun") { GunItem(COILGUN_OPTIONS) }
+    val COILGUN = item("coilgun") { ElectricGunItem(COILGUN_OPTIONS, ELECTRIC_COILGUN_OPTIONS) }
 
     val TUNGSTEN_SABOT = itemDefault("tungsten_sabot")
 
-    val RAILGUN_OPTIONS = GunOptions(
+    val ELECTRIC_RAILGUN_OPTIONS = ElectricGunOptions(
         storeCapacity = Quantity(200.0, KILO * JOULE),
         chargingPower = Quantity(2.0, KILO * WATT),
         shotEnergy = Quantity(50.0, KILO * JOULE),
         ammunition = TUNGSTEN_SABOT,
-        sequenceTicks = 19,
-        cooldownTicks = 50,
-        aimTime = Quantity(0.5, SECOND),
-        accuracy = GunAccuracyOptions(
-            hipSpread = 3.0,
-            aimedSpread = 0.05,
-            movementSpread = 0.8,
-            airborneSpread = 6.0,
-            turningSpread = 0.012,
-            shotSpread = 4.0,
-            heartbeatSpread = 1.2,
-            crouchingFactor = 0.6
-        ),
         ballistics = BallisticOptions(
             mass = Quantity(14.0, GRAM),
             muzzleSpeed = Quantity(1900.0, METER_PER_SECOND),
@@ -224,6 +216,23 @@ object Eln2Tools : ContentModule() {
             knockback = 1.6,
             breaksBlocks = true
         ),
+        chargingSound = GUN_CHARGING_SOUND
+    )
+
+    val RAILGUN_OPTIONS = GunOptions(
+        sequenceTicks = 19,
+        cooldownTicks = 50,
+        aimTime = Quantity(0.5, SECOND),
+        accuracy = GunAccuracyOptions(
+            hipSpread = 3.0,
+            aimedSpread = 0.05,
+            movementSpread = 0.8,
+            airborneSpread = 6.0,
+            turningSpread = 0.012,
+            shotSpread = 4.0,
+            heartbeatSpread = 1.2,
+            crouchingFactor = 0.6
+        ),
         damageType = GunDamage.SABOT,
         recoil = GunRecoilOptions(
             pitch = 8.5,
@@ -233,12 +242,15 @@ object Eln2Tools : ContentModule() {
             kickback = 0.34,
             push = 0.55
         ),
-        sounds = GunSounds(RAILGUN_SHOT_SOUND, GUN_CHARGING_SOUND, RAILGUN_SEQUENCE_SOUND),
+        sounds = GunSounds(
+            shot = GunReport(RAILGUN_SHOT_SOUND, Quantity(160.0, METER)),
+            sequence = RAILGUN_SEQUENCE_SOUND
+        ),
         slots = listOf(AttachmentSlot.Sight, AttachmentSlot.Side),
         defaultAttachments = listOf(IRON_SIGHTS)
     )
 
-    val RAILGUN = item("railgun") { GunItem(RAILGUN_OPTIONS) }
+    val RAILGUN = item("railgun") { ElectricGunItem(RAILGUN_OPTIONS, ELECTRIC_RAILGUN_OPTIONS) }
 
     val GUN_TABLE = blockAndItem<Block>("gun_table") { GunTableBlock() }
         .withTagDatagen(BlockTags.MINEABLE_WITH_PICKAXE)

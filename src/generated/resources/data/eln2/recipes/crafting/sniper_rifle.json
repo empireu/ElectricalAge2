@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": {
+      "item": "eln2:gun_barrel"
+    },
+    "G": {
+      "item": "eln2:gun_receiver"
+    },
+    "N": {
+      "item": "eln2:nylon"
+    },
+    "P": {
+      "tag": "forge:plates/steel"
+    },
+    "R": {
+      "item": "eln2:steel_shaft"
+    },
+    "S": {
+      "item": "eln2:scope"
+    }
+  },
+  "pattern": [
+    " SR",
+    "BBG",
+    "NPN"
+  ],
+  "result": {
+    "item": "eln2:sniper_rifle"
+  },
+  "show_notification": true
+}

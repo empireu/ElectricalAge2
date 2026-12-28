@@ -1,0 +1,33 @@
+{
+	"credit": "Made with modelstudio",
+	"texture_size": [256, 256],
+	"textures": {"0": "eln2:block/gun/sniper_rifle", "particle": "eln2:block/gun/sniper_rifle"},
+	"elements": [
+		{
+			"name": "box",
+			"from": [7.15, 3.5, 8.8],
+			"to": [8.85, 5.9, 12.8],
+			"faces": {
+				"north": {"uv": [9.1875, 4.625, 9.5, 5.0625], "texture": "#0"},
+				"south": {"uv": [9.5, 4.625, 9.8125, 5.0625], "texture": "#0"},
+				"west": {"uv": [9.8125, 4.625, 10.5625, 5.0625], "texture": "#0"},
+				"east": {"uv": [10.5625, 4.625, 11.3125, 5.0625], "texture": "#0"},
+				"up": {"uv": [1.0, 7.375, 1.3125, 8.125], "texture": "#0"}
+			}
+		},
+		{
+			"name": "floor",
+			"from": [7.05, 3.1, 8.6],
+			"to": [8.95, 3.5, 13.0],
+			"faces": {
+				"north": {"uv": [0.625, 11.3125, 1.0, 11.375], "texture": "#0"},
+				"south": {"uv": [1.0, 11.3125, 1.375, 11.375], "texture": "#0"},
+				"west": {"uv": [1.375, 11.3125, 2.1875, 11.375], "texture": "#0"},
+				"east": {"uv": [2.1875, 11.3125, 3.0, 11.375], "texture": "#0"},
+				"up": {"uv": [1.6875, 10.4375, 2.0625, 11.25], "texture": "#0"},
+				"down": {"uv": [2.0625, 10.4375, 2.4375, 11.25], "texture": "#0"}
+			}
+		}
+	],
+	"display": {"thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "thirdperson_lefthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.4, 0.4, 0.4]}, "firstperson_lefthand": {"rotation": [0, 225, 0], "scale": [0.4, 0.4, 0.4]}, "ground": {"translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]}, "gui": {"rotation": [30, 225, 0], "scale": [0.625, 0.625, 0.625]}, "fixed": {"scale": [0.5, 0.5, 0.5]}}
+}

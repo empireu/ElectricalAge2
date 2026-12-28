@@ -13,7 +13,8 @@ import org.eln2.mc.common.content.FlashlightModel
 enum class AttachmentSlot(val id: String) {
     Sight("sight"),
     Side("side"),
-    Underbarrel("underbarrel");
+    Underbarrel("underbarrel"),
+    Muzzle("muzzle");
 
     val component get() = Component.translatable("gun.$MODID.slot.$id")
 }
@@ -26,7 +27,8 @@ data class GunAttachment(
     val slot: AttachmentSlot,
     val sight: SightOptions? = null,
     val light: FlashlightModel? = null,
-    val laser: LaserOptions? = null
+    val laser: LaserOptions? = null,
+    val isSuppressor: Boolean = false
 ) {
     val isSwitchable get() = light != null || laser != null
 }
@@ -126,6 +128,8 @@ object GunAttachments {
         (get(gun, AttachmentSlot.Sight).item as? GunAttachmentItem)?.attachment?.sight
 
     fun light(gun: ItemStack): FlashlightModel? = active(gun).firstNotNullOfOrNull { it.light }
+
+    fun hasSuppressor(gun: ItemStack) = active(gun).any { it.isSuppressor }
 
     fun laser(gun: ItemStack): LaserOptions? = active(gun).firstNotNullOfOrNull { it.laser }
 }

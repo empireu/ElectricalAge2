@@ -148,7 +148,7 @@ object VehicleScenes {
         player.setGameMode(GameType.CREATIVE)
         player.setItemInHand(
             InteractionHand.MAIN_HAND,
-            ItemStack(railgun).also { railgun.setEnergy(it, !railgun.options.storeCapacity) }
+            ItemStack(railgun).also { railgun.setEnergy(it, !railgun.storeCapacity) }
         )
 
         return@Scene { }

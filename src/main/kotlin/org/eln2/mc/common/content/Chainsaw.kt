@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerPlayer
 import net.minecraft.sounds.SoundSource
 import net.minecraft.tags.BlockTags
 import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.level.Level
@@ -39,9 +40,25 @@ data class ChainsawOptions(
 /**
  * Cuts wood, and fells the whole tree when one of its logs is cut.
  * */
-class ChainsawItem(val options: ChainsawOptions) :
-    ChargedItem(options.storeCapacity, options.chargingPower, options.energyPerBlock)
-{
+class ChainsawItem(val options: ChainsawOptions) : Item(Properties().stacksTo(1)), ChargedItem {
+    override val storeCapacity get() = options.storeCapacity
+
+    override val chargingPower get() = options.chargingPower
+
+    override val useEnergy get() = options.energyPerBlock
+
+    override fun shouldCauseReequipAnimation(oldStack: ItemStack, newStack: ItemStack, slotChanged: Boolean) =
+        slotChanged || oldStack.item !== newStack.item
+
+    override fun shouldCauseBlockBreakReset(oldStack: ItemStack, newStack: ItemStack) =
+        oldStack.item !== newStack.item
+
+    override fun isBarVisible(pStack: ItemStack) = true
+
+    override fun getBarWidth(pStack: ItemStack) = getChargeBarWidth(pStack)
+
+    override fun getBarColor(pStack: ItemStack) = getChargeBarColor(pStack)
+
     override fun getDestroySpeed(pStack: ItemStack, pState: BlockState) = when {
         !isUsable(pStack) -> 1.0f
         pState.`is`(BlockTags.LEAVES) -> options.leavesSpeed

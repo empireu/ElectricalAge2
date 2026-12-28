@@ -1,7 +1,6 @@
 package org.eln2.mc.common.content
 
 import net.minecraft.server.level.ServerPlayer
-import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import org.ageseries.libage.data.*
 import java.util.UUID
@@ -12,11 +11,11 @@ import kotlin.math.min
  * An item that stores energy, which it takes from the power cells of the player while it is held in the main hand.
  * @param useEnergy The energy that has to be stored to use the item once.
  * */
-abstract class ChargedItem(
-    val storeCapacity: Quantity<Energy>,
-    val chargingPower: Quantity<Power>,
+interface ChargedItem {
+    val storeCapacity: Quantity<Energy>
+    val chargingPower: Quantity<Power>
     val useEnergy: Quantity<Energy>
-) : Item(Properties().stacksTo(1)) {
+
     fun getEnergy(stack: ItemStack) = stack.tag?.getDouble(ENERGY) ?: 0.0
 
     fun setEnergy(stack: ItemStack, energy: Double) {
@@ -25,17 +24,9 @@ abstract class ChargedItem(
 
     fun isUsable(stack: ItemStack) = getEnergy(stack) >= !useEnergy
 
-    override fun shouldCauseReequipAnimation(oldStack: ItemStack, newStack: ItemStack, slotChanged: Boolean) =
-        slotChanged || oldStack.item !== newStack.item
+    fun getChargeBarWidth(stack: ItemStack) = ceil(BAR_WIDTH * getEnergy(stack) / !storeCapacity).toInt()
 
-    override fun shouldCauseBlockBreakReset(oldStack: ItemStack, newStack: ItemStack) =
-        oldStack.item !== newStack.item
-
-    override fun isBarVisible(pStack: ItemStack) = true
-
-    override fun getBarWidth(pStack: ItemStack) = ceil(BAR_WIDTH * getEnergy(pStack) / !storeCapacity).toInt()
-
-    override fun getBarColor(pStack: ItemStack) = if (isUsable(pStack)) {
+    fun getChargeBarColor(stack: ItemStack) = if (isUsable(stack)) {
         BAR_COLOR
     }
     else {

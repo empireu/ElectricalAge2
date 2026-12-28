@@ -2473,6 +2473,63 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_tungsten_carbide", has(Eln2Ingredients.TUNGSTEN_CARBIDE.get()))
             .save(pWriter, resource("crafting/tungsten_sabot"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, Eln2Firearms.AUTOMATIC_RIFLE.get())
+            .pattern("WPP")
+            .pattern("BGR")
+            .pattern(" PW")
+            .define('W', ItemTags.PLANKS)
+            .define('P', taggedIngredient(Eln2Ingredients.STEEL_PLATE.get()))
+            .define('B', Eln2Ingredients.GUN_BARREL.get())
+            .define('G', Eln2Ingredients.GUN_RECEIVER.get())
+            .define('R', Eln2Ingredients.STEEL_SHAFT.get())
+            .unlockedBy("has_gun_receiver", has(Eln2Ingredients.GUN_RECEIVER.get()))
+            .save(pWriter, resource("crafting/automatic_rifle"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, Eln2Firearms.SNIPER_RIFLE.get())
+            .pattern(" SR")
+            .pattern("BBG")
+            .pattern("NPN")
+            .define('S', Eln2Tools.SCOPE.get())
+            .define('R', Eln2Ingredients.STEEL_SHAFT.get())
+            .define('B', Eln2Ingredients.GUN_BARREL.get())
+            .define('G', Eln2Ingredients.GUN_RECEIVER.get())
+            .define('N', Eln2Ingredients.NYLON.get())
+            .define('P', taggedIngredient(Eln2Ingredients.STEEL_PLATE.get()))
+            .unlockedBy("has_gun_receiver", has(Eln2Ingredients.GUN_RECEIVER.get()))
+            .save(pWriter, resource("crafting/sniper_rifle"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, Eln2Firearms.SUPPRESSOR.get())
+            .pattern("PPP")
+            .pattern("TTT")
+            .define('P', taggedIngredient(Eln2Ingredients.STEEL_PLATE.get()))
+            .define('T', Eln2Ingredients.STEEL_TUBE.get())
+            .unlockedBy("has_gun_receiver", has(Eln2Ingredients.GUN_RECEIVER.get()))
+            .save(pWriter, resource("crafting/suppressor"))
+
+        fun cartridge(output: Item, count: Int, powder: Int, vararg bullet: Pair<Ingredient, Int>) {
+            val builder = ShapelessRecipeBuilder.shapeless(RecipeCategory.COMBAT, output, count)
+                .requires(Eln2Firearms.CARTRIDGE_CASE.get(), count)
+                .requires(Eln2Firearms.SMOKELESS_POWDER.get(), powder)
+
+            bullet.forEach { (ingredient, amount) ->
+                builder.requires(ingredient, amount)
+            }
+
+            builder
+                .unlockedBy("has_smokeless_powder", has(Eln2Firearms.SMOKELESS_POWDER.get()))
+                .save(pWriter, resource("crafting/${output.itemID.path}"))
+        }
+
+        val lead = taggedIngredient(Eln2Ingredients.LEAD_INGOT.get())
+        val jacket = taggedIngredient(Eln2Ingredients.COPPER_PLATE.get())
+        val core = Ingredient.of(Eln2Ingredients.CEMENTED_CARBIDE.get())
+
+        cartridge(Eln2Firearms.RIFLE_CARTRIDGE.get(), 6, 1, lead to 1, jacket to 1)
+        cartridge(Eln2Firearms.SUBSONIC_RIFLE_CARTRIDGE.get(), 6, 1, lead to 2)
+        cartridge(Eln2Firearms.ARMOR_PIERCING_RIFLE_CARTRIDGE.get(), 6, 1, core to 1, jacket to 1)
+        cartridge(Eln2Firearms.HEAVY_CARTRIDGE.get(), 4, 2, lead to 1, jacket to 1)
+        cartridge(Eln2Firearms.ARMOR_PIERCING_HEAVY_CARTRIDGE.get(), 4, 2, core to 1, jacket to 1)
+
         ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, Eln2Tools.GUN_TABLE.item.get())
             .pattern("PPS")
             .pattern("WCW")
@@ -3057,6 +3114,14 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withOutput(FluidStack(Eln2ForgeFluids.COBALT_SULFATE_SOLUTION.get(), 80))
             .withOutput(ItemStack(Eln2Ingredients.PRECIOUS_METAL_CONCENTRATE.get()))
             .save(pWriter, resource("reacting/cobalt_sulfate_solution"))
+
+        reacting(275.0, 320.0, 5.0, 10.0)
+            .withInput(FluidStack(Eln2ForgeFluids.NITRIC_ACID.get(), 40))
+            .withInput(FluidStack(Eln2ForgeFluids.CONCENTRATED_SULFURIC_ACID.get(), 20))
+            .withInput(Ingredient.of(Items.PAPER), 4)
+            .withOutput(FluidStack(Eln2ForgeFluids.DILUTE_SULFURIC_ACID.get(), 40))
+            .withOutput(ItemStack(Eln2Firearms.SMOKELESS_POWDER.get(), 4))
+            .save(pWriter, resource("reacting/smokeless_powder"))
 
         reacting(275.0, 330.0, 2.0, 4.0)
             .withInput(FluidStack(Eln2ForgeFluids.NITRIC_ACID.get(), 10))
@@ -4054,6 +4119,10 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
         sawing(
             Eln2Ingredients.STEEL_SHAFT.get(), Eln2Ingredients.GUN_BARREL.get(),
             Eln2Ingredients.DRILL_BIT.get(), 1, 40.0
+        )
+        sawing(
+            Eln2Ingredients.BRONZE_INGOT.get(), Eln2Firearms.CARTRIDGE_CASE.get(),
+            Eln2Ingredients.DRILL_BIT.get(), 8, 10.0
         )
         sawing(
             Eln2Ingredients.SYNTHETIC_GRAPHITE.get(), Eln2Ingredients.GRAPHITE_MOLD.get(),

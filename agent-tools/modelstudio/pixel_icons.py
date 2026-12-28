@@ -1306,3 +1306,127 @@ def extruder_tube_die():
         "  DooooL  ",
         "   LLLL   ",
     ])
+
+
+# Cartridges
+
+CASE = {"k": "3a2614", "H": "f6d98c", "M": "d8a94e", "D": "9a6a2c"}
+COPPER_TIP = {"T": "f0b088", "t": "c87848", "d": "84452a"}
+LEAD_TIP = {"T": "c6cbd6", "t": "8f95a3", "d": "5a5f6c"}
+CARBIDE_TIP = {"T": "7d828c", "t": "3f434b", "d": "1f2126"}
+
+
+def cartridges(point, jacket):
+    """Two rounds. The point is the color of the tip, the jacket the color of the bullet below it."""
+    point = {"P": point["T"], "p": point["t"], "q": point["d"]}
+
+    return pixels([
+        "...kk......kk...",
+        "..kPpk....kPpk..",
+        "..kPpk....kPpk..",
+        ".kPppqk..kPppqk.",
+        ".kTttdk..kTttdk.",
+        ".kTttdk..kTttdk.",
+        ".kkkkkk..kkkkkk.",
+        ".kHMMDk..kHMMDk.",
+        ".kHMMDk..kHMMDk.",
+        ".kHMMDk..kHMMDk.",
+        ".kHMMDk..kHMMDk.",
+        ".kHMMDk..kHMMDk.",
+        ".kHMMDk..kHMMDk.",
+        ".kkkkkk..kkkkkk.",
+        ".kMDDDk..kMDDDk.",
+        ".kkkkkk..kkkkkk.",
+    ], **CASE, **jacket, **point)
+
+
+def heavy_cartridge_icon(point, jacket):
+    point = {"P": point["T"], "p": point["t"], "q": point["d"]}
+
+    return pixels([
+        ".......kk.......",
+        "......kPpk......",
+        "......kPpk......",
+        ".....kPppqk.....",
+        ".....kTttdk.....",
+        ".....kTttdk.....",
+        ".....kkkkkk.....",
+        ".....kHMMDk.....",
+        "....kHHMMDDk....",
+        "....kHMMMMDk....",
+        "....kHMMMMDk....",
+        "....kHMMMMDk....",
+        "....kHMMMMDk....",
+        "....kkkkkkkk....",
+        "....kMMDDDDk....",
+        "....kkkkkkkk....",
+    ], **CASE, **jacket, **point)
+
+
+@pixel_icon("rifle_cartridge")
+def rifle_cartridge():
+    return cartridges(COPPER_TIP, COPPER_TIP)
+
+
+@pixel_icon("subsonic_rifle_cartridge")
+def subsonic_rifle_cartridge():
+    return cartridges(LEAD_TIP, LEAD_TIP)
+
+
+@pixel_icon("armor_piercing_rifle_cartridge")
+def armor_piercing_rifle_cartridge():
+    return cartridges(CARBIDE_TIP, COPPER_TIP)
+
+
+@pixel_icon("heavy_cartridge")
+def heavy_cartridge():
+    return heavy_cartridge_icon(COPPER_TIP, COPPER_TIP)
+
+
+@pixel_icon("armor_piercing_heavy_cartridge")
+def armor_piercing_heavy_cartridge():
+    return heavy_cartridge_icon(CARBIDE_TIP, COPPER_TIP)
+
+
+@pixel_icon("cartridge_case")
+def cartridge_case():
+    return pixels([
+        "................",
+        "................",
+        "................",
+        "..kkkk....kkkk..",
+        ".koooDk..koooDk.",
+        ".kHkkDk..kHkkDk.",
+        ".kHMMDk..kHMMDk.",
+        ".kHMMDk..kHMMDk.",
+        ".kHMMDk..kHMMDk.",
+        ".kHMMDk..kHMMDk.",
+        ".kHMMDk..kHMMDk.",
+        ".kHMMDk..kHMMDk.",
+        ".kkkkkk..kkkkkk.",
+        ".kMDDDk..kMDDDk.",
+        ".kkkkkk..kkkkkk.",
+        "................",
+    ], o="5c3d1c", **CASE)
+
+
+@pixel_icon("smokeless_powder")
+def smokeless_powder():
+    return pixels([
+        "................",
+        "................",
+        "................",
+        "................",
+        "......kkk.......",
+        ".....kLHMk......",
+        "....kMDLHMkk....",
+        "...kHLMDMLHLk...",
+        "...kMDHLMDMHMk..",
+        "..kLHMDMLHLDMk..",
+        ".kMDLHLMDMHLMDk.",
+        ".kHLMDMHLMDMLHk.",
+        "kMDMHLMDLHMDMLDk",
+        "kDkDDMDkDDMDkDDk",
+        ".kkkkkkkkkkkkkk.",
+        "................",
+    ], k="23251c", D="4c5040", M="747a62", L="9aa184", H="c3c9ac")

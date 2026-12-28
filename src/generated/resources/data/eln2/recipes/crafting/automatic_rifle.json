@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": {
+      "item": "eln2:gun_barrel"
+    },
+    "G": {
+      "item": "eln2:gun_receiver"
+    },
+    "P": {
+      "tag": "forge:plates/steel"
+    },
+    "R": {
+      "item": "eln2:steel_shaft"
+    },
+    "W": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "pattern": [
+    "WPP",
+    "BGR",
+    " PW"
+  ],
+  "result": {
+    "item": "eln2:automatic_rifle"
+  },
+  "show_notification": true
+}

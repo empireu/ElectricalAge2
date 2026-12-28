@@ -306,6 +306,79 @@ def heavy_impact(seed):
     return master(echo(signal, random, 1.4, 1100.0, 0.3), 1.9, 0.95, 0.4)
 
 
+def powder_shot(seed, length, crack, body, boom, tail, darkness):
+    """The blast of a powder charge: a crack, a rush of gas, a low boom and the echo of the landscape."""
+    random = np.random.default_rng(seed)
+    time = timeline(length)
+
+    snap = normalized(noise(random, time) * decay(time, 0.0, 0.0022, 0.0001))
+    snap += 0.8 * normalized(filtered(noise(random, time), 1400, 13000) * decay(time, 0.0, 0.01, 0.0002))
+    gas = normalized(filtered(noise(random, time), 180, 3800) * decay(time, 0.0, body, 0.0008))
+    rumble = normalized(filtered(noise(random, time), 45, 420) * decay(time, 0.004, 1.8 * body, 0.004))
+    low = sweep(time, 0.0, 210.0, 48.0, 0.022) * decay(time, 0.0, 2.2 * body, 0.0008)
+
+    signal = crack * snap + 1.1 * gas + boom * low + 0.7 * boom * rumble
+    return master(echo(signal, random, length * 0.85, darkness, tail), 2.4, 0.8, 0.35 * length)
+
+
+def suppressed_shot(seed, length, depth):
+    """Gas that leaves slowly: no crack, a dull puff, and the action of the gun."""
+    random = np.random.default_rng(seed)
+    time = timeline(length)
+    puff = normalized(filtered(noise(random, time), 140, 1700) * decay(time, 0.0, 0.032, 0.0025))
+    hiss = normalized(filtered(noise(random, time), 2200, 8000) * decay(time, 0.003, 0.022, 0.003))
+    thump = sweep(time, 0.0, 150.0, 62.0, 0.018) * decay(time, 0.0, 0.05, 0.002)
+    signal = puff + 0.22 * hiss + depth * thump + 0.3 * clack(random, time, 0.03, 2400.0, 0.012)
+    return master(signal, 1.4, 0.62, 0.12)
+
+
+def clack(random, time, start, tone, constant):
+    """Two pieces of steel that meet."""
+    hit = normalized(filtered(noise(random, time), 900, 9000) * decay(time, start, 0.25 * constant, 0.0002))
+
+    ringing = sum(
+        strength * np.sin(2.0 * np.pi * tone * ratio * time + ratio) * decay(time, start, constant * length, 0.0003)
+        for ratio, strength, length in ((1.0, 1.0, 1.0), (1.47, 0.7, 0.8), (2.31, 0.5, 0.6), (3.6, 0.3, 0.4))
+    )
+
+    body = np.sin(2.0 * np.pi * 0.13 * tone * time) * decay(time, start, 1.6 * constant, 0.0005)
+    return normalized(hit + 0.5 * ringing + 0.6 * body)
+
+
+def slide(random, time, start, end, low, high):
+    """Steel that slides on steel."""
+    middle, width = (start + end) / 2.0, (end - start) / 2.0
+    envelope = np.clip(1.0 - np.abs((time - middle) / width), 0.0, 1.0) ** 0.6
+    return normalized(filtered(noise(random, time), low, high) * flutter(random, time, 60.0, 0.35) * envelope)
+
+
+def reload_sound(seed, length, events):
+    """The events are (time, kind, strength), with kinds clack, thud and slide."""
+    random = np.random.default_rng(seed)
+    time = timeline(length)
+    signal = np.zeros(len(time))
+
+    for start, kind, strength in events:
+        if kind == "clack":
+            signal += strength * clack(random, time, start, random.uniform(1500.0, 2100.0), 0.022)
+        elif kind == "thud":
+            signal += strength * clack(random, time, start, random.uniform(620.0, 800.0), 0.03)
+        else:
+            signal += 0.35 * strength * slide(random, time, start, start + 0.13, 1400, 7000)
+
+    return master(signal, 1.2, 0.5, 0.05)
+
+
+def bullet_crack(seed):
+    """The shock wave of a small projectile, sharper and thinner than that of a sabot."""
+    random = np.random.default_rng(seed)
+    time = timeline(0.9)
+    signal = normalized(noise(random, time) * decay(time, 0.0, 0.0011, 0.00005))
+    signal += 0.7 * normalized(filtered(noise(random, time), 2200, 15000) * decay(time, 0.0, 0.006, 0.0001))
+    signal += 0.35 * normalized(filtered(noise(random, time), 700, 5000) * decay(time, 0.004, 0.05, 0.004))
+    return master(echo(signal, random, 0.8, 2600.0, 0.3), 2.0, 0.8, 0.3)
+
+
 def main():
     folder = Path(sys.argv[1]) if len(sys.argv) > 1 else OUTPUT
 
@@ -321,6 +394,27 @@ def main():
         "gun/stone_impact1": stone_impact(7),
         "gun/heavy_impact": heavy_impact(8),
         "gun/sonic_boom": sonic_boom(11),
+        "gun/crack0": bullet_crack(21),
+        "gun/crack1": bullet_crack(22),
+        "automatic_rifle/shot0": powder_shot(31, 0.95, 1.0, 0.05, 0.9, 0.22, 1900.0),
+        "automatic_rifle/shot1": powder_shot(32, 0.95, 1.0, 0.052, 0.9, 0.22, 1800.0),
+        "automatic_rifle/shot2": powder_shot(33, 0.95, 1.0, 0.048, 0.95, 0.22, 2000.0),
+        "automatic_rifle/suppressed_shot0": suppressed_shot(34, 0.32, 0.8),
+        "automatic_rifle/suppressed_shot1": suppressed_shot(35, 0.32, 0.8),
+        "automatic_rifle/reload": reload_sound(36, 2.3, (
+            (0.24, "clack", 0.7), (0.32, "slide", 1.0), (1.3, "slide", 1.0), (1.46, "thud", 1.0),
+            (1.74, "slide", 1.0), (1.86, "clack", 0.8), (2.02, "clack", 1.0)
+        )),
+        "sniper_rifle/shot": powder_shot(41, 2.4, 1.0, 0.085, 1.5, 0.4, 1300.0),
+        "sniper_rifle/suppressed_shot": suppressed_shot(42, 0.42, 1.3),
+        "sniper_rifle/bolt": reload_sound(43, 0.8, (
+            (0.03, "clack", 0.7), (0.1, "slide", 1.0), (0.24, "clack", 0.9), (0.4, "slide", 1.0),
+            (0.54, "clack", 0.8), (0.62, "clack", 1.0)
+        )),
+        "sniper_rifle/reload": reload_sound(44, 2.8, (
+            (0.24, "clack", 0.7), (0.32, "slide", 0.8), (1.5, "slide", 0.8), (1.68, "thud", 1.0),
+            (1.98, "clack", 0.7), (2.06, "slide", 1.0), (2.34, "slide", 1.0), (2.5, "clack", 0.8), (2.6, "clack", 1.0)
+        )),
         "railgun/sequence": railgun_sequence(12, 0.95),
         "railgun/shot": railgun_shot(13),
     }

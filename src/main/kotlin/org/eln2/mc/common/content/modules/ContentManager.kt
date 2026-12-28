@@ -219,6 +219,7 @@ object ContentManager {
      * */
     fun initialize() = initScope.executeInScope {
         Eln2Tools.initialize()
+        Eln2Firearms.initialize()
         Eln2Ingredients.initialize()
         Eln2Wires.initialize()
         Eln2Kinetic.initialize()

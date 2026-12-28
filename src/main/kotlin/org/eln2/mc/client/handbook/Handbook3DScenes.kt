@@ -965,6 +965,19 @@ object Handbook3DScenes {
             )
         },
 
+        "rifles" to {
+            Handbook3DScene(
+                parts = listOf(
+                    FlwModels.AUTOMATIC_RIFLE, FlwModels.AUTOMATIC_RIFLE_BOLT, FlwModels.AUTOMATIC_RIFLE_MAGAZINE
+                ).map { partial({ it }, x = -0.5f, y = 0.25f, z = 0.0f, scale = 1.25f) } + listOf(
+                    FlwModels.SNIPER_RIFLE, FlwModels.SNIPER_RIFLE_BOLT, FlwModels.SNIPER_RIFLE_MAGAZINE
+                ).map { partial({ it }, x = 0.4f, y = -0.35f, z = 0.0f, scale = 1.25f) },
+                defaultYaw = -65.0f,
+                defaultPitch = 14.0f,
+                height = 148
+            )
+        },
+
         "tesla_and_transporter" to {
             Handbook3DScene(
                 parts = listOf(

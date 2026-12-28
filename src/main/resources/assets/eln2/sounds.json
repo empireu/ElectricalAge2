@@ -81,6 +81,86 @@
             }
         ]
     },
+    "automatic_rifle.shot": {
+        "sounds": [
+            {
+                "name": "eln2:automatic_rifle/shot0",
+                "stream": false
+            },
+            {
+                "name": "eln2:automatic_rifle/shot1",
+                "stream": false
+            },
+            {
+                "name": "eln2:automatic_rifle/shot2",
+                "stream": false
+            }
+        ]
+    },
+    "automatic_rifle.suppressed_shot": {
+        "sounds": [
+            {
+                "name": "eln2:automatic_rifle/suppressed_shot0",
+                "stream": false
+            },
+            {
+                "name": "eln2:automatic_rifle/suppressed_shot1",
+                "stream": false
+            }
+        ]
+    },
+    "automatic_rifle.reload": {
+        "sounds": [
+            {
+                "name": "eln2:automatic_rifle/reload",
+                "stream": false
+            }
+        ]
+    },
+    "sniper_rifle.shot": {
+        "sounds": [
+            {
+                "name": "eln2:sniper_rifle/shot",
+                "stream": false
+            }
+        ]
+    },
+    "sniper_rifle.suppressed_shot": {
+        "sounds": [
+            {
+                "name": "eln2:sniper_rifle/suppressed_shot",
+                "stream": false
+            }
+        ]
+    },
+    "sniper_rifle.reload": {
+        "sounds": [
+            {
+                "name": "eln2:sniper_rifle/reload",
+                "stream": false
+            }
+        ]
+    },
+    "sniper_rifle.bolt": {
+        "sounds": [
+            {
+                "name": "eln2:sniper_rifle/bolt",
+                "stream": false
+            }
+        ]
+    },
+    "gun.crack": {
+        "sounds": [
+            {
+                "name": "eln2:gun/crack0",
+                "stream": false
+            },
+            {
+                "name": "eln2:gun/crack1",
+                "stream": false
+            }
+        ]
+    },
     "gun.charging": {
         "sounds": [
             {

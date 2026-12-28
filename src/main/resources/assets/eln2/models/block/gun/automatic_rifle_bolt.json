@@ -1,0 +1,33 @@
+{
+	"credit": "Made with modelstudio",
+	"texture_size": [128, 128],
+	"textures": {"0": "eln2:block/gun/automatic_rifle", "particle": "eln2:block/gun/automatic_rifle"},
+	"elements": [
+		{
+			"name": "bolt",
+			"from": [9.26, 8.7, 10.0],
+			"to": [9.42, 9.8, 11.6],
+			"faces": {
+				"north": {"uv": [12.625, 6.875, 12.75, 7.25], "texture": "#0"},
+				"south": {"uv": [12.75, 6.875, 12.875, 7.25], "texture": "#0"},
+				"west": {"uv": [12.875, 6.875, 13.5, 7.25], "texture": "#0"},
+				"east": {"uv": [13.5, 6.875, 14.125, 7.25], "texture": "#0"},
+				"up": {"uv": [14.125, 6.875, 14.25, 7.5], "texture": "#0"},
+				"down": {"uv": [14.25, 6.875, 14.375, 7.5], "texture": "#0"}
+			}
+		},
+		{
+			"name": "handle",
+			"from": [9.42, 9.0, 10.2],
+			"to": [10.6, 9.5, 10.8],
+			"faces": {
+				"north": {"uv": [4.25, 15.25, 4.75, 15.5], "texture": "#0"},
+				"south": {"uv": [4.75, 15.25, 5.25, 15.5], "texture": "#0"},
+				"east": {"uv": [5.25, 15.25, 5.5, 15.5], "texture": "#0"},
+				"up": {"uv": [5.5, 15.25, 6.0, 15.5], "texture": "#0"},
+				"down": {"uv": [6.0, 15.25, 6.5, 15.5], "texture": "#0"}
+			}
+		}
+	],
+	"display": {"thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "thirdperson_lefthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.4, 0.4, 0.4]}, "firstperson_lefthand": {"rotation": [0, 225, 0], "scale": [0.4, 0.4, 0.4]}, "ground": {"translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]}, "gui": {"rotation": [30, 225, 0], "scale": [0.625, 0.625, 0.625]}, "fixed": {"scale": [0.5, 0.5, 0.5]}}
+}

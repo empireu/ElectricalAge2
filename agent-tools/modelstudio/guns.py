@@ -1,4 +1,4 @@
-"""Models of the coilgun, the railgun and what can be mounted on them. The barrels point north, towards negative z.
+"""Models of the coilgun, the railgun, the firearms and what can be mounted on them. The barrels point north, towards negative z.
 
 Attachments are modelled around their mount at (8, 8, 8). Where the mounts of a gun are is defined in GunModels.kt.
 
@@ -17,7 +17,13 @@ CHARGE = (96, 196, 232)
 VIOLET = (178, 120, 255)
 GLASS = (62, 96, 128)
 
+WALNUT = (92, 62, 42)
+OLIVE = (84, 90, 62)
+BLUED = (92, 96, 104)
+
 FRAME = m.metal(m.DARK_IRON, grime=0.14)
+VENT = m.metal((22, 22, 24), grime=0.0, edges=False, settle=0.0)
+RIBS = m.fins(m.DARK_IRON, 3, horizontal=False)
 STEEL = m.brushed(m.STEEL, "z")
 GRIP = m.metal(m.RUBBER, grime=0.1, edges=False, settle=0.0)
 
@@ -151,6 +157,154 @@ def railgun_lamp(texture, index):
 
     for side, low in (("left", x - 3.12), ("right", x + 3.0)):
         model.box(f"lamp_{side}", (low, y + 1.6, start), (low + 0.12, y + 2.2, start + 1.6), lamp(VIOLET), share="lamp")
+
+    return model
+
+
+def automatic_rifle(texture):
+    axis = (8, 8.4, 0)
+    x, y, _ = axis
+    muzzle = -10.0
+    receiver = m.painted((62, 64, 68), chips=0.05, grime=0.1)
+    walnut = m.wood(WALNUT)
+    model = Model(texture)
+
+    bore = m.radial(axis, "z", [(0.3, 0.15), (0.55, 1.0)], m.STEEL, grime=0.1)
+    hider = m.radial(axis, "z", [(0.35, 0.15), (0.85, 1.0)], m.DARK_IRON, rim=m.fins(m.DARK_IRON, 3))
+    model.drum("barrel", axis, 0.55, -8.4, 7.0, bore, sides=8)
+    model.drum("flash_hider", axis, 0.85, muzzle, -8.0, hider, sides=8)
+    model.drum("gas_tube", (x, y + 1.45, 0), 0.42, -4.4, 7.0, STEEL, sides=8)
+    model.box("gas_block", (x - 0.7, y - 0.7, -5.9), (x + 0.7, y + 2.1, -4.2), FRAME)
+    model.box("front_sight_base", (x - 0.6, y + 2.1, -5.7), (x + 0.6, y + 2.6, -4.4), FRAME)
+
+    model.box("handguard", (x - 1.35, y - 1.5, -2.6), (x + 1.35, y + 0.9, 7.0), walnut)
+    model.box("handguard_top", (x - 1.0, y + 0.9, -2.2), (x + 1.0, y + 2.0, 7.0), walnut)
+    model.box("handguard_cap", (x - 1.45, y - 1.6, -3.1), (x + 1.45, y + 1.5, -2.6), FRAME)
+
+    for side, low in (("left", x - 1.4), ("right", x + 1.3)):
+        for index in range(3):
+            start = -1.4 + index * 2.6
+            model.box(
+                f"vent_{side}_{index}", (low, y - 0.5, start), (low + 0.1, y + 0.2, start + 1.7), VENT, share="vent"
+            )
+
+    model.box("receiver", (x - 1.25, y - 1.9, 7.0), (x + 1.25, y + 1.9, 19.0), receiver)
+    model.box("receiver_cover", (x - 0.95, y + 1.9, 7.4), (x + 0.95, y + 2.7, 18.4), FRAME)
+    model.box("ejection_port", (x + 1.25, y + 0.2, 9.8), (x + 1.32, y + 1.5, 14.2), VENT)
+    model.box("selector", (x - 1.45, y - 1.0, 15.2), (x - 1.25, y - 0.6, 16.6), STEEL)
+    model.box("magazine_well", (x - 1.1, y - 2.7, 8.0), (x + 1.1, y - 1.9, 12.6), FRAME)
+
+    model.box("trigger", (x - 0.2, y - 3.2, 14.0), (x + 0.2, y - 1.9, 14.5), STEEL)
+    model.box("trigger_guard", (x - 0.35, y - 3.8, 12.6), (x + 0.35, y - 3.4, 16.0), FRAME)
+    model.box("trigger_guard_front", (x - 0.35, y - 3.4, 12.6), (x + 0.35, y - 1.9, 13.0), FRAME)
+    model.box("grip", (x - 0.9, y - 6.6, 15.8), (x + 0.9, y - 1.6, 17.9), walnut, ("x", -22.5, (x, y - 1.9, 16.8)))
+
+    model.box("stock_collar", (x - 1.1, y - 1.7, 19.0), (x + 1.1, y + 1.0, 19.8), FRAME)
+    model.box("stock", (x - 0.95, y - 1.5, 19.8), (x + 0.95, y + 0.8, 28.2), walnut)
+    model.box("stock_toe", (x - 0.9, y - 3.5, 23.6), (x + 0.9, y - 1.5, 28.2), walnut)
+    model.box("stock_belly", (x - 0.85, y - 2.6, 21.6), (x + 0.85, y - 1.5, 23.6), walnut)
+    model.box("stock_plate", (x - 1.0, y - 3.7, 28.2), (x + 1.0, y + 1.0, 29.0), GRIP)
+
+    return model
+
+
+def automatic_rifle_bolt(texture):
+    x, y = 8, 8.4
+    model = Model(texture)
+    model.box("bolt", (x + 1.26, y + 0.3, 10.0), (x + 1.42, y + 1.4, 11.6), STEEL)
+    model.box("handle", (x + 1.42, y + 0.6, 10.2), (x + 2.6, y + 1.1, 10.8), STEEL)
+
+    return model
+
+
+def automatic_rifle_magazine(texture):
+    x, y = 8, 8.4
+    model = Model(texture)
+    ribbed = m.by_face(m.metal(m.DARK_IRON, grime=0.1), east=RIBS, west=RIBS)
+    model.box("box_top", (x - 0.75, y - 4.5, 8.5), (x + 0.75, y - 2.0, 12.1), ribbed)
+    model.box("box_bottom", (x - 0.75, y - 6.8, 8.1), (x + 0.75, y - 4.5, 11.7), ribbed)
+    model.box("floor", (x - 0.85, y - 7.2, 7.9), (x + 0.85, y - 6.8, 11.9), FRAME)
+
+    return model
+
+
+def sniper_rifle(texture):
+    axis = (8, 8.4, 0)
+    x, y, _ = axis
+    muzzle = -15.5
+    polymer = m.painted(OLIVE, chips=0.02, grime=0.12)
+    model = Model(texture)
+
+    blued = m.brushed(BLUED, "z")
+    bore = m.radial(axis, "z", [(0.32, 0.15), (0.75, 1.0)], BLUED, grime=0.08, rim=blued)
+    brake = m.radial(axis, "z", [(0.4, 0.15), (1.1, 1.0)], m.DARK_IRON, rim=m.fins(m.DARK_IRON, 3))
+    action = m.radial(axis, "z", [(0.6, 0.5), (1.15, 1.0)], (70, 72, 76), rim=m.metal((70, 72, 76), grime=0.08))
+
+    model.drum("barrel", axis, 0.75, -13.4, 7.0, bore, sides=8)
+    model.drum("muzzle_brake", axis, 1.1, muzzle, -13.0, brake, sides=8)
+    model.box("front_sight_base", (x - 0.6, y + 0.7, -7.7), (x + 0.6, y + 2.15, -6.3), FRAME)
+
+    model.drum("action", axis, 1.15, 7.0, 18.0, action, sides=8)
+    model.box("ejection_port", (x + 1.12, y - 0.1, 8.4), (x + 1.22, y + 0.85, 12.4), VENT)
+    model.box("rail", (x - 0.7, y + 1.1, 7.2), (x + 0.7, y + 2.3, 17.0), m.by_face(FRAME, up=m.fins(m.DARK_IRON, 3)))
+
+    model.box("forend", (x - 1.3, y - 2.2, -5.4), (x + 1.3, y - 0.6, 6.9), polymer)
+    model.box("forend_tip", (x - 1.0, y - 1.9, -6.6), (x + 1.0, y - 0.8, -5.4), GRIP)
+    model.box("chassis", (x - 1.3, y - 2.4, 6.9), (x + 1.3, y - 0.3, 18.4), polymer)
+    model.box("magazine_well", (x - 1.15, y - 3.1, 8.4), (x + 1.15, y - 2.4, 13.2), polymer)
+
+    for side, sign in (("left", -1), ("right", 1)):
+        near, far = sorted((x + sign * 0.55, x + sign * 1.15))
+        model.box(f"bipod_{side}", (near, y - 2.75, -12.8), (far, y - 2.2, -4.0), STEEL)
+        near, far = sorted((x + sign * 0.45, x + sign * 1.25))
+        model.box(f"bipod_foot_{side}", (near, y - 2.95, -13.8), (far, y - 2.05, -12.8), GRIP)
+
+    model.box("bipod_mount", (x - 1.3, y - 2.9, -4.4), (x + 1.3, y - 2.2, -3.0), FRAME)
+
+    model.box("trigger", (x - 0.2, y - 3.7, 15.0), (x + 0.2, y - 2.4, 15.5), STEEL)
+    model.box("trigger_guard", (x - 0.35, y - 4.3, 13.6), (x + 0.35, y - 3.9, 17.0), FRAME)
+    model.box("trigger_guard_front", (x - 0.35, y - 3.9, 13.6), (x + 0.35, y - 2.4, 14.0), FRAME)
+    model.box("grip", (x - 0.95, y - 7.0, 16.8), (x + 0.95, y - 1.8, 19.0), GRIP, ("x", -22.5, (x, y - 2.3, 17.8)))
+
+    model.box("stock_spine", (x - 0.8, y - 1.3, 18.4), (x + 0.8, y - 0.3, 29.4), polymer)
+    model.box("stock_back", (x - 0.9, y - 4.0, 25.4), (x + 0.9, y - 1.3, 29.4), polymer)
+    model.box("cheek_rest", (x - 1.0, y - 0.3, 20.6), (x + 1.0, y + 0.9, 27.2), GRIP)
+    model.box("stock_plate", (x - 1.05, y - 4.3, 29.4), (x + 1.05, y + 0.4, 30.6), GRIP)
+
+    return model
+
+
+def sniper_rifle_bolt(texture):
+    axis = (8, 8.4, 0)
+    x, y, _ = axis
+    model = Model(texture)
+    cap = m.radial(axis, "z", [(0.25, 0.7), (0.62, 1.0)], m.STEEL, rim=STEEL)
+    model.drum("bolt", axis, 0.62, 12.6, 19.4, cap, sides=8)
+    model.box("handle", (x + 0.5, y - 0.25, 16.2), (x + 2.7, y + 0.25, 16.8), STEEL)
+    model.box("knob", (x + 2.7, y - 0.55, 15.95), (x + 3.8, y + 0.55, 17.05), GRIP)
+
+    return model
+
+
+def sniper_rifle_magazine(texture):
+    x, y = 8, 8.4
+    model = Model(texture)
+    ribbed = m.by_face(m.metal(m.DARK_IRON, grime=0.1), east=RIBS, west=RIBS)
+    model.box("box", (x - 0.85, y - 4.9, 8.8), (x + 0.85, y - 2.5, 12.8), ribbed)
+    model.box("floor", (x - 0.95, y - 5.3, 8.6), (x + 0.95, y - 4.9, 13.0), GRIP)
+
+    return model
+
+
+def suppressor(texture):
+    center = (8, 8, 0)
+    model = Model(texture)
+    body = m.metal((48, 50, 54), grime=0.08, edges=False, settle=0.0)
+    ring = m.radial(center, "z", [(0.4, 0.15), (0.9, 0.7), (1.4, 1.0)], (48, 50, 54), rim=m.fins((48, 50, 54), 2))
+
+    model.drum("tube", center, 1.3, 0.8, 7.2, m.radial(center, "z", [(1.3, 0.8)], (48, 50, 54), rim=body), sides=8)
+    model.drum("cap", center, 1.4, 0.0, 0.8, ring, sides=8)
+    model.drum("mount", center, 1.4, 7.2, 8.6, ring, sides=8)
 
     return model
 
@@ -306,6 +460,26 @@ def main():
     print(texture.save())
     drawn_by_code("railgun", "gun/railgun", held(0.72, [0, 0.4, 0.0], 0.46, [1.0, 0.6, 0], 0.4))
 
+    for name, size, builders, display in (
+        (
+            "automatic_rifle", 128,
+            (automatic_rifle, automatic_rifle_bolt, automatic_rifle_magazine),
+            held(0.72, [0, 0.6, 1.0], 0.52, [0.6, 0.4, 0], 0.42)
+        ),
+        (
+            "sniper_rifle", 256,
+            (sniper_rifle, sniper_rifle_bolt, sniper_rifle_magazine),
+            held(0.72, [0, 0.6, 1.0], 0.46, [0.6, 0.6, 0], 0.4)
+        ),
+    ):
+        texture = Texture(f"block/gun/{name}", size=size, density=3)
+
+        for build in builders:
+            print(build(texture).save(f"gun/{build.__name__}"))
+
+        print(texture.save())
+        drawn_by_code(name, f"gun/{name}", display)
+
     texture = Texture("block/gun/attachments", size=128, density=4)
 
     for name, build, display in (
@@ -314,6 +488,7 @@ def main():
         ("flashlight", flashlight, attachment_display(1.3, (1.5, 0, 0))),
         ("laser_sight", laser_sight, attachment_display(1.6, (1.5, 0, 0))),
         ("iron_sights_item", iron_sights_item, attachment_display(2.9, (0, -1.7, 0))),
+        ("suppressor", suppressor, attachment_display(1.5, (2.0, -0.6, 0))),
     ):
         print(build(texture).save(f"gun/{name}", display))
 
@@ -325,7 +500,7 @@ def main():
 
     for item, parent in (
         ("iron_sights", "iron_sights_item"), ("scope", "scope"), ("gun_flashlight", "flashlight"),
-        ("laser_sight", "laser_sight"), ("tungsten_sabot", "tungsten_sabot")
+        ("laser_sight", "laser_sight"), ("suppressor", "suppressor"), ("tungsten_sabot", "tungsten_sabot")
     ):
         item_model(item, "gun/" + parent)
 

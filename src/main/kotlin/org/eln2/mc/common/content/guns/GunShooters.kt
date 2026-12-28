@@ -6,11 +6,32 @@ import net.minecraft.world.entity.player.Player
 import net.minecraft.world.phys.Vec3
 import kotlin.math.abs
 import kotlin.math.hypot
+import kotlin.math.max
 import kotlin.math.min
 import java.util.UUID
 
+/**
+ * Keeps the pause between shots. The [clock] counts ticks.
+ * */
+class GunCadence(private val clock: () -> Int) {
+    private var readyTime = 0
+
+    /**
+     * Allows a shot that comes a few ticks early because of an uneven connection. The mean rate stays the same.
+     * */
+    fun isReady(tolerance: Int = 0) = clock() >= readyTime - tolerance
+
+    fun addShot(ticks: Int) {
+        readyTime = max(readyTime, clock()) + ticks
+    }
+}
+
 class ShooterTracker {
     val accuracy = GunAccuracyState()
+    val cadence = GunCadence { ticks }
+    var isReloading = false
+    private var ticks = 0
+    private var nextAlertTime = 0
 
     var aim = 0.0
         private set
@@ -33,6 +54,8 @@ class ShooterTracker {
         val stack = player.mainHandItem
         val gun = stack.item as? GunItem
 
+        ticks++
+
         if (gun !== this.gun) {
             this.gun = gun
             aim = 0.0
@@ -49,7 +72,7 @@ class ShooterTracker {
             return
         }
 
-        val isAiming = player.isUsingItem && player.useItem.item === gun
+        val isAiming = player.isUsingItem && player.useItem.item === gun && !isReloading
 
         val step = if (isAiming) {
             TICK / !gun.options.aimTime
@@ -72,6 +95,19 @@ class ShooterTracker {
             ),
             TICK
         )
+    }
+
+    /**
+     * Limits how often the monsters around the player are searched.
+     * */
+    fun tryAlert(interval: Int): Boolean {
+        if (ticks < nextAlertTime) {
+            return false
+        }
+
+        nextAlertTime = ticks + interval
+
+        return true
     }
 
     private fun trackPosition(position: Vec3) {
@@ -113,12 +149,18 @@ class ShooterTracker {
 }
 
 object GunShooters {
+    private class Reload(val gun: FirearmItem, val slot: Int) {
+        var ticks = 0
+    }
+
     private class Shooter {
         val tracker = ShooterTracker()
         var sequenceGun: GunItem? = null
         var sequenceTicks = 0
+        var reload: Reload? = null
     }
 
+    private const val CADENCE_TOLERANCE = 4
     private const val SEQUENCE_TOLERANCE = 4
     private const val SEQUENCE_TIMEOUT = 40
 
@@ -134,14 +176,22 @@ object GunShooters {
 
     fun onPlayerTickEnd(player: ServerPlayer) {
         if (player.mainHandItem.item !is GunItem) {
-            shooters.remove(player.uuid)?.let { stopSequence(player, it) }
+            shooters.remove(player.uuid)?.let {
+                stopSequence(player, it)
+                stopReload(player, it)
+            }
+
             return
         }
 
         val shooter = shooters.getOrPut(player.uuid) { Shooter() }
 
         shooter.tracker.update(player)
+        updateReload(player, shooter)
+        updateSequence(player, shooter)
+    }
 
+    private fun updateSequence(player: ServerPlayer, shooter: Shooter) {
         val gun = shooter.sequenceGun
             ?: return
 
@@ -160,6 +210,61 @@ object GunShooters {
 
         shooter.sequenceGun = null
         player.sendGunMessage(GunSequenceMessage(player.id, gun, false))
+    }
+
+    private fun updateReload(player: ServerPlayer, shooter: Shooter) {
+        val reload = shooter.reload
+            ?: return
+
+        val isHeld = player.mainHandItem.item === reload.gun && player.inventory.selected == reload.slot
+
+        if (!isHeld || !player.isAlive) {
+            stopReload(player, shooter)
+            return
+        }
+
+        reload.ticks++
+
+        if (reload.ticks >= reload.gun.firearm.reloadTicks) {
+            reload.gun.reload(player, player.mainHandItem)
+            stopReload(player, shooter)
+        }
+    }
+
+    private fun stopReload(player: ServerPlayer, shooter: Shooter) {
+        val reload = shooter.reload
+            ?: return
+
+        shooter.reload = null
+        shooter.tracker.isReloading = false
+        player.sendGunMessage(GunReloadMessage(player.id, reload.gun, false))
+    }
+
+    fun beginReload(player: ServerPlayer): Boolean {
+        val stack = player.mainHandItem
+
+        val gun = stack.item as? FirearmItem
+            ?: return false
+
+        val shooter = shooters.getOrPut(player.uuid) { Shooter() }
+
+        if (shooter.reload != null || player.isSpectator || !player.isAlive) {
+            return false
+        }
+
+        if (!gun.canReload(player, stack)) {
+            if (gun.countAmmunition(player, stack) == 0) {
+                gun.refuse(player, ShotResult.OutOfAmmunition)
+            }
+
+            return false
+        }
+
+        shooter.reload = Reload(gun, player.inventory.selected)
+        shooter.tracker.isReloading = true
+        player.sendGunMessage(GunReloadMessage(player.id, gun, true))
+
+        return true
     }
 
     fun beginSequence(player: ServerPlayer): Boolean {
@@ -192,6 +297,12 @@ object GunShooters {
         val gun = player.mainHandItem.item as? GunItem
             ?: return ShotResult.NotReady
 
+        val tracker = trackerOf(player)
+
+        if (tracker.isReloading || !tracker.cadence.isReady(CADENCE_TOLERANCE)) {
+            return ShotResult.NotReady
+        }
+
         if (gun.options.sequenceTicks > 0) {
             val shooter = shooters[player.uuid]
             val isComplete = shooter?.sequenceGun === gun &&
@@ -204,6 +315,12 @@ object GunShooters {
             shooter!!.sequenceGun = null
         }
 
-        return gun.shoot(player, direction, pulse)
+        val result = gun.shoot(player, direction, pulse)
+
+        if (result == ShotResult.NeedsReload) {
+            beginReload(player)
+        }
+
+        return result
     }
 }

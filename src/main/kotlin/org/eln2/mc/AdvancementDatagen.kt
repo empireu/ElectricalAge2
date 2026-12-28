@@ -239,7 +239,12 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
 
         val birkelandEyde = obtain("birkeland_eyde", thyratron, item("primitive_birkeland_eyde_furnace"))
 
-        obtain("nitric_acid", birkelandEyde, item("nitric_acid_bucket"), item("nitric_acid_bottle"))
+        val nitricAcid =
+            obtain("nitric_acid", birkelandEyde, item("nitric_acid_bucket"), item("nitric_acid_bottle"))
+
+        val automaticRifle = obtain("automatic_rifle", nitricAcid, item("automatic_rifle"))
+
+        obtain("sniper_rifle", automaticRifle, item("sniper_rifle"))
         obtain("large_birkeland_eyde", birkelandEyde, item("birkeland_eyde_furnace"), frame = FrameType.GOAL)
 
         val controlUnit = obtain("control_unit", circuit, item("control_unit"))

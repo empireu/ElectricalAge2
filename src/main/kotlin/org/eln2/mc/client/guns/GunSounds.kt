@@ -12,6 +12,7 @@ import net.minecraft.sounds.SoundSource
 import net.minecraft.util.Mth
 import net.minecraft.world.entity.LivingEntity
 import org.eln2.mc.ClientOnly
+import org.eln2.mc.common.content.guns.ElectricGunItem
 import org.eln2.mc.common.content.guns.GunItem
 import java.util.UUID
 
@@ -47,7 +48,7 @@ fun createSoundAtListener(event: SoundEvent, pitch: Double) = SimpleSoundInstanc
 )
 
 @ClientOnly
-class GunSequenceSound(shooter: LivingEntity, event: SoundEvent) : HeldGunSound(shooter, event) {
+class GunActionSound(shooter: LivingEntity, event: SoundEvent) : HeldGunSound(shooter, event) {
     init {
         volume = 1.6f
         follow(shooter.eyeHeight.toDouble())
@@ -112,7 +113,7 @@ class GunChargingSound(player: AbstractClientPlayer, event: SoundEvent) : HeldGu
 object GunChargingSounds {
     private const val CHARGING_TIMEOUT = 14
 
-    private class Charging(val gun: GunItem, var energy: Double) {
+    private class Charging(val gun: ElectricGunItem, var energy: Double) {
         var ticksSinceIncrease = CHARGING_TIMEOUT
         var sound: GunChargingSound? = null
     }
@@ -129,7 +130,7 @@ object GunChargingSounds {
 
         for (player in level.players()) {
             val stack = player.mainHandItem
-            val gun = stack.item as? GunItem ?: continue
+            val gun = stack.item as? ElectricGunItem ?: continue
             val energy = gun.getEnergy(stack)
             var state = states[player.uuid]
 
@@ -166,12 +167,12 @@ object GunChargingSounds {
 
         state.energy = energy
 
-        val capacity = !state.gun.options.storeCapacity
+        val capacity = !state.gun.storeCapacity
         val isCharging = state.ticksSinceIncrease < CHARGING_TIMEOUT && energy < capacity * 0.999
         val isActive = isCharging && !isDischarging(player, state.gun)
 
         if (isActive && state.sound?.isStopped != false) {
-            state.sound = GunChargingSound(player, state.gun.options.sounds.charging.get()).also {
+            state.sound = GunChargingSound(player, state.gun.electric.chargingSound.get()).also {
                 it.charge = energy / capacity
                 Minecraft.getInstance().soundManager.queueTickingSound(it)
             }

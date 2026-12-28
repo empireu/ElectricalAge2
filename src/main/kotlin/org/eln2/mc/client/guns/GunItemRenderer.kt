@@ -19,11 +19,13 @@ import net.minecraftforge.client.IArmPoseTransformer
 import net.minecraftforge.client.extensions.common.IClientItemExtensions
 import net.minecraftforge.client.model.data.ModelData
 import org.eln2.mc.ClientOnly
+import org.eln2.mc.common.content.guns.ElectricGunItem
 import org.eln2.mc.common.content.guns.GunAttachmentItem
 import org.eln2.mc.common.content.guns.GunAttachments
 import org.eln2.mc.common.content.guns.GunItem
 import org.joml.Vector3f
 import kotlin.math.PI
+import kotlin.math.min
 
 @ClientOnly
 class GunItemExtensions(private val gun: GunItem) : IClientItemExtensions {
@@ -75,6 +77,12 @@ class GunItemExtensions(private val gun: GunItem) : IClientItemExtensions {
         poseStack.mulPose(Axis.XP.rotationDegrees(view.pitch - view.lowering * 18.0f))
         poseStack.mulPose(Axis.ZP.rotationDegrees(view.roll))
 
+        val reload = GunEffects.reloadPose(player)
+
+        poseStack.translate(-side * reload * 0.16f, reload * 0.16f, -reload * 0.24f)
+        poseStack.mulPose(Axis.XP.rotationDegrees(reload * 12.0f))
+        poseStack.mulPose(Axis.ZP.rotationDegrees(-side * reload * 34.0f))
+
         return true
     }
 
@@ -112,7 +120,7 @@ class GunItemExtensions(private val gun: GunItem) : IClientItemExtensions {
                 trigger.yRot = -0.1f * side + model.head.yRot
                 support.yRot = 0.5f * side + model.head.yRot
                 trigger.xRot = -(PI.toFloat() / 2.0f) + model.head.xRot - kick
-                support.xRot = -(PI.toFloat() / 2.0f) + model.head.xRot - kick
+                support.xRot = -(PI.toFloat() / 2.0f) + model.head.xRot - kick + GunEffects.reloadPose(entity) * 0.5f
             }
         )
     }
@@ -134,9 +142,21 @@ class GunItemRenderer private constructor() : BlockEntityWithoutLevelRenderer(
             ?: return
 
         val model = GunModels.of(gun)
-        val charge = gun.getEnergy(pStack) / !gun.options.storeCapacity
+
+        val charge = if (gun is ElectricGunItem) {
+            gun.getEnergy(pStack) / !gun.storeCapacity
+        }
+        else {
+            0.0
+        }
 
         draw(model.body, pPoseStack, pBuffer, pPackedLight, pPackedOverlay, 1.0f)
+
+        val movingHolder = holder?.takeIf { isHeld(pDisplayContext) }
+
+        model.parts.forEach { part ->
+            drawPart(model, part, movingHolder, pPoseStack, pBuffer, pPackedLight, pPackedOverlay)
+        }
 
         model.lamps.forEachIndexed { index, lamp ->
             if (charge > index.toDouble() / model.lamps.size) {
@@ -162,12 +182,32 @@ class GunItemRenderer private constructor() : BlockEntityWithoutLevelRenderer(
             pPoseStack.popPose()
         }
 
-        val shooter = holder
-
-        if (shooter != null && isHeld(pDisplayContext)) {
+        if (movingHolder != null) {
             (pBuffer as? MultiBufferSource.BufferSource)?.endBatch(Sheets.cutoutBlockSheet())
-            GunEffects.drawHeld(shooter, gun, model, pPoseStack, pBuffer, pDisplayContext.firstPerson())
+            GunEffects.drawHeld(movingHolder, gun, model, pPoseStack, pBuffer, pDisplayContext.firstPerson())
         }
+    }
+
+    private fun drawPart(
+        gun: GunModel,
+        part: MovingGunPart,
+        shooter: LivingEntity?,
+        poseStack: PoseStack,
+        buffer: MultiBufferSource,
+        light: Int,
+        overlay: Int
+    ) {
+        val displacement = shooter?.let { GunEffects.findDisplacement(it, part) } ?: 0.0f
+        val travel = Vector3f(part.travel).mul(displacement / 16.0f)
+        val axisX = gun.muzzle.x / 16.0f
+        val axisY = gun.muzzle.y / 16.0f
+
+        poseStack.pushPose()
+        poseStack.translate(travel.x + axisX, travel.y + axisY, travel.z)
+        poseStack.mulPose(Axis.ZP.rotationDegrees(part.turn * min(displacement * TURN_LEAD, 1.0f)))
+        poseStack.translate(-axisX, -axisY, 0.0f)
+        draw(part.model, poseStack, buffer, light, overlay, 1.0f)
+        poseStack.popPose()
     }
 
     private fun isHeld(context: ItemDisplayContext) = when (context) {
@@ -201,6 +241,7 @@ class GunItemRenderer private constructor() : BlockEntityWithoutLevelRenderer(
 
     companion object {
         private const val UNLIT_LAMP = 0.3f
+        private const val TURN_LEAD = 3.0f
 
         val INSTANCE by lazy { GunItemRenderer() }
 

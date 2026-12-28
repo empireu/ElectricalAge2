@@ -20,17 +20,24 @@ import net.minecraft.world.phys.Vec3
 import org.eln2.mc.LOG
 import org.eln2.mc.client.guns.GunChargingSound
 import org.eln2.mc.client.guns.GunClient
+import org.eln2.mc.client.guns.GunEffects
 import org.eln2.mc.client.guns.GunMenuScreen
-import org.eln2.mc.client.guns.GunSequenceSound
+import org.eln2.mc.client.guns.GunActionSound
 import org.eln2.mc.client.guns.createSoundAtListener
 import org.eln2.mc.common.content.guns.AttachmentSlot
 import org.eln2.mc.common.content.guns.BallisticTestTargetBlockEntity
+import org.eln2.mc.common.content.guns.CartridgeItem
+import org.eln2.mc.common.content.guns.ElectricGunItem
+import org.eln2.mc.common.content.guns.FirearmItem
 import org.eln2.mc.common.content.guns.GunAttachments
 import org.eln2.mc.common.content.guns.GunItem
+import org.eln2.mc.common.content.guns.GunReloadRequest
 import org.eln2.mc.common.content.guns.GunTableMenu
 import org.eln2.mc.common.content.guns.GunTableScreen
+import org.eln2.mc.common.content.modules.Eln2Firearms
 import org.eln2.mc.common.content.modules.Eln2Ingredients
 import org.eln2.mc.common.content.modules.Eln2Tools
+import org.eln2.mc.common.network.Networking
 import java.util.UUID
 
 object GunScenes {
@@ -41,12 +48,14 @@ object GunScenes {
     private const val NEAR_RENDER_DISTANCE = 6
     private const val CLICKING_TICKS = 400
     private const val KICK_THRESHOLD = 0.04f
+    private const val FIREARM_CARTRIDGES = 64
 
     private enum class Setup {
         IronSights,
         ScopeAndLight,
         Laser,
-        ScopeAndLaser
+        ScopeAndLaser,
+        Suppressor
     }
 
     @Volatile
@@ -76,13 +85,14 @@ object GunScenes {
         val stranger = RemotePlayer(checkNotNull(minecraft.level), GameProfile(UUID.randomUUID(), "stranger"))
         val sounds = Eln2Tools.RAILGUN.get().options.sounds
         val sequence = checkNotNull(sounds.sequence).get()
+        val charging = Eln2Tools.ELECTRIC_RAILGUN_OPTIONS.chargingSound.get()
 
         stranger.setPos(player.x + 3.0, player.y, player.z)
 
         listOf(
-            GunSequenceSound(player, sequence),
-            GunChargingSound(player, sounds.charging.get()),
-            createSoundAtListener(sounds.shot.get(), 1.0)
+            GunActionSound(player, sequence),
+            GunChargingSound(player, charging),
+            createSoundAtListener(sounds.shot.sound.get(), 1.0)
         ).forEach {
             check(it.isRelative && it.attenuation == SoundInstance.Attenuation.NONE && it.x == 0.0 && it.z == 0.0) {
                 "The own gun has a direction: ${it.location}"
@@ -90,8 +100,8 @@ object GunScenes {
         }
 
         listOf(
-            GunSequenceSound(stranger, sequence),
-            GunChargingSound(stranger, sounds.charging.get())
+            GunActionSound(stranger, sequence),
+            GunChargingSound(stranger, charging)
         ).forEach {
             check(!it.isRelative && it.attenuation == SoundInstance.Attenuation.LINEAR && it.x == stranger.x) {
                 "The gun of another player has no direction: ${it.location}"
@@ -168,10 +178,14 @@ object GunScenes {
     }
 
     private fun createGun(gun: GunItem) = ItemStack(gun).also {
-        gun.setEnergy(it, 0.7 * !gun.options.storeCapacity)
+        if (gun is ElectricGunItem) {
+            gun.setEnergy(it, 0.7 * !gun.storeCapacity)
+        }
 
         when (setup) {
             Setup.IronSights -> { }
+            Setup.Suppressor ->
+                GunAttachments.set(it, AttachmentSlot.Muzzle, ItemStack(Eln2Firearms.SUPPRESSOR.get()))
             Setup.ScopeAndLight -> {
                 GunAttachments.set(it, AttachmentSlot.Sight, ItemStack(Eln2Tools.SCOPE.get()))
                 GunAttachments.set(it, AttachmentSlot.Side, ItemStack(Eln2Tools.GUN_FLASHLIGHT.get()))
@@ -357,6 +371,10 @@ object GunScenes {
             KeyMapping.click(minecraft.options.keyAttack.key)
         }
 
+        countKicks()
+    }
+
+    private fun countKicks() {
         val isKicked = GunClient.heldView(1.0f, true).kickback > KICK_THRESHOLD
 
         if (isKicked && !wasKicked) {
@@ -400,13 +418,115 @@ object GunScenes {
 
             equipGun()
 
-            if (Eln2Tools.COILGUN.get().getEnergy(gun) < 0.4 * !Eln2Tools.COILGUN_OPTIONS.storeCapacity) {
-                Eln2Tools.COILGUN.get().setEnergy(gun, !Eln2Tools.COILGUN_OPTIONS.storeCapacity)
+            if (Eln2Tools.COILGUN.get().getEnergy(gun) < 0.4 * !Eln2Tools.ELECTRIC_COILGUN_OPTIONS.storeCapacity) {
+                Eln2Tools.COILGUN.get().setEnergy(gun, !Eln2Tools.ELECTRIC_COILGUN_OPTIONS.storeCapacity)
             }
 
             Minecraft.getInstance().let { it.execute { clickTrigger(it) } }
         }
     }
 
-    val ALL = listOf(COILGUN, COILGUN_CLICKS, RAILGUN, LASER, TEST_TARGET, TEST_TARGET_PLATES)
+    private fun holdTrigger(minecraft: Minecraft, isHeld: Boolean) {
+        minecraft.options.keyAttack.isDown = isHeld
+    }
+
+    private fun reload() = Networking.sendToServer(GunReloadRequest)
+
+    private fun SceneBuilder.buildFirearmRange(gun: FirearmItem, cartridge: CartridgeItem): () -> Unit {
+        val equipGun = buildRange(gun)
+
+        player.setGameMode(GameType.SURVIVAL)
+        player.inventory.setItem(9, ItemStack(cartridge, FIREARM_CARTRIDGES))
+        gun.reload(player, player.mainHandItem)
+
+        return {
+            val previous = player.mainHandItem
+
+            equipGun()
+
+            if (player.mainHandItem !== previous) {
+                gun.reload(player, player.mainHandItem)
+            }
+        }
+    }
+
+    private fun checkBurst(minecraft: Minecraft) {
+        val player = checkNotNull(minecraft.singleplayerServer).playerList.players.first()
+        val gun = player.mainHandItem
+        val rifle = gun.item as FirearmItem
+        val shots = rifle.firearm.capacity - rifle.countReadyShots(gun)
+        val isSynchronized = shots == rifle.firearm.capacity && GunEffects.unconfirmedShots == 0
+        val verdict = if (isSynchronized) "SHOWCASE GUN OK" else "SHOWCASE FAILED GUN"
+
+        LOG.info("$verdict trigger held: $shots shots, ${GunEffects.unconfirmedShots} not confirmed")
+    }
+
+    private val AUTOMATIC_RIFLE = Scene(
+        "automatic_rifle",
+        listOf(
+            lane("hip", 60) { look(it) },
+            lane("flash", 0) { shoot(it) },
+            lane("burst", 9) { holdTrigger(it, true) },
+            lane("released", 20) { holdTrigger(it, false) },
+            lane("reload_out", 16) { reload() },
+            lane("reload_in", 16) { },
+            lane("sights", 40) { look(it, isAiming = true) },
+            lane("sights_shot", 0) { shoot(it) },
+            lane("suppressor", 40) {
+                look(it)
+                setup = Setup.Suppressor
+            },
+            lane("suppressed_shot", 0) { shoot(it) },
+            lane("menu", 20) {
+                look(it)
+                it.setScreen(GunMenuScreen())
+            },
+            lane("table", 20) {
+                val player = checkNotNull(it.player)
+                val menu = GunTableMenu(0, player.inventory)
+
+                menu.slots[0].set(player.mainHandItem.copy())
+                look(it)
+                it.setScreen(GunTableScreen(menu, player.inventory, Eln2Tools.GUN_TABLE.block.get().name))
+            },
+            lane("behind", 30) { look(it, CameraType.THIRD_PERSON_BACK) },
+            lane("behind_burst", 7) { holdTrigger(it, true) },
+            lane("front", 30) {
+                holdTrigger(it, false)
+                look(it, CameraType.THIRD_PERSON_FRONT)
+            },
+            lane("reloaded", 60) {
+                look(it)
+                reload()
+            },
+            lane("emptied", 60) { holdTrigger(it, true) },
+            lane("counted", 5) {
+                holdTrigger(it, false)
+                checkBurst(it)
+            }
+        )
+    ) { buildFirearmRange(Eln2Firearms.AUTOMATIC_RIFLE.get(), Eln2Firearms.RIFLE_CARTRIDGE.get()) }
+
+    private val SNIPER_RIFLE = Scene(
+        "sniper_rifle",
+        listOf(
+            lane("hip", 60) { look(it) },
+            lane("flash", 0) { shoot(it) },
+            lane("bolt", 14) { },
+            lane("scope", 40) { look(it, isAiming = true) },
+            lane("reload_out", 18) {
+                look(it)
+                reload()
+            },
+            lane("reload_in", 28) { },
+            lane("sights", 50) { setup = Setup.Suppressor },
+            lane("behind", 30) { look(it, CameraType.THIRD_PERSON_BACK) },
+            lane("behind_reload", 20) { reload() },
+            lane("front", 60) { look(it, CameraType.THIRD_PERSON_FRONT) }
+        )
+    ) { buildFirearmRange(Eln2Firearms.SNIPER_RIFLE.get(), Eln2Firearms.HEAVY_CARTRIDGE.get()) }
+
+    val ALL = listOf(
+        COILGUN, COILGUN_CLICKS, RAILGUN, LASER, TEST_TARGET, TEST_TARGET_PLATES, AUTOMATIC_RIFLE, SNIPER_RIFLE
+    )
 }

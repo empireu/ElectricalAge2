@@ -20,6 +20,7 @@ import org.eln2.mc.ClientOnly
 import org.eln2.mc.MODID
 import org.eln2.mc.common.content.guns.GunAttachments
 import org.eln2.mc.common.content.guns.GunItem
+import org.eln2.mc.common.content.guns.GunReloadRequest
 import org.eln2.mc.common.content.guns.GunRules
 import org.eln2.mc.common.content.guns.GunTriggerMessage
 import org.eln2.mc.common.content.guns.ShooterTracker
@@ -58,6 +59,14 @@ object GunClient {
         "key.$MODID.category"
     )
 
+    val RELOAD = KeyMapping(
+        GunItem.RELOAD_KEY,
+        KeyConflictContext.IN_GAME,
+        InputConstants.Type.KEYSYM,
+        GLFW.GLFW_KEY_R,
+        "key.$MODID.category"
+    )
+
     private var tracker = ShooterTracker()
     private val recoil = GunRecoil()
     private var gun: GunItem? = null
@@ -75,6 +84,12 @@ object GunClient {
     val heartRate get() = tracker.accuracy.heartRate
 
     val fieldOfView get() = viewAngle
+
+    var isReloading
+        get() = tracker.isReloading
+        set(value) {
+            tracker.isReloading = value
+        }
 
     fun clear() {
         gun = null
@@ -107,6 +122,7 @@ object GunClient {
         if (held !== gun) {
             gun = held
             sequenceTicks = NO_SEQUENCE
+            isReloading = false
             recoil.reset()
         }
 
@@ -141,10 +157,15 @@ object GunClient {
 
     private fun updateTrigger(minecraft: Minecraft, player: LocalPlayer, gun: GunItem) {
         var isPulled = false
+        val isPlaying = minecraft.screen == null && minecraft.overlay == null
 
-        if (minecraft.screen == null && minecraft.overlay == null) {
+        if (isPlaying) {
             while (minecraft.options.keyAttack.consumeClick()) {
                 isPulled = true
+            }
+
+            while (RELOAD.consumeClick()) {
+                Networking.sendToServer(GunReloadRequest)
             }
 
             while (MENU.consumeClick()) {
@@ -170,10 +191,34 @@ object GunClient {
         if (isPulled) {
             pullTrigger(player, gun)
         }
+        else if (gun.options.isAutomatic && isPlaying && minecraft.options.keyAttack.isDown) {
+            holdTrigger(player, gun)
+        }
+    }
+
+    fun holdTrigger(player: LocalPlayer, gun: GunItem) {
+        if (canFire(player, gun)) {
+            fire(player, gun)
+        }
+    }
+
+    private fun canFire(player: LocalPlayer, gun: GunItem): Boolean {
+        if (isReloading || !tracker.cadence.isReady()) {
+            return false
+        }
+
+        val stack = player.mainHandItem
+        val hasShots = player.abilities.instabuild || gun.countReadyShots(stack) > GunEffects.unconfirmedShots
+
+        return hasShots && gun.checkReadiness(player, stack) == ShotResult.Fired
     }
 
     fun pullTrigger(player: LocalPlayer, gun: GunItem) {
-        val isReady = gun.checkReadiness(player, player.mainHandItem) == ShotResult.Fired
+        if (isReloading || !tracker.cadence.isReady()) {
+            return
+        }
+
+        val isReady = canFire(player, gun)
 
         if (gun.options.sequenceTicks > 0) {
             send(player, true)
@@ -200,7 +245,7 @@ object GunClient {
 
     private fun fire(player: LocalPlayer, gun: GunItem) {
         send(player, false)
-        player.cooldowns.addCooldown(gun, gun.options.cooldownTicks)
+        gun.startCooldown(player, tracker)
         GunEffects.predictShot(player, gun)
         kick(player, gun)
     }

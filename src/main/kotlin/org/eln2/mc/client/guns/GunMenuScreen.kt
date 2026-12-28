@@ -6,9 +6,6 @@ import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
 import net.minecraft.world.item.ItemStack
-import org.ageseries.libage.data.JOULE
-import org.ageseries.libage.data.Quantity
-import org.ageseries.libage.data.classify
 import org.eln2.mc.ClientOnly
 import org.eln2.mc.MODID
 import org.eln2.mc.common.content.guns.AttachmentSlot
@@ -107,13 +104,7 @@ class GunMenuScreen : Screen(Component.translatable("gui.$MODID.gun_menu")) {
         pGuiGraphics.fill(left, top, left + PANEL_WIDTH, top + panelHeight, PANEL_COLOR)
         pGuiGraphics.drawString(font, stack.hoverName, left + PADDING, top + PADDING, TITLE_COLOR, false)
 
-        val status = Component.translatable(
-            "gui.$MODID.gun_menu.status",
-            Quantity(gun.getEnergy(stack), JOULE).classify(),
-            gun.options.storeCapacity.classify(),
-            gun.countAmmunition(Minecraft.getInstance().player!!),
-            gun.options.ammunition.get().description
-        )
+        val status = gun.describeSupply(Minecraft.getInstance().player!!, stack)
 
         pGuiGraphics.drawString(font, status, left + PADDING, top + PADDING + 12, TEXT_COLOR, false)
 
