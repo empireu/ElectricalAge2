@@ -1,0 +1,23 @@
+{
+  "type": "eln2:absorbing",
+  "duration": 1.0,
+  "inputFluids": [
+    {
+      "amount": 1000,
+      "fluid": "eln2:nitrogen_dioxide"
+    },
+    {
+      "amount": 10,
+      "fluid": "minecraft:water"
+    }
+  ],
+  "maxTemperature": 10000.0,
+  "minTemperature": 0.0,
+  "outputFluids": [
+    {
+      "amount": 20,
+      "fluid": "eln2:nitric_acid"
+    }
+  ],
+  "releasedHeat": 0.0
+}

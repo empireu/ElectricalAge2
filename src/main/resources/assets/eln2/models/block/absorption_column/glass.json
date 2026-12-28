@@ -1,0 +1,16 @@
+{
+	"credit": "Made with modelstudio",
+	"texture_size": [256, 256],
+	"textures": {"0": "eln2:block/absorption_column/absorption_column", "particle": "eln2:block/absorption_column/absorption_column"},
+	"elements": [
+		{
+			"name": "glass",
+			"from": [6.4, -1.2, 14.25],
+			"to": [9.6, 4.2, 14.4],
+			"faces": {
+				"south": {"uv": [0.125, 7.8125, 0.5, 8.5], "texture": "#0"}
+			}
+		}
+	],
+	"display": {"thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "thirdperson_lefthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.4, 0.4, 0.4]}, "firstperson_lefthand": {"rotation": [0, 225, 0], "scale": [0.4, 0.4, 0.4]}, "ground": {"translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]}, "gui": {"rotation": [30, 225, 0], "scale": [0.625, 0.625, 0.625]}, "fixed": {"scale": [0.5, 0.5, 0.5]}}
+}

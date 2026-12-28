@@ -1,0 +1,23 @@
+{
+  "type": "eln2:reacting",
+  "duration": 4.0,
+  "inputFluids": [
+    {
+      "amount": 1000,
+      "fluid": "eln2:hydrogen_chloride"
+    },
+    {
+      "amount": 20,
+      "fluid": "minecraft:water"
+    }
+  ],
+  "maxTemperature": 370.0,
+  "minTemperature": 280.0,
+  "outputFluids": [
+    {
+      "amount": 30,
+      "fluid": "eln2:hydrochloric_acid"
+    }
+  ],
+  "releasedHeat": 4000.0
+}

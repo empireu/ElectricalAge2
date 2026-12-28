@@ -137,6 +137,19 @@ class ReactingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage
     }
 }
 
+/**
+ * For machines that don't control their temperature.
+ * */
+class FluidReactionPage(name: String, guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<ReactingRecipe>(
+    name, ReactingRecipe::class.java, guiHelper, machines, rows = 2
+) {
+    override fun describe(recipe: ReactingRecipe, page: PageContent) {
+        recipe.inputFluids.forEach { page.input(it) }
+        recipe.outputFluids.forEach { page.output(it) }
+        page.time(!recipe.conditions.duration)
+    }
+}
+
 class GasTreatingPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : RecipePage<ReactingRecipe>(
     "gas_treating", ReactingRecipe::class.java, guiHelper, machines, rows = 2, hasCatalysts = true, factRows = 2
 ) {
@@ -448,6 +461,26 @@ class FractionationPage(guiHelper: IGuiHelper, machines: List<ItemLike>) : Recip
 
     companion object {
         private const val FEED = 1000
+    }
+}
+
+class AirProcess(val machine: ItemLike, val options: AirMachineOptions)
+
+/**
+ * Shows what a machine makes from air in one second.
+ * */
+class AirPage(guiHelper: IGuiHelper, private val processes: List<AirProcess>) : RecipePage<AirProcess>(
+    "air_processing", AirProcess::class.java, guiHelper, processes.map { it.machine }, hasCatalysts = true
+) {
+    override fun describe(recipe: AirProcess, page: PageContent) {
+        page.catalyst(ItemStack(recipe.machine), note("takes_air"))
+
+        recipe.options.products.forEach {
+            page.output(FluidStack(it.fluid, recipe.options.rate(it).roundToInt()))
+        }
+
+        page.time(1.0, "time_full_power")
+        page.fact(FactIcon.Power, recipe.options.load.ratedPower.classify(), "rated_power")
     }
 }
 

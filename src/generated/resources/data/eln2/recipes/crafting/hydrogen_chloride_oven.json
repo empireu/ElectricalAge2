@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "eln2:insulated_combustion_chamber"
+    },
+    "H": {
+      "item": "eln2:pipe_heat_exchange_assembly"
+    },
+    "P": {
+      "item": "eln2:fluid_pipe"
+    },
+    "Q": {
+      "item": "minecraft:quartz_block"
+    },
+    "S": {
+      "tag": "forge:plates/steel"
+    }
+  },
+  "pattern": [
+    "SPS",
+    "QCQ",
+    "SHS"
+  ],
+  "result": {
+    "item": "eln2:hydrogen_chloride_oven"
+  },
+  "show_notification": true
+}

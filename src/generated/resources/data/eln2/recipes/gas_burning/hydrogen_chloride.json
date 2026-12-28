@@ -1,0 +1,23 @@
+{
+  "type": "eln2:gas_burning",
+  "duration": 1.0,
+  "inputFluids": [
+    {
+      "amount": 1000,
+      "fluid": "eln2:hydrogen"
+    },
+    {
+      "amount": 1000,
+      "fluid": "eln2:chlorine"
+    }
+  ],
+  "maxTemperature": 10000.0,
+  "minTemperature": 0.0,
+  "outputFluids": [
+    {
+      "amount": 2000,
+      "fluid": "eln2:hydrogen_chloride"
+    }
+  ],
+  "releasedHeat": 0.0
+}

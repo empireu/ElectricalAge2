@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:bricks"
+    },
+    "I": {
+      "item": "eln2:iron_tank"
+    },
+    "L": {
+      "tag": "forge:plates/lead"
+    },
+    "P": {
+      "item": "eln2:fluid_pipe"
+    },
+    "T": {
+      "item": "minecraft:terracotta"
+    }
+  },
+  "pattern": [
+    "TPT",
+    "TBT",
+    "LIL"
+  ],
+  "result": {
+    "item": "eln2:absorption_column"
+  },
+  "show_notification": true
+}

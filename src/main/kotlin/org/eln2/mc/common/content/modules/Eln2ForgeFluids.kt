@@ -591,6 +591,75 @@ object Eln2ForgeFluids : ContentModule() {
         withTranslucentLayer()
     }
 
+    val NITRIC_ACID = basicForgeFluid("nitric_acid") {
+        tintColor = MyColor(170, 250, 232, 150)
+        properties {
+            FluidType.Properties.create()
+                .density(1410)
+                .viscosity(900)
+        }
+
+        withTranslucentLayer()
+        withChemicalBottle()
+    }
+
+    val SULFUR_TRIOXIDE = basicForgeFluid("sulfur_trioxide") {
+        tintColor = MyColor(150, 244, 244, 232)
+        properties {
+            FluidType.Properties.create()
+                .density(-400)
+                .viscosity(60)
+        }
+
+        withTranslucentLayer()
+    }
+
+    val CONCENTRATED_SULFURIC_ACID = basicForgeFluid("concentrated_sulfuric_acid") {
+        tintColor = MyColor(190, 236, 226, 176)
+        properties {
+            FluidType.Properties.create()
+                .density(1840)
+                .viscosity(2400)
+        }
+
+        withTranslucentLayer()
+        withChemicalBottle()
+    }
+
+    val HYDROCHLORIC_ACID = basicForgeFluid("hydrochloric_acid") {
+        tintColor = MyColor(150, 222, 240, 170)
+        properties {
+            FluidType.Properties.create()
+                .density(1180)
+                .viscosity(1000)
+        }
+
+        withTranslucentLayer()
+        withChemicalBottle()
+    }
+
+    val AMMONIA = basicForgeFluid("ammonia") {
+        tintColor = MyColor(100, 196, 214, 255)
+        properties {
+            FluidType.Properties.create()
+                .density(-900)
+                .viscosity(60)
+        }
+
+        withTranslucentLayer()
+    }
+
+    val ARGON = basicForgeFluid("argon") {
+        tintColor = MyColor(100, 206, 178, 250)
+        properties {
+            FluidType.Properties.create()
+                .density(-300)
+                .viscosity(100)
+        }
+
+        withTranslucentLayer()
+    }
+
     val LIQUID_OXYGEN = basicForgeFluid("liquid_oxygen") {
         tintColor = MyColor(180, 100, 200, 255)
         properties {

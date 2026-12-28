@@ -6,6 +6,7 @@ import org.ageseries.libage.data.CELSIUS
 import org.ageseries.libage.data.JOULE
 import org.ageseries.libage.data.KELVIN
 import org.ageseries.libage.data.Mass
+import org.ageseries.libage.data.Power
 import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.data.ScaleClassifier
 import org.ageseries.libage.data.Temperature
@@ -19,6 +20,7 @@ import org.eln2.mc.LOG
 import org.eln2.mc.client.guns.GunClient
 import org.eln2.mc.common.content.FlywheelOptions
 import org.eln2.mc.common.content.modules.Eln2Batteries
+import org.eln2.mc.common.content.modules.Eln2Chemistry
 import org.eln2.mc.common.content.modules.Eln2HeatGenerators
 import org.eln2.mc.common.content.modules.Eln2HeatingElements
 import org.eln2.mc.common.content.modules.Eln2InventoryPower
@@ -29,6 +31,8 @@ import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.modules.Eln2SteamTurbine
 import org.eln2.mc.common.content.modules.Eln2Tools
 import org.eln2.mc.common.content.modules.Eln2Vehicles
+import org.eln2.mc.common.content.processing.AirMachineOptions
+import org.eln2.mc.common.content.processing.AirSeparatorBlockEntity
 import org.eln2.mc.common.content.processing.LeadChamberBlockEntity
 import java.util.Locale
 import kotlin.math.PI
@@ -254,6 +258,24 @@ object HandbookValues {
         "mining_rig.power" to { short(Eln2Processing.MINING_RIG_OPTIONS.load.ratedPower) },
         "mining_rig.area" to { area(Eln2Processing.MINING_RIG_OPTIONS.radius) },
 
+        "birkeland_eyde.primitive_power" to { short(Eln2Chemistry.PRIMITIVE_BIRKELAND_EYDE_OPTIONS.load.ratedPower) },
+        "birkeland_eyde.primitive_rate" to { gasRate(Eln2Chemistry.PRIMITIVE_BIRKELAND_EYDE_OPTIONS, 0) },
+        "birkeland_eyde.power" to { short(Eln2Chemistry.BIRKELAND_EYDE_OPTIONS.load.ratedPower) },
+        "birkeland_eyde.rate" to { gasRate(Eln2Chemistry.BIRKELAND_EYDE_OPTIONS, 0) },
+        "birkeland_eyde.heat" to {
+            short(
+                Quantity<Power>(
+                    !Eln2Chemistry.BIRKELAND_EYDE_OPTIONS.load.ratedPower * Eln2Chemistry.HOT_GAS_OPTIONS.powerShare
+                )
+            )
+        },
+        "birkeland_eyde.gas_temperature" to { temperature(Eln2Chemistry.HOT_GAS_OPTIONS.gasTemperature) },
+        "birkeland_eyde.max_voltage" to { short(Eln2Chemistry.BIRKELAND_EYDE_OPTIONS.load.breakdownPotential) },
+        "air_separator.power" to { short(Eln2Chemistry.AIR_SEPARATOR_OPTIONS.load.ratedPower) },
+        "air_separator.nitrogen" to { gasRate(Eln2Chemistry.AIR_SEPARATOR_OPTIONS, AirSeparatorBlockEntity.NITROGEN) },
+        "air_separator.oxygen" to { gasRate(Eln2Chemistry.AIR_SEPARATOR_OPTIONS, AirSeparatorBlockEntity.OXYGEN) },
+        "air_separator.argon" to { gasRate(Eln2Chemistry.AIR_SEPARATOR_OPTIONS, AirSeparatorBlockEntity.ARGON) },
+        "absorption_column.tank" to { volume(Eln2Chemistry.ABSORPTION_COLUMN_CAPACITY.roundToInt()) },
         "fertilizer.power" to { short(Eln2Processing.FERTILIZER_PLANT_OPTIONS.load.ratedPower) },
         "fertilizer.hydrogen" to { volume(Eln2Processing.FERTILIZER_PLANT_OPTIONS.hydrogen.roundToInt()) },
         "fertilizer.acid" to { volume(Eln2Processing.FERTILIZER_PLANT_OPTIONS.acid.roundToInt()) },
@@ -374,6 +396,8 @@ object HandbookValues {
     private fun volume(milliBuckets: Int) = String.format(Locale.ROOT, "%,d mB", milliBuckets)
 
     private fun flow(milliBucketsPerSecond: Double) = "${milliBucketsPerSecond.roundToInt()} mB/s"
+
+    private fun gasRate(options: AirMachineOptions, product: Int) = flow(options.rate(options.products[product]))
 
     private fun percent(fraction: Double) = "${(fraction * 100.0).roundToInt()}%"
 

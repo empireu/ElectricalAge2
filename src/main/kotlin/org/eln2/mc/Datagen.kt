@@ -15,6 +15,7 @@ import net.minecraft.world.item.*
 import net.minecraft.world.item.crafting.Ingredient
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.EntityBlock
+import net.minecraft.world.item.crafting.RecipeType
 import net.minecraft.world.level.material.Fluids
 import net.minecraftforge.client.model.generators.BlockStateProvider
 import net.minecraftforge.client.model.generators.ItemModelBuilder
@@ -2574,6 +2575,41 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withOutput(ItemStack(Eln2Ingredients.SILICON_WAFER.get(), 4))
             .save(pWriter, resource("reacting/silicon_wafer"))
 
+        fun uncontrolled(type: RecipeType<ReactingRecipe>, duration: Double, machine: BlockItem) =
+            ReactingRecipe.Builder(type)
+                .withConditions(ReactionConditions.atAnyTemperature(Quantity(duration, SECOND)))
+                .unlockedBy("has_machine", has(machine))
+
+        fun absorbing(duration: Double) = uncontrolled(
+            Eln2Chemistry.ABSORBING_RECIPE, duration, Eln2Chemistry.ABSORPTION_COLUMN_BLOCK_ITEM.get()
+        )
+
+        absorbing(1.0)
+            .withInput(FluidStack(Eln2ForgeFluids.NITROGEN_DIOXIDE.get(), 1000))
+            .withInput(FluidStack(Fluids.WATER, 10))
+            .withOutput(FluidStack(Eln2ForgeFluids.NITRIC_ACID.get(), 20))
+            .save(pWriter, resource("absorbing/nitric_acid"))
+
+        absorbing(1.0)
+            .withInput(FluidStack(Eln2ForgeFluids.HYDROGEN_CHLORIDE.get(), 1000))
+            .withInput(FluidStack(Fluids.WATER, 20))
+            .withOutput(FluidStack(Eln2ForgeFluids.HYDROCHLORIC_ACID.get(), 30))
+            .save(pWriter, resource("absorbing/hydrochloric_acid"))
+
+        uncontrolled(
+            Eln2Chemistry.GAS_BURNING_RECIPE, 1.0, Eln2Chemistry.HYDROGEN_CHLORIDE_OVEN_BLOCK_ITEM.get()
+        )
+            .withInput(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 1000))
+            .withInput(FluidStack(Eln2ForgeFluids.CHLORINE.get(), 1000))
+            .withOutput(FluidStack(Eln2ForgeFluids.HYDROGEN_CHLORIDE.get(), 2000))
+            .save(pWriter, resource("gas_burning/hydrogen_chloride"))
+
+        reacting(280.0, 370.0, 4.0, 4.0)
+            .withInput(FluidStack(Eln2ForgeFluids.HYDROGEN_CHLORIDE.get(), 1000))
+            .withInput(FluidStack(Fluids.WATER, 20))
+            .withOutput(FluidStack(Eln2ForgeFluids.HYDROCHLORIC_ACID.get(), 30))
+            .save(pWriter, resource("reacting/hydrochloric_acid"))
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.STIRRED_REACTOR_BLOCK.item.get())
             .pattern("BSH")
             .pattern("PTP")
@@ -2796,6 +2832,65 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             Eln2Ingredients.LAMINATED_CORE.get() to 2,
             Eln2Ingredients.COPPER_COIL.get() to 4
         )
+
+        welding(
+            Eln2Chemistry.PRIMITIVE_BIRKELAND_EYDE_BLOCK_ITEM.get(), 1, 50,
+            Eln2Ingredients.STEEL_FRAME.get() to 1,
+            Eln2Ingredients.TUBE_INVERTER.get() to 1,
+            Eln2Ingredients.CONTROL_UNIT.get() to 1,
+            Eln2Ingredients.BLOWER.get() to 1,
+            Eln2Ingredients.COPPER_ROD.get() to 4,
+            Items.GLASS to 8
+        )
+
+        welding(
+            Eln2Chemistry.BIRKELAND_EYDE_BLOCK_ITEM.get(), 1, 90,
+            Eln2Ingredients.STEEL_FRAME.get() to 3,
+            Eln2Ingredients.TUBE_INVERTER.get() to 4,
+            Eln2Ingredients.CONTROL_UNIT.get() to 1,
+            Eln2Ingredients.LAMINATED_CORE.get() to 4,
+            Eln2Ingredients.COPPER_COIL.get() to 16,
+            Eln2Ingredients.INSULATED_COMBUSTION_CHAMBER.get() to 4,
+            Eln2Ingredients.BLOWER.get() to 2,
+            Items.QUARTZ_BLOCK to 4
+        )
+
+        welding(
+            Eln2Chemistry.AIR_SEPARATOR_BLOCK_ITEM.get(), 1, 60,
+            Eln2Ingredients.STEEL_FRAME.get() to 1,
+            Eln2Ingredients.TUBE_INVERTER.get() to 1,
+            Eln2Ingredients.CONTROL_UNIT.get() to 1,
+            Eln2Ingredients.BRUSHED_DC_MOTOR.get() to 2,
+            Eln2Ingredients.ENGINE_CYLINDER.get() to 2,
+            Eln2Ingredients.PIPE_HEAT_EXCHANGE_ASSEMBLY.get() to 4,
+            Eln2Ingredients.PRESSURE_VESSEL.get() to 2,
+            Eln2Ingredients.BUBBLE_CAP.get() to 4
+        )
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Chemistry.ABSORPTION_COLUMN_BLOCK_ITEM.get())
+            .pattern("TPT")
+            .pattern("TBT")
+            .pattern("LIL")
+            .define('T', Items.TERRACOTTA)
+            .define('P', Eln2ForgeFluids.FLUID_PIPE_BLOCK.item.get())
+            .define('B', Items.BRICKS)
+            .define('L', taggedIngredient(Eln2Ingredients.LEAD_PLATE.get()))
+            .define('I', Eln2ForgeFluids.IRON_TANK.blockAndItem.item.get())
+            .unlockedBy("has_nitrogen_dioxide", has(Eln2ForgeFluids.NITROGEN_DIOXIDE.bucket.get()))
+            .unlockedBy("has_iron_tank", has(Eln2ForgeFluids.IRON_TANK.blockAndItem.item.get()))
+            .save(pWriter, resource("crafting/absorption_column"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Chemistry.HYDROGEN_CHLORIDE_OVEN_BLOCK_ITEM.get())
+            .pattern("SPS")
+            .pattern("QCQ")
+            .pattern("SHS")
+            .define('S', taggedIngredient(Eln2Ingredients.STEEL_PLATE.get()))
+            .define('P', Eln2ForgeFluids.FLUID_PIPE_BLOCK.item.get())
+            .define('Q', Items.QUARTZ_BLOCK)
+            .define('C', Eln2Ingredients.INSULATED_COMBUSTION_CHAMBER.get())
+            .define('H', Eln2Ingredients.PIPE_HEAT_EXCHANGE_ASSEMBLY.get())
+            .unlockedBy("has_combustion_chamber", has(Eln2Ingredients.INSULATED_COMBUSTION_CHAMBER.get()))
+            .save(pWriter, resource("crafting/hydrogen_chloride_oven"))
 
         welding(
             Eln2Processing.MINING_RIG_BLOCK_ITEM.get(), 1, 60,

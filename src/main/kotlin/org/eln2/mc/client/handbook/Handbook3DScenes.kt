@@ -498,6 +498,78 @@ object Handbook3DScenes {
             )
         },
 
+        "birkeland_eyde_furnaces" to {
+            Handbook3DScene(
+                parts = listOf(
+                    partial({ FlwModels.PRIMITIVE_BIRKELAND_EYDE_BASE }, worldX = -1.9f),
+                    partial({ FlwModels.PRIMITIVE_BIRKELAND_EYDE_CHAMBER }, y = 1.0f, worldX = -1.9f),
+                    partial(
+                        { FlwModels.PRIMITIVE_BIRKELAND_EYDE_TUBES }, r = 0.75f, g = 0.47f, b = 1.0f, worldX = -1.9f
+                    ),
+                    partial(
+                        { FlwModels.PRIMITIVE_BIRKELAND_EYDE_GLASS }, y = 1.0f, translucent = true, worldX = -1.9f
+                    ),
+                    partial({ FlwModels.BIRKELAND_EYDE_BASE }, worldX = 0.9f),
+                    partial({ FlwModels.BIRKELAND_EYDE_CHAMBER }, y = 1.0f, z = -1.0f, worldX = 0.9f),
+                    partial({ FlwModels.BIRKELAND_EYDE_TUBES }, r = 0.75f, g = 0.47f, b = 1.0f, worldX = 0.9f),
+                    partial(
+                        { FlwModels.BIRKELAND_EYDE_DISC }, y = 1.0f, z = -1.0f, translucent = true, worldX = 0.9f
+                    ),
+                    partial(
+                        { FlwModels.BIRKELAND_EYDE_GLASS }, y = 1.0f, z = -1.0f, translucent = true, worldX = 0.9f
+                    )
+                ),
+                defaultYaw = -24.0f,
+                defaultPitch = 14.0f,
+                height = 176
+            )
+        },
+
+        "air_separator" to {
+            Handbook3DScene(
+                parts = listOf(
+                    partial({ FlwModels.AIR_SEPARATOR_COMPRESSOR }),
+                    partial({ FlwModels.AIR_SEPARATOR_COLUMN }, y = 1.0f, z = -1.0f),
+                    partial({ FlwModels.AIR_SEPARATOR_WHEEL }, animation = spinAroundZ(0.5, 0.5, 5.0))
+                ),
+                defaultYaw = -36.0f,
+                defaultPitch = 18.0f,
+                height = 164
+            )
+        },
+
+        "absorption_column" to {
+            Handbook3DScene(
+                parts = listOf(
+                    partial({ FlwModels.ABSORPTION_COLUMN }),
+                    partial({ FlwModels.ABSORPTION_COLUMN_GLASS }, translucent = true)
+                ),
+                defaultYaw = -24.0f,
+                defaultPitch = 16.0f,
+                height = 156
+            )
+        },
+
+        "hydrogen_chloride_oven" to {
+            Handbook3DScene(
+                parts = listOf(
+                    partial({ FlwModels.HYDROGEN_CHLORIDE_OVEN_BODY }),
+                    partial(
+                        { FlwModels.HYDROGEN_CHLORIDE_OVEN_FLAME_OUTER }, y = 0.44f,
+                        animation = spinAroundY(0.5, 0.5, 1.6)
+                    ),
+                    partial(
+                        { FlwModels.HYDROGEN_CHLORIDE_OVEN_FLAME_INNER }, y = 0.44f,
+                        animation = spinAroundY(0.5, 0.5, -1.6)
+                    ),
+                    partial({ FlwModels.HYDROGEN_CHLORIDE_OVEN_WINDOW }, translucent = true)
+                ),
+                defaultYaw = -24.0f,
+                defaultPitch = 14.0f,
+                height = 150
+            )
+        },
+
         "flywheels" to {
             Handbook3DScene(
                 parts = listOf(

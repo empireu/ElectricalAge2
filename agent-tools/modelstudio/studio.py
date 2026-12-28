@@ -230,6 +230,29 @@ class Model:
         assert order == count
         return self
 
+    def ring(self, name, center, inner, outer, start, end, material, axis="z", omit=(), share=None):
+        """A round pipe along an axis, made of 16 boxes around a hole. Its boxes are staggered like those of a drum."""
+        half = outer * math.tan(math.pi / 16)
+        index = "xyz".index(axis)
+        first, second = [i for i in range(3) if i != index]
+        order = 0
+
+        for angle in (0.0, 22.5, 45.0, -22.5):
+            for across, along in ((first, second), (second, first)):
+                for sign in (-1, 1):
+                    low, high = np.zeros(3), np.zeros(3)
+                    inset = 0.012 * (order // 2)
+                    low[index], high[index] = start + inset, end - inset
+                    low[along], high[along] = center[along] - half, center[along] + half
+                    near, far = sorted((center[across] + sign * inner, center[across] + sign * outer))
+                    low[across], high[across] = near, far
+                    rotation = (axis, angle, tuple(center)) if angle else None
+                    hidden = [face for face, (i, _) in SIDES.items() if i == along]
+                    self.box(f"{name}_{order}", low, high, material, rotation, (*omit, *hidden), share)
+                    order += 1
+
+        return self
+
     def extend(self, *others, offset=(0, 0, 0), scale=1.0):
         """Adds the boxes of other models. Save those first, so that their painted faces are reused."""
         for other in others:

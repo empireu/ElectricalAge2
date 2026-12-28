@@ -13,6 +13,7 @@ import mezz.jei.api.runtime.IJeiRuntime
 import net.minecraft.client.Minecraft
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.RecipeManager
+import org.eln2.mc.common.content.modules.Eln2Chemistry
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2Petroleum
 import org.eln2.mc.common.content.modules.Eln2Processing
@@ -39,6 +40,16 @@ class Eln2Jei : IModPlugin {
     private var entries = emptyList<Entry<*>>()
 
     override fun getPluginUid() = resource("jei_plugin")
+
+    private val airProcesses by lazy {
+        listOf(
+            AirProcess(
+                Eln2Chemistry.PRIMITIVE_BIRKELAND_EYDE_BLOCK_ITEM.get(), Eln2Chemistry.PRIMITIVE_BIRKELAND_EYDE_OPTIONS
+            ),
+            AirProcess(Eln2Chemistry.BIRKELAND_EYDE_BLOCK_ITEM.get(), Eln2Chemistry.BIRKELAND_EYDE_OPTIONS),
+            AirProcess(Eln2Chemistry.AIR_SEPARATOR_BLOCK_ITEM.get(), Eln2Chemistry.AIR_SEPARATOR_OPTIONS)
+        )
+    }
 
     private fun createPages(guiHelper: IGuiHelper) = listOf(
         Entry(
@@ -145,6 +156,17 @@ class Eln2Jei : IModPlugin {
         Entry(
             TreeExtractionPage(guiHelper, listOf(Eln2Processing.TREE_TAP_PART.item.get()))
         ) { TreeExtractionManager.getEntries().toList() },
+        Entry(AirPage(guiHelper, airProcesses)) { airProcesses },
+        Entry(
+            FluidReactionPage(
+                "absorbing", guiHelper, listOf(Eln2Chemistry.ABSORPTION_COLUMN_BLOCK_ITEM.get())
+            )
+        ) { it.getAllRecipesFor(Eln2Chemistry.ABSORBING_RECIPE) },
+        Entry(
+            FluidReactionPage(
+                "gas_burning", guiHelper, listOf(Eln2Chemistry.HYDROGEN_CHLORIDE_OVEN_BLOCK_ITEM.get())
+            )
+        ) { it.getAllRecipesFor(Eln2Chemistry.GAS_BURNING_RECIPE) },
         Entry(
             LeadChamberPage(guiHelper, listOf(Eln2Processing.LEAD_CHAMBER_BLOCK.item.get()))
         ) { listOf(LeadChamberProcess) },

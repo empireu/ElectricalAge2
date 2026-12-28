@@ -1,0 +1,10 @@
+{
+    "forgeFluid": "eln2:sulfur_trioxide",
+    "specificHeatCapacity": 630.0,
+    "density": 1.92,
+    "isGaseous": true,
+    "mixabilityTags": [
+        "sulfur_trioxide_miscible"
+    ],
+    "gasExpansionFactor": 100.0
+}

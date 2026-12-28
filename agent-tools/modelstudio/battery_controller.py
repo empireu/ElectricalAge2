@@ -164,26 +164,7 @@ def primitive_body(texture):
     return model
 
 
-def glass(surface):
-    colors = np.zeros((surface.height, surface.width, 4))
-    colors[...] = (214, 226, 226, 60)
-    edge = surface.edge_distance() == 0
-    colors[edge] = (232, 240, 240, 130)
-    colors[(surface.column == 1) & ~edge] = (250, 252, 252, 150)
-    return colors
-
-
-def glass_outline(surface):
-    """For the item, where the glass can't be translucent."""
-    colors = glass(surface)
-    colors[..., 3] = np.where(colors[..., 3] > 100, 255, 0)
-    return colors
-
-
-glass.transparent = glass_outline.transparent = True
-
-
-def primitive_glass(texture, material=glass, name="tube"):
+def primitive_glass(texture, material=m.glass, name="tube"):
     model = Model(texture)
 
     for index, x in enumerate((3.8, 6.6, 9.4, 12.2)):
@@ -268,7 +249,7 @@ def main():
         "primitive_body": primitive_body(texture), "primitive_glass": primitive_glass(texture),
         "primitive_glow": primitive_glow(texture), "body": body(texture), "glow": glow(texture),
     }
-    outline = primitive_glass(texture, glass_outline, "tube_outline")
+    outline = primitive_glass(texture, m.glass_outline, "tube_outline")
     texture.reserve(*parts.values(), *bodies.values(), outline)
 
     for name, model in {**parts, **bodies}.items():

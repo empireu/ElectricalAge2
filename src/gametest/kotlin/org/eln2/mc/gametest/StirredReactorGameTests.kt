@@ -100,8 +100,8 @@ object StirredReactorGameTests {
     fun stirredReactorKeepsItsFluidsApart(helper: GameTestHelper) {
         val reactor = helper.placeReactor()
 
-        checkThat(reactor.fill(Fluids.WATER, 100) == 0) {
-            "The reactor takes water"
+        checkThat(reactor.fill(Fluids.LAVA, 100) == 0) {
+            "The reactor takes lava"
         }
 
         reactor.fill(Eln2ForgeFluids.CREOSOTE.get(), 100)

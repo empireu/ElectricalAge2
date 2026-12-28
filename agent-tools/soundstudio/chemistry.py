@@ -1,0 +1,120 @@
+"""Synthesizes the loops of the machines for heavy chemistry.
+
+The arcs of the Birkeland-Eyde furnaces roar and crackle, the air separator thumps and hisses, water trickles through
+the absorption column and the flame of the hydrogen chloride oven rushes.
+Every part repeats a whole number of times, so that the loops have no seam.
+Needs numpy, scipy and soundfile.
+
+python agent-tools/soundstudio/chemistry.py [folder]
+"""
+
+import sys
+from pathlib import Path
+
+import numpy as np
+import soundfile
+
+RATE = 44100
+LENGTH = 6.0
+COUNT = int(RATE * LENGTH)
+TIME = np.arange(COUNT) / RATE
+OUTPUT = Path(__file__).parents[2] / "src/main/resources/assets/eln2/sounds"
+
+
+def looped_noise(random, low, high, slope=0.0):
+    """Noise from the spectrum of the whole loop, which makes its end fit its start."""
+    frequencies = np.fft.rfftfreq(COUNT, 1.0 / RATE)
+    strength = np.where((frequencies > low) & (frequencies < high), np.maximum(frequencies, 1.0) ** slope, 0.0)
+    spectrum = strength * np.exp(2j * np.pi * random.uniform(0.0, 1.0, len(frequencies)))
+    signal = np.fft.irfft(spectrum, COUNT)
+    return signal / np.abs(signal).max()
+
+
+def tone(frequency, phase=0.0):
+    whole = round(frequency * LENGTH) / LENGTH
+    return np.sin(2.0 * np.pi * whole * TIME + phase)
+
+
+def add_wrapped(signal, start, grain):
+    """Adds a short sound, what is past the end goes on at the start."""
+    np.add.at(signal, (np.arange(len(grain)) + start) % COUNT, grain)
+
+
+def decay(length, time_constant):
+    return np.exp(-np.arange(int(length * RATE)) / RATE / time_constant)
+
+
+def birkeland_eyde_furnace():
+    random = np.random.default_rng(1903)
+
+    # An arc is loudest at both peaks of the current, which gives a hard buzz:
+    buzz = np.abs(tone(50.0)) ** 0.4 - 0.7
+    buzz += 0.35 * np.sign(tone(100.0)) * np.abs(tone(100.0)) ** 0.3
+    roar = looped_noise(random, 90, 1400, -0.45) * (0.65 + 0.35 * np.abs(tone(50.0)))
+    hiss = looped_noise(random, 2200, 9000, -0.3) * np.abs(tone(50.0)) ** 2
+    crackle = np.zeros(COUNT)
+
+    for _ in range(210):
+        length = random.uniform(0.004, 0.02)
+        grain = random.uniform(-1, 1, int(length * RATE)) * decay(length, length / 4)
+        add_wrapped(crackle, random.integers(COUNT), grain * random.uniform(0.2, 1.0) ** 2)
+
+    # The arc climbs, breaks and starts again:
+    climb = (TIME * 2.5) % 1.0
+    return np.tanh((0.34 * buzz + 0.8 * roar) * (0.75 + 0.35 * climb) + 0.28 * hiss + 0.55 * crackle), 0.085
+
+
+def air_separator():
+    random = np.random.default_rng(1895)
+    stroke = (TIME * 3.0) % 1.0
+    thump = np.sin(2 * np.pi * 46.0 * stroke / 3.0) * np.exp(-stroke * 6.5)
+    valve = looped_noise(random, 900, 4200, -0.4) * np.exp(-((stroke - 0.5) % 1.0) * 14.0)
+    hum = 0.10 * tone(50.0) + 0.16 * tone(100.0, 0.7) + 0.05 * tone(300.0, 1.9)
+    flow = looped_noise(random, 1400, 6500, -0.7) * (1.0 + 0.12 * tone(0.33))
+    return np.tanh(0.62 * thump + 0.22 * valve + hum + 0.10 * flow), 0.06
+
+
+def absorption_column():
+    random = np.random.default_rng(1910)
+    signal = 0.05 * looped_noise(random, 500, 5200, -0.6)
+
+    # A drop of water rings with a pitch that rises while its bubble closes:
+    for _ in range(330):
+        length = random.uniform(0.02, 0.07)
+        time = np.arange(int(length * RATE)) / RATE
+        pitch = random.uniform(620, 2400)
+        grain = np.sin(2 * np.pi * (pitch * time + 0.5 * pitch * random.uniform(2, 7) * time ** 2))
+        attack = np.clip(time / 0.002, 0, 1)
+        add_wrapped(signal, random.integers(COUNT), grain * attack * decay(length, length / 4)[:len(time)] * random.uniform(0.03, 0.22))
+
+    return np.tanh(signal), 0.03
+
+
+def hydrogen_chloride_oven():
+    random = np.random.default_rng(1830)
+    flutter = 1.0 + 0.12 * tone(5.5) + 0.09 * tone(8.33, 1.1) + 0.07 * tone(12.5, 2.3)
+    rush = looped_noise(random, 160, 900, -0.5) * flutter
+    burner = looped_noise(random, 1100, 5200, -0.8) * (1.0 + 0.06 * tone(2.33))
+    body = looped_noise(random, 40, 150, -0.3)
+    return np.tanh(0.7 * rush + 0.34 * burner + 0.3 * body), 0.06
+
+
+def main():
+    folder = Path(sys.argv[1]) if len(sys.argv) > 1 else OUTPUT
+
+    for build in (birkeland_eyde_furnace, air_separator, absorption_column, hydrogen_chloride_oven):
+        name = build.__name__
+        signal, loudness = build()
+        signal = signal - signal.mean()
+        signal *= loudness / np.sqrt(np.mean(signal ** 2))
+        path = folder / name / f"{name}.ogg"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        soundfile.write(str(path), signal, RATE, format="OGG", subtype="VORBIS")
+        decoded, rate = soundfile.read(str(path))
+        print(f"{path.name}: {len(decoded) / rate:.2f} s, peak {np.abs(decoded).max():.2f}, "
+              f"seam {abs(decoded[0] - decoded[-1]):.3f}, loudness {np.sqrt(np.mean(decoded ** 2)):.3f}, "
+              f"{path.stat().st_size // 1024} KiB")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,23 @@
+{
+  "type": "eln2:absorbing",
+  "duration": 1.0,
+  "inputFluids": [
+    {
+      "amount": 1000,
+      "fluid": "eln2:hydrogen_chloride"
+    },
+    {
+      "amount": 20,
+      "fluid": "minecraft:water"
+    }
+  ],
+  "maxTemperature": 10000.0,
+  "minTemperature": 0.0,
+  "outputFluids": [
+    {
+      "amount": 30,
+      "fluid": "eln2:hydrochloric_acid"
+    }
+  ],
+  "releasedHeat": 0.0
+}

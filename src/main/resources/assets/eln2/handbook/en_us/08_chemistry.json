@@ -148,7 +148,7 @@
           "items": [
             "Place several chambers next to each other. More chambers make more acid.",
             "Lead in sulfur dioxide from a [Burner Reactor](coke_oven_and_burner_reactor), and steam.",
-            "Add nitrogen dioxide until it makes up {lead_chamber.catalyst} of the gas. It is a catalyst and is not used up. It comes from saltpeter, which lies [below deserts](minerals).",
+            "Add nitrogen dioxide until it makes up {lead_chamber.catalyst} of the gas. It is a catalyst and is not used up. It comes from saltpeter, which lies [below deserts](minerals), or from a [Birkeland-Eyde Furnace](birkeland_eyde_furnace).",
             "Take the acid out at the **bottom**. All other sides only let gas in."
           ]
         },

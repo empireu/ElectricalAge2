@@ -263,7 +263,10 @@ class ProgressionTests {
 
         private val HIGH_POWER_MACHINES = listOf(
             "arc_furnace",
-            "rf_exporter"
+            "rf_exporter",
+            "primitive_birkeland_eyde_furnace",
+            "birkeland_eyde_furnace",
+            "air_separator"
         )
 
         private val CHEMISTRY_MACHINES = listOf(
@@ -274,7 +277,9 @@ class ProgressionTests {
             "electrolysis",
             "fertilizer_plant",
             "diamond_press",
-            "lead_chamber"
+            "lead_chamber",
+            "absorption_column",
+            "hydrogen_chloride_oven"
         )
 
         /**
@@ -287,7 +292,7 @@ class ProgressionTests {
 
         private fun oreItems(ore: String) = listOf("eln2:raw_$ore", "eln2:${ore}_ore", "eln2:deepslate_${ore}_ore")
 
-        private val FLUIDS_WITHOUT_SOURCE = listOf("acetylene", "butane", "nitrogen", "propane")
+        private val FLUIDS_WITHOUT_SOURCE = listOf("acetylene", "butane", "propane")
             .flatMap { listOf("fluid:eln2:$it", "fluid:eln2:liquid_$it") }
             .toSet()
 
@@ -322,7 +327,9 @@ class ProgressionTests {
             "eln2:reacting" to listOf(listOf("stirred_reactor")),
             "eln2:cracking" to listOf(listOf("steam_cracker")),
             "eln2:gas_treating" to listOf(listOf("controlled_atmosphere_furnace")),
-            "eln2:crystal_pulling" to listOf(listOf("crystal_puller"))
+            "eln2:crystal_pulling" to listOf(listOf("crystal_puller")),
+            "eln2:absorbing" to listOf(listOf("absorption_column")),
+            "eln2:gas_burning" to listOf(listOf("hydrogen_chloride_oven"))
         )
 
         /**
@@ -353,6 +360,21 @@ class ProgressionTests {
                     "fluid:eln2:steam"
                 ),
                 listOf("fluid:eln2:dilute_sulfuric_acid")
+            ),
+            Triple(
+                "arcs in air",
+                listOf("eln2:primitive_birkeland_eyde_furnace"),
+                listOf("fluid:eln2:nitrogen_dioxide")
+            ),
+            Triple(
+                "arc disc in air",
+                listOf("eln2:birkeland_eyde_furnace"),
+                listOf("fluid:eln2:nitrogen_dioxide")
+            ),
+            Triple(
+                "air separation",
+                listOf("eln2:air_separator"),
+                listOf("fluid:eln2:nitrogen", "fluid:eln2:oxygen", "fluid:eln2:argon")
             ),
             Triple(
                 "fertilizer",

@@ -44,6 +44,17 @@ data class ReactionConditions(
     val duration: Quantity<Time>
 ) {
     val middleTemperature get() = Quantity<Temperature>(0.5 * (!minTemperature + !maxTemperature))
+
+    companion object {
+        private val HIGHEST_TEMPERATURE = Quantity(10000.0, KELVIN)
+
+        /**
+         * For machines that don't control their temperature.
+         * */
+        fun atAnyTemperature(duration: Quantity<Time>) = ReactionConditions(
+            Quantity(0.0, KELVIN), HIGHEST_TEMPERATURE, Quantity(0.0, JOULE), duration
+        )
+    }
 }
 
 class ReactingRecipe(

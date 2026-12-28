@@ -1,0 +1,10 @@
+{
+    "forgeFluid": "eln2:argon",
+    "specificHeatCapacity": 520.0,
+    "density": 1.4,
+    "isGaseous": true,
+    "mixabilityTags": [
+        "argon_miscible"
+    ],
+    "gasExpansionFactor": 100.0
+}

@@ -185,6 +185,12 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
         val thyratron = obtain("thyratron", circuit, item("thyratron"))
 
         obtain("rf_exporter", thyratron, item("rf_exporter"))
+        obtain("air_separator", thyratron, item("air_separator"))
+
+        val birkelandEyde = obtain("birkeland_eyde", thyratron, item("primitive_birkeland_eyde_furnace"))
+
+        obtain("nitric_acid", birkelandEyde, item("nitric_acid_bucket"), item("nitric_acid_bottle"))
+        obtain("large_birkeland_eyde", birkelandEyde, item("birkeland_eyde_furnace"), frame = FrameType.GOAL)
 
         val controlUnit = obtain("control_unit", circuit, item("control_unit"))
         val arcFurnace = obtain("arc_furnace", controlUnit, item("arc_furnace"))
@@ -270,6 +276,7 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
 
 
         obtain("acidic_water", coke, item("acidic_water_bucket"))
+        obtain("hydrogen_chloride_oven", sulfuricAcid, item("hydrogen_chloride_oven"))
 
         val battery = obtain(
             "battery", sulfuricAcid, item("lead_acid_battery_12v"), item("micro_grid_lead_acid_battery_12v")

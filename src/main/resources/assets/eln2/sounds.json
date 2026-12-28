@@ -258,6 +258,38 @@
             }
         ]
     },
+    "birkeland_eyde_furnace": {
+        "sounds": [
+            {
+                "name": "eln2:birkeland_eyde_furnace/birkeland_eyde_furnace",
+                "stream": false
+            }
+        ]
+    },
+    "air_separator": {
+        "sounds": [
+            {
+                "name": "eln2:air_separator/air_separator",
+                "stream": false
+            }
+        ]
+    },
+    "absorption_column": {
+        "sounds": [
+            {
+                "name": "eln2:absorption_column/absorption_column",
+                "stream": false
+            }
+        ]
+    },
+    "hydrogen_chloride_oven": {
+        "sounds": [
+            {
+                "name": "eln2:hydrogen_chloride_oven/hydrogen_chloride_oven",
+                "stream": false
+            }
+        ]
+    },
     "stirred_reactor": {
         "sounds": [
             {

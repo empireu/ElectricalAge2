@@ -13,8 +13,21 @@ import org.joml.Quaternionf
 import org.joml.Vector3f
 import kotlin.random.Random
 
-class ElectricArc(val points: List<Vec3>, val thickness: Double, val startTime: Long, val lifetime: Int) {
+/**
+ * @param subdivisions How often every section between two points is halved into jagged pieces.
+ * */
+class ElectricArc(
+    val points: List<Vec3>,
+    val thickness: Double,
+    val startTime: Long,
+    val lifetime: Int,
+    val subdivisions: Int = DEFAULT_SUBDIVISIONS
+) {
     fun strength(gameTime: Long) = (1.0 - (gameTime - startTime).toDouble() / lifetime).coerceIn(0.0, 1.0)
+
+    companion object {
+        private const val DEFAULT_SUBDIVISIONS = 4
+    }
 }
 
 class ElectricArcs {
@@ -71,7 +84,7 @@ class ElectricArcRenderer(private val instancerProvider: InstancerProvider, priv
 
         for ((start, end) in arc.points.zipWithNext()) {
             val length = start.distanceTo(end)
-            val path = createPath(start, end, length * ROUGHNESS, random)
+            val path = createPath(start, end, length * ROUGHNESS, arc.subdivisions, random)
 
             drawPath(path, thickness)
 
@@ -79,16 +92,24 @@ class ElectricArcRenderer(private val instancerProvider: InstancerProvider, priv
                 val root = path[random.nextInt(1, path.size - 1)]
                 val direction = (end - start) * random.nextDouble(0.1, 0.25) + randomOffset(random, length * 0.15)
 
-                drawPath(createPath(root, root + direction, length * ROUGHNESS * 0.3, random), thickness * 0.45)
+                val branch = createPath(root, root + direction, length * ROUGHNESS * 0.3, arc.subdivisions, random)
+
+                drawPath(branch, thickness * 0.45)
             }
         }
     }
 
-    private fun createPath(start: Vec3, end: Vec3, roughness: Double, random: Random): List<Vec3> {
+    private fun createPath(
+        start: Vec3,
+        end: Vec3,
+        roughness: Double,
+        subdivisions: Int,
+        random: Random
+    ): List<Vec3> {
         var path = listOf(start, end)
         var offset = roughness
 
-        repeat(SUBDIVISIONS) {
+        repeat(subdivisions) {
             val refined = ArrayList<Vec3>(path.size * 2)
 
             for ((first, second) in path.zipWithNext()) {
@@ -162,7 +183,6 @@ class ElectricArcRenderer(private val instancerProvider: InstancerProvider, priv
         private const val ROUGHNESS = 0.12
         private const val BRANCHES_PER_BLOCK = 0.5
         private const val MAX_BRANCHES = 4
-        private const val SUBDIVISIONS = 4
         private const val GLOW_THICKNESS = 3.2
         private const val GLOW_COLOR = 0x60705CFF
         private const val CORE_COLOR = 0xFFE6E8FF.toInt()

@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/sulfuric_acid",
+  "criteria": {
+    "has_hydrogen_chloride_oven": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:hydrogen_chloride_oven"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.hydrogen_chloride_oven.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:hydrogen_chloride_oven"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.hydrogen_chloride_oven.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_hydrogen_chloride_oven"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

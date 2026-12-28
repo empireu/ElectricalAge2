@@ -265,3 +265,22 @@ def by_face(default, **faces):
         return faces.get(surface.face, default)(surface)
 
     return paint
+
+
+def glass(surface):
+    colors = np.zeros((surface.height, surface.width, 4))
+    colors[...] = (214, 226, 226, 60)
+    edge = surface.edge_distance() == 0
+    colors[edge] = (232, 240, 240, 130)
+    colors[(surface.column == 1) & ~edge] = (250, 252, 252, 150)
+    return colors
+
+
+def glass_outline(surface):
+    """For the item, where the glass can't be translucent."""
+    colors = glass(surface)
+    colors[..., 3] = np.where(colors[..., 3] > 100, 255, 0)
+    return colors
+
+
+glass.transparent = glass_outline.transparent = True

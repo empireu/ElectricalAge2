@@ -1,0 +1,406 @@
+{
+  "id": "heavy_chemistry",
+  "title": "Heavy Chemistry",
+  "icon": "birkeland_eyde_furnace",
+  "pages": [
+    {
+      "id": "birkeland_eyde_furnace",
+      "title": "Birkeland-Eyde Furnaces",
+      "summary": "They burn the air itself in electric arcs. All they need is a lot of power.",
+      "icon": "primitive_birkeland_eyde_furnace",
+      "items": [
+        "primitive_birkeland_eyde_furnace",
+        "birkeland_eyde_furnace",
+        "nitrogen_dioxide_bucket"
+      ],
+      "keywords": [
+        "birkeland",
+        "eyde",
+        "arc",
+        "nitrogen",
+        "dioxide",
+        "nitric",
+        "air",
+        "horn",
+        "disc",
+        "magnet",
+        "no2",
+        "saltpeter",
+        "25kw",
+        "100kw"
+      ],
+      "blocks": [
+        {
+          "type": "model",
+          "id": "birkeland_eyde_furnaces",
+          "caption": "The primitive furnace on the left, and the large one with its magnet on the right."
+        },
+        {
+          "type": "paragraph",
+          "text": "Air is mostly nitrogen, which does not burn in any normal flame. An arc is hot enough. Both furnaces take the air from around them and give **nitrogen dioxide**."
+        },
+        {
+          "type": "table",
+          "title": "Ratings",
+          "rows": [
+            [
+              "Primitive",
+              "{birkeland_eyde.primitive_power}",
+              "{birkeland_eyde.primitive_rate} of gas, at `240 V`"
+            ],
+            [
+              "Large",
+              "{birkeland_eyde.power}",
+              "{birkeland_eyde.rate} of gas, at `400 V`"
+            ],
+            [
+              "Highest voltage of the large one",
+              "{birkeland_eyde.max_voltage}"
+            ]
+          ]
+        },
+        {
+          "type": "ports",
+          "machine": "birkeland_eyde_furnace",
+          "title": "Ports of both furnaces",
+          "ports": [
+            {
+              "sides": [
+                "left"
+              ],
+              "kind": "power",
+              "text": "Plus, at the cabinet"
+            },
+            {
+              "sides": [
+                "right"
+              ],
+              "kind": "power",
+              "text": "Minus, at the cabinet"
+            },
+            {
+              "sides": [
+                "front"
+              ],
+              "kind": "signal",
+              "text": "Limits the power"
+            },
+            {
+              "sides": [
+                "any"
+              ],
+              "kind": "fluid",
+              "text": "Gas comes out, anywhere at the chamber"
+            },
+            {
+              "sides": [
+                "back"
+              ],
+              "kind": "heat",
+              "text": "Hot gas, only at the large furnace"
+            }
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Climbing arcs and the disc"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "In the primitive furnace the arcs start between the feet of two copper horns. The hot air lifts them until they are too long and break.",
+            "In the large furnace a magnet pushes the arc up and down so fast that it fills a **disc**. More air touches it, so it makes more gas from the same power."
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Use the heat"
+        },
+        {
+          "type": "paragraph",
+          "text": "The gas leaves the large furnace at {birkeland_eyde.gas_temperature}. Up to {birkeland_eyde.heat} of its power comes out as heat at the grate on the far side. Put a [Pressure Boiler](pressure_boiler) with its side against the grate, or lead the heat away with thermal wires."
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "Mind the current",
+          "text": "The large furnace takes 250 A at `400 V`. That is all that a power grid cable can carry, so keep it close to the generator."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "An [Absorption Column](absorption_column) turns the gas into nitric acid.",
+            "A [Lead Chamber](lead_chamber) needs a little of the gas as its catalyst. With a furnace you don't have to find saltpeter."
+          ]
+        },
+        {
+          "type": "related",
+          "pages": [
+            "absorption_column",
+            "lead_chamber",
+            "pressure_boiler",
+            "wires_and_grids"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "air_separator",
+      "title": "Air Separator",
+      "summary": "Splits air into nitrogen, oxygen and argon. It takes {air_separator.power}.",
+      "icon": "air_separator",
+      "items": [
+        "air_separator",
+        "nitrogen_bucket",
+        "argon_bucket"
+      ],
+      "keywords": [
+        "air",
+        "separator",
+        "nitrogen",
+        "oxygen",
+        "argon",
+        "cryogenic",
+        "liquid",
+        "column",
+        "linde",
+        "ammonia"
+      ],
+      "blocks": [
+        {
+          "type": "model",
+          "id": "air_separator",
+          "caption": "The compressor stands in front, and the cold column behind it."
+        },
+        {
+          "type": "paragraph",
+          "text": "It compresses air and cools it until it is liquid. In the column the gases boil off one after the other."
+        },
+        {
+          "type": "ports",
+          "machine": "air_separator",
+          "ports": [
+            {
+              "sides": [
+                "left"
+              ],
+              "kind": "power",
+              "text": "Plus, at the compressor"
+            },
+            {
+              "sides": [
+                "right"
+              ],
+              "kind": "power",
+              "text": "Minus, at the compressor"
+            },
+            {
+              "sides": [
+                "front"
+              ],
+              "kind": "signal",
+              "text": "Limits the power"
+            },
+            {
+              "sides": [
+                "top"
+              ],
+              "kind": "fluid",
+              "text": "Nitrogen, black band"
+            },
+            {
+              "sides": [
+                "right"
+              ],
+              "kind": "fluid",
+              "text": "Oxygen at the column, blue band"
+            },
+            {
+              "sides": [
+                "left"
+              ],
+              "kind": "fluid",
+              "text": "Argon at the column, violet band"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "At full power",
+          "rows": [
+            [
+              "Nitrogen",
+              "{air_separator.nitrogen}"
+            ],
+            [
+              "Oxygen",
+              "{air_separator.oxygen}"
+            ],
+            [
+              "Argon",
+              "{air_separator.argon}"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "Take only what you need",
+          "text": "Gas without a pipe goes back into the air. The machine only stops when the tanks of all three gases are full."
+        },
+        {
+          "type": "related",
+          "pages": [
+            "birkeland_eyde_furnace",
+            "electrolysis",
+            "wearables"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "absorption_column",
+      "title": "Absorption Column",
+      "summary": "Washes gases out with water and gives acids. It needs no power at all.",
+      "icon": "absorption_column",
+      "items": [
+        "absorption_column",
+        "nitric_acid_bucket",
+        "nitric_acid_bottle",
+        "hydrochloric_acid_bucket",
+        "hydrochloric_acid_bottle"
+      ],
+      "keywords": [
+        "absorption",
+        "column",
+        "acid",
+        "nitric",
+        "hydrochloric",
+        "water",
+        "tower",
+        "gas",
+        "aqua",
+        "fortis"
+      ],
+      "blocks": [
+        {
+          "type": "model",
+          "id": "absorption_column",
+          "caption": "Water trickles down over broken clay, and the gas rises between the pieces."
+        },
+        {
+          "type": "ports",
+          "machine": "absorption_column",
+          "ports": [
+            {
+              "sides": [
+                "any"
+              ],
+              "kind": "fluid",
+              "text": "Gas and water go in, acid comes out"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "What it makes",
+          "rows": [
+            [
+              "Nitrogen dioxide and water",
+              "Nitric acid",
+              "1,000 mB and 10 mB give 20 mB"
+            ],
+            [
+              "Hydrogen chloride and water",
+              "Hydrochloric acid",
+              "1,000 mB and 20 mB give 30 mB"
+            ]
+          ]
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Lead in the gas and the water with one pipe each.",
+            "Take the acid out with an extraction valve, or with a bucket. The column stops when it holds {absorption_column.tank} of acid.",
+            "One column takes 1,000 mB of gas per second. A large [Birkeland-Eyde Furnace](birkeland_eyde_furnace) needs two."
+          ]
+        },
+        {
+          "type": "related",
+          "pages": [
+            "birkeland_eyde_furnace",
+            "hydrogen_chloride_oven",
+            "stirred_reactor"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hydrogen_chloride_oven",
+      "title": "HCl Oven",
+      "summary": "Burns hydrogen in chlorine with a white flame. That makes a lot of hydrogen chloride.",
+      "icon": "hydrogen_chloride_oven",
+      "items": [
+        "hydrogen_chloride_oven"
+      ],
+      "keywords": [
+        "hcl",
+        "hydrogen",
+        "chloride",
+        "chlorine",
+        "oven",
+        "flame",
+        "quartz",
+        "hydrochloric",
+        "flint"
+      ],
+      "blocks": [
+        {
+          "type": "model",
+          "id": "hydrogen_chloride_oven",
+          "caption": "The window is quartz, because glass would crack in front of this flame."
+        },
+        {
+          "type": "ports",
+          "machine": "hydrogen_chloride_oven",
+          "ports": [
+            {
+              "sides": [
+                "any"
+              ],
+              "kind": "fluid",
+              "text": "Hydrogen and chlorine go in, hydrogen chloride comes out"
+            }
+          ]
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Lead in as much hydrogen as chlorine. Both come from [Electrolysis](electrolysis) with brine.",
+            "Light it with flint and steel when both gases are in.",
+            "Lead the hydrogen chloride to an [Absorption Column](absorption_column) for hydrochloric acid."
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "Keep it burning",
+          "text": "The flame goes out after 5 seconds without gas, or when nothing takes the hydrogen chloride away. Then you have to light it again."
+        },
+        {
+          "type": "paragraph",
+          "text": "A [Stirred Reactor](stirred_reactor) can make the same gas in small amounts. The oven is several times faster and needs neither a shaft nor heat."
+        },
+        {
+          "type": "related",
+          "pages": [
+            "electrolysis",
+            "absorption_column",
+            "stirred_reactor",
+            "silicon_pipeline"
+          ]
+        }
+      ]
+    }
+  ]
+}

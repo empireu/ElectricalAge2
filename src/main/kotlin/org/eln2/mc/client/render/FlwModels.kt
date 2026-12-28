@@ -450,6 +450,30 @@ object FlwModels {
     val CRYSTAL_PULLER_SHOULDER = partialBlock("crystal_puller/shoulder")
     val CRYSTAL_PULLER_ROD = partialBlock("crystal_puller/rod")
 
+    val PRIMITIVE_BIRKELAND_EYDE_BASE = partialBlock("birkeland_eyde_furnace/primitive_base")
+    val PRIMITIVE_BIRKELAND_EYDE_CHAMBER = partialBlock("birkeland_eyde_furnace/primitive_chamber")
+    val PRIMITIVE_BIRKELAND_EYDE_GLASS = partialBlock("birkeland_eyde_furnace/primitive_glass")
+    val PRIMITIVE_BIRKELAND_EYDE_TUBES = partialBlock("birkeland_eyde_furnace/primitive_tubes")
+
+    val BIRKELAND_EYDE_BASE = partialBlock("birkeland_eyde_furnace/base")
+    val BIRKELAND_EYDE_CHAMBER = partialBlock("birkeland_eyde_furnace/chamber")
+    val BIRKELAND_EYDE_GLASS = partialBlock("birkeland_eyde_furnace/glass")
+    val BIRKELAND_EYDE_TUBES = partialBlock("birkeland_eyde_furnace/tubes")
+    val BIRKELAND_EYDE_DISC = partialBlock("birkeland_eyde_furnace/disc")
+
+    val AIR_SEPARATOR_COMPRESSOR = partialBlock("air_separator/compressor")
+    val AIR_SEPARATOR_COLUMN = partialBlock("air_separator/column")
+    val AIR_SEPARATOR_WHEEL = partialBlock("air_separator/wheel")
+
+    val ABSORPTION_COLUMN = partialBlock("absorption_column/column")
+    val ABSORPTION_COLUMN_DROP = partialBlock("absorption_column/drop")
+    val ABSORPTION_COLUMN_GLASS = partialBlock("absorption_column/glass")
+
+    val HYDROGEN_CHLORIDE_OVEN_BODY = partialBlock("hydrogen_chloride_oven/body")
+    val HYDROGEN_CHLORIDE_OVEN_WINDOW = partialBlock("hydrogen_chloride_oven/window")
+    val HYDROGEN_CHLORIDE_OVEN_FLAME_OUTER = partialBlock("hydrogen_chloride_oven/flame_outer")
+    val HYDROGEN_CHLORIDE_OVEN_FLAME_INNER = partialBlock("hydrogen_chloride_oven/flame_inner")
+
     val STIRRED_REACTOR_BODY = partialBlock("stirred_reactor/body")
     val STIRRED_REACTOR_DRIVE = partialBlock("stirred_reactor/drive")
     val STIRRED_REACTOR_IMPELLER = partialBlock("stirred_reactor/impeller")

@@ -18,6 +18,7 @@ import org.eln2.mc.common.blocks.foundation.MultipartBlockEntity
 import org.eln2.mc.common.cells.foundation.Cell
 import org.eln2.mc.common.content.modules.Eln2BasicComponents
 import org.eln2.mc.common.content.modules.Eln2Batteries
+import org.eln2.mc.common.content.modules.Eln2Chemistry
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2HeatGenerators
 import org.eln2.mc.common.content.modules.Eln2InventoryPower
@@ -117,6 +118,11 @@ object MachinePorts {
         big("coke_oven", 3.8) { Eln2Processing.COKE_OVEN_BLOCK_ITEM.get() },
         big("vulcanizing_autoclave", 3.4) { Eln2Processing.VULCANIZING_AUTOCLAVE_BLOCK_ITEM.get() },
         big("electrolysis", 3.4) { Eln2Processing.ELECTROLYSIS_BLOCK_ITEM.get() },
+        big("primitive_birkeland_eyde_furnace", 3.8) { Eln2Chemistry.PRIMITIVE_BIRKELAND_EYDE_BLOCK_ITEM.get() },
+        big("birkeland_eyde_furnace", 4.6) { Eln2Chemistry.BIRKELAND_EYDE_BLOCK_ITEM.get() },
+        big("air_separator", 3.8) { Eln2Chemistry.AIR_SEPARATOR_BLOCK_ITEM.get() },
+        big("absorption_column", 3.8) { Eln2Chemistry.ABSORPTION_COLUMN_BLOCK_ITEM.get() },
+        big("hydrogen_chloride_oven", 3.0) { Eln2Chemistry.HYDROGEN_CHLORIDE_OVEN_BLOCK_ITEM.get() },
         big("arc_furnace", 4.2) { Eln2Processing.ARC_FURNACE_BLOCK_ITEM.get() },
         big("assembler", 3.8) { Eln2Processing.ASSEMBLER_BLOCK_ITEM.get() },
         big("heavy_assembly_station", 4.6) { Eln2Processing.HEAVY_ASSEMBLY_STATION_BLOCK_ITEM.get() },

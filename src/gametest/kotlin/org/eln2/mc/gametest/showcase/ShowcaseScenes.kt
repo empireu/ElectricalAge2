@@ -147,8 +147,13 @@ import kotlin.math.sin
 import kotlin.random.Random
 import net.minecraft.core.particles.BlockParticleOption
 import net.minecraft.core.particles.ParticleTypes
+import net.minecraft.world.level.material.Fluid
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraftforge.common.capabilities.ForgeCapabilities
+import org.eln2.mc.common.content.modules.Eln2Chemistry
+import org.eln2.mc.common.content.processing.AirMachineBlockEntity
+import org.eln2.mc.common.content.processing.FluidReactorBlockEntity
+import org.eln2.mc.common.content.processing.HydrogenChlorideOvenBlockEntity
 import org.eln2.mc.common.recipes.foundation.CATALYST_SLOT
 import org.eln2.mc.common.recipes.foundation.INPUT_SLOT
 
@@ -2795,6 +2800,81 @@ object ShowcaseScenes {
         }
     }
 
+    private fun SceneBuilder.airMachine(x: Int, z: Int, item: Item, potential: Double): AirMachineBlockEntity {
+        bigBlock(x, z, item)
+
+        val source = part(x - 2, z, Eln2BasicComponents.VOLTAGE_SOURCE_PART, FacingDirection.EAST)
+
+        part(x - 1, z, WIRE)
+        part(x + 1, z, WIRE)
+        part(x + 2, z, Eln2BasicComponents.GROUND_PART)
+
+        source.graph().runSuspended {
+            source.cellAs<VoltageSourceCell>().voltageSource.source.potential = potential
+        }
+
+        return level.getBlockEntity(position(x, 0, z)) as AirMachineBlockEntity
+    }
+
+    private val BIRKELAND_EYDE = Scene(
+        "birkeland_eyde",
+        listOf(
+            Shot("overview", Vec3(9.0, 4.0, 13.2), Vec3(6.4, 1.3, 6.4), 80),
+            Shot("horns", Vec3(4.9, 2.1, 10.4), Vec3(3.5, 1.7, 7.5), 10),
+            Shot("tubes", Vec3(4.4, 1.0, 9.4), Vec3(3.5, 0.6, 7.5), 10),
+            Shot("disc", Vec3(10.6, 2.1, 11.2), Vec3(9.5, 1.5, 6.5), 10),
+            Shot("cabinet", Vec3(10.7, 1.2, 9.6), Vec3(9.5, 0.6, 7.5), 10),
+            Shot("behind", Vec3(13.0, 3.6, 1.6), Vec3(9.0, 1.2, 6.0), 10)
+        )
+    ) {
+        floor(13, 13)
+
+        val machines = listOf(
+            airMachine(3, 7, Eln2Chemistry.PRIMITIVE_BIRKELAND_EYDE_BLOCK_ITEM.get(), 240.0),
+            airMachine(9, 7, Eln2Chemistry.BIRKELAND_EYDE_BLOCK_ITEM.get(), 400.0)
+        )
+
+        return@Scene {
+            machines.forEach { machine ->
+                machine.tanks.forEach { it.drain(16000, IFluidHandler.FluidAction.EXECUTE) }
+            }
+        }
+    }
+
+    private val GAS_MACHINES = Scene(
+        "gas_machines",
+        listOf(
+            Shot("overview", Vec3(9.4, 3.8, 12.4), Vec3(6.2, 1.3, 6.8), 80),
+            Shot("separator", Vec3(4.6, 2.2, 10.6), Vec3(3.4, 1.2, 7.0), 10),
+            Shot("column", Vec3(8.2, 2.0, 9.9), Vec3(7.5, 1.4, 7.5), 10),
+            Shot("sight_glass", Vec3(7.7, 1.3, 8.9), Vec3(7.5, 1.1, 7.5), 5),
+            Shot("oven", Vec3(11.2, 1.6, 9.8), Vec3(10.5, 1.0, 7.5), 10),
+            Shot("behind", Vec3(1.4, 3.0, 3.2), Vec3(6.0, 1.0, 7.0), 10)
+        )
+    ) {
+        floor(13, 13)
+
+        val separator = airMachine(3, 7, Eln2Chemistry.AIR_SEPARATOR_BLOCK_ITEM.get(), 240.0)
+
+        bigBlock(7, 7, Eln2Chemistry.ABSORPTION_COLUMN_BLOCK_ITEM.get())
+        bigBlock(10, 7, Eln2Chemistry.HYDROGEN_CHLORIDE_OVEN_BLOCK_ITEM.get())
+
+        val column = level.getBlockEntity(position(7, 0, 7)) as FluidReactorBlockEntity
+        val oven = level.getBlockEntity(position(10, 0, 7)) as HydrogenChlorideOvenBlockEntity
+
+        fun FluidReactorBlockEntity.supply(vararg fluids: Fluid) {
+            fluids.forEach { tanks.pipeHandler.fill(FluidStack(it, 2000), IFluidHandler.FluidAction.EXECUTE) }
+            tanks.pipeHandler.drain(16000, IFluidHandler.FluidAction.EXECUTE)
+        }
+
+        return@Scene {
+            separator.tanks.forEach { it.drain(16000, IFluidHandler.FluidAction.EXECUTE) }
+            column.supply(Eln2ForgeFluids.NITROGEN_DIOXIDE.get(), Fluids.WATER)
+            oven.supply(Eln2ForgeFluids.HYDROGEN.get(), Eln2ForgeFluids.CHLORINE.get())
+            oven.ignite()
+        }
+    }
+
     private var heavyAssemblyStationPosition = BlockPos.ZERO
 
     private val HEAVY_ASSEMBLY_STATION = Scene(
@@ -2918,6 +2998,8 @@ object ShowcaseScenes {
         STEAM_POWER,
         CONTROLLED_ATMOSPHERE_FURNACE,
         CRYSTAL_PULLER,
+        BIRKELAND_EYDE,
+        GAS_MACHINES,
         ARC_FURNACE,
         BASIC_DC_MOTOR,
         FUEL_LEAK,
