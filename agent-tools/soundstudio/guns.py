@@ -345,11 +345,66 @@ def clack(random, time, start, tone, constant):
     return normalized(hit + 0.5 * ringing + 0.6 * body)
 
 
-def slide(random, time, start, end, low, high):
-    """Steel that slides on steel."""
-    middle, width = (start + end) / 2.0, (end - start) / 2.0
-    envelope = np.clip(1.0 - np.abs((time - middle) / width), 0.0, 1.0) ** 0.6
-    return normalized(filtered(noise(random, time), low, high) * flutter(random, time, 60.0, 0.35) * envelope)
+def steel_hit(random, time, start, weight, brightness):
+    """A solid piece of steel that is struck.
+
+    It rings in many tones that have no common base and die within a few hundredths of a second, so no pitch is heard.
+    weight makes the knock of the whole gun stronger, brightness shifts the tones up.
+    """
+    tones = brightness * np.exp(random.uniform(np.log(620.0), np.log(9200.0), 46))
+    ringing = np.zeros(len(time))
+
+    for tone in tones:
+        strength = random.uniform(0.25, 1.0) * (1800.0 / (1800.0 + abs(tone - 3300.0)))
+        constant = 0.019 * (900.0 / tone) ** 0.5 * random.uniform(0.6, 1.5)
+        ringing += strength * np.sin(2.0 * np.pi * tone * (time - start)) * decay(time, start, constant, 0.00015)
+
+    contact = normalized(filtered(noise(random, time), 1500, 15000) * decay(time, start, 0.0011, 0.00006))
+    knock = normalized(filtered(noise(random, time), 110, 520) * decay(time, start, 0.014, 0.0012))
+    return normalized(ringing) + 0.75 * contact + weight * knock
+
+
+def bouncing_hit(random, time, start, weight, brightness):
+    """Loose parts never meet only once."""
+    signal = steel_hit(random, time, start, weight, brightness)
+
+    for strength in (0.42, 0.2, 0.1):
+        start += random.uniform(0.005, 0.013)
+        signal += strength * steel_hit(random, time, start, 0.4 * weight, brightness * random.uniform(0.94, 1.08))
+
+    return signal
+
+
+def scrape(random, time, start, end):
+    """A bolt that moves in its guide: friction that follows the speed, and small ticks where the steel is uneven."""
+    progress = np.clip((time - start) / (end - start), 0.0, 1.0)
+    speed = np.sin(np.pi * progress) ** 1.3
+    raw = noise(random, time)
+    friction = normalized(filtered(raw, 700, 2100)) + 0.8 * normalized(filtered(raw, 2600, 6200))
+    signal = normalized(friction * speed * (0.75 + 0.25 * flutter(random, time, 140.0, 0.6)))
+
+    for _ in range(int(150.0 * (end - start))):
+        moment = random.uniform(start, end)
+        strength = 0.35 * random.uniform(0.2, 1.0) * np.sin(np.pi * (moment - start) / (end - start))
+        signal += strength * normalized(filtered(noise(random, time), 1800, 9000) * decay(time, moment, 0.0012, 0.0001))
+
+    return signal
+
+
+def bolt_cycle(seed):
+    """A bolt that is opened and closed by hand. The times are those of the moving model of the sniper rifle."""
+    random = np.random.default_rng(seed)
+    time = timeline(1.1)
+    signal = 0.5 * bouncing_hit(random, time, 0.03, 0.3, 1.15)
+    signal += 0.17 * scrape(random, time, 0.05, 0.21)
+    signal += 1.0 * bouncing_hit(random, time, 0.212, 0.65, 0.95)
+    signal += 0.15 * scrape(random, time, 0.54, 0.7)
+    signal += 0.28 * steel_hit(random, time, 0.6, 0.2, 1.3)
+    signal += 0.85 * bouncing_hit(random, time, 0.7, 0.75, 0.85)
+    signal += 0.6 * bouncing_hit(random, time, 0.752, 0.4, 1.1)
+    near = np.exp(-timeline(0.12) / 0.022) * noise(random, timeline(0.12)) * np.clip(timeline(0.12) / 0.004, 0.0, 1.0)
+    wet = lowpass(fftconvolve(signal, near)[:len(signal)], 5200.0)
+    return master(normalized(signal) + 0.16 * normalized(wet), 0.9, 0.62, 0.2)
 
 
 def reload_sound(seed, length, events):
@@ -360,13 +415,13 @@ def reload_sound(seed, length, events):
 
     for start, kind, strength in events:
         if kind == "clack":
-            signal += strength * clack(random, time, start, random.uniform(1500.0, 2100.0), 0.022)
+            signal += 0.7 * strength * bouncing_hit(random, time, start, 0.4, random.uniform(0.95, 1.2))
         elif kind == "thud":
-            signal += strength * clack(random, time, start, random.uniform(620.0, 800.0), 0.03)
+            signal += strength * bouncing_hit(random, time, start, 1.0, 0.8)
         else:
-            signal += 0.35 * strength * slide(random, time, start, start + 0.13, 1400, 7000)
+            signal += 0.16 * strength * scrape(random, time, start, start + 0.14)
 
-    return master(signal, 1.2, 0.5, 0.05)
+    return master(signal, 0.9, 0.55, 0.05)
 
 
 def bullet_crack(seed):
@@ -407,10 +462,7 @@ def main():
         )),
         "sniper_rifle/shot": powder_shot(41, 2.4, 1.0, 0.085, 1.5, 0.4, 1300.0),
         "sniper_rifle/suppressed_shot": suppressed_shot(42, 0.42, 1.3),
-        "sniper_rifle/bolt": reload_sound(43, 0.8, (
-            (0.03, "clack", 0.7), (0.1, "slide", 1.0), (0.24, "clack", 0.9), (0.4, "slide", 1.0),
-            (0.54, "clack", 0.8), (0.62, "clack", 1.0)
-        )),
+        "sniper_rifle/bolt": bolt_cycle(43),
         "sniper_rifle/reload": reload_sound(44, 2.8, (
             (0.24, "clack", 0.7), (0.32, "slide", 0.8), (1.5, "slide", 0.8), (1.68, "thud", 1.0),
             (1.98, "clack", 0.7), (2.06, "slide", 1.0), (2.34, "slide", 1.0), (2.5, "clack", 0.8), (2.6, "clack", 1.0)

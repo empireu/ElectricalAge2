@@ -50,6 +50,7 @@ import org.joml.Vector3f
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 import kotlin.random.Random
 
@@ -105,7 +106,9 @@ object GunEffects {
 
     private class Reload(val gun: GunItem, val startTime: Long, val sound: SoundInstance?)
 
-    private class PendingCase(val gunner: GunnerView, val gun: GunItem, var remainingTicks: Int)
+    private class PendingEffect(
+        val gunner: GunnerView, val gun: GunItem, var remainingTicks: Int, val show: () -> Unit
+    )
 
     private class Sequence(val gun: GunItem, val startTime: Long, val sound: SoundInstance?)
 
@@ -123,7 +126,7 @@ object GunEffects {
     private val flashes = HashMap<GunnerReference, Flash>()
     private val sequences = HashMap<GunnerReference, Sequence>()
     private val reloads = HashMap<GunnerReference, Reload>()
-    private val cases = ArrayList<PendingCase>()
+    private val pendingEffects = ArrayList<PendingEffect>()
     private val lights = ArrayList<FlashLight>()
     private val sparks = SparkSystem()
     private val heldGlows = ArrayList<HeldGlow>()
@@ -145,7 +148,7 @@ object GunEffects {
         flashes.clear()
         sequences.clear()
         reloads.clear()
-        cases.clear()
+        pendingEffects.clear()
         lights.forEach { DynamicLightManager.removeLightSource(it.source) }
         lights.clear()
         sparks.clear()
@@ -264,7 +267,16 @@ object GunEffects {
 
         endSequence(gunner.reference, false)
         flashes[gunner.reference] = Flash(ClientClock.asLong, Random.nextInt(), !isSuppressed)
-        model.ejection?.let { cases.add(PendingCase(gunner, gun, (it.delay / TICK).toInt())) }
+
+        model.ejection?.let { ejection ->
+            showLater(gunner, gun, ejection.delay) { throwOutCase(gunner, ejection) }
+        }
+
+        gun.options.sounds.cycle?.let { sound ->
+            showLater(gunner, gun, model.cycleDelay) {
+                Minecraft.getInstance().soundManager.play(GunActionSound(gunner, sound.get()))
+            }
+        }
 
         if (!isSuppressed) {
             lightUp(gunner, style, direction)
@@ -318,20 +330,21 @@ object GunEffects {
         )
     }
 
-    private fun throwOutCase(case: PendingCase) {
-        val gunner = case.gunner
+    private fun showLater(gunner: GunnerView, gun: GunItem, delay: Double, show: () -> Unit) {
+        pendingEffects.add(PendingEffect(gunner, gun, (delay / TICK).roundToInt(), show))
+    }
 
-        val ejection = GunModels.of(case.gun).ejection
-            ?: return
-
-        if (gunner.isGone || gunner.gunStack.item !== case.gun) {
-            return
+    private fun showPendingEffects() {
+        pendingEffects.filter { it.remainingTicks <= 0 }.forEach {
+            if (!it.gunner.isGone && it.gunner.gunStack.item === it.gun) {
+                it.show()
+            }
         }
 
-        case.gun.options.sounds.cycle?.let {
-            Minecraft.getInstance().soundManager.play(GunActionSound(gunner, it.get()))
-        }
+        pendingEffects.removeIf { it.remainingTicks-- <= 0 }
+    }
 
+    private fun throwOutCase(gunner: GunnerView, ejection: CaseEjection) {
         val partialTick = Minecraft.getInstance().partialTick
         val forward = gunner.viewVector(partialTick)
         val right = forward.cross(Vec3(0.0, 1.0, 0.0)).normalize()
@@ -629,8 +642,7 @@ object GunEffects {
         slugs.values.forEach { tickSlug(level, it) }
         tracers.values.removeIf { secondsSince(it.startTime) > TRACER_TIME }
         flashes.values.removeIf { secondsSince(it.startTime) > SHOT_MEMORY_TIME }
-        cases.filter { it.remainingTicks <= 0 }.forEach { throwOutCase(it) }
-        cases.removeIf { it.remainingTicks-- <= 0 }
+        showPendingEffects()
         ticksSincePrediction++
 
         if (ticksSincePrediction > CONFIRMATION_TICKS) {

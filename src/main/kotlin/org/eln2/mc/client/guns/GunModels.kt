@@ -86,6 +86,15 @@ class GunModel(
     val parts: List<MovingGunPart> = emptyList(),
     val ejection: CaseEjection? = null
 ) {
+    /**
+     * The time from a shot until its first moving part starts to move, in seconds.
+     * */
+    val cycleDelay = parts
+        .flatMap { it.motions }
+        .filter { it.action == GunAction.Shot }
+        .minOfOrNull { it.start }
+        ?: 0.0
+
     fun findMuzzle(stack: ItemStack): Vector3f {
         val attachment = GunAttachments.get(stack, AttachmentSlot.Muzzle).item as? GunAttachmentItem
             ?: return muzzle
