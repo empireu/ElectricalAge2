@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "eln2:carbon_brush"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    },
+    "R": {
+      "item": "eln2:resistor"
+    },
+    "T": {
+      "item": "eln2:thermal_radiator"
+    },
+    "W": {
+      "item": "eln2:standard_insulated_copper_electrical_wire"
+    }
+  },
+  "pattern": [
+    "WBW",
+    "RRR",
+    "PTP"
+  ],
+  "result": {
+    "item": "eln2:rheostat"
+  },
+  "show_notification": true
+}

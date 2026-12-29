@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": {
+      "item": "eln2:low_voltage_iron_heating_element"
+    },
+    "H": {
+      "item": "eln2:resistance_heater"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    },
+    "U": {
+      "item": "eln2:control_unit"
+    }
+  },
+  "pattern": [
+    "PUP",
+    "EHE",
+    "PPP"
+  ],
+  "result": {
+    "item": "eln2:electric_heater"
+  },
+  "show_notification": true
+}

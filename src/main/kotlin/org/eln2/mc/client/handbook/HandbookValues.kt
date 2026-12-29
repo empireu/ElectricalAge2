@@ -23,6 +23,7 @@ import org.eln2.mc.LOG
 import org.eln2.mc.client.guns.GunClient
 import org.eln2.mc.common.content.FlywheelOptions
 import org.eln2.mc.common.content.RemoteControlledLoadOptions
+import org.eln2.mc.common.content.ResistanceHeaterOptions
 import org.eln2.mc.common.content.guns.ArmorMaterial
 import org.eln2.mc.common.content.guns.CartridgeItem
 import org.eln2.mc.common.content.guns.GunNoise
@@ -60,6 +61,7 @@ object HandbookValues {
      * */
     private const val BOILER_PATH_CONDUCTANCE = 1500.0
 
+    private const val ROOM_TEMPERATURE = 20.0
     private const val SECONDS_PER_MINUTE = 60.0
     private const val MISSING_VALUE = "?"
 
@@ -127,6 +129,26 @@ object HandbookValues {
             temperature(Eln2HeatGenerators.FUEL_BURNER_OPTIONS.breakdownTemperature)
         },
         "fuel_burner.tank" to { volume(Eln2HeatGenerators.FUEL_BURNER_OPTIONS.tankCapacity.roundToInt()) },
+
+        "rheostat.min_resistance" to { short(Eln2HeatGenerators.RHEOSTAT_OPTIONS.minResistance) },
+        "rheostat.max_resistance" to { short(Eln2HeatGenerators.RHEOSTAT_OPTIONS.maxResistance) },
+        "rheostat.power" to { short(steadyPower(Eln2HeatGenerators.RHEOSTAT_OPTIONS)) },
+        "rheostat.breakdown_temperature" to {
+            temperature(Eln2HeatGenerators.RHEOSTAT_OPTIONS.breakdownTemperature)
+        },
+        "resistance_heater.power" to { short(steadyPower(Eln2HeatGenerators.RESISTANCE_HEATER_OPTIONS)) },
+        "resistance_heater.breakdown_temperature" to {
+            temperature(Eln2HeatGenerators.RESISTANCE_HEATER_OPTIONS.breakdownTemperature)
+        },
+        "electric_heater.power" to { short(Eln2HeatGenerators.ELECTRIC_HEATER_OPTIONS.load.ratedPower) },
+        "electric_heater.min_temperature" to { temperature(Eln2HeatGenerators.ELECTRIC_HEATER_OPTIONS.minSetpoint) },
+        "electric_heater.max_temperature" to { temperature(Eln2HeatGenerators.ELECTRIC_HEATER_OPTIONS.maxSetpoint) },
+        "electric_heater.default_temperature" to {
+            temperature(Eln2HeatGenerators.ELECTRIC_HEATER_OPTIONS.defaultSetpoint)
+        },
+        "electric_heater.breakdown_temperature" to {
+            temperature(Eln2HeatGenerators.ELECTRIC_HEATER_OPTIONS.breakdownTemperature)
+        },
 
         "fan.power" to { short(Eln2PowerDevices.COOLING_FAN_OPTIONS.load.ratedPower) },
         "fan.reach" to { "${Eln2PowerDevices.COOLING_FAN_OPTIONS.stream.reach}" },
@@ -549,6 +571,12 @@ object HandbookValues {
     }
 
     private inline fun <reified T> short(quantity: Quantity<T>) = quantity.classify().replace(TRAILING_ZERO, "")
+
+    private fun steadyPower(options: ResistanceHeaterOptions): Quantity<Power> {
+        val rise = !options.breakdownTemperature - !Quantity(ROOM_TEMPERATURE, CELSIUS)
+
+        return rounded(Quantity(!options.leakage.conductance * rise, WATT), 100.0)
+    }
 
     private fun <T> rounded(quantity: Quantity<T>, step: Double) =
         Quantity<T>((!quantity / step).roundToInt() * step)

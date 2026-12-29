@@ -36,7 +36,7 @@
         },
         {
           "type": "related",
-          "pages": ["burners", "cooling_and_radiators", "heat_engines"]
+          "pages": ["burners", "electric_heaters", "cooling_and_radiators", "heat_engines"]
         }
       ]
     },
@@ -136,7 +136,106 @@
         },
         {
           "type": "related",
-          "pages": ["heat_basics", "pressure_boiler", "fractionating_column", "steam_cracker"]
+          "pages": ["heat_basics", "electric_heaters", "pressure_boiler", "fractionating_column", "steam_cracker"]
+        }
+      ]
+    },
+    {
+      "id": "electric_heaters",
+      "title": "Electric Heaters",
+      "summary": "A rheostat gets rid of power as heat. Two heaters use power to heat a machine.",
+      "icon": "electric_heater",
+      "items": ["rheostat", "resistance_heater", "electric_heater"],
+      "keywords": ["rheostat", "resistor", "resistance", "ohm", "heater", "electric", "thermostat", "heat", "load"],
+      "blocks": [
+        {
+          "type": "subheading",
+          "text": "Rheostat"
+        },
+        {
+          "type": "ports",
+          "machine": "rheostat",
+          "ports": [
+            { "sides": ["left"], "kind": "power", "text": "Plus" },
+            { "sides": ["right"], "kind": "power", "text": "Minus" },
+            { "sides": ["front", "back"], "kind": "heat", "text": "For radiators and conduits" }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "It is a resistor that you can set. Use it as a load, or put it in line with a machine to limit the current. Set the resistance with a [Screwdriver](hand_tools). It cools itself, and more [radiators](cooling_and_radiators) let it take more power. When it glows, it is close to its limit."
+        },
+        {
+          "type": "table",
+          "title": "Heat at 240 V",
+          "rows": [
+            ["100 Ohm", "576 W"],
+            ["25 Ohm", "2.3 kW"],
+            ["10 Ohm", "5.8 kW"]
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Rheostat",
+          "rows": [
+            ["Resistance", "{rheostat.min_resistance}", "Up to {rheostat.max_resistance}"],
+            ["Cools away", "{rheostat.power}", "Without radiators, just before it breaks"],
+            ["Breaks at", "{rheostat.breakdown_temperature}"]
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Resistance heater"
+        },
+        {
+          "type": "ports",
+          "machine": "resistance_heater",
+          "ports": [
+            { "sides": ["left"], "kind": "power", "text": "Plus" },
+            { "sides": ["right"], "kind": "power", "text": "Minus" },
+            { "sides": ["back"], "kind": "heat", "text": "Heats what it touches" }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Its bricks keep the heat inside, so almost all of it goes into the machine behind it. A lower resistance gives more heat."
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "title": "It burns out",
+          "text": "This heater has no thermostat. It gets hotter until the machine takes all of its heat, and it breaks at {resistance_heater.breakdown_temperature}. With no machine behind it, {resistance_heater.power} is already too much."
+        },
+        {
+          "type": "subheading",
+          "text": "Electric heater"
+        },
+        {
+          "type": "ports",
+          "machine": "electric_heater",
+          "ports": [
+            { "sides": ["left"], "kind": "power", "text": "Plus" },
+            { "sides": ["right"], "kind": "power", "text": "Minus" },
+            { "sides": ["back"], "kind": "heat", "text": "Heats what it touches" },
+            { "sides": ["front"], "kind": "signal", "text": "Limits the power" }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Set a temperature with a screwdriver. The heater holds it, and takes only as much power as it needs."
+        },
+        {
+          "type": "table",
+          "title": "Electric heater",
+          "rows": [
+            ["Power", "{electric_heater.power}"],
+            ["Temperature", "{electric_heater.default_temperature}", "Can be set from {electric_heater.min_temperature} to {electric_heater.max_temperature}"],
+            ["Breaks at", "{electric_heater.breakdown_temperature}"]
+          ]
+        },
+        {
+          "type": "related",
+          "pages": ["heat_basics", "burners", "cooling_and_radiators"]
         }
       ]
     },
