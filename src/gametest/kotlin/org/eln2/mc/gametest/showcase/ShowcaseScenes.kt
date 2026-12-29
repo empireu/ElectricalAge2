@@ -102,6 +102,7 @@ import org.eln2.mc.common.content.guns.PlatePocket
 import org.eln2.mc.common.content.guns.plateHits
 import org.eln2.mc.common.content.battery.IndustrialBatteryBlockEntity
 import org.eln2.mc.common.content.fluid.FlowControllerBlockEntity
+import org.eln2.mc.common.content.fluid.LargeTankBlockEntity
 import org.eln2.mc.common.content.modules.Eln2BasicComponents
 import org.eln2.mc.common.content.modules.Eln2Batteries
 import org.eln2.mc.common.content.modules.Eln2FlowControl
@@ -2197,6 +2198,26 @@ object ShowcaseScenes {
         return@Scene null
     }
 
+    private val LARGE_TANK = Scene(
+        "large_tank",
+        listOf(
+            Shot("front", Vec3(9.6, 4.2, 11.6), Vec3(5.5, 1.5, 5.5), 60),
+            Shot("back", Vec3(1.2, 5.6, 0.4), Vec3(5.5, 1.4, 5.0), 20)
+        )
+    ) {
+        floor(12, 12)
+        bigBlock(5, 6, Eln2ForgeFluids.LARGE_TANK_BLOCK_ITEM.get())
+
+        val tank = level.getBlockEntity(position(5, 0, 6)) as LargeTankBlockEntity
+
+        tank.content.fillFractional(
+            FractionalFluidStack(Eln2ForgeFluids.DIESEL.source.get(), 65_000.0),
+            IFluidHandler.FluidAction.EXECUTE
+        )
+
+        return@Scene null
+    }
+
     private val GRID_SWITCH = Scene(
         "grid_switch",
         listOf(
@@ -3607,6 +3628,7 @@ object ShowcaseScenes {
         HEATERS_AND_BRAKE,
         CONVERTER_STATION,
         GRID_SWITCH,
+        LARGE_TANK,
         INSTRUMENTS,
         TESLA_COIL,
         TESLA_COIL_ROD,

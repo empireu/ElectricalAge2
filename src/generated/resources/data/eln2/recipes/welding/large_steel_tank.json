@@ -1,0 +1,43 @@
+{
+  "type": "eln2:welding",
+  "duration": 1200,
+  "inputItems": [
+    {
+      "options": [
+        {
+          "ingredient": {
+            "tag": "forge:plates/steel"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 24
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:fluid_pipe"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 5
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "minecraft:smooth_stone"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 9
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "eln2:large_steel_tank"
+  }
+}

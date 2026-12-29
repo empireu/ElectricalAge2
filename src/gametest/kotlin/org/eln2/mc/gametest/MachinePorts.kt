@@ -130,6 +130,7 @@ object MachinePorts {
         big("high_power_converter", 3.0) { Eln2PowerDevices.HIGH_POWER_CONVERTER_BLOCK_ITEM.get() },
         big("grid_converter", 4.2) { Eln2PowerDevices.GRID_CONVERTER_BLOCK_ITEM.get() },
         big("grid_switch", 4.0) { Eln2PowerDevices.GRID_SWITCH_BLOCK_ITEM.get() },
+        big("large_steel_tank", 4.6) { Eln2ForgeFluids.LARGE_TANK_BLOCK_ITEM.get() },
         big("transporter", 3.8) { Eln2PowerDevices.TRANSPORTER_BLOCK_ITEM.get() },
         big("coke_oven", 3.8) { Eln2Processing.COKE_OVEN_BLOCK_ITEM.get() },
         big("vulcanizing_autoclave", 3.4) { Eln2Processing.VULCANIZING_AUTOCLAVE_BLOCK_ITEM.get() },

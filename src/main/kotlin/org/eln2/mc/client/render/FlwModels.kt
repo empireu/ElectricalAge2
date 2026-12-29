@@ -438,6 +438,8 @@ object FlwModels {
     //#region Tanks
 
     val IRON_TANK = partialBlock("tanks/iron_tank")
+    val LARGE_TANK_BODY = partialBlock("large_steel_tank/body")
+    val LARGE_TANK_POINTER = partialBlock("large_steel_tank/pointer")
 
     //#endregion
 

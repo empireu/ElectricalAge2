@@ -1,0 +1,33 @@
+{
+	"credit": "Made with modelstudio",
+	"texture_size": [512, 512],
+	"textures": {"0": "eln2:block/tanks/large_steel_tank", "particle": "eln2:block/tanks/large_steel_tank"},
+	"elements": [
+		{
+			"name": "slider",
+			"from": [17.6, -9.8, 28.9],
+			"to": [19.0, -8.2, 29.7],
+			"faces": {
+				"north": {"uv": [9.1875, 9.65625, 9.28125, 9.75], "texture": "#0"},
+				"south": {"uv": [9.28125, 9.65625, 9.375, 9.75], "texture": "#0"},
+				"west": {"uv": [9.4375, 9.65625, 9.5, 9.75], "texture": "#0"},
+				"east": {"uv": [9.375, 9.65625, 9.4375, 9.75], "texture": "#0"},
+				"up": {"uv": [0.90625, 9.75, 1.0, 9.8125], "texture": "#0"},
+				"down": {"uv": [0.8125, 9.75, 0.90625, 9.8125], "texture": "#0"}
+			}
+		},
+		{
+			"name": "arrow",
+			"from": [19.0, -9.4, 29.0],
+			"to": [20.4, -8.6, 29.5],
+			"faces": {
+				"north": {"uv": [0.625, 9.75, 0.71875, 9.8125], "texture": "#0"},
+				"south": {"uv": [0.71875, 9.75, 0.8125, 9.8125], "texture": "#0"},
+				"east": {"uv": [1.125, 9.75, 1.15625, 9.8125], "texture": "#0"},
+				"up": {"uv": [3.34375, 9.75, 3.4375, 9.78125], "texture": "#0"},
+				"down": {"uv": [3.25, 9.75, 3.34375, 9.78125], "texture": "#0"}
+			}
+		}
+	],
+	"display": {"thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "thirdperson_lefthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.4, 0.4, 0.4]}, "firstperson_lefthand": {"rotation": [0, 225, 0], "scale": [0.4, 0.4, 0.4]}, "ground": {"translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]}, "gui": {"rotation": [30, 225, 0], "scale": [0.625, 0.625, 0.625]}, "fixed": {"scale": [0.5, 0.5, 0.5]}}
+}

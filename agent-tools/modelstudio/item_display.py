@@ -40,7 +40,7 @@ LARGE_ITEM_NAMES = (
     "diamond_press", "diesel_engine", "fertilizer_plant", "flare_stack", "gas_turbine", "gas_wellhead",
     "grid_converter", "grid_pass_pole", "grid_switch", "gun_flashlight", "harvester", "heavy_assembly_station",
     "high_power_converter", "hot_press", "hydrogen_chloride_oven",
-    "laser_sight", "lead_acid_battery_12v", "molten_salt_pot", "motorbike", "pressure_boiler",
+    "large_steel_tank", "laser_sight", "lead_acid_battery_12v", "molten_salt_pot", "motorbike", "pressure_boiler",
     "primitive_birkeland_eyde_furnace", "pumpjack", "rotary_kiln", "scope", "sprinkler", "steam_cracker", "steam_turbine", "thermal_radiator",
     "transporter", "vacuum_arc_furnace",
 )

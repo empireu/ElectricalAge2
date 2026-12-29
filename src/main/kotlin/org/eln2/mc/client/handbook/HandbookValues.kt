@@ -31,6 +31,7 @@ import org.eln2.mc.common.content.guns.millimeters
 import org.eln2.mc.common.content.modules.Eln2BasicComponents
 import org.eln2.mc.common.content.modules.Eln2Batteries
 import org.eln2.mc.common.content.modules.Eln2Firearms
+import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2Chemistry
 import org.eln2.mc.common.content.modules.Eln2Grid
 import org.eln2.mc.common.content.modules.Eln2HeatGenerators
@@ -356,6 +357,7 @@ object HandbookValues {
             short(Quantity(Eln2PowerDevices.GRID_CONVERTER_OPTIONS.rating.high.maxPotential, VOLT))
         },
         "grid_converter.low_breakdown" to { short(Eln2PowerDevices.GRID_CONVERTER_OPTIONS.lowBreakdownPotential) },
+        "large_steel_tank.buckets" to { "${(Eln2ForgeFluids.LARGE_TANK_OPTIONS.capacity / 1000.0).toInt()}" },
         "grid_switch.max_voltage" to { short(Eln2PowerDevices.GRID_SWITCH_OPTIONS.breakdownPotential) },
 
         "rf_exporter.power" to { short(Eln2PowerDevices.RF_EXPORTER_OPTIONS.charge.load.ratedPower) },

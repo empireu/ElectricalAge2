@@ -9,15 +9,18 @@ import net.minecraft.client.renderer.ItemBlockRenderTypes
 import net.minecraft.client.renderer.RenderType
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.material.Fluid
+import net.minecraft.world.phys.AABB
 import net.minecraftforge.client.event.EntityRenderersEvent
 import net.minecraftforge.fluids.FluidType
 import net.minecraftforge.registries.RegistryObject
 import org.ageseries.libage.data.CELSIUS
 import org.ageseries.libage.data.ClosedInterval
+import org.ageseries.libage.data.KILOGRAM
 import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.data.Temperature
 import org.ageseries.libage.data.WATT_PER_KELVIN
 import org.ageseries.libage.mathematics.geometry.Vector3d
+import org.ageseries.libage.sim.ChemicalElement
 import org.ageseries.libage.sim.ConnectionParameters
 import org.ageseries.libage.utils.addUnique
 import org.ageseries.libage.utils.putUnique
@@ -29,6 +32,10 @@ import org.eln2.mc.client.render.foundation.MyColor
 import org.eln2.mc.common.blocks.BlockRegistry
 import org.eln2.mc.common.blocks.BlockRegistry.blockAndItem
 import org.eln2.mc.common.blocks.BlockRegistry.blockEntityOnly
+import org.eln2.mc.common.blocks.BlockRegistry.blockItemOnly
+import org.eln2.mc.common.blocks.BlockRegistry.blockOnly
+import org.eln2.mc.common.blocks.BlockRegistry.defineDelegateMap
+import org.eln2.mc.common.blocks.foundation.BigBlockItem
 import org.eln2.mc.common.cells.CellRegistry
 import org.eln2.mc.common.cells.foundation.CellProvider
 import org.eln2.mc.common.content.fluid.*
@@ -179,6 +186,11 @@ object Eln2ForgeFluids : ContentModule() {
             FLUID_PIPE_BLOCK_ENTITY.get(),
             SimpleBlockEntityVisualizer(::FluidPipeBlockEntityVisual) { false }
         )
+
+        VisualizerRegistry.setVisualizer(
+            LARGE_TANK_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::LargeTankBlockEntityVisual) { true }
+        )
     }
 
     override fun registerBlockEntityRenderers(event: EntityRenderersEvent.RegisterRenderers) {
@@ -188,6 +200,8 @@ object Eln2ForgeFluids : ContentModule() {
             FLUID_PIPE_BLOCK_ENTITY.get(),
             DummyBlockEntityRendererProvider(true)
         )
+
+        event.registerBlockEntityRenderer(LARGE_TANK_BLOCK_ENTITY.get(), DummyBlockEntityRendererProvider())
     }
 
     /**
@@ -224,6 +238,49 @@ object Eln2ForgeFluids : ContentModule() {
 
     val IRON_TANK = tank("iron_tank", Quantity(500.0, CELSIUS), 4000) {
         FlwModels.IRON_TANK
+    }
+
+    val LARGE_TANK_OPTIONS = StorageTankOptions(
+        capacity = 100_000.0,
+        maxTemperature = Quantity(500.0, CELSIUS),
+        hullMaterial = ChemicalElement.Iron.asMaterial,
+        hullMass = Quantity(3000.0, KILOGRAM),
+        leakage = Quantity(60.0, WATT_PER_KELVIN)
+    )
+
+    val LARGE_TANK_BLOCK = blockOnly("large_steel_tank", ::LargeTankBlock).withSelfDrop()
+
+    val LARGE_TANK_BLOCK_ENTITY = blockEntityOnly("large_steel_tank", LARGE_TANK_BLOCK, ::LargeTankBlockEntity)
+
+    val LARGE_TANK_DELEGATE_MAP = defineDelegateMap("large_steel_tank") {
+        val base = AABB(0.0, 0.0, 0.0, 1.0, 0.13, 1.0)
+
+        fun corner(x: Int, z: Int, shell: AABB) {
+            delegate(x, 0, z, base, shell)
+            delegate(x, 1, z, shell)
+            delegate(x, 2, z, shell)
+        }
+
+        corner(-1, 0, AABB(0.45, 0.0, 0.0, 1.0, 1.0, 0.55))
+        corner(1, 0, AABB(0.0, 0.0, 0.0, 0.55, 1.0, 0.55))
+        corner(-1, -2, AABB(0.45, 0.0, 0.45, 1.0, 1.0, 1.0))
+        corner(1, -2, AABB(0.0, 0.0, 0.45, 0.55, 1.0, 1.0))
+
+        for ((x, z) in listOf(0 to -2, -1 to -1, 1 to -1)) {
+            principal(x, 0, z) { Eln2Petroleum.MACHINE_PORT_BLOCK.get() }
+            delegateBlock(x, 1, z)
+            delegateBlock(x, 2, z)
+        }
+
+        delegateBlock(0, 1, 0)
+        delegateBlock(0, 2, 0)
+        delegateBlock(0, 0, -1)
+        delegateBlock(0, 1, -1)
+        principal(0, 2, -1) { Eln2Petroleum.MACHINE_PORT_BLOCK.get() }
+    }
+
+    val LARGE_TANK_BLOCK_ITEM = blockItemOnly("large_steel_tank") {
+        BigBlockItem(LARGE_TANK_DELEGATE_MAP.value, LARGE_TANK_BLOCK.get())
     }
 
     //#endregion

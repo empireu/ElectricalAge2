@@ -3954,6 +3954,13 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
         )
 
         welding(
+            Eln2ForgeFluids.LARGE_TANK_BLOCK_ITEM.get(), 1, 60,
+            steelPlate to 24,
+            Eln2ForgeFluids.FLUID_PIPE_BLOCK.item.get() to 5,
+            Items.SMOOTH_STONE to 9
+        )
+
+        welding(
             Eln2Processing.ARC_FURNACE_BLOCK_ITEM.get(), 1, 60,
             Eln2Ingredients.STEEL_FRAME.get() to 1,
             Eln2Ingredients.CONTROL_UNIT.get() to 1,

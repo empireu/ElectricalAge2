@@ -13,6 +13,7 @@
         "fluid_pipe_extraction_valve",
         "fluid_pipe_insertion_valve",
         "iron_tank",
+        "large_steel_tank",
         "gas_release"
       ],
       "keywords": ["pipe", "valve", "extraction", "insertion", "tank", "vent", "gas", "liquid", "flow"],
@@ -36,6 +37,8 @@
             "An **extraction valve** only lets the pipe take fluid out of the machine.",
             "An **insertion valve** only lets the pipe put fluid into the machine.",
             "An **iron tank** holds a liquid or a gas. Fill and empty it with buckets, bottles and [oxygen tanks](wearables).",
+            "A **large steel tank** stores {large_steel_tank.buckets} buckets of one liquid, but no gas. Pipes connect in the middle of each side and on the roof. Buckets work everywhere. The pointer at the front shows how full it is.",
+            "The liquid in a large tank stays warm for a long time. When you break a tank, you lose what is in it.",
             "A **gas vent** lets gas out into the air. Many machines stop when their gas has nowhere to go."
           ]
         },
