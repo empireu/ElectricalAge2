@@ -1278,6 +1278,25 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_iron_plate", has(Eln2Ingredients.IRON_PLATE.get()))
             .save(pWriter, resource("crafting/primitive_kinetic_work_box"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.STEEL_KINETIC_WORK_BOX.item.get())
+            .pattern("P P")
+            .pattern("SGB")
+            .define('P', taggedIngredient(Eln2Ingredients.STEEL_PLATE.get()))
+            .define('S', Eln2Ingredients.STEEL_SHAFT.get())
+            .define('G', Eln2Ingredients.STEEL_GEAR.get())
+            .define('B', Eln2Ingredients.BALL_BEARING.get())
+            .unlockedBy("has_ball_bearing", has(Eln2Ingredients.BALL_BEARING.get()))
+            .save(pWriter, resource("crafting/steel_kinetic_work_box"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.INDUSTRIAL_DC_MOTOR_WORK_BOX.item.get())
+            .pattern("P P")
+            .pattern("MN ")
+            .define('P', taggedIngredient(Eln2Ingredients.STEEL_PLATE.get()))
+            .define('M', Eln2Ingredients.INDUSTRIAL_DC_MOTOR.get())
+            .define('N', Eln2Ingredients.IRON_WIRE.get())
+            .unlockedBy("has_industrial_dc_motor", has(Eln2Ingredients.INDUSTRIAL_DC_MOTOR.get()))
+            .save(pWriter, resource("crafting/industrial_dc_motor_work_box"))
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.MACHINE_FRAME.get(), 4)
             .pattern(" P ")
             .pattern("P P")
@@ -3785,6 +3804,15 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             Eln2Ingredients.BALL_BEARING.get() to 2,
             Eln2BasicComponents.DIODE_PART.item.get() to 4,
             Eln2Signal.RELAY_PART.item.get() to 1
+        )
+
+        welding(
+            Eln2Ingredients.INDUSTRIAL_DC_MOTOR.get(), 1, 20,
+            Eln2Ingredients.STEEL_FRAME.get() to 1,
+            Eln2Ingredients.STATOR_WINDING.get() to 1,
+            Eln2Ingredients.COPPER_ROTOR.get() to 1,
+            Eln2Ingredients.BALL_BEARING.get() to 2,
+            Eln2Ingredients.CARBON_BRUSH.get() to 4
         )
 
         welding(

@@ -367,6 +367,29 @@ def brushed_dc_motor():
     ], r="d2443a", b="3f86cc", **METAL)
 
 
+@pixel_icon("industrial_dc_motor")
+def industrial_dc_motor():
+    return pixels([
+        "......kkkk......",
+        ".....kbHLbk.....",
+        ".kkkkkkkkkkkk...",
+        "kHHkHHHHHHkHLk..",
+        "kLLkbbbbbbkLMk..",
+        "kLLkccccccktMkkk",
+        "kccktttttthkccHM",
+        "kttkccccccktcMMD",
+        "kccktttttthkccMD",
+        "kLLkccccccktMkkk",
+        "kMMkaaaaaakMMk..",
+        "kDDkDDDDDDkDDk..",
+        ".kkkkkkkkkkkk...",
+        "..kDk....kDk....",
+        ".kMMMk..kMMMk...",
+        ".kkkkk..kkkkk...",
+    ], b="5f7ea8", a="34496a", c="c4673a", t="8e3c20", h="ee9c64",
+        k="1b1e26", D="3f4858", M="6b788c", L="96a3b6", H="d3dae2")
+
+
 # Diagonal tools and rods
 
 @pixel_icon("graphite_electrode")
@@ -910,6 +933,42 @@ def brushed_dc_motor_work_box():
     ], r="b93a30", b="3576b5", a="215089", y="f8e15c", **METAL)
 
 
+STEEL_BOX = dict(k="1b1e26", D="3f4858", M="6b788c", L="96a3b6", H="d3dae2")
+
+
+@pixel_icon("steel_kinetic_work_box")
+def steel_kinetic_work_box():
+    return pixels([
+        "......kkkk......",
+        "......kHMk......",
+        "......kLDk......",
+        ".oooooooooooooo.",
+        "oyzoyzoyzoyzoyzo",
+        "oxyoxyoxyoxyoxyo",
+        ".oooooooooooooo.",
+        "......kLDk......",
+        *BOX
+    ], o="1b2740", x="4a6592", y="7f9cc8", z="c6d8f0", b="7f9cc8", a="4a6592", **STEEL_BOX)
+
+
+@pixel_icon("industrial_dc_motor_work_box")
+def industrial_dc_motor_work_box():
+    return pixels([
+        "................",
+        ".kkkkkkkkkkkk...",
+        "kHkccctccctkLk..",
+        "kLktccctccckMkkk",
+        "kLkctccctcckMkHM",
+        "kMkcctccctckMkMD",
+        "kMkccctccctkDkkk",
+        ".kkkkkkkkkkkrr..",
+        *BOX[:3],
+        "kbbbbbbyybbbbbak",
+        "kbbbbbyybbbbbbak",
+        *BOX[5:]
+    ], c="c4673a", t="8e3c20", r="b93a30", b="e0a030", a="9a6a18", y="2a2c34", **STEEL_BOX)
+
+
 @pixel_icon("dust_base", base=True)
 def dust_base():
     return pixels([
@@ -1324,7 +1383,7 @@ def extruder_tube_die():
 
 # Cartridges
 
-CASE = {"k": "3a2614", "H": "f6d98c", "M": "d8a94e", "D": "9a6a2c"}
+CARTRIDGE_CASE = {"k": "3a2614", "H": "f6d98c", "M": "d8a94e", "D": "9a6a2c"}
 COPPER_TIP = {"T": "f0b088", "t": "c87848", "d": "84452a"}
 LEAD_TIP = {"T": "c6cbd6", "t": "8f95a3", "d": "5a5f6c"}
 CARBIDE_TIP = {"T": "7d828c", "t": "3f434b", "d": "1f2126"}
@@ -1352,7 +1411,7 @@ def cartridges(point, jacket):
         ".kkkkkk..kkkkkk.",
         ".kMDDDk..kMDDDk.",
         ".kkkkkk..kkkkkk.",
-    ], **CASE, **jacket, **point)
+    ], **CARTRIDGE_CASE, **jacket, **point)
 
 
 def heavy_cartridge_icon(point, jacket):
@@ -1375,7 +1434,7 @@ def heavy_cartridge_icon(point, jacket):
         "....kkkkkkkk....",
         "....kMMDDDDk....",
         "....kkkkkkkk....",
-    ], **CASE, **jacket, **point)
+    ], **CARTRIDGE_CASE, **jacket, **point)
 
 
 @pixel_icon("rifle_cartridge")
@@ -1427,7 +1486,7 @@ def cartridge_case():
         ".kMDDDk..kMDDDk.",
         ".kkkkkk..kkkkkk.",
         "................",
-    ], o="5c3d1c", **CASE)
+    ], o="5c3d1c", **CARTRIDGE_CASE)
 
 
 @pixel_icon("smokeless_powder")

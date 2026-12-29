@@ -1328,6 +1328,7 @@
     "item.eln2.rotor_commutator": "Rotor Commutator",
     "item.eln2.copper_rotor": "Copper Rotor",
     "item.eln2.brushed_dc_motor": "Brushed DC Motor",
+    "item.eln2.industrial_dc_motor": "Industrial DC Motor",
 
     // Steam Turbine:
     "item.eln2.turbine_rotor": "Turbine Rotor",
@@ -1340,6 +1341,10 @@
     // Work boxes:
     "item.eln2.primitive_kinetic_work_box": "Primitive Kinetic Work Box",
     "item.eln2.brushed_dc_motor_work_box": "Brushed DC Motor Work Box",
+    "item.eln2.steel_kinetic_work_box": "Steel Kinetic Work Box",
+    "item.eln2.industrial_dc_motor_work_box": "Industrial DC Motor Work Box",
+    "tooltip.eln2.work_box.kinetic": "Full speed at %s, takes up to %s",
+    "tooltip.eln2.work_box.electrical": "Runs on %s, the motor gives up to %s",
 
     // Machine hulls:
     "item.eln2.crusher": "Crusher Hull",
@@ -1414,6 +1419,8 @@
     "block.eln2.sulfur_crystals": "Sulfur Crystals",
     "block.eln2.primitive_kinetic_crusher": "Primitive Kinetic Crusher",
     "block.eln2.brushed_dc_motor_crusher": "Brushed DC Motor Crusher",
+    "block.eln2.steel_kinetic_crusher": "Steel Kinetic Crusher",
+    "block.eln2.industrial_dc_motor_crusher": "Industrial DC Motor Crusher",
     "block.eln2.primitive_kinetic_cobblestone_generator": "Primitive Kinetic Cobblestone Generator",
     "block.eln2.brushed_dc_motor_cobblestone_generator": "Brushed DC Motor Cobblestone Generator",
     "block.eln2.primitive_kinetic_extruder": "Primitive Kinetic Extruder",

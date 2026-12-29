@@ -85,6 +85,15 @@ object HandbookValues {
         "circuit_breaker.max_current" to { short(Eln2BasicComponents.CIRCUIT_BREAKER_OPTIONS.maxTripCurrent) },
         "heat_valve.breakdown_temperature" to { temperature(Eln2Wires.HEAT_VALVE_OPTIONS.breakdownTemperature) },
 
+        "strong_crusher.speed" to { Eln2Processing.STRONG_CRUSHER_SPEED.toInt().toString() },
+        "primitive_box.speed" to { speed(Eln2Processing.PRIMITIVE_KINETIC_WORK_BOX_OPTIONS.nominalAngularVelocity) },
+        "primitive_box.max_torque" to { short(Eln2Processing.PRIMITIVE_KINETIC_WORK_BOX_OPTIONS.maxTorque) },
+        "steel_box.speed" to { speed(Eln2Processing.STEEL_KINETIC_WORK_BOX_OPTIONS.nominalAngularVelocity) },
+        "steel_box.max_torque" to { short(Eln2Processing.STEEL_KINETIC_WORK_BOX_OPTIONS.maxTorque) },
+        "motor_box.potential" to { short(Eln2Processing.INDUSTRIAL_DC_MOTOR_OPTIONS.ratedPotential) },
+        "motor_box.power" to { short(Eln2Processing.INDUSTRIAL_DC_MOTOR_OPTIONS.ratedPower) },
+        "motor_box.starting_current" to { short(Eln2Processing.INDUSTRIAL_DC_MOTOR_STARTER.maxCurrent) },
+
         "iron_flywheel.mass" to { mass(Eln2Kinetic.IRON_FLYWHEEL_OPTIONS.mass) },
         "iron_flywheel.max_torque" to { short(Eln2Kinetic.IRON_FLYWHEEL_OPTIONS.maxTorque) },
         "iron_flywheel.burst_speed" to { speed(Eln2Kinetic.IRON_FLYWHEEL_OPTIONS.burstAngularVelocity) },

@@ -32,7 +32,9 @@ object Eln2RecipePages {
                     "crushing",
                     listOf(
                         Eln2Processing.CRUSHER_PRIMITIVE_KINETIC.blockAndItem.item.get(),
-                        Eln2Processing.CRUSHER_BRUSHED_DC_MOTOR.blockAndItem.item.get()
+                        Eln2Processing.CRUSHER_BRUSHED_DC_MOTOR.blockAndItem.item.get(),
+                        Eln2Processing.CRUSHER_STEEL_KINETIC.blockAndItem.item.get(),
+                        Eln2Processing.CRUSHER_INDUSTRIAL_DC_MOTOR.blockAndItem.item.get()
                     )
                 )
             ) { it.getAllRecipesFor(Eln2Processing.CRUSHING_RECIPE) },

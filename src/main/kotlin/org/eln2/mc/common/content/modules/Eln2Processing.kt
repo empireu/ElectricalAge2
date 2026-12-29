@@ -791,27 +791,78 @@ object Eln2Processing : ContentModule() {
         )
     )
 
+    val PRIMITIVE_KINETIC_WORK_BOX_OPTIONS = KineticProcessingCellOptions(
+        Quantity(0.1, KILOGRAM_METER2),
+        NodeFrictionDescription(
+            0.1,
+            Quantity(0.01),
+            Quantity(0.01)
+        ),
+        Quantity(5.0, REVOLUTION_PER_SECOND),
+        Quantity(30.0, REVOLUTION_PER_SECOND),
+        Quantity(500.0, NEWTON_METER),
+        ProcessingCellThermalOptions(
+            ThermalMassDefinition(
+                ChemicalElement.Iron.asMaterial,
+                mass = Quantity(30.0, KILOGRAM)
+            ),
+            ConnectionParameters(conductance = Quantity(5.0, WATT_PER_KELVIN)),
+            Quantity(115.0, CELSIUS)
+        )
+    )
+
     val PRIMITIVE_KINETIC_WORK_BOX = KineticProcessingCell.register(
         "primitive_kinetic_work_box", "primitive_kinetic",
-        KineticProcessingCellOptions(
-            Quantity(0.1, KILOGRAM_METER2),
-            NodeFrictionDescription(
-                0.1,
-                Quantity(0.01),
-                Quantity(0.01)
+        PRIMITIVE_KINETIC_WORK_BOX_OPTIONS
+    )
+
+    val INDUSTRIAL_DC_MOTOR_STARTER = MotorStarter(Quantity(240.0, AMPERE), 6)
+
+    val INDUSTRIAL_DC_MOTOR_OPTIONS = MotorProcessingCellOptions.create(
+        0.1,
+        Quantity(240.0, VOLT),
+        Quantity(40.0, KILO * WATT),
+        Quantity(15.0, REVOLUTION_PER_SECOND),
+        0.92,
+        Quantity(3.0, SECOND),
+        ThermalMassDefinition(
+            ChemicalElement.Copper.asMaterial,
+            mass = Quantity(80.0, KILOGRAM)
+        ),
+        ConnectionParameters.DEFAULT.copy(
+            conductance = Quantity(70.0, WATT_PER_KELVIN)
+        ),
+        starter = INDUSTRIAL_DC_MOTOR_STARTER
+    )
+
+    val INDUSTRIAL_DC_MOTOR_WORK_BOX = MotorProcessingCell.register(
+        "industrial_dc_motor_work_box", "industrial_dc_motor",
+        INDUSTRIAL_DC_MOTOR_OPTIONS
+    )
+
+    val STEEL_KINETIC_WORK_BOX_OPTIONS = KineticProcessingCellOptions(
+        Quantity(0.5, KILOGRAM_METER2),
+        NodeFrictionDescription(
+            0.05,
+            Quantity(0.05, NEWTON_METER),
+            Quantity(0.1, NEWTON_METER)
+        ),
+        Quantity(15.0, REVOLUTION_PER_SECOND),
+        Quantity(60.0, REVOLUTION_PER_SECOND),
+        Quantity(3000.0, NEWTON_METER),
+        ProcessingCellThermalOptions(
+            ThermalMassDefinition(
+                ChemicalElement.Iron.asMaterial,
+                mass = Quantity(80.0, KILOGRAM)
             ),
-            Quantity(5.0, REVOLUTION_PER_SECOND),
-            Quantity(30.0, REVOLUTION_PER_SECOND),
-            Quantity(500.0, NEWTON_METER),
-            ProcessingCellThermalOptions(
-                ThermalMassDefinition(
-                    ChemicalElement.Iron.asMaterial,
-                    mass = Quantity(30.0, KILOGRAM)
-                ),
-                ConnectionParameters(conductance = Quantity(5.0, WATT_PER_KELVIN)),
-                Quantity(115.0, CELSIUS)
-            )
+            ConnectionParameters(conductance = Quantity(40.0, WATT_PER_KELVIN)),
+            Quantity(200.0, CELSIUS)
         )
+    )
+
+    val STEEL_KINETIC_WORK_BOX = KineticProcessingCell.register(
+        "steel_kinetic_work_box", "steel_kinetic",
+        STEEL_KINETIC_WORK_BOX_OPTIONS
     )
 
     //#endregion
@@ -858,6 +909,25 @@ object Eln2Processing : ContentModule() {
                 0.25
             )
         },
+        ::CrusherBlockEntity,
+        CRUSHER_MODEL,
+        ::ProcessingMachineBlockEntityVisual
+    )
+
+    private val STRONG_CRUSHER_POWER = Quantity(3.0, KILO * WATT)
+    const val STRONG_CRUSHER_SPEED = 4.0
+
+    val CRUSHER_STEEL_KINETIC = registerMachine(
+        CRUSHER_HULL, STEEL_KINETIC_WORK_BOX,
+        { CrusherBlock(it, STRONG_CRUSHER_POWER, STRONG_CRUSHER_SPEED, 0, 0.225) },
+        ::CrusherBlockEntity,
+        CRUSHER_MODEL,
+        ::ProcessingMachineBlockEntityVisual
+    )
+
+    val CRUSHER_INDUSTRIAL_DC_MOTOR = registerMachine(
+        CRUSHER_HULL, INDUSTRIAL_DC_MOTOR_WORK_BOX,
+        { CrusherBlock(it, STRONG_CRUSHER_POWER, STRONG_CRUSHER_SPEED, 0, 0.25) },
         ::CrusherBlockEntity,
         CRUSHER_MODEL,
         ::ProcessingMachineBlockEntityVisual

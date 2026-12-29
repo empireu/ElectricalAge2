@@ -12,6 +12,7 @@ import dev.engine_room.flywheel.lib.model.baked.PartialModel
 import dev.engine_room.flywheel.lib.visual.AbstractBlockEntityVisual
 import dev.engine_room.flywheel.lib.visual.SimpleDynamicVisual
 import kotlinx.serialization.Serializable
+import net.minecraft.ChatFormatting
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.nbt.CompoundTag
@@ -25,6 +26,8 @@ import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.item.Item
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.item.crafting.RecipeType
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
@@ -88,6 +91,7 @@ import org.eln2.mc.mathematics.Base6Direction3dMask
 import java.util.function.Consumer
 import java.util.function.Supplier
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.sign
 import kotlin.math.withSign
 
@@ -225,7 +229,18 @@ data class KineticProcessingCellOptions(
     val kineticBreakdownVelocity: Quantity<AngularVelocity>,
     val maxTorque: Quantity<Torque>,
     val thermal: ProcessingCellThermalOptions,
-)
+) {
+    fun describe(): Component = Component.translatable(
+        "tooltip.$MODID.work_box.kinetic",
+        nominalAngularVelocity.classify(),
+        maxTorque.classify()
+    )
+}
+
+/**
+ * Steps of resistance in series with the armature, which are taken out one by one as the motor speeds up.
+ * */
+data class MotorStarter(val maxCurrent: Quantity<Current>, val steps: Int)
 
 /**
  * Work box modeled as an electrical motor.
@@ -243,7 +258,35 @@ data class MotorProcessingCellOptions(
     val dielectricBreakdownPotential: Quantity<Potential>,
     val overPowerThreshold: Quantity<Power>,
     val thermal: ProcessingCellThermalOptions,
+    val ratedPotential: Quantity<Potential>,
+    val ratedPower: Quantity<Power>,
+    val starter: MotorStarter?,
 ) {
+    fun describe(): Component = Component.translatable(
+        "tooltip.$MODID.work_box.electrical",
+        ratedPotential.classify(),
+        ratedPower.classify()
+    )
+
+    fun activeResistance(angularVelocity: Double): Double {
+        val armature = !armatureResistance
+
+        if (starter == null) {
+            return armature
+        }
+
+        val starting = !ratedPotential / !starter.maxCurrent
+        val needed = (!ratedPotential - !backEmfConstant * abs(angularVelocity)) / !starter.maxCurrent
+
+        if (needed <= armature || starting <= armature) {
+            return armature
+        }
+
+        val step = (starting - armature) / starter.steps
+
+        return armature + ceil((needed - armature) / step) * step
+    }
+
     companion object {
         /**
          * Creates the motor parameters using [DcMotorOptions.create] and adds some extra values.
@@ -265,6 +308,7 @@ data class MotorProcessingCellOptions(
             mass: ThermalMassDefinition,
             coolingParameters: ConnectionParameters,
             idleResistance: Quantity<Resistance> = Quantity(ElectricalSimulation.MAX_RESISTANCE, OHM),
+            starter: MotorStarter? = null,
         ) : MotorProcessingCellOptions {
             val dcMotorOptions = DcMotorOptions.create(
                 ratedPotential,
@@ -289,7 +333,10 @@ data class MotorProcessingCellOptions(
                     mass,
                     coolingParameters,
                     dcMotorOptions.breakdownTemperature
-                )
+                ),
+                ratedPotential,
+                ratedPower,
+                starter
             )
         }
     }
@@ -316,7 +363,20 @@ class ProcessingCellRegistryItem<C : ProcessingCell>(
     val cellProvider: RegistryObject<CellProvider<C>>,
     val item: RegistryObject<Item>,
     val prefixToApply: String,
+    val rating: Supplier<Component>,
 )
+
+class WorkBoxItem(private val rating: Supplier<Component>) : Item(Properties()) {
+    override fun appendHoverText(
+        pStack: ItemStack,
+        pLevel: Level?,
+        pTooltip: MutableList<Component>,
+        pFlag: TooltipFlag
+    ) {
+        super.appendHoverText(pStack, pLevel, pTooltip, pFlag)
+        pTooltip.add(rating.get().copy().withStyle(ChatFormatting.GRAY))
+    }
+}
 
 /**
  * Calculates the torque to apply to [node] for the required load power [requiredPower].
@@ -352,11 +412,11 @@ class KineticProcessingCell private constructor(ci: CellCreateInfo, val options:
                 KineticProcessingCell(it, options)
             }
 
-            val item = ItemRegistry.item(name) {
-                Item(Item.Properties())
+            val item = ItemRegistry.item<Item>(name) {
+                WorkBoxItem(options::describe)
             }
 
-            return ProcessingCellRegistryItem(ProcessingCellType.Kinetic, cell, item, prefix)
+            return ProcessingCellRegistryItem(ProcessingCellType.Kinetic, cell, item, prefix, options::describe)
         }
     }
 
@@ -455,11 +515,11 @@ class MotorProcessingCell private constructor(ci: CellCreateInfo, val options: M
                 MotorProcessingCell(it, options)
             }
 
-            val item = ItemRegistry.item(name) {
-                Item(Item.Properties())
+            val item = ItemRegistry.item<Item>(name) {
+                WorkBoxItem(options::describe)
             }
 
-            return ProcessingCellRegistryItem(ProcessingCellType.Electrical, cell, item, prefix)
+            return ProcessingCellRegistryItem(ProcessingCellType.Electrical, cell, item, prefix, options::describe)
         }
     }
 
@@ -508,7 +568,7 @@ class MotorProcessingCell private constructor(ci: CellCreateInfo, val options: M
 
     @Behavior
     val overPower = OverPowerBehavior.create(options.overPowerThreshold, this) {
-        motor.armatureResistor.power
+        motor.armatureResistor.power * (!options.armatureResistance / motor.armatureResistor.resistance)
     }
 
     class MotorProcessingObject(cell: MotorProcessingCell) : ElectricalObject<MotorProcessingCell>(cell), PersistentObject {
@@ -562,7 +622,7 @@ class MotorProcessingCell private constructor(ci: CellCreateInfo, val options: M
              * On-off switch:
              * */
             armatureResistor.resistance = if(cell.isActive) {
-                !options.armatureResistance
+                options.activeResistance(node.angularVelocity)
             }
             else {
                 !options.idleResistance
@@ -637,6 +697,16 @@ abstract class ProcessingMachineBlock<C : ProcessingCell, BE : ProcessingMachine
     }
 
     override fun getCellProvider() = workBox.cellProvider.get()
+
+    override fun appendHoverText(
+        pStack: ItemStack,
+        pLevel: BlockGetter?,
+        pTooltip: MutableList<Component>,
+        pFlag: TooltipFlag
+    ) {
+        super.appendHoverText(pStack, pLevel, pTooltip, pFlag)
+        pTooltip.add(workBox.rating.get().copy().withStyle(ChatFormatting.GRAY))
+    }
 
     abstract fun getTitle() : Component
 

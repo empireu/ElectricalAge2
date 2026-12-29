@@ -353,7 +353,14 @@ class ProgressionTests {
             "minecraft:crafting_shapeless" to emptyList(),
             "minecraft:smelting" to emptyList(),
             "minecraft:blasting" to emptyList(),
-            "eln2:crushing" to listOf(listOf("primitive_kinetic_crusher", "brushed_dc_motor_crusher")),
+            "eln2:crushing" to listOf(
+                listOf(
+                    "primitive_kinetic_crusher",
+                    "brushed_dc_motor_crusher",
+                    "steel_kinetic_crusher",
+                    "industrial_dc_motor_crusher"
+                )
+            ),
             "eln2:rolling" to listOf(listOf("primitive_kinetic_rolling_machine", "brushed_dc_motor_rolling_machine")),
             "eln2:extruding" to listOf(listOf("primitive_kinetic_extruder", "brushed_dc_motor_extruder")),
             "eln2:turning" to listOf(listOf("primitive_kinetic_lathe", "brushed_dc_motor_lathe")),

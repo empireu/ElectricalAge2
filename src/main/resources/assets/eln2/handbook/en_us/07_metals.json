@@ -201,6 +201,11 @@
       "items": [
         "primitive_kinetic_crusher",
         "brushed_dc_motor_crusher",
+        "steel_kinetic_crusher",
+        "industrial_dc_motor_crusher",
+        "steel_kinetic_work_box",
+        "industrial_dc_motor_work_box",
+        "industrial_dc_motor",
         "primitive_kinetic_rolling_machine",
         "brushed_dc_motor_rolling_machine",
         "primitive_kinetic_extruder",
@@ -238,8 +243,30 @@
         {
           "type": "callout",
           "kind": "caution",
-          "title": "The electric versions run on 50 V",
+          "title": "The simple electric versions run on 50 V",
           "text": "They have a small motor of 750 W. Connect plus on the left and minus on the right, and use a [converter](batteries_and_converters) when your workshop has `240 V`."
+        },
+        {
+          "type": "subheading",
+          "text": "Stronger work boxes"
+        },
+        {
+          "type": "paragraph",
+          "text": "The box that drives a machine can be replaced. Craft the machine alone to get its hull back, then combine the hull with a better box. The stronger boxes fit the crusher, which then works {strong_crusher.speed} times as fast."
+        },
+        {
+          "type": "table",
+          "title": "Work boxes",
+          "rows": [
+            ["Primitive kinetic", "{primitive_box.speed}", "Breaks above {primitive_box.max_torque}"],
+            ["Steel kinetic", "{steel_box.speed}", "Breaks above {steel_box.max_torque}"],
+            ["Brushed DC motor", "50 V", "Up to 750 W"],
+            ["Industrial DC motor", "{motor_box.potential}", "Up to {motor_box.power}"]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The kinetic boxes reach full speed at the speed in the table. The industrial motor starts slowly through a resistor that is built in, and never takes more than {motor_box.starting_current} from `240 V`. That is as much as one normal wire can carry."
         },
         {
           "type": "callout",
@@ -253,6 +280,8 @@
           "items": [
             "primitive_kinetic_crusher",
             "brushed_dc_motor_crusher",
+            "steel_kinetic_crusher",
+            "industrial_dc_motor_crusher",
             "primitive_kinetic_rolling_machine",
             "brushed_dc_motor_rolling_machine",
             "primitive_kinetic_extruder",

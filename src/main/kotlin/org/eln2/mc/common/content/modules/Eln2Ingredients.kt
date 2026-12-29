@@ -618,6 +618,7 @@ object Eln2Ingredients : ContentModule() {
     val COPPER_ROTOR = itemDefault("copper_rotor")
     val CRUDE_MOTOR_STATOR = itemDefault("crude_motor_stator")
     val BRUSHED_DC_MOTOR = itemDefault("brushed_dc_motor")
+    val INDUSTRIAL_DC_MOTOR = itemDefault("industrial_dc_motor")
 
     val IRON_SHAFT = itemDefault("iron_shaft")
 

@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "eln2:ball_bearing"
+    },
+    "G": {
+      "item": "eln2:steel_gear"
+    },
+    "P": {
+      "tag": "forge:plates/steel"
+    },
+    "S": {
+      "item": "eln2:steel_shaft"
+    }
+  },
+  "pattern": [
+    "P P",
+    "SGB"
+  ],
+  "result": {
+    "item": "eln2:steel_kinetic_work_box"
+  },
+  "show_notification": true
+}

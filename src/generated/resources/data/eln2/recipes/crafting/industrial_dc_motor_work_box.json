@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": {
+      "item": "eln2:industrial_dc_motor"
+    },
+    "N": {
+      "item": "eln2:iron_wire"
+    },
+    "P": {
+      "tag": "forge:plates/steel"
+    }
+  },
+  "pattern": [
+    "P P",
+    "MN "
+  ],
+  "result": {
+    "item": "eln2:industrial_dc_motor_work_box"
+  },
+  "show_notification": true
+}
