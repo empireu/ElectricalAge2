@@ -42,6 +42,7 @@ import org.eln2.mc.common.blocks.foundation.ReplaceVanillaParticlesBlockExtensio
 import org.eln2.mc.common.cells.foundation.CellEnvironment
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
+import org.eln2.mc.common.fluids.foundation.IThermalFluidHandler
 import org.eln2.mc.common.fluids.foundation.PhysicalFluidManager
 import org.eln2.mc.common.fluids.foundation.SingleFractionalFluidTank
 import org.eln2.mc.common.fluids.foundation.ThermalObjectBasedFractionalFluidHandlerThermalExpansion
@@ -226,7 +227,9 @@ abstract class StorageTankBlockEntity<Self>(
 {
     val content = StorageTankContent(options, isAccepted, ::setChanged)
 
-    private val contentLazy = LazyOptional.of { content }
+    open val pipeHandler: IThermalFluidHandler get() = content
+
+    private val contentLazy = LazyOptional.of { pipeHandler }
     private var isLoaded = false
     private var hasEnvironment = false
     private var sentFillLevel = 0.0
@@ -235,7 +238,7 @@ abstract class StorageTankBlockEntity<Self>(
     var fillLevel = 0.0
         private set
 
-    override val playerFluidHandler get() = content
+    override val playerFluidHandler get() = pipeHandler
 
     override fun <T> getCapability(cap: Capability<T>, side: Direction?): LazyOptional<T> =
         if (cap == ForgeCapabilities.FLUID_HANDLER) {

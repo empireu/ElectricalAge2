@@ -381,6 +381,14 @@
             }
         ]
     },
+    "gas_compressor": {
+        "sounds": [
+            {
+                "name": "eln2:gas_compressor/gas_compressor",
+                "stream": false
+            }
+        ]
+    },
     "cobblestone_generator": {
         "sounds": [
             {

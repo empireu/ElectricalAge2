@@ -1348,6 +1348,26 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_machine_frame", has(Eln2Ingredients.MACHINE_FRAME.get()))
             .save(pWriter, resource("crafting/cobblestone_generator_hull"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.GAS_COMPRESSOR_HULL.hullItem.get())
+            .pattern("FBF")
+            .pattern("GMG")
+            .define('F', Eln2ForgeFluids.FLUID_PIPE_BLOCK.item.get())
+            .define('B', taggedIngredient(Eln2Ingredients.BRONZE_PLATE.get()))
+            .define('G', Eln2Ingredients.IRON_GEAR.get())
+            .define('M', Eln2Ingredients.MACHINE_FRAME.get())
+            .unlockedBy("has_fluid_pipe", has(Eln2ForgeFluids.FLUID_PIPE_BLOCK.item.get()))
+            .save(pWriter, resource("crafting/gas_compressor_hull"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2ForgeFluids.BRONZE_PRESSURE_TANK_BLOCK_ITEM.get())
+            .pattern("PFP")
+            .pattern("PGP")
+            .pattern("PPP")
+            .define('P', taggedIngredient(Eln2Ingredients.BRONZE_PLATE.get()))
+            .define('F', Eln2ForgeFluids.FLUID_PIPE_BLOCK.item.get())
+            .define('G', Items.GLASS_PANE)
+            .unlockedBy("has_fluid_pipe", has(Eln2ForgeFluids.FLUID_PIPE_BLOCK.item.get()))
+            .save(pWriter, resource("crafting/bronze_pressure_tank"))
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.EXTRUDING_PORT.get(), 2)
             .pattern("GSG")
             .pattern("GSG")
@@ -4029,6 +4049,25 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             steelPlate to 24,
             Eln2ForgeFluids.FLUID_PIPE_BLOCK.item.get() to 5,
             Items.SMOOTH_STONE to 9
+        )
+
+        welding(
+            Eln2ForgeFluids.STEEL_PRESSURE_TANK_BLOCK_ITEM.get(), 1, 30,
+            steelPlate to 10,
+            Eln2ForgeFluids.FLUID_PIPE_BLOCK.item.get() to 2
+        )
+
+        welding(
+            Eln2ForgeFluids.ALUMINIUM_PRESSURE_TANK_BLOCK_ITEM.get(), 1, 30,
+            Eln2Ingredients.ALUMINIUM_PLATE.get() to 10,
+            Eln2ForgeFluids.FLUID_PIPE_BLOCK.item.get() to 2
+        )
+
+        welding(
+            Eln2ForgeFluids.LARGE_PRESSURE_TANK_BLOCK_ITEM.get(), 1, 60,
+            steelPlate to 40,
+            Eln2ForgeFluids.FLUID_PIPE_BLOCK.item.get() to 4,
+            Items.SMOOTH_STONE to 4
         )
 
         welding(

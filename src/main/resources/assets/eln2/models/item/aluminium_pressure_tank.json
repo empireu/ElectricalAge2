@@ -1,0 +1,6 @@
+{
+    "parent": "eln2:block/aluminium_pressure_tank/inventory",
+    "display": {
+        "gui": {"rotation": [30.0, 225.0, 0.0], "translation": [0.0, -2.4, -0.69], "scale": [0.434, 0.434, 0.434]}
+    }
+}

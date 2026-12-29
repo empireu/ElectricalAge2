@@ -102,6 +102,7 @@ object MachinePorts {
         single("fractionating_tray") { Eln2Processing.FRACTIONATING_TRAY_BLOCK.block.get() },
         single("fractionating_condenser") { Eln2Processing.FRACTIONATING_CONDENSER_BLOCK.block.get() },
         single("kinetic_crusher") { Eln2Processing.CRUSHER_PRIMITIVE_KINETIC.blockAndItem.block.get() },
+        single("gas_compressor") { Eln2Processing.GAS_COMPRESSOR_PRIMITIVE_KINETIC.blockAndItem.block.get() },
         single("kinetic_cobblestone_generator") {
             Eln2Processing.COBBLESTONE_GENERATOR_PRIMITIVE_KINETIC.blockAndItem.block.get()
         },
@@ -131,6 +132,8 @@ object MachinePorts {
         big("grid_converter", 4.2) { Eln2PowerDevices.GRID_CONVERTER_BLOCK_ITEM.get() },
         big("grid_switch", 4.0) { Eln2PowerDevices.GRID_SWITCH_BLOCK_ITEM.get() },
         big("large_steel_tank", 4.6) { Eln2ForgeFluids.LARGE_TANK_BLOCK_ITEM.get() },
+        big("steel_pressure_tank", 3.4) { Eln2ForgeFluids.STEEL_PRESSURE_TANK_BLOCK_ITEM.get() },
+        big("large_steel_pressure_tank", 5.2) { Eln2ForgeFluids.LARGE_PRESSURE_TANK_BLOCK_ITEM.get() },
         big("transporter", 3.8) { Eln2PowerDevices.TRANSPORTER_BLOCK_ITEM.get() },
         big("coke_oven", 3.8) { Eln2Processing.COKE_OVEN_BLOCK_ITEM.get() },
         big("vulcanizing_autoclave", 3.4) { Eln2Processing.VULCANIZING_AUTOCLAVE_BLOCK_ITEM.get() },

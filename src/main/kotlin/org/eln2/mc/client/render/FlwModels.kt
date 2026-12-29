@@ -457,6 +457,20 @@ object FlwModels {
     val LARGE_TANK_BODY = partialBlock("large_steel_tank/body")
     val LARGE_TANK_POINTER = partialBlock("large_steel_tank/pointer")
 
+    val BRONZE_PRESSURE_TANK_BODY = partialBlock("bronze_pressure_tank/body")
+    val BRONZE_PRESSURE_TANK_NEEDLE = partialBlock("bronze_pressure_tank/needle")
+    val STEEL_PRESSURE_TANK_BODY = partialBlock("steel_pressure_tank/body")
+    val STEEL_PRESSURE_TANK_NEEDLE = partialBlock("steel_pressure_tank/needle")
+    val ALUMINIUM_PRESSURE_TANK_BODY = partialBlock("aluminium_pressure_tank/body")
+    val ALUMINIUM_PRESSURE_TANK_NEEDLE = partialBlock("aluminium_pressure_tank/needle")
+
+    val LARGE_PRESSURE_TANK_HALF = partialBlock("large_steel_pressure_tank/half")
+    val LARGE_PRESSURE_TANK_DIAL = partialBlock("large_steel_pressure_tank/dial")
+    val LARGE_PRESSURE_TANK_NEEDLE = partialBlock("large_steel_pressure_tank/needle")
+
+    val GAS_COMPRESSOR_BODY = partialBlock("gas_compressor/body")
+    val GAS_COMPRESSOR_WHEEL = partialBlock("gas_compressor/wheel")
+
     //#endregion
 
     //#region Vacuum Sealing

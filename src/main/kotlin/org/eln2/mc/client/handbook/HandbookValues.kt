@@ -68,6 +68,7 @@ object HandbookValues {
     private const val ROOM_TEMPERATURE = 20.0
     private const val SECONDS_PER_MINUTE = 60.0
     private const val METERS_PER_KILOMETER = 1000.0
+    private const val MILLIBUCKETS_PER_BUCKET = 1000.0
     private const val MISSING_VALUE = "?"
 
     private val PLACEHOLDER = Regex("\\{([^{}]+)}")
@@ -369,7 +370,23 @@ object HandbookValues {
             short(Quantity(Eln2PowerDevices.GRID_CONVERTER_OPTIONS.rating.high.maxPotential, VOLT))
         },
         "grid_converter.low_breakdown" to { short(Eln2PowerDevices.GRID_CONVERTER_OPTIONS.lowBreakdownPotential) },
-        "large_steel_tank.buckets" to { "${(Eln2ForgeFluids.LARGE_TANK_OPTIONS.capacity / 1000.0).toInt()}" },
+        "bronze_pressure_tank.buckets" to { buckets(Eln2ForgeFluids.BRONZE_PRESSURE_TANK_OPTIONS.hull.capacity) },
+        "steel_pressure_tank.buckets" to { buckets(Eln2ForgeFluids.STEEL_PRESSURE_TANK_OPTIONS.hull.capacity) },
+        "aluminium_pressure_tank.buckets" to {
+            buckets(Eln2ForgeFluids.ALUMINIUM_PRESSURE_TANK_OPTIONS.hull.capacity)
+        },
+        "large_pressure_tank.buckets" to { buckets(Eln2ForgeFluids.LARGE_PRESSURE_TANK_OPTIONS.hull.capacity) },
+        "strong_compressor.flow" to { "%.0f mB/s".format(Eln2Processing.GAS_COMPRESSOR_STEEL_KINETIC_OPTIONS.flow) },
+        "strong_compressor.power" to { short(Eln2Processing.GAS_COMPRESSOR_STEEL_KINETIC_OPTIONS.fullPower(50.0)) },
+        "crude_compressor.flow" to { "%.0f mB/s".format(Eln2Processing.GAS_COMPRESSOR_PRIMITIVE_KINETIC_OPTIONS.flow) },
+        "crude_compressor.power" to {
+            short(Eln2Processing.GAS_COMPRESSOR_PRIMITIVE_KINETIC_OPTIONS.fullPower(50.0))
+        },
+        "small_compressor.flow" to { "%.0f mB/s".format(Eln2Processing.GAS_COMPRESSOR_BRUSHED_DC_MOTOR_OPTIONS.flow) },
+        "small_compressor.power" to {
+            short(Eln2Processing.GAS_COMPRESSOR_BRUSHED_DC_MOTOR_OPTIONS.fullPower(50.0))
+        },
+        "large_steel_tank.buckets" to { buckets(Eln2ForgeFluids.LARGE_TANK_OPTIONS.capacity) },
         "grid_switch.max_voltage" to { short(Eln2PowerDevices.GRID_SWITCH_OPTIONS.breakdownPotential) },
 
         "rf_exporter.power" to { short(Eln2PowerDevices.RF_EXPORTER_OPTIONS.charge.load.ratedPower) },
@@ -644,6 +661,8 @@ object HandbookValues {
 
     private fun burstEnergy(options: FlywheelOptions) =
         short(Quantity(0.5 * !options.inertia * !options.burstAngularVelocity * !options.burstAngularVelocity, JOULE))
+
+    private fun buckets(capacity: Double) = "${(capacity / MILLIBUCKETS_PER_BUCKET).toInt()}"
 
     private fun mass(quantity: Quantity<Mass>) = "${(!quantity).roundToInt()} kg"
 

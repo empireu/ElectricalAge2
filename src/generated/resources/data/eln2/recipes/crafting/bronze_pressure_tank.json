@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": {
+      "item": "eln2:fluid_pipe"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "P": {
+      "tag": "forge:plates/bronze"
+    }
+  },
+  "pattern": [
+    "PFP",
+    "PGP",
+    "PPP"
+  ],
+  "result": {
+    "item": "eln2:bronze_pressure_tank"
+  },
+  "show_notification": true
+}

@@ -37,7 +37,7 @@
             "An **extraction valve** only lets the pipe take fluid out of the machine.",
             "An **insertion valve** only lets the pipe put fluid into the machine.",
             "An **iron tank** holds a liquid or a gas. Fill and empty it with buckets, bottles and [oxygen tanks](wearables).",
-            "A **large steel tank** stores {large_steel_tank.buckets} buckets of one liquid, but no gas. Pipes connect in the middle of each side and on the roof. Buckets work everywhere. The pointer at the front shows how full it is.",
+            "A **large steel tank** stores {large_steel_tank.buckets} buckets of one liquid, but no gas. For gases, use a [pressure tank](gas_storage). Pipes connect in the middle of each side and on the roof. Buckets work everywhere. The pointer at the front shows how full it is.",
             "The liquid in a large tank stays warm for a long time. When you break a tank, you lose what is in it.",
             "A **gas vent** lets gas out into the air. Many machines stop when their gas has nowhere to go."
           ]
@@ -59,7 +59,79 @@
         },
         {
           "type": "related",
-          "pages": ["flow_control", "centrifugal_pump", "distillation_modules", "steam_overview"]
+          "pages": ["gas_storage", "flow_control", "centrifugal_pump", "distillation_modules", "steam_overview"]
+        }
+      ]
+    },
+    {
+      "id": "gas_storage",
+      "title": "Compressor and Pressure Tanks",
+      "summary": "A gas takes up a lot of room. A compressor pushes it into a pressure tank, which costs energy.",
+      "icon": "steel_pressure_tank",
+      "items": [
+        "bronze_pressure_tank",
+        "steel_pressure_tank",
+        "aluminium_pressure_tank",
+        "large_steel_pressure_tank",
+        "primitive_kinetic_gas_compressor",
+        "brushed_dc_motor_gas_compressor",
+        "steel_kinetic_gas_compressor",
+        "industrial_dc_motor_gas_compressor"
+      ],
+      "keywords": ["gas", "compressor", "pressure", "tank", "storage", "hydrogen", "brittle", "bar", "methane", "petroleum"],
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Place a pressure tank, and a compressor right in front of it. The **back** of the compressor must touch the tank.",
+            "Lead a pipe with the gas to the **front** of the compressor.",
+            "Give the compressor a shaft or a cable, from left to right.",
+            "Take the gas out with a pipe on any flange of the tank. Behind the tank it is a normal gas again."
+          ]
+        },
+        {
+          "type": "ports",
+          "machine": "gas_compressor",
+          "ports": [
+            { "sides": ["front"], "kind": "fluid", "text": "Gas from a pipe" },
+            { "sides": ["left", "right"], "kind": "shaft", "text": "A shaft, or plus and minus in the electric versions" }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Pressure tanks",
+          "rows": [
+            ["Bronze", "10 bar", "{bronze_pressure_tank.buckets} buckets"],
+            ["Steel", "50 bar", "{steel_pressure_tank.buckets} buckets, hydrogen only up to 10 bar"],
+            ["Aluminium", "50 bar", "{aluminium_pressure_tank.buckets} buckets, also of hydrogen"],
+            ["Large, steel", "50 bar", "{large_pressure_tank.buckets} buckets, hydrogen only up to 10 bar"]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Hydrogen makes steel brittle, so a steel tank stops at a lower pressure. A tank holds one gas at a time. It takes no steam and no oxyhydrogen. When you break it, you lose the gas."
+        },
+        {
+          "type": "table",
+          "title": "Compressors at 50 bar",
+          "rows": [
+            ["Primitive kinetic", "{crude_compressor.flow}", "Takes {crude_compressor.power}"],
+            ["Brushed DC motor", "{small_compressor.flow}", "Takes {small_compressor.power}"],
+            ["Steel kinetic", "{strong_compressor.flow}", "Takes {strong_compressor.power}"],
+            ["Industrial DC motor", "{strong_compressor.flow}", "Takes {strong_compressor.power}"]
+          ]
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "The first bars are cheap. The higher the pressure in the tank, the more power the compressor takes.",
+            "A shaft that turns faster compresses more, but the compressor also gets hotter.",
+            "The [work boxes](ore_and_shaping) are the same as those of the crusher."
+          ]
+        },
+        {
+          "type": "related",
+          "pages": ["pipes_and_tanks", "flow_control", "ore_and_shaping"]
         }
       ]
     },

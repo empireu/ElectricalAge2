@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "tag": "forge:plates/bronze"
+    },
+    "F": {
+      "item": "eln2:fluid_pipe"
+    },
+    "G": {
+      "item": "eln2:iron_gear"
+    },
+    "M": {
+      "item": "eln2:machine_frame"
+    }
+  },
+  "pattern": [
+    "FBF",
+    "GMG"
+  ],
+  "result": {
+    "item": "eln2:gas_compressor"
+  },
+  "show_notification": true
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "eln2:primitive_kinetic_gas_compressor"
+    }
+  ],
+  "result": {
+    "item": "eln2:gas_compressor"
+  }
+}

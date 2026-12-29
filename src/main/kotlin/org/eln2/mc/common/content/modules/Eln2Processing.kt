@@ -937,6 +937,62 @@ object Eln2Processing : ContentModule() {
 
     //#endregion
 
+    //#region Gas Compressor
+
+    val GAS_COMPRESSOR_SOUND = soundEventVariableRange("gas_compressor")
+
+    val GAS_COMPRESSOR_MODEL = lazy {
+        ProcessingMachineCompositeModel(FlwModels.GAS_COMPRESSOR_BODY) {
+            withElement(FlwModels.GAS_COMPRESSOR_WHEEL, 1.0, Axis3d.X)
+        }
+    }
+
+    val GAS_COMPRESSOR_HULL = registerMachineHull("gas_compressor")
+
+    private const val GAS_COMPRESSOR_HEAT_SHARE = 0.1
+
+    val GAS_COMPRESSOR_PRIMITIVE_KINETIC_OPTIONS = GasCompressorOptions(10.0, GAS_COMPRESSOR_HEAT_SHARE)
+
+    val GAS_COMPRESSOR_PRIMITIVE_KINETIC = registerMachine(
+        GAS_COMPRESSOR_HULL, PRIMITIVE_KINETIC_WORK_BOX,
+        { GasCompressorBlock(it, GAS_COMPRESSOR_PRIMITIVE_KINETIC_OPTIONS) },
+        ::GasCompressorBlockEntity,
+        GAS_COMPRESSOR_MODEL,
+        ::ProcessingMachineBlockEntityVisual
+    )
+
+    val GAS_COMPRESSOR_BRUSHED_DC_MOTOR_OPTIONS = GasCompressorOptions(2.0, GAS_COMPRESSOR_HEAT_SHARE)
+
+    val GAS_COMPRESSOR_BRUSHED_DC_MOTOR = registerMachine(
+        GAS_COMPRESSOR_HULL, BRUSHED_DC_MOTOR_WORK_BOX,
+        { GasCompressorBlock(it, GAS_COMPRESSOR_BRUSHED_DC_MOTOR_OPTIONS) },
+        ::GasCompressorBlockEntity,
+        GAS_COMPRESSOR_MODEL,
+        ::ProcessingMachineBlockEntityVisual
+    )
+
+    val GAS_COMPRESSOR_STEEL_KINETIC_OPTIONS = GasCompressorOptions(80.0, GAS_COMPRESSOR_HEAT_SHARE)
+
+    val GAS_COMPRESSOR_STEEL_KINETIC = registerMachine(
+        GAS_COMPRESSOR_HULL, STEEL_KINETIC_WORK_BOX,
+        { GasCompressorBlock(it, GAS_COMPRESSOR_STEEL_KINETIC_OPTIONS) },
+        ::GasCompressorBlockEntity,
+        GAS_COMPRESSOR_MODEL,
+        ::ProcessingMachineBlockEntityVisual
+    )
+
+    val GAS_COMPRESSOR_INDUSTRIAL_DC_MOTOR_OPTIONS = GasCompressorOptions(80.0, GAS_COMPRESSOR_HEAT_SHARE)
+
+    val GAS_COMPRESSOR_INDUSTRIAL_DC_MOTOR = registerMachine(
+        GAS_COMPRESSOR_HULL, INDUSTRIAL_DC_MOTOR_WORK_BOX,
+        { GasCompressorBlock(it, GAS_COMPRESSOR_INDUSTRIAL_DC_MOTOR_OPTIONS) },
+        ::GasCompressorBlockEntity,
+        GAS_COMPRESSOR_MODEL,
+        ::ProcessingMachineBlockEntityVisual
+    )
+
+    //#endregion
+
     //#region Cobblestone Generator
 
     val COBBLESTONE_GENERATOR_SOUND = soundEventVariableRange("cobblestone_generator")

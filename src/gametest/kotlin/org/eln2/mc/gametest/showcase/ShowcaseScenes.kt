@@ -42,12 +42,14 @@ import net.minecraft.world.phys.Vec3
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.capability.IFluidHandler
 import net.minecraftforge.network.NetworkHooks
+import org.ageseries.libage.data.CELSIUS
 import org.ageseries.libage.data.GIGA
 import org.ageseries.libage.data.KELVIN
 import org.ageseries.libage.data.OHM
 import org.ageseries.libage.data.OptionalDouble
 import org.ageseries.libage.data.PASCAL
 import org.ageseries.libage.data.Quantity
+import org.ageseries.libage.data.Temperature
 import org.ageseries.libage.data.VOLT
 import org.ageseries.libage.sim.STANDARD_TEMPERATURE
 import org.eln2.mc.MINUS
@@ -103,6 +105,7 @@ import org.eln2.mc.common.content.guns.plateHits
 import org.eln2.mc.common.content.battery.IndustrialBatteryBlockEntity
 import org.eln2.mc.common.content.fluid.FlowControllerBlockEntity
 import org.eln2.mc.common.content.fluid.LargeTankBlockEntity
+import org.eln2.mc.common.content.fluid.PressureTankBlockEntity
 import org.eln2.mc.common.content.modules.Eln2BasicComponents
 import org.eln2.mc.common.content.modules.Eln2Batteries
 import org.eln2.mc.common.content.modules.Eln2FlowControl
@@ -2218,6 +2221,37 @@ object ShowcaseScenes {
         return@Scene null
     }
 
+    private val GAS_STORAGE = Scene(
+        "gas_storage",
+        listOf(
+            Shot("front", Vec3(9.4, 3.4, 12.2), Vec3(6.0, 1.0, 6.5), 60),
+            Shot("compressor", Vec3(4.9, 2.2, 9.6), Vec3(3.2, 0.8, 6.8), 20),
+            Shot("back", Vec3(12.6, 4.2, 1.2), Vec3(6.6, 0.9, 5.6), 20)
+        )
+    ) {
+        floor(14, 13)
+
+        val methane = Eln2ForgeFluids.METHANE.source.get()
+        val temperature = Quantity<Temperature>(20.0, CELSIUS)
+
+        fun tank(x: Int, z: Int, item: Item, pressure: Double) {
+            bigBlock(x, z, item)
+
+            val tank = level.getBlockEntity(position(x, 0, z)) as PressureTankBlockEntity
+            tank.compress(methane, tank.options.volume * pressure, temperature)
+        }
+
+        tank(1, 6, Eln2ForgeFluids.BRONZE_PRESSURE_TANK_BLOCK_ITEM.get(), 3.0)
+        tank(3, 6, Eln2ForgeFluids.STEEL_PRESSURE_TANK_BLOCK_ITEM.get(), 38.0)
+        tank(5, 6, Eln2ForgeFluids.ALUMINIUM_PRESSURE_TANK_BLOCK_ITEM.get(), 50.0)
+        tank(8, 8, Eln2ForgeFluids.LARGE_PRESSURE_TANK_BLOCK_ITEM.get(), 20.0)
+
+        cellBlock(3, 7, Eln2Processing.GAS_COMPRESSOR_STEEL_KINETIC.blockAndItem.block.get())
+        cellBlock(5, 7, Eln2Processing.GAS_COMPRESSOR_INDUSTRIAL_DC_MOTOR.blockAndItem.block.get())
+
+        return@Scene null
+    }
+
     private val GRID_SWITCH = Scene(
         "grid_switch",
         listOf(
@@ -3629,6 +3663,7 @@ object ShowcaseScenes {
         CONVERTER_STATION,
         GRID_SWITCH,
         LARGE_TANK,
+        GAS_STORAGE,
         INSTRUMENTS,
         TESLA_COIL,
         TESLA_COIL_ROD,

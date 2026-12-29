@@ -226,11 +226,24 @@ def cobblestone_generator():
     return np.tanh(signal), 0.055
 
 
+def gas_compressor():
+    random = np.random.default_rng(1650)
+
+    # Two cylinders push the gas out in turn, 7 times per second together:
+    stroke = np.clip(tone(3.5), 0.0, 1.0) ** 3 + 0.8 * np.clip(-tone(3.5), 0.0, 1.0) ** 3
+    puff = looped_noise(random, 180, 1500, -0.5) * stroke
+    knock = (0.5 * tone(62.0) + 0.25 * tone(124.0, 0.4)) * stroke ** 2
+    motor = 0.08 * tone(98.0) + 0.05 * tone(196.0, 0.7)
+    valves = 0.12 * looped_noise(random, 2200, 6500, -0.2) * np.clip(tone(7.0), 0.0, 1.0) ** 8
+
+    return np.tanh(0.9 * puff + knock + motor + valves), 0.06
+
+
 def main():
     builds = (
         birkeland_eyde_furnace, air_separator, absorption_column, hydrogen_chloride_oven, rotary_kiln,
         catalytic_reactor, acheson_furnace, hot_press, molten_salt_pot, vacuum_arc_furnace, coating_chamber,
-        gas_turbine, cobblestone_generator
+        gas_turbine, cobblestone_generator, gas_compressor
     )
 
     for build in builds:

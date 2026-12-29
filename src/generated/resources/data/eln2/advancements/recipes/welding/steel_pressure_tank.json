@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "eln2:welding/steel_pressure_tank"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_welding_rod": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:welding_rod"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_welding_rod",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "eln2:welding/steel_pressure_tank"
+    ]
+  },
+  "sends_telemetry_event": true
+}

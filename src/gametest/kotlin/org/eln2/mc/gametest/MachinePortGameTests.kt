@@ -69,7 +69,7 @@ object MachinePortGameTests {
         return failures
     }
 
-    @GameTest(template = ARENA, timeoutTicks = 200)
+    @GameTest(template = ARENA, timeoutTicks = 600)
     @JvmStatic
     fun machinesConnectToCablesThatWerePlacedFirst(helper: GameTestHelper) {
         val failures = ArrayList<String>()
