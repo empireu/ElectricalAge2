@@ -154,7 +154,7 @@ object Eln2Wires : ContentModule() {
         temperatureThreshold = Quantity(133.0, CELSIUS)
         material = ThermalMassDefinition(ChemicalElement.Copper.asMaterial)
         leakageParameters = ConnectionParameters.DEFAULT.copy(conductance = Quantity(0.001, WATT_PER_KELVIN))
-        breakdownPotential = 100.0
+        breakdownPotential = 150.0
 
         size = ElectricalSize.Signal
         hubSize = Vector3d(1.5, 0.625, 1.5) / 16.0
