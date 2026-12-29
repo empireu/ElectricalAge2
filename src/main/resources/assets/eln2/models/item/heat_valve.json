@@ -1,0 +1,12 @@
+{
+    "parent": "eln2:block/heat_valve/inventory",
+    "display": {
+        "gui": {"rotation": [30.0, 225.0, 0.0], "translation": [0.0, 2.82, 2.4], "scale": [0.948, 0.948, 0.948]},
+        "ground": {"rotation": [0.0, 0.0, 0.0], "translation": [-0.64, 3.95, 0.0], "scale": [0.379, 0.379, 0.379]},
+        "fixed": {"rotation": [0.0, 0.0, 0.0], "translation": [-1.29, 1.9, 0.0], "scale": [0.758, 0.758, 0.758]},
+        "thirdperson_righthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 3.43, 1.71], "scale": [0.569, 0.569, 0.569]},
+        "thirdperson_lefthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 3.43, 1.71], "scale": [0.569, 0.569, 0.569]},
+        "firstperson_righthand": {"rotation": [0.0, 45.0, 0.0], "translation": [0.0, 2.07, 0.0], "scale": [0.512, 0.512, 0.512]},
+        "firstperson_lefthand": {"rotation": [0.0, 225.0, 0.0], "translation": [0.0, 2.07, 0.0], "scale": [0.512, 0.512, 0.512]}
+    }
+}

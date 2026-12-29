@@ -28,6 +28,7 @@ import org.eln2.mc.common.content.guns.ArmorMaterial
 import org.eln2.mc.common.content.guns.CartridgeItem
 import org.eln2.mc.common.content.guns.GunNoise
 import org.eln2.mc.common.content.guns.millimeters
+import org.eln2.mc.common.content.modules.Eln2BasicComponents
 import org.eln2.mc.common.content.modules.Eln2Batteries
 import org.eln2.mc.common.content.modules.Eln2Firearms
 import org.eln2.mc.common.content.modules.Eln2Chemistry
@@ -75,6 +76,10 @@ object HandbookValues {
         "key.gun_reload" to { GunClient.RELOAD.translatedKeyMessage.string },
 
         "load.max_voltage" to { short(Eln2Processing.ASSEMBLER_OPTIONS.load.breakdownPotential) },
+
+        "circuit_breaker.min_current" to { short(Eln2BasicComponents.CIRCUIT_BREAKER_OPTIONS.minTripCurrent) },
+        "circuit_breaker.max_current" to { short(Eln2BasicComponents.CIRCUIT_BREAKER_OPTIONS.maxTripCurrent) },
+        "heat_valve.breakdown_temperature" to { temperature(Eln2Wires.HEAT_VALVE_OPTIONS.breakdownTemperature) },
 
         "iron_flywheel.mass" to { mass(Eln2Kinetic.IRON_FLYWHEEL_OPTIONS.mass) },
         "iron_flywheel.max_torque" to { short(Eln2Kinetic.IRON_FLYWHEEL_OPTIONS.maxTorque) },

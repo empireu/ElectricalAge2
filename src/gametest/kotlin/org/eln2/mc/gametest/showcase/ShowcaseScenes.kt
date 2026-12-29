@@ -57,6 +57,8 @@ import org.eln2.mc.client.screens.BatteryControllerScreen
 import org.eln2.mc.client.screens.ScrewdriverConfigScreen
 import org.eln2.mc.common.content.AlternatorCell
 import org.eln2.mc.common.content.BucketElevatorBlockEntity
+import org.eln2.mc.common.content.CircuitBreakerCell
+import org.eln2.mc.common.content.CircuitBreakerState
 import org.eln2.mc.common.content.ClutchCell
 import org.eln2.mc.common.content.ConveyorBeltBlockEntity
 import org.eln2.mc.common.content.CoolingFanBlockEntity
@@ -65,19 +67,23 @@ import org.eln2.mc.common.content.FlywheelCell
 import org.eln2.mc.common.content.BasicFuelBurnerBlockEntity
 import org.eln2.mc.common.content.FuelBurnerBlockEntity
 import org.eln2.mc.common.content.HandCrankCell
+import org.eln2.mc.common.content.HeatValveCell
 import org.eln2.mc.common.content.InstrumentRange
 import org.eln2.mc.common.content.MetalEquipment
 import org.eln2.mc.common.content.MiningRigBlockEntity
 import org.eln2.mc.common.content.NixieDisplayCell
 import org.eln2.mc.common.content.Reservoir
 import org.eln2.mc.common.content.PumpjackBlockEntity
+import org.eln2.mc.common.content.ResistanceHeaterBlockEntity
 import org.eln2.mc.common.content.ScrewdriverItem
+import org.eln2.mc.common.content.ShaftBrakeCell
 import org.eln2.mc.common.content.SignalReferenceCell
 import org.eln2.mc.common.content.SortingBeltBlockEntity
 import org.eln2.mc.common.content.SprinklerBlockEntity
 import org.eln2.mc.common.content.StirlingEngineBlockEntity
 import org.eln2.mc.common.content.TeslaCoilBlockEntity
 import org.eln2.mc.common.content.ThermalWireCell
+import org.eln2.mc.common.content.ThermostatHeaterBlockEntity
 import org.eln2.mc.common.content.TransporterBlockEntity
 import org.eln2.mc.common.content.TransporterDestination
 import org.eln2.mc.common.content.VoltageSourceCell
@@ -468,6 +474,66 @@ object ShowcaseScenes {
                     FluidStack(Eln2ForgeFluids.COKE_GAS.get(), 4000), IFluidHandler.FluidAction.EXECUTE
                 )
             }
+        }
+
+        return@Scene null
+    }
+
+    private val HEATERS_AND_BRAKE = Scene(
+        "heaters_and_brake",
+        listOf(
+            Shot("overview", Vec3(6.5, 6.0, 13.5), Vec3(6.5, 0.0, 6.0), 100),
+            Shot("rheostat", Vec3(4.6, 1.7, 6.2), Vec3(3.5, 0.4, 4.5), 10),
+            Shot("heaters", Vec3(8.2, 2.0, 7.0), Vec3(7.5, 0.4, 4.5), 10),
+            Shot("behind", Vec3(5.0, 2.4, 1.8), Vec3(6.5, 0.4, 4.5), 10),
+            Shot("brake", Vec3(12.6, 1.7, 9.0), Vec3(10.4, 0.4, 7.2), 10),
+            Shot("breakers", Vec3(3.9, 1.6, 10.6), Vec3(3.6, 0.2, 8.5), 10),
+            Shot("valves", Vec3(8.4, 1.7, 10.6), Vec3(7.0, 0.3, 8.4), 10)
+        )
+    ) {
+        floor(14, 14)
+
+        val rheostat = cellBlock(3, 4, Eln2HeatGenerators.RHEOSTAT_BLOCK.block.get()) as ResistanceHeaterBlockEntity
+        val coil = cellBlock(6, 4, Eln2HeatGenerators.RESISTANCE_HEATER_BLOCK.block.get())
+            as ResistanceHeaterBlockEntity
+        val heater = cellBlock(8, 4, Eln2HeatGenerators.ELECTRIC_HEATER_BLOCK.block.get())
+            as ThermostatHeaterBlockEntity
+
+        listOf(2, 4, 5, 7, 9).forEach { part(it, 4, WIRE) }
+        part(3, 3, Eln2Wires.STANDARD_UNINSULATED_COPPER_THERMAL_WIRE.part)
+        part(3, 2, Eln2Wires.THERMAL_RADIATOR_PART)
+
+        listOf(rheostat.cell.thermal, coil.cell.thermal, heater.cell.thermal).forEach {
+            it.cell.graph.runSuspended {
+                it.thermalBody.temperature = Quantity(760.0, KELVIN)
+            }
+        }
+
+        coil.cell.graph.runSuspended {
+            coil.cell.thermal.thermalBody.temperature = Quantity(1000.0, KELVIN)
+        }
+
+        part(10, 6, Eln2Kinetic.IRON_FLYWHEEL_PART)
+
+        val brake = part(10, 7, Eln2Kinetic.SHAFT_BRAKE_PART)
+
+        part(11, 7, Eln2Wires.SIGNAL_WIRE.part)
+        part(9, 7, Eln2Wires.STANDARD_UNINSULATED_COPPER_THERMAL_WIRE.part)
+        brake.cellAs<ShaftBrakeCell>().isApplied = true
+
+        listOf(CircuitBreakerState.Off, CircuitBreakerState.On, CircuitBreakerState.Tripped)
+            .forEachIndexed { index, state ->
+                val breaker = part(2 + index, 8, Eln2BasicComponents.CIRCUIT_BREAKER_PART)
+
+                part(2 + index, 7, WIRE)
+                breaker.cellAs<CircuitBreakerCell>().requestState(state)
+            }
+
+        listOf(false, true).forEachIndexed { index, isOpen ->
+            val valve = part(6 + index, 8, Eln2Wires.HEAT_VALVE_PART)
+
+            part(6 + index, 7, Eln2Wires.STANDARD_UNINSULATED_COPPER_THERMAL_WIRE.part)
+            valve.cellAs<HeatValveCell>().isNormallyOpen = isOpen
         }
 
         return@Scene null
@@ -3417,6 +3483,7 @@ object ShowcaseScenes {
         MINING_RIG,
         CENTRIFUGAL_PUMP,
         FUEL_BURNER,
+        HEATERS_AND_BRAKE,
         INSTRUMENTS,
         TESLA_COIL,
         TESLA_COIL_ROD,

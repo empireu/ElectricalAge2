@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "eln2:asbestos_fiber"
+    },
+    "C": {
+      "item": "eln2:copper_coil"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    },
+    "T": {
+      "item": "eln2:standard_uninsulated_copper_thermal_wire"
+    },
+    "U": {
+      "tag": "forge:plates/copper"
+    }
+  },
+  "pattern": [
+    "PCP",
+    "TUT",
+    "PAP"
+  ],
+  "result": {
+    "item": "eln2:heat_valve"
+  },
+  "show_notification": true
+}

@@ -124,6 +124,7 @@
         "copper_fuse_100a",
         "copper_fuse_150a",
         "burnt_fuse",
+        "circuit_breaker",
         "switch",
         "diode",
         "relay",
@@ -159,6 +160,29 @@
             ["Lead, 10 A and 25 A", "2.4 kW and 6 kW", "One machine"],
             ["Bronze, 50 A", "12 kW", "A workshop"],
             ["Copper, 100 A and 150 A", "24 kW and 36 kW", "An arc furnace"]
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Circuit breaker"
+        },
+        {
+          "type": "ports",
+          "machine": "circuit_breaker",
+          "ports": [
+            { "sides": ["front", "back"], "kind": "power", "text": "The two ends of the breaker" }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "A breaker protects like a fuse, but nothing burns. When it trips, its lever jumps to the middle and a red flag comes up. Find the cause, then use the breaker to switch it on again."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Set the current with a [Screwdriver](hand_tools), from {circuit_breaker.min_current} to {circuit_breaker.max_current}.",
+            "It ignores the short rush of current when a machine starts. At twice the current that you set, it trips after about 0.2 seconds.",
+            "It also works as a switch."
           ]
         },
         {

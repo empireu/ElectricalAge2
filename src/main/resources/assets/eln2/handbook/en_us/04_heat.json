@@ -11,9 +11,10 @@
       "items": [
         "standard_insulated_copper_thermal_wire",
         "standard_uninsulated_copper_thermal_wire",
-        "thermal_conduit_block"
+        "thermal_conduit_block",
+        "heat_valve"
       ],
-      "keywords": ["heat", "thermal", "conduit", "insulated", "uninsulated", "temperature", "kelvin", "celsius"],
+      "keywords": ["heat", "thermal", "conduit", "valve", "insulated", "uninsulated", "temperature", "kelvin", "celsius"],
       "blocks": [
         {
           "type": "paragraph",
@@ -33,6 +34,22 @@
           "kind": "warning",
           "title": "Too hot for a conduit",
           "text": "A burner for a boiler or a steam cracker runs at about {830 C} and melts every conduit. Put it directly against the machine."
+        },
+        {
+          "type": "subheading",
+          "text": "Heat valve"
+        },
+        {
+          "type": "ports",
+          "machine": "heat_valve",
+          "ports": [
+            { "sides": ["front", "back"], "kind": "heat", "text": "The two conduits" },
+            { "sides": ["right"], "kind": "signal", "text": "Opens the valve" }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "It goes into a line of conduits and stops the heat until it gets a [signal](signal_basics). At `100 V` it is fully open, and less lets less heat through. Use it with your hand to swap this. It melts at {heat_valve.breakdown_temperature}."
         },
         {
           "type": "related",

@@ -369,6 +369,13 @@ object FlwModels {
     val FUSE_BASE = partialBlock("fuse/base")
     val FUSE_FUSE = partialBlock("fuse/fuse")
 
+    val CIRCUIT_BREAKER_BODY = partialBlock("circuit_breaker/body")
+    val CIRCUIT_BREAKER_LEVER = partialBlock("circuit_breaker/lever")
+    val CIRCUIT_BREAKER_FLAG = partialBlock("circuit_breaker/flag")
+
+    val HEAT_VALVE_BODY = partialBlock("heat_valve/body")
+    val HEAT_VALVE_BRIDGE = partialBlock("heat_valve/bridge")
+
     val RELAY_BODY = partialBlock("relay/body")
     val RELAY_CONTACT = partialBlock("relay/contact")
 

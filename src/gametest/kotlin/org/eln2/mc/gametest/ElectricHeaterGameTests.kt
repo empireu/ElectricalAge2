@@ -104,14 +104,18 @@ object ElectricHeaterGameTests {
             }
         }
 
-        val initial = conduits.map { conduit -> conduit.cell.graph.runSuspended { !conduit.cell.thermalWire.thermalBody.temperature } }
+        fun temperatureOf(conduit: ThermalJointBlockEntity) = conduit.cell.graph.runSuspended {
+            !conduit.cell.thermalWire.thermalBody.temperature
+        }
+
+        val initial = conduits.map { temperatureOf(it) }
 
         rheostat.read { it.thermal.thermalBody.temperature = Quantity(600.0, KELVIN) }
 
         helper.startSequence()
             .thenExecuteAfter(40) {
                 conduits.zip(initial).forEach { (conduit, before) ->
-                    val after = conduit.cell.graph.runSuspended { !conduit.cell.thermalWire.thermalBody.temperature }
+                    val after = temperatureOf(conduit)
 
                     checkThat(after > before + 5.0) {
                         "The conduit only went from $before K to $after K"

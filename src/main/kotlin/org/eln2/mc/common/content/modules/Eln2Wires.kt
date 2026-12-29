@@ -30,6 +30,9 @@ import org.eln2.mc.common.cells.foundation.ElectricalSize
 import org.eln2.mc.common.cells.foundation.RadiantBodyEmissionDescription
 import org.eln2.mc.common.cells.foundation.ThermalSize
 import org.eln2.mc.common.content.ElectricalWireBuilder
+import org.eln2.mc.common.content.HeatValveCell
+import org.eln2.mc.common.content.HeatValveOptions
+import org.eln2.mc.common.content.HeatValvePart
 import org.eln2.mc.common.content.RadiatorPart
 import org.eln2.mc.common.content.ThermalConduitBlock
 import org.eln2.mc.common.content.ThermalConduitCell
@@ -44,6 +47,9 @@ import org.eln2.mc.common.content.WireRenderModel
 import org.eln2.mc.common.content.WireThermalProperties
 import org.eln2.mc.common.content.modules.ContentManager.withSelfDrop
 import org.eln2.mc.common.parts.PartRegistry.partImmediateBB
+import org.eln2.mc.directionPoleMapPlanar
+import org.eln2.mc.mathematics.Base6Direction3d
+import org.eln2.mc.monopolarMapPlanar
 
 object Eln2Wires : ContentModule() {
     val UNINSULATED_WIRE_LIGHT_FIELD = LightFieldPrimitives.sourceOnlyStart(15)
@@ -188,6 +194,38 @@ object Eln2Wires : ContentModule() {
     }
 
     val THERMAL_RADIATOR_PART = partImmediateBB("thermal_radiator", 16.0, 3.0, 16.0, ::RadiatorPart)
+
+    val HEAT_VALVE_OPTIONS = HeatValveOptions(
+        conductance = Quantity(3500.0, WATT_PER_KELVIN),
+        halfDefinition = ThermalMassDefinition(
+            ChemicalElement.Copper.asMaterial.copy(
+                label = "Copper Thermal Conductor",
+                thermalConductivity = Quantity(3500.0, WATT_PER_METER_KELVIN),
+            ),
+            mass = Quantity(5.0, KILOGRAM)
+        ),
+        halfLeakage = ConnectionParameters.DEFAULT.copy(conductance = Quantity(0.05, WATT_PER_KELVIN)),
+        breakdownTemperature = Quantity(800.0, CELSIUS)
+    )
+
+    val HEAT_VALVE_SIGNAL_DIRECTION = Base6Direction3d.Right
+
+    val HEAT_VALVE_CONNECTION_MODELS = mapOf(
+        HEAT_VALVE_SIGNAL_DIRECTION to FlwModels.SIGNAL_WIRE_CONNECTION.hub
+    )
+
+    val HEAT_VALVE_CELL = cellMemoize("heat_valve") {
+        val thermalMap = directionPoleMapPlanar(Base6Direction3d.Back, Base6Direction3d.Front)
+        val signalMap = monopolarMapPlanar(HEAT_VALVE_SIGNAL_DIRECTION)
+
+        CellFactory {
+            HeatValveCell(it, thermalMap, signalMap, HEAT_VALVE_OPTIONS)
+        }
+    }
+
+    val HEAT_VALVE_PART = partImmediateBB("heat_valve", 10.0, 11.0, 16.0) {
+        HeatValvePart(it, HEAT_VALVE_CELL)
+    }
 
     val THERMAL_CONDUIT_BLOCK_CELL = cellMemoize("thermal_conduit_block") {
         val thermalProperties = WireThermalProperties(

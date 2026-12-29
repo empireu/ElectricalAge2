@@ -2085,6 +2085,33 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
 
         //#endregion
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2BasicComponents.CIRCUIT_BREAKER_PART.item.get())
+            .pattern("BSB")
+            .pattern("UCU")
+            .pattern("PPP")
+            .define('B', Eln2Ingredients.BAKELITE.get())
+            .define('S', Eln2BasicComponents.SWITCH_PART.item.get())
+            .define('U', taggedIngredient(Eln2Ingredients.COPPER_PLATE.get()))
+            .define('C', Eln2Ingredients.COPPER_COIL.get())
+            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .unlockedBy("has_bakelite", has(Eln2Ingredients.BAKELITE.get()))
+            .save(pWriter, resource("crafting/circuit_breaker"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Wires.HEAT_VALVE_PART.item.get())
+            .pattern("PCP")
+            .pattern("TUT")
+            .pattern("PAP")
+            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .define('C', Eln2Ingredients.COPPER_COIL.get())
+            .define('T', Eln2Wires.STANDARD_UNINSULATED_COPPER_THERMAL_WIRE.part.item.get())
+            .define('U', taggedIngredient(Eln2Ingredients.COPPER_PLATE.get()))
+            .define('A', Eln2Ingredients.ASBESTOS_FIBER.get())
+            .unlockedBy(
+                "has_thermal_wire",
+                has(Eln2Wires.STANDARD_UNINSULATED_COPPER_THERMAL_WIRE.part.item.get())
+            )
+            .save(pWriter, resource("crafting/heat_valve"))
+
         //#region Asbestos Separator
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.ASBESTOS_SEPARATOR.get())

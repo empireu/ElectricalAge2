@@ -270,6 +270,38 @@ object Eln2BasicComponents : ContentModule() {
         FusePanelPart(it)
     }
 
+    val CIRCUIT_BREAKER_OPTIONS = CircuitBreakerOptions(
+        closedResistance = Quantity(1e-5, OHM),
+        openResistance = Quantity(ElectricalSimulation.MAX_RESISTANCE, OHM),
+        thermalDefinition = ThermalMassDefinition(
+            ChemicalElement.Copper.asMaterial,
+            mass = Quantity(2.0, KILOGRAM)
+        ),
+        leakage = ConnectionParameters.DEFAULT,
+        breakdownTemperature = Quantity(200.0, CELSIUS),
+        breakdownPotential = Quantity(1800.0, VOLT),
+        minTripCurrent = Quantity(1.0, AMPERE),
+        maxTripCurrent = Quantity(500.0, AMPERE),
+        defaultTripCurrent = Quantity(100.0, AMPERE),
+        delay = Quantity(0.5, SECOND),
+        shortestDelay = Quantity(0.05, SECOND)
+    )
+
+    val CIRCUIT_BREAKER_CELL = cellMemoize("circuit_breaker") {
+        val map = directionPoleMapPlanar(
+            Base6Direction3d.Back,
+            Base6Direction3d.Front
+        )
+
+        CellFactory {
+            CircuitBreakerCell(it, map, CIRCUIT_BREAKER_OPTIONS)
+        }
+    }
+
+    val CIRCUIT_BREAKER_PART = partImmediateBB("circuit_breaker", 9.0, 8.0, 16.0) {
+        CircuitBreakerPart(it)
+    }
+
     init {
         assignCategory(
             ItemCategory.Electrical,

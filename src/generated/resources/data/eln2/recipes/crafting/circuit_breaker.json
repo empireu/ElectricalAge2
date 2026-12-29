@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "eln2:bakelite"
+    },
+    "C": {
+      "item": "eln2:copper_coil"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    },
+    "S": {
+      "item": "eln2:switch"
+    },
+    "U": {
+      "tag": "forge:plates/copper"
+    }
+  },
+  "pattern": [
+    "BSB",
+    "UCU",
+    "PPP"
+  ],
+  "result": {
+    "item": "eln2:circuit_breaker"
+  },
+  "show_notification": true
+}
