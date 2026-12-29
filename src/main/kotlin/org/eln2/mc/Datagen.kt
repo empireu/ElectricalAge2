@@ -2358,6 +2358,16 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_bakelite", has(Eln2Ingredients.BAKELITE.get()))
             .save(pWriter, resource("crafting/relay"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Signal.SIGNAL_RELAY_PART.item.get())
+            .pattern("GCG")
+            .pattern("RBR")
+            .define('C', Eln2Ingredients.COPPER_COIL.get())
+            .define('G', Items.GOLD_NUGGET)
+            .define('R', Items.REDSTONE)
+            .define('B', Eln2Ingredients.BAKELITE.get())
+            .unlockedBy("has_bakelite", has(Eln2Ingredients.BAKELITE.get()))
+            .save(pWriter, resource("crafting/signal_relay"))
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2FlowControl.SIGNAL_VALVE_BLOCK.item.get())
             .pattern(" R ")
             .pattern("FGF")

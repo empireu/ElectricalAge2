@@ -551,7 +551,8 @@ object ShowcaseScenes {
             Shot("pyrometer", Vec3(4.6, 1.8, 7.4), Vec3(3.6, 0.2, 5.2), 20),
             Shot("tachometer", Vec3(9.9, 2.3, 8.2), Vec3(8.5, 0.6, 6.0), 20),
             Shot("receiver", Vec3(6.3, 1.9, 11.4), Vec3(6.0, 0.1, 9.3), 20),
-            Shot("signal_capacitor", Vec3(8.9, 1.3, 3.9), Vec3(8.5, 0.15, 2.5), 20)
+            Shot("signal_capacitor", Vec3(8.9, 1.3, 3.9), Vec3(8.5, 0.15, 2.5), 20),
+            Shot("signal_relay", Vec3(2.4, 1.2, 7.5), Vec3(1.5, 0.1, 8.5), 20)
         )
     ) {
         floor(12, 12)
@@ -581,6 +582,12 @@ object ShowcaseScenes {
         part(8, 2, Eln2Signal.SIGNAL_CAPACITOR_PART)
         part(9, 2, Eln2Wires.SIGNAL_WIRE.part)
         part(10, 2, Eln2Signal.NIXIE_DISPLAY_PART)
+
+        part(1, 8, Eln2Signal.SIGNAL_RELAY_PART)
+        part(0, 8, Eln2Signal.SIGNAL_REFERENCE_PART).cellAs<SignalReferenceCell>().value = 20.0
+        part(2, 8, Eln2Signal.SIGNAL_REFERENCE_PART).cellAs<SignalReferenceCell>().value = 90.0
+        part(1, 9, Eln2Signal.SIGNAL_REFERENCE_PART).cellAs<SignalReferenceCell>().value = 75.0
+        part(1, 7, Eln2Wires.SIGNAL_WIRE.part)
 
         return@Scene null
     }

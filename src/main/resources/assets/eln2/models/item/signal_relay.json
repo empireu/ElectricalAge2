@@ -1,0 +1,12 @@
+{
+    "parent": "eln2:block/signal_relay/inventory",
+    "display": {
+        "gui": {"rotation": [30.0, 225.0, 0.0], "translation": [0.0, 8.14, 5.07], "scale": [1.316, 1.316, 1.316]},
+        "ground": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 6.44, 0.0], "scale": [0.526, 0.526, 0.526]},
+        "fixed": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 6.89, 0.0], "scale": [1.053, 1.053, 1.053]},
+        "thirdperson_righthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 4.07, 5.21], "scale": [0.79, 0.79, 0.79]},
+        "thirdperson_lefthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 4.07, 5.21], "scale": [0.79, 0.79, 0.79]},
+        "firstperson_righthand": {"rotation": [0.0, 45.0, 0.0], "translation": [0.0, 7.21, 0.0], "scale": [0.711, 0.711, 0.711]},
+        "firstperson_lefthand": {"rotation": [0.0, 225.0, 0.0], "translation": [0.0, 7.21, 0.0], "scale": [0.711, 0.711, 0.711]}
+    }
+}

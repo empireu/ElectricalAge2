@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "eln2:bakelite"
+    },
+    "C": {
+      "item": "eln2:copper_coil"
+    },
+    "G": {
+      "item": "minecraft:gold_nugget"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "pattern": [
+    "GCG",
+    "RBR"
+  ],
+  "result": {
+    "item": "eln2:signal_relay"
+  },
+  "show_notification": true
+}

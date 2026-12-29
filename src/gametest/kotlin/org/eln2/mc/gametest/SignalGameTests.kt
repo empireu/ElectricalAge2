@@ -16,6 +16,7 @@ import org.eln2.mc.common.content.SignalClamperCell
 import org.eln2.mc.common.content.SignalOpAmpCell
 import org.eln2.mc.common.content.SignalPidCell
 import org.eln2.mc.common.content.SignalReferenceCell
+import org.eln2.mc.common.content.SignalRelayCell
 import org.eln2.mc.common.content.VoltageSourceCell
 import org.eln2.mc.common.content.modules.Eln2Signal
 import org.eln2.mc.common.parts.foundation.Part
@@ -40,6 +41,58 @@ object SignalGameTests {
         reference.setReference(value)
 
         return reference
+    }
+
+    private fun Part.relayOutput() = graph().runSuspended {
+        cellAs<SignalRelayCell>().electrical.signalSource.signal
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun signalRelayPassesOneOfItsInputs(helper: GameTestHelper) {
+        val relay = helper.placePart(6, 6, Eln2Signal.SIGNAL_RELAY_PART)
+        val left = helper.placeReference(5, 6, 20.0)
+        val right = helper.placeReference(7, 6, 90.0)
+        val control = helper.placeReference(6, 7, 0.0)
+        val output = helper.placePart(6, 5, SIGNAL_WIRE_ITEM)
+
+        listOf(left, right, control, output).forEach { checkConnected(it, relay) }
+
+        helper.startSequence()
+            .thenExecuteAfter(10) {
+                checkClose(signalAtInput(20.0), relay.relayOutput(), 0.1, "Output without a control signal")
+                control.setReference(75.0)
+            }
+            .thenExecuteAfter(10) {
+                checkClose(signalAtInput(90.0), relay.relayOutput(), 0.1, "Output with a control signal of 75 V")
+
+                relay.graph().runSuspended {
+                    relay.cellAs<SignalRelayCell>().threshold = 80.0
+                }
+            }
+            .thenExecuteAfter(10) {
+                checkClose(signalAtInput(20.0), relay.relayOutput(), 0.1, "Output with a threshold of 80 V")
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun signalRelayWithOneInputTurnsItOff(helper: GameTestHelper) {
+        val relay = helper.placePart(6, 6, Eln2Signal.SIGNAL_RELAY_PART)
+        val control = helper.placeReference(6, 7, 100.0)
+
+        checkConnected(helper.placeReference(7, 6, 80.0), relay)
+
+        helper.startSequence()
+            .thenExecuteAfter(10) {
+                checkClose(signalAtInput(80.0), relay.relayOutput(), 0.1, "Output while the relay is on")
+                control.setReference(0.0)
+            }
+            .thenExecuteAfter(10) {
+                checkClose(0.0, relay.relayOutput(), 1e-6, "Output while the relay is off")
+            }
+            .thenSucceed()
     }
 
     private class OpAmpSetup(val opAmp: Part, val cell: SignalOpAmpCell)

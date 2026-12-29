@@ -88,12 +88,12 @@
     {
       "id": "controllers_and_math",
       "title": "Controllers",
-      "summary": "A PID controller holds a value steady. Smaller parts add, compare, limit and delay signals.",
+      "summary": "A PID controller holds a value steady. Smaller parts add, compare, limit, switch and delay signals.",
       "icon": "signal_pid",
-      "items": ["signal_pid", "signal_opamp", "signal_clamper", "signal_reference", "signal_capacitor"],
+      "items": ["signal_pid", "signal_opamp", "signal_clamper", "signal_reference", "signal_relay", "signal_capacitor"],
       "keywords": [
         "pid", "opamp", "clamper", "reference", "kp", "ki", "kd", "thermostat", "governor", "controller", "capacitor",
-        "delay", "timer", "smooth", "blinker", "microfarad"
+        "delay", "timer", "smooth", "blinker", "microfarad", "relay", "switch", "select", "choose"
       ],
       "blocks": [
         {
@@ -129,6 +129,24 @@
             "An **op-amp** adds the signals on its left and right and multiplies the result by up to 10. Use it with an empty hand, and it subtracts the right one from the left one instead. The output is at the back.",
             "A **clamper** keeps a signal between two limits. The signal goes in at the back and comes out at the front."
           ]
+        },
+        {
+          "type": "subheading",
+          "text": "Signal relay"
+        },
+        {
+          "type": "ports",
+          "machine": "signal_relay",
+          "ports": [
+            { "sides": ["front"], "kind": "signal", "text": "Decides which side goes through" },
+            { "sides": ["left"], "kind": "signal", "text": "Goes through while the front is low" },
+            { "sides": ["right"], "kind": "signal", "text": "Goes through while the front is above `50 V`" },
+            { "sides": ["back"], "kind": "signal", "text": "Output" }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "It chooses between two signals. A side without a wire counts as `0 V`, so with only one input it turns a signal on and off. Set the `50 V` with a [Screwdriver](hand_tools) on its knob. A normal [Relay](protection_and_switching) switches power instead."
         },
         {
           "type": "subheading",

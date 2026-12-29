@@ -167,6 +167,7 @@ object MachinePorts {
         small("potential_probe") { Eln2Signal.POTENTIAL_PROBE_PART },
         small("signal_pid") { Eln2Signal.SIGNAL_PID_PART },
         small("signal_capacitor") { Eln2Signal.SIGNAL_CAPACITOR_PART },
+        small("signal_relay") { Eln2Signal.SIGNAL_RELAY_PART },
         small("heat_engine") { Eln2Thermal.ELECTRICAL_HEAT_ENGINE_PART },
         small("radiator") { Eln2Wires.THERMAL_RADIATOR_PART },
         small("battery") { Eln2Batteries.BATTERY_PART_12V },

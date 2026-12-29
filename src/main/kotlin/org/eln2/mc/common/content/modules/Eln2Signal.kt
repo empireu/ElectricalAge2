@@ -212,6 +212,34 @@ object Eln2Signal : ContentModule() {
 
     //#endregion
 
+    //#region Signal Relay
+
+    val SIGNAL_RELAY_MODELS = mapOf(
+        Base6Direction3d.Left to FlwModels.SIGNAL_WIRE_CONNECTION.hub,
+        Base6Direction3d.Right to FlwModels.SIGNAL_WIRE_CONNECTION.hub,
+        Base6Direction3d.Front to FlwModels.SIGNAL_WIRE_CONNECTION.hub,
+        Base6Direction3d.Back to FlwModels.SIGNAL_WIRE_CONNECTION.hub
+    )
+
+    val SIGNAL_RELAY_CELL = cellMemoize("signal_relay") {
+        val maps = SignalRelayMaps(
+            restInput = monopolarMapPlanar(Base6Direction3d.Left),
+            activeInput = monopolarMapPlanar(Base6Direction3d.Right),
+            control = monopolarMapPlanar(Base6Direction3d.Back),
+            output = monopolarMapPlanar(Base6Direction3d.Front)
+        )
+
+        CellFactory {
+            SignalRelayCell(it, maps)
+        }
+    }
+
+    val SIGNAL_RELAY_PART = partImmediateBB("signal_relay", 7.2, 2.9, 7.2) {
+        SignalRelayPart(it, SIGNAL_RELAY_CELL.get())
+    }
+
+    //#endregion
+
     //#region Signal Clamper
 
     val SIGNAL_CLAMPER_INPUT_MAP = monopolarMapPlanar(Base6Direction3d.Front)
