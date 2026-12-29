@@ -22,7 +22,7 @@ import kotlin.math.abs
 object ElectricalGameTests {
     private const val SOURCE_RESISTANCE = 1e-4
     private const val GROUND_RESISTANCE = 1e-5
-    private const val WIRE_RESISTANCE = 2.14e-5
+    private const val WIRE_RESISTANCE = 1.71e-4
 
     private val WIRE get() = Eln2Wires.STANDARD_INSULATED_COPPER_ELECTRICAL_WIRE.part
     private val SOURCE get() = Eln2BasicComponents.VOLTAGE_SOURCE_PART

@@ -119,9 +119,10 @@ object Eln2Wires : ContentModule() {
         )
 
         leakageParameters = ConnectionParameters.DEFAULT.copy(
-            conductance = Quantity(0.01, WATT_PER_KELVIN) // Insulation
+            conductance = Quantity(0.08, WATT_PER_KELVIN) // Insulation
         )
 
+        resistance = 1.71e-4
         breakdownPotential = maximumPotential
     }
 

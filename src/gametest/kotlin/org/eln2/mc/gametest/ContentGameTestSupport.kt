@@ -33,7 +33,7 @@ import kotlin.math.max
 
 const val VOLTAGE_SOURCE_RESISTANCE = 1e-4
 const val GROUND_RESISTANCE = 1e-5
-const val ELECTRICAL_WIRE_RESISTANCE = 2.14e-5
+const val ELECTRICAL_WIRE_RESISTANCE = 1.71e-4
 const val SIGNAL_SERIES_OHMS = 1e6
 const val SIGNAL_INPUT_OHMS = 1e8
 const val BULB_RESISTANCE = 240.0 * 240.0 / 100.0
