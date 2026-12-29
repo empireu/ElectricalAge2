@@ -28,6 +28,7 @@ import org.ageseries.libage.mathematics.geometry.Vector3d
 import org.ageseries.libage.mathematics.map
 import org.eln2.mc.common.ForgeEvents
 import org.eln2.mc.common.blocks.foundation.MultipartBlockEntity
+import org.eln2.mc.common.blocks.foundation.resolveRepresentative
 import org.eln2.mc.common.specs.foundation.SpecContainerPart
 import org.eln2.mc.extensions.minus
 import org.eln2.mc.extensions.toVector3d
@@ -280,6 +281,12 @@ inline fun <reified T> pickGameObject(player: Player?): GameObjectPick<T>? {
 
     if(targetBlockEntity is T) {
         return GameObjectPick(targetBlockEntity, targetBlockEntity.blockPos.toVector3d() + Vector3d.one * 0.5, side)
+    }
+
+    val representative = targetBlockEntity.resolveRepresentative()
+
+    if (representative is T) {
+        return GameObjectPick(representative, hit.blockPos.toVector3d() + Vector3d.one * 0.5, side)
     }
 
     val multipart = targetBlockEntity as? MultipartBlockEntity ?: return null

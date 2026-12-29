@@ -293,6 +293,8 @@ class ProgressionTests {
         private val HIGH_POWER_MACHINES = listOf(
             "arc_furnace",
             "rf_exporter",
+            "high_power_converter",
+            "grid_converter",
             "primitive_birkeland_eyde_furnace",
             "birkeland_eyde_furnace",
             "air_separator",

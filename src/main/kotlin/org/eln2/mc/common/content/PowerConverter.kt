@@ -1,11 +1,15 @@
 package org.eln2.mc.common.content
 
+import dev.engine_room.flywheel.api.visualization.VisualizationContext
+import net.minecraft.ChatFormatting
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.network.chat.Component
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
@@ -31,11 +35,18 @@ import org.ageseries.libage.sim.electrical.PowerSource
 import org.ageseries.libage.sim.electrical.Resistor
 import org.eln2.mc.*
 import org.eln2.mc.mathematics.Base6Direction3d
+import org.eln2.mc.client.render.FlwMaterials
+import org.eln2.mc.client.render.FlwModels
+import org.eln2.mc.client.render.foundation.AnimatedBigBlockEntityVisual
 import org.eln2.mc.client.render.foundation.MyColor
+import org.eln2.mc.common.UnitPreferences
+import org.eln2.mc.common.blocks.foundation.BigBlockRepresentativeBlockEntity
 import org.eln2.mc.common.blocks.foundation.GridCellBlockEntity
+import org.eln2.mc.common.blocks.foundation.MultiblockDelegateMap
 import org.eln2.mc.common.blocks.foundation.UprightHorizontalDirectionCellBlock
 import org.eln2.mc.common.cells.foundation.*
 import org.eln2.mc.common.content.modules.Eln2PowerDevices
+import org.eln2.mc.common.content.processing.createEffect
 import org.eln2.mc.common.grids.GridConnectionCell
 import org.eln2.mc.common.grids.GridMaterialCategory
 import org.eln2.mc.common.grids.GridNode
@@ -52,6 +63,8 @@ import org.eln2.mc.extensions.saveNbt
 import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.integration.ComponentDisplayList
 import kotlin.math.min
+import kotlin.math.sqrt
+import kotlin.random.Random
 
 /**
  * @param powerRating The maximum power **output** of the device.
@@ -78,7 +91,8 @@ data class DcToDcConverterModel(
     val inputSmoothingCapacitance: Quantity<Capacitance>,
     val inputEquivalentResistance: Quantity<Resistance>,
     val outputSeriesResistance: Quantity<Resistance>,
-    val breakdownPotential: Quantity<Potential>? = null
+    val breakdownPotential: Quantity<Potential>? = null,
+    val outputBlendRegion: Double = 0.95
 ) {
     val bufferCapacity = Quantity((!powerRating / eta) * CellGraph.DT * energyK, JOULE)
 }
@@ -132,6 +146,7 @@ abstract class DcToDcConverterObject<C : Cell>(
         inputConsumer.minEquivalentResistance = !model.inputEquivalentResistance
 
         outputSource.maxPotential = !model.potentialRating
+        outputSource.blendRegion = model.outputBlendRegion
 
         outputSeriesResistor.resistance = !model.outputSeriesResistance
     }
@@ -520,18 +535,14 @@ class DcToDcConverterSpec(ci: SpecCreateInfo) :
     }
 }
 
-class PrimitivePowerConverterBlock : UprightHorizontalDirectionCellBlock<TerminalDcToDcConverterCell>() {
-    override fun getCellProvider() = Eln2PowerDevices.PRIMITIVE_DC_TO_DC_CONVERTER_CELL_5KW.get()
-
-    override fun newBlockEntity(pPos: BlockPos, pState: BlockState) = PrimitivePowerConverterBlockEntity(pPos, pState)
-
+abstract class TerminalPowerConverterBlock : UprightHorizontalDirectionCellBlock<TerminalDcToDcConverterCell>() {
     override fun <T : BlockEntity?> getTicker(
         pLevel: Level,
         pState: BlockState,
         pBlockEntityType: BlockEntityType<T?>
     ): BlockEntityTicker<T> {
         return BlockEntityTicker { _, _, _, pBlockEntity ->
-            if(pBlockEntity is PrimitivePowerConverterBlockEntity) {
+            if(pBlockEntity is TerminalPowerConverterBlockEntity) {
                 if(pLevel.isClientSide) {
                     pBlockEntity.clientTick()
                 }
@@ -541,6 +552,12 @@ class PrimitivePowerConverterBlock : UprightHorizontalDirectionCellBlock<Termina
 
     @Deprecated("Deprecated in Java", ReplaceWith("true"))
     override fun skipRendering(pState: BlockState, pAdjacentBlockState: BlockState, pDirection: Direction) = true
+}
+
+class PrimitivePowerConverterBlock : TerminalPowerConverterBlock() {
+    override fun getCellProvider() = Eln2PowerDevices.PRIMITIVE_DC_TO_DC_CONVERTER_CELL_5KW.get()
+
+    override fun newBlockEntity(pPos: BlockPos, pState: BlockState) = PrimitivePowerConverterBlockEntity(pPos, pState)
 
     @Suppress("OVERRIDE_DEPRECATION")
     override fun getCollisionShape(
@@ -574,52 +591,25 @@ class PrimitivePowerConverterBlock : UprightHorizontalDirectionCellBlock<Termina
     }
 }
 
-class PrimitivePowerConverterBlockEntity(pos: BlockPos, state: BlockState) :
-    GridCellBlockEntity<TerminalDcToDcConverterCell>(pos, state, Eln2PowerDevices.PRIMITIVE_DC_TO_DC_CONVERTER_BLOCK_ENTITY.get()),
+abstract class TerminalPowerConverterBlockEntity(
+    pos: BlockPos,
+    state: BlockState,
+    type: BlockEntityType<*>,
+    private val scrollStep: Double
+) :
+    GridCellBlockEntity<TerminalDcToDcConverterCell>(pos, state, type),
     ScrewdriverScrollable,
     ScrewdriverInteractable,
     ComponentDisplay,
     BulkPacketHandlerBlockEntity,
     PowerLoadConsumer
 {
-    override fun createTerminals() {
-        val categories = listOf(GridMaterialCategory.PowerGrid)
-
-        defineCellBoxTerminalBB(
-            3.7, 8.5, 12.7,
-            1.6, 3.0, 1.6,
-            highlightColor = MyColor.BLUE,
-            categories = categories
-        )
-
-        defineCellBoxTerminalBB(
-            12.7, 8.5, 12.7,
-            1.6, 3.0, 1.6,
-            highlightColor = MyColor.RED,
-            categories = categories
-        )
-
-        defineCellBoxTerminalBB(
-            3.7, 8.5, 1.7,
-            1.6, 3.0, 1.6,
-            highlightColor = MyColor.BLUE,
-            categories = categories
-        )
-
-        defineCellBoxTerminalBB(
-            12.7, 8.5, 1.7,
-            1.6, 3.0, 1.6,
-            highlightColor = MyColor.RED,
-            categories = categories
-        )
-    }
-
     override fun scrollScrewdriver(player: ServerPlayer, delta: Double) : Boolean {
         if(!hasCell) {
             return false
         }
 
-        val increment = delta / 10.0
+        val increment = delta * scrollStep
         val newPotential = (!cell.converter.setpointPotential + increment).coerceIn(!cell.converter.model.minPotentialRating, !cell.converter.model.potentialRating)
 
         cell.converter.setpointPotential = Quantity(newPotential)
@@ -638,15 +628,19 @@ class PrimitivePowerConverterBlockEntity(pos: BlockPos, state: BlockState) :
             context.player!!.sendSystemMessage(Component.translatable("waila.eln2.Potential_setpoint_implicit"))
             return
         }
+
+        val player = context.player!!
         val max = !cell.converter.model.potentialRating
         val min = !cell.converter.model.minPotentialRating
-        val clamped = configValue.unwrap().coerceIn(min, max)
-        cell.converter.setpointPotential = Quantity(clamped)
+        val potential = UnitPreferences.interpret<Potential>(player, configValue.unwrap())
+
+        cell.converter.setpointPotential = Quantity((!potential).coerceIn(min, max))
         cell.setChanged()
-        context.player!!.sendSystemMessage(
+
+        player.sendSystemMessage(
             Component.translatable("waila.eln2.Potential_setpoint_implicit")
                 .append(": ")
-                .append(cell.converter.setpointPotential.classify())
+                .append(UnitPreferences.classify(player, cell.converter.setpointPotential))
         )
     }
 
@@ -687,8 +681,12 @@ class PrimitivePowerConverterBlockEntity(pos: BlockPos, state: BlockState) :
         var nominalPower = 1.0
         var targetPower = 0.0
         val powerInterpolator = FramerateIndependentSmoother1d(0.25)
-        var soundInstance: SimpleLoopingBlockEntitySoundInstance<PrimitivePowerConverterBlockEntity>? = null
+        var soundInstance: SimpleLoopingBlockEntitySoundInstance<TerminalPowerConverterBlockEntity>? = null
     }
+
+    @ClientOnly
+    val shownLoad: Double
+        get() = renderState?.let { (it.targetPower / it.nominalPower).coerceIn(0.0, 1.0) } ?: 0.0
 
     override fun setLevel(pLevel: Level) {
         super.setLevel(pLevel)
@@ -767,5 +765,143 @@ class PrimitivePowerConverterBlockEntity(pos: BlockPos, state: BlockState) :
 
     companion object {
         private const val NOMINAL_POWER = "nominalPower"
+    }
+}
+
+class PrimitivePowerConverterBlockEntity(pos: BlockPos, state: BlockState) : TerminalPowerConverterBlockEntity(
+    pos,
+    state,
+    Eln2PowerDevices.PRIMITIVE_DC_TO_DC_CONVERTER_BLOCK_ENTITY.get(),
+    scrollStep = 0.1
+) {
+    override fun createTerminals() {
+        val categories = listOf(GridMaterialCategory.PowerGrid)
+
+        defineCellBoxTerminalBB(
+            3.7, 8.5, 12.7,
+            1.6, 3.0, 1.6,
+            highlightColor = MyColor.BLUE,
+            categories = categories
+        )
+
+        defineCellBoxTerminalBB(
+            12.7, 8.5, 12.7,
+            1.6, 3.0, 1.6,
+            highlightColor = MyColor.RED,
+            categories = categories
+        )
+
+        defineCellBoxTerminalBB(
+            3.7, 8.5, 1.7,
+            1.6, 3.0, 1.6,
+            highlightColor = MyColor.BLUE,
+            categories = categories
+        )
+
+        defineCellBoxTerminalBB(
+            12.7, 8.5, 1.7,
+            1.6, 3.0, 1.6,
+            highlightColor = MyColor.RED,
+            categories = categories
+        )
+    }
+}
+
+class HighPowerConverterBlock : TerminalPowerConverterBlock() {
+    override fun getCellProvider() = Eln2PowerDevices.HIGH_POWER_CONVERTER_CELL.get()
+
+    override fun newBlockEntity(pPos: BlockPos, pState: BlockState) = HighPowerConverterBlockEntity(pPos, pState)
+
+    override fun appendHoverText(
+        pStack: ItemStack,
+        pLevel: BlockGetter?,
+        pTooltip: MutableList<Component>,
+        pFlag: TooltipFlag
+    ) {
+        super.appendHoverText(pStack, pLevel, pTooltip, pFlag)
+
+        val model = Eln2PowerDevices.HIGH_POWER_CONVERTER_MODEL
+
+        fun line(key: String, vararg arguments: Any) = pTooltip.add(
+            Component.translatable("tooltip.$MODID.high_power_converter.$key", *arguments)
+                .withStyle(ChatFormatting.GRAY)
+        )
+
+        line("purpose")
+        line("rating", model.powerRating.classify(), model.potentialRating.classify())
+        line("sides")
+        line("settings")
+    }
+}
+
+class HighPowerConverterBlockEntity(pos: BlockPos, state: BlockState) :
+    TerminalPowerConverterBlockEntity(
+        pos,
+        state,
+        Eln2PowerDevices.HIGH_POWER_CONVERTER_BLOCK_ENTITY.get(),
+        scrollStep = 1.0
+    ),
+    BigBlockRepresentativeBlockEntity<HighPowerConverterBlockEntity>
+{
+    override val delegateMap: MultiblockDelegateMap
+        get() = Eln2PowerDevices.HIGH_POWER_CONVERTER_DELEGATE_MAP.value
+
+    override fun createTerminals() {
+        fun terminal(x: Double, z: Double, color: MyColor) = defineCellBoxTerminalBB(
+            x, 6.2, z - 1.7,
+            1.4, 3.6, 3.4,
+            highlightColor = color,
+            categories = listOf(GridMaterialCategory.PowerGrid)
+        )
+
+        for (x in listOf(0.0, 30.6)) {
+            terminal(x, 4.5, MyColor.BLUE)
+            terminal(x, 11.5, MyColor.RED)
+        }
+    }
+
+    override fun setDestroyed() {
+        destroyDelegates()
+        super.setDestroyed()
+    }
+}
+
+class HighPowerConverterBlockEntityVisual(
+    ctx: VisualizationContext,
+    blockEntity: HighPowerConverterBlockEntity,
+    partialTick: Float
+) : AnimatedBigBlockEntityVisual<HighPowerConverterBlockEntity>(ctx, blockEntity, partialTick) {
+    private val glow = createEffect(ctx, FlwModels.HIGH_POWER_CONVERTER_GLOW, FlwMaterials.GLOWING)
+    private val glass = createEffect(ctx, FlwModels.HIGH_POWER_CONVERTER_GLASS, FlwMaterials.GLASS)
+    private val load = FramerateIndependentSmoother1d(LOAD_SMOOTHING)
+
+    init {
+        createInstance(FlwModels.HIGH_POWER_CONVERTER_BODY).toMachineFrame().setChanged()
+        glow.toMachineFrame().setChanged()
+        glass.toMachineFrame().setChanged()
+        pose()
+    }
+
+    override fun pose() {
+        load.update(blockEntity.shownLoad)
+
+        val shownLoad = load.value.coerceIn(0.0, 1.0)
+        val flicker = 1.0 - FLICKER * Random.nextDouble()
+        val brightness = IDLE_GLOW + (1.0 - IDLE_GLOW) * sqrt(shownLoad) * flicker
+        val level = (brightness * 255.0).toInt()
+
+        glow.color(level, level, level, 0xFF).setChanged()
+    }
+
+    override fun _delete() {
+        super._delete()
+        glow.delete()
+        glass.delete()
+    }
+
+    companion object {
+        private const val LOAD_SMOOTHING = 0.5
+        private const val IDLE_GLOW = 0.15
+        private const val FLICKER = 0.12
     }
 }

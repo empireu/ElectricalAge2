@@ -483,6 +483,16 @@ object FlwModels {
 
     val PRIMITIVE_DC_TO_DC_CONVERTER = partialBlock("primitive_dc_to_dc_converter/primitive_dc_to_dc_converter")
 
+    val HIGH_POWER_CONVERTER_BODY = partialBlock("high_power_converter/body")
+    val HIGH_POWER_CONVERTER_GLOW = partialBlock("high_power_converter/glow")
+    val HIGH_POWER_CONVERTER_GLASS = partialBlock("high_power_converter/glass")
+
+    val GRID_CONVERTER_BODY = partialBlock("grid_converter/body")
+    val GRID_CONVERTER_GLOW = partialBlock("grid_converter/glow")
+    val GRID_CONVERTER_GLASS = partialBlock("grid_converter/glass")
+    val GRID_CONVERTER_STEP_UP_LAMP = partialBlock("grid_converter/step_up_lamp")
+    val GRID_CONVERTER_STEP_DOWN_LAMP = partialBlock("grid_converter/step_down_lamp")
+
     val TESLA_COIL = partialBlock("tesla_coil/tesla_coil")
     val ELECTRIC_ARC_SEGMENT = partialBlock("electric_arc/segment")
 

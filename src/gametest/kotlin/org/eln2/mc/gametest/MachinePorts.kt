@@ -127,6 +127,8 @@ object MachinePorts {
         big("crystal_puller", 3.4) { Eln2Processing.CRYSTAL_PULLER_BLOCK_ITEM.get() },
         big("gas_wellhead", 3.0) { Eln2Petroleum.GAS_WELLHEAD_BLOCK_ITEM.get() },
         big("tesla_coil", 3.4) { Eln2PowerDevices.TESLA_COIL_BLOCK_ITEM.get() },
+        big("high_power_converter", 3.0) { Eln2PowerDevices.HIGH_POWER_CONVERTER_BLOCK_ITEM.get() },
+        big("grid_converter", 4.2) { Eln2PowerDevices.GRID_CONVERTER_BLOCK_ITEM.get() },
         big("transporter", 3.8) { Eln2PowerDevices.TRANSPORTER_BLOCK_ITEM.get() },
         big("coke_oven", 3.8) { Eln2Processing.COKE_OVEN_BLOCK_ITEM.get() },
         big("vulcanizing_autoclave", 3.4) { Eln2Processing.VULCANIZING_AUTOCLAVE_BLOCK_ITEM.get() },

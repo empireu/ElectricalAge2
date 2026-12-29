@@ -3904,6 +3904,27 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
         )
 
         welding(
+            Eln2PowerDevices.HIGH_POWER_CONVERTER_BLOCK_ITEM.get(), 1, 40,
+            Eln2Ingredients.STEEL_FRAME.get() to 1,
+            Eln2Ingredients.TUBE_INVERTER.get() to 1,
+            Eln2Ingredients.LAMINATED_CORE.get() to 2,
+            Eln2Ingredients.COPPER_PLATE.get() to 4,
+            Eln2Grid.POWER_GRID_INTERFACE_PART.item.get() to 4
+        )
+
+        welding(
+            Eln2PowerDevices.GRID_CONVERTER_BLOCK_ITEM.get(), 1, 90,
+            Eln2Ingredients.STEEL_FRAME.get() to 2,
+            Eln2Ingredients.TUBE_INVERTER.get() to 3,
+            Eln2Ingredients.CONTROL_UNIT.get() to 1,
+            Eln2Ingredients.LAMINATED_CORE.get() to 6,
+            Eln2Ingredients.COPPER_COIL.get() to 12,
+            Eln2Grid.POWER_GRID_INTERFACE_PART.item.get() to 4,
+            steelPlate to 8,
+            Items.BRICK to 16
+        )
+
+        welding(
             Eln2Processing.ARC_FURNACE_BLOCK_ITEM.get(), 1, 60,
             Eln2Ingredients.STEEL_FRAME.get() to 1,
             Eln2Ingredients.CONTROL_UNIT.get() to 1,

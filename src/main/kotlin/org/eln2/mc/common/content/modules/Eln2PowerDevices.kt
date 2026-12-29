@@ -6,6 +6,7 @@ import dev.engine_room.flywheel.api.visualization.VisualizerRegistry
 import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer
 import net.minecraft.world.phys.AABB
 import net.minecraftforge.client.event.EntityRenderersEvent
+import org.ageseries.libage.data.CELSIUS
 import org.ageseries.libage.data.FARAD
 import org.ageseries.libage.data.JOULE
 import org.ageseries.libage.data.KILO
@@ -55,6 +56,16 @@ import org.eln2.mc.common.content.KineticCoolingFanCell
 import org.eln2.mc.common.content.KineticCoolingFanOptions
 import org.eln2.mc.common.content.DcToDcConverterModel
 import org.eln2.mc.common.content.DcToDcConverterSpec
+import org.eln2.mc.common.content.GridConverterBlock
+import org.eln2.mc.common.content.GridConverterBlockEntity
+import org.eln2.mc.common.content.GridConverterBlockEntityVisual
+import org.eln2.mc.common.content.GridConverterCell
+import org.eln2.mc.common.content.GridConverterOptions
+import org.eln2.mc.common.content.GridConverterPortRating
+import org.eln2.mc.common.content.GridConverterRating
+import org.eln2.mc.common.content.HighPowerConverterBlock
+import org.eln2.mc.common.content.HighPowerConverterBlockEntity
+import org.eln2.mc.common.content.HighPowerConverterBlockEntityVisual
 import org.eln2.mc.common.content.PrimitivePowerConverterBlock
 import org.eln2.mc.common.content.PrimitivePowerConverterBlockEntity
 import org.eln2.mc.common.content.RemoteControlledLoadOptions
@@ -108,6 +119,16 @@ object Eln2PowerDevices : ContentModule() {
         )
 
         VisualizerRegistry.setVisualizer(
+            HIGH_POWER_CONVERTER_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::HighPowerConverterBlockEntityVisual) { true }
+        )
+
+        VisualizerRegistry.setVisualizer(
+            GRID_CONVERTER_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::GridConverterBlockEntityVisual) { true }
+        )
+
+        VisualizerRegistry.setVisualizer(
             TESLA_COIL_BLOCK_ENTITY.get(),
             SimpleBlockEntityVisualizer(::TeslaCoilBlockEntityVisual) { true }
         )
@@ -141,6 +162,16 @@ object Eln2PowerDevices : ContentModule() {
     override fun registerBlockEntityRenderers(event: EntityRenderersEvent.RegisterRenderers) {
         event.registerBlockEntityRenderer(
             PRIMITIVE_DC_TO_DC_CONVERTER_BLOCK_ENTITY.get(),
+            DummyBlockEntityRendererProvider()
+        )
+
+        event.registerBlockEntityRenderer(
+            HIGH_POWER_CONVERTER_BLOCK_ENTITY.get(),
+            DummyBlockEntityRendererProvider()
+        )
+
+        event.registerBlockEntityRenderer(
+            GRID_CONVERTER_BLOCK_ENTITY.get(),
             DummyBlockEntityRendererProvider()
         )
 
@@ -250,6 +281,166 @@ object Eln2PowerDevices : ContentModule() {
     )
 
     val POWER_ELECTROMAGNETIC_SOUND = soundEventVariableRange("power.electromagnetic")
+
+    //#region High-Power Converter
+
+    val HIGH_POWER_CONVERTER_MODEL = DcToDcConverterModel(
+        powerRating = Quantity(50.0, KILO * WATT),
+        eta = 0.95,
+        energyK = 2.5,
+        potentialRating = Quantity(600.0, VOLT),
+        minPotentialRating = Quantity(5.0, VOLT),
+        inputSeriesResistance = Quantity(0.001, OHM),
+        inputSmoothingCapacitance = Quantity(0.15, FARAD),
+        inputEquivalentResistance = Quantity(0.1, OHM),
+        outputSeriesResistance = Quantity(0.001, OHM),
+        breakdownPotential = Quantity(800.0, VOLT),
+        outputBlendRegion = 0.98
+    )
+
+    val HIGH_POWER_CONVERTER_CELL = cellMemoize("high_power_converter") {
+        val thermalDefinition = ThermalMassDefinition(
+            ChemicalElement.Iron.asMaterial,
+            mass = Quantity(60.0, KILOGRAM)
+        )
+
+        val leakage = ConnectionParameters(
+            conductance = Quantity(60.0),
+            distance = Quantity(0.0)
+        )
+
+        val signalMap = monopolarMapPlanar(Base6Direction3d.Back)
+
+        CellFactory {
+            TerminalDcToDcConverterCell(it, thermalDefinition, leakage, HIGH_POWER_CONVERTER_MODEL, signalMap)
+        }
+    }
+
+    val HIGH_POWER_CONVERTER_BLOCK = blockOnly("high_power_converter", ::HighPowerConverterBlock).withSelfDrop()
+
+    val HIGH_POWER_CONVERTER_BLOCK_ENTITY =
+        blockEntityOnly("high_power_converter", HIGH_POWER_CONVERTER_BLOCK, ::HighPowerConverterBlockEntity)
+
+    val HIGH_POWER_CONVERTER_DELEGATE_MAP = defineDelegateMap("high_power_converter") {
+        delegate(1, 0, 0, AABB(0.0, 0.0, 0.0, 1.0, 1.0, 1.0))
+    }
+
+    val HIGH_POWER_CONVERTER_BLOCK_ITEM = blockItemOnly("high_power_converter") {
+        BigBlockItem(HIGH_POWER_CONVERTER_DELEGATE_MAP.value, HIGH_POWER_CONVERTER_BLOCK.get())
+    }
+
+    //#endregion
+
+    //#region Grid Converter
+
+    val GRID_CONVERTER_OPTIONS = GridConverterOptions(
+        rating = GridConverterRating(
+            power = 500e3,
+            efficiency = 0.97,
+            low = GridConverterPortRating(
+                minPotential = 100.0,
+                maxPotential = 800.0,
+                defaultPotential = 240.0,
+                seriesResistance = 0.3e-3,
+                capacitance = 0.6,
+                minEquivalentResistance = 0.1,
+                characteristicResistance = 1.0
+            ),
+            high = GridConverterPortRating(
+                minPotential = 1000.0,
+                maxPotential = 10000.0,
+                defaultPotential = 10000.0,
+                seriesResistance = 0.2,
+                capacitance = 1e-3,
+                minEquivalentResistance = 1.0,
+                characteristicResistance = 10.0
+            )
+        ),
+        lowBreakdownPotential = Quantity(1000.0, VOLT),
+        highBreakdownPotential = Quantity(12.0, KILO * VOLT),
+        limitingTemperature = Quantity(110.0, CELSIUS),
+        maxTemperature = Quantity(130.0, CELSIUS),
+        thermalDefinition = ThermalMassDefinition(
+            ChemicalElement.Iron.asMaterial,
+            mass = Quantity(400.0, KILOGRAM)
+        ),
+        leakage = ConnectionParameters(
+            conductance = Quantity(250.0),
+            distance = Quantity(0.0)
+        )
+    )
+
+    val GRID_CONVERTER_CELL = cellMemoize("grid_converter") {
+        val signalMap = monopolarMapPlanar(Base6Direction3d.Back)
+
+        CellFactory {
+            GridConverterCell(it, signalMap, GRID_CONVERTER_OPTIONS)
+        }
+    }
+
+    val GRID_CONVERTER_BLOCK = blockOnly("grid_converter", ::GridConverterBlock).withSelfDrop()
+
+    val GRID_CONVERTER_BLOCK_ENTITY =
+        blockEntityOnly("grid_converter", GRID_CONVERTER_BLOCK, ::GridConverterBlockEntity)
+
+    val GRID_CONVERTER_DELEGATE_MAP = defineDelegateMap("grid_converter") {
+        delegate(1, 0, 0, AABB(0.0, 0.0, 0.0, 1.0, 1.0, 1.0))
+        delegate(0, 0, -1, AABB(0.0, 0.0, 0.0, 1.0, 1.0, 1.0))
+        delegate(1, 0, -1, AABB(0.0, 0.0, 0.0, 1.0, 1.0, 1.0))
+
+        delegate(
+            0, 1, 0,
+            AABB(0.1, 0.0, 0.18, 1.0, 0.13, 0.82),
+            AABB(0.15, 0.13, 0.28, 0.55, 1.0, 0.72),
+            AABB(0.8, 0.13, 0.28, 1.0, 1.0, 0.72),
+            AABB(0.06, 0.0, 0.87, 1.0, 0.5, 0.94)
+        )
+
+        delegate(
+            1, 1, 0,
+            AABB(0.0, 0.0, 0.18, 0.9, 0.13, 0.82),
+            AABB(0.45, 0.13, 0.28, 0.85, 1.0, 0.72),
+            AABB(0.0, 0.13, 0.28, 0.2, 1.0, 0.72),
+            AABB(0.0, 0.0, 0.87, 0.94, 0.5, 0.94)
+        )
+
+        delegate(0, 1, -1, AABB(0.07, 0.0, 0.0, 1.0, 1.0, 0.88))
+        delegate(1, 1, -1, AABB(0.0, 0.0, 0.0, 0.93, 1.0, 0.88))
+
+        delegate(
+            0, 2, 0,
+            AABB(0.24, 0.0, 0.38, 0.46, 0.46, 0.62),
+            AABB(0.88, 0.0, 0.38, 1.0, 0.46, 0.62),
+            AABB(0.27, 0.46, 0.46, 1.0, 0.53, 0.54)
+        )
+
+        delegate(
+            1, 2, 0,
+            AABB(0.54, 0.0, 0.38, 0.76, 0.46, 0.62),
+            AABB(0.0, 0.0, 0.38, 0.12, 0.46, 0.62),
+            AABB(0.0, 0.46, 0.46, 0.73, 0.53, 0.54)
+        )
+
+        delegate(
+            0, 2, -1,
+            AABB(0.13, 0.0, 0.07, 1.0, 0.09, 0.93),
+            AABB(0.28, 0.09, 0.28, 0.72, 1.0, 0.72),
+            AABB(0.76, 0.09, 0.13, 1.0, 0.5, 0.45)
+        )
+
+        delegate(
+            1, 2, -1,
+            AABB(0.0, 0.0, 0.07, 0.87, 0.09, 0.93),
+            AABB(0.28, 0.09, 0.28, 0.72, 1.0, 0.72),
+            AABB(0.0, 0.09, 0.13, 0.24, 0.5, 0.45)
+        )
+    }
+
+    val GRID_CONVERTER_BLOCK_ITEM = blockItemOnly("grid_converter") {
+        BigBlockItem(GRID_CONVERTER_DELEGATE_MAP.value, GRID_CONVERTER_BLOCK.get())
+    }
+
+    //#endregion
 
     //#region Tesla Coil
 

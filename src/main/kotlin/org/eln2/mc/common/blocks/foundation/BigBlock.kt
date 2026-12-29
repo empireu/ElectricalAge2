@@ -443,6 +443,16 @@ open class MultiblockDelegateBlock(properties: Properties? = null) : BaseEntityB
     }
 }
 
+fun BlockEntity.resolveRepresentative(): BlockEntity {
+    val representativePos = when (this) {
+        is MultiblockDelegateBlockEntity -> this.representativePos
+        is MultiblockDelegateCellBlockEntity<*> -> this.representativePos
+        else -> null
+    } ?: return this
+
+    return level?.getBlockEntity(representativePos) ?: this
+}
+
 @Suppress("UNCHECKED_CAST")
 fun getRepresentativeFromDelegateBlockEntity(delegate: BlockEntity, representativePos: BlockPos?) : BlockEntity {
     requireIsOnServerThread {

@@ -91,7 +91,7 @@
           "type": "callout",
           "kind": "note",
           "title": "Long cables lose power",
-          "text": "The resistance grows with the length, and a second cable that brings the current back counts too. At `240 V`, keep cables for large machines short. Send power over long distances at a high voltage."
+          "text": "The resistance grows with the length, and a second cable that brings the current back counts too. At `240 V`, keep cables for large machines short. Send power over long distances at a high voltage, with a [Grid Converter](grid_converter) at each end."
         },
         {
           "type": "steps",
@@ -225,9 +225,10 @@
         "lead_acid_battery_12v",
         "micro_grid_lead_acid_battery_12v",
         "primitive_dc_to_dc_converter",
-        "micro_grid_dc_to_dc_converter_800w"
+        "micro_grid_dc_to_dc_converter_800w",
+        "high_power_converter"
       ],
-      "keywords": ["battery", "lead", "acid", "converter", "dc-dc", "backup", "voltage"],
+      "keywords": ["battery", "lead", "acid", "converter", "dc-dc", "backup", "voltage", "50kw"],
       "blocks": [
         {
           "type": "subheading",
@@ -270,13 +271,90 @@
           "type": "table",
           "title": "Ratings",
           "rows": [
+            ["Micro-grid converter", "800 W", "Output of 5 to 800 V"],
             ["Primitive converter", "5 kW", "Output of 5 to 300 V"],
-            ["Micro-grid converter", "800 W", "Output of 5 to 800 V"]
+            ["High-power converter", "{high_power_converter.power}", "Output of 5 to {high_power_converter.max_output}"]
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "High-power converter"
+        },
+        {
+          "type": "ports",
+          "machine": "high_power_converter",
+          "ports": [
+            { "sides": ["front"], "kind": "signal", "text": "Sets the output" }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "It is large enough for a whole workshop. Hang the cables from the source on its left end, and the cables to your machines on its right end. The tubes glow brighter when more power goes through."
+        },
+        {
+          "type": "related",
+          "pages": ["grid_converter", "battery_storage", "solar_panels", "protection_and_switching", "crystal_puller"]
+        }
+      ]
+    },
+    {
+      "id": "grid_converter",
+      "title": "Power over Long Distances",
+      "summary": "A grid converter raises the voltage for a long cable, and a second one lowers it again.",
+      "icon": "grid_converter",
+      "items": ["grid_converter"],
+      "keywords": ["grid", "converter", "substation", "transformer", "10kv", "high voltage", "distance", "500kw", "line"],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "At `240 V`, a long cable loses much of the power. At {grid_converter.high_max}, the same power needs only a small current, and almost nothing is lost. Put one grid converter next to your power plant, and another one next to your workshop."
+        },
+        {
+          "type": "ports",
+          "machine": "grid_converter",
+          "ports": [
+            { "sides": ["front"], "kind": "signal", "text": "Lowers the output" }
+          ]
+        },
+        {
+          "type": "steps",
+          "title": "Set it up",
+          "items": [
+            "Hang cables from your source to the two terminals on the left. Blue is minus, and red is plus.",
+            "Hang **power grid cables** from the two insulators at the top to those of the other converter.",
+            "Use a converter with an empty hand to change its direction. The orange lamp means that it raises the voltage, and the green lamp means that it lowers it.",
+            "Set the voltages with a [Screwdriver](hand_tools). Aim at the lowest blocks for the low side, and higher up for the high side.",
+            "Set the high side of both converters to the same voltage."
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "Set the side where power goes in, too",
+          "text": "The converter expects this voltage there. When it drops, the converter takes less power, so your generators don't stall. For alternators that give `400 V`, set the low side to `400 V`."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "One cable can't carry the current of a whole power plant at a low voltage. Give each alternator its own cable to the converter.",
+            "To save the cable for the way back, connect the minus insulators of both converters to a **ground**.",
+            "[Micro-grid cables](wires_and_grids) break at the voltage of the high side.",
+            "Without a signal wire the converter gives the voltage that you set. A signal of `50 V` gives half of it, and `0 V` turns it off."
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Ratings",
+          "rows": [
+            ["Power", "{grid_converter.power}"],
+            ["Efficiency", "{grid_converter.efficiency}"],
+            ["Low side", "{grid_converter.low_min} to {grid_converter.low_max}", "It breaks above {grid_converter.low_breakdown}"],
+            ["High side", "{grid_converter.high_min} to {grid_converter.high_max}"]
           ]
         },
         {
           "type": "related",
-          "pages": ["battery_storage", "solar_panels", "protection_and_switching", "crystal_puller"]
+          "pages": ["wires_and_grids", "batteries_and_converters", "protection_and_switching", "motors_and_alternator"]
         }
       ]
     },

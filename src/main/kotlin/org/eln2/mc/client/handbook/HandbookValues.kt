@@ -339,6 +339,24 @@ object HandbookValues {
             short(Quantity(Eln2Batteries.BATTERY_CONTROLLER_OPTIONS.rating.maxPotential, VOLT))
         },
 
+        "high_power_converter.power" to { short(Eln2PowerDevices.HIGH_POWER_CONVERTER_MODEL.powerRating) },
+        "high_power_converter.max_output" to { short(Eln2PowerDevices.HIGH_POWER_CONVERTER_MODEL.potentialRating) },
+        "grid_converter.power" to { short(Quantity(Eln2PowerDevices.GRID_CONVERTER_OPTIONS.rating.power, WATT)) },
+        "grid_converter.efficiency" to { percent(Eln2PowerDevices.GRID_CONVERTER_OPTIONS.rating.efficiency) },
+        "grid_converter.low_min" to {
+            short(Quantity(Eln2PowerDevices.GRID_CONVERTER_OPTIONS.rating.low.minPotential, VOLT))
+        },
+        "grid_converter.low_max" to {
+            short(Quantity(Eln2PowerDevices.GRID_CONVERTER_OPTIONS.rating.low.maxPotential, VOLT))
+        },
+        "grid_converter.high_min" to {
+            short(Quantity(Eln2PowerDevices.GRID_CONVERTER_OPTIONS.rating.high.minPotential, VOLT))
+        },
+        "grid_converter.high_max" to {
+            short(Quantity(Eln2PowerDevices.GRID_CONVERTER_OPTIONS.rating.high.maxPotential, VOLT))
+        },
+        "grid_converter.low_breakdown" to { short(Eln2PowerDevices.GRID_CONVERTER_OPTIONS.lowBreakdownPotential) },
+
         "rf_exporter.power" to { short(Eln2PowerDevices.RF_EXPORTER_OPTIONS.charge.load.ratedPower) },
         "rf_exporter.output" to { "${Eln2PowerDevices.RF_EXPORTER_OPTIONS.ratedOutput} FE" },
         "rf_exporter.efficiency" to { percent(Eln2PowerDevices.RF_EXPORTER_OPTIONS.efficiency) },

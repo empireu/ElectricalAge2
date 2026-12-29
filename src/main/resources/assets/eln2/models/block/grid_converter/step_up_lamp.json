@@ -1,0 +1,21 @@
+{
+	"credit": "Made with modelstudio",
+	"texture_size": [512, 512],
+	"textures": {"0": "eln2:block/grid_converter/grid_converter", "particle": "eln2:block/grid_converter/grid_converter"},
+	"elements": [
+		{
+			"name": "step_up_lamp",
+			"from": [15.2, -10.7, 15.45],
+			"to": [17.0, -8.9, 15.75],
+			"faces": {
+				"north": {"uv": [1.21875, 5.15625, 1.34375, 5.28125], "texture": "#0"},
+				"south": {"uv": [1.34375, 5.15625, 1.46875, 5.28125], "texture": "#0"},
+				"west": {"uv": [4.65625, 5.15625, 4.6875, 5.28125], "texture": "#0"},
+				"east": {"uv": [4.625, 5.15625, 4.65625, 5.28125], "texture": "#0"},
+				"up": {"uv": [6.1875, 5.65625, 6.3125, 5.6875], "texture": "#0"},
+				"down": {"uv": [6.0625, 5.65625, 6.1875, 5.6875], "texture": "#0"}
+			}
+		}
+	],
+	"display": {"thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "thirdperson_lefthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.4, 0.4, 0.4]}, "firstperson_lefthand": {"rotation": [0, 225, 0], "scale": [0.4, 0.4, 0.4]}, "ground": {"translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]}, "gui": {"rotation": [30, 225, 0], "scale": [0.625, 0.625, 0.625]}, "fixed": {"scale": [0.5, 0.5, 0.5]}}
+}

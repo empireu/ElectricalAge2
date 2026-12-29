@@ -104,7 +104,7 @@ object HandbookDiagrams {
         },
 
         "voltage_vs_current" to {
-            val converter = "primitive_dc_to_dc_converter"
+            val converter = "grid_converter"
 
             HandbookSchematic(
                 title = "Power over a long distance",

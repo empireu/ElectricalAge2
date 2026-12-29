@@ -21,6 +21,7 @@ import org.eln2.mc.ServerOnly
 import org.eln2.mc.client.render.foundation.eln2SubmitOBBAtLevelStage
 import org.eln2.mc.common.blocks.foundation.GridCellBlockEntity
 import org.eln2.mc.common.blocks.foundation.MultipartBlockEntity
+import org.eln2.mc.common.blocks.foundation.resolveRepresentative
 import org.eln2.mc.common.cells.foundation.Cell
 import org.eln2.mc.common.cells.foundation.requireNode
 import org.eln2.mc.common.parts.foundation.GridCellPart
@@ -201,7 +202,7 @@ abstract class GridTerminalHandle(val terminal: GridTerminal) {
                 return null
             }
 
-            val targetBlockEntity = pLevel.getBlockEntity(hit.blockPos)
+            val targetBlockEntity = pLevel.getBlockEntity(hit.blockPos)?.resolveRepresentative()
                 ?: return null
 
             if(targetBlockEntity !is MultipartBlockEntity) {

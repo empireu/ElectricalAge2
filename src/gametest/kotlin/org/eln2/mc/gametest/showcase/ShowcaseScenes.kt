@@ -44,9 +44,11 @@ import net.minecraftforge.fluids.capability.IFluidHandler
 import net.minecraftforge.network.NetworkHooks
 import org.ageseries.libage.data.GIGA
 import org.ageseries.libage.data.KELVIN
+import org.ageseries.libage.data.OHM
 import org.ageseries.libage.data.OptionalDouble
 import org.ageseries.libage.data.PASCAL
 import org.ageseries.libage.data.Quantity
+import org.ageseries.libage.data.VOLT
 import org.ageseries.libage.sim.STANDARD_TEMPERATURE
 import org.eln2.mc.MINUS
 import org.eln2.mc.PLUS
@@ -66,8 +68,11 @@ import org.eln2.mc.common.content.DieselEngineBlockEntity
 import org.eln2.mc.common.content.FlywheelCell
 import org.eln2.mc.common.content.BasicFuelBurnerBlockEntity
 import org.eln2.mc.common.content.FuelBurnerBlockEntity
+import org.eln2.mc.common.content.GridConverterBlockEntity
+import org.eln2.mc.common.content.GridConverterObject
 import org.eln2.mc.common.content.HandCrankCell
 import org.eln2.mc.common.content.HeatValveCell
+import org.eln2.mc.common.content.HighPowerConverterBlockEntity
 import org.eln2.mc.common.content.InstrumentRange
 import org.eln2.mc.common.content.MetalEquipment
 import org.eln2.mc.common.content.MiningRigBlockEntity
@@ -2119,6 +2124,63 @@ object ShowcaseScenes {
         checkNotNull(minecraft.player).closeContainer()
     }
 
+    private val CONVERTER_STATION = Scene(
+        "converter_station",
+        listOf(
+            Shot("front", Vec3(6.6, 3.0, 13.4), Vec3(4.6, 1.3, 7.4), 160),
+            Shot("overview", Vec3(9.6, 4.6, 16.6), Vec3(8.4, 1.0, 6.4), 20),
+            Shot("low_side", Vec3(1.2, 2.2, 10.6), Vec3(4.4, 1.0, 7.2), 20),
+            Shot("back", Vec3(1.0, 4.4, 1.6), Vec3(5.4, 1.4, 6.8), 20),
+            Shot("tubes", Vec3(4.6, 2.4, 9.8), Vec3(5.0, 1.7, 7.2), 20),
+            Shot("high_power", Vec3(9.8, 1.7, 13.6), Vec3(9.0, 0.5, 11.4), 20),
+            Shot("high_power_output", Vec3(12.2, 1.9, 13.4), Vec3(9.8, 0.5, 11.4), 20)
+        )
+    ) {
+        floor(18, 17)
+        bigBlock(4, 7, Eln2PowerDevices.GRID_CONVERTER_BLOCK_ITEM.get())
+        bigBlock(12, 7, Eln2PowerDevices.GRID_CONVERTER_BLOCK_ITEM.get())
+        bigBlock(8, 11, Eln2PowerDevices.HIGH_POWER_CONVERTER_BLOCK_ITEM.get())
+
+        val stepUp = level.getBlockEntity(position(4, 0, 7)) as GridConverterBlockEntity
+        val stepDown = level.getBlockEntity(position(12, 0, 7)) as GridConverterBlockEntity
+        val workshop = level.getBlockEntity(position(8, 0, 11)) as HighPowerConverterBlockEntity
+        val source = part(0, 9, Eln2BasicComponents.VOLTAGE_SOURCE_PART, FacingDirection.EAST)
+        val positive = part(1, 9, Eln2Grid.POWER_GRID_INTERFACE_PART)
+        val negative = part(1, 5, Eln2Grid.POWER_GRID_INTERFACE_PART)
+        val outputPositive = part(12, 13, Eln2Grid.POWER_GRID_INTERFACE_PART)
+        val outputNegative = part(12, 9, Eln2Grid.POWER_GRID_INTERFACE_PART)
+
+        part(0, 5, Eln2BasicComponents.GROUND_PART)
+        part(13, 9, Eln2BasicComponents.GROUND_PART)
+        cellBlock(13, 13, Eln2HeatGenerators.RHEOSTAT_BLOCK.block.get())
+        part(14, 13, Eln2BasicComponents.GROUND_PART)
+
+        stepDown.cell.switchMode()
+
+        connectTerminal(level, stepUp, GridConverterObject.LOW_POSITIVE, positive)
+        connectTerminal(level, stepUp, GridConverterObject.LOW_NEGATIVE, negative)
+
+        for (terminal in listOf(GridConverterObject.HIGH_NEGATIVE, GridConverterObject.HIGH_POSITIVE)) {
+            connectTerminals(level, stepUp, terminal, stepDown, terminal)
+        }
+
+        connectTerminals(level, stepDown, GridConverterObject.LOW_NEGATIVE, workshop, 0)
+        connectTerminals(level, stepDown, GridConverterObject.LOW_POSITIVE, workshop, 1)
+        connectTerminal(level, workshop, 2, outputNegative)
+        connectTerminal(level, workshop, 3, outputPositive)
+
+        val rheostat = level.getBlockEntity(position(13, 0, 13)) as ResistanceHeaterBlockEntity
+
+        source.graph().runSuspended {
+            source.cellAs<VoltageSourceCell>().voltageSource.source.potential = 400.0
+            stepUp.cell.regulator.low.setPotential = 400.0
+            workshop.cell.converter.setpointPotential = Quantity(240.0, VOLT)
+            rheostat.cell.changeResistance(Quantity(4.0, OHM))
+        }
+
+        return@Scene null
+    }
+
     private val BATTERY_CONTROLLER = Scene(
         "battery_controller",
         listOf(
@@ -3484,6 +3546,7 @@ object ShowcaseScenes {
         CENTRIFUGAL_PUMP,
         FUEL_BURNER,
         HEATERS_AND_BRAKE,
+        CONVERTER_STATION,
         INSTRUMENTS,
         TESLA_COIL,
         TESLA_COIL_ROD,
