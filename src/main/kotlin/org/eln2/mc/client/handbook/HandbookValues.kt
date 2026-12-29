@@ -356,6 +356,7 @@ object HandbookValues {
             short(Quantity(Eln2PowerDevices.GRID_CONVERTER_OPTIONS.rating.high.maxPotential, VOLT))
         },
         "grid_converter.low_breakdown" to { short(Eln2PowerDevices.GRID_CONVERTER_OPTIONS.lowBreakdownPotential) },
+        "grid_switch.max_voltage" to { short(Eln2PowerDevices.GRID_SWITCH_OPTIONS.breakdownPotential) },
 
         "rf_exporter.power" to { short(Eln2PowerDevices.RF_EXPORTER_OPTIONS.charge.load.ratedPower) },
         "rf_exporter.output" to { "${Eln2PowerDevices.RF_EXPORTER_OPTIONS.ratedOutput} FE" },

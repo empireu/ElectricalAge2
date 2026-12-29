@@ -6,6 +6,7 @@ import dev.engine_room.flywheel.api.visualization.VisualizerRegistry
 import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer
 import net.minecraft.world.phys.AABB
 import net.minecraftforge.client.event.EntityRenderersEvent
+import org.ageseries.libage.data.AMPERE
 import org.ageseries.libage.data.CELSIUS
 import org.ageseries.libage.data.FARAD
 import org.ageseries.libage.data.JOULE
@@ -13,6 +14,7 @@ import org.ageseries.libage.data.KILO
 import org.ageseries.libage.data.KILOGRAM
 import org.ageseries.libage.data.KILOGRAM_METER2
 import org.ageseries.libage.data.MEGA
+import org.ageseries.libage.data.METER
 import org.ageseries.libage.data.NEWTON_METER
 import org.ageseries.libage.data.OHM
 import org.ageseries.libage.data.Quantity
@@ -23,6 +25,7 @@ import org.ageseries.libage.data.WATT
 import org.ageseries.libage.sim.ChemicalElement
 import org.ageseries.libage.sim.ConnectionParameters
 import org.ageseries.libage.sim.ThermalMassDefinition
+import org.ageseries.libage.sim.electrical.ElectricalSimulation
 import org.eln2.mc.FrictionNodeDescription
 import org.eln2.mc.NodeFrictionDescription
 import org.eln2.mc.client.render.FlwModels
@@ -63,6 +66,11 @@ import org.eln2.mc.common.content.GridConverterCell
 import org.eln2.mc.common.content.GridConverterOptions
 import org.eln2.mc.common.content.GridConverterPortRating
 import org.eln2.mc.common.content.GridConverterRating
+import org.eln2.mc.common.content.GridSwitchBlock
+import org.eln2.mc.common.content.GridSwitchBlockEntity
+import org.eln2.mc.common.content.GridSwitchBlockEntityVisual
+import org.eln2.mc.common.content.GridSwitchCell
+import org.eln2.mc.common.content.GridSwitchOptions
 import org.eln2.mc.common.content.HighPowerConverterBlock
 import org.eln2.mc.common.content.HighPowerConverterBlockEntity
 import org.eln2.mc.common.content.HighPowerConverterBlockEntityVisual
@@ -79,6 +87,7 @@ import org.eln2.mc.common.content.SuctionCollectorBlockEntity
 import org.eln2.mc.common.content.SuctionCollectorBlockEntityVisual
 import org.eln2.mc.common.content.SuctionCollectorCell
 import org.eln2.mc.common.content.SuctionCollectorOptions
+import org.eln2.mc.common.content.SwitchArcOptions
 import org.eln2.mc.common.content.TerminalDcToDcConverterCell
 import org.eln2.mc.common.content.TeslaCoilBlock
 import org.eln2.mc.common.content.TeslaCoilBlockEntity
@@ -129,6 +138,11 @@ object Eln2PowerDevices : ContentModule() {
         )
 
         VisualizerRegistry.setVisualizer(
+            GRID_SWITCH_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::GridSwitchBlockEntityVisual) { true }
+        )
+
+        VisualizerRegistry.setVisualizer(
             TESLA_COIL_BLOCK_ENTITY.get(),
             SimpleBlockEntityVisualizer(::TeslaCoilBlockEntityVisual) { true }
         )
@@ -172,6 +186,11 @@ object Eln2PowerDevices : ContentModule() {
 
         event.registerBlockEntityRenderer(
             GRID_CONVERTER_BLOCK_ENTITY.get(),
+            DummyBlockEntityRendererProvider()
+        )
+
+        event.registerBlockEntityRenderer(
+            GRID_SWITCH_BLOCK_ENTITY.get(),
             DummyBlockEntityRendererProvider()
         )
 
@@ -438,6 +457,73 @@ object Eln2PowerDevices : ContentModule() {
 
     val GRID_CONVERTER_BLOCK_ITEM = blockItemOnly("grid_converter") {
         BigBlockItem(GRID_CONVERTER_DELEGATE_MAP.value, GRID_CONVERTER_BLOCK.get())
+    }
+
+    //#endregion
+
+    //#region Grid Switch
+
+    val GRID_SWITCH_OPTIONS = GridSwitchOptions(
+        closedResistance = Quantity(1e-4, OHM),
+        openResistance = Quantity(ElectricalSimulation.MAX_RESISTANCE, OHM),
+        arc = SwitchArcOptions(
+            electrodePotential = Quantity(40.0, VOLT),
+            potentialPerMeter = Quantity(4.0, KILO * VOLT),
+            growth = 1.0,
+            maxLength = Quantity(4.0, METER),
+            minCurrent = Quantity(0.5, AMPERE)
+        ),
+        contactHeatShare = 0.5,
+        breakdownPotential = Quantity(12.0, KILO * VOLT),
+        breakdownTemperature = Quantity(500.0, CELSIUS),
+        thermalDefinition = ThermalMassDefinition(
+            ChemicalElement.Copper.asMaterial,
+            mass = Quantity(10.0, KILOGRAM)
+        ),
+        leakage = ConnectionParameters(
+            conductance = Quantity(20.0),
+            distance = Quantity(0.0)
+        )
+    )
+
+    val GRID_SWITCH_CELL = cellMemoize("grid_switch") {
+        val signalMap = monopolarMapPlanar(Base6Direction3d.Back)
+
+        CellFactory {
+            GridSwitchCell(it, signalMap, GRID_SWITCH_OPTIONS)
+        }
+    }
+
+    val GRID_SWITCH_BLOCK = blockOnly("grid_switch", ::GridSwitchBlock).withSelfDrop()
+
+    val GRID_SWITCH_BLOCK_ENTITY = blockEntityOnly("grid_switch", GRID_SWITCH_BLOCK, ::GridSwitchBlockEntity)
+
+    val GRID_SWITCH_DELEGATE_MAP = defineDelegateMap("grid_switch") {
+        delegate(
+            1, 0, 0,
+            AABB(0.0, 0.0, 0.06, 0.98, 0.13, 0.98),
+            AABB(0.0, 0.13, 0.28, 0.95, 0.65, 0.72),
+            AABB(0.0, 0.13, 0.56, 0.44, 0.83, 0.94)
+        )
+
+        delegate(
+            0, 1, 0,
+            AABB(0.14, 0.0, 0.3, 0.55, 0.56, 0.7),
+            AABB(0.0, 0.56, 0.19, 1.0, 0.85, 0.66)
+        )
+
+        delegate(
+            1, 1, 0,
+            AABB(0.45, 0.0, 0.3, 0.86, 0.56, 0.7),
+            AABB(0.0, 0.56, 0.19, 1.0, 0.85, 0.66)
+        )
+
+        delegate(0, 2, 0, AABB(0.1, 0.0, 0.2, 0.62, 0.85, 0.3))
+        delegate(1, 2, 0, AABB(0.38, 0.0, 0.2, 0.9, 0.85, 0.3))
+    }
+
+    val GRID_SWITCH_BLOCK_ITEM = blockItemOnly("grid_switch") {
+        BigBlockItem(GRID_SWITCH_DELEGATE_MAP.value, GRID_SWITCH_BLOCK.get())
     }
 
     //#endregion

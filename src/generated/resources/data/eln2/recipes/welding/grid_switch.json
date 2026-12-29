@@ -1,0 +1,76 @@
+{
+  "type": "eln2:welding",
+  "duration": 800,
+  "inputItems": [
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:steel_frame"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 1
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:basic_dc_motor"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 1
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:primitive_circuit"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 1
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "tag": "forge:plates/copper"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 4
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:power_grid_interface"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 2
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "minecraft:brick"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 12
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "eln2:grid_switch"
+  }
+}

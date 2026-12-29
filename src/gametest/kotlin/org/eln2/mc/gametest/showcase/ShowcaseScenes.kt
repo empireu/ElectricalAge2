@@ -70,6 +70,8 @@ import org.eln2.mc.common.content.BasicFuelBurnerBlockEntity
 import org.eln2.mc.common.content.FuelBurnerBlockEntity
 import org.eln2.mc.common.content.GridConverterBlockEntity
 import org.eln2.mc.common.content.GridConverterObject
+import org.eln2.mc.common.content.GridSwitchBlockEntity
+import org.eln2.mc.common.content.GridSwitchObject
 import org.eln2.mc.common.content.HandCrankCell
 import org.eln2.mc.common.content.HeatValveCell
 import org.eln2.mc.common.content.HighPowerConverterBlockEntity
@@ -2195,6 +2197,49 @@ object ShowcaseScenes {
         return@Scene null
     }
 
+    private val GRID_SWITCH = Scene(
+        "grid_switch",
+        listOf(
+            Shot("closed", Vec3(6.4, 2.6, 9.4), Vec3(5.0, 1.4, 5.5), 60),
+            Shot("opening", Vec3(6.4, 2.6, 9.4), Vec3(5.0, 1.8, 5.5), 8, ::toggleGridSwitch),
+            Shot("climbing", Vec3(6.4, 2.6, 9.4), Vec3(5.0, 2.2, 5.5), 18),
+            Shot("long_arc", Vec3(5.0, 3.0, 10.6), Vec3(5.0, 2.6, 5.5), 14),
+            Shot("open", Vec3(2.2, 3.4, 1.8), Vec3(5.0, 1.5, 5.5), 60)
+        )
+    ) {
+        floor(11, 11)
+        bigBlock(4, 5, Eln2PowerDevices.GRID_SWITCH_BLOCK_ITEM.get())
+
+        val gridSwitch = level.getBlockEntity(position(4, 0, 5)) as GridSwitchBlockEntity
+        val source = part(0, 5, Eln2BasicComponents.VOLTAGE_SOURCE_PART, FacingDirection.EAST)
+
+        source.graph().runSuspended {
+            source.cellAs<VoltageSourceCell>().voltageSource.also {
+                it.source.potential = 10000.0
+                it.resistors.crossResistance = 400.0
+            }
+        }
+
+        val input = part(1, 5, Eln2Grid.POWER_GRID_INTERFACE_PART)
+        val output = part(9, 5, Eln2Grid.POWER_GRID_INTERFACE_PART)
+
+        part(10, 5, Eln2BasicComponents.GROUND_PART)
+        connectTerminal(level, gridSwitch, GridSwitchObject.LEFT, input)
+        connectTerminal(level, gridSwitch, GridSwitchObject.RIGHT, output)
+        gridSwitch.cell.toggle()
+        shownGridSwitch = gridSwitch
+
+        return@Scene null
+    }
+
+    private var shownGridSwitch: GridSwitchBlockEntity? = null
+
+    private fun toggleGridSwitch(minecraft: Minecraft) {
+        minecraft.singleplayerServer!!.execute {
+            checkNotNull(shownGridSwitch).cell.toggle()
+        }
+    }
+
     private val BATTERY_CONTROLLER = Scene(
         "battery_controller",
         listOf(
@@ -3561,6 +3606,7 @@ object ShowcaseScenes {
         FUEL_BURNER,
         HEATERS_AND_BRAKE,
         CONVERTER_STATION,
+        GRID_SWITCH,
         INSTRUMENTS,
         TESLA_COIL,
         TESLA_COIL_ROD,

@@ -500,6 +500,11 @@ object FlwModels {
     val GRID_CONVERTER_STEP_UP_LAMP = partialBlock("grid_converter/step_up_lamp")
     val GRID_CONVERTER_STEP_DOWN_LAMP = partialBlock("grid_converter/step_down_lamp")
 
+    val GRID_SWITCH_BODY = partialBlock("grid_switch/body")
+    val GRID_SWITCH_BLADE = partialBlock("grid_switch/blade")
+    val GRID_SWITCH_CLOSED_LAMP = partialBlock("grid_switch/closed_lamp")
+    val GRID_SWITCH_OPEN_LAMP = partialBlock("grid_switch/open_lamp")
+
     val TESLA_COIL = partialBlock("tesla_coil/tesla_coil")
     val ELECTRIC_ARC_SEGMENT = partialBlock("electric_arc/segment")
 

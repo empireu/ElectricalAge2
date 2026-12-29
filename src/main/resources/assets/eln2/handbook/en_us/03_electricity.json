@@ -302,8 +302,10 @@
       "title": "Power over Long Distances",
       "summary": "A grid converter raises the voltage for a long cable, and a second one lowers it again.",
       "icon": "grid_converter",
-      "items": ["grid_converter"],
-      "keywords": ["grid", "converter", "substation", "transformer", "10kv", "high voltage", "distance", "500kw", "line"],
+      "items": ["grid_converter", "grid_switch"],
+      "keywords": [
+        "grid", "converter", "substation", "transformer", "10kv", "high voltage", "distance", "500kw", "line", "switch", "arc"
+      ],
       "blocks": [
         {
           "type": "paragraph",
@@ -351,6 +353,27 @@
             ["Low side", "{grid_converter.low_min} to {grid_converter.low_max}", "It breaks above {grid_converter.low_breakdown}"],
             ["High side", "{grid_converter.high_min} to {grid_converter.high_max}"]
           ]
+        },
+        {
+          "type": "subheading",
+          "text": "Grid switch"
+        },
+        {
+          "type": "ports",
+          "machine": "grid_switch",
+          "ports": [
+            { "sides": ["front"], "kind": "signal", "text": "Closes above `55 V` and opens below `45 V`" }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "It turns a cable with up to {grid_switch.max_voltage} on and off. Hang one cable from each of its ends. Without a signal wire, you turn it with an empty hand. The red lamp means that the cable is on."
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "title": "The arc",
+          "text": "When you open it under load, the current goes on through the air. The arc climbs up the two horns, gets longer and breaks after up to 3 seconds. It hurts everyone who is close, and it heats the switch. Turn the load off first, then there is no arc."
         },
         {
           "type": "related",
