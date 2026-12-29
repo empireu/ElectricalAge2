@@ -114,7 +114,7 @@ object WaterWheelGameTests {
 
         val stalled = flowOf(12, !OPTIONS.fallVelocity).torque(0.0, OPTIONS.maxWaterTorque)
 
-        checkThat(stalled < !OPTIONS.maxShaftTorque) {
+        checkThat(stalled < !Eln2Kinetic.IRON_JOINT_MAX_TORQUE * 0.95) {
             "A stalled wheel twists its shaft with $stalled N m"
         }
 

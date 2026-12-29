@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "eln2:ball_bearing"
+    },
+    "P": {
+      "tag": "forge:plates/steel"
+    },
+    "S": {
+      "item": "eln2:steel_shaft"
+    }
+  },
+  "pattern": [
+    "BSB",
+    "PPP"
+  ],
+  "result": {
+    "count": 4,
+    "item": "eln2:steel_straight_joint"
+  },
+  "show_notification": true
+}

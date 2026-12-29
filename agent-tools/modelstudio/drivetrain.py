@@ -13,6 +13,8 @@ SHAFT_STEEL = m.brushed(m.STEEL, "z")
 FRAME = m.metal(m.DARK_IRON, grime=0.2)
 CASTING = m.metal(m.IRON, grime=0.2, rivets=9)
 FLANGE = m.metal(m.PALE, grime=0.12)
+STEEL_FRAME = m.metal((62, 70, 84), grime=0.18)
+STEEL_CASTING = m.metal((104, 122, 152), grime=0.16, rivets=9)
 
 DIGITS = {
     "2": ["###", "..#", "###", "#..", "###"],
@@ -32,19 +34,19 @@ def pedestal(model, name, z0, z1, width=2.0):
     model.box(f"{name}_post", (8 - width, 1, z0), (8 + width, 10, z1), FRAME, share="post")
 
 
-def gearbox(name, digit, big_radius):
+def gearbox(name, digit, big_radius, casting=CASTING, frame=FRAME):
     texture = Texture(f"block/gearbox/{name}")
     body = Model(texture)
-    label = m.decal(CASTING, plate(digit), {"y": m.YELLOW, ".": (188, 182, 166), "k": (28, 28, 30)}, ("east", "west"))
+    label = m.decal(casting, plate(digit), {"y": m.YELLOW, ".": (188, 182, 166), "k": (28, 28, 30)}, ("east", "west"))
 
-    body.box("base", (2, 0, 1), (14, 1, 15), FRAME)
+    body.box("base", (2, 0, 1), (14, 1, 15), frame)
     body.box("housing", (3, 1, 4), (13, 12, 12), label)
-    body.box("lid", (2.5, 12, 3.5), (13.5, 13, 12.5), FRAME)
-    body.box("lid_ribs_a", (4, 13, 4.5), (12, 13.5, 5.5), CASTING, share="rib")
-    body.box("lid_ribs_b", (4, 13, 7.5), (12, 13.5, 8.5), CASTING, share="rib")
-    body.box("lid_ribs_c", (4, 13, 10.5), (12, 13.5, 11.5), CASTING, share="rib")
-    body.box("foot_front", (3, 1, 2.5), (13, 2.5, 4), FRAME, share="foot")
-    body.box("foot_back", (3, 1, 12), (13, 2.5, 13.5), FRAME, share="foot")
+    body.box("lid", (2.5, 12, 3.5), (13.5, 13, 12.5), frame)
+    body.box("lid_ribs_a", (4, 13, 4.5), (12, 13.5, 5.5), casting, share="rib")
+    body.box("lid_ribs_b", (4, 13, 7.5), (12, 13.5, 8.5), casting, share="rib")
+    body.box("lid_ribs_c", (4, 13, 10.5), (12, 13.5, 11.5), casting, share="rib")
+    body.box("foot_front", (3, 1, 2.5), (13, 2.5, 4), frame, share="foot")
+    body.box("foot_back", (3, 1, 12), (13, 2.5, 13.5), frame, share="foot")
 
     def bearing(radius, bright):
         return m.radial(AXIS, "z", [(1.1, 0.35), (radius * 0.55, 0.7), (radius * 0.8, bright), (radius + 1, 0.8)], m.PALE)
@@ -250,12 +252,16 @@ def hand_crank():
 if __name__ == "__main__":
     gearbox("iron_gearbox_2", "2", 3.4)
     gearbox("iron_gearbox_4", "4", 4.6)
+    gearbox("steel_gearbox_2", "2", 3.4, STEEL_CASTING, STEEL_FRAME)
+    gearbox("steel_gearbox_4", "4", 4.6, STEEL_CASTING, STEEL_FRAME)
     flywheel()
     steel_flywheel()
     clutch()
     brake()
     hand_crank()
     item_model("iron_gearbox_2", "gearbox/iron_gearbox_2/inventory")
+    item_model("steel_gearbox_2", "gearbox/steel_gearbox_2/inventory")
+    item_model("steel_gearbox_4", "gearbox/steel_gearbox_4/inventory")
     item_model("iron_gearbox_4", "gearbox/iron_gearbox_4/inventory")
     item_model("iron_flywheel", "flywheel/inventory")
     item_model("steel_flywheel", "flywheel/steel_inventory")

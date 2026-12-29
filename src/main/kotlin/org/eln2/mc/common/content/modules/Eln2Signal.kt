@@ -440,7 +440,7 @@ object Eln2Signal : ContentModule() {
                 Quantity(0.1, NEWTON_METER),
                 Quantity(0.2, NEWTON_METER)
             ),
-            Quantity(6000.0, NEWTON_METER),
+            Eln2Kinetic.STEEL_JOINT_MAX_TORQUE,
             Quantity(100.0, REVOLUTION_PER_SECOND),
             InstrumentRange(0.0, 50.0)
         )

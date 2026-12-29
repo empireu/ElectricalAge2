@@ -334,5 +334,32 @@ object MachineScenes {
         return@Scene null
     }
 
-    val ALL = PORTS + REMADE + REMADE_PROCESSING + FITTINGS + HANGING_CONDUITS + WALL_SHAFTS + WOODEN_SHAFTS
+    private val STEEL_SHAFTS = Scene(
+        "steel_shafts",
+        listOf(
+            Shot("line", Vec3(8.6, 3.2, 8.6), Vec3(4.4, 0.4, 4.6), 80),
+            Shot("comparison", Vec3(4.6, 2.6, 9.4), Vec3(4.6, 0.5, 4.6), 20)
+        )
+    ) {
+        floor(9, 9)
+
+        part(5, 7, Eln2Kinetic.STEEL_FLYWHEEL_PART)
+        part(5, 6, Eln2Kinetic.STEEL_GEARBOX_2.partInfo)
+        part(5, 5, Eln2Kinetic.STEEL_GEARBOX_4.partInfo, FacingDirection.SOUTH)
+        part(5, 4, Eln2Kinetic.STEEL_STRAIGHT_JOINT.partInfo)
+        part(5, 3, Eln2Kinetic.STEEL_HUB_JOINT.partInfo)
+        part(5, 2, Eln2Kinetic.STEEL_STRAIGHT_JOINT.partInfo)
+
+        part(3, 7, Eln2Kinetic.IRON_FLYWHEEL_PART)
+        part(3, 6, Eln2Kinetic.IRON_GEARBOX_2.partInfo)
+        part(3, 5, Eln2Kinetic.IRON_GEARBOX_4.partInfo, FacingDirection.SOUTH)
+        part(3, 4, JOINT)
+        part(3, 3, Eln2Kinetic.PRIMITIVE_STANDARD_IRON_HUB_JOINT.partInfo)
+        part(3, 2, JOINT)
+
+        return@Scene null
+    }
+
+    val ALL = PORTS + REMADE + REMADE_PROCESSING + FITTINGS + HANGING_CONDUITS + WALL_SHAFTS + WOODEN_SHAFTS +
+        STEEL_SHAFTS
 }

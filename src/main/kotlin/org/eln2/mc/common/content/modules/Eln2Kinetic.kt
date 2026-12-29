@@ -91,12 +91,9 @@ object Eln2Kinetic : ContentModule() {
             Quantity(0.1, NEWTON_METER)
         )
 
-        /**
-         * Apparently this is about right (with a large margin of error):
-         * */
-        var maxTorque = Quantity(6000.0, NEWTON_METER)
+        var maxTorque = IRON_JOINT_MAX_TORQUE
 
-        var breakdownVelocity = Quantity(100.0, REVOLUTION_PER_SECOND)
+        var breakdownVelocity = IRON_JOINT_BREAKDOWN_VELOCITY
 
         var cooling = ConnectionParameters.DEFAULT
 
@@ -236,6 +233,11 @@ object Eln2Kinetic : ContentModule() {
 
     val JOINT_SOUND = soundEventVariableRange("shaft")
 
+    val IRON_JOINT_MAX_TORQUE = Quantity(3000.0, NEWTON_METER)
+    val IRON_JOINT_BREAKDOWN_VELOCITY = Quantity(50.0, REVOLUTION_PER_SECOND)
+    val STEEL_JOINT_MAX_TORQUE = Quantity(10_000.0, NEWTON_METER)
+    val STEEL_JOINT_BREAKDOWN_VELOCITY = Quantity(100.0, REVOLUTION_PER_SECOND)
+
     /**
      * Standard straight shaft. Not dynamically instanced, for visual purposes.
      * */
@@ -335,6 +337,79 @@ object Eln2Kinetic : ContentModule() {
         FlwModels.IRON_GEARBOX_4_SHAFT_SLOW
     )
 
+    private fun JointBuilder.makeOfSteel(wear: NodeFrictionDescription) {
+        friction = wear
+        maxTorque = STEEL_JOINT_MAX_TORQUE
+        breakdownVelocity = STEEL_JOINT_BREAKDOWN_VELOCITY
+    }
+
+    private val BALL_BEARING_FRICTION = NodeFrictionDescription(
+        0.006,
+        Quantity(1e-5, NEWTON_METER),
+        Quantity(0.05, NEWTON_METER)
+    )
+
+    private val STEEL_GEAR_FRICTION = NodeFrictionDescription(
+        0.015,
+        Quantity(0.15, NEWTON_METER),
+        Quantity(0.3, NEWTON_METER)
+    )
+
+    val STEEL_STRAIGHT_JOINT = joint("steel_straight_joint", Vector3d(6.0, 10.0, 16.0)) {
+        withShaft(Base6Direction3d.Front, 1.0)
+        withShaft(Base6Direction3d.Back, 1.0)
+        makeOfSteel(BALL_BEARING_FRICTION)
+
+        alwaysInstanceShafts = true
+
+        finish {
+            JointPartModel.homogenous(
+                FlwModels.STEEL_STRAIGHT_JOINT_BODY,
+                FlwModels.STEEL_STRAIGHT_JOINT_SHAFT,
+                FlwModels.STEEL_STRAIGHT_JOINT_SHAFT_BODY
+            )
+        }
+    }
+
+    val STEEL_HUB_JOINT = joint("steel_hub_joint", Vector3d(16.0, 10.0, 16.0)) {
+        withShaft(Base6Direction3d.Front, 1.0)
+        withShaft(Base6Direction3d.Back, 1.0)
+        withShaft(Base6Direction3d.Left, -1.0)
+        withShaft(Base6Direction3d.Right, -1.0)
+        withShaft(Base6Direction3d.Up, 1.0)
+        makeOfSteel(BALL_BEARING_FRICTION)
+
+        finish {
+            JointPartModel.build(FlwModels.STEEL_HUB_JOINT_HUB) {
+                Base6Direction3dMask.HORIZONTALS.forEach {
+                    withModel(it, FlwModels.STEEL_HUB_JOINT_SHAFT, FlwModels.STEEL_HUB_JOINT_SHAFT_BODY)
+                }
+
+                withModel(Base6Direction3d.Up, FlwModels.STEEL_HUB_JOINT_SHAFT, null)
+            }
+        }
+    }
+
+    val STEEL_GEARBOX_2 = gearbox(
+        "steel_gearbox_2",
+        2.0,
+        FlwModels.STEEL_GEARBOX_2_BODY,
+        FlwModels.STEEL_GEARBOX_2_SHAFT_FAST,
+        FlwModels.STEEL_GEARBOX_2_SHAFT_SLOW
+    ) {
+        makeOfSteel(STEEL_GEAR_FRICTION)
+    }
+
+    val STEEL_GEARBOX_4 = gearbox(
+        "steel_gearbox_4",
+        4.0,
+        FlwModels.STEEL_GEARBOX_4_BODY,
+        FlwModels.STEEL_GEARBOX_4_SHAFT_FAST,
+        FlwModels.STEEL_GEARBOX_4_SHAFT_SLOW
+    ) {
+        makeOfSteel(STEEL_GEAR_FRICTION)
+    }
+
     private val HARDWOOD = Material(
         "Hardwood",
         Quantity(Double.POSITIVE_INFINITY),
@@ -428,7 +503,10 @@ object Eln2Kinetic : ContentModule() {
     val INLINE_SHAFT_MAP = directionPoleMapPlanar(Base6Direction3d.Back, Base6Direction3d.Front)
     val INLINE_SHAFT_MASK = Base6Direction3d.Front + Base6Direction3d.Back
 
-    private fun flywheelOptions(burstAngularVelocity: Quantity<AngularVelocity>): FlywheelOptions {
+    private fun flywheelOptions(
+        burstAngularVelocity: Quantity<AngularVelocity>,
+        maxTorque: Quantity<Torque>
+    ): FlywheelOptions {
         val mass = Quantity(1000.0, KILOGRAM)
 
         return FlywheelOptions(
@@ -439,15 +517,15 @@ object Eln2Kinetic : ContentModule() {
                 Quantity(0.5, NEWTON_METER),
                 Quantity(1.0, NEWTON_METER)
             ),
-            Quantity(6000.0, NEWTON_METER),
+            maxTorque,
             burstAngularVelocity,
             ThermalMassDefinition(ChemicalElement.Iron.asMaterial, mass = mass),
             ConnectionParameters.DEFAULT
         )
     }
 
-    val IRON_FLYWHEEL_OPTIONS = flywheelOptions(Quantity(50.0, REVOLUTION_PER_SECOND))
-    val STEEL_FLYWHEEL_OPTIONS = flywheelOptions(Quantity(95.0, REVOLUTION_PER_SECOND))
+    val IRON_FLYWHEEL_OPTIONS = flywheelOptions(IRON_JOINT_BREAKDOWN_VELOCITY, IRON_JOINT_MAX_TORQUE)
+    val STEEL_FLYWHEEL_OPTIONS = flywheelOptions(Quantity(95.0, REVOLUTION_PER_SECOND), STEEL_JOINT_MAX_TORQUE)
 
     private fun flywheelCell(id: String, options: FlywheelOptions) = cellMemoize(id) {
         CellFactory {
@@ -861,7 +939,7 @@ object Eln2Kinetic : ContentModule() {
         massFlowPerSide = 600.0,
         streamVelocity = Quantity(2.0, METER_PER_SECOND),
         fallVelocity = Quantity(3.5, METER_PER_SECOND),
-        maxWaterTorque = Quantity(5000.0, NEWTON_METER),
+        maxWaterTorque = Quantity(2700.0, NEWTON_METER),
         maxShaftTorque = Quantity(6000.0, NEWTON_METER),
         breakdownAngularVelocity = Quantity(2.0, REVOLUTION_PER_SECOND)
     )

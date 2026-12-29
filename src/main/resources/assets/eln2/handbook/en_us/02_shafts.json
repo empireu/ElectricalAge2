@@ -63,10 +63,14 @@
         "primitive_standard_iron_hub_joint",
         "iron_gearbox_2",
         "iron_gearbox_4",
+        "steel_straight_joint",
+        "steel_hub_joint",
+        "steel_gearbox_2",
+        "steel_gearbox_4",
         "friction_clutch",
         "shaft_brake"
       ],
-      "keywords": ["joint", "hub", "straight", "gearbox", "ratio", "clutch", "brake", "stop", "hold", "shaft", "wood", "wooden", "hardwood", "creosote"],
+      "keywords": ["joint", "hub", "straight", "gearbox", "ratio", "clutch", "brake", "stop", "hold", "shaft", "wood", "wooden", "hardwood", "creosote", "steel"],
       "blocks": [
         {
           "type": "paragraph",
@@ -78,18 +82,23 @@
         },
         {
           "type": "subheading",
-          "text": "Wood or iron"
+          "text": "Wood, iron or steel"
         },
         {
           "type": "paragraph",
-          "text": "**Wooden** joints and gearboxes need no lubricant, so you can build them right at the start. Their gears are made of hardwood, which is any planks except spruce. **Iron** ones need creosote, but they lose less power and carry much more."
+          "text": "**Wooden** joints and gearboxes need no lubricant, so you can build them right at the start. Their gears are made of hardwood, which is any planks except spruce. **Iron** ones need creosote, but they lose less power and carry more."
+        },
+        {
+          "type": "paragraph",
+          "text": "**Steel** ones run on ball bearings. A [steam turbine](steam_turbine) can break iron when its load slows it down, so give it steel shafts. You also need them where several engines or turbines drive one shaft."
         },
         {
           "type": "table",
           "title": "Limits",
           "rows": [
             ["Wood", "{wooden_joint.max_torque}", "Breaks at {wooden_joint.breakdown_speed}"],
-            ["Iron", "{iron_joint.max_torque}", "Breaks at {iron_joint.breakdown_speed}"]
+            ["Iron", "{iron_joint.max_torque}", "Breaks at {iron_joint.breakdown_speed}"],
+            ["Steel", "{steel_joint.max_torque}", "Breaks at {steel_joint.breakdown_speed}"]
           ]
         },
         {
@@ -211,7 +220,8 @@
             ["Mass", "{iron_flywheel.mass}"],
             ["Iron bursts at", "{iron_flywheel.burst_speed}", "Stores {iron_flywheel.burst_energy}"],
             ["Steel bursts at", "{steel_flywheel.burst_speed}", "Stores {steel_flywheel.burst_energy}"],
-            ["Highest torque", "{iron_flywheel.max_torque}"]
+            ["Highest torque of iron", "{iron_flywheel.max_torque}"],
+            ["Highest torque of steel", "{steel_flywheel.max_torque}"]
           ]
         },
         {

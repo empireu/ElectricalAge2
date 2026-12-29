@@ -163,6 +163,8 @@ object MachinePorts {
         small("circuit_breaker") { Eln2BasicComponents.CIRCUIT_BREAKER_PART },
         small("heat_valve") { Eln2Wires.HEAT_VALVE_PART },
         small("iron_gearbox_2") { Eln2Kinetic.IRON_GEARBOX_2.partInfo },
+        small("steel_gearbox_4") { Eln2Kinetic.STEEL_GEARBOX_4.partInfo },
+        small("steel_hub_joint") { Eln2Kinetic.STEEL_HUB_JOINT.partInfo },
         small("iron_flywheel") { Eln2Kinetic.IRON_FLYWHEEL_PART },
         small("tachometer") { Eln2Signal.TACHOMETER_PART },
         small("pyrometer") { Eln2Signal.PYROMETER_PART },

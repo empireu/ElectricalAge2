@@ -89,13 +89,16 @@ object HandbookValues {
         "iron_flywheel.max_torque" to { short(Eln2Kinetic.IRON_FLYWHEEL_OPTIONS.maxTorque) },
         "iron_flywheel.burst_speed" to { speed(Eln2Kinetic.IRON_FLYWHEEL_OPTIONS.burstAngularVelocity) },
         "iron_flywheel.burst_energy" to { burstEnergy(Eln2Kinetic.IRON_FLYWHEEL_OPTIONS) },
+        "steel_flywheel.max_torque" to { short(Eln2Kinetic.STEEL_FLYWHEEL_OPTIONS.maxTorque) },
         "steel_flywheel.burst_speed" to { speed(Eln2Kinetic.STEEL_FLYWHEEL_OPTIONS.burstAngularVelocity) },
         "steel_flywheel.burst_energy" to { burstEnergy(Eln2Kinetic.STEEL_FLYWHEEL_OPTIONS) },
 
         "wooden_joint.max_torque" to { short(Eln2Kinetic.WOODEN_JOINT_MAX_TORQUE) },
         "wooden_joint.breakdown_speed" to { speed(Eln2Kinetic.WOODEN_JOINT_BREAKDOWN_VELOCITY) },
-        "iron_joint.max_torque" to { short(Eln2Kinetic.JointBuilder().maxTorque) },
-        "iron_joint.breakdown_speed" to { speed(Eln2Kinetic.JointBuilder().breakdownVelocity) },
+        "iron_joint.max_torque" to { short(Eln2Kinetic.IRON_JOINT_MAX_TORQUE) },
+        "iron_joint.breakdown_speed" to { speed(Eln2Kinetic.IRON_JOINT_BREAKDOWN_VELOCITY) },
+        "steel_joint.max_torque" to { short(Eln2Kinetic.STEEL_JOINT_MAX_TORQUE) },
+        "steel_joint.breakdown_speed" to { speed(Eln2Kinetic.STEEL_JOINT_BREAKDOWN_VELOCITY) },
 
         "shaft_brake.sliding_torque" to { short(Eln2Kinetic.SHAFT_BRAKE_OPTIONS.slidingTorque) },
         "shaft_brake.holding_torque" to { short(Eln2Kinetic.SHAFT_BRAKE_OPTIONS.holdingTorque) },

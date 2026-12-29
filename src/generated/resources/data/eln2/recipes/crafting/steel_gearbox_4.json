@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "eln2:steel_gear"
+    },
+    "P": {
+      "tag": "forge:plates/steel"
+    },
+    "S": {
+      "item": "eln2:steel_shaft"
+    },
+    "X": {
+      "item": "eln2:steel_gearbox_2"
+    }
+  },
+  "pattern": [
+    "G G",
+    "SXG",
+    "P P"
+  ],
+  "result": {
+    "item": "eln2:steel_gearbox_4"
+  },
+  "show_notification": true
+}

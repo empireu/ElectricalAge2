@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "eln2:ball_bearing"
+    },
+    "G": {
+      "item": "eln2:steel_gear"
+    },
+    "M": {
+      "item": "eln2:machine_frame"
+    },
+    "P": {
+      "tag": "forge:plates/steel"
+    },
+    "S": {
+      "item": "eln2:steel_shaft"
+    }
+  },
+  "pattern": [
+    "PPP",
+    "SGG",
+    "BMB"
+  ],
+  "result": {
+    "item": "eln2:steel_gearbox_2"
+  },
+  "show_notification": true
+}

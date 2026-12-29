@@ -6,16 +6,29 @@ python agent-tools/modelstudio/joints.py
 """
 
 import materials as m
-from studio import Model, Texture
+from studio import Model, Texture, item_model
 
 CENTER = (8, 8, 8)
-CAST_COLOR = (84, 88, 92)
-CAST = m.metal(CAST_COLOR, grime=0.22)
-CAST_RIM = m.metal(CAST_COLOR, grime=0.22, edges=False, settle=0.0)
-BASE = m.metal(m.DARK_IRON, grime=0.22)
 SHAFT = m.brushed(m.STEEL, "z")
-BRONZE = m.metal(m.BRASS, grime=0.12, edges=False, settle=0.0)
 BOLT = m.metal(m.PALE, edges=False, settle=0.0)
+
+
+class Look:
+    """The colors of a set of joints: their castings, their base plate and the bush around the shaft."""
+
+    def __init__(self, cast, base, bush):
+        self.cast_color = cast
+        self.bush_color = bush
+        self.cast = m.metal(cast, grime=0.22)
+        self.cast_rim = m.metal(cast, grime=0.22, edges=False, settle=0.0)
+        self.base = m.metal(base, grime=0.22)
+        self.bush = m.metal(bush, grime=0.12, edges=False, settle=0.0)
+
+
+LOOKS = {
+    "iron": Look((84, 88, 92), m.DARK_IRON, m.BRASS),
+    "steel": Look((104, 122, 152), (62, 70, 84), (206, 212, 220)),
+}
 
 
 def shaft(texture, name, end):
@@ -35,38 +48,38 @@ def shaft(texture, name, end):
     return model
 
 
-def bearing(texture):
+def bearing(texture, look):
     """A pillow block on the base plate."""
     model = Model(texture)
-    model.box("bearing_base", (5, 0, 0), (11, 1, 5), BASE)
-    model.box("bearing_foot", (5.3, 1, 1.3), (10.7, 2, 4.1), CAST)
-    model.box("bearing_column", (6.3, 2, 1.6), (9.7, 6.6, 3.8), CAST)
+    model.box("bearing_base", (5, 0, 0), (11, 1, 5), look.base)
+    model.box("bearing_foot", (5.3, 1, 1.3), (10.7, 2, 4.1), look.cast)
+    model.box("bearing_column", (6.3, 2, 1.6), (9.7, 6.6, 3.8), look.cast)
 
     for name, x in (("right", 5.5), ("left", 9.7)):
         model.box(f"bearing_bolt_{name}", (x, 2, 2.3), (x + 0.8, 2.6, 3.1), BOLT, share="bearing_bolt")
         rib = (5.6, 6.3) if name == "right" else (9.7, 10.4)
-        model.box(f"bearing_rib_{name}", (rib[0], 2, 2.45), (rib[1], 4.6, 2.95), CAST, share="bearing_rib")
+        model.box(f"bearing_rib_{name}", (rib[0], 2, 2.45), (rib[1], 4.6, 2.95), look.cast, share="bearing_rib")
 
-    housing = m.radial(CENTER, "z", [(1.2, 0.5), (1.5, 1.1), (2.1, 0.92)], CAST_COLOR, rim=CAST_RIM)
+    housing = m.radial(CENTER, "z", [(1.2, 0.5), (1.5, 1.1), (2.1, 0.92)], look.cast_color, rim=look.cast_rim)
     model.drum("bearing_housing", CENTER, 1.9, 1.4, 4.0, housing, sides=16)
-    model.drum("bearing_bush", CENTER, 1.15, 1.2, 4.2, m.radial(CENTER, "z", [(1.2, 1.0)], m.BRASS, rim=BRONZE), sides=8)
-    model.box("bearing_oiler", (7.65, 9.8, 2.35), (8.35, 10.4, 3.05), BRONZE)
+    model.drum("bearing_bush", CENTER, 1.15, 1.2, 4.2, m.radial(CENTER, "z", [(1.2, 1.0)], look.bush_color, rim=look.bush), sides=8)
+    model.box("bearing_oiler", (7.65, 9.8, 2.35), (8.35, 10.4, 3.05), look.bush)
     return model
 
 
-def straight_base(texture):
+def straight_base(texture, look):
     model = Model(texture)
-    model.box("base_plate", (5, 0, 5), (11, 1, 11), BASE)
-    model.box("base_rib", (7.4, 1, 4.1), (8.6, 2.2, 11.9), CAST)
+    model.box("base_plate", (5, 0, 5), (11, 1, 11), look.base)
+    model.box("base_rib", (7.4, 1, 4.1), (8.6, 2.2, 11.9), look.cast)
     return model
 
 
-def hub(texture):
+def hub(texture, look):
     model = Model(texture)
-    model.box("hub_plate", (5, 0, 5), (11, 1, 11), BASE)
-    foot = m.radial(CENTER, "y", [(2.8, 1.0)], CAST_COLOR, rim=CAST_RIM)
+    model.box("hub_plate", (5, 0, 5), (11, 1, 11), look.base)
+    foot = m.radial(CENTER, "y", [(2.8, 1.0)], look.cast_color, rim=look.cast_rim)
     model.drum("hub_foot", CENTER, 2.4, 1, 1.8, foot, axis="y", sides=8)
-    model.drum("hub_column", CENTER, 1.5, 1.8, 6.0, m.radial(CENTER, "y", [(1.6, 1.0)], CAST_COLOR, rim=CAST_RIM), axis="y", sides=8)
+    model.drum("hub_column", CENTER, 1.5, 1.8, 6.0, m.radial(CENTER, "y", [(1.6, 1.0)], look.cast_color, rim=look.cast_rim), axis="y", sides=8)
 
     wide, narrow = 2.2, 1.7
 
@@ -74,14 +87,14 @@ def hub(texture):
         inset = narrow - 0.03 * axis
         low, high = [8 - inset] * 3, [8 + inset] * 3
         low[axis], high[axis] = 8 - wide, 8 + wide
-        model.box(f"hub_side_{'xyz'[axis]}", low, high, CAST)
+        model.box(f"hub_side_{'xyz'[axis]}", low, high, look.cast)
 
-    model.box("hub_housing", (8 - wide + 0.25,) * 3, (8 + wide - 0.25,) * 3, CAST)
+    model.box("hub_housing", (8 - wide + 0.25,) * 3, (8 + wide - 0.25,) * 3, look.cast)
 
     for name, axis, start in (
         ("north", "z", 5.4), ("south", "z", 10.2), ("west", "x", 5.4), ("east", "x", 10.2), ("top", "y", 10.2)
     ):
-        ring = m.radial(CENTER, axis, [(0.7, 0.3), (1.2, 1.0)], m.BRASS, rim=BRONZE)
+        ring = m.radial(CENTER, axis, [(0.7, 0.3), (1.2, 1.0)], look.bush_color, rim=look.bush)
         model.drum(f"hub_ring_{name}", CENTER, 1.1, start, start + 0.4, ring, axis=axis, sides=8)
 
     for name, x, z in (("a", 5.3, 5.3), ("b", 10.1, 5.3), ("c", 5.3, 10.1), ("d", 10.1, 10.1)):
@@ -124,16 +137,17 @@ def turn_face(face, quarters):
     return circle[(circle.index(face) + quarters) % 4] if face in circle else face
 
 
-def main():
-    texture = Texture("block/joint/standard_iron/joints", size=128, density=2)
+def build(metal, look):
+    texture = Texture(f"block/joint/standard_{metal}/joints", size=128, density=2)
+    hub_folder, straight_folder = f"standard_{metal}_hub_joint", f"standard_{metal}_straight_joint"
 
     parts = {
-        "standard_iron_hub_joint/hub": hub(texture),
-        "standard_iron_hub_joint/shaft": shaft(texture, "short", 7),
-        "standard_iron_hub_joint/shaft_body": bearing(texture),
-        "standard_iron_straight_joint/body": straight_base(texture),
-        "standard_iron_straight_joint/shaft": shaft(texture, "long", 8),
-        "standard_iron_straight_joint/shaft_body": bearing(texture),
+        f"{hub_folder}/hub": hub(texture, look),
+        f"{hub_folder}/shaft": shaft(texture, "short", 7),
+        f"{hub_folder}/shaft_body": bearing(texture, look),
+        f"{straight_folder}/body": straight_base(texture, look),
+        f"{straight_folder}/shaft": shaft(texture, "long", 8),
+        f"{straight_folder}/shaft_body": bearing(texture, look),
     }
 
     texture.reserve(*parts.values())
@@ -141,8 +155,7 @@ def main():
     for name, model in parts.items():
         print(model.save(f"joint/{name}"))
 
-    for name, middle, quarters in (("hub", "hub", range(4)), ("straight", "body", (0, 2))):
-        folder = f"standard_iron_{name}_joint"
+    for folder, middle, quarters in ((hub_folder, "hub", range(4)), (straight_folder, "body", (0, 2))):
         inventory = Model(texture)
         inventory.extend(parts[f"{folder}/{middle}"])
 
@@ -153,6 +166,14 @@ def main():
         print(inventory.save(f"joint/{folder}/inventory"))
 
     print(texture.save())
+
+
+def main():
+    for metal, look in LOOKS.items():
+        build(metal, look)
+
+    item_model("steel_hub_joint", "joint/standard_steel_hub_joint/inventory")
+    item_model("steel_straight_joint", "joint/standard_steel_straight_joint/inventory")
 
 
 if __name__ == "__main__":

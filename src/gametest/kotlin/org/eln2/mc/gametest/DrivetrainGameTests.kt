@@ -15,6 +15,7 @@ import org.eln2.mc.MODID
 import org.eln2.mc.common.blocks.foundation.CellBlockEntity
 import org.eln2.mc.common.cells.foundation.CellGraph
 import org.eln2.mc.common.cells.foundation.CellGraphManager
+import org.eln2.mc.common.cells.foundation.addPre
 import org.eln2.mc.common.content.ClutchCell
 import org.eln2.mc.common.content.DcMotorCell
 import org.eln2.mc.common.content.FlywheelCell
@@ -24,6 +25,7 @@ import org.eln2.mc.common.content.SignalReferenceCell
 import org.eln2.mc.common.content.modules.Eln2Kinetic
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.modules.Eln2Signal
+import org.eln2.mc.common.content.modules.Eln2SteamTurbine
 import org.eln2.mc.common.content.processing.KineticProcessingCell
 import org.eln2.mc.common.parts.PartRegistry
 import org.eln2.mc.common.parts.foundation.Part
@@ -244,6 +246,96 @@ object DrivetrainGameTests {
                 }
             }
             .thenSucceed()
+    }
+
+    private fun GameTestHelper.twistJoint(x: Int, joint: PartRegistry.PartRegistryItem, torque: Double) {
+        val first = placePart(x, 8, Eln2Kinetic.STEEL_FLYWHEEL_PART)
+        val middle = placePart(x, 7, joint)
+        val second = placePart(x, 6, Eln2Kinetic.STEEL_FLYWHEEL_PART)
+
+        checkConnected(first, middle)
+        checkConnected(middle, second)
+
+        val nodes = listOf(first.flywheelNode(), second.flywheelNode())
+
+        middle.graph().runSuspended {
+            middle.graph().simulationThreadSubscribers.addPre { _, _ ->
+                nodes[0].externalTorque += torque
+                nodes[1].externalTorque -= torque
+            }
+        }
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    @JvmStatic
+    fun steelShaftHoldsTheTorqueThatBreaksAnIronOne(helper: GameTestHelper) {
+        val torque = !Eln2SteamTurbine.STEAM_TURBINE_MODEL.maxTorque
+
+        helper.twistJoint(4, STRAIGHT_JOINT, torque)
+        helper.twistJoint(10, Eln2Kinetic.STEEL_STRAIGHT_JOINT.partInfo, torque)
+
+        helper.startSequence()
+            .thenExecuteAfter(100) {
+                checkThat(helper.partOrNullAt(arenaPosition(4, 7)) == null) {
+                    "The iron shaft holds $torque N m"
+                }
+
+                checkThat(helper.partOrNullAt(arenaPosition(10, 7)) != null) {
+                    "The steel shaft broke at $torque N m"
+                }
+
+                val stress = helper.partAt(10, 7).let {
+                    it.read { it.cellAs<MultiJointCell>().kinetic.maxTorqueForStress }
+                }
+
+                checkClose(torque, stress, torque * 0.05, "Torque in the steel shaft")
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    @JvmStatic
+    fun steelShaftTurnsFasterThanAnIronOne(helper: GameTestHelper) {
+        fun spin(x: Int, joint: PartRegistry.PartRegistryItem) {
+            val flywheel = helper.placePart(x, 7, Eln2Kinetic.STEEL_FLYWHEEL_PART)
+            val shaft = helper.placePart(x, 6, joint)
+
+            checkConnected(flywheel, shaft)
+
+            flywheel.read {
+                val speed = 70.0 * 2.0 * Math.PI
+
+                flywheel.flywheelNode().angularVelocity = speed
+                shaft.cellAs<MultiJointCell>().kinetic.nodes.forEach { it?.angularVelocity = speed }
+            }
+        }
+
+        spin(4, STRAIGHT_JOINT)
+        spin(10, Eln2Kinetic.STEEL_STRAIGHT_JOINT.partInfo)
+
+        helper.startSequence()
+            .thenExecuteAfter(80) {
+                checkThat(helper.partOrNullAt(arenaPosition(4, 6)) == null) {
+                    "The iron shaft turns at 70 revolutions per second"
+                }
+
+                checkThat(helper.partOrNullAt(arenaPosition(10, 6)) != null) {
+                    "The steel shaft broke at 70 revolutions per second"
+                }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    @JvmStatic
+    fun steelGearboxDoublesTheSpeed(helper: GameTestHelper) {
+        checkGearbox(helper, Eln2Kinetic.STEEL_GEARBOX_2.partInfo, 2.0)
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    @JvmStatic
+    fun steelGearboxQuadruplesTheSpeed(helper: GameTestHelper) {
+        checkGearbox(helper, Eln2Kinetic.STEEL_GEARBOX_4.partInfo, 4.0)
     }
 
     @GameTest(template = ARENA)
