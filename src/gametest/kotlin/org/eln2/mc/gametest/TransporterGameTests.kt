@@ -14,6 +14,7 @@ import net.minecraft.world.entity.item.ItemEntity
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.context.UseOnContext
+import net.minecraft.world.level.ChunkPos
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.AABB
@@ -44,6 +45,7 @@ import java.util.function.Consumer
 object TransporterGameTests {
     private const val FACING_NORTH = 180.0f
     private const val FACING_EAST = -90.0f
+    private const val ENTITY_TICKING_RADIUS = 2
 
     private val OPTIONS get() = Eln2PowerDevices.TRANSPORTER_OPTIONS
     private val ORIGIN = arenaPosition(4, 10)
@@ -476,6 +478,10 @@ object TransporterGameTests {
 
                 origin.activate()
                 checkOutcome(origin, TransporterOutcome.Started)
+
+                ChunkPos.rangeClosed(ChunkPos(position), ENTITY_TICKING_RADIUS).forEach {
+                    nether.getChunk(it.x, it.z)
+                }
             }
             .thenWaitUntil {
                 checkOutcome(origin, TransporterOutcome.Completed)
