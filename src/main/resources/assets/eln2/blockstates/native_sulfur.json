@@ -1,19 +1,416 @@
 {
     "variants": {
-        "": [
+        "tone=pale": [
             {
-                "model": "eln2:block/sulfur_spring/native_sulfur"
+                "model": "eln2:block/sulfur_spring/native_sulfur_pale_0"
             },
             {
-                "model": "eln2:block/sulfur_spring/native_sulfur",
+                "model": "eln2:block/sulfur_spring/native_sulfur_pale_0",
                 "y": 90
             },
             {
-                "model": "eln2:block/sulfur_spring/native_sulfur",
+                "model": "eln2:block/sulfur_spring/native_sulfur_pale_0",
                 "y": 180
             },
             {
-                "model": "eln2:block/sulfur_spring/native_sulfur",
+                "model": "eln2:block/sulfur_spring/native_sulfur_pale_0",
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_pale_0",
+                "x": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_pale_0",
+                "x": 90,
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_pale_0",
+                "x": 90,
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_pale_0",
+                "x": 90,
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_pale_1"
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_pale_1",
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_pale_1",
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_pale_1",
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_pale_1",
+                "x": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_pale_1",
+                "x": 90,
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_pale_1",
+                "x": 90,
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_pale_1",
+                "x": 90,
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_pale_2"
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_pale_2",
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_pale_2",
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_pale_2",
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_pale_2",
+                "x": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_pale_2",
+                "x": 90,
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_pale_2",
+                "x": 90,
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_pale_2",
+                "x": 90,
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_pale_3"
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_pale_3",
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_pale_3",
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_pale_3",
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_pale_3",
+                "x": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_pale_3",
+                "x": 90,
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_pale_3",
+                "x": 90,
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_pale_3",
+                "x": 90,
+                "y": 270
+            }
+        ],
+        "tone=lemon": [
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_lemon_0"
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_lemon_0",
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_lemon_0",
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_lemon_0",
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_lemon_0",
+                "x": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_lemon_0",
+                "x": 90,
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_lemon_0",
+                "x": 90,
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_lemon_0",
+                "x": 90,
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_lemon_1"
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_lemon_1",
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_lemon_1",
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_lemon_1",
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_lemon_1",
+                "x": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_lemon_1",
+                "x": 90,
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_lemon_1",
+                "x": 90,
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_lemon_1",
+                "x": 90,
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_lemon_2"
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_lemon_2",
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_lemon_2",
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_lemon_2",
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_lemon_2",
+                "x": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_lemon_2",
+                "x": 90,
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_lemon_2",
+                "x": 90,
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_lemon_2",
+                "x": 90,
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_lemon_3"
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_lemon_3",
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_lemon_3",
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_lemon_3",
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_lemon_3",
+                "x": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_lemon_3",
+                "x": 90,
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_lemon_3",
+                "x": 90,
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_lemon_3",
+                "x": 90,
+                "y": 270
+            }
+        ],
+        "tone=golden": [
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_golden_0"
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_golden_0",
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_golden_0",
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_golden_0",
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_golden_0",
+                "x": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_golden_0",
+                "x": 90,
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_golden_0",
+                "x": 90,
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_golden_0",
+                "x": 90,
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_golden_1"
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_golden_1",
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_golden_1",
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_golden_1",
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_golden_1",
+                "x": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_golden_1",
+                "x": 90,
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_golden_1",
+                "x": 90,
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_golden_1",
+                "x": 90,
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_golden_2"
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_golden_2",
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_golden_2",
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_golden_2",
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_golden_2",
+                "x": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_golden_2",
+                "x": 90,
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_golden_2",
+                "x": 90,
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_golden_2",
+                "x": 90,
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_golden_3"
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_golden_3",
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_golden_3",
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_golden_3",
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_golden_3",
+                "x": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_golden_3",
+                "x": 90,
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_golden_3",
+                "x": 90,
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/native_sulfur_golden_3",
+                "x": 90,
                 "y": 270
             }
         ]

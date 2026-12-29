@@ -1,0 +1,6 @@
+{
+    "parent": "minecraft:item/generated",
+    "textures": {
+        "layer0": "eln2:block/sulfur_spring/sulfur_crystals_0"
+    }
+}

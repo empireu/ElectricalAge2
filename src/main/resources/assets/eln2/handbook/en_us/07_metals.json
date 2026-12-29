@@ -29,6 +29,7 @@
         "sulfurous_rock",
         "fumarole",
         "gypsum_crystals",
+        "sulfur_crystals",
         "gypsum",
         "acidic_water_bucket"
       ],
@@ -72,7 +73,8 @@
         {
           "type": "bullets",
           "items": [
-            "The walls are **native sulfur**. Each block gives several pieces of raw sulfur.",
+            "The yellow and white ground is **native sulfur**. Each block gives several pieces of raw sulfur, and the small yellow crystals give some too.",
+            "The orange, brown and grey rock holds no sulfur. It surrounds the veins, so dig where the rock turns orange.",
             "The white crystals are **gypsum**, which makes white dye.",
             "The lake is **acidic water**. [Electrolysis](electrolysis) turns it into dilute sulfuric acid, so you need no saltpeter and no [Lead Chamber](lead_chamber)."
           ]

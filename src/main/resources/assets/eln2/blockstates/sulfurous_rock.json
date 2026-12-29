@@ -1,19 +1,554 @@
 {
     "variants": {
-        "": [
+        "tone=ochre": [
             {
-                "model": "eln2:block/sulfur_spring/sulfurous_rock"
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_ochre_0"
             },
             {
-                "model": "eln2:block/sulfur_spring/sulfurous_rock",
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_ochre_0",
                 "y": 90
             },
             {
-                "model": "eln2:block/sulfur_spring/sulfurous_rock",
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_ochre_0",
                 "y": 180
             },
             {
-                "model": "eln2:block/sulfur_spring/sulfurous_rock",
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_ochre_0",
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_ochre_0",
+                "x": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_ochre_0",
+                "x": 90,
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_ochre_0",
+                "x": 90,
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_ochre_0",
+                "x": 90,
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_ochre_1"
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_ochre_1",
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_ochre_1",
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_ochre_1",
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_ochre_1",
+                "x": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_ochre_1",
+                "x": 90,
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_ochre_1",
+                "x": 90,
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_ochre_1",
+                "x": 90,
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_ochre_2"
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_ochre_2",
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_ochre_2",
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_ochre_2",
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_ochre_2",
+                "x": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_ochre_2",
+                "x": 90,
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_ochre_2",
+                "x": 90,
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_ochre_2",
+                "x": 90,
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_ochre_3"
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_ochre_3",
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_ochre_3",
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_ochre_3",
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_ochre_3",
+                "x": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_ochre_3",
+                "x": 90,
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_ochre_3",
+                "x": 90,
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_ochre_3",
+                "x": 90,
+                "y": 270
+            }
+        ],
+        "tone=orange": [
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_orange_0"
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_orange_0",
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_orange_0",
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_orange_0",
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_orange_0",
+                "x": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_orange_0",
+                "x": 90,
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_orange_0",
+                "x": 90,
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_orange_0",
+                "x": 90,
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_orange_1"
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_orange_1",
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_orange_1",
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_orange_1",
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_orange_1",
+                "x": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_orange_1",
+                "x": 90,
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_orange_1",
+                "x": 90,
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_orange_1",
+                "x": 90,
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_orange_2"
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_orange_2",
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_orange_2",
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_orange_2",
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_orange_2",
+                "x": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_orange_2",
+                "x": 90,
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_orange_2",
+                "x": 90,
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_orange_2",
+                "x": 90,
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_orange_3"
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_orange_3",
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_orange_3",
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_orange_3",
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_orange_3",
+                "x": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_orange_3",
+                "x": 90,
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_orange_3",
+                "x": 90,
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_orange_3",
+                "x": 90,
+                "y": 270
+            }
+        ],
+        "tone=rust": [
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_rust_0"
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_rust_0",
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_rust_0",
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_rust_0",
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_rust_0",
+                "x": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_rust_0",
+                "x": 90,
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_rust_0",
+                "x": 90,
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_rust_0",
+                "x": 90,
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_rust_1"
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_rust_1",
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_rust_1",
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_rust_1",
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_rust_1",
+                "x": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_rust_1",
+                "x": 90,
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_rust_1",
+                "x": 90,
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_rust_1",
+                "x": 90,
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_rust_2"
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_rust_2",
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_rust_2",
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_rust_2",
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_rust_2",
+                "x": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_rust_2",
+                "x": 90,
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_rust_2",
+                "x": 90,
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_rust_2",
+                "x": 90,
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_rust_3"
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_rust_3",
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_rust_3",
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_rust_3",
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_rust_3",
+                "x": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_rust_3",
+                "x": 90,
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_rust_3",
+                "x": 90,
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_rust_3",
+                "x": 90,
+                "y": 270
+            }
+        ],
+        "tone=grey": [
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_grey_0"
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_grey_0",
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_grey_0",
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_grey_0",
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_grey_0",
+                "x": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_grey_0",
+                "x": 90,
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_grey_0",
+                "x": 90,
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_grey_0",
+                "x": 90,
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_grey_1"
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_grey_1",
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_grey_1",
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_grey_1",
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_grey_1",
+                "x": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_grey_1",
+                "x": 90,
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_grey_1",
+                "x": 90,
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_grey_1",
+                "x": 90,
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_grey_2"
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_grey_2",
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_grey_2",
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_grey_2",
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_grey_2",
+                "x": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_grey_2",
+                "x": 90,
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_grey_2",
+                "x": 90,
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_grey_2",
+                "x": 90,
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_grey_3"
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_grey_3",
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_grey_3",
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_grey_3",
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_grey_3",
+                "x": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_grey_3",
+                "x": 90,
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_grey_3",
+                "x": 90,
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfurous_rock_grey_3",
+                "x": 90,
                 "y": 270
             }
         ]

@@ -46,6 +46,7 @@
     "eln2:native_sulfur",
     "eln2:sulfurous_rock",
     "eln2:fumarole",
-    "eln2:gypsum_crystals"
+    "eln2:gypsum_crystals",
+    "eln2:sulfur_crystals"
   ]
 }

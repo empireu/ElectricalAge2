@@ -1,7 +1,36 @@
 {
     "variants": {
-        "": {
-            "model": "eln2:block/sulfur_spring/fumarole"
-        }
+        "": [
+            {
+                "model": "eln2:block/sulfur_spring/fumarole_0"
+            },
+            {
+                "model": "eln2:block/sulfur_spring/fumarole_0",
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/fumarole_0",
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/fumarole_0",
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/fumarole_1"
+            },
+            {
+                "model": "eln2:block/sulfur_spring/fumarole_1",
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/fumarole_1",
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/fumarole_1",
+                "y": 270
+            }
+        ]
     }
 }

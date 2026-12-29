@@ -5,12 +5,14 @@ import net.minecraft.core.Direction
 import net.minecraft.util.RandomSource
 import org.eln2.mc.common.content.SulfurCave
 import org.eln2.mc.common.content.SulfurLake
+import org.eln2.mc.common.content.SulfurMound
 import org.eln2.mc.common.content.SulfurSpringCell
 import org.eln2.mc.common.content.SulfurSpringFeature
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 class SulfurSpringTests {
     private class Spring(val seed: Int, val lake: SulfurLake, val cave: SulfurCave) {
@@ -122,6 +124,28 @@ class SulfurSpringTests {
         spring.cells(SulfurSpringCell.Air).filter { it.y in -SulfurLake.MAX_DEPTH..0 }.forEach { position ->
             assertTrue(spring.lake.distanceFromShore(position.x, position.z) > 1.0) {
                 "The tunnel of spring ${spring.seed} is open to the lake at $position"
+            }
+        }
+    }
+
+    @Test
+    fun moundsAreHighestInTheMiddleAndEndWithinTheirReach() {
+        repeat(SPRINGS) { seed ->
+            val random = RandomSource.create(seed.toLong())
+            val height = 1.0 + 6.0 * random.nextDouble()
+            val mound = SulfurMound(random, 1.0 + 3.0 * random.nextDouble(), height)
+            val edge = mound.reach + 1
+
+            assertTrue(mound.height(0, 0) == height.roundToInt()) { "Mound $seed is ${mound.height(0, 0)} high" }
+
+            for (offset in -edge..edge) {
+                listOf(offset to edge, offset to -edge, edge to offset, -edge to offset).forEach { (x, z) ->
+                    assertTrue(mound.height(x, z) == 0) { "Mound $seed reaches $x, $z" }
+                }
+            }
+
+            mound.forEachColumn { x, z, column ->
+                assertTrue(column in 1..height.roundToInt()) { "Mound $seed is $column high at $x, $z" }
             }
         }
     }

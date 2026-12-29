@@ -8,6 +8,7 @@ import net.minecraft.core.Direction
 import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.tags.BlockTags
 import net.minecraft.util.RandomSource
+import net.minecraft.util.StringRepresentable
 import net.minecraft.util.valueproviders.IntProvider
 import net.minecraft.world.level.ChunkPos
 import net.minecraft.world.level.Level
@@ -20,6 +21,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.StateDefinition
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
+import net.minecraft.world.level.block.state.properties.EnumProperty
 import net.minecraft.world.level.levelgen.Heightmap
 import net.minecraft.world.level.levelgen.feature.Feature
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext
@@ -38,24 +40,81 @@ import kotlin.math.hypot
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 //#region Blocks
 
+enum class SulfurTone(private val id: String, val color: MapColor) : StringRepresentable {
+    Pale("pale", MapColor.SAND),
+    Lemon("lemon", MapColor.COLOR_YELLOW),
+    Golden("golden", MapColor.GOLD);
+
+    override fun getSerializedName() = id
+}
+
 class NativeSulfurBlock : Block(
     BlockBehaviour.Properties.copy(Blocks.STONE)
-        .mapColor(MapColor.COLOR_YELLOW)
+        .mapColor { it.getValue(TONE).color }
         .strength(1.0f, 3.0f)
         .sound(SoundType.CALCITE)
         .requiresCorrectToolForDrops()
-)
+) {
+    init {
+        registerDefaultState(getStateDefinition().any().setValue(TONE, SulfurTone.Lemon))
+    }
+
+    override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {
+        super.createBlockStateDefinition(builder)
+        builder.add(TONE)
+    }
+
+    companion object {
+        val TONE: EnumProperty<SulfurTone> = EnumProperty.create("tone", SulfurTone::class.java)
+    }
+}
+
+enum class SulfurousRockTone(private val id: String, val color: MapColor) : StringRepresentable {
+    Ochre("ochre", MapColor.TERRACOTTA_YELLOW),
+    Orange("orange", MapColor.COLOR_ORANGE),
+    Rust("rust", MapColor.TERRACOTTA_ORANGE),
+    Grey("grey", MapColor.TERRACOTTA_LIGHT_GRAY);
+
+    override fun getSerializedName() = id
+}
 
 class SulfurousRockBlock : Block(
     BlockBehaviour.Properties.copy(Blocks.STONE)
-        .mapColor(MapColor.TERRACOTTA_YELLOW)
+        .mapColor { it.getValue(TONE).color }
         .strength(1.5f, 6.0f)
         .sound(SoundType.TUFF)
         .requiresCorrectToolForDrops()
-)
+) {
+    init {
+        registerDefaultState(getStateDefinition().any().setValue(TONE, SulfurousRockTone.Ochre))
+    }
+
+    override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {
+        super.createBlockStateDefinition(builder)
+        builder.add(TONE)
+    }
+
+    companion object {
+        val TONE: EnumProperty<SulfurousRockTone> = EnumProperty.create("tone", SulfurousRockTone::class.java)
+    }
+}
+
+class SulfurCrystalsBlock : AmethystClusterBlock(
+    HEIGHT, INSET,
+    BlockBehaviour.Properties.copy(Blocks.AMETHYST_CLUSTER)
+        .mapColor(MapColor.COLOR_YELLOW)
+        .lightLevel { LIGHT_LEVEL }
+) {
+    companion object {
+        private const val HEIGHT = 11
+        private const val INSET = 3
+        private const val LIGHT_LEVEL = 2
+    }
+}
 
 class GypsumCrystalsBlock : AmethystClusterBlock(
     HEIGHT, INSET,
@@ -155,7 +214,7 @@ class FumaroleBlock : Block(
 class SulfurLake(random: RandomSource, val radius: Int) {
     private val phases = DoubleArray(SHORE_WAVES.size) { random.nextDouble() * 2.0 * PI }
 
-    private fun shoreRadius(angle: Double): Double {
+    fun shoreRadius(angle: Double): Double {
         var factor = 1.0
 
         SHORE_WAVES.forEachIndexed { index, (count, amplitude) ->
@@ -197,6 +256,48 @@ class SulfurLake(random: RandomSource, val radius: Int) {
     }
 }
 
+class SulfurMound(random: RandomSource, val radius: Double, private val height: Double) {
+    private val phases = DoubleArray(WAVES.size) { random.nextDouble() * 2.0 * PI }
+
+    val reach = ceil(radius * MAX_FACTOR).toInt()
+
+    fun height(x: Int, z: Int): Int {
+        val angle = atan2(z.toDouble(), x.toDouble())
+        var factor = 1.0
+
+        WAVES.forEachIndexed { index, (count, amplitude) ->
+            factor += amplitude * sin(count * angle + phases[index])
+        }
+
+        val fraction = hypot(x.toDouble(), z.toDouble()) / (radius * factor)
+
+        if (fraction >= 1.0) {
+            return 0
+        }
+
+        return (height * (1.0 - fraction.pow(STEEPNESS))).roundToInt()
+    }
+
+    inline fun forEachColumn(action: (Int, Int, Int) -> Unit) {
+        for (x in -reach..reach) {
+            for (z in -reach..reach) {
+                val height = height(x, z)
+
+                if (height > 0) {
+                    action(x, z, height)
+                }
+            }
+        }
+    }
+
+    companion object {
+        const val MAX_FACTOR = 1.3
+
+        private const val STEEPNESS = 2.4
+        private val WAVES = listOf(2 to 0.18, 3 to 0.12)
+    }
+}
+
 enum class SulfurSpringCell {
     Air,
     Acid,
@@ -219,7 +320,7 @@ enum class SulfurSpringCell {
 class SulfurCave(
     random: RandomSource,
     private val lake: SulfurLake,
-    private val radius: Int,
+    val radius: Int,
     depth: Int,
     private val entranceAngle: Double,
     private val entranceHeight: Int
@@ -596,19 +697,29 @@ class SulfurSpringFeature : Feature<SulfurSpringConfiguration>(SulfurSpringConfi
         private val air = Blocks.AIR.defaultBlockState()
         private val caveAir = Blocks.CAVE_AIR.defaultBlockState()
         private val acid = Eln2ForgeFluids.ACIDIC_WATER.block.get().defaultBlockState()
-        private val sulfur = Eln2SulfurSprings.NATIVE_SULFUR.get().defaultBlockState()
-        private val rock = Eln2SulfurSprings.SULFUROUS_ROCK.get().defaultBlockState()
         private val fumarole = Eln2SulfurSprings.FUMAROLE.get().defaultBlockState()
-        private val crystals = Eln2SulfurSprings.GYPSUM_CRYSTALS.get().defaultBlockState()
+        private val gypsumCrystals = Eln2SulfurSprings.GYPSUM_CRYSTALS.get().defaultBlockState()
+        private val sulfurCrystals = Eln2SulfurSprings.SULFUR_CRYSTALS.get().defaultBlockState()
         private val calcite = Blocks.CALCITE.defaultBlockState()
         private val coarseDirt = Blocks.COARSE_DIRT.defaultBlockState()
+
+        private val sulfur = SulfurTone.entries.associateWith {
+            Eln2SulfurSprings.NATIVE_SULFUR.get().defaultBlockState().setValue(NativeSulfurBlock.TONE, it)
+        }
+
+        private val rock = SulfurousRockTone.entries.associateWith {
+            Eln2SulfurSprings.SULFUROUS_ROCK.get().defaultBlockState().setValue(SulfurousRockBlock.TONE, it)
+        }
 
         fun build() {
             shapeBank()
             clearEntrance()
             placeCells()
+            placeOutcrops()
             placeShoreFumaroles()
+            growShoreCrystals()
             lightTunnel()
+            buildFormations()
             decorateCave()
         }
 
@@ -616,6 +727,22 @@ class SulfurSpringFeature : Feature<SulfurSpringConfiguration>(SulfurSpringConfi
 
         private fun set(x: Int, y: Int, z: Int, state: BlockState) {
             level.setBlock(move(x, y, z), state, UPDATE_CLIENTS)
+        }
+
+        private fun isInReach(x: Int, z: Int) = abs(x) <= REACH && abs(z) <= REACH
+
+        private fun groundHeight(x: Int, z: Int): Int? {
+            val height = terrain.height(x, z)
+                ?: return null
+
+            val ground = height - origin.y
+
+            return if (lake.distanceFromShore(x, z) <= BANK_WIDTH) {
+                ground.coerceAtMost(lake.bankHeight(x, z))
+            }
+            else {
+                ground
+            }
         }
 
         private fun shapeBank() = terrain.forEachColumn { x, z ->
@@ -646,12 +773,123 @@ class SulfurSpringFeature : Feature<SulfurSpringConfiguration>(SulfurSpringConfi
             val fraction = distance / CRUST_WIDTH + spread + random.triangle(0.0, SHORE_SCATTER)
 
             return when {
-                fraction < CRUST_END -> crust(x, z)
-                fraction < ROCK_END -> rock
-                fraction < DIRT_END -> coarseDirt
+                fraction < PALE_END -> sulfur[SulfurTone.Pale]
+                fraction < LEMON_END -> sulfur[SulfurTone.Lemon]
+                fraction < GOLDEN_END -> sulfur[SulfurTone.Golden]
+                fraction < ORANGE_END -> rock[SulfurousRockTone.Orange]
+                fraction < RUST_END -> rock[SulfurousRockTone.Rust]
+                fraction < OCHRE_END -> rock[SulfurousRockTone.Ochre]
+                fraction < GREY_END -> if (random.nextInt(DIRT_INTERVAL) == 0) {
+                    coarseDirt
+                }
+                else {
+                    rock[SulfurousRockTone.Grey]
+                }
+
                 else -> null
             }
         }
+
+        private fun placeOutcrops() {
+            repeat(random.nextIntBetweenInclusive(OUTCROPS.first, OUTCROPS.last)) {
+                val radius = OUTCROP_MIN_RADIUS + OUTCROP_EXTRA_RADIUS * random.nextDouble()
+                val slope = OUTCROP_MIN_SLOPE + OUTCROP_EXTRA_SLOPE * random.nextDouble()
+                val mound = SulfurMound(random, radius, radius * slope)
+
+                val angle = random.nextDouble() * 2.0 * PI
+                val distance = lake.shoreRadius(angle) + OUTCROP_START + OUTCROP_SPREAD * random.nextDouble()
+                val centerX = (cos(angle) * distance).roundToInt()
+                val centerZ = (sin(angle) * distance).roundToInt()
+
+                if (!isInEntrance(centerX, centerZ, mound.radius)) {
+                    placeOutcrop(mound, centerX, centerZ, random.nextDouble() < SULFUR_OUTCROP_SHARE)
+                }
+            }
+        }
+
+        private fun isInEntrance(x: Int, z: Int, radius: Double) = cave.path.any {
+            it.y > ENTRANCE_DEPTH && hypot((it.x - x).toDouble(), (it.z - z).toDouble()) < radius + ENTRANCE_CLEARANCE
+        }
+
+        private fun placeOutcrop(mound: SulfurMound, centerX: Int, centerZ: Int, isSulfur: Boolean) {
+            mound.forEachColumn { offsetX, offsetZ, height ->
+                val x = centerX + offsetX
+                val z = centerZ + offsetZ
+
+                if (!isInReach(x, z)) {
+                    return@forEachColumn
+                }
+
+                val ground = groundHeight(x, z)
+                    ?: return@forEachColumn
+
+                val lakeDepth = lake.depth(x, z)
+
+                val bottom = if (lakeDepth > 0) {
+                    1 - lakeDepth
+                }
+                else {
+                    ground
+                }
+
+                val top = ground + height
+
+                if (lakeDepth == 0) {
+                    clearPlants(x, ground + 1, z)
+                }
+
+                for (y in bottom..top) {
+                    val fraction = (y - ground).toDouble() / height
+
+                    set(x, y, z, outcropMaterial(x, y, z, fraction, isSulfur))
+                }
+
+                if (isSulfur && offsetX == 0 && offsetZ == 0 && random.nextInt(CHIMNEY_INTERVAL) == 0) {
+                    set(x, top, z, fumarole)
+                }
+            }
+        }
+
+        private fun outcropMaterial(x: Int, y: Int, z: Int, fraction: Double, isSulfur: Boolean): BlockState {
+            val patch = noise.getValue(x * OUTCROP_SCALE, y * OUTCROP_SCALE, z * OUTCROP_SCALE)
+            val tone = fraction + OUTCROP_ROUGHNESS * patch + random.triangle(0.0, OUTCROP_SCATTER)
+
+            if (isSulfur) {
+                return when {
+                    tone < 0.1 -> rock.getValue(SulfurousRockTone.Rust)
+                    tone < 0.35 -> rock.getValue(SulfurousRockTone.Orange)
+                    tone < 0.6 -> sulfur.getValue(SulfurTone.Golden)
+                    tone < 1.0 -> sulfur.getValue(SulfurTone.Lemon)
+                    else -> sulfur.getValue(SulfurTone.Pale)
+                }
+            }
+
+            return when {
+                tone < 0.0 -> rock.getValue(SulfurousRockTone.Rust)
+                tone < 0.25 -> rock.getValue(SulfurousRockTone.Ochre)
+                tone < 1.15 -> rock.getValue(SulfurousRockTone.Grey)
+                else -> sulfur.getValue(SulfurTone.Pale)
+            }
+        }
+
+        private fun growShoreCrystals() = terrain.forEachColumn { x, z ->
+            if (lake.distanceFromShore(x, z) !in 0.0..CRUST_WIDTH || random.nextInt(SHORE_CRYSTAL_INTERVAL) != 0) {
+                return@forEachColumn
+            }
+
+            var y = groundHeight(x, z)
+                ?: return@forEachColumn
+
+            while (isSulfur(level.getBlockState(move(x, y + 1, z)))) {
+                y++
+            }
+
+            if (isSulfur(level.getBlockState(move(x, y, z))) && level.getBlockState(move(x, y + 1, z)).isAir) {
+                level.setBlock(position, sulfurCrystals, UPDATE_CLIENTS)
+            }
+        }
+
+        private fun isSulfur(state: BlockState) = state.`is`(Eln2SulfurSprings.NATIVE_SULFUR.get())
 
         /**
          * Removes the trees and plants where the tunnel comes to the surface.
@@ -700,26 +938,29 @@ class SulfurSpringFeature : Feature<SulfurSpringConfiguration>(SulfurSpringConfi
             }
         }
 
-        private fun crust(x: Int, z: Int) =
-            if (noise.getValue(x * CRUST_SCALE, z * CRUST_SCALE) > CRUST_THRESHOLD) {
-                sulfur
-            }
-            else {
-                rock
-            }
-
         private fun material(x: Int, y: Int, z: Int): BlockState {
             if (y == 0) {
-                return crust(x, z)
+                val shore = shoreMaterial(x, z, lake.distanceFromShore(x, z).coerceAtLeast(0.0))
+
+                if (shore != null) {
+                    return shore
+                }
             }
 
             val vein = noise.getValue(x * VEIN_SCALE, y * VEIN_SCALE, z * VEIN_SCALE)
             val depth = (y.toDouble() / cave.floor).coerceIn(0.0, 1.0)
+            val threshold = SULFUR_THRESHOLD_TOP + (SULFUR_THRESHOLD_BOTTOM - SULFUR_THRESHOLD_TOP) * depth
+            val richness = vein - threshold + random.triangle(0.0, VEIN_SCATTER)
 
             return when {
-                vein > SULFUR_THRESHOLD_TOP + (SULFUR_THRESHOLD_BOTTOM - SULFUR_THRESHOLD_TOP) * depth -> sulfur
                 vein < CALCITE_THRESHOLD -> calcite
-                else -> rock
+                richness > PALE_RICHNESS -> sulfur.getValue(SulfurTone.Pale)
+                richness > LEMON_RICHNESS -> sulfur.getValue(SulfurTone.Lemon)
+                richness > 0.0 -> sulfur.getValue(SulfurTone.Golden)
+                richness > ORANGE_RICHNESS -> rock.getValue(SulfurousRockTone.Orange)
+                richness > RUST_RICHNESS -> rock.getValue(SulfurousRockTone.Rust)
+                richness > OCHRE_RICHNESS -> rock.getValue(SulfurousRockTone.Ochre)
+                else -> rock.getValue(SulfurousRockTone.Grey)
             }
         }
 
@@ -727,10 +968,12 @@ class SulfurSpringFeature : Feature<SulfurSpringConfiguration>(SulfurSpringConfi
             repeat(SHORE_FUMAROLES) {
                 val x = random.nextIntBetweenInclusive(-REACH, REACH)
                 val z = random.nextIntBetweenInclusive(-REACH, REACH)
-                val height = terrain.height(x, z)
+                val ground = groundHeight(x, z)
 
-                if (height != null && lake.distanceFromShore(x, z) in 1.0..FUMAROLE_DISTANCE) {
-                    set(x, (height - origin.y).coerceAtMost(lake.bankHeight(x, z)), z, fumarole)
+                if (ground != null && lake.distanceFromShore(x, z) in 1.0..FUMAROLE_DISTANCE &&
+                    !level.getBlockState(move(x, ground + 1, z)).isSolid
+                ) {
+                    set(x, ground, z, fumarole)
                 }
             }
         }
@@ -751,10 +994,103 @@ class SulfurSpringFeature : Feature<SulfurSpringConfiguration>(SulfurSpringConfi
             }
         }
 
+        private fun buildFormations() {
+            repeat(FORMATIONS) {
+                val angle = random.nextDouble() * 2.0 * PI
+                val distance = cave.radius * sqrt(random.nextDouble())
+                val centerX = (cos(angle) * distance).roundToInt()
+                val centerZ = (sin(angle) * distance).roundToInt()
+                val space = ceiling(centerX, centerZ) - cave.floor
+
+                if (space < FORMATION_MIN_SPACE) {
+                    return@repeat
+                }
+
+                val radius = FORMATION_MIN_RADIUS + FORMATION_EXTRA_RADIUS * random.nextDouble()
+
+                if (isInTunnel(centerX, centerZ, radius)) {
+                    return@repeat
+                }
+
+                when (random.nextInt(FORMATION_KINDS)) {
+                    0 -> {
+                        val height = space * COLUMN_FRACTION
+
+                        standFormation(SulfurMound(random, radius, height), centerX, centerZ)
+                        hangFormation(SulfurMound(random, radius, height), centerX, centerZ)
+                    }
+
+                    1 -> {
+                        val height = space * MOUND_FRACTION * random.nextDouble() + 1.0
+
+                        standFormation(SulfurMound(random, radius, height), centerX, centerZ)
+                    }
+
+                    else -> {
+                        val height = space * MOUND_FRACTION * random.nextDouble() + 1.0
+
+                        hangFormation(SulfurMound(random, radius * HANGING_WIDTH, height), centerX, centerZ)
+                    }
+                }
+            }
+        }
+
+        private fun ceiling(x: Int, z: Int): Int {
+            var y = cave.floor
+
+            while (cave[x, y, z] == SulfurSpringCell.Air) {
+                y++
+            }
+
+            return y
+        }
+
+        private fun isInTunnel(x: Int, z: Int, radius: Double) = cave.path.any {
+            it.y < cave.floor + TUNNEL_CLEARANCE_HEIGHT &&
+                hypot((it.x - x).toDouble(), (it.z - z).toDouble()) < radius + TUNNEL_CLEARANCE
+        }
+
+        private fun standFormation(mound: SulfurMound, centerX: Int, centerZ: Int) {
+            mound.forEachColumn { offsetX, offsetZ, height ->
+                val x = centerX + offsetX
+                val z = centerZ + offsetZ
+                var bottom = cave.floor
+
+                while (cave[x, bottom - 1, z] == SulfurSpringCell.Acid) {
+                    bottom--
+                }
+
+                for (y in bottom until cave.floor + height) {
+                    placeFormation(x, y, z)
+                }
+            }
+        }
+
+        private fun hangFormation(mound: SulfurMound, centerX: Int, centerZ: Int) {
+            mound.forEachColumn { offsetX, offsetZ, height ->
+                val x = centerX + offsetX
+                val z = centerZ + offsetZ
+                val top = ceiling(x, z) - 1
+
+                for (y in top downTo (top - height + 1).coerceAtLeast(cave.floor)) {
+                    placeFormation(x, y, z)
+                }
+            }
+        }
+
+        private fun placeFormation(x: Int, y: Int, z: Int) {
+            val cell = cave[x, y, z]
+
+            if (cell == SulfurSpringCell.Air || cell == SulfurSpringCell.Acid) {
+                set(x, y, z, material(x, y, z))
+            }
+        }
+
         private fun decorateCave() {
             cave.cells.long2ObjectEntrySet()
                 .filter { it.value == SulfurSpringCell.Air }
                 .map { BlockPos.of(it.longKey) }
+                .filter { level.getBlockState(move(it.x, it.y, it.z)).isAir }
                 .forEach { cell ->
                     if (cell.y == cave.floor && random.nextInt(FLOOR_FLAME_INTERVAL) == 0) {
                         placeFlame(cell.x, cell.y, cell.z)
@@ -774,14 +1110,22 @@ class SulfurSpringFeature : Feature<SulfurSpringConfiguration>(SulfurSpringConfi
 
             val direction = Direction.getRandom(random)
             val support = cell.relative(direction.opposite)
-            val supportCell = cave[support.x, support.y, support.z]
 
-            if (supportCell != SulfurSpringCell.Lining && supportCell != SulfurSpringCell.Basin) {
+            if (cave[support.x, support.y, support.z] == null) {
                 return
             }
 
-            if (!level.getBlockState(move(support.x, support.y, support.z)).isFaceSturdy(level, position, direction)) {
+            val supportState = level.getBlockState(move(support.x, support.y, support.z))
+
+            if (!supportState.isFaceSturdy(level, position, direction)) {
                 return
+            }
+
+            val crystals = if (isSulfur(supportState)) {
+                sulfurCrystals
+            }
+            else {
+                gypsumCrystals
             }
 
             if (level.getBlockState(move(cell.x, cell.y, cell.z)).isAir) {
@@ -806,24 +1150,60 @@ class SulfurSpringFeature : Feature<SulfurSpringConfiguration>(SulfurSpringConfi
         private const val PREFERRED_ENTRANCE_HEIGHT = 2
         private const val MAX_ENTRANCE_DIFFERENCE = 5
 
-        private const val BANK_WIDTH = 9.0
-        private const val CRUST_WIDTH = 7.0
-        private const val CRUST_END = 0.4
-        private const val ROCK_END = 0.62
-        private const val DIRT_END = 0.8
+        private const val BANK_WIDTH = 11.0
+        private const val CRUST_WIDTH = 10.0
+        private const val PALE_END = 0.08
+        private const val LEMON_END = 0.24
+        private const val GOLDEN_END = 0.33
+        private const val ORANGE_END = 0.5
+        private const val RUST_END = 0.66
+        private const val OCHRE_END = 0.8
+        private const val GREY_END = 0.95
+        private const val DIRT_INTERVAL = 3
         private const val SHORE_SCALE = 0.16
-        private const val SHORE_ROUGHNESS = 0.35
-        private const val SHORE_SCATTER = 0.14
-        private const val CRUST_SCALE = 0.2
-        private const val CRUST_THRESHOLD = -0.15
+        private const val SHORE_ROUGHNESS = 0.22
+        private const val SHORE_SCATTER = 0.07
+        private const val SHORE_CRYSTAL_INTERVAL = 14
         private const val TREE_HEIGHT = 32
         private const val SHORE_FUMAROLES = 40
         private const val FUMAROLE_DISTANCE = 4.0
 
+        private val OUTCROPS = 8..13
+        private const val OUTCROP_MIN_RADIUS = 1.4
+        private const val OUTCROP_EXTRA_RADIUS = 2.2
+        private const val OUTCROP_MIN_SLOPE = 0.6
+        private const val OUTCROP_EXTRA_SLOPE = 0.6
+        private const val OUTCROP_START = -1.0
+        private const val OUTCROP_SPREAD = 11.0
+        private const val OUTCROP_SCALE = 0.3
+        private const val OUTCROP_ROUGHNESS = 0.3
+        private const val OUTCROP_SCATTER = 0.12
+        private const val SULFUR_OUTCROP_SHARE = 0.6
+        private const val CHIMNEY_INTERVAL = 2
+        private const val ENTRANCE_DEPTH = -6
+        private const val ENTRANCE_CLEARANCE = 4.0
+
         private const val VEIN_SCALE = 0.12
+        private const val VEIN_SCATTER = 0.08
         private const val SULFUR_THRESHOLD_TOP = 0.55
         private const val SULFUR_THRESHOLD_BOTTOM = 0.05
         private const val CALCITE_THRESHOLD = -0.55
+        private const val PALE_RICHNESS = 0.5
+        private const val LEMON_RICHNESS = 0.14
+        private const val ORANGE_RICHNESS = -0.14
+        private const val RUST_RICHNESS = -0.28
+        private const val OCHRE_RICHNESS = -0.42
+
+        private const val FORMATIONS = 14
+        private const val FORMATION_KINDS = 3
+        private const val FORMATION_MIN_SPACE = 5
+        private const val FORMATION_MIN_RADIUS = 1.0
+        private const val FORMATION_EXTRA_RADIUS = 1.4
+        private const val COLUMN_FRACTION = 0.62
+        private const val MOUND_FRACTION = 0.5
+        private const val HANGING_WIDTH = 0.8
+        private const val TUNNEL_CLEARANCE = 3.0
+        private const val TUNNEL_CLEARANCE_HEIGHT = 8
 
         private const val TUNNEL_LIGHT_SPACING = 12
         private const val FLOOR_FLAME_INTERVAL = 14

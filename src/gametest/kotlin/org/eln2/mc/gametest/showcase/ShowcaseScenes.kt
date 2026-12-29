@@ -1458,7 +1458,7 @@ object ShowcaseScenes {
             Shot("overview", Vec3(20.0, 15.0, 22.0), Vec3(0.0, -1.0, 0.0), 200),
             Shot("above", Vec3(0.5, 38.0, 10.0), Vec3(0.0, 0.0, 0.0), 60),
             Shot("shore", Vec3(-12.0, 4.0, 9.0), Vec3(0.0, 0.0, 0.0), 60),
-            Shot("other_side", Vec3(-21.0, 14.0, -20.0), Vec3(0.0, -1.0, 0.0), 60)
+            Shot("other_side", Vec3(-17.0, 23.0, -17.0), Vec3(0.0, -1.0, 0.0), 60)
         ),
         usesTerrain = true
     ) {

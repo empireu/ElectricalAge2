@@ -1,0 +1,68 @@
+{
+    "variants": {
+        "facing=up": [
+            {
+                "model": "eln2:block/sulfur_spring/sulfur_crystals_0"
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfur_crystals_1"
+            }
+        ],
+        "facing=down": [
+            {
+                "model": "eln2:block/sulfur_spring/sulfur_crystals_0",
+                "x": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfur_crystals_1",
+                "x": 180
+            }
+        ],
+        "facing=north": [
+            {
+                "model": "eln2:block/sulfur_spring/sulfur_crystals_0",
+                "x": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfur_crystals_1",
+                "x": 90
+            }
+        ],
+        "facing=south": [
+            {
+                "model": "eln2:block/sulfur_spring/sulfur_crystals_0",
+                "x": 90,
+                "y": 180
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfur_crystals_1",
+                "x": 90,
+                "y": 180
+            }
+        ],
+        "facing=west": [
+            {
+                "model": "eln2:block/sulfur_spring/sulfur_crystals_0",
+                "x": 90,
+                "y": 270
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfur_crystals_1",
+                "x": 90,
+                "y": 270
+            }
+        ],
+        "facing=east": [
+            {
+                "model": "eln2:block/sulfur_spring/sulfur_crystals_0",
+                "x": 90,
+                "y": 90
+            },
+            {
+                "model": "eln2:block/sulfur_spring/sulfur_crystals_1",
+                "x": 90,
+                "y": 90
+            }
+        ]
+    }
+}

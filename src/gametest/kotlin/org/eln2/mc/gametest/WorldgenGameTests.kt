@@ -194,7 +194,8 @@ object WorldgenGameTests {
             Eln2SulfurSprings.NATIVE_SULFUR,
             Eln2SulfurSprings.SULFUROUS_ROCK,
             Eln2SulfurSprings.FUMAROLE,
-            Eln2SulfurSprings.GYPSUM_CRYSTALS
+            Eln2SulfurSprings.GYPSUM_CRYSTALS,
+            Eln2SulfurSprings.SULFUR_CRYSTALS
         ).forEach { block ->
             checkThat(helper.level.server.lootData.getLootTable(block.get().lootTable) !== LootTable.EMPTY) {
                 "${block.get()} has no loot table"
