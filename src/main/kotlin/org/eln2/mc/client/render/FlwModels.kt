@@ -257,6 +257,9 @@ object FlwModels {
     val SIGNAL_REFERENCE_BODY = partialBlock("signal_reference/body")
     val SIGNAL_REFERENCE_VALUE_KNOB = partialBlock("signal_reference/value_knob")
 
+    val SIGNAL_CAPACITOR_BODY = partialBlock("signal_capacitor/body")
+    val SIGNAL_CAPACITOR_DIAL = partialBlock("signal_capacitor/dial")
+
     val PYROMETER_BODY = partialBlock("instrument/pyrometer/body")
     val PYROMETER_NEEDLE = partialBlock("instrument/pyrometer/needle")
     val PYROMETER_KNOB_LOW = partialBlock("instrument/pyrometer/knob_low")

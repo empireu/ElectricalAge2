@@ -191,6 +191,27 @@ object Eln2Signal : ContentModule() {
 
     //#endregion
 
+    //#region Signal Capacitor
+
+    val SIGNAL_CAPACITOR_MODELS = mapOf(
+        Base6Direction3d.Left to FlwModels.SIGNAL_WIRE_CONNECTION.hub,
+        Base6Direction3d.Right to FlwModels.SIGNAL_WIRE_CONNECTION.hub,
+        Base6Direction3d.Front to FlwModels.SIGNAL_WIRE_CONNECTION.hub,
+        Base6Direction3d.Back to FlwModels.SIGNAL_WIRE_CONNECTION.hub
+    )
+
+    val SIGNAL_CAPACITOR_SIGNAL_MAP = monopolarMapPlanar(Base6Direction3dMask.HORIZONTALS)
+
+    val SIGNAL_CAPACITOR_CELL = cellImmediate("signal_capacitor") {
+        SignalCapacitorCell(it, SIGNAL_CAPACITOR_SIGNAL_MAP)
+    }
+
+    val SIGNAL_CAPACITOR_PART = partImmediateBB("signal_capacitor", 7.2, 4.85, 7.2) {
+        SignalCapacitorPart(it, SIGNAL_CAPACITOR_CELL.get())
+    }
+
+    //#endregion
+
     //#region Signal Clamper
 
     val SIGNAL_CLAMPER_INPUT_MAP = monopolarMapPlanar(Base6Direction3d.Front)

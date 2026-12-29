@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "eln2:capacitor"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "W": {
+      "item": "eln2:copper_wire"
+    }
+  },
+  "pattern": [
+    "CCC",
+    "WRW"
+  ],
+  "result": {
+    "item": "eln2:signal_capacitor"
+  },
+  "show_notification": true
+}

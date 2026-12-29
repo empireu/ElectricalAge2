@@ -88,10 +88,13 @@
     {
       "id": "controllers_and_math",
       "title": "Controllers",
-      "summary": "A PID controller holds a value steady. Three smaller parts add, compare and limit signals.",
+      "summary": "A PID controller holds a value steady. Smaller parts add, compare, limit and delay signals.",
       "icon": "signal_pid",
-      "items": ["signal_pid", "signal_opamp", "signal_clamper", "signal_reference"],
-      "keywords": ["pid", "opamp", "clamper", "reference", "kp", "ki", "kd", "thermostat", "governor", "controller"],
+      "items": ["signal_pid", "signal_opamp", "signal_clamper", "signal_reference", "signal_capacitor"],
+      "keywords": [
+        "pid", "opamp", "clamper", "reference", "kp", "ki", "kd", "thermostat", "governor", "controller", "capacitor",
+        "delay", "timer", "smooth", "blinker", "microfarad"
+      ],
       "blocks": [
         {
           "type": "subheading",
@@ -125,6 +128,35 @@
             "A **signal reference** gives a fixed voltage on all sides. Use it as the wanted value.",
             "An **op-amp** adds the signals on its left and right and multiplies the result by up to 10. Use it with an empty hand, and it subtracts the right one from the left one instead. The output is at the back.",
             "A **clamper** keeps a signal between two limits. The signal goes in at the back and comes out at the front."
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Signal capacitor"
+        },
+        {
+          "type": "paragraph",
+          "text": "Place it into a signal wire, all of its sides are connected. The signal then rises and falls slowly. It makes a relay switch later, starts a machine gently, or smooths a signal that jumps."
+        },
+        {
+          "type": "table",
+          "title": "Time until a signal of 100 V reaches 50 V",
+          "rows": [
+            ["0.1 uF", "0.08 s"],
+            ["1 uF", "0.7 s"],
+            ["10 uF", "7 s"],
+            ["100 uF", "70 s"]
+          ]
+        },
+        {
+          "type": "steps",
+          "title": "Make a blinker",
+          "items": [
+            "Set an op-amp to subtract, with a gain of 10.",
+            "Wire its output to its own left input, and also to the back of a clamper.",
+            "Wire the front of the clamper to the right input of the op-amp, and place the capacitor into this wire.",
+            "To start it, turn the lower limit of the clamper above `0 V` and then all the way down again.",
+            "The output now jumps between `-100 V` and `100 V`. With 1 uF, that takes 6 seconds for one round."
           ]
         },
         {

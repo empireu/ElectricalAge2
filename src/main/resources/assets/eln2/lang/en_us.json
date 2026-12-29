@@ -1624,6 +1624,8 @@
     "waila.eln2.heat_valve_front": "Temperature at the Front",
     "item.eln2.signal_opamp": "Signal OpAmp",
     "item.eln2.signal_reference": "Signal Reference",
+    "item.eln2.signal_capacitor": "Signal Capacitor",
+    "tooltip.eln2.signal_capacitor": "Delays and smooths the signal it touches. Scroll with a screwdriver on the dial, or enter microfarads",
     "item.eln2.signal_clamper": "Signal Clamper",
     "item.eln2.signal_pid": "Signal PID Controller",
     "item.eln2.pyrometer": "Pyrometer",

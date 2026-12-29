@@ -2310,6 +2310,15 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_primitive_circuit", has(Eln2Ingredients.PRIMITIVE_CIRCUIT.get()))
             .save(pWriter, resource("crafting/signal_reference"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Signal.SIGNAL_CAPACITOR_PART.item.get())
+            .pattern("CCC")
+            .pattern("WRW")
+            .define('C', Eln2Ingredients.CAPACITOR.get())
+            .define('W', Eln2Ingredients.COPPER_WIRE.get())
+            .define('R', Items.REDSTONE)
+            .unlockedBy("has_capacitor", has(Eln2Ingredients.CAPACITOR.get()))
+            .save(pWriter, resource("crafting/signal_capacitor"))
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Signal.SIGNAL_CLAMPER_PART.item.get())
             .pattern("RC")
             .pattern("RW")

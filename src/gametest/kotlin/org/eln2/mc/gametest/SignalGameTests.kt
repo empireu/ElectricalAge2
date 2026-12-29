@@ -5,8 +5,13 @@ import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
 import org.eln2.mc.MODID
+import org.eln2.mc.common.cells.foundation.CellGraph
+import org.eln2.mc.common.cells.foundation.CellGraphManager
+import org.eln2.mc.common.content.CapacitanceDial
 import org.eln2.mc.common.content.ElectricalProbeCell
 import org.eln2.mc.common.content.RelayCell
+import org.eln2.mc.common.content.SignalCapacitorCell
+import org.eln2.mc.common.content.SignalCapacitorPart
 import org.eln2.mc.common.content.SignalClamperCell
 import org.eln2.mc.common.content.SignalOpAmpCell
 import org.eln2.mc.common.content.SignalPidCell
@@ -16,6 +21,7 @@ import org.eln2.mc.common.content.modules.Eln2Signal
 import org.eln2.mc.common.parts.foundation.Part
 import org.eln2.mc.mathematics.FacingDirection
 import kotlin.math.abs
+import kotlin.math.exp
 
 @GameTestHolder(MODID)
 @PrefixGameTestTemplate(false)
@@ -380,16 +386,20 @@ object SignalGameTests {
         val cell: RelayCell get() = relay.cellAs()
     }
 
-    private fun GameTestHelper.placeRelayCircuit(): RelaySetup {
+    private fun GameTestHelper.placeRelayCircuit(withCapacitor: Boolean = false): RelaySetup {
         val source = placePart(4, 10, VOLTAGE_SOURCE_ITEM)
         placePart(4, 9, ELECTRICAL_WIRE_ITEM)
         val relay = placePart(4, 8, Eln2Signal.RELAY_PART, FacingDirection.NORTH)
         placePart(4, 7, ELECTRICAL_WIRE_ITEM)
         placePart(4, 6, GROUND_ITEM)
-        val reference = placeReference(5, 8, 0.0)
+        val reference = placeReference(if (withCapacitor) 6 else 5, 8, 0.0)
+
+        if (withCapacitor) {
+            checkConnected(reference, placeCapacitor(5, 8, 0.0))
+        }
 
         checkConnected(partAt(4, 9), relay)
-        checkConnected(reference, relay)
+        checkConnected(partAt(5, 8), relay)
 
         source.setSourcePotential(0.01)
 
@@ -466,6 +476,228 @@ object SignalGameTests {
                 checkThat(!setup.isClosed()) {
                     "The inverted relay should open when the signal is above the threshold"
                 }
+            }
+            .thenSucceed()
+    }
+
+    private fun GameTestHelper.placeCapacitor(x: Int, z: Int, dialPosition: Double): Part {
+        val capacitor = placePart(x, z, Eln2Signal.SIGNAL_CAPACITOR_PART)
+        capacitor.setDial(dialPosition)
+
+        return capacitor
+    }
+
+    private fun Part.setDial(position: Double) {
+        graph().runSuspended {
+            cellAs<SignalCapacitorCell>().changeDialPosition(position)
+        }
+    }
+
+    private fun Part.capacitorPotential() = graph().runSuspended {
+        cellAs<SignalCapacitorCell>().electrical.capacitor.potential
+    }
+
+    private fun Part.chargeCapacitor(potential: Double) {
+        graph().runSuspended {
+            val capacitor = cellAs<SignalCapacitorCell>().electrical.capacitor
+            capacitor.charge = capacitor.capacitance * potential
+            capacitor.lastPotential = potential
+        }
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    @JvmStatic
+    fun signalWiresHoldTheLargestSignal(helper: GameTestHelper) {
+        val wirePositions = 1..12
+
+        helper.placeReference(0, 4, 100.0)
+
+        for (x in wirePositions) {
+            helper.placePart(x, 4, SIGNAL_WIRE_ITEM)
+        }
+
+        helper.startSequence()
+            .thenExecuteAfter(140) {
+                val broken = wirePositions.filter { helper.partOrNullAt(arenaPosition(it, 4)) == null }
+
+                checkThat(broken.isEmpty()) {
+                    "Signal wires broke at $broken"
+                }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun signalCapacitorChargesThroughTheSignalOutput(helper: GameTestHelper) {
+        val capacitor = helper.placeCapacitor(4, 4, 0.0)
+        val reference = helper.placeReference(5, 4, 100.0)
+        val measuredTicks = 15
+        var initialPotential = 0.0
+
+        checkConnected(reference, capacitor)
+
+        helper.startSequence()
+            .thenExecuteAfter(5) {
+                initialPotential = capacitor.capacitorPotential()
+            }
+            .thenExecuteAfter(measuredTicks) {
+                val timeConstant = SIGNAL_SERIES_OHMS * 1e-6
+                val remaining = exp(-measuredTicks * SECONDS_PER_TICK / timeConstant)
+                val expected = 100.0 - (100.0 - initialPotential) * remaining
+
+                checkClose(expected, capacitor.capacitorPotential(), 1.0, "Potential of the capacitor")
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 100)
+    @JvmStatic
+    fun signalCapacitorDelaysARelay(helper: GameTestHelper) {
+        val setup = helper.placeRelayCircuit(withCapacitor = true)
+
+        setup.reference.setReference(100.0)
+
+        helper.startSequence()
+            .thenExecuteAfter(11) {
+                checkThat(!setup.isClosed()) {
+                    "The relay closed before the capacitor was charged"
+                }
+            }
+            .thenExecuteAfter(7) {
+                checkThat(setup.isClosed()) {
+                    "The relay did not close after the capacitor was charged"
+                }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun turningTheDialNeverRaisesThePotential(helper: GameTestHelper) {
+        val capacitor = helper.placeCapacitor(4, 4, 0.0)
+
+        capacitor.chargeCapacitor(50.0)
+
+        helper.startSequence()
+            .thenExecuteAfter(5) {
+                checkClose(50.0, capacitor.capacitorPotential(), 1e-3, "Potential at the start")
+                capacitor.setDial(1.0)
+            }
+            .thenExecuteAfter(5) {
+                checkClose(5.0, capacitor.capacitorPotential(), 1e-3, "Potential with a larger capacitance")
+                capacitor.setDial(-1.0)
+            }
+            .thenExecuteAfter(5) {
+                checkClose(5.0, capacitor.capacitorPotential(), 1e-3, "Potential with a smaller capacitance")
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun dialSetsTheCapacitanceWithinItsLimits(helper: GameTestHelper) {
+        val capacitor = helper.placeCapacitor(4, 4, 0.0) as SignalCapacitorPart
+        val player = helper.placeServerPlayer(arenaPosition(6, 6))
+
+        fun checkCapacitance(position: Double, expected: Double, label: String) {
+            capacitor.dial.rotation = position
+
+            val actual = capacitor.graph().runSuspended {
+                capacitor.cell.electrical.capacitor.capacitance
+            }
+
+            checkClose(expected, actual, expected * 1e-9, label)
+        }
+
+        checkCapacitance(CapacitanceDial.interpret(player, 10.0), 1e-5, "Capacitance for 10 microfarads")
+        checkCapacitance(CapacitanceDial.interpret(player, 5000.0), 1e-4, "Largest capacitance")
+        checkCapacitance(CapacitanceDial.interpret(player, -5.0), 1e-7, "Capacitance for a negative number")
+        checkCapacitance(CapacitanceDial.interpret(player, 0.0), 1e-7, "Capacitance for zero")
+
+        player.leave()
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun signalCapacitorIsSaved(helper: GameTestHelper) {
+        val capacitor = helper.placeCapacitor(4, 4, 1.5)
+
+        capacitor.chargeCapacitor(40.0)
+
+        val tag = capacitor.graph().runSuspended {
+            capacitor.graph().toNbt()
+        }
+
+        val restored = CellGraph.fromNbt(tag, CellGraphManager(helper.level), helper.level)
+            .getCellByLocator(capacitor.cell().locator) as SignalCapacitorCell
+
+        val component = restored.electrical.capacitor
+
+        checkClose(1.5, restored.dialPosition, 1e-9, "Restored dial")
+        checkClose(!restored.capacitance, component.capacitance, 1e-12, "Restored capacitance")
+        checkClose(40.0, component.charge / component.capacitance, 1e-6, "Restored potential")
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    @JvmStatic
+    fun opAmpClamperAndCapacitorMakeABlinker(helper: GameTestHelper) {
+        val opAmp = helper.placePart(6, 6, Eln2Signal.SIGNAL_OPAMP_PART)
+        val clamper = helper.placePart(7, 5, Eln2Signal.SIGNAL_CLAMPER_PART, FacingDirection.WEST)
+
+        for ((x, z) in listOf(Pair(6, 5), Pair(5, 5), Pair(5, 6), Pair(8, 5), Pair(7, 6))) {
+            helper.placePart(x, z, SIGNAL_WIRE_ITEM)
+        }
+
+        val capacitor = helper.placeCapacitor(8, 6, -1.0)
+
+        checkConnected(helper.partAt(6, 5), opAmp)
+        checkConnected(helper.partAt(5, 6), opAmp)
+        checkConnected(helper.partAt(7, 6), opAmp)
+        checkConnected(helper.partAt(6, 5), clamper)
+        checkConnected(helper.partAt(8, 5), clamper)
+        checkConnected(helper.partAt(8, 5), capacitor)
+        checkConnected(helper.partAt(7, 6), capacitor)
+
+        fun setLowerLimit(value: Double) {
+            clamper.graph().runSuspended {
+                clamper.cellAs<SignalClamperCell>().clampMin = value
+            }
+        }
+
+        fun output() = opAmp.graph().runSuspended {
+            opAmp.cellAs<SignalOpAmpCell>().opamp.signalSource.signal
+        }
+
+        opAmp.graph().runSuspended {
+            opAmp.cellAs<SignalOpAmpCell>().gain = 10.0
+            opAmp.cellAs<SignalOpAmpCell>().subtractMode = true
+        }
+
+        var wasHigh = false
+        var switches = 0
+
+        helper.startSequence()
+            .thenExecuteAfter(5) {
+                checkClose(0.0, output(), 1e-6, "Output before the start")
+                setLowerLimit(10.0)
+            }
+            .thenExecuteAfter(10) {
+                setLowerLimit(-100.0)
+                wasHigh = output() > 0.0
+            }
+            .thenExecuteFor(140) {
+                val isHigh = output() > 0.0
+
+                if (isHigh != wasHigh) {
+                    switches++
+                    wasHigh = isHigh
+                }
+            }
+            .thenExecute {
+                checkClose(20.0, switches.toDouble(), 3.0, "Switches in 7 seconds")
             }
             .thenSucceed()
     }

@@ -550,7 +550,8 @@ object ShowcaseScenes {
             Shot("overview", Vec3(5.5, 4.2, 11.8), Vec3(5.2, 0.2, 6.0), 120),
             Shot("pyrometer", Vec3(4.6, 1.8, 7.4), Vec3(3.6, 0.2, 5.2), 20),
             Shot("tachometer", Vec3(9.9, 2.3, 8.2), Vec3(8.5, 0.6, 6.0), 20),
-            Shot("receiver", Vec3(6.3, 1.9, 11.4), Vec3(6.0, 0.1, 9.3), 20)
+            Shot("receiver", Vec3(6.3, 1.9, 11.4), Vec3(6.0, 0.1, 9.3), 20),
+            Shot("signal_capacitor", Vec3(8.9, 1.3, 3.9), Vec3(8.5, 0.15, 2.5), 20)
         )
     ) {
         floor(12, 12)
@@ -574,6 +575,12 @@ object ShowcaseScenes {
         part(5, 9, Eln2Wires.SIGNAL_WIRE.part)
         part(4, 9, Eln2Signal.REDSTONE_EMITTER_PART, FacingDirection.WEST)
         level.setBlockAndUpdate(position(3, 0, 9), Blocks.REDSTONE_LAMP.defaultBlockState())
+
+        part(6, 2, Eln2Signal.SIGNAL_REFERENCE_PART).cellAs<SignalReferenceCell>().value = 75.0
+        part(7, 2, Eln2Wires.SIGNAL_WIRE.part)
+        part(8, 2, Eln2Signal.SIGNAL_CAPACITOR_PART)
+        part(9, 2, Eln2Wires.SIGNAL_WIRE.part)
+        part(10, 2, Eln2Signal.NIXIE_DISPLAY_PART)
 
         return@Scene null
     }
