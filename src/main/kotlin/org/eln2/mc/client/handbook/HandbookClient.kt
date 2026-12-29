@@ -18,13 +18,15 @@ import org.lwjgl.glfw.GLFW
 
 @ClientOnly
 object HandbookClient {
-    val OPEN_HANDBOOK = KeyMapping(
-        "key.$MODID.open_handbook",
-        KeyConflictContext.IN_GAME,
-        InputConstants.Type.KEYSYM,
-        GLFW.GLFW_KEY_H,
-        "key.$MODID.category"
-    )
+    val OPEN_HANDBOOK by lazy {
+        KeyMapping(
+            "key.$MODID.open_handbook",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_H,
+            "key.$MODID.category"
+        )
+    }
 
     fun openHandbook() {
         HandbookScreen.open()

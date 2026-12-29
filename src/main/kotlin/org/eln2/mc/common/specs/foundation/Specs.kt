@@ -1523,21 +1523,25 @@ object SpecPlacementOverlayClient : IGuiOverlay {
     private var orientation = Rotation2d.identity
     private var snap = SpecPlacementSnap.Free
 
-    val CYCLE_ORIENTATION = KeyMapping(
-        "key.$MODID.cycle_spec_orientation",
-        KeyConflictContext.UNIVERSAL,
-        InputConstants.Type.KEYSYM,
-        GLFW.GLFW_KEY_R,
-        "key.$MODID.category"
-    )
+    val CYCLE_ORIENTATION by lazy {
+        KeyMapping(
+            "key.$MODID.cycle_spec_orientation",
+            KeyConflictContext.UNIVERSAL,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_R,
+            "key.$MODID.category"
+        )
+    }
 
-    val CYCLE_SNAP_MODE = KeyMapping(
-        "key.$MODID.cycle_snap_mode",
-        KeyConflictContext.UNIVERSAL,
-        InputConstants.Type.KEYSYM,
-        GLFW.GLFW_KEY_LEFT_CONTROL,
-        "key.$MODID.category"
-    )
+    val CYCLE_SNAP_MODE by lazy {
+        KeyMapping(
+            "key.$MODID.cycle_snap_mode",
+            KeyConflictContext.UNIVERSAL,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_LEFT_CONTROL,
+            "key.$MODID.category"
+        )
+    }
 
     fun createSnapshot() = SpecPlacementOverlayState(orientation, snap)
 

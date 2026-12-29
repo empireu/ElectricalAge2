@@ -55,21 +55,25 @@ object GunClient {
     private const val SCOPE_THRESHOLD = 0.85
     private const val NO_SEQUENCE = -1
 
-    val MENU = KeyMapping(
-        GunItem.MENU_KEY,
-        KeyConflictContext.IN_GAME,
-        InputConstants.Type.KEYSYM,
-        GLFW.GLFW_KEY_G,
-        "key.$MODID.category"
-    )
+    val MENU by lazy {
+        KeyMapping(
+            GunItem.MENU_KEY,
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_G,
+            "key.$MODID.category"
+        )
+    }
 
-    val RELOAD = KeyMapping(
-        GunItem.RELOAD_KEY,
-        KeyConflictContext.IN_GAME,
-        InputConstants.Type.KEYSYM,
-        GLFW.GLFW_KEY_R,
-        "key.$MODID.category"
-    )
+    val RELOAD by lazy {
+        KeyMapping(
+            GunItem.RELOAD_KEY,
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_R,
+            "key.$MODID.category"
+        )
+    }
 
     private var tracker = ShooterTracker()
     private val recoil = GunRecoil()
