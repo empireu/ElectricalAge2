@@ -67,7 +67,8 @@ data class CarOptions(
     val track: Quantity<Distance>,
     val wheelRadius: Quantity<Distance>,
     val maxSteeringAngle: Double,
-    val steeringRate: Double
+    val steeringRate: Double,
+    val rollDampingRatio: Double = 0.4
 ) {
     val weight get() = !mass * GRAVITY
 
@@ -135,9 +136,9 @@ data class CarOptions(
     }
 }
 
-class CarSuspension {
+class CarSuspension(rollDampingRatio: Double = DAMPING_RATIO) {
     private val pitch = DampedSpring(ANGULAR_FREQUENCY, DAMPING_RATIO)
-    private val roll = DampedSpring(ANGULAR_FREQUENCY, DAMPING_RATIO)
+    private val roll = DampedSpring(ANGULAR_FREQUENCY, rollDampingRatio)
     private val heave = DampedSpring(ANGULAR_FREQUENCY, DAMPING_RATIO)
 
     var pose = VehiclePose.LEVEL
@@ -154,9 +155,10 @@ class CarSuspension {
         pose = VehiclePose(pitch.value, roll.value, heave.value)
     }
 
-    fun jolt(pitchVelocity: Double, rollVelocity: Double) {
+    fun jolt(pitchVelocity: Double, rollVelocity: Double, heaveVelocity: Double = 0.0) {
         pitch.velocity += pitchVelocity
         roll.velocity += rollVelocity
+        heave.velocity += heaveVelocity
     }
 
     companion object {
@@ -185,7 +187,7 @@ open class CarEntity(
 
     private var loadedOptions = carOptions
 
-    private val suspension = CarSuspension()
+    protected val suspension = CarSuspension(carOptions.rollDampingRatio)
     private var previousSpeed = 0.0
 
     init {
@@ -194,7 +196,9 @@ open class CarEntity(
 
     val surface get() = RoadSurface.of(level().getBlockState(getOnPos(GROUND_PROBE)))
 
-    val flatTires get() = VehiclePartOptions.WHEELS.count { partHealth.isDestroyed(it) }
+    open val flatTires get() = VehiclePartOptions.WHEELS.count { partHealth.isDestroyed(it) }
+
+    protected open val steeringLimit get() = carOptions.maxSteeringAngle
 
     private val engineCondition get() = partHealth.fraction(VehiclePartOptions.ENGINE)
 
@@ -232,8 +236,8 @@ open class CarEntity(
     private fun steer(steering: Double) {
         previousSteeringAngle = steeringAngle
 
-        val target = steering * carOptions.maxSteeringAngle
-        val step = carOptions.steeringRate * TICK
+        val target = steering * steeringLimit
+        val step = carOptions.steeringRate * (steeringLimit / carOptions.maxSteeringAngle) * TICK
 
         steeringAngle += (target - steeringAngle).coerceIn(-step, step)
     }
@@ -335,17 +339,17 @@ open class CarEntity(
 
         val rest = lower(ground ?: VehiclePose.LEVEL)
 
-        suspension.update(
-            VehiclePose(
-                rest.pitch + LEAN_PER_ACCELERATION * acceleration,
-                rest.roll - LEAN_PER_ACCELERATION * corneringAcceleration,
-                rest.heave
-            ),
-            TICK
-        )
+        suspension.update(leanPose(rest, acceleration, corneringAcceleration), TICK)
     }
 
-    private fun lower(pose: VehiclePose): VehiclePose {
+    @ClientOnly
+    protected open fun leanPose(rest: VehiclePose, acceleration: Double, corneringAcceleration: Double) = VehiclePose(
+        rest.pitch + LEAN_PER_ACCELERATION * acceleration,
+        rest.roll - LEAN_PER_ACCELERATION * corneringAcceleration,
+        rest.heave
+    )
+
+    protected open fun lower(pose: VehiclePose): VehiclePose {
         fun drop(wheel: String) = if (partHealth.isDestroyed(wheel)) {
             FLAT_TIRE_DROP
         }
@@ -370,7 +374,7 @@ open class CarEntity(
 
     override fun restPose() = lower(groundPose() ?: VehiclePose.LEVEL)
 
-    private fun heightUnderWheel(side: Double, depth: Double): Double? {
+    protected fun heightUnderWheel(side: Double, depth: Double): Double? {
         val wheel = toWorld(Vec3(side, 0.0, depth))
 
         val hit = level().clip(
@@ -390,7 +394,7 @@ open class CarEntity(
         }
     }
 
-    fun groundPose(): VehiclePose? {
+    open fun groundPose(): VehiclePose? {
         val side = !carOptions.track / 2.0
         val depth = !carOptions.wheelbase / 2.0
 
@@ -428,8 +432,8 @@ open class CarEntity(
         private const val CLIMBING_EFFORT = 0.4
         private const val HARMFUL_SPEED = 4.0
         private const val DAMAGE_PER_SPEED = 0.8
-        private const val WHEEL_REACH = 1.1
-        private const val HEAVE_FACTOR = 0.5
+        const val WHEEL_REACH = 1.1
+        const val HEAVE_FACTOR = 0.5
         private const val MAX_FELT_ACCELERATION = 12.0
         private const val LEAN_PER_ACCELERATION = 0.008
         private const val JOLT = 0.25

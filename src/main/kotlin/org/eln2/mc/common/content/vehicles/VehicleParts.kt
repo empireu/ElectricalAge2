@@ -22,6 +22,8 @@ data class VehiclePartOptions(
         const val WHEEL_FRONT_RIGHT = "wheel_front_right"
         const val WHEEL_REAR_LEFT = "wheel_rear_left"
         const val WHEEL_REAR_RIGHT = "wheel_rear_right"
+        const val WHEEL_FRONT = "wheel_front"
+        const val WHEEL_REAR = "wheel_rear"
         val WHEELS = listOf(WHEEL_FRONT_LEFT, WHEEL_FRONT_RIGHT, WHEEL_REAR_LEFT, WHEEL_REAR_RIGHT)
     }
 }

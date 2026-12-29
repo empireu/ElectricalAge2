@@ -920,6 +920,28 @@ object Handbook3DScenes {
             )
         },
 
+        "motorbike" to {
+            Handbook3DScene(
+                parts = listOf(
+                    partial({ FlwModels.MOTORBIKE_BODY }),
+                    partial({ FlwModels.MOTORBIKE_FORK }),
+                    partial({ FlwModels.MOTORBIKE_SLIDERS }),
+                    partial({ FlwModels.MOTORBIKE_KICKSTAND }),
+                    partial(
+                        { FlwModels.MOTORBIKE_SWINGARM },
+                        animation = { pose, _ ->
+                            pose.rotateAround(Axis.XP.rotation(-0.1566f), 0.5f, 0.43125f, 0.3125f)
+                        }
+                    ),
+                    partial({ FlwModels.MOTORBIKE_FRONT_WHEEL }, y = -0.15f, z = 0.71875f),
+                    partial({ FlwModels.MOTORBIKE_REAR_WHEEL }, y = -0.1625f, z = -0.78125f)
+                ),
+                defaultYaw = -40.0f,
+                defaultPitch = 18.0f,
+                height = 152
+            )
+        },
+
         "buggy" to {
             val scale = 1.15f
             Handbook3DScene(

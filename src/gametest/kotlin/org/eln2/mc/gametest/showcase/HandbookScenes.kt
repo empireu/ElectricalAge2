@@ -317,6 +317,8 @@ object HandbookScenes {
             shot("firearms_2", openScreen = showPage("firearms", 300.0)),
             shot("firearms_3", openScreen = showPage("firearms", 620.0)),
             shot("firearms_4", openScreen = showPage("firearms", 960.0)),
+            shot("motorbike_1", openScreen = showPage("motorbike", 0.0)),
+            shot("motorbike_2", openScreen = showPage("motorbike", 300.0)),
             shot("helicopter_1", openScreen = showPage("helicopter", 0.0)),
             shot("helicopter_2", openScreen = showPage("helicopter", 340.0)),
             shot("helicopter_3", openScreen = showPage("helicopter", 680.0)),

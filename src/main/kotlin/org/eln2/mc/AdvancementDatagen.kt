@@ -364,6 +364,7 @@ class Eln2AdvancementDatagen : ForgeAdvancementProvider.AdvancementGenerator {
 
         obtain("silicone_cable", insulatedWire, item("silicone_insulated_copper_electrical_wire"))
         obtain("burnt_rubber", rubber, item("burnt_rubber"), isHidden = true)
+        obtain("motorbike", rubber, item("motorbike"))
     }
 
     private fun generateOil(root: Advancement) {

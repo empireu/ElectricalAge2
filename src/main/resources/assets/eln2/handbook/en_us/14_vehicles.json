@@ -6,16 +6,16 @@
     {
       "id": "vehicle_operation",
       "title": "Driving and Repairing",
-      "summary": "Cars run on diesel. The dashboard starts the engine, and a wrench with steel plates repairs the damage.",
+      "summary": "Cars run on diesel, the motorbike on naphtha. The dashboard starts the engine, and a wrench repairs damage.",
       "icon": "buggy",
       "items": ["tire"],
-      "keywords": ["vehicle", "drive", "dashboard", "fuel", "diesel", "repair", "tire", "road", "asphalt", "trunk", "armor", "plates"],
+      "keywords": ["vehicle", "drive", "dashboard", "fuel", "diesel", "naphtha", "repair", "tire", "road", "asphalt", "trunk", "armor", "plates"],
       "blocks": [
         {
           "type": "steps",
           "title": "Drive",
           "items": [
-            "Use a bucket of diesel on the vehicle to fill it up.",
+            "Use a bucket of diesel on a car, or a bottle of naphtha on the motorbike, to fill it up.",
             "Get in. In the driver's seat, press the use button to open the dashboard.",
             "Start the engine there. The dashboard also switches the lights and shows the fuel and the condition."
           ]
@@ -24,7 +24,7 @@
           "type": "bullets",
           "items": [
             "Asphalt is the fastest ground, grass is slower, and sand is the slowest. Build [asphalt roads](diesel_engine) between your outposts.",
-            "Sneak and use the vehicle to open its trunk."
+            "Sneak and use the vehicle to open its trunk. The motorbike has none."
           ]
         },
         {
@@ -51,13 +51,54 @@
           "items": [
             "Use {vehicle.armor_plates} plates of the same kind on the front, a side or the rear to bolt them on there. They are the same plates that fit into a [plate carrier](plate_carrier).",
             "A shot has to get through them before it reaches the vehicle. Ceramics crack with every hit until they shatter.",
-            "They make the vehicle heavier.",
+            "They make the vehicle heavier. The motorbike has no room for them.",
             "Use a [Screwdriver](hand_tools) on them to take them off."
           ]
         },
         {
           "type": "related",
-          "pages": ["buggy", "armored_car", "plate_carrier", "diesel_engine", "hand_tools"]
+          "pages": ["motorbike", "buggy", "armored_car", "plate_carrier", "diesel_engine", "hand_tools"]
+        }
+      ]
+    },
+    {
+      "id": "motorbike",
+      "title": "Motorbike",
+      "summary": "One seat and a small engine that runs on naphtha. It is the first vehicle that you can build.",
+      "icon": "motorbike",
+      "items": ["motorbike"],
+      "keywords": ["motorbike", "motorcycle", "bike", "naphtha", "explore", "travel"],
+      "blocks": [
+        {
+          "type": "model",
+          "id": "motorbike",
+          "caption": "It leans into the curves, and it stands on its kickstand when you get off."
+        },
+        {
+          "type": "paragraph",
+          "text": "The motorbike is made for finding things far from home. It fits between the trees and climbs one block at a time. A crafting table is enough to build it. It has no trunk, so it doesn't haul anything."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Distill crude oil in a [fractionating column](fractionating_column) to get naphtha, and fill it into bottles. A bucket is larger than the tank.",
+            "One bottle lasts for more than an hour of riding.",
+            "Nothing protects you on it. Its parts break after a few hits."
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Ratings",
+          "rows": [
+            ["Engine", "{motorbike.engine_power}"],
+            ["Mass", "{motorbike.mass}"],
+            ["Tank", "{motorbike.tank}"],
+            ["Seats", "1"]
+          ]
+        },
+        {
+          "type": "related",
+          "pages": ["vehicle_operation", "buggy", "fractionating_column"]
         }
       ]
     },

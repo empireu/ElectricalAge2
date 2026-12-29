@@ -17,6 +17,7 @@ from guns import OUTPUT, RATE, decay, filtered, lowpass, master, noise, normaliz
 
 
 BLADE_RATE = 13.0 + 1.0 / 3.0
+FIRING_RATE = 22.5
 
 
 def cranking(random, time, end, rate=9.0):
@@ -125,6 +126,27 @@ def helicopter(seed):
     return signal * 0.11 / np.sqrt(np.mean(signal ** 2))
 
 
+def motorbike(seed):
+    """A loop with whole firing strokes of one cylinder, with its open exhaust and the clatter of valves and chain."""
+    random = np.random.default_rng(seed)
+    strokes = round(FIRING_RATE * chemistry.LENGTH)
+    position = chemistry.TIME / chemistry.LENGTH * strokes
+    phase = position % 1.0
+    strength = random.uniform(0.86, 1.0, strokes)[np.floor(position).astype(int) % strokes]
+    seconds = phase / FIRING_RATE
+
+    attack = np.minimum(seconds / 0.0015, 1.0) * strength
+    thump = np.sin(2.0 * np.pi * (74.0 * seconds + 1.6 * (1.0 - np.exp(-seconds / 0.005)))) * np.exp(-seconds / 0.013)
+    pipe = np.sin(2.0 * np.pi * 212.0 * seconds) * np.exp(-seconds / 0.009)
+    bark = looped_noise(random, 260, 2800, -0.45) * np.exp(-seconds / 0.007)
+    clatter = looped_noise(random, 2200, 7500, -0.3) * (0.25 + np.exp(-((phase - 0.55) / 0.06) ** 2))
+    intake = looped_noise(random, 180, 900, -0.5) * (0.5 - 0.5 * np.cos(2.0 * np.pi * phase))
+
+    signal = np.tanh(1.5 * attack * (thump + 0.45 * pipe + 1.1 * bark) + 0.10 * clatter + 0.22 * intake)
+    signal -= signal.mean()
+    return signal * 0.11 / np.sqrt(np.mean(signal ** 2))
+
+
 def main():
     folder = Path(sys.argv[1]) if len(sys.argv) > 1 else OUTPUT
 
@@ -136,6 +158,7 @@ def main():
         "vehicle/plate0": plate(8),
         "vehicle/plate1": plate(9),
         "vehicle/helicopter": helicopter(11),
+        "vehicle/motorbike": motorbike(12),
     }
 
     for name, signal in sounds.items():

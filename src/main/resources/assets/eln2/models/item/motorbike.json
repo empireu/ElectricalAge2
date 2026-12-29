@@ -1,0 +1,6 @@
+{
+    "parent": "eln2:block/motorbike/inventory",
+    "display": {
+        "gui": {"rotation": [22.0, 60.0, 0.0], "translation": [0.24, 1.01, 0.15], "scale": [0.646, 0.646, 0.646]}
+    }
+}

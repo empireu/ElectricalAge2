@@ -289,6 +289,8 @@ class FluidFuel(
 
     val isLiquid get() = gasExpansionFactor == 1.0
 
+    val isSparkIgnited get() = isLiquid && isTurbineFuel && !isCompressionIgnited
+
     val heatingValue: Quantity<ForgeFluidEnergyDensity> get() = liquidHeatingValue / gasExpansionFactor
 }
 

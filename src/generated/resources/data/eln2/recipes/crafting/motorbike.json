@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "eln2:engine_cylinder"
+    },
+    "G": {
+      "item": "eln2:steel_gear"
+    },
+    "K": {
+      "item": "eln2:crankshaft"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "P": {
+      "tag": "forge:plates/steel"
+    },
+    "S": {
+      "item": "eln2:steel_tube"
+    },
+    "T": {
+      "item": "eln2:tire"
+    }
+  },
+  "pattern": [
+    "PLS",
+    "KCG",
+    "TST"
+  ],
+  "result": {
+    "item": "eln2:motorbike"
+  },
+  "show_notification": true
+}

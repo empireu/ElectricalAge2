@@ -55,6 +55,7 @@ import org.eln2.mc.client.vehicles.FuelLeak
 import org.eln2.mc.client.vehicles.VehicleEngineSound
 import org.eln2.mc.common.content.ScrewdriverItem
 import org.eln2.mc.common.content.WrenchItem
+import org.eln2.mc.common.content.fluid.ChemicalBottleItem
 import org.eln2.mc.common.content.guns.ArmorMaterial
 import org.eln2.mc.common.content.guns.ArmorPlate
 import org.eln2.mc.common.content.guns.BallisticTarget
@@ -199,6 +200,8 @@ abstract class VehicleEntity(
     open fun restPose() = VehiclePose.LEVEL
 
     open fun poseAt(partialTick: Float) = VehiclePose.LEVEL
+
+    open fun viewPoseAt(partialTick: Float) = poseAt(partialTick)
 
     open fun readControls(): VehicleControls? = controllingPassenger?.let {
         VehicleControls(it.zza.toDouble().coerceIn(-1.0, 1.0), it.xxa.toDouble().coerceIn(-1.0, 1.0))
@@ -755,7 +758,10 @@ abstract class VehicleEntity(
             return InteractionResult.sidedSuccess(level().isClientSide)
         }
 
-        if (!stack.isEmpty && FluidUtil.getFluidHandler(stack.copyWithCount(1)).isPresent) {
+        val isFluidContainer = stack.item is ChemicalBottleItem ||
+            !stack.isEmpty && FluidUtil.getFluidHandler(stack.copyWithCount(1)).isPresent
+
+        if (isFluidContainer) {
             if (!level().isClientSide) {
                 exchangeFuel(pPlayer, pHand)
             }
@@ -767,7 +773,7 @@ abstract class VehicleEntity(
             return InteractionResult.SUCCESS
         }
 
-        if (pPlayer.isSecondaryUseActive) {
+        if (pPlayer.isSecondaryUseActive && options.hasTrunk) {
             pPlayer.openMenu(
                 SimpleMenuProvider({ id, inventory, _ -> ChestMenu.threeRows(id, inventory, trunk) }, displayName)
             )
@@ -785,10 +791,18 @@ abstract class VehicleEntity(
 
     @OnServerThread
     private fun exchangeFuel(player: Player, hand: InteractionHand) {
-        val contained = FluidUtil.getFluidContained(player.getItemInHand(hand)).orElse(null)
+        val stack = player.getItemInHand(hand)
+        val bottle = stack.item as? ChemicalBottleItem
+        val contained = bottle?.createFluidStack() ?: FluidUtil.getFluidContained(stack).orElse(null)
         val previousAmount = tank.fluidAmount
 
-        FluidUtil.interactWithFluidHandler(player, hand, tank)
+        if (bottle != null) {
+            bottle.emptyInto(tank, player, hand)
+        }
+        else {
+            FluidUtil.interactWithFluidHandler(player, hand, tank)
+        }
+
         updateFuelAmount()
 
         val message = when {
@@ -802,6 +816,11 @@ abstract class VehicleEntity(
 
             !tank.isFluidValid(contained) -> {
                 Component.translatable("message.$MODID.vehicle.wrong_fuel.${options.fuel.id}")
+                    .withStyle(ChatFormatting.RED)
+            }
+
+            contained.amount > tank.capacity -> {
+                Component.translatable("message.$MODID.vehicle.container_too_large", tank.capacity)
                     .withStyle(ChatFormatting.RED)
             }
 
@@ -882,7 +901,7 @@ abstract class VehicleEntity(
         return true
     }
 
-    private fun seatOf(passenger: Entity): Int {
+    fun seatOf(passenger: Entity): Int {
         val seats = entityData.get(SEATS)
 
         return options.seats.indices.firstOrNull { seats.contains("$it") && seats.getInt("$it") == passenger.id }
@@ -932,7 +951,7 @@ abstract class VehicleEntity(
         val position = options.seats[seatOf(pPassenger)].position
         val eyeHeight = pPassenger.eyeHeight.toDouble()
         val eyes = position.add(0.0, pPassenger.myRidingOffset + eyeHeight, 0.0)
-        val seat = toWorld(poseAt(1.0f).transform(eyes).subtract(0.0, eyeHeight, 0.0))
+        val seat = toWorld(viewPoseAt(1.0f).transform(eyes).subtract(0.0, eyeHeight, 0.0))
 
         pCallback.accept(pPassenger, seat.x, seat.y, seat.z)
         pPassenger.yRot += turnedDegrees
@@ -947,7 +966,7 @@ abstract class VehicleEntity(
     @ClientOnly
     private fun tiltView(player: Player) {
         val relativeYaw = Math.toRadians((player.yRot - yRot).toDouble())
-        val tilt = Math.toDegrees(poseAt(1.0f).viewPitch(relativeYaw)).toFloat()
+        val tilt = Math.toDegrees(viewPoseAt(1.0f).viewPitch(relativeYaw)).toFloat()
 
         player.xRot = Mth.clamp(player.xRot + tilt - viewTilt, -90.0f, 90.0f)
         viewTilt = tilt

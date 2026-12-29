@@ -54,7 +54,9 @@ class VehicleEngineSound(private val vehicle: VehicleEntity) : AbstractTickableS
             z = vehicle.z
         }
 
-        pitch = ((0.8 + 0.7 * vehicle.engineLoad) * vehicle.options.enginePitch).toFloat()
+        val options = vehicle.options
+
+        pitch = ((0.8 + options.enginePitchRange * vehicle.engineLoad) * options.enginePitch).toFloat()
         volume = (0.35 + 0.25 * vehicle.engineLoad).toFloat()
     }
 }
@@ -91,7 +93,7 @@ object VehicleClient {
         val partialTick = event.partialTick.toFloat()
         val relativeYaw = Math.toRadians((event.yaw - vehicle.getViewYRot(partialTick)).toDouble())
 
-        event.roll += Math.toDegrees(vehicle.poseAt(partialTick).viewRoll(relativeYaw)).toFloat()
+        event.roll += Math.toDegrees(vehicle.viewPoseAt(partialTick).viewRoll(relativeYaw)).toFloat()
     }
 
     @Suppress("UNCHECKED_CAST")

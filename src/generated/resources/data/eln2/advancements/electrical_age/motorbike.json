@@ -1,0 +1,38 @@
+{
+  "parent": "eln2:electrical_age/rubber",
+  "criteria": {
+    "has_motorbike": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:motorbike"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.eln2.motorbike.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "eln2:motorbike"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.eln2.motorbike.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_motorbike"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

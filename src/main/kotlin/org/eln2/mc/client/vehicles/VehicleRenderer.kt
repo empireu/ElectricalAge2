@@ -78,15 +78,6 @@ abstract class VehicleRenderer<T : VehicleEntity>(
         super.render(pEntity, pEntityYaw, pPartialTick, pPoseStack, pBuffer, pPackedLight)
     }
 
-    private fun moveToVehicle(vehicle: T, yaw: Float, partialTick: Float, poseStack: PoseStack) {
-        val pose = vehicle.poseAt(partialTick)
-
-        poseStack.mulPose(Axis.YP.rotationDegrees(-yaw))
-        poseStack.translate(0.0, pose.heave, 0.0)
-        poseStack.mulPose(Axis.XP.rotation(-pose.pitch.toFloat()))
-        poseStack.mulPose(Axis.ZP.rotation(pose.roll.toFloat()))
-    }
-
     private fun moveToModel(poseStack: PoseStack) {
         poseStack.scale(scale, scale, scale)
         poseStack.translate(-0.5, 0.0, -0.5)
@@ -179,6 +170,15 @@ abstract class VehicleRenderer<T : VehicleEntity>(
         private const val CRACK_SIZE = 2.5
         private const val MARK_DISTANCE = 0.006
         private const val CRACK_DISTANCE = 0.004
+
+        fun moveToVehicle(vehicle: VehicleEntity, yaw: Float, partialTick: Float, poseStack: PoseStack) {
+            val pose = vehicle.poseAt(partialTick)
+
+            poseStack.mulPose(Axis.YP.rotationDegrees(-yaw))
+            poseStack.translate(0.0, pose.heave, 0.0)
+            poseStack.mulPose(Axis.XP.rotation(-pose.pitch.toFloat()))
+            poseStack.mulPose(Axis.ZP.rotation(pose.roll.toFloat()))
+        }
 
         private fun isInFluid(level: Level, position: Vec3): Boolean {
             val block = BlockPos.containing(position)

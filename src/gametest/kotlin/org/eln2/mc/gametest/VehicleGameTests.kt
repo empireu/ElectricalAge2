@@ -56,6 +56,7 @@ object VehicleGameTests {
     private val ARMORED_CAR get() = Eln2Vehicles.ARMORED_CAR_ENTITY.get()
 
     private val VEHICLES get() = listOf(
+        Eln2Vehicles.MOTORBIKE_OPTIONS.vehicle,
         Eln2Vehicles.BUGGY_OPTIONS.vehicle,
         Eln2Vehicles.ARMORED_CAR_OPTIONS.vehicle,
         Eln2Vehicles.HELICOPTER_OPTIONS.vehicle

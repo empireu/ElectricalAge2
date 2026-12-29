@@ -4,7 +4,9 @@ import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
+import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
+import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
@@ -136,8 +138,6 @@ class ChemicalBottleItem(
 
         val hand = pContext.hand
 
-        val itemInHand = player.getItemInHand(hand)
-
         val capability = blockEntity.getCapability(ForgeCapabilities.FLUID_HANDLER, pContext.clickedFace).resolve()
 
         if(!capability.isPresent) {
@@ -146,10 +146,7 @@ class ChemicalBottleItem(
 
         val handler = capability.get()
 
-        val stack = FluidStack(eln2Fluid.get(), volume)
-        val simulation = handler.fill(stack, IFluidHandler.FluidAction.SIMULATE)
-
-        if (simulation != volume) {
+        if (!fitsInto(handler)) {
             return InteractionResult.FAIL
         }
 
@@ -157,18 +154,33 @@ class ChemicalBottleItem(
             return InteractionResult.SUCCESS
         }
 
-        val fill = handler.fill(stack, IFluidHandler.FluidAction.EXECUTE)
+        emptyInto(handler, player, hand)
+        level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0f, 1.0f)
 
-        if(fill != volume) {
+        return InteractionResult.SUCCESS
+    }
+
+    fun createFluidStack() = FluidStack(eln2Fluid.get(), volume)
+
+    private fun fitsInto(handler: IFluidHandler) =
+        handler.fill(createFluidStack(), IFluidHandler.FluidAction.SIMULATE) == volume
+
+    fun emptyInto(handler: IFluidHandler, player: Player, hand: InteractionHand): Boolean {
+        if (!fitsInto(handler)) {
+            return false
+        }
+
+        val fill = handler.fill(createFluidStack(), IFluidHandler.FluidAction.EXECUTE)
+
+        if (fill != volume) {
             /**
              * Should never happen.
              * */
             LOG.error("Fluid handler {} is not behaving correctly when filling from bottle! ({})", handler, fill)
         }
 
-        level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0f, 1.0f)
-
         if (!player.isCreative) {
+            val itemInHand = player.getItemInHand(hand)
             val glassBottle = ItemStack(Items.GLASS_BOTTLE)
 
             itemInHand.shrink(1)
@@ -181,7 +193,7 @@ class ChemicalBottleItem(
             }
         }
 
-        return InteractionResult.SUCCESS
+        return true
     }
 }
 /**

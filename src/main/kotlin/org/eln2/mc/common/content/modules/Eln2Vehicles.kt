@@ -15,12 +15,14 @@ import org.eln2.mc.client.vehicles.CarRenderer
 import org.eln2.mc.client.vehicles.CarWheel
 import org.eln2.mc.client.vehicles.HelicopterModel
 import org.eln2.mc.client.vehicles.HelicopterRenderer
+import org.eln2.mc.client.vehicles.MotorbikeRenderer
 import org.eln2.mc.client.vehicles.VehicleGlass
 import org.eln2.mc.common.content.guns.ArmorMaterial
 import org.eln2.mc.common.content.vehicles.CarEntity
 import org.eln2.mc.common.content.vehicles.CarOptions
 import org.eln2.mc.common.content.vehicles.HelicopterEntity
 import org.eln2.mc.common.content.vehicles.HelicopterOptions
+import org.eln2.mc.common.content.vehicles.MotorbikeEntity
 import org.eln2.mc.common.content.vehicles.VehicleArmorOptions
 import org.eln2.mc.common.content.vehicles.VehicleArmorSlot
 import org.eln2.mc.common.content.vehicles.VehicleBox
@@ -36,8 +38,10 @@ import org.eln2.mc.common.content.vehicles.VehiclePartOptions.Companion.FUEL_TAN
 import org.eln2.mc.common.content.vehicles.VehiclePartOptions.Companion.ROTOR
 import org.eln2.mc.common.content.vehicles.VehiclePartOptions.Companion.TAIL_ROTOR
 import org.eln2.mc.common.content.vehicles.VehiclePartOptions.Companion.WHEELS
+import org.eln2.mc.common.content.vehicles.VehiclePartOptions.Companion.WHEEL_FRONT
 import org.eln2.mc.common.content.vehicles.VehiclePartOptions.Companion.WHEEL_FRONT_LEFT
 import org.eln2.mc.common.content.vehicles.VehiclePartOptions.Companion.WHEEL_FRONT_RIGHT
+import org.eln2.mc.common.content.vehicles.VehiclePartOptions.Companion.WHEEL_REAR
 import org.eln2.mc.common.content.vehicles.VehiclePartOptions.Companion.WHEEL_REAR_LEFT
 import org.eln2.mc.common.content.vehicles.VehiclePartOptions.Companion.WHEEL_REAR_RIGHT
 import org.eln2.mc.common.content.vehicles.VehiclePartOptions.Companion.WINDOWS
@@ -156,6 +160,108 @@ object Eln2Vehicles : ContentModule() {
         wheel("wheel_front_left", WHEEL_FRONT_LEFT, Vec3(21.0, 5.5, 22.0), radius = 5.0, width = 4.4)
         wheel("wheel_rear_right", WHEEL_REAR_RIGHT, Vec3(-5.0, 5.5, -5.0), radius = 5.0, width = 4.4)
         wheel("wheel_rear_left", WHEEL_REAR_LEFT, Vec3(21.0, 5.5, -5.0), radius = 5.0, width = 4.4)
+    }
+
+    //#endregion
+
+    //#region Motorbike
+
+    val MOTORBIKE_SOUND = soundEventVariableRange("vehicle.motorbike")
+
+    val MOTORBIKE_OPTIONS = CarOptions(
+        vehicle = VehicleOptions(
+            id = resource("motorbike"),
+            seats = listOf(VehicleSeat(Vec3(0.0, 0.69, -0.17), canShoot = false)),
+            boxes = listOf(
+                VehicleBox(offset = 0.7, width = 0.7f, height = 1.35f),
+                VehicleBox(offset = -0.7, width = 0.7f, height = 1.1f)
+            ),
+            parts = listOf(
+                VehiclePartOptions(BODY, health = 60.0, isCritical = true, damageFactor = 0.3),
+                VehiclePartOptions(ENGINE, health = 40.0, isCritical = true),
+                VehiclePartOptions(FUEL_TANK, health = 25.0, isCritical = true)
+            ) + MotorbikeEntity.WHEELS.map { VehiclePartOptions(it, health = 20.0, isCritical = false) },
+            armor = VehicleArmorOptions(
+                plates = Eln2Tools.PLATE_OPTIONS,
+                platesPerSlot = PLATES_PER_ARMOR_SLOT,
+                slots = emptyList()
+            ),
+            fuel = VehicleFuel.Petrol,
+            tankCapacity = 200,
+            efficiency = 0.3,
+            idlePower = Quantity(1.5, KILO * WATT),
+            headlights = VehicleHeadlights(
+                lamps = listOf(Vec3(0.0, 1.04, 0.6)),
+                intensity = 0.55f,
+                range = 32.0f,
+                halfAngle = 30.0f,
+                drop = 0.08
+            ),
+            exhaust = Vec3(-0.22, 0.9, -1.0),
+            engine = Vec3(0.0, 0.6, 0.0),
+            dismountDistance = 1.0,
+            maxHeadAngle = 110.0f,
+            blastFactor = 1.0,
+            meleeFactor = 1.0,
+            engineSound = { MOTORBIKE_SOUND.get() },
+            enginePitch = 1.0,
+            speedometerRange = CAR_SPEEDOMETER_RANGE,
+            cameraDistance = CAR_CAMERA_DISTANCE,
+            enginePitchRange = 1.1,
+            hasTrunk = false
+        ),
+        mass = Quantity(130.0, KILOGRAM),
+        enginePower = Quantity(9.0, KILO * WATT),
+        dragFactor = 1.4,
+        rollingFactor = 1.2,
+        reverseSpeed = Quantity(1.5, METER_PER_SECOND),
+        wheelbase = Quantity(1.5, METER),
+        track = Quantity(0.1, METER),
+        wheelRadius = Quantity(0.35, METER),
+        maxSteeringAngle = 0.6,
+        steeringRate = 2.5,
+        rollDampingRatio = 0.8
+    )
+
+    val MOTORBIKE_ENTITY: RegistryObject<EntityType<MotorbikeEntity>> = EntityRegistry.entity(
+        "motorbike", MobCategory.MISC,
+        { type, level -> MotorbikeEntity(type, level, MOTORBIKE_OPTIONS) { MOTORBIKE_ITEM.get() } }
+    ) {
+        it.sized(0.9f, 1.4f).clientTrackingRange(10).updateInterval(2)
+    }
+
+    val MOTORBIKE_ITEM: RegistryObject<VehicleItem> = item("motorbike") {
+        VehicleItem(
+            MOTORBIKE_ENTITY, listOf("motorbike.purpose", "motorbike.use", "motorbike.fuel", "vehicle.wrench")
+        )
+    }
+
+    val MOTORBIKE_COLLIDERS = VehicleColliderSource(resource("motorbike"), "block/motorbike/body", 1.0) {
+        attach("block/motorbike/fork", Vec3.ZERO)
+        attach("block/motorbike/sliders", Vec3.ZERO)
+
+        listOf(
+            "head_tube", "down_tube", "skid_plate", "beam", "pivot", "cradle", "seat_rail", "seat_stay", "shock",
+            "tube", "clamp", "slider"
+        ).forEach {
+            plate(it, BODY, ArmorMaterial.Steel, 2.0)
+        }
+
+        listOf("crankcase", "sprocket_cover", "clutch_cover", "ignition_cover", "cylinder").forEach {
+            plate(it, ENGINE, ArmorMaterial.Aluminium, 4.0)
+        }
+
+        plate("tank", FUEL_TANK, ArmorMaterial.SheetMetal, 1.0)
+        plate("seat", BODY, ArmorMaterial.SheetMetal, 1.0)
+
+        skip(
+            "peg", "fin", "carburetor", "air_box", "shift", "brake", "kick_starter", "exhaust", "silencer", "fuel_cap",
+            "shroud", "number_plate", "side_panel", "tail", "rear_fender", "riser", "fender", "mask", "headlight",
+            "gauge", "bar", "grip", "lever", "hand_guard", "lug", "slider_guard", "axle", "caliper"
+        )
+
+        wheel("wheel_front", WHEEL_FRONT, Vec3(8.0, 5.6, 19.5), radius = 5.3, width = 2.2)
+        wheel("wheel_rear", WHEEL_REAR, Vec3(8.0, 5.4, -4.5), radius = 5.1, width = 2.6)
     }
 
     //#endregion
@@ -405,10 +511,12 @@ object Eln2Vehicles : ContentModule() {
 
     //#endregion
 
-    val COLLIDER_SOURCES = listOf(BUGGY_COLLIDERS, ARMORED_CAR_COLLIDERS, HELICOPTER_COLLIDERS)
+    val COLLIDER_SOURCES = listOf(
+        MOTORBIKE_COLLIDERS, BUGGY_COLLIDERS, ARMORED_CAR_COLLIDERS, HELICOPTER_COLLIDERS
+    )
 
     init {
-        assignCategory(ItemCategory.Gear, BUGGY_ITEM, ARMORED_CAR_ITEM, HELICOPTER_ITEM)
+        assignCategory(ItemCategory.Gear, MOTORBIKE_ITEM, BUGGY_ITEM, ARMORED_CAR_ITEM, HELICOPTER_ITEM)
     }
 
     private fun createBuggyModel() = CarModel(
@@ -460,6 +568,7 @@ object Eln2Vehicles : ContentModule() {
     )
 
     override fun registerBlockEntityRenderers(event: EntityRenderersEvent.RegisterRenderers) {
+        event.registerEntityRenderer(MOTORBIKE_ENTITY.get()) { MotorbikeRenderer(it) }
         event.registerEntityRenderer(BUGGY_ENTITY.get()) { CarRenderer(it, createBuggyModel()) }
         event.registerEntityRenderer(ARMORED_CAR_ENTITY.get()) { CarRenderer(it, createArmoredCarModel()) }
         event.registerEntityRenderer(HELICOPTER_ENTITY.get()) { HelicopterRenderer(it, createHelicopterModel()) }

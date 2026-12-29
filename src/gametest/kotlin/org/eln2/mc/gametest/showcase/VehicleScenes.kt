@@ -38,6 +38,7 @@ import org.eln2.mc.common.content.modules.Eln2Vehicles
 import org.eln2.mc.common.content.vehicles.CarEntity
 import org.eln2.mc.common.content.vehicles.CarOptions
 import org.eln2.mc.common.content.vehicles.HelicopterEntity
+import org.eln2.mc.common.content.vehicles.MotorbikeEntity
 import org.eln2.mc.common.content.vehicles.VehicleControls
 import org.eln2.mc.common.content.vehicles.VehicleEntity
 import org.eln2.mc.common.content.vehicles.VehiclePartOptions
@@ -518,7 +519,98 @@ object VehicleScenes {
         }
     }
 
+    private fun turnHead(minecraft: Minecraft, angle: Float) {
+        val player = checkNotNull(minecraft.player)
+        val vehicle = checkNotNull(player.vehicle)
+
+        player.yRot = vehicle.yRot + angle
+        player.yRotO = player.yRot
+        player.xRot = 5.0f
+        player.xRotO = player.xRot
+    }
+
+    private fun checkRide(minecraft: Minecraft, isExpected: (MotorbikeEntity) -> Boolean) {
+        val motorbike = checkNotNull(minecraft.player?.vehicle as? MotorbikeEntity) {
+            "The player is not on the motorbike"
+        }
+
+        println("Ride: ${motorbike.speed} m/s, ${motorbike.poseAt(1.0f)}, steering ${motorbike.steeringAngle}")
+
+        check(isExpected(motorbike)) {
+            "The motorbike does not ride as expected"
+        }
+    }
+
+    private val MOTORBIKE = Scene(
+        "motorbike",
+        listOf(
+            Shot("left", Vec3(6.6, 1.5, 7.0), Vec3(4.0, 0.6, 5.0), 60),
+            Shot("right", Vec3(1.4, 1.3, 6.8), Vec3(4.0, 0.6, 5.0), 10),
+            Shot("flat_tires", Vec3(10.8, 1.2, 3.4), Vec3(8.5, 0.5, 5.0), 10),
+            Shot("mounted", Vec3(4.0, 2.0, 0.0), Vec3(4.0, 1.6, 20.0), 30) { sit(it, CameraType.THIRD_PERSON_BACK) },
+            Shot("mounted_side", Vec3(4.0, 2.0, 0.0), Vec3(4.0, 1.6, 20.0), 6) { turnHead(it, 90.0f) },
+            Shot("riding", Vec3(4.0, 2.0, 0.0), Vec3(4.0, 1.6, 20.0), 50) {
+                turnHead(it, 0.0f)
+                hold(it, it.options.keyUp)
+            },
+            Shot("curve", Vec3(4.0, 2.0, 0.0), Vec3(4.0, 1.6, 20.0), 14) { minecraft ->
+                checkRide(minecraft) { it.speed > 8.0 && abs(it.poseAt(1.0f).roll) < 0.1 }
+                hold(minecraft, minecraft.options.keyUp, minecraft.options.keyLeft)
+            },
+            Shot("curve_front", Vec3(4.0, 2.0, 0.0), Vec3(4.0, 1.6, 20.0), 6) { minecraft ->
+                checkRide(minecraft) { it.poseAt(1.0f).roll < -0.2 }
+                sit(minecraft, CameraType.THIRD_PERSON_FRONT)
+            },
+            Shot("cockpit_curve", Vec3(4.0, 2.0, 0.0), Vec3(4.0, 1.6, 20.0), 6) { sit(it, CameraType.FIRST_PERSON) },
+            Shot("cockpit", Vec3(4.0, 2.0, 0.0), Vec3(4.0, 1.6, 20.0), 24) { hold(it, it.options.keyUp) },
+            Shot("parked", Vec3(-4.0, 3.0, 0.0), Vec3(8.5, 0.6, 5.0), 20) {
+                hold(it)
+                getOut(it)
+            }
+        )
+    ) {
+        isDriving = false
+
+        for (x in -10..60) {
+            for (z in -4..90) {
+                level.setBlockAndUpdate(position(x, -1, z), Blocks.GRASS_BLOCK.defaultBlockState())
+            }
+        }
+
+        val corner = Vec3.atLowerCornerOf(position(0, 0, 0))
+
+        fun placeMotorbike(x: Double): MotorbikeEntity {
+            val motorbike = checkNotNull(Eln2Vehicles.MOTORBIKE_ENTITY.get().create(level))
+
+            motorbike.moveTo(corner.x + x, corner.y, corner.z + 5.0, 0.0f, 0.0f)
+            motorbike.tank.fill(FluidStack(Eln2ForgeFluids.NAPHTHA.get(), 150), IFluidHandler.FluidAction.EXECUTE)
+            level.addFreshEntity(motorbike)
+
+            return motorbike
+        }
+
+        val ridden = placeMotorbike(4.0)
+        val damaged = placeMotorbike(8.5)
+
+        MotorbikeEntity.WHEELS.forEach { damaged.damagePart(it, 1000.0) }
+
+        return@Scene {
+            if (isDriving && player.vehicle == null) {
+                player.setGameMode(GameType.CREATIVE)
+                player.startRiding(ridden, true)
+                ridden.setIgnition(true)
+                ridden.setHeadlights(true)
+            }
+
+            if (!isDriving && player.vehicle != null) {
+                player.stopRiding()
+                player.setGameMode(GameType.SPECTATOR)
+            }
+        }
+    }
+
     val ALL = listOf(
-        VEHICLES, HEADLIGHTS, BULLET_HOLES, ADDED_PLATES, BURNING_METAL, HELICOPTER, FLIGHT, GLASS_AND_WATER
+        VEHICLES, HEADLIGHTS, BULLET_HOLES, ADDED_PLATES, BURNING_METAL, HELICOPTER, FLIGHT, GLASS_AND_WATER,
+        MOTORBIKE
     )
 }

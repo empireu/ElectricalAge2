@@ -14,8 +14,10 @@
     "MixinRebuildTask",
     "MixinRenderRegionCache",
     "client.MixinCamera",
+    "client.MixinHumanoidModel",
     "client.MixinItemInHandRenderer",
     "client.MixinLevelRenderer",
+    "client.MixinLivingEntityRenderer",
     "client.MixinLocalPlayer",
     "client.MixinMouseHandler"
   ],

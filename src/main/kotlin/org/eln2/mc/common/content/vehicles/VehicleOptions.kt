@@ -44,11 +44,14 @@ data class VehicleOptions(
     val engineSound: Supplier<SoundEvent>,
     val enginePitch: Double,
     val speedometerRange: Quantity<Velocity>,
-    val cameraDistance: Quantity<Distance>
+    val cameraDistance: Quantity<Distance>,
+    val enginePitchRange: Double = 0.7,
+    val hasTrunk: Boolean = true
 )
 
 enum class VehicleFuel(val id: String, private val burns: (FluidFuel) -> Boolean) {
     Diesel("diesel", FluidFuel::isCompressionIgnited),
+    Petrol("petrol", FluidFuel::isSparkIgnited),
     Turbine("turbine", { it.isTurbineFuel && it.isLiquid });
 
     fun accepts(fluid: Fluid) = FluidFuelManager.getFuel(fluid)?.let(burns) == true
