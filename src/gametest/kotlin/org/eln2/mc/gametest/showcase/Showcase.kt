@@ -248,7 +248,7 @@ object Showcase {
             WorldPresets.FLAT
         }
 
-        minecraft.createWorldOpenFlows().createFreshLevel(WORLD_NAME, settings, WorldOptions(0L, false, false)) {
+        minecraft.createWorldOpenFlows().createFreshLevel(WORLD_NAME, settings, WorldOptions(0L, usesTerrain, false)) {
             it.registryOrThrow(Registries.WORLD_PRESET)
                 .getHolderOrThrow(preset)
                 .value()

@@ -3484,5 +3484,6 @@ object ShowcaseScenes {
         DEPOSIT,
         SULFUR_LAKE,
         SULFUR_CAVE
-    ) + GunScenes.ALL + GunSoundScenes.ALL + VehicleScenes.ALL + MachineScenes.ALL + HandbookScenes.ALL + ToolScenes.ALL
+    ) + GunScenes.ALL + GunSoundScenes.ALL + VehicleScenes.ALL + MachineScenes.ALL + HandbookScenes.ALL +
+        ToolScenes.ALL + VillageScenes.ALL
 }

@@ -13,6 +13,7 @@ import org.eln2.mc.client.render.foundation.MyColor
 import org.eln2.mc.common.ModEvents
 import org.eln2.mc.common.content.modules.world.Eln2Ores
 import org.eln2.mc.common.content.modules.world.Eln2SulfurSprings
+import org.eln2.mc.common.content.modules.world.Eln2Villages
 import org.eln2.mc.common.items.CreativeTabRegistry
 import org.eln2.mc.common.items.ItemCategory
 import org.eln2.mc.requireIsOnRenderThread
@@ -245,6 +246,7 @@ object ContentManager {
         Eln2Petroleum.initialize()
         Eln2Vehicles.initialize()
         Eln2HeatingElements.initialize()
+        Eln2Villages.initialize()
 
         LOG.info("Content init completed.")
     }

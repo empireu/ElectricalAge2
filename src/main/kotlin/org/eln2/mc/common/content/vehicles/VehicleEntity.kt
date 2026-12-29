@@ -42,6 +42,7 @@ import net.minecraft.world.phys.HitResult
 import net.minecraft.world.phys.Vec3
 import net.minecraftforge.entity.PartEntity
 import net.minecraftforge.event.ForgeEventFactory
+import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.FluidUtil
 import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction
 import net.minecraftforge.fluids.capability.templates.FluidTank
@@ -357,6 +358,12 @@ abstract class VehicleEntity(
             tank.drain(Mth.ceil((1.0 - condition) * MAXIMUM_LEAK), FluidAction.EXECUTE)
             updateFuelAmount()
         }
+    }
+
+    @OnServerThread
+    fun fillTank(fuel: FluidStack) {
+        tank.fill(fuel, FluidAction.EXECUTE)
+        updateFuelAmount()
     }
 
     private fun updateFuelAmount() {

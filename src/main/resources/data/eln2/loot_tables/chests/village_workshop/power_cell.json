@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "eln2:lead_acid_power_cell",
+          "functions": [
+            {
+              "function": "eln2:set_power_cell_charge",
+              "charge": { "type": "minecraft:uniform", "min": 0.15, "max": 0.35 }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

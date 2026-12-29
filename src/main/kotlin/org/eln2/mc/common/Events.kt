@@ -35,6 +35,7 @@ import net.minecraftforge.event.level.BlockEvent
 import net.minecraftforge.event.level.ChunkWatchEvent
 import net.minecraftforge.event.level.LevelEvent
 import net.minecraftforge.event.furnace.FurnaceFuelBurnTimeEvent
+import net.minecraftforge.event.server.ServerAboutToStartEvent
 import net.minecraftforge.event.server.ServerStartingEvent
 import net.minecraftforge.event.server.ServerStoppedEvent
 import net.minecraftforge.event.server.ServerStoppingEvent
@@ -396,6 +397,11 @@ object ForgeEvents {
     @JvmStatic
     fun onBucketRightClickBlock(event: PlayerInteractEvent.RightClickBlock) {
         BucketFluidInteraction.onRightClickBlock(event)
+    }
+
+    @SubscribeEvent @JvmStatic
+    fun onServerAboutToStart(event: ServerAboutToStartEvent) {
+        VillageWorkshops.addToVillages(event.server.registryAccess())
     }
 
     @SubscribeEvent @JvmStatic

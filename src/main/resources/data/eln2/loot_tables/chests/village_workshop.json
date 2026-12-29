@@ -1,0 +1,66 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "type": "minecraft:loot_table", "name": "eln2:chests/village_workshop/metal_detector", "weight": 35 },
+        { "type": "minecraft:loot_table", "name": "eln2:chests/village_workshop/flashlight", "weight": 25 },
+        { "type": "minecraft:loot_table", "name": "eln2:chests/village_workshop/chainsaw", "weight": 20 },
+        { "type": "minecraft:loot_table", "name": "eln2:chests/village_workshop/drill", "weight": 15 },
+        { "type": "minecraft:loot_table", "name": "eln2:chests/village_workshop/automatic_rifle", "weight": 5 }
+      ]
+    },
+    {
+      "rolls": 3,
+      "entries": [
+        { "type": "minecraft:item", "name": "eln2:naphtha_bottle", "weight": 25 },
+        {
+          "type": "minecraft:item",
+          "name": "eln2:voltaic_pile",
+          "weight": 20,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": { "type": "minecraft:uniform", "min": 1, "max": 3 }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "eln2:rubber",
+          "weight": 20,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": { "type": "minecraft:uniform", "min": 2, "max": 6 }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "eln2:calcium_carbide",
+          "weight": 15,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": { "type": "minecraft:uniform", "min": 2, "max": 4 }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "eln2:steel_plate",
+          "weight": 15,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": { "type": "minecraft:uniform", "min": 2, "max": 4 }
+            }
+          ]
+        },
+        { "type": "minecraft:item", "name": "eln2:brushed_dc_motor", "weight": 5 }
+      ]
+    }
+  ]
+}

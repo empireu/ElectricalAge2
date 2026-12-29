@@ -67,7 +67,7 @@
       "summary": "One seat and a small engine that runs on naphtha. It is the first vehicle that you can build.",
       "icon": "motorbike",
       "items": ["motorbike"],
-      "keywords": ["motorbike", "motorcycle", "bike", "naphtha", "explore", "travel"],
+      "keywords": ["motorbike", "motorcycle", "bike", "naphtha", "explore", "travel", "village", "workshop"],
       "blocks": [
         {
           "type": "model",
@@ -77,6 +77,10 @@
         {
           "type": "paragraph",
           "text": "The motorbike is made for finding things far from home. It fits between the trees and climbs one block at a time. A crafting table is enough to build it. It has no trunk, so it doesn't haul anything."
+        },
+        {
+          "type": "paragraph",
+          "text": "You don't have to build your first one. Look for the workshop in a village, which is an open house with two small lights in front. A motorbike with a little naphtha stands inside, and the chest next to it holds a tool."
         },
         {
           "type": "bullets",
