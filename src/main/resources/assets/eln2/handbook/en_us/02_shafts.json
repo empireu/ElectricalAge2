@@ -51,7 +51,7 @@
     {
       "id": "joints_and_gearboxes",
       "title": "Joints, Gears and Clutch",
-      "summary": "Joints carry a shaft further, gearboxes trade speed for torque, and a clutch disconnects it on a signal.",
+      "summary": "Joints carry a shaft further, gearboxes trade speed for torque, a clutch disconnects it and a brake stops it.",
       "icon": "iron_gearbox_2",
       "items": [
         "wooden_straight_joint",
@@ -63,9 +63,10 @@
         "primitive_standard_iron_hub_joint",
         "iron_gearbox_2",
         "iron_gearbox_4",
-        "friction_clutch"
+        "friction_clutch",
+        "shaft_brake"
       ],
-      "keywords": ["joint", "hub", "straight", "gearbox", "ratio", "clutch", "shaft", "wood", "wooden", "hardwood", "creosote"],
+      "keywords": ["joint", "hub", "straight", "gearbox", "ratio", "clutch", "brake", "stop", "hold", "shaft", "wood", "wooden", "hardwood", "creosote"],
       "blocks": [
         {
           "type": "paragraph",
@@ -129,6 +130,38 @@
         {
           "type": "paragraph",
           "text": "Without a [signal](signal_basics) the two shafts are disconnected, and at `100 V` they are fully connected. Use the clutch with your hand to swap this, so that a signal disconnects them. A clutch that slips turns power into heat and burns out at {450 C}."
+        },
+        {
+          "type": "subheading",
+          "text": "Shaft brake"
+        },
+        {
+          "type": "ports",
+          "machine": "shaft_brake",
+          "ports": [
+            { "sides": ["front", "back"], "kind": "shaft", "text": "Both ends of the same shaft" },
+            { "sides": ["right"], "kind": "signal", "text": "Presses the pads on the disc" },
+            { "sides": ["left"], "kind": "heat", "text": "For a conduit that cools the brake" }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "It slows a shaft down and then holds it. At `100 V` it brakes with its full force. Use it with your hand to apply it without a [signal](signal_basics), and a signal then releases it. Set the force with a [Screwdriver](hand_tools)."
+        },
+        {
+          "type": "table",
+          "title": "Shaft brake",
+          "rows": [
+            ["Slows with", "{shaft_brake.sliding_torque}"],
+            ["Holds up to", "{shaft_brake.holding_torque}"],
+            ["Breaks at", "{shaft_brake.breakdown_temperature}", "Or above {shaft_brake.breakdown_speed}"]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "title": "Brakes get hot",
+          "text": "All the energy of the shaft turns into heat. A fast [flywheel](flywheels) can hold more of it than one brake survives. Connect a conduit with [radiators](cooling_and_radiators) to a brake that slips for a long time."
         },
         {
           "type": "related",

@@ -110,6 +110,31 @@ class SignalInputObject(
     }
 }
 
+class MappedSignalInputObject<C : Cell>(
+    cell: C,
+    private val signalMap: MonopoleMap
+) : ElectricalObject<C>(cell) {
+    val signalResistor = Resistor().also { it.resistance = SIGNAL_COMPARE_RESISTANCE }
+
+    override fun offerPolar(remote: ElectricalObject<*>): ElectricalPin? = if (signalMap.evaluates(cell, remote.cell)) {
+        signalResistor.positive
+    }
+    else {
+        null
+    }
+
+    override fun offerTerminal(gc: GridConnectionCell, m0: GridConnectionCell.NodeInfo) = signalResistor.positive
+
+    override fun addComponents(circuit: ElectricalComponentSet) {
+        circuit.add(signalResistor)
+    }
+
+    override fun build(map: ElectricalConnectivityMap) {
+        super.build(map)
+        map.ground(signalResistor.negative)
+    }
+}
+
 abstract class InstrumentCell(
     ci: CellCreateInfo,
     val signalMap: MonopoleMap

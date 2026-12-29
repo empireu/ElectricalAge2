@@ -1,4 +1,4 @@
-"""Models for the drivetrain parts: gearboxes, flywheel, clutch and hand crank.
+"""Models for the drivetrain parts: gearboxes, flywheel, clutch, brake and hand crank.
 
 python agent-tools/modelstudio/drivetrain.py
 """
@@ -173,6 +173,54 @@ def clutch():
     print(texture.save())
 
 
+def brake():
+    """A disc on the shaft, and a caliper with two pads that hold it. The heat leaves on the left and the signal comes from the right."""
+    texture = Texture("block/brake/shaft_brake")
+    copper = m.metal(m.COPPER, grime=0.2)
+    body = Model(texture)
+
+    body.box("base", (3, 0, 0.5), (13, 1, 15.5), FRAME)
+    body.box("front_post", (6, 1, 1), (10, 10, 2.5), FRAME, share="post")
+    body.box("back_post", (6, 1, 13.5), (10, 10, 15), FRAME, share="post")
+
+    body.box("caliper_bridge", (1, 4.5, 5), (2.2, 11.5, 11), m.painted(m.RED, rivets=3))
+    body.box("caliper_front", (2.2, 4.5, 5), (6, 11.5, 6), m.painted(m.RED), share="caliper")
+    body.box("caliper_back", (2.2, 4.5, 10), (6, 11.5, 11), m.painted(m.RED), share="caliper")
+    body.box("piston_front", (3, 6.5, 3.8), (5.4, 9.5, 5), m.metal(m.BRASS), share="piston")
+    body.box("piston_back", (3, 6.5, 11), (5.4, 9.5, 12.2), m.metal(m.BRASS), share="piston")
+    body.box("caliper_foot", (1.2, 1, 6.3), (4.2, 4.5, 9.7), m.fins(m.COPPER, 2, horizontal=False))
+    body.box("heat_port", (0, 0.02, 6), (3, 2.4, 10), copper)
+
+    body.box("solenoid", (10.8, 1, 11.4), (13, 3.6, 13.4), m.by_face(m.metal(m.DARK_IRON), up=m.metal(m.ORANGE)))
+    cable = m.metal(m.RUBBER, edges=False, settle=0.0)
+    body.box("cable_along", (13, 0, 8.4), (13.8, 0.6, 12.8), cable)
+    body.box("cable_out", (13, 0, 7.6), (16, 0.6, 8.4), cable)
+
+    face = m.radial(AXIS, "z", [(1.3, 1.1), (2.4, 0.7), (3.0, 0.9), (5.4, 1.12), (5.9, 0.8)], m.STEEL,
+                    rim=m.fins(m.STEEL, 2, horizontal=False))
+    disc = Model(texture)
+    disc.box("shaft", (8 - SHAFT, 8 - SHAFT, 0), (8 + SHAFT, 8 + SHAFT, 16), SHAFT_STEEL)
+    disc.drum("hub", AXIS, 1.8, 5.2, 10.8, m.radial(AXIS, "z", [(0.9, 0.8), (1.8, 1.1)], m.BRASS), sides=8)
+    disc.drum("disc", AXIS, 5.6, 7.25, 8.75, face, sides=16)
+
+    lining = m.metal((108, 74, 52), edges=False, settle=0.0)
+    pads = []
+
+    for name, low, high in (("front_pad", 6.02, 6.75), ("back_pad", 9.25, 9.98)):
+        pad = Model(texture)
+        pad.box(name, (2.6, 5.4, low), (5.6, 10.6, high), lining, share="pad")
+        pads.append(pad)
+
+    inventory = Model(texture).extend(body, disc, *pads)
+
+    print(body.save("brake/body"))
+    print(disc.save("brake/disc"))
+    print(pads[0].save("brake/front_pad"))
+    print(pads[1].save("brake/back_pad"))
+    print(inventory.save("brake/inventory"))
+    print(texture.save())
+
+
 def hand_crank():
     texture = Texture("block/hand_crank/hand_crank")
     body = Model(texture)
@@ -205,10 +253,12 @@ if __name__ == "__main__":
     flywheel()
     steel_flywheel()
     clutch()
+    brake()
     hand_crank()
     item_model("iron_gearbox_2", "gearbox/iron_gearbox_2/inventory")
     item_model("iron_gearbox_4", "gearbox/iron_gearbox_4/inventory")
     item_model("iron_flywheel", "flywheel/inventory")
     item_model("steel_flywheel", "flywheel/steel_inventory")
     item_model("friction_clutch", "clutch/inventory")
+    item_model("shaft_brake", "brake/inventory")
     item_model("hand_crank", "hand_crank/inventory")

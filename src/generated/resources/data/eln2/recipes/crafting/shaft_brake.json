@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "eln2:asbestos_fiber"
+    },
+    "C": {
+      "item": "eln2:copper_coil"
+    },
+    "M": {
+      "item": "eln2:iron_axle_mount"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    },
+    "S": {
+      "item": "eln2:iron_shaft"
+    },
+    "U": {
+      "tag": "forge:plates/copper"
+    }
+  },
+  "pattern": [
+    "APA",
+    "SMS",
+    "UCU"
+  ],
+  "result": {
+    "item": "eln2:shaft_brake"
+  },
+  "show_notification": true
+}

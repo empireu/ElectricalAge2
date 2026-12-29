@@ -530,6 +530,45 @@ object Eln2Kinetic : ContentModule() {
         ClutchPart(it, FRICTION_CLUTCH_CELL, INLINE_SHAFT_MASK)
     }
 
+    val SHAFT_BRAKE_OPTIONS = ShaftBrakeOptions(
+        FrictionNodeDescription(
+            Quantity(2.0, KILOGRAM_METER2),
+            0.01,
+            Quantity(0.1, NEWTON_METER),
+            Quantity(0.2, NEWTON_METER)
+        ),
+        Quantity(2000.0, NEWTON_METER),
+        Quantity(1500.0, NEWTON_METER),
+        100.0,
+        Quantity(100.0, REVOLUTION_PER_SECOND),
+        Quantity(600.0, CELSIUS),
+        ThermalMassDefinition(
+            ChemicalElement.Iron.asMaterial,
+            mass = Quantity(60.0, KILOGRAM)
+        ),
+        ConnectionParameters(conductance = Quantity(15.0, WATT_PER_KELVIN))
+    )
+
+    val SHAFT_BRAKE_HEAT_DIRECTION = Base6Direction3d.Left
+    val SHAFT_BRAKE_SIGNAL_DIRECTION = Base6Direction3d.Right
+
+    val SHAFT_BRAKE_CONNECTION_MODELS = mapOf(
+        SHAFT_BRAKE_SIGNAL_DIRECTION to FlwModels.SIGNAL_WIRE_CONNECTION.hub
+    )
+
+    val SHAFT_BRAKE_CELL = cellMemoize("shaft_brake") {
+        val thermalMap = monopolarMapPlanar(SHAFT_BRAKE_HEAT_DIRECTION)
+        val signalMap = monopolarMapPlanar(SHAFT_BRAKE_SIGNAL_DIRECTION)
+
+        CellFactory {
+            ShaftBrakeCell(it, INLINE_SHAFT_MAP, thermalMap, signalMap, SHAFT_BRAKE_OPTIONS)
+        }
+    }
+
+    val SHAFT_BRAKE_PART = partImmediateBB("shaft_brake", 14.0, 14.0, 16.0) {
+        ShaftBrakePart(it, SHAFT_BRAKE_CELL, INLINE_SHAFT_MASK)
+    }
+
     //#endregion
 
     //#region Motors
@@ -690,6 +729,7 @@ object Eln2Kinetic : ContentModule() {
         assignCategory(
             ItemCategory.Machines,
             IRON_FLYWHEEL_PART.item, STEEL_FLYWHEEL_PART.item, HAND_CRANK_PART.item, FRICTION_CLUTCH_PART.item,
+            SHAFT_BRAKE_PART.item,
             BASIC_DC_MOTOR_PART.item, ALTERNATOR_PART.item, VARIABLE_SPEED_MOTOR_PART.item
         )
     }

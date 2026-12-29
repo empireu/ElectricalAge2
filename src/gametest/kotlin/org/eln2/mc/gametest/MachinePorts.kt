@@ -155,6 +155,7 @@ object MachinePorts {
         small("alternator") { Eln2Kinetic.ALTERNATOR_PART },
         small("variable_speed_motor") { Eln2Kinetic.VARIABLE_SPEED_MOTOR_PART },
         small("friction_clutch") { Eln2Kinetic.FRICTION_CLUTCH_PART },
+        small("shaft_brake") { Eln2Kinetic.SHAFT_BRAKE_PART },
         small("iron_gearbox_2") { Eln2Kinetic.IRON_GEARBOX_2.partInfo },
         small("iron_flywheel") { Eln2Kinetic.IRON_FLYWHEEL_PART },
         small("tachometer") { Eln2Signal.TACHOMETER_PART },

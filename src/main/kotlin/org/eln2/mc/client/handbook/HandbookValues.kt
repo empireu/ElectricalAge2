@@ -88,6 +88,11 @@ object HandbookValues {
         "iron_joint.max_torque" to { short(Eln2Kinetic.JointBuilder().maxTorque) },
         "iron_joint.breakdown_speed" to { speed(Eln2Kinetic.JointBuilder().breakdownVelocity) },
 
+        "shaft_brake.sliding_torque" to { short(Eln2Kinetic.SHAFT_BRAKE_OPTIONS.slidingTorque) },
+        "shaft_brake.holding_torque" to { short(Eln2Kinetic.SHAFT_BRAKE_OPTIONS.holdingTorque) },
+        "shaft_brake.breakdown_speed" to { speed(Eln2Kinetic.SHAFT_BRAKE_OPTIONS.breakdownAngularVelocity) },
+        "shaft_brake.breakdown_temperature" to { temperature(Eln2Kinetic.SHAFT_BRAKE_OPTIONS.breakdownTemperature) },
+
         "water_wheel.max_torque" to { short(Eln2Kinetic.WATER_WHEEL_OPTIONS.maxWaterTorque) },
         "water_wheel.breakdown_speed" to { speed(Eln2Kinetic.WATER_WHEEL_OPTIONS.breakdownAngularVelocity) },
 

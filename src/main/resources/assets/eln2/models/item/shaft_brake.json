@@ -1,0 +1,12 @@
+{
+    "parent": "eln2:block/brake/inventory",
+    "display": {
+        "gui": {"rotation": [30.0, 225.0, 0.0], "translation": [0.0, 1.79, 1.92], "scale": [0.748, 0.748, 0.748]},
+        "ground": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 3.36, 0.0], "scale": [0.299, 0.299, 0.299]},
+        "fixed": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 0.72, 0.0], "scale": [0.598, 0.598, 0.598]},
+        "thirdperson_righthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 3.37, 0.96], "scale": [0.449, 0.449, 0.449]},
+        "thirdperson_lefthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 3.37, 0.96], "scale": [0.449, 0.449, 0.449]},
+        "firstperson_righthand": {"rotation": [0.0, 45.0, 0.0], "translation": [0.0, 1.33, 0.0], "scale": [0.404, 0.404, 0.404]},
+        "firstperson_lefthand": {"rotation": [0.0, 225.0, 0.0], "translation": [0.0, 1.33, 0.0], "scale": [0.404, 0.404, 0.404]}
+    }
+}

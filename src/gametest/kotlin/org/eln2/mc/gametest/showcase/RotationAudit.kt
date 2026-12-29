@@ -58,6 +58,7 @@ object RotationAudit {
         part("hand_crank") { Eln2Kinetic.HAND_CRANK_PART },
         part("flywheel") { Eln2Kinetic.IRON_FLYWHEEL_PART },
         part("clutch") { Eln2Kinetic.FRICTION_CLUTCH_PART },
+        part("brake") { Eln2Kinetic.SHAFT_BRAKE_PART },
         part("basic_dc_motor") { Eln2Kinetic.BASIC_DC_MOTOR_PART },
         part("alternator") { Eln2Kinetic.ALTERNATOR_PART },
         part("variable_speed_motor") { Eln2Kinetic.VARIABLE_SPEED_MOTOR_PART },

@@ -554,6 +554,37 @@ class KineticTests {
         assertTrue(clutch.heat > 0.0)
     }
 
+    private fun speedOfALoadedShaftHeldByABrake(torque: Double): Double {
+        val loaded = shaft(allowOptimization = false)
+        val braked = shaft(inertia = 2.0, allowOptimization = false)
+        val caliper = mono(inertia = 1e9)
+        val clutch = ClutchPrototype(braked, caliper)
+
+        clutch.slipTorqueLimit = 2000.0
+
+        val simulation = simulate {
+            add(loaded)
+            add(braked)
+            add(caliper)
+            join(loaded.e2, braked.e1)
+            createClutch(clutch)
+        }
+
+        repeat(500) {
+            caliper.angularVelocity = 0.0
+            loaded.externalTorque = torque
+            simulation.step()
+        }
+
+        return loaded.angularVelocity
+    }
+
+    @Test
+    fun clutchToAFixedNodeHoldsATorqueThatComesFromANeighbor() {
+        assertEquals(0.0, speedOfALoadedShaftHeldByABrake(1500.0), 1e-3)
+        assertTrue(speedOfALoadedShaftHeldByABrake(4000.0) > 10.0)
+    }
+
     @Test
     fun clutchRespondsToPressureChangesWithoutARebuild() {
         val first = mono(angularVelocity = 100.0)
