@@ -59,6 +59,7 @@ import org.eln2.mc.common.content.WrenchItem
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
 import org.eln2.mc.common.fluids.foundation.IFractionalFluidHandler
+import org.eln2.mc.common.fluids.foundation.IOverflowFluidHandler
 import org.eln2.mc.common.fluids.foundation.PhysicalFluidManager
 import org.eln2.mc.common.fluids.foundation.IThermalFluidHandler
 import org.eln2.mc.common.fluids.foundation.fractional
@@ -755,6 +756,7 @@ class FluidPipeNetwork(val repository: FluidPipeNetworkManager.Repository, val l
         try {
             val quantizedResource = resource.quantized()
             var remainingCandidates = 0
+            var remainingOverflows = 0
 
             /**
              * Simulates inserting the [resource] into all handlers. This just gives us the upper bound on how much fluid they can accept.
@@ -789,22 +791,35 @@ class FluidPipeNetwork(val repository: FluidPipeNetworkManager.Repository, val l
 
                 if(simulatedFill >= FractionalFluidStack.EPSILON) {
                     if(!fillFractionalSimulationTable.containsKey(handler)) {
-                        remainingCandidates++
+                        if (handler is IOverflowFluidHandler) {
+                            remainingOverflows++
+                        }
+                        else {
+                            remainingCandidates++
+                        }
                     }
 
                     fillFractionalSimulationTable.put(handler, simulatedFill)
                 }
             }
 
-            if(remainingCandidates == 0) {
+            if(remainingCandidates == 0 && remainingOverflows == 0) {
                 return 0.0
             }
 
             /**
              * Sorts handlers from the smallest capacity to the largest capacity.
              * This ensures small tanks fill up, but the amount they rejected still can go to the large tanks fairly.
+             * Overflow handlers come last, so they only get what all others rejected.
              * */
             endpointList.sortWith { a, b ->
+                val isOverflowA = a.capability is IOverflowFluidHandler
+                val isOverflowB = b.capability is IOverflowFluidHandler
+
+                if (isOverflowA != isOverflowB) {
+                    return@sortWith isOverflowA.compareTo(isOverflowB)
+                }
+
                 fillFractionalSimulationTable.getDouble(a.capability).compareTo(fillFractionalSimulationTable.getDouble(b.capability))
             }
 
@@ -822,7 +837,9 @@ class FluidPipeNetwork(val repository: FluidPipeNetworkManager.Repository, val l
                     continue
                 }
 
-                var transfer = min(remainingAmount / remainingCandidates, capacity)
+                val isOverflow = handler is IOverflowFluidHandler
+                val sharingHandlers = if (isOverflow) remainingOverflows else remainingCandidates
+                var transfer = min(remainingAmount / sharingHandlers, capacity)
 
                 /**
                  * If the handler is discrete, we will quantize it:
@@ -853,7 +870,12 @@ class FluidPipeNetwork(val repository: FluidPipeNetworkManager.Repository, val l
                     remainingAmount -= transfer
                 }
 
-                remainingCandidates--
+                if (isOverflow) {
+                    remainingOverflows--
+                }
+                else {
+                    remainingCandidates--
+                }
             }
 
             if (action == IFluidHandler.FluidAction.EXECUTE) {

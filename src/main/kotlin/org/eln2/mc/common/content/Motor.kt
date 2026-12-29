@@ -15,10 +15,35 @@ import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.common.blocks.foundation.MultipartVisualizationContext
 import org.eln2.mc.common.cells.foundation.*
 import org.eln2.mc.common.content.modules.Eln2Kinetic
+import org.eln2.mc.common.parts.foundation.AbstractPartVisual
 import org.eln2.mc.common.parts.foundation.PartCreateInfo
 import org.eln2.mc.integration.ComponentDisplayList
 import org.eln2.mc.mathematics.Base6Direction3dMask
 import kotlin.math.abs
+import kotlin.math.ceil
+
+data class MotorStarter(
+    val maxCurrent: Quantity<Current>,
+    val ratedPotential: Quantity<Potential>,
+    val steps: Int
+) {
+    fun chooseResistance(presentResistance: Double, armatureResistance: Double, droppedPotential: Double): Double {
+        val needed = abs(droppedPotential) / !maxCurrent
+        val step = (!ratedPotential / !maxCurrent - armatureResistance) / steps
+        val stepCount = ceil((needed - armatureResistance) / step).coerceAtLeast(0.0)
+        val chosen = armatureResistance + stepCount * step
+
+        if (chosen < presentResistance || needed > presentResistance * OVERCURRENT_FACTOR) {
+            return chosen
+        }
+
+        return presentResistance
+    }
+
+    companion object {
+        private const val OVERCURRENT_FACTOR = 1.15
+    }
+}
 
 /**
  * Model for the [DcMotorCell].
@@ -40,7 +65,8 @@ data class DcMotorOptions(
     val breakdownAngularVelocity: Quantity<AngularVelocity>,
     val breakdownPotential: Quantity<Potential>,
     val breakdownTemperature: Quantity<Temperature>,
-    val relaxation: Double = 0.5
+    val relaxation: Double = 0.5,
+    val starter: MotorStarter? = null
 ) {
     companion object {
         /**
@@ -56,7 +82,8 @@ data class DcMotorOptions(
             ratedPower: Quantity<Power>,
             ratedSpeed: Quantity<AngularVelocity>,
             efficiency: Double,
-            spinUpTime: Quantity<Time>
+            spinUpTime: Quantity<Time>,
+            starter: MotorStarter? = null
         ): DcMotorOptions {
             /**
              * Calculates input power and current at the rated load:
@@ -99,7 +126,8 @@ data class DcMotorOptions(
                 Quantity(kT, NEWTON_METER_PER_AMPERE),
                 ratedSpeed * 4.0,
                 ratedPotential * 3.0,
-                Quantity(120.0, CELSIUS)
+                Quantity(120.0, CELSIUS),
+                starter = starter
             )
         }
     }
@@ -117,6 +145,14 @@ class DcMotorElectricalObject(cell: DcMotorCell) : ElectricalObject<DcMotorCell>
         armatureResistor.resistance = !cell.options.armatureResistance
         armatureInductor.inductance = !cell.options.armatureInductance
         voltageSource.potential = 0.0
+    }
+
+    fun updateStarter(starter: MotorStarter) {
+        armatureResistor.resistance = starter.chooseResistance(
+            armatureResistor.resistance,
+            !cell.options.armatureResistance,
+            armatureResistor.potential + armatureInductor.potential
+        )
     }
 
     override fun addComponents(circuit: ElectricalComponentSet) {
@@ -234,6 +270,8 @@ class DcMotorCell(
     }
 
     private fun tickPre(dt: Double, phase: SimulationPhase) {
+        options.starter?.let(electrical::updateStarter)
+
         // Back-EMF calculation.
         // The back-EMF opposes the applied potential.
         electrical.voltageSource.potential = !options.backEmfConstant * kinetic.node.angularVelocity
@@ -291,7 +329,7 @@ data class DcMotorSoundOptions(
     val nominalPower: Quantity<Power>
 )
 
-class DcMotorPart(
+open class DcMotorPart(
     ci: PartCreateInfo,
     private val soundOptions: DcMotorSoundOptions,
     cellProvider: RegistryObject<CellProvider<DcMotorCell>>,
@@ -306,7 +344,7 @@ class DcMotorPart(
     override fun createShaftSound(angularVelocity: () -> Double) =
         ShaftSound<RotorPart<DcMotorCell>>(this, soundOptions.nominalSpeed, Eln2Kinetic.MOTOR_KINETIC_SOUND, angularVelocity)
 
-    override fun createVisual(ctx: MultipartVisualizationContext) =
+    override fun createVisual(ctx: MultipartVisualizationContext): AbstractPartVisual<*> =
         RotorPartVisual(ctx, this, FlwModels.BASIC_DC_MOTOR_BODY, FlwModels.BASIC_DC_MOTOR_ROTOR)
 
     override fun submitDisplay(builder: ComponentDisplayList) {
@@ -320,4 +358,14 @@ class DcMotorPart(
         builder.quantityOutput(Quantity(cell.lastAppliedTorque, NEWTON_METER))
         builder.quantity(cell.thermal.thermalBody.temperature)
     }
+}
+
+class IndustrialDcMotorPart(
+    ci: PartCreateInfo,
+    soundOptions: DcMotorSoundOptions,
+    cellProvider: RegistryObject<CellProvider<DcMotorCell>>,
+    pipelikeMask: Base6Direction3dMask
+) : DcMotorPart(ci, soundOptions, cellProvider, pipelikeMask) {
+    override fun createVisual(ctx: MultipartVisualizationContext): AbstractPartVisual<*> =
+        RotorPartVisual(ctx, this, FlwModels.INDUSTRIAL_DC_MOTOR_BODY, FlwModels.INDUSTRIAL_DC_MOTOR_ROTOR)
 }

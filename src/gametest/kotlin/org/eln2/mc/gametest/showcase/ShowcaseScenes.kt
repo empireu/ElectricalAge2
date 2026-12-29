@@ -1575,6 +1575,38 @@ object ShowcaseScenes {
         return@Scene null
     }
 
+    private val INDUSTRIAL_DC_MOTOR = Scene(
+        "industrial_dc_motor",
+        listOf(
+            Shot("overview", Vec3(9.0, 2.8, 10.6), Vec3(5.4, 0.5, 6.6), 100),
+            Shot("back", Vec3(7.0, 1.8, 10.0), Vec3(5.5, 0.5, 8.4), 20),
+            Shot("front", Vec3(7.4, 1.6, 6.6), Vec3(5.5, 0.5, 8.2), 20)
+        )
+    ) {
+        floor(12, 12)
+
+        val source = part(3, 8, Eln2BasicComponents.VOLTAGE_SOURCE_PART, FacingDirection.EAST)
+
+        part(4, 8, WIRE)
+        part(5, 8, Eln2Kinetic.INDUSTRIAL_DC_MOTOR_PART)
+        part(6, 8, WIRE)
+        part(7, 8, Eln2BasicComponents.GROUND_PART)
+        part(5, 7, JOINT)
+        part(5, 6, Eln2Kinetic.STEEL_FLYWHEEL_PART)
+
+        source.graph().runSuspended {
+            source.cellAs<VoltageSourceCell>().voltageSource.source.potential = 240.0
+        }
+
+        cellBlock(8, 5, Eln2ForgeFluids.DRAIN_BLOCK.block.get())
+
+        for (x in 9..10) {
+            level.setBlockAndUpdate(position(x, 0, 5), Eln2ForgeFluids.FLUID_PIPE_BLOCK.block.get().defaultBlockState())
+        }
+
+        return@Scene null
+    }
+
     private val FUEL_LEAK = Scene(
         "fuel_leak",
         listOf(
@@ -3686,6 +3718,7 @@ object ShowcaseScenes {
         CABLES,
         ARC_FURNACE,
         BASIC_DC_MOTOR,
+        INDUSTRIAL_DC_MOTOR,
         FUEL_LEAK,
         VARIABLE_SPEED_MOTOR,
         CONVEYOR_BELT,

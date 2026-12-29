@@ -1,6 +1,12 @@
 {
-    "parent": "minecraft:item/generated",
-    "textures": {
-        "layer0": "eln2:item/industrial_dc_motor"
+    "parent": "eln2:block/industrial_dc_motor/inventory",
+    "display": {
+        "gui": {"rotation": [30.0, 225.0, 0.0], "translation": [0.0, 0.76, 0.72], "scale": [0.643, 0.643, 0.643]},
+        "ground": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 3.01, 0.13], "scale": [0.257, 0.257, 0.257]},
+        "fixed": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 0.03, 0.26], "scale": [0.514, 0.514, 0.514]},
+        "thirdperson_righthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 2.98, 0.24], "scale": [0.386, 0.386, 0.386]},
+        "thirdperson_lefthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 2.98, 0.24], "scale": [0.386, 0.386, 0.386]},
+        "firstperson_righthand": {"rotation": [0.0, 45.0, 0.0], "translation": [0.0, 0.86, 0.0], "scale": [0.347, 0.347, 0.347]},
+        "firstperson_lefthand": {"rotation": [0.0, 225.0, 0.0], "translation": [0.0, 0.86, 0.0], "scale": [0.347, 0.347, 0.347]}
     }
 }

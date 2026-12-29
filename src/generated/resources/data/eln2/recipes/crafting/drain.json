@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:iron_bars"
+    },
+    "P": {
+      "item": "eln2:fluid_pipe"
+    },
+    "S": {
+      "item": "minecraft:smooth_stone"
+    }
+  },
+  "pattern": [
+    " B ",
+    "SPS",
+    "SSS"
+  ],
+  "result": {
+    "item": "eln2:drain"
+  },
+  "show_notification": true
+}

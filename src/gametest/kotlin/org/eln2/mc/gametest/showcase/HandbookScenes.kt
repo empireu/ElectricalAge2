@@ -89,7 +89,7 @@ private class HandbookSheetScreen(private val columns: List<List<PlacedHandbookE
 
 object HandbookScenes {
     private const val FIGURE_SHEETS = 24
-    private const val PAGE_SHEETS = 90
+    private const val PAGE_SHEETS = 130
     private const val SHEET_DELAY = 2
     private const val SCREEN_DELAY = 10
     private const val ANIMATION_SECONDS = 1.3f

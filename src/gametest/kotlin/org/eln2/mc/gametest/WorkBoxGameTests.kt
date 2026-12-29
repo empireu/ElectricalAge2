@@ -62,7 +62,7 @@ object WorkBoxGameTests {
     fun industrialMotorStartsWithoutACurrentPeak(helper: GameTestHelper) {
         val crusher = helper.placeMotorCrusher(7, Eln2Processing.CRUSHER_INDUSTRIAL_DC_MOTOR, WORKSHOP_POTENTIAL)
         val cell = crusher.cell as MotorProcessingCell
-        val limit = !Eln2Processing.INDUSTRIAL_DC_MOTOR_STARTER.maxCurrent
+        val limit = !Eln2Kinetic.INDUSTRIAL_DC_MOTOR_STARTER.maxCurrent
 
         var peak = 0.0
 

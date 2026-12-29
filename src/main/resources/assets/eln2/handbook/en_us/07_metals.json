@@ -205,7 +205,6 @@
         "industrial_dc_motor_crusher",
         "steel_kinetic_work_box",
         "industrial_dc_motor_work_box",
-        "industrial_dc_motor",
         "primitive_kinetic_rolling_machine",
         "brushed_dc_motor_rolling_machine",
         "primitive_kinetic_extruder",
@@ -266,7 +265,7 @@
         },
         {
           "type": "paragraph",
-          "text": "The kinetic boxes reach full speed at the speed in the table. The industrial motor starts slowly through a resistor that is built in, and never takes more than {motor_box.starting_current} from `240 V`. That is as much as one normal wire can carry."
+          "text": "The kinetic boxes reach full speed at the speed in the table. The [industrial motor](motors_and_alternator) starts slowly through a resistor that is built in, so it takes no more than {motor_box.starting_current} at the start. That is as much as one normal wire can carry."
         },
         {
           "type": "callout",

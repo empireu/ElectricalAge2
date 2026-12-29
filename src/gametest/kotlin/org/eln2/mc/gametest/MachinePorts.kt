@@ -102,6 +102,7 @@ object MachinePorts {
         single("fractionating_tray") { Eln2Processing.FRACTIONATING_TRAY_BLOCK.block.get() },
         single("fractionating_condenser") { Eln2Processing.FRACTIONATING_CONDENSER_BLOCK.block.get() },
         single("kinetic_crusher") { Eln2Processing.CRUSHER_PRIMITIVE_KINETIC.blockAndItem.block.get() },
+        single("drain") { Eln2ForgeFluids.DRAIN_BLOCK.block.get() },
         single("gas_compressor") { Eln2Processing.GAS_COMPRESSOR_PRIMITIVE_KINETIC.blockAndItem.block.get() },
         single("kinetic_cobblestone_generator") {
             Eln2Processing.COBBLESTONE_GENERATOR_PRIMITIVE_KINETIC.blockAndItem.block.get()
@@ -159,6 +160,7 @@ object MachinePorts {
         big("pressure_boiler", 5.0) { Eln2SteamTurbine.PRESSURE_BOILER_BLOCK_ITEM.get() },
         big("steam_turbine", 4.6) { Eln2SteamTurbine.STEAM_TURBINE_BLOCK_ITEM.get() },
         small("dc_motor") { Eln2Kinetic.BASIC_DC_MOTOR_PART },
+        small("industrial_dc_motor") { Eln2Kinetic.INDUSTRIAL_DC_MOTOR_PART },
         small("alternator") { Eln2Kinetic.ALTERNATOR_PART },
         small("variable_speed_motor") { Eln2Kinetic.VARIABLE_SPEED_MOTOR_PART },
         small("friction_clutch") { Eln2Kinetic.FRICTION_CLUTCH_PART },

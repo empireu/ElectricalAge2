@@ -220,6 +220,7 @@
     "eln2:aluminium_pressure_tank",
     "eln2:large_steel_pressure_tank",
     "eln2:gas_release",
+    "eln2:drain",
     "eln2:signal_valve",
     "eln2:flow_meter",
     "eln2:flow_controller",

@@ -23,14 +23,19 @@ import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction
 import net.minecraftforge.fluids.capability.templates.FluidTank
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
+import org.ageseries.libage.data.CELSIUS
 import org.ageseries.libage.data.OptionalDouble
+import org.ageseries.libage.data.Quantity
 import org.eln2.mc.MODID
 import org.eln2.mc.common.content.BasicFuelBurnerBlockEntity
 import org.eln2.mc.common.content.fluid.ChemicalBottleItem
+import org.eln2.mc.common.content.fluid.DrainBlockEntity
 import org.eln2.mc.common.content.fluid.FluidPipeBlock
 import org.eln2.mc.common.content.fluid.FluidPipeBlockEntity
 import org.eln2.mc.common.content.fluid.FluidPipeBlockEntity.ModuleType
 import org.eln2.mc.common.content.fluid.FluidPipeNetwork
+import org.eln2.mc.common.content.fluid.GasReleaseBlock
+import org.eln2.mc.common.content.fluid.PressureTankBlockEntity
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2HeatGenerators
 import org.eln2.mc.common.content.modules.Eln2Tools
@@ -345,6 +350,82 @@ object FluidPipeGameTests {
                 checkClose(3.0, small.amount, AMOUNT_TOLERANCE, "Small tank")
                 checkRate(small.amount + large.amount, "Destinations together")
                 checkClose(500.0, source.amount + small.amount + large.amount, AMOUNT_TOLERANCE, "Total fluid")
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    @JvmStatic
+    fun drainOnlyTakesWhatTheTankRejects(helper: GameTestHelper) {
+        helper.placePipes(3, 5)
+
+        val drainPosition = arenaPosition(6, 6)
+        helper.setBlock(drainPosition, Eln2ForgeFluids.DRAIN_BLOCK.block.get())
+
+        val drain = helper.getBlockEntity(drainPosition) as DrainBlockEntity
+        val drainHandler = drain.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.WEST).resolve().get()
+        val source = fractionalTank(1000.0, 1000.0)
+        val tank = fractionalTank(30.0)
+
+        helper.startSequence()
+            .thenExecuteAfter(2) {
+                helper.pipeAt(3)!!.attach(source, Direction.WEST, ModuleType.ExtractionValve)
+                helper.pipeAt(4)!!.attach(tank, Direction.NORTH, ModuleType.InsertionValve)
+                helper.pipeAt(5)!!.attach(drainHandler, Direction.EAST, ModuleType.InsertionValve)
+            }
+            .thenExecuteAfter(20) {
+                checkClose(1000.0, source.storedAmount + tank.storedAmount, 1e-6, "Water while the tank has room")
+                checkThat(tank.storedAmount > 5.0) { "The tank only got ${tank.storedAmount} mB" }
+            }
+            .thenExecuteAfter(100) {
+                checkClose(30.0, tank.storedAmount, 1e-6, "Water in the full tank")
+                checkThat(source.storedAmount < 940.0) { "The drain left ${source.storedAmount} mB in the source" }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun drainRefusesGasAndLimitsTheFlow(helper: GameTestHelper) {
+        val position = arenaPosition(6, 6)
+        helper.setBlock(position, Eln2ForgeFluids.DRAIN_BLOCK.block.get())
+
+        val drain = helper.getBlockEntity(position) as DrainBlockEntity
+        val handler = drain.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.WEST)
+            .resolve().get() as IFractionalFluidHandler
+        val methane = FractionalFluidStack(Eln2ForgeFluids.METHANE.source.get(), 50.0)
+        val water = FractionalFluidStack(WATER, 1000.0)
+
+        checkClose(0.0, handler.fillFractional(methane, FluidAction.EXECUTE), 1e-9, "Drained gas")
+        checkClose(100.0, handler.fillFractional(water, FluidAction.EXECUTE), 1e-9, "Drained water")
+        checkClose(0.0, handler.fillFractional(water, FluidAction.EXECUTE), 1e-9, "Water in the same tick")
+        checkThat(!drain.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.UP).isPresent) {
+            "The grate of the drain takes pipes"
+        }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 100)
+    @JvmStatic
+    fun ventEmptiesAPressureTankSlowly(helper: GameTestHelper) {
+        val position = arenaPosition(6, 7)
+        helper.placeBigBlockFacingNorth(position, Eln2ForgeFluids.STEEL_PRESSURE_TANK_BLOCK_ITEM.get())
+
+        val tank = helper.getBlockEntity(position) as PressureTankBlockEntity
+        tank.compress(Eln2ForgeFluids.METHANE.source.get(), 100_000.0, Quantity(20.0, CELSIUS))
+
+        helper.setBlock(
+            position.west(),
+            Eln2ForgeFluids.GAS_RELEASE_BLOCK.block.get().defaultBlockState()
+                .setValue(GasReleaseBlock.FACING, Direction.EAST)
+        )
+
+        helper.startSequence()
+            .thenExecuteAfter(40) {
+                val remaining = tank.content.parent.amount
+
+                checkThat(remaining > 95_000.0 && remaining < 97_500.0) { "The tank still holds $remaining mB" }
             }
             .thenSucceed()
     }

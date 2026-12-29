@@ -132,6 +132,8 @@ fun FluidStack.fractional() : FractionalFluidStack {
     return FractionalFluidStack(fluid, amount.toDouble())
 }
 
+interface IOverflowFluidHandler : IFluidHandler
+
 /**
  * Extension of [IFluidHandler] that also works with fractional fluids.
  * The normal [IFluidHandler] operations should use quantization, as implemented by [MultipleFractionalFluidTank].

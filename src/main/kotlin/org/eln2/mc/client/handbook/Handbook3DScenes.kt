@@ -717,14 +717,20 @@ object Handbook3DScenes {
         "motors_and_alternator" to {
             Handbook3DScene(
                 parts = listOf(
-                    partial({ FlwModels.BASIC_DC_MOTOR_BODY }, worldX = -1.2f),
-                    partial({ FlwModels.BASIC_DC_MOTOR_ROTOR }, worldX = -1.2f, animation = spinAroundZ(0.5, 0.5, 5.0)),
-                    partial({ FlwModels.ALTERNATOR_BODY }),
-                    partial({ FlwModels.ALTERNATOR_ROTOR }, animation = spinAroundZ(0.5, 0.5, 7.0)),
-                    partial({ FlwModels.VARIABLE_SPEED_MOTOR_BODY }, worldX = 1.2f),
+                    partial({ FlwModels.BASIC_DC_MOTOR_BODY }, worldX = -1.8f),
+                    partial({ FlwModels.BASIC_DC_MOTOR_ROTOR }, worldX = -1.8f, animation = spinAroundZ(0.5, 0.5, 5.0)),
+                    partial({ FlwModels.INDUSTRIAL_DC_MOTOR_BODY }, worldX = -0.6f),
+                    partial(
+                        { FlwModels.INDUSTRIAL_DC_MOTOR_ROTOR },
+                        worldX = -0.6f,
+                        animation = spinAroundZ(0.5, 0.5, 6.0)
+                    ),
+                    partial({ FlwModels.ALTERNATOR_BODY }, worldX = 0.6f),
+                    partial({ FlwModels.ALTERNATOR_ROTOR }, worldX = 0.6f, animation = spinAroundZ(0.5, 0.5, 7.0)),
+                    partial({ FlwModels.VARIABLE_SPEED_MOTOR_BODY }, worldX = 1.8f),
                     partial(
                         { FlwModels.VARIABLE_SPEED_MOTOR_ROTOR },
-                        worldX = 1.2f,
+                        worldX = 1.8f,
                         animation = spinAroundZ(0.5, 0.5, 6.0)
                     )
                 ),

@@ -816,13 +816,11 @@ object Eln2Processing : ContentModule() {
         PRIMITIVE_KINETIC_WORK_BOX_OPTIONS
     )
 
-    val INDUSTRIAL_DC_MOTOR_STARTER = MotorStarter(Quantity(240.0, AMPERE), 6)
-
     val INDUSTRIAL_DC_MOTOR_OPTIONS = MotorProcessingCellOptions.create(
         0.1,
-        Quantity(240.0, VOLT),
-        Quantity(40.0, KILO * WATT),
-        Quantity(15.0, REVOLUTION_PER_SECOND),
+        Eln2Kinetic.INDUSTRIAL_DC_MOTOR_POTENTIAL,
+        Eln2Kinetic.INDUSTRIAL_DC_MOTOR_POWER,
+        Eln2Kinetic.INDUSTRIAL_DC_MOTOR_SPEED,
         0.92,
         Quantity(3.0, SECOND),
         ThermalMassDefinition(
@@ -832,7 +830,7 @@ object Eln2Processing : ContentModule() {
         ConnectionParameters.DEFAULT.copy(
             conductance = Quantity(70.0, WATT_PER_KELVIN)
         ),
-        starter = INDUSTRIAL_DC_MOTOR_STARTER
+        starter = Eln2Kinetic.INDUSTRIAL_DC_MOTOR_STARTER
     )
 
     val INDUSTRIAL_DC_MOTOR_WORK_BOX = MotorProcessingCell.register(

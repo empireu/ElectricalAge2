@@ -72,6 +72,7 @@ import org.eln2.mc.common.cells.foundation.*
 import org.eln2.mc.common.containers.AutomationItemHandler
 import org.eln2.mc.common.containers.ProgressContainerData
 import org.eln2.mc.common.content.DcMotorOptions
+import org.eln2.mc.common.content.MotorStarter
 import org.eln2.mc.common.content.ThermalWireObject
 import org.eln2.mc.common.content.deliverItems
 import org.eln2.mc.common.items.ItemRegistry
@@ -91,7 +92,6 @@ import org.eln2.mc.mathematics.Base6Direction3dMask
 import java.util.function.Consumer
 import java.util.function.Supplier
 import kotlin.math.abs
-import kotlin.math.ceil
 import kotlin.math.sign
 import kotlin.math.withSign
 
@@ -240,8 +240,6 @@ data class KineticProcessingCellOptions(
 /**
  * Steps of resistance in series with the armature, which are taken out one by one as the motor speeds up.
  * */
-data class MotorStarter(val maxCurrent: Quantity<Current>, val steps: Int)
-
 /**
  * Work box modeled as an electrical motor.
  * @param startAngularVelocity The processing "starts" at this angular velocity. This value should be relatively high; if the motor gets loaded at a low speed, the current will be enormous, the efficiency low and the motor can stall.
@@ -267,25 +265,6 @@ data class MotorProcessingCellOptions(
         ratedPotential.classify(),
         ratedPower.classify()
     )
-
-    fun activeResistance(angularVelocity: Double): Double {
-        val armature = !armatureResistance
-
-        if (starter == null) {
-            return armature
-        }
-
-        val starting = !ratedPotential / !starter.maxCurrent
-        val needed = (!ratedPotential - !backEmfConstant * abs(angularVelocity)) / !starter.maxCurrent
-
-        if (needed <= armature || starting <= armature) {
-            return armature
-        }
-
-        val step = (starting - armature) / starter.steps
-
-        return armature + ceil((needed - armature) / step) * step
-    }
 
     companion object {
         /**
@@ -622,7 +601,11 @@ class MotorProcessingCell private constructor(ci: CellCreateInfo, val options: M
              * On-off switch:
              * */
             armatureResistor.resistance = if(cell.isActive) {
-                options.activeResistance(node.angularVelocity)
+                options.starter?.chooseResistance(
+                    armatureResistor.resistance,
+                    !options.armatureResistance,
+                    armatureInductor.potential - armatureResistor.potential
+                ) ?: !options.armatureResistance
             }
             else {
                 !options.idleResistance

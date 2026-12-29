@@ -716,6 +716,53 @@ object Eln2Kinetic : ContentModule() {
         }
     }
 
+    val INDUSTRIAL_DC_MOTOR_POTENTIAL = Quantity(240.0, VOLT)
+    val INDUSTRIAL_DC_MOTOR_POWER = Quantity(40.0, KILO * WATT)
+    val INDUSTRIAL_DC_MOTOR_SPEED = Quantity(15.0, REVOLUTION_PER_SECOND)
+    val INDUSTRIAL_DC_MOTOR_STARTER = MotorStarter(Quantity(240.0, AMPERE), INDUSTRIAL_DC_MOTOR_POTENTIAL, 6)
+
+    val INDUSTRIAL_DC_MOTOR_OPTIONS = DcMotorOptions.create(
+        INDUSTRIAL_DC_MOTOR_POTENTIAL,
+        INDUSTRIAL_DC_MOTOR_POWER,
+        INDUSTRIAL_DC_MOTOR_SPEED,
+        0.92,
+        Quantity(3.0, SECOND),
+        INDUSTRIAL_DC_MOTOR_STARTER
+    )
+
+    val INDUSTRIAL_DC_MOTOR_CELL = cellMemoize("industrial_dc_motor") {
+        val electricalMap = directionPoleMapPlanar(Base6Direction3d.Left, Base6Direction3d.Right)
+        val kineticMap = monopolarMapPlanar(Base6Direction3d.Front)
+        val thermalDefinition = ThermalMassDefinition(
+            ChemicalElement.Copper.asMaterial,
+            mass = Quantity(80.0, KILOGRAM)
+        )
+        val leakage = ConnectionParameters(conductance = Quantity(70.0, WATT_PER_KELVIN))
+
+        CellFactory {
+            DcMotorCell(
+                it,
+                electricalMap, kineticMap,
+                ElectricalSize.Standard, KineticSize.Standard,
+                INDUSTRIAL_DC_MOTOR_OPTIONS,
+                thermalDefinition, leakage
+            )
+        }
+    }
+
+    val INDUSTRIAL_DC_MOTOR_PART = partMemoizeBB("industrial_dc_motor", 16.0, 16.0, 16.0) {
+        val soundOptions = DcMotorSoundOptions(INDUSTRIAL_DC_MOTOR_SPEED, INDUSTRIAL_DC_MOTOR_POWER)
+
+        PartFactory {
+            IndustrialDcMotorPart(
+                it,
+                soundOptions,
+                INDUSTRIAL_DC_MOTOR_CELL,
+                Base6Direction3dMask.ofRelative(Base6Direction3d.Front)
+            )
+        }
+    }
+
     val ALTERNATOR_OPTIONS = AlternatorOptions(
         node = FrictionNodeDescription(
             Quantity(8.0, KILOGRAM_METER2),
@@ -808,7 +855,8 @@ object Eln2Kinetic : ContentModule() {
             ItemCategory.Machines,
             IRON_FLYWHEEL_PART.item, STEEL_FLYWHEEL_PART.item, HAND_CRANK_PART.item, FRICTION_CLUTCH_PART.item,
             SHAFT_BRAKE_PART.item,
-            BASIC_DC_MOTOR_PART.item, ALTERNATOR_PART.item, VARIABLE_SPEED_MOTOR_PART.item
+            BASIC_DC_MOTOR_PART.item, INDUSTRIAL_DC_MOTOR_PART.item, ALTERNATOR_PART.item,
+            VARIABLE_SPEED_MOTOR_PART.item
         )
     }
 

@@ -1450,4 +1450,19 @@ object Eln2ForgeFluids : ContentModule() {
     val GAS_RELEASE_SOUND = soundEventVariableRange("gas_release")
 
     //#endregion
+
+    //#region Drain
+
+    val DRAIN_OPTIONS = DrainOptions(maxFlow = 2000.0)
+
+    val DRAIN_BLOCK = blockAndItem("drain") { DrainBlock(DRAIN_OPTIONS) }
+        .withSelfDrop()
+
+    val DRAIN_BLOCK_ENTITY = blockEntityOnly(
+        "drain",
+        DRAIN_BLOCK.block,
+        ::DrainBlockEntity
+    )
+
+    //#endregion
 }

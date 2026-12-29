@@ -50,6 +50,7 @@ import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.integration.ComponentDisplayList
 import org.joml.Quaternionf
 import org.joml.Vector3f
+import kotlin.math.min
 
 class GasReleaseBlock : Block(eln2StandardBlockProperties().noOcclusion()), EntityBlock {
     init {
@@ -187,6 +188,8 @@ class GasReleaseBlockEntity(pPos: BlockPos, pState: BlockState) :
          * */
         private const val NOMINAL_FLOW = 10.0
 
+        private const val MAX_DRAINED_AMOUNT_PER_TICK = 100.0
+
         private fun isGaseous(fluid: Fluid): Boolean = PhysicalFluidManager.getProperties(fluid)?.isGaseous == true
     }
 
@@ -194,7 +197,7 @@ class GasReleaseBlockEntity(pPos: BlockPos, pState: BlockState) :
      * Accepts and voids any gaseous fluid offered to its connector face.
      * Liquids and unregistered fluids are rejected.
      * */
-    class GasVoidHandler : IFractionalFluidHandler {
+    class GasVoidHandler : IFractionalFluidHandler, IOverflowFluidHandler {
         /**
          * mB voided via fill calls (pushed by pipes) since the last [serverTick] reset.
          * */
@@ -389,7 +392,7 @@ class GasReleaseBlockEntity(pPos: BlockPos, pState: BlockState) :
     }
 
     /**
-     * Drains all gaseous fluids from the neighbor handler, voiding the result.
+     * Drains gaseous fluids from the neighbor handler at a limited rate, voiding the result.
      * Thermal handlers are drained via [IThermalFluidHandler.drainThermal] to avoid corrupting the source's thermal state.
      * */
     @ServerOnly
@@ -404,22 +407,24 @@ class GasReleaseBlockEntity(pPos: BlockPos, pState: BlockState) :
         val handler = lazy.resolve().orElse(null) ?: return
 
         for (tank in 0 until handler.tanks) {
-            val fractional = if (handler is IFractionalFluidHandler) {
+            val stored = if (handler is IFractionalFluidHandler) {
                 handler.getFractionalFluidInTank(tank)
             } else {
                 handler.getFluidInTank(tank).fractional()
             }
 
-            if (fractional.isEmpty || !isGaseous(fractional.fluid)) {
+            if (stored.isEmpty || !isGaseous(stored.fluid)) {
                 continue
             }
+
+            val fractional = stored.copyWithAmount(min(stored.amount, MAX_DRAINED_AMOUNT_PER_TICK))
 
             val drainedAmount = if (handler is IThermalFluidHandler) {
                 handler.drainThermal(fractional, IFluidHandler.FluidAction.EXECUTE)?.packet?.amount ?: 0.0
             } else if (handler is IFractionalFluidHandler) {
                 handler.drainFractional(fractional, IFluidHandler.FluidAction.EXECUTE).amount
             } else {
-                val discrete = handler.getFluidInTank(tank)
+                val discrete = fractional.quantized()
 
                 if (discrete.isEmpty) {
                     0.0

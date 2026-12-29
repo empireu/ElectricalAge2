@@ -296,13 +296,13 @@
       "title": "Motors and Alternator",
       "summary": "An alternator turns rotation into electricity, and motors do the opposite.",
       "icon": "alternator",
-      "items": ["basic_dc_motor", "alternator", "variable_speed_motor", "brushed_dc_motor"],
+      "items": ["basic_dc_motor", "industrial_dc_motor", "alternator", "variable_speed_motor", "brushed_dc_motor"],
       "keywords": ["motor", "dc", "alternator", "generator", "variable", "speed", "240v", "overheat"],
       "blocks": [
         {
           "type": "model",
           "id": "motors_and_alternator",
-          "caption": "From left to right: basic DC motor, alternator and variable-speed motor."
+          "caption": "From left to right: basic DC motor, industrial DC motor, alternator and variable-speed motor."
         },
         {
           "type": "ports",
@@ -311,13 +311,14 @@
             { "sides": ["back"], "kind": "shaft", "text": "Shaft" },
             { "sides": ["left"], "kind": "power", "text": "Plus" },
             { "sides": ["right"], "kind": "power", "text": "Minus" },
-            { "sides": ["front"], "kind": "signal", "text": "Lowers the voltage or the speed. Not on the DC motor" }
+            { "sides": ["front"], "kind": "signal", "text": "Lowers the voltage or the speed. Not on the DC motors" }
           ]
         },
         {
           "type": "bullets",
           "items": [
             "**Basic DC motor:** The first motor, which also works as a generator. Nothing limits it when it gets hot, so don't ask for more than a few kilowatts.",
+            "**Industrial DC motor:** Drives heavy machines from {industrial_motor.potential} long before you can build a variable-speed motor. It turns slower under load. Half the voltage gives half the speed, so a [converter](batteries_and_converters) controls it. It also goes into a [work box](ore_and_shaping).",
             "**Alternator:** A generator that holds its voltage while the load changes. Set the voltage with a [Screwdriver](hand_tools). It must turn at {alternator.regulated_speed} or faster to hold it.",
             "**Variable-speed motor:** Holds the speed that you set with a screwdriver. One of them drives a whole hall of belts, lathes and pumps."
           ]
@@ -330,6 +331,16 @@
             ["Highest current", "{alternator.max_current}"],
             ["Highest power", "{alternator.power}", "{alternator.max_power} when it is set to {alternator.max_voltage}"],
             ["Breaks at", "{alternator.breakdown_temperature}", "or {alternator.breakdown_speed}"]
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Industrial DC motor",
+          "rows": [
+            ["Rated power", "{industrial_motor.power}", "At {industrial_motor.potential}"],
+            ["Speed", "{industrial_motor.speed}", "At full load. A bit faster without load"],
+            ["Current at the start", "{industrial_motor.starting_current}", "A built-in resistor limits it"],
+            ["Breaks at", "{industrial_motor.breakdown_temperature}"]
           ]
         },
         {

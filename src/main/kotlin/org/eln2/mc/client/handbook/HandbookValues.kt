@@ -51,6 +51,7 @@ import org.eln2.mc.common.content.modules.Eln2Wires
 import org.eln2.mc.common.content.processing.AirMachineOptions
 import org.eln2.mc.common.content.processing.AirSeparatorBlockEntity
 import org.eln2.mc.common.content.processing.CobblestoneGeneratorBlockEntity
+import org.eln2.mc.common.content.processing.GasCompressorOptions
 import org.eln2.mc.common.content.processing.LeadChamberBlockEntity
 import org.eln2.mc.common.grids.GridRegistryItem
 import java.util.Locale
@@ -93,7 +94,7 @@ object HandbookValues {
         "steel_box.max_torque" to { short(Eln2Processing.STEEL_KINETIC_WORK_BOX_OPTIONS.maxTorque) },
         "motor_box.potential" to { short(Eln2Processing.INDUSTRIAL_DC_MOTOR_OPTIONS.ratedPotential) },
         "motor_box.power" to { short(Eln2Processing.INDUSTRIAL_DC_MOTOR_OPTIONS.ratedPower) },
-        "motor_box.starting_current" to { short(Eln2Processing.INDUSTRIAL_DC_MOTOR_STARTER.maxCurrent) },
+        "motor_box.starting_current" to { short(Eln2Kinetic.INDUSTRIAL_DC_MOTOR_STARTER.maxCurrent) },
 
         "iron_flywheel.mass" to { mass(Eln2Kinetic.IRON_FLYWHEEL_OPTIONS.mass) },
         "iron_flywheel.max_torque" to { short(Eln2Kinetic.IRON_FLYWHEEL_OPTIONS.maxTorque) },
@@ -129,6 +130,14 @@ object HandbookValues {
         "alternator.regulated_speed" to { speed(Eln2Kinetic.ALTERNATOR_OPTIONS.regulatedAngularVelocity) },
         "alternator.breakdown_speed" to { speed(Eln2Kinetic.ALTERNATOR_OPTIONS.breakdownAngularVelocity) },
         "alternator.breakdown_temperature" to { temperature(Eln2Kinetic.ALTERNATOR_OPTIONS.breakdownTemperature) },
+
+        "industrial_motor.potential" to { short(Eln2Kinetic.INDUSTRIAL_DC_MOTOR_POTENTIAL) },
+        "industrial_motor.power" to { short(Eln2Kinetic.INDUSTRIAL_DC_MOTOR_POWER) },
+        "industrial_motor.speed" to { speed(Eln2Kinetic.INDUSTRIAL_DC_MOTOR_SPEED) },
+        "industrial_motor.starting_current" to { short(Eln2Kinetic.INDUSTRIAL_DC_MOTOR_STARTER.maxCurrent) },
+        "industrial_motor.breakdown_temperature" to {
+            temperature(Eln2Kinetic.INDUSTRIAL_DC_MOTOR_OPTIONS.breakdownTemperature)
+        },
 
         "speed_motor.power" to { short(Eln2Kinetic.VARIABLE_SPEED_MOTOR_OPTIONS.load.ratedPower) },
         "speed_motor.max_torque" to { short(Eln2Kinetic.VARIABLE_SPEED_MOTOR_OPTIONS.maxTorque) },
@@ -377,14 +386,14 @@ object HandbookValues {
         },
         "large_pressure_tank.buckets" to { buckets(Eln2ForgeFluids.LARGE_PRESSURE_TANK_OPTIONS.hull.capacity) },
         "strong_compressor.flow" to { "%.0f mB/s".format(Eln2Processing.GAS_COMPRESSOR_STEEL_KINETIC_OPTIONS.flow) },
-        "strong_compressor.power" to { short(Eln2Processing.GAS_COMPRESSOR_STEEL_KINETIC_OPTIONS.fullPower(50.0)) },
+        "strong_compressor.power" to { compressorPower(Eln2Processing.GAS_COMPRESSOR_STEEL_KINETIC_OPTIONS) },
         "crude_compressor.flow" to { "%.0f mB/s".format(Eln2Processing.GAS_COMPRESSOR_PRIMITIVE_KINETIC_OPTIONS.flow) },
         "crude_compressor.power" to {
-            short(Eln2Processing.GAS_COMPRESSOR_PRIMITIVE_KINETIC_OPTIONS.fullPower(50.0))
+            compressorPower(Eln2Processing.GAS_COMPRESSOR_PRIMITIVE_KINETIC_OPTIONS)
         },
         "small_compressor.flow" to { "%.0f mB/s".format(Eln2Processing.GAS_COMPRESSOR_BRUSHED_DC_MOTOR_OPTIONS.flow) },
         "small_compressor.power" to {
-            short(Eln2Processing.GAS_COMPRESSOR_BRUSHED_DC_MOTOR_OPTIONS.fullPower(50.0))
+            compressorPower(Eln2Processing.GAS_COMPRESSOR_BRUSHED_DC_MOTOR_OPTIONS)
         },
         "large_steel_tank.buckets" to { buckets(Eln2ForgeFluids.LARGE_TANK_OPTIONS.capacity) },
         "grid_switch.max_voltage" to { short(Eln2PowerDevices.GRID_SWITCH_OPTIONS.breakdownPotential) },
@@ -661,6 +670,12 @@ object HandbookValues {
 
     private fun burstEnergy(options: FlywheelOptions) =
         short(Quantity(0.5 * !options.inertia * !options.burstAngularVelocity * !options.burstAngularVelocity, JOULE))
+
+    private fun compressorPower(options: GasCompressorOptions): String {
+        val power = !options.fullPower(50.0)
+
+        return short(Quantity((power / 100.0).roundToInt() * 100.0, WATT))
+    }
 
     private fun buckets(capacity: Double) = "${(capacity / MILLIBUCKETS_PER_BUCKET).toInt()}"
 

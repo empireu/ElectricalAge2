@@ -367,29 +367,6 @@ def brushed_dc_motor():
     ], r="d2443a", b="3f86cc", **METAL)
 
 
-@pixel_icon("industrial_dc_motor")
-def industrial_dc_motor():
-    return pixels([
-        "......kkkk......",
-        ".....kbHLbk.....",
-        ".kkkkkkkkkkkk...",
-        "kHHkHHHHHHkHLk..",
-        "kLLkbbbbbbkLMk..",
-        "kLLkccccccktMkkk",
-        "kccktttttthkccHM",
-        "kttkccccccktcMMD",
-        "kccktttttthkccMD",
-        "kLLkccccccktMkkk",
-        "kMMkaaaaaakMMk..",
-        "kDDkDDDDDDkDDk..",
-        ".kkkkkkkkkkkk...",
-        "..kDk....kDk....",
-        ".kMMMk..kMMMk...",
-        ".kkkkk..kkkkk...",
-    ], b="5f7ea8", a="34496a", c="c4673a", t="8e3c20", h="ee9c64",
-        k="1b1e26", D="3f4858", M="6b788c", L="96a3b6", H="d3dae2")
-
-
 # Diagonal tools and rods
 
 @pixel_icon("graphite_electrode")

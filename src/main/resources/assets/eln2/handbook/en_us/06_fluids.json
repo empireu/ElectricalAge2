@@ -14,9 +14,13 @@
         "fluid_pipe_insertion_valve",
         "iron_tank",
         "large_steel_tank",
-        "gas_release"
+        "gas_release",
+        "drain"
       ],
-      "keywords": ["pipe", "valve", "extraction", "insertion", "tank", "vent", "gas", "liquid", "flow"],
+      "keywords": [
+        "pipe", "valve", "extraction", "insertion", "tank", "vent", "gas", "liquid", "flow", "drain", "waste", "void",
+        "overflow"
+      ],
       "blocks": [
         {
           "type": "paragraph",
@@ -39,8 +43,15 @@
             "An **iron tank** holds a liquid or a gas. Fill and empty it with buckets, bottles and [oxygen tanks](wearables).",
             "A **large steel tank** stores {large_steel_tank.buckets} buckets of one liquid, but no gas. For gases, use a [pressure tank](gas_storage). Pipes connect in the middle of each side and on the roof. Buckets work everywhere. The pointer at the front shows how full it is.",
             "The liquid in a large tank stays warm for a long time. When you break a tank, you lose what is in it.",
-            "A **gas vent** lets gas out into the air. Many machines stop when their gas has nowhere to go."
+            "A **gas vent** lets gas out into the air. Many machines stop when their gas has nowhere to go.",
+            "A **drain** does the same for liquids. The liquid is gone for good."
           ]
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "Only the overflow",
+          "text": "A vent and a drain only get what nothing else on the same pipe accepts. Put a tank and a drain on the pipe of a column, and the column never stops. The tank needs an insertion valve, or the pipe empties it into the drain."
         },
         {
           "type": "table",

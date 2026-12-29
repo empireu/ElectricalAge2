@@ -60,6 +60,7 @@ object RotationAudit {
         part("clutch") { Eln2Kinetic.FRICTION_CLUTCH_PART },
         part("brake") { Eln2Kinetic.SHAFT_BRAKE_PART },
         part("basic_dc_motor") { Eln2Kinetic.BASIC_DC_MOTOR_PART },
+        part("industrial_dc_motor") { Eln2Kinetic.INDUSTRIAL_DC_MOTOR_PART },
         part("alternator") { Eln2Kinetic.ALTERNATOR_PART },
         part("variable_speed_motor") { Eln2Kinetic.VARIABLE_SPEED_MOTOR_PART },
         part("tachometer") { Eln2Signal.TACHOMETER_PART },

@@ -23,8 +23,8 @@ PITCH = 30
 
 ITEM_NAMES = (
     "circuit_breaker", "heat_valve", "shaft_brake", "signal_capacitor", "signal_relay",
-    "basic_dc_motor", "basic_wind_turbine", "coke_oven","current_probe", "diode", "fluid_pipe", "friction_clutch", "fuse_panel", "gas_release",
-    "ground", "ground_micro_grid", "level_sensor", "micro_grid_anchor", "micro_grid_dc_to_dc_converter_800w", "micro_grid_interface",
+    "basic_dc_motor", "basic_wind_turbine", "coke_oven","current_probe", "diode", "drain", "fluid_pipe", "friction_clutch", "fuse_panel", "gas_release",
+    "ground", "ground_micro_grid", "industrial_dc_motor", "level_sensor", "micro_grid_anchor", "micro_grid_dc_to_dc_converter_800w", "micro_grid_interface",
     "micro_grid_lead_acid_battery_12v", "nixie_display", "potential_probe", "power_cell_charger", "power_grid_interface",
     "electrical_heat_engine", "lamp_pole", "primitive_burner", "primitive_dc_to_dc_converter", "primitive_standard_iron_hub_joint",
     "primitive_standard_iron_straight_joint", "pyrometer", "radio_receiver", "radio_transmitter", "redstone_emitter",
