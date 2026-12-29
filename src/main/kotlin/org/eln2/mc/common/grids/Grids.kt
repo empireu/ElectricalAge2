@@ -27,12 +27,14 @@ import org.ageseries.libage.sim.ThermalMass
 import org.ageseries.libage.sim.electrical.ElectricalPin
 import org.ageseries.libage.sim.electrical.Resistor
 import org.eln2.mc.DEBUGGER_BREAK
+import org.eln2.mc.Eln2Config
 import org.eln2.mc.client.render.foundation.MyColor
 import org.eln2.mc.common.cells.CellRegistry
 import org.eln2.mc.common.cells.foundation.*
 import org.eln2.mc.common.content.Milestone
 import org.eln2.mc.common.events.schedulePre
 import org.eln2.mc.Locators
+import org.eln2.mc.OnServerThread
 import org.eln2.mc.SortedUUIDPair
 import org.eln2.mc.plusAssign
 import org.eln2.mc.extensions.*
@@ -213,9 +215,11 @@ class GridConnectionThermalObject(cell: GridConnectionCell) : ThermalObject<Grid
             "Re-initialization of thermal grid connection object"
         }
 
+        val connection = cell.state.connection
+
         val mass = ThermalMass(
-            material = cell.state.connection.material.physicalMaterial,
-            mass = Quantity(cell.state.connection.material.physicalMaterial.density.value * cell.state.connection.cable.volume)
+            material = connection.material.physicalMaterial,
+            mass = Quantity(connection.material.massPerMeter * connection.cable.arcLength, KILOGRAM)
         )
 
         cell.environmentData.loadTemperature(mass)
@@ -224,15 +228,18 @@ class GridConnectionThermalObject(cell: GridConnectionCell) : ThermalObject<Grid
     }
 
     override fun offerComponent(remote: ThermalObject<*>) =
-        ThermalComponentInfo(mass, cell.state.connection.cable.crossSectionArea)
+        ThermalComponentInfo(mass, !cell.state.connection.material.conductorArea)
 
     override fun addComponents(simulator: Simulator) {
         simulator.add(mass)
 
+        val connection = cell.state.connection
+
         cell.environmentData.connect(
             simulator,
             ConnectionParameters(
-                area = cell.state.connection.cable.surfaceArea
+                conductance = Quantity(!connection.material.cooling * connection.cable.arcLength, WATT_PER_KELVIN),
+                distance = Quantity(0.0, METER)
             ),
             mass
         )
@@ -512,9 +519,20 @@ class GridConnectionCell(ci: CellCreateInfo) : Cell(ci), GridConnectionOwner {
     @SimObject
     val thermal = GridConnectionThermalObject(this)
 
+    @Behavior
+    val dielectricBreakdown = DielectricBreakdownBehavior.create(this) {
+        burst()
+    }
+
     private fun initializeObjects() {
         electrical.initialize()
         thermal.initialize()
+
+        val breakdownPotential = state.connection.material.breakdownPotential
+
+        if (breakdownPotential != null) {
+            dielectricBreakdown.addPort(electrical.resistor, null, !breakdownPotential)
+        }
     }
 
     override fun subscribe(subscribers: SubscriberCollection<SimulationPhase>) {
@@ -550,47 +568,60 @@ class GridConnectionCell(ci: CellCreateInfo) : Cell(ci), GridConnectionOwner {
 
     private fun melt() {
         isMelting = true
+
+        schedulePre(0) {
+            val cable = state.connection.cable
+            val level = graph.level
+
+            if (burst()) {
+                val (centerX, centerY, centerZ) = cable.spline.evaluate(0.5)
+                Milestone.CableMelted.reachNear(level, Vec3(centerX, centerY, centerZ))
+            }
+        }
+    }
+
+    @OnServerThread
+    private fun burst(): Boolean {
+        if (isBeingRemoved) {
+            return false
+        }
+
         val material = state.connection.material
         val cable = state.connection.cable
         val level = graph.level
 
-        schedulePre(0) {
-            if(!isBeingRemoved) {
-                isRemoving = true
-                CellConnections.destroy(this, this.container!!)
+        isRemoving = true
+        CellConnections.destroy(this, this.container!!)
 
-                val (centerX, centerY, centerZ) = cable.spline.evaluate(0.5)
-                Milestone.CableMelted.reachNear(level, Vec3(centerX, centerY, centerZ))
+        val numberOfParticles = ceil(cable.arcLength * material.explosionParticlesPerMeter).toInt()
 
-                val numberOfParticles = ceil(cable.arcLength * material.explosionParticlesPerMeter).toInt()
+        repeat(numberOfParticles) {
+            fun add(type: SimpleParticleType) {
+                val (px, py, pz) = cable.spline.evaluate(Random.nextDouble(0.0, 1.0))
 
-                repeat(numberOfParticles) {
-                    fun add(type: SimpleParticleType) {
-                        val (px, py, pz) = cable.spline.evaluate(Random.nextDouble(0.0, 1.0))
-
-                        level.sendParticles(
-                            type,
-                            px, py, pz,
-                            1,
-                            0.0, 0.0, 0.0,
-                            Random.nextDouble(0.5, 2.0)
-                        )
-                    }
-
-                    add(ParticleTypes.FLAME)
-                    add(ParticleTypes.LARGE_SMOKE)
-                }
-
-                cable.blocks.forEach {
-                    level.playSound(
-                        null,
-                        it,
-                        SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS,
-                        randomFloat(0.9f, 1.0f), randomFloat(0.8f, 1.1f),
-                    )
-                }
+                level.sendParticles(
+                    type,
+                    px, py, pz,
+                    1,
+                    0.0, 0.0, 0.0,
+                    Random.nextDouble(0.5, 2.0)
+                )
             }
+
+            add(ParticleTypes.FLAME)
+            add(ParticleTypes.LARGE_SMOKE)
         }
+
+        cable.blocks.forEach {
+            level.playSound(
+                null,
+                it,
+                SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS,
+                randomFloat(0.9f, 1.0f), randomFloat(0.8f, 1.1f),
+            )
+        }
+
+        return true
     }
 
     override fun cutWithPliers(player: ServerPlayer, pliers: GridCablePliersItem) : Boolean {
@@ -769,6 +800,32 @@ open class GridCableItem(val material: GridMaterial, val itemsPerMeter: Int) : I
      * Gets the number of cable items needed for the connection with [arcLength].
      * */
     fun getNumberOfItems(arcLength: Double) = max(1, ceil(arcLength * itemsPerMeter).toInt())
+
+    override fun appendHoverText(
+        pStack: ItemStack,
+        pLevel: Level?,
+        pTooltipComponents: MutableList<Component>,
+        pIsAdvanced: TooltipFlag,
+    ) {
+        super.appendHoverText(pStack, pLevel, pTooltipComponents, pIsAdvanced)
+
+        pTooltipComponents.add(
+            Component.translatable(
+                "tooltip.eln2.grid_cable.rating",
+                Eln2Config.clientConfig.classifyWithOverride(material.ratedCurrent),
+                Eln2Config.clientConfig.classifyWithOverride(Quantity(material.resistancePerMeter * 1000.0, OHM))
+            ).withStyle(ChatFormatting.GRAY)
+        )
+
+        if (material.breakdownPotential != null) {
+            pTooltipComponents.add(
+                Component.translatable(
+                    "tooltip.eln2.grid_cable.breakdown",
+                    Eln2Config.clientConfig.classifyWithOverride(material.breakdownPotential)
+                ).withStyle(ChatFormatting.GRAY)
+            )
+        }
+    }
 
     override fun use(pLevel: Level, pPlayer: Player, pUsedHand: InteractionHand): InteractionResultHolder<ItemStack> {
         val actualStack = pPlayer.getItemInHand(pUsedHand)

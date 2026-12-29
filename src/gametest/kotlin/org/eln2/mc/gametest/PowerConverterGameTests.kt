@@ -137,7 +137,7 @@ object PowerConverterGameTests {
             val joint = joints.singleOrNull { it.a === mass || it.b === mass }
                 ?: gameTestFail("Expected one thermal joint on the cable")
 
-            checkClose(cableCell.state.connection.cable.crossSectionArea, joint.params.area, 1e-12, "Contact area")
+            checkClose(!cableCell.state.connection.material.conductorArea, joint.params.area, 1e-12, "Contact area")
         }
 
         helper.succeed()
@@ -207,8 +207,11 @@ object PowerConverterGameTests {
         var integrated = 0.0
 
         fun sample() = circuit.read {
+            val cables = connections.filterIsInstance<GridConnectionCell>()
+
             converter.inputConsumer.power - converter.outputSource.power +
-                converter.inputSeriesResistor.power + converter.outputSeriesResistor.power
+                converter.inputSeriesResistor.power + converter.outputSeriesResistor.power +
+                cables.sumOf { it.electrical.resistor.power }
         }
 
         fun TerminalDcToDcConverterCell.heatInTheNetwork(): Double {
@@ -326,6 +329,23 @@ object PowerConverterGameTests {
 
                     checkClose(120.0, !converter.setpointPotential, 1e-9, "Setpoint after loading")
                     checkClose(buffer, converter.energyBuffer, 1e-9, "Buffer after loading")
+                }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    @JvmStatic
+    fun converterBreaksWhenItsInputIsFarAboveTheRating(helper: GameTestHelper) {
+        val position = arenaPosition(6, 6)
+        val circuit = helper.placeConverterWithInput()
+
+        circuit.source.setSourcePotential(700.0)
+
+        helper.startSequence()
+            .thenExecuteAfter(120) {
+                checkThat(helper.getBlockEntity(position) == null) {
+                    "The converter should break at 700 V"
                 }
             }
             .thenSucceed()

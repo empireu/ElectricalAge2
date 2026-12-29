@@ -2230,6 +2230,8 @@
     "tooltip.eln2.screwdriver.scroll": "Shift+Scroll to adjust in-world",
 
     "tooltip.eln2.grid_pliers.use": "Right-click a grid cable to cut and retrieve it",
+    "tooltip.eln2.grid_cable.rating": "Carries about %s, and has %s per kilometer",
+    "tooltip.eln2.grid_cable.breakdown": "Breaks above %s",
 
     "tooltip.eln2.fluid_pipe.placement": "Connects to the block you place it against",
     "tooltip.eln2.fluid_pipe.wrench": "Use a wrench on it to open or close a connection",

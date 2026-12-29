@@ -547,6 +547,9 @@ class DielectricBreakdownBehavior private constructor(val locator: Locator, val 
 
         fun create(cell: Cell) = create(DielectricBreakdownBehaviorOptions(), cell)
 
+        fun create(cell: Cell, consumer: ExplosionConsumer) =
+            DielectricBreakdownBehavior(cell.locator, DielectricBreakdownBehaviorOptions(), consumer)
+
         fun createToGround(
             options: DielectricBreakdownBehaviorOptions,
             cell: Cell,

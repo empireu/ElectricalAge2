@@ -72,9 +72,26 @@
           "type": "bullets",
           "items": [
             "**Electrical wire** sticks to walls, floors and ceilings and goes around corners. Use it inside a machine room. The red [silicone](silicone) cable carries more current.",
-            "**Micro-grid cables** are thin and hang between small interfaces. They suit a workshop and its lamps. An anchor holds a cable where it should turn.",
-            "**Power grid cables** are thick and cross the land from pole to pole. Copper carries more current than iron, and the thick aluminium cable carries the most."
+            "**Micro-grid cables** are thin and hang between small interfaces. They suit a workshop and its lamps, but they break above {micro_grid_cable.max_voltage}. An anchor holds a cable where it should turn.",
+            "**Power grid cables** are thick and cross the land from pole to pole. They hold any voltage. Copper carries more current than iron, and the thick aluminium cable carries the most."
           ]
+        },
+        {
+          "type": "table",
+          "title": "Hanging cables",
+          "rows": [
+            ["Aluminium power cable", "{power_aluminium_cable.current}", "{power_aluminium_cable.resistance} per kilometer"],
+            ["Copper power cable", "{power_copper_cable.current}", "{power_copper_cable.resistance} per kilometer"],
+            ["Iron power cable", "{power_iron_cable.current}", "{power_iron_cable.resistance} per kilometer"],
+            ["Copper micro-grid cable", "{micro_copper_cable.current}", "{micro_copper_cable.resistance} per kilometer"],
+            ["Iron micro-grid cable", "{micro_iron_cable.current}", "{micro_iron_cable.resistance} per kilometer"]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "Long cables lose power",
+          "text": "The resistance grows with the length, and a second cable that brings the current back counts too. At `240 V`, keep cables for large machines short. Send power over long distances at a high voltage."
         },
         {
           "type": "steps",

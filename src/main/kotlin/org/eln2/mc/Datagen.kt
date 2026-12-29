@@ -1144,6 +1144,16 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_copper_rod", has(Eln2Ingredients.COPPER_ROD.get()))
             .save(pWriter, resource("crafting/micro_grid_anchor"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Grid.GRID_PASS_POLE_BLOCK_ITEM.get())
+            .pattern("IPI")
+            .pattern(" P ")
+            .pattern(" S ")
+            .define('I', Eln2Grid.POWER_GRID_INTERFACE_PART.item.get())
+            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .define('S', Items.SMOOTH_STONE)
+            .unlockedBy("has_power_grid_interface", has(Eln2Grid.POWER_GRID_INTERFACE_PART.item.get()))
+            .save(pWriter, resource("crafting/grid_pass_pole"))
+
         //#endregion
 
         //#region Simple Plate Recipes

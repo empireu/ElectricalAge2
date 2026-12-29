@@ -4,6 +4,7 @@ import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
+import org.ageseries.libage.sim.EnvironmentConnection
 import org.eln2.mc.MODID
 import org.eln2.mc.common.cells.foundation.Cell
 import org.eln2.mc.common.content.GridInterfaceCell
@@ -17,8 +18,10 @@ import org.eln2.mc.common.grids.GridConnection
 import org.eln2.mc.common.grids.GridConnectionCell
 import org.eln2.mc.common.grids.GridConnectionDescription
 import org.eln2.mc.common.grids.GridEndpointPair
+import org.eln2.mc.common.grids.GridMaterial
 import org.eln2.mc.common.grids.GridTerminalHandle
 import org.eln2.mc.common.grids.RemoteTerminalConnection
+import org.eln2.mc.common.parts.PartRegistry
 import org.eln2.mc.common.parts.foundation.Part
 import org.eln2.mc.mathematics.FacingDirection
 import kotlin.math.abs
@@ -54,7 +57,11 @@ object GridGameTests {
         return GridCircuit(source, first, second)
     }
 
-    private fun GameTestHelper.connectWithCable(first: Part, second: Part): GridConnection {
+    private fun GameTestHelper.connectWithCable(
+        first: Part,
+        second: Part,
+        material: GridMaterial = MICRO_GRID_CABLE.material
+    ): GridConnection {
         first as GridInterfacePart
         second as GridInterfacePart
 
@@ -64,7 +71,7 @@ object GridGameTests {
         val secondHandle = GridTerminalHandle.PartHandle(secondTerminal, second)
 
         val pair = GridEndpointPair.create(firstTerminal.gridEndpointInfo, secondTerminal.gridEndpointInfo)
-        val connection = GridConnection.create(pair, MICRO_GRID_CABLE.material)
+        val connection = GridConnection.create(pair, material)
         val description = GridConnectionDescription(connection.material, connection.resistance)
 
         firstTerminal.beginConnectStaging(RemoteTerminalConnection(secondHandle, description))
@@ -126,7 +133,7 @@ object GridGameTests {
         val connectionCell = circuit.first.cellAs<GridInterfaceCell>().connectionCells().single()
 
         val expected = !connection.material.physicalMaterial.electricalResistivity *
-            (connection.cable.arcLength / connection.cable.crossSectionArea)
+            (connection.cable.arcLength / !connection.material.conductorArea)
 
         checkThat(connection.cable.arcLength > 5.9) {
             "Cable between interfaces six blocks apart is only ${connection.cable.arcLength} long"
@@ -139,6 +146,76 @@ object GridGameTests {
         }
 
         helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun longerCablesAreHeavierAndGiveMoreHeatToTheAir(helper: GameTestHelper) {
+        val circuit = helper.placeInterfaceCircuit()
+        val connection = helper.connectWithCable(circuit.first, circuit.second)
+        val thermal = circuit.first.cellAs<GridInterfaceCell>().connectionCells().single().thermal
+
+        circuit.first.graph().runSuspended {
+            val simulation = thermal.simulation ?: gameTestFail("The cable has no thermal simulation")
+            val leakage = simulation.connections.filterIsInstance<EnvironmentConnection>().single { it.a === thermal.mass }
+            val length = connection.cable.arcLength
+
+            checkClose(!connection.material.cooling * length, leakage.conductance, 1e-9, "Heat lost to the air")
+            checkClose(connection.material.massPerMeter * length, !thermal.mass.mass, 1e-9, "Mass of the metal")
+        }
+
+        helper.succeed()
+    }
+
+    private fun GameTestHelper.placeEnergizedCable(
+        potential: Double,
+        interfaceItem: PartRegistry.PartRegistryItem,
+        material: GridMaterial
+    ): GridInterfaceCell {
+        val source = placePart(3, 6, VOLTAGE_SOURCE_ITEM, FacingDirection.EAST)
+        val first = placePart(4, 6, interfaceItem)
+        val second = placePart(10, 6, interfaceItem)
+
+        checkConnected(source, first)
+        connectWithCable(first, second, material)
+        source.setSourcePotential(potential)
+
+        return first.cellAs()
+    }
+
+    private fun GameTestHelper.checkCableAfterFiveSeconds(cell: GridInterfaceCell, isIntact: Boolean) {
+        startSequence()
+            .thenExecuteAfter(120) {
+                checkThat(cell.connectionCells().isNotEmpty() == isIntact) {
+                    "The cable should ${if (isIntact) "hold" else "break"}"
+                }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    @JvmStatic
+    fun microGridCableBreaksAboveOneKilovolt(helper: GameTestHelper) {
+        val cell = helper.placeEnergizedCable(1200.0, MICRO_GRID_INTERFACE, MICRO_GRID_CABLE.material)
+
+        helper.checkCableAfterFiveSeconds(cell, false)
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    @JvmStatic
+    fun microGridCableHoldsEightHundredVolts(helper: GameTestHelper) {
+        val cell = helper.placeEnergizedCable(800.0, MICRO_GRID_INTERFACE, MICRO_GRID_CABLE.material)
+
+        helper.checkCableAfterFiveSeconds(cell, true)
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    @JvmStatic
+    fun powerCableHoldsTenKilovolts(helper: GameTestHelper) {
+        val material = Eln2Grid.POWER_GRID_CONNECT_COPPER.item.get().material
+        val cell = helper.placeEnergizedCable(10000.0, POWER_INTERFACE, material)
+
+        helper.checkCableAfterFiveSeconds(cell, true)
     }
 
     @GameTest(template = ARENA, timeoutTicks = 100)

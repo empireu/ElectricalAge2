@@ -64,6 +64,7 @@ import kotlin.math.min
  * @param inputSeriesResistance Impedance in series with the input circuit.
  * @param inputSmoothingCapacitance Capacitance in parallel with the input circuit.
  * @param outputSeriesResistance Impedance in series with the output circuit.
+ * @param breakdownPotential The device breaks above this potential, across a side or to ground. If null, it holds any potential.
  *
  * */
 @Suppress("SpellCheckingInspection")
@@ -77,6 +78,7 @@ data class DcToDcConverterModel(
     val inputSmoothingCapacitance: Quantity<Capacitance>,
     val inputEquivalentResistance: Quantity<Resistance>,
     val outputSeriesResistance: Quantity<Resistance>,
+    val breakdownPotential: Quantity<Potential>? = null
 ) {
     val bufferCapacity = Quantity((!powerRating / eta) * CellGraph.DT * energyK, JOULE)
 }
@@ -372,6 +374,14 @@ class TerminalDcToDcConverterCell(
     ) { rejectedEnergy ->
         thermalWire.thermalBody.energy += rejectedEnergy
     }.also { it.setpointPotential = Quantity(24.0, VOLT) }
+
+    @Behavior
+    val dielectricBreakdown = model.breakdownPotential?.let { breakdownPotential ->
+        DielectricBreakdownBehavior.create(this).also {
+            it.addPort(converter.inputConsumer, !breakdownPotential, !breakdownPotential)
+            it.addPort(converter.outputSource, !breakdownPotential, !breakdownPotential)
+        }
+    }
 
     @Replicator
     fun powerLoadReplicator(consumer: PowerLoadConsumer) = PowerLoadReplicatorBehavior(this, consumer)

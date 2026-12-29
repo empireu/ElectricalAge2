@@ -32,6 +32,7 @@ import java.util.HashSet
 import java.util.function.Supplier
 import kotlin.math.PI
 import kotlin.math.floor
+import kotlin.math.sqrt
 
 /**
  * Category of the grid connection material - used to filter which terminals accept which materials.
@@ -59,12 +60,18 @@ enum class GridMaterialCategory {
  * @param vertexColor Per-vertex color, applied when rendering.
  * @param physicalMaterial The physical properties of the grid cable.
  * @param shape The shape of the cable. This is either [Straight] or [Catenary].
+ * @param conductorArea The cross section of the metal in the cable. It is smaller than the cross section of the [shape], which is only drawn.
+ * @param cooling The heat that every meter of the cable gives to the air, per kelvin.
+ * @param breakdownPotential The cable breaks above this potential to ground. If null, the cable holds any potential.
  * */
 class GridMaterial(
     private val spriteSupplier: Supplier<TextureAtlasSprite>,
     val physicalMaterial: Material,
     val shape: Shape,
     val category: GridMaterialCategory,
+    val conductorArea: Quantity<Area>,
+    val cooling: Quantity<ThermalConductivity>,
+    val breakdownPotential: Quantity<Potential>?,
     val meltingTemperature: Quantity<Temperature>,
     val explosionParticlesPerMeter: Int,
     val vertexColor: MyColor = MyColor.WHITE,
@@ -73,6 +80,12 @@ class GridMaterial(
     val id get() = GridMaterials.getId(this)
 
     val sprite get() = spriteSupplier.get()
+
+    val resistancePerMeter = !physicalMaterial.electricalResistivity / !conductorArea
+
+    val massPerMeter = !physicalMaterial.density * !conductorArea
+
+    val ratedCurrent = Quantity(sqrt(RATED_TEMPERATURE_RISE * !cooling / resistancePerMeter), AMPERE)
 
     private val factory = when(shape) {
         is Catenary -> {
@@ -122,6 +135,10 @@ class GridMaterial(
     ) : Shape(circleVertices, radius, splitDistanceHint, splitParameterHint)
 
     fun create(a: Vector3d, b: Vector3d) = factory(a, b)
+
+    companion object {
+        private const val RATED_TEMPERATURE_RISE = 80.0
+    }
 }
 
 data class GridRegistryItem(

@@ -216,7 +216,8 @@ object Eln2PowerDevices : ContentModule() {
         )
 
         val environmentParameters = ConnectionParameters(
-            conductance = Quantity(0.25)
+            conductance = Quantity(30.0),
+            distance = Quantity(0.0)
         )
 
         val model = DcToDcConverterModel(
@@ -228,7 +229,8 @@ object Eln2PowerDevices : ContentModule() {
             Quantity(0.0075, OHM),
             Quantity(0.25, FARAD),
             Quantity(0.01, OHM),
-            Quantity(0.0075, OHM)
+            Quantity(0.0075, OHM),
+            Quantity(600.0, VOLT)
         )
 
         val signalMap = monopolarMapPlanar(Base6Direction3dMask.HORIZONTALS)

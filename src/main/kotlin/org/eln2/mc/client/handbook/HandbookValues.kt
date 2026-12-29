@@ -32,6 +32,7 @@ import org.eln2.mc.common.content.modules.Eln2BasicComponents
 import org.eln2.mc.common.content.modules.Eln2Batteries
 import org.eln2.mc.common.content.modules.Eln2Firearms
 import org.eln2.mc.common.content.modules.Eln2Chemistry
+import org.eln2.mc.common.content.modules.Eln2Grid
 import org.eln2.mc.common.content.modules.Eln2HeatGenerators
 import org.eln2.mc.common.content.modules.Eln2HeatingElements
 import org.eln2.mc.common.content.modules.Eln2InventoryPower
@@ -50,6 +51,7 @@ import org.eln2.mc.common.content.processing.AirMachineOptions
 import org.eln2.mc.common.content.processing.AirSeparatorBlockEntity
 import org.eln2.mc.common.content.processing.CobblestoneGeneratorBlockEntity
 import org.eln2.mc.common.content.processing.LeadChamberBlockEntity
+import org.eln2.mc.common.grids.GridRegistryItem
 import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.ceil
@@ -64,6 +66,7 @@ object HandbookValues {
 
     private const val ROOM_TEMPERATURE = 20.0
     private const val SECONDS_PER_MINUTE = 60.0
+    private const val METERS_PER_KILOMETER = 1000.0
     private const val MISSING_VALUE = "?"
 
     private val PLACEHOLDER = Regex("\\{([^{}]+)}")
@@ -380,6 +383,17 @@ object HandbookValues {
         "wire.silicone_voltage" to {
             potential(Eln2Wires.SILICONE_INSULATED_COPPER_ELECTRICAL_WIRE.electricalProperties.breakdownPotential)
         },
+        "micro_grid_cable.max_voltage" to { short(Eln2Grid.MICRO_GRID_BREAKDOWN_POTENTIAL) },
+        "power_aluminium_cable.current" to { cableCurrent(Eln2Grid.POWER_GRID_CONNECT_ALUMINIUM) },
+        "power_aluminium_cable.resistance" to { cableResistance(Eln2Grid.POWER_GRID_CONNECT_ALUMINIUM) },
+        "power_copper_cable.current" to { cableCurrent(Eln2Grid.POWER_GRID_CONNECT_COPPER) },
+        "power_copper_cable.resistance" to { cableResistance(Eln2Grid.POWER_GRID_CONNECT_COPPER) },
+        "power_iron_cable.current" to { cableCurrent(Eln2Grid.POWER_GRID_CONNECT_IRON) },
+        "power_iron_cable.resistance" to { cableResistance(Eln2Grid.POWER_GRID_CONNECT_IRON) },
+        "micro_copper_cable.current" to { cableCurrent(Eln2Grid.MICRO_GRID_CONNECT_COPPER) },
+        "micro_copper_cable.resistance" to { cableResistance(Eln2Grid.MICRO_GRID_CONNECT_COPPER) },
+        "micro_iron_cable.current" to { cableCurrent(Eln2Grid.MICRO_GRID_CONNECT_IRON) },
+        "micro_iron_cable.resistance" to { cableResistance(Eln2Grid.MICRO_GRID_CONNECT_IRON) },
         "catalytic_reactor.power" to { short(Eln2Chemistry.CATALYTIC_REACTOR_OPTIONS.heater.load.ratedPower) },
         "catalytic_reactor.tank" to { volume(Eln2Chemistry.CATALYTIC_REACTOR_OPTIONS.tankCapacity.roundToInt()) },
         "catalytic_reactor.max_voltage" to {
@@ -632,6 +646,11 @@ object HandbookValues {
     )
 
     private fun potential(volts: Double) = "${volts.roundToInt()} V"
+
+    private fun cableCurrent(cable: GridRegistryItem) = short(rounded(cable.material.ratedCurrent, 10.0))
+
+    private fun cableResistance(cable: GridRegistryItem) =
+        "%.2f ohms".format(Locale.ROOT, cable.material.resistancePerMeter * METERS_PER_KILOMETER)
 
     private fun percent(fraction: Double) = "${(fraction * 100.0).roundToInt()}%"
 

@@ -128,7 +128,7 @@
           "type": "callout",
           "kind": "note",
           "title": "Mind the current",
-          "text": "The large furnace takes 250 A at `400 V`. That is all that a power grid cable can carry, so keep it close to the generator."
+          "text": "The large furnace takes 250 A at `400 V`. That is all that an iron power grid cable can carry, so use copper and keep it close to the generator."
         },
         {
           "type": "bullets",

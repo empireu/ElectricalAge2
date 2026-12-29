@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "item": "eln2:power_grid_interface"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    },
+    "S": {
+      "item": "minecraft:smooth_stone"
+    }
+  },
+  "pattern": [
+    "IPI",
+    " P ",
+    " S "
+  ],
+  "result": {
+    "item": "eln2:grid_pass_pole"
+  },
+  "show_notification": true
+}

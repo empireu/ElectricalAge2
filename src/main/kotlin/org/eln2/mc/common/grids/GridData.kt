@@ -56,7 +56,7 @@ data class GridConnection(val netID: Int, val cable: Cable3dA, val material: Gri
     /**
      * Gets the electrical resistance over the entire length of the cable.
      * */
-    val resistance get() = (!material.physicalMaterial.electricalResistivity * (cable.arcLength / cable.crossSectionArea))
+    val resistance get() = (material.resistancePerMeter * cable.arcLength)
         .coerceIn(ElectricalSimulation.MIN_RESISTANCE, ElectricalSimulation.MAX_RESISTANCE)
 
     fun toNbt() = CompoundTag().also {
