@@ -27,6 +27,8 @@ import org.eln2.mc.NotificationBus
 import org.eln2.mc.client.render.foundation.MyColor
 import org.eln2.mc.common.fluids.foundation.BasicForgeFluidType
 import org.eln2.mc.common.fluids.foundation.BasicForgeFluidTypeClientOptions
+import org.eln2.mc.common.fluids.foundation.FlowingLiquid
+import org.eln2.mc.common.fluids.foundation.LiquidSource
 import java.util.function.Consumer
 import java.util.function.Supplier
 
@@ -84,11 +86,11 @@ object ForgeFluidRegistry {
         }
 
         val source: RegistryObject<ForgeFlowingFluid.Source> = FORGE_FLUIDS.register(id) {
-            ForgeFlowingFluid.Source(properties)
+            LiquidSource(properties)
         }
 
         val flowing: RegistryObject<ForgeFlowingFluid.Flowing> = FORGE_FLUIDS.register("flowing_$id") {
-            ForgeFlowingFluid.Flowing(properties)
+            FlowingLiquid(properties)
         }
 
         val block: RegistryObject<LiquidBlock> = FORGE_FLUID_BLOCKS.register("${id}_block") {

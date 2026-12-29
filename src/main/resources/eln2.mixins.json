@@ -7,6 +7,7 @@
     "AccessorServerGamePacketListener",
     "InvokerProjectile",
     "MixinBlockPlaceContext",
+    "MixinEntity",
     "MixinJigsawPlacer",
     "MixinLightEngine"
   ],
@@ -14,6 +15,7 @@
     "MixinDebugRenderer",
     "MixinRebuildTask",
     "MixinRenderRegionCache",
+    "client.AccessorParticle",
     "client.MixinCamera",
     "client.MixinHumanoidModel",
     "client.MixinItemInHandRenderer",
