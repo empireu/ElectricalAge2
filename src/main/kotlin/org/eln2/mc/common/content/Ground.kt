@@ -1,11 +1,14 @@
 package org.eln2.mc.common.content
 
+import net.minecraft.nbt.CompoundTag
 import org.ageseries.libage.data.OHM
 import org.ageseries.libage.data.Quantity
+import org.eln2.mc.ClientOnly
 import org.eln2.mc.OnServerThread
-import org.eln2.mc.client.render.FlwModels
-import org.eln2.mc.client.render.foundation.BasicPartVisual
-import org.eln2.mc.common.blocks.foundation.MultipartVisualizationContext
+import org.eln2.mc.client.render.foundation.ConnectedPart
+import org.eln2.mc.client.render.foundation.ConnectedPartRenderState
+import org.eln2.mc.client.render.foundation.ConnectedPartRenderStateImpl
+import org.eln2.mc.client.render.foundation.getConnectedPartsFromTag
 import org.eln2.mc.common.cells.foundation.*
 import org.eln2.mc.common.content.modules.Eln2BasicComponents
 import org.eln2.mc.common.grids.GridNode
@@ -34,7 +37,11 @@ class GroundCell(ci: CellCreateInfo) : Cell(ci), SidedElectricalFLBR<GroundCell>
     }
 }
 
-class GroundPart(ci: PartCreateInfo) : GridCellPart<GroundCell>(ci, Eln2BasicComponents.GROUND_CELL.get()), WrenchRotatable, ComponentDisplay {
+class GroundPart(ci: PartCreateInfo) :
+    GridCellPart<GroundCell>(ci, Eln2BasicComponents.GROUND_CELL.get()),
+    ComponentDisplay,
+    ConnectedPart
+{
     val terminal = defineCellBoxTerminal(
         0.0, 0.0, 0.0,
         placement.provider.placementCollisionSize.x,
@@ -42,7 +49,22 @@ class GroundPart(ci: PartCreateInfo) : GridCellPart<GroundCell>(ci, Eln2BasicCom
         placement.provider.placementCollisionSize.z
     )
 
-    override fun createVisual(ctx: MultipartVisualizationContext) = BasicPartVisual(ctx, this, FlwModels.GROUND)
+    @ClientOnly
+    private val connectedRenderStateImplementation = ConnectedPartRenderStateImpl.createIfApplicable(this)
+
+    @ClientOnly
+    override val connectedRenderState: ConnectedPartRenderState
+        get() = connectedRenderStateImplementation!!
+
+    override fun getSyncTag() = ConnectedPart.pack(this)
+
+    override fun handleSyncTag(tag: CompoundTag) {
+        connectedRenderStateImplementation!!.set(getConnectedPartsFromTag(tag))
+    }
+
+    override fun onConnectivityChanged() {
+        this.setSyncDirty()
+    }
 
     override fun submitDisplay(builder: ComponentDisplayList) = cell.submitDisplay(builder)
 }

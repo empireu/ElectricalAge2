@@ -11,6 +11,7 @@ import org.ageseries.libage.sim.electrical.ElectricalSimulation
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.BasicPartVisual
 import org.eln2.mc.client.render.foundation.BasicSpecVisual
+import org.eln2.mc.client.render.foundation.ConnectedPartVisual
 import org.eln2.mc.client.render.foundation.FlwVisualizerRegistry.setPartVisualizer
 import org.eln2.mc.client.render.foundation.FlwVisualizerRegistry.setSpecVisualizer
 import org.eln2.mc.common.cells.CellRegistry.cellImmediate
@@ -29,6 +30,14 @@ import org.eln2.mc.monopolarMapPlanar
 
 object Eln2BasicComponents : ContentModule() {
     override fun registerPartVisualizers() {
+        setPartVisualizer<GroundPart>(GROUND_PART.part.get()) { ctx, part ->
+            ConnectedPartVisual(
+                ctx, part,
+                FlwModels.GROUND,
+                FlwModels.STANDARD_CONNECTION
+            )
+        }
+
         setPartVisualizer<DiodePart>(DIODE_PART.part.get()) { ctx, part ->
             BasicPartVisual(
                 ctx, part,
