@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "tag": "forge:plates/aluminum"
+    },
+    "C": {
+      "tag": "forge:plates/copper"
+    },
+    "E": {
+      "item": "eln2:lithium_electrolyte_bottle"
+    },
+    "G": {
+      "item": "eln2:synthetic_graphite"
+    },
+    "L": {
+      "item": "eln2:lithium_iron_phosphate"
+    },
+    "S": {
+      "item": "eln2:polyethylene"
+    }
+  },
+  "pattern": [
+    "ALS",
+    "EGC"
+  ],
+  "result": {
+    "item": "eln2:lithium_iron_phosphate_battery_cell"
+  },
+  "show_notification": true
+}

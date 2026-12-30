@@ -1,0 +1,31 @@
+{
+  "type": "eln2:reacting",
+  "catalyst": {
+    "item": "eln2:phosphorus_dust"
+  },
+  "catalystUsedUp": true,
+  "duration": 15.0,
+  "inputCount": 1,
+  "inputFluids": [
+    {
+      "amount": 3000,
+      "fluid": "eln2:hydrogen_fluoride"
+    },
+    {
+      "amount": 80,
+      "fluid": "eln2:methanol"
+    }
+  ],
+  "inputItem": {
+    "item": "eln2:lithium_carbonate"
+  },
+  "maxTemperature": 320.0,
+  "minTemperature": 280.0,
+  "outputFluids": [
+    {
+      "amount": 100,
+      "fluid": "eln2:lithium_electrolyte"
+    }
+  ],
+  "releasedHeat": 20000.0
+}

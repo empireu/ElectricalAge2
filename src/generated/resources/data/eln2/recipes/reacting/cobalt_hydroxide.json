@@ -1,0 +1,22 @@
+{
+  "type": "eln2:reacting",
+  "duration": 10.0,
+  "inputFluids": [
+    {
+      "amount": 40,
+      "fluid": "eln2:cobalt_sulfate_solution"
+    },
+    {
+      "amount": 20,
+      "fluid": "eln2:sodium_hydroxide_solution"
+    }
+  ],
+  "maxTemperature": 380.0,
+  "minTemperature": 330.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 2,
+    "item": "eln2:cobalt_hydroxide"
+  },
+  "releasedHeat": 5000.0
+}

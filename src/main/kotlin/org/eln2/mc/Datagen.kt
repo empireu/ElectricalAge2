@@ -1702,6 +1702,48 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_lead_acid_battery_cell", has(Eln2Ingredients.LEAD_ACID_BATTERY_CELL.get()))
             .save(pWriter, resource("crafting/lead_acid_power_cell"))
 
+        fun lithiumBatteryCell(cell: Item, cathode: Item) =
+            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, cell)
+                .pattern("ALS")
+                .pattern("EGC")
+                .define('A', taggedIngredient(Eln2Ingredients.ALUMINIUM_PLATE.get()))
+                .define('L', cathode)
+                .define('S', Eln2Ingredients.POLYETHYLENE.get())
+                .define('E', Eln2ForgeFluids.LITHIUM_ELECTROLYTE.requireBottle().bottleItem.get())
+                .define('G', Eln2Ingredients.SYNTHETIC_GRAPHITE.get())
+                .define('C', taggedIngredient(Eln2Ingredients.COPPER_PLATE.get()))
+                .unlockedBy("has_cathode", has(cathode))
+
+        lithiumBatteryCell(
+            Eln2Ingredients.LITHIUM_COBALT_BATTERY_CELL.get(),
+            Eln2Ingredients.LITHIUM_COBALT_OXIDE.get()
+        ).save(pWriter, resource("crafting/lithium_cobalt_battery_cell"))
+
+        lithiumBatteryCell(
+            Eln2Ingredients.LITHIUM_IRON_PHOSPHATE_BATTERY_CELL.get(),
+            Eln2Ingredients.LITHIUM_IRON_PHOSPHATE.get()
+        ).save(pWriter, resource("crafting/lithium_iron_phosphate_battery_cell"))
+
+        fun lithiumPowerCell(powerCell: Item, cell: Item) =
+            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, powerCell)
+                .pattern("PBP")
+                .pattern("BCB")
+                .pattern("PBP")
+                .define('P', taggedIngredient(Eln2Ingredients.ALUMINIUM_PLATE.get()))
+                .define('B', cell)
+                .define('C', Eln2Ingredients.CONTROL_UNIT.get())
+                .unlockedBy("has_battery_cell", has(cell))
+
+        lithiumPowerCell(
+            Eln2InventoryPower.LITHIUM_COBALT_POWER_CELL.get(),
+            Eln2Ingredients.LITHIUM_COBALT_BATTERY_CELL.get()
+        ).save(pWriter, resource("crafting/lithium_cobalt_power_cell"))
+
+        lithiumPowerCell(
+            Eln2InventoryPower.LITHIUM_IRON_PHOSPHATE_POWER_CELL.get(),
+            Eln2Ingredients.LITHIUM_IRON_PHOSPHATE_BATTERY_CELL.get()
+        ).save(pWriter, resource("crafting/lithium_iron_phosphate_power_cell"))
+
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Eln2InventoryPower.VOLTAIC_PILE.get())
             .requires(taggedIngredient(Eln2Ingredients.COPPER_PLATE.get()))
             .requires(taggedIngredient(Eln2Ingredients.TIN_PLATE.get()))
@@ -3370,6 +3412,13 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withOutput(ItemStack(Eln2Ingredients.CRUDE_TITANIUM_SPONGE.get()))
             .save(pWriter, resource("gas_treating/crude_titanium_sponge"))
 
+        gasTreating(920.0, 1050.0, 20.0)
+            .withInput(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 1000))
+            .withInput(Ingredient.of(Eln2Ingredients.IRON_PHOSPHATE.get()), 2)
+            .withAdditive(Ingredient.of(Eln2Ingredients.LITHIUM_CARBONATE.get()))
+            .withOutput(ItemStack(Eln2Ingredients.LITHIUM_IRON_PHOSPHATE.get(), 2))
+            .save(pWriter, resource("gas_treating/lithium_iron_phosphate"))
+
         ReactingRecipe.Builder(Eln2Processing.CRYSTAL_PULLING_RECIPE)
             .withConditions(conditions(1687.0, 1737.0, 0.0, 120.0))
             .withInput(Ingredient.of(Eln2Ingredients.POLYSILICON.get()), 8)
@@ -3428,6 +3477,39 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withOutput(FluidStack(Eln2ForgeFluids.COBALT_SULFATE_SOLUTION.get(), 80))
             .withOutput(ItemStack(Eln2Ingredients.PRECIOUS_METAL_CONCENTRATE.get()))
             .save(pWriter, resource("reacting/cobalt_sulfate_solution"))
+
+        reacting(330.0, 380.0, 5.0, 10.0)
+            .withInput(FluidStack(Eln2ForgeFluids.COBALT_SULFATE_SOLUTION.get(), 40))
+            .withInput(FluidStack(Eln2ForgeFluids.SODIUM_HYDROXIDE_SOLUTION.get(), 20))
+            .withOutput(ItemStack(Eln2Ingredients.COBALT_HYDROXIDE.get(), 2))
+            .save(pWriter, resource("reacting/cobalt_hydroxide"))
+
+        reacting(360.0, 400.0, 10.0, 15.0)
+            .withInput(FluidStack(Eln2ForgeFluids.DILUTE_SULFURIC_ACID.get(), 40))
+            .withInput(Ingredient.of(Eln2Ingredients.ROASTED_SPODUMENE.get()), 4)
+            .withOutput(FluidStack(Eln2ForgeFluids.LITHIUM_SULFATE_SOLUTION.get(), 40))
+            .save(pWriter, resource("reacting/lithium_sulfate_solution"))
+
+        reacting(340.0, 390.0, 2.0, 10.0)
+            .withInput(FluidStack(Eln2ForgeFluids.LITHIUM_SULFATE_SOLUTION.get(), 40))
+            .withInput(Ingredient.of(Eln2Ingredients.SODIUM_CARBONATE_DUST.get()), 2)
+            .withOutput(ItemStack(Eln2Ingredients.LITHIUM_CARBONATE.get(), 2))
+            .save(pWriter, resource("reacting/lithium_carbonate"))
+
+        reacting(450.0, 600.0, 60.0, 10.0)
+            .withInput(FluidStack(Eln2ForgeFluids.OXYGEN.get(), 2000))
+            .withInput(Ingredient.of(Eln2Ingredients.IRON_DUST.get()), 1)
+            .withAdditive(Ingredient.of(Eln2Ingredients.PHOSPHORUS_DUST.get()))
+            .withOutput(ItemStack(Eln2Ingredients.IRON_PHOSPHATE.get()))
+            .save(pWriter, resource("reacting/iron_phosphate"))
+
+        reacting(280.0, 320.0, 20.0, 15.0)
+            .withInput(FluidStack(Eln2ForgeFluids.HYDROGEN_FLUORIDE.get(), 3000))
+            .withInput(FluidStack(Eln2ForgeFluids.METHANOL.get(), 80))
+            .withInput(Ingredient.of(Eln2Ingredients.LITHIUM_CARBONATE.get()), 1)
+            .withAdditive(Ingredient.of(Eln2Ingredients.PHOSPHORUS_DUST.get()))
+            .withOutput(FluidStack(Eln2ForgeFluids.LITHIUM_ELECTROLYTE.get(), 100))
+            .save(pWriter, resource("reacting/lithium_electrolyte"))
 
         reacting(275.0, 320.0, 5.0, 10.0)
             .withInput(FluidStack(Eln2ForgeFluids.NITRIC_ACID.get(), 40))
@@ -3595,6 +3677,17 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withInput(Ingredient.of(Eln2Ingredients.ALUMINIUM_HYDROXIDE.get()), 4)
             .withOutput(ItemStack(Eln2Ingredients.ALUMINA.get(), 4))
             .save(pWriter, resource("calcining/alumina"))
+
+        calcining(1200.0, 1350.0, 30.0)
+            .withInput(Ingredient.of(Eln2Ingredients.SPODUMENE_DUST.get()), 4)
+            .withOutput(ItemStack(Eln2Ingredients.ROASTED_SPODUMENE.get(), 4))
+            .save(pWriter, resource("calcining/roasted_spodumene"))
+
+        calcining(1050.0, 1200.0, 30.0)
+            .withInput(Ingredient.of(Eln2Ingredients.COBALT_HYDROXIDE.get()), 2)
+            .withAdditive(Ingredient.of(Eln2Ingredients.LITHIUM_CARBONATE.get()))
+            .withOutput(ItemStack(Eln2Ingredients.LITHIUM_COBALT_OXIDE.get(), 2))
+            .save(pWriter, resource("calcining/lithium_cobalt_oxide"))
 
         fun moltenElectrolysis() = MoltenElectrolysisRecipe.Builder(Eln2Metallurgy.MOLTEN_ELECTROLYSIS_RECIPE)
             .unlockedBy("has_molten_salt_pot", has(Eln2Metallurgy.MOLTEN_SALT_POT_BLOCK_ITEM.get()))

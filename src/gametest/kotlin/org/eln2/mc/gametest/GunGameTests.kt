@@ -75,7 +75,7 @@ object GunGameTests {
     private val RAILGUN get() = Eln2Tools.RAILGUN.get()
     private val OPTIONS get() = Eln2Tools.COILGUN_OPTIONS
     private val ELECTRIC_OPTIONS get() = Eln2Tools.ELECTRIC_COILGUN_OPTIONS
-    private val POWER_CELL get() = Eln2InventoryPower.LEAD_ACID_POWER_CELL.get()
+    private val POWER_CELL get() = Eln2InventoryPower.LITHIUM_COBALT_POWER_CELL.get()
     private val CARRIER get() = Eln2Tools.PLATE_CARRIER.get()
     private val NORTH = Vec3(0.0, 0.0, -1.0)
     private const val FACING_SHOOTER = 0.0f
@@ -360,6 +360,8 @@ object GunGameTests {
         helper.startSequence()
             .thenExecuteFor(100) { shooter.live() }
             .thenExecute {
+                ChargedItem.storeReceivedEnergy(shooter)
+
                 val energy = shooter.energy
                 val used = cellsBefore - shooter.energyInCells()
 
@@ -387,6 +389,26 @@ object GunGameTests {
                     "The coilgun charges while it is not held"
                 }
 
+                shooter.leave()
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun oneLithiumIronPhosphateCellChargesTheRailgun(helper: GameTestHelper) {
+        val shooter = helper.placeShooter(RAILGUN, 0.0)
+
+        shooter.inventory.setItem(10, Eln2InventoryPower.LITHIUM_IRON_PHOSPHATE_POWER_CELL.get().createStack())
+
+        helper.startSequence()
+            .thenExecuteFor(40) { shooter.live() }
+            .thenExecute {
+                ChargedItem.storeReceivedEnergy(shooter)
+
+                val expected = !Eln2Tools.ELECTRIC_RAILGUN_OPTIONS.chargingPower * 2.0
+
+                checkClose(expected, shooter.energy, 500.0, "Energy after 2 seconds")
                 shooter.leave()
             }
             .thenSucceed()

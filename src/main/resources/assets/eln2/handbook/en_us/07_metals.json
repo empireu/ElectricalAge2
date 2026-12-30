@@ -51,12 +51,13 @@
             ["Scheelite", "Deep in the deepslate", "Tungsten"],
             ["Chromite", "In the deepslate", "Chromium oxide"],
             ["Rutile", "In the deepslate and just above it", "Titanium"],
-            ["Pentlandite", "In the deepslate", "Nickel and platinum"]
+            ["Pentlandite", "In the deepslate", "Nickel and platinum"],
+            ["Spodumene", "Above the deepslate and just below its top", "[Lithium cells](lithium_cells)"]
           ]
         },
         {
           "type": "paragraph",
-          "text": "Spodumene and uraninite have no use yet."
+          "text": "Uraninite has no use yet."
         },
         {
           "type": "paragraph",

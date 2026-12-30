@@ -1,0 +1,26 @@
+{
+  "type": "eln2:gas_treating",
+  "catalyst": {
+    "item": "eln2:lithium_carbonate"
+  },
+  "catalystUsedUp": true,
+  "duration": 20.0,
+  "inputCount": 2,
+  "inputFluids": [
+    {
+      "amount": 1000,
+      "fluid": "eln2:hydrogen"
+    }
+  ],
+  "inputItem": {
+    "item": "eln2:iron_phosphate"
+  },
+  "maxTemperature": 1050.0,
+  "minTemperature": 920.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 2,
+    "item": "eln2:lithium_iron_phosphate"
+  },
+  "releasedHeat": 0.0
+}

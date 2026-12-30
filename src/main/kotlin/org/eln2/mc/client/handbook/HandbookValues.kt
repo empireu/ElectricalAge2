@@ -521,6 +521,21 @@ object HandbookValues {
 
         "power_cell.capacity" to { short(Eln2InventoryPower.LEAD_ACID_POWER_CELL_MODEL.energyCapacity) },
         "power_cell.power" to { short(Eln2InventoryPower.LEAD_ACID_POWER_CELL_MODEL.maxPowerOutput) },
+        "lithium_cobalt_power_cell.capacity" to {
+            short(Eln2InventoryPower.LITHIUM_COBALT_POWER_CELL_MODEL.energyCapacity)
+        },
+        "lithium_cobalt_power_cell.power" to {
+            short(Eln2InventoryPower.LITHIUM_COBALT_POWER_CELL_MODEL.maxPowerOutput)
+        },
+        "lithium_iron_phosphate_power_cell.capacity" to {
+            short(Eln2InventoryPower.LITHIUM_IRON_PHOSPHATE_POWER_CELL_MODEL.energyCapacity)
+        },
+        "lithium_iron_phosphate_power_cell.power" to {
+            short(Eln2InventoryPower.LITHIUM_IRON_PHOSPHATE_POWER_CELL_MODEL.maxPowerOutput)
+        },
+        "lithium_iron_phosphate_power_cell.input" to {
+            short(Eln2InventoryPower.LITHIUM_IRON_PHOSPHATE_POWER_CELL_MODEL.maxPowerInput)
+        },
         "voltaic_pile.capacity" to { short(Eln2InventoryPower.VOLTAIC_PILE_MODEL.energyCapacity) },
         "voltaic_pile.power" to { short(Eln2InventoryPower.VOLTAIC_PILE_MODEL.maxPowerOutput) },
         "miners_compass.range" to { blocks(Eln2Tools.MINERS_COMPASS.get().range) },
@@ -555,6 +570,8 @@ object HandbookValues {
         "transporter.receiver_energy" to { short(Eln2PowerDevices.TRANSPORTER_OPTIONS.receptionEnergy) },
 
         "coilgun.energy_per_shot" to { short(Eln2Tools.ELECTRIC_COILGUN_OPTIONS.shotEnergy) },
+        "coilgun.charging_power" to { short(Eln2Tools.ELECTRIC_COILGUN_OPTIONS.chargingPower) },
+        "railgun.charging_power" to { short(Eln2Tools.ELECTRIC_RAILGUN_OPTIONS.chargingPower) },
         "coilgun.flat_range" to { blocks(!Eln2Tools.ELECTRIC_COILGUN_OPTIONS.ballistics.flatDistance) },
         "coilgun.piercing" to { "${Eln2Tools.ELECTRIC_COILGUN_OPTIONS.ballistics.maximumTargets}" },
         "target.plate" to { short(Eln2Tools.PLATE_OPTIONS.thickness) },

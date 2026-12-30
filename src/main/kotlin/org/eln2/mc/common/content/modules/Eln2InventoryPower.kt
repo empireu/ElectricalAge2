@@ -3,6 +3,7 @@
 package org.eln2.mc.common.content.modules
 
 import net.minecraft.client.gui.screens.MenuScreens
+import org.ageseries.libage.data.KILO
 import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.data.WATT
 import org.ageseries.libage.data.WATT_HOUR
@@ -32,6 +33,20 @@ object Eln2InventoryPower : ContentModule() {
         maxPowerInput = Quantity(100.0, WATT),
         maxPowerOutput = Quantity(200.0, WATT),
         efficiency = 0.85
+    )
+
+    val LITHIUM_COBALT_POWER_CELL_MODEL = InventoryPowerCellModel(
+        energyCapacity = Quantity(1000.0, WATT_HOUR),
+        maxPowerInput = Quantity(500.0, WATT),
+        maxPowerOutput = Quantity(1.0, KILO * WATT),
+        efficiency = 0.95
+    )
+
+    val LITHIUM_IRON_PHOSPHATE_POWER_CELL_MODEL = InventoryPowerCellModel(
+        energyCapacity = Quantity(500.0, WATT_HOUR),
+        maxPowerInput = Quantity(2.0, KILO * WATT),
+        maxPowerOutput = Quantity(5.0, KILO * WATT),
+        efficiency = 0.95
     )
 
     val VOLTAIC_PILE_MODEL = InventoryPowerCellModel(
@@ -68,16 +83,29 @@ object Eln2InventoryPower : ContentModule() {
         PowerCellItem(LEAD_ACID_POWER_CELL_MODEL)
     }
 
+    val LITHIUM_COBALT_POWER_CELL = item("lithium_cobalt_power_cell") {
+        PowerCellItem(LITHIUM_COBALT_POWER_CELL_MODEL)
+    }
+
+    val LITHIUM_IRON_PHOSPHATE_POWER_CELL = item("lithium_iron_phosphate_power_cell") {
+        PowerCellItem(LITHIUM_IRON_PHOSPHATE_POWER_CELL_MODEL)
+    }
+
     val VOLTAIC_PILE = item("voltaic_pile") {
         PowerCellItem(VOLTAIC_PILE_MODEL, initialChargeFraction = 1.0, isDisposable = true)
     }
 
     init {
-        CreativeTabRegistry.creativeTabVariant {
-            LEAD_ACID_POWER_CELL.get().createStack(count = 1)
+        listOf(LEAD_ACID_POWER_CELL, LITHIUM_COBALT_POWER_CELL, LITHIUM_IRON_PHOSPHATE_POWER_CELL).forEach {
+            CreativeTabRegistry.creativeTabVariant {
+                it.get().createStack(count = 1)
+            }
         }
 
-        assignCategory(ItemCategory.Gear, LEAD_ACID_POWER_CELL, VOLTAIC_PILE)
+        assignCategory(
+            ItemCategory.Gear,
+            LEAD_ACID_POWER_CELL, LITHIUM_COBALT_POWER_CELL, LITHIUM_IRON_PHOSPHATE_POWER_CELL, VOLTAIC_PILE
+        )
     }
 
     override fun setupScreens() {

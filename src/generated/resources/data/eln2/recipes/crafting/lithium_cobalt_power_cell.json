@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "eln2:lithium_cobalt_battery_cell"
+    },
+    "C": {
+      "item": "eln2:control_unit"
+    },
+    "P": {
+      "tag": "forge:plates/aluminum"
+    }
+  },
+  "pattern": [
+    "PBP",
+    "BCB",
+    "PBP"
+  ],
+  "result": {
+    "item": "eln2:lithium_cobalt_power_cell"
+  },
+  "show_notification": true
+}

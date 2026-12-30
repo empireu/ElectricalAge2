@@ -1055,6 +1055,30 @@ object Eln2ForgeFluids : ContentModule() {
         withChemicalBottle()
     }
 
+    val LITHIUM_SULFATE_SOLUTION = basicForgeFluid("lithium_sulfate_solution") {
+        tintColor = MyColor(150, 214, 206, 232)
+        properties {
+            FluidType.Properties.create()
+                .density(1200)
+                .viscosity(1000)
+        }
+
+        withTranslucentLayer()
+        withChemicalBottle()
+    }
+
+    val LITHIUM_ELECTROLYTE = basicForgeFluid("lithium_electrolyte") {
+        tintColor = MyColor(150, 236, 240, 196)
+        properties {
+            FluidType.Properties.create()
+                .density(1200)
+                .viscosity(1200)
+        }
+
+        withTranslucentLayer()
+        withChemicalBottle()
+    }
+
     val AQUA_REGIA = basicForgeFluid("aqua_regia") {
         tintColor = MyColor(190, 236, 132, 36)
         properties {

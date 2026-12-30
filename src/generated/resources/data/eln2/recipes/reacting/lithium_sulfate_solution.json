@@ -1,0 +1,23 @@
+{
+  "type": "eln2:reacting",
+  "duration": 15.0,
+  "inputCount": 4,
+  "inputFluids": [
+    {
+      "amount": 40,
+      "fluid": "eln2:dilute_sulfuric_acid"
+    }
+  ],
+  "inputItem": {
+    "item": "eln2:roasted_spodumene"
+  },
+  "maxTemperature": 400.0,
+  "minTemperature": 360.0,
+  "outputFluids": [
+    {
+      "amount": 40,
+      "fluid": "eln2:lithium_sulfate_solution"
+    }
+  ],
+  "releasedHeat": 10000.0
+}

@@ -1,0 +1,26 @@
+{
+  "type": "eln2:reacting",
+  "catalyst": {
+    "item": "eln2:phosphorus_dust"
+  },
+  "catalystUsedUp": true,
+  "duration": 10.0,
+  "inputCount": 1,
+  "inputFluids": [
+    {
+      "amount": 2000,
+      "fluid": "eln2:oxygen"
+    }
+  ],
+  "inputItem": {
+    "item": "eln2:iron_dust"
+  },
+  "maxTemperature": 600.0,
+  "minTemperature": 450.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 1,
+    "item": "eln2:iron_phosphate"
+  },
+  "releasedHeat": 60000.0
+}

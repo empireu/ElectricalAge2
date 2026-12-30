@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_rotary_kiln": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:rotary_kiln"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "eln2:calcining/roasted_spodumene"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_rotary_kiln",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "eln2:calcining/roasted_spodumene"
+    ]
+  },
+  "sends_telemetry_event": true
+}

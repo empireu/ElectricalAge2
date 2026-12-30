@@ -167,7 +167,7 @@ object Eln2Tools : ContentModule() {
 
     val ELECTRIC_COILGUN_OPTIONS = ElectricGunOptions(
         storeCapacity = Quantity(12.0, KILO * JOULE),
-        chargingPower = Quantity(400.0, WATT),
+        chargingPower = Quantity(1.0, KILO * WATT),
         shotEnergy = Quantity(2.0, KILO * JOULE),
         ammunition = { Items.IRON_NUGGET },
         ballistics = BallisticOptions(
@@ -223,7 +223,7 @@ object Eln2Tools : ContentModule() {
 
     val ELECTRIC_RAILGUN_OPTIONS = ElectricGunOptions(
         storeCapacity = Quantity(200.0, KILO * JOULE),
-        chargingPower = Quantity(2.0, KILO * WATT),
+        chargingPower = Quantity(5.0, KILO * WATT),
         shotEnergy = Quantity(50.0, KILO * JOULE),
         ammunition = TUNGSTEN_SABOT,
         ballistics = BallisticOptions(

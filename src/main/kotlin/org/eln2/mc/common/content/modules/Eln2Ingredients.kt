@@ -587,6 +587,24 @@ object Eln2Ingredients : ContentModule() {
 
     val PHOSPHORUS_DUST = DUSTS.build("phosphorus_dust", MyColor(186, 74, 58))
 
+    //#region Lithium
+
+    val SPODUMENE_DUST = DUSTS.build("spodumene_dust", MyColor(196, 178, 204)) {
+        fromCrushing(Eln2Ores.SPODUMENE_ORE.rawOreItem, duration = 15.0)
+    }
+
+    val ROASTED_SPODUMENE = DUSTS.build("roasted_spodumene", MyColor(232, 214, 196))
+    val LITHIUM_CARBONATE = DUSTS.build("lithium_carbonate", MyColor(246, 246, 250))
+    val COBALT_HYDROXIDE = DUSTS.build("cobalt_hydroxide", MyColor(214, 110, 150))
+    val LITHIUM_COBALT_OXIDE = DUSTS.build("lithium_cobalt_oxide", MyColor(48, 46, 74))
+    val IRON_PHOSPHATE = DUSTS.build("iron_phosphate", MyColor(226, 206, 150))
+    val LITHIUM_IRON_PHOSPHATE = DUSTS.build("lithium_iron_phosphate", MyColor(84, 96, 88))
+
+    val LITHIUM_COBALT_BATTERY_CELL = itemDefault("lithium_cobalt_battery_cell")
+    val LITHIUM_IRON_PHOSPHATE_BATTERY_CELL = itemDefault("lithium_iron_phosphate_battery_cell")
+
+    //#endregion
+
     val TUNGSTEN_TRIOXIDE_DUST = DUSTS.build("tungsten_trioxide_dust", MyColor(220, 200, 50))
 
     val VANADIUM_PENTOXIDE = DUSTS.build("vanadium_pentoxide", MyColor(232, 142, 40))
@@ -730,7 +748,9 @@ object Eln2Ingredients : ContentModule() {
             BAUXITE_DUST.item, ALUMINIUM_HYDROXIDE.item, ALUMINA.item, CRYOLITE, RUTILE_DUST.item,
             PENTLANDITE_DUST.item, CRUDE_NICKEL_OXIDE.item, CRUDE_NICKEL.item, NICKEL_RESIDUE.item,
             PRECIOUS_METAL_CONCENTRATE.item, RUTHENIUM_IRIDIUM_RESIDUE.item, RUTHENIUM_IRIDIUM_CHLORIDE.item,
-            AMMONIUM_CHLOROPLATINATE.item, CARBIDE_BLEND.item
+            AMMONIUM_CHLOROPLATINATE.item, CARBIDE_BLEND.item,
+            SPODUMENE_DUST.item, ROASTED_SPODUMENE.item, LITHIUM_CARBONATE.item, COBALT_HYDROXIDE.item,
+            LITHIUM_COBALT_OXIDE.item, IRON_PHOSPHATE.item, LITHIUM_IRON_PHOSPHATE.item
         )
     }
 }

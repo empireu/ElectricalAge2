@@ -1,0 +1,17 @@
+{
+  "type": "eln2:calcining",
+  "duration": 30.0,
+  "inputCount": 4,
+  "inputFluids": [],
+  "inputItem": {
+    "item": "eln2:spodumene_dust"
+  },
+  "maxTemperature": 1350.0,
+  "minTemperature": 1200.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 4,
+    "item": "eln2:roasted_spodumene"
+  },
+  "releasedHeat": 0.0
+}

@@ -33,7 +33,9 @@
           "type": "table",
           "title": "Ratings",
           "rows": [
-            ["Power cell", "{power_cell.capacity}", "Gives up to {power_cell.power}"],
+            ["Lead-acid power cell", "{power_cell.capacity}", "Gives up to {power_cell.power}"],
+            ["[Lithium-cobalt power cell](lithium_cells)", "{lithium_cobalt_power_cell.capacity}", "Gives up to {lithium_cobalt_power_cell.power}"],
+            ["[Lithium iron phosphate power cell](lithium_cells)", "{lithium_iron_phosphate_power_cell.capacity}", "Gives up to {lithium_iron_phosphate_power_cell.power}"],
             ["Voltaic pile", "{voltaic_pile.capacity}", "Gives up to {voltaic_pile.power}"],
             ["Drill", "{drill.power}"],
             ["Chainsaw", "{chainsaw.energy_per_block}", "For each block"],
@@ -42,7 +44,99 @@
         },
         {
           "type": "related",
-          "pages": ["wearables", "finding_ore", "guns_and_attachments", "batteries_and_converters"]
+          "pages": ["lithium_cells", "wearables", "finding_ore", "guns_and_attachments", "batteries_and_converters"]
+        }
+      ]
+    },
+    {
+      "id": "lithium_cells",
+      "title": "Lithium Cells",
+      "summary": "Two strong power cells. One lasts long, and the other one charges a railgun quickly.",
+      "icon": "lithium_cobalt_power_cell",
+      "items": [
+        "lithium_cobalt_power_cell",
+        "lithium_iron_phosphate_power_cell",
+        "lithium_cobalt_battery_cell",
+        "lithium_iron_phosphate_battery_cell",
+        "spodumene_dust",
+        "roasted_spodumene",
+        "lithium_carbonate",
+        "cobalt_hydroxide",
+        "lithium_cobalt_oxide",
+        "iron_phosphate",
+        "lithium_iron_phosphate",
+        "lithium_sulfate_solution_bucket",
+        "lithium_sulfate_solution_bottle",
+        "lithium_electrolyte_bucket",
+        "lithium_electrolyte_bottle"
+      ],
+      "keywords": ["lithium", "cobalt", "iron", "phosphate", "lifepo4", "lico", "spodumene", "electrolyte", "power", "cell", "battery"],
+      "blocks": [
+        {
+          "type": "table",
+          "title": "Which one to take",
+          "rows": [
+            ["Lithium-cobalt", "{lithium_cobalt_power_cell.capacity}", "{lithium_cobalt_power_cell.power}, for long trips, tools and the coilgun"],
+            ["Lithium iron phosphate", "{lithium_iron_phosphate_power_cell.capacity}", "{lithium_iron_phosphate_power_cell.power}, for the railgun"]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Both charge in a [power cell charger](power_cells_and_tools). The iron phosphate cell takes up to {lithium_iron_phosphate_power_cell.input}, so give the charger thick wires."
+        },
+        {
+          "type": "subheading",
+          "text": "Lithium carbonate"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Crush raw **spodumene** and roast the dust in a [Rotary Kiln](rotary_kiln) at 1200 K to 1350 K. It is hard before, and acid can't dissolve it.",
+            "Stir it with dilute sulfuric acid in a [Stirred Reactor](stirred_reactor). This gives **lithium sulfate solution**.",
+            "Stir the solution with sodium carbonate dust. White **lithium carbonate** falls out."
+          ]
+        },
+        {
+          "type": "chain",
+          "item": "lithium_carbonate"
+        },
+        {
+          "type": "subheading",
+          "text": "Lithium cobalt oxide"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Stir [cobalt sulfate solution](nickel_and_platinum) with lye. This gives pink **cobalt hydroxide**.",
+            "Heat it with lithium carbonate in a Rotary Kiln at 1050 K to 1200 K."
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Lithium iron phosphate"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Lead oxygen over iron dust and phosphorus dust in a Stirred Reactor at 450 K. They become **iron phosphate**.",
+            "Heat it with lithium carbonate and hydrogen in a [Controlled Atmosphere Furnace](controlled_atmosphere_furnace) at 920 K to 1050 K."
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "The cell"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Stir methanol, [hydrogen fluoride](fluorine), lithium carbonate and phosphorus dust. Keep it below 320 K. This gives the **lithium electrolyte**. Fill it into bottles.",
+            "Craft a battery cell from aluminium, copper, polyethylene, [synthetic graphite](ceramics), the electrolyte and one of the two oxides.",
+            "Four battery cells and a [control unit](wafers_and_circuits) make a power cell."
+          ]
+        },
+        {
+          "type": "related",
+          "pages": ["power_cells_and_tools", "guns_and_attachments", "nickel_and_platinum", "fluorine"]
         }
       ]
     },
@@ -244,9 +338,13 @@
           "type": "table",
           "title": "Energy for each shot",
           "rows": [
-            ["Coilgun", "{coilgun.energy_per_shot}"],
-            ["Railgun", "{railgun.energy_per_shot}"]
+            ["Coilgun", "{coilgun.energy_per_shot}", "Charges with up to {coilgun.charging_power}"],
+            ["Railgun", "{railgun.energy_per_shot}", "Charges with up to {railgun.charging_power}"]
           ]
+        },
+        {
+          "type": "paragraph",
+          "text": "All cells in your inventory charge the gun together. Lead-acid cells are slow. One [lithium-cobalt cell](lithium_cells) is enough for the coilgun, and one lithium iron phosphate cell is enough for the railgun."
         },
         {
           "type": "subheading",
@@ -282,7 +380,7 @@
         },
         {
           "type": "related",
-          "pages": ["power_cells_and_tools", "armored_car", "wafers_and_circuits"]
+          "pages": ["power_cells_and_tools", "lithium_cells", "armored_car", "wafers_and_circuits"]
         }
       ]
     },
