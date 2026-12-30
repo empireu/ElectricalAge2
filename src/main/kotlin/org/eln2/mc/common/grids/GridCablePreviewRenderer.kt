@@ -19,7 +19,7 @@ object GridCablePreviewRenderer {
     private val BLOCKED_COLOR = MyColor(0.9f, 1.0f, 0.1f, 0.2f)
     private const val REFRESH_TICKS = 5L
 
-    private data class Target(val end: Any, val laying: GridCableLaying, val period: Long)
+    private data class Target(val attachment: Vector3d, val laying: GridCableLaying, val period: Long)
 
     private class Preview(val boxes: List<BoundingBox3d>, val isPossible: Boolean)
 
@@ -57,48 +57,46 @@ object GridCablePreviewRenderer {
         level: ClientLevel, player: LocalPlayer, material: GridMaterial, laying: GridCableLaying
     ): Preview? {
         val radius = material.wallRadius ?: return null
-        val handle = GridTerminalHandle.pick(level, player)
-        val corner = if (handle == null) {
-            getPlayerPOVHitResult(level, player).takeIf { it.type == HitResult.Type.BLOCK }?.let {
-                WallCablePlacement.findCorner(level, it, radius)
-            }
-        }
-        else {
-            null
-        }
-        val end = handle?.terminal?.gridEndpointInfo ?: corner ?: return null
-        val target = Target(end, laying, level.gameTime / REFRESH_TICKS)
+        val end = findEnd(level, player, radius) ?: return null
+        val target = Target(end.attachment, laying, level.gameTime / REFRESH_TICKS)
 
         if (target != this.target) {
             this.target = target
-            preview = createPreview(
-                level, material, radius, laying,
-                handle, corner?.let { WallCableEnd(it, radius) } ?: WallCableEnd(handle!!)
-            )
+            preview = createPreview(level, radius, laying, end)
         }
 
         return preview
     }
 
-    private fun createPreview(
-        level: ClientLevel, material: GridMaterial, radius: Double, laying: GridCableLaying,
-        handle: GridTerminalHandle?, end: WallCableEnd
-    ): Preview? {
-        val start = GridTerminalHandle.restoreImmediate(level, laying.start) ?: return null
+    private fun findEnd(level: ClientLevel, player: LocalPlayer, radius: Double): WallCableEnd? {
+        val handle = GridTerminalHandle.pick(level, player)
 
-        if (start.hangsCables || handle?.hangsCables == true || start.gameObject === end.gameObject) {
-            return null
+        if (handle != null) {
+            return WallCableEnd(handle).takeUnless { handle.hangsCables }
         }
 
-        val cable = WallCablePlacement(level, radius, WallCableEnd(start), end).create(laying.corners)
+        return getPlayerPOVHitResult(level, player)
+            .takeIf { it.type == HitResult.Type.BLOCK }
+            ?.let { WallCablePlacement.findCorner(level, it, radius) }
+            ?.let { WallCableEnd(it, radius) }
+    }
+
+    private fun createPreview(
+        level: ClientLevel, radius: Double, laying: GridCableLaying, end: WallCableEnd
+    ): Preview? {
+        val start = GridTerminalHandle.restoreImmediate(level, laying.start)
+            ?.takeUnless { it.hangsCables || it.gameObject === end.gameObject }
+            ?.let { WallCableEnd(it) }
+            ?: return null
+
+        val cable = WallCablePlacement(level, radius, start, end).create(laying.corners)
 
         if (cable != null) {
             return Preview(cable.boxes, true)
         }
 
         val laid = laying.corners.lastOrNull()?.let {
-            WallCablePlacement(level, radius, WallCableEnd(start), WallCableEnd(it, radius))
-                .create(laying.corners.dropLast(1))
+            WallCablePlacement(level, radius, start, WallCableEnd(it, radius)).create(laying.corners.dropLast(1))
         }
         val margin = Vector3d(radius)
 
