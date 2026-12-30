@@ -61,19 +61,18 @@
         "power_grid_interface",
         "micro_grid_interface",
         "micro_grid_anchor",
-        "grid_pass_pole",
         "ground",
         "ground_micro_grid",
         "voltage_source"
       ],
-      "keywords": ["wire", "grid", "cable", "hanging", "interface", "anchor", "pole", "ground", "copper", "iron"],
+      "keywords": ["wire", "grid", "cable", "hanging", "interface", "anchor", "ground", "copper", "iron"],
       "blocks": [
         {
           "type": "bullets",
           "items": [
             "**Electrical wire** sticks to walls, floors and ceilings and goes around corners. Use it inside a machine room. The red [silicone](silicone) cable carries more current.",
             "**Micro-grid cables** are thin and hang between small interfaces. They suit a workshop and its lamps, but they break above {micro_grid_cable.max_voltage}. An anchor holds a cable where it should turn.",
-            "**Power grid cables** are thick and cross the land from pole to pole. They hold any voltage. Copper carries more current than iron, and the thick aluminium cable carries the most."
+            "**Power grid cables** are thick and cross the land from [pole to pole](power_poles). They hold any voltage. Copper carries more current than iron, and the thick aluminium cable carries the most."
           ]
         },
         {
@@ -122,7 +121,60 @@
         },
         {
           "type": "related",
-          "pages": ["electricity_basics", "batteries_and_converters", "hand_tools"]
+          "pages": ["electricity_basics", "power_poles", "batteries_and_converters", "hand_tools"]
+        }
+      ]
+    },
+    {
+      "id": "power_poles",
+      "title": "Poles and Towers",
+      "summary": "They carry hanging cables across the land. The larger ones hold several lines that don't touch.",
+      "icon": "double_grid_pole",
+      "items": ["grid_pass_pole", "double_grid_pole", "lattice_tower"],
+      "keywords": ["pole", "tower", "lattice", "pylon", "mast", "line", "channel", "insulator", "grid", "cable", "transmission"],
+      "blocks": [
+        {
+          "type": "model",
+          "id": "power_poles",
+          "caption": "Lattice tower, double grid pole and grid pass pole."
+        },
+        {
+          "type": "table",
+          "title": "Which one to take",
+          "rows": [
+            ["Grid pass pole", "1 line", "3 blocks tall, joins all of its cables"],
+            ["Double grid pole", "2 lines", "6 blocks tall, for plus and minus"],
+            ["Lattice tower", "4 lines", "12 blocks tall, for long spans"]
+          ]
+        },
+        {
+          "type": "steps",
+          "title": "Hang a cable",
+          "items": [
+            "Look at one of the colored plates at the foot. Each plate belongs to the insulator of the same color, which hangs in the same place.",
+            "Use the cable on the plate, then on a plate of the next pole. Take the same color, so that you don't mix up your lines.",
+            "Cables on the same color are joined. Different colors never touch."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The double pole and the tower also hold micro-grid and signal cables. A tower can carry power on two colors and a signal on a third one."
+        },
+        {
+          "type": "subheading",
+          "text": "Join or keep apart"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "**Keep lines apart** at a low voltage. One copper cable carries {power_copper_cable.current}, so give each alternator its own color up to the [grid converter](grid_converter).",
+            "**Join lines** at a high voltage. At {grid_converter.high_max}, one cable carries the power of many plants. Lead all of them to the same color of one pole.",
+            "A full stack of cable reaches about 60 blocks, and hangs down by almost 4 blocks in the middle. Put the poles closer together when it comes near the ground."
+          ]
+        },
+        {
+          "type": "related",
+          "pages": ["wires_and_grids", "grid_converter", "protection_and_switching"]
         }
       ]
     },

@@ -11,6 +11,7 @@ import org.ageseries.libage.data.OHM_METER
 import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.data.VOLT
 import org.ageseries.libage.data.WATT_PER_METER_KELVIN
+import org.ageseries.libage.mathematics.geometry.BoundingBox3d
 import org.ageseries.libage.mathematics.geometry.Vector3d
 import org.ageseries.libage.sim.ChemicalElement
 import org.eln2.mc.client.render.FlwModels
@@ -18,6 +19,7 @@ import org.eln2.mc.client.render.foundation.BasicSpecVisual
 import org.eln2.mc.client.render.foundation.ConnectedPartVisual
 import org.eln2.mc.client.render.foundation.FlwVisualizerRegistry.setPartVisualizer
 import org.eln2.mc.client.render.foundation.FlwVisualizerRegistry.setSpecVisualizer
+import org.eln2.mc.client.render.foundation.MyColor
 import org.eln2.mc.common.blocks.BlockRegistry.blockEntityOnly
 import org.eln2.mc.common.blocks.BlockRegistry.blockItemOnly
 import org.eln2.mc.common.blocks.BlockRegistry.blockOnly
@@ -31,6 +33,7 @@ import org.eln2.mc.common.content.GridInterfaceCell
 import org.eln2.mc.common.content.GridInterfacePart
 import org.eln2.mc.common.content.GridPoleBlock
 import org.eln2.mc.common.content.GridPoleBlockEntity
+import org.eln2.mc.common.content.GridPoleChannel
 import org.eln2.mc.common.content.modules.ContentManager.withSelfDrop
 import org.eln2.mc.common.grids.GridCablePliersItem
 import org.eln2.mc.common.grids.GridMaterial
@@ -378,18 +381,18 @@ object Eln2Grid : ContentModule() {
     val GRID_PASS_POLE_BLOCK = blockOnly("grid_pass_pole") {
         GridPoleBlock(
             GRID_POLE_DELEGATE_MAP.value,
-            Vector3d(0.5, 2.5, 0.5),
+            listOf(
+                GridPoleChannel(
+                    "pole_channel",
+                    attachment = Vector3d(0.0, 2.5, 0.0),
+                    selectionBox = BoundingBox3d(Vector3d(-0.5, 0.0, -0.5), Vector3d(0.5, 3.0, 0.5)),
+                    color = MyColor(204, 255, 148, 112)
+                )
+            ),
+            listOf(GridMaterialCategory.PowerGrid),
             MICRO_GRID_ANCHOR_CELL
         )
     }.withSelfDrop()
-
-    val GRID_PASS_THROUGH_POLE_BLOCK_ENTITY = blockEntityOnly("grid_pass_pole", GRID_PASS_POLE_BLOCK) { pos, state ->
-        GridPoleBlockEntity(
-            representativeBlock = GRID_PASS_POLE_BLOCK.get(),
-            pos,
-            state
-        )
-    }
 
     val GRID_PASS_POLE_BLOCK_ITEM = blockItemOnly("grid_pass_pole") {
         BigBlockItem(
@@ -398,6 +401,202 @@ object Eln2Grid : ContentModule() {
         )
     }
 
+    private val RED_CHANNEL_COLOR = MyColor(230, 255, 70, 60)
+    private val BLUE_CHANNEL_COLOR = MyColor(230, 80, 130, 255)
+    private val YELLOW_CHANNEL_COLOR = MyColor(230, 255, 210, 70)
+    private val GREEN_CHANNEL_COLOR = MyColor(230, 90, 220, 110)
+
+    val DOUBLE_GRID_POLE_DELEGATE_MAP = defineDelegateMap("double_grid_pole") {
+        val post = registerDelegate(
+            0.32, 0.0, 0.32,
+            0.68, 1.0, 0.68
+        )
+
+        delegate(
+            0, 1, 0,
+            AABB(0.32, 0.0, 0.32, 0.68, 1.0, 0.68),
+            AABB(0.06, 0.19, 0.27, 0.94, 0.94, 0.73)
+        )
+
+        principal(0, 2, 0, post)
+        principal(0, 3, 0, post)
+        principal(0, 4, 0, post)
+
+        delegate(
+            0, 5, 0,
+            AABB(0.32, 0.0, 0.32, 0.68, 0.72, 0.68),
+            AABB(0.0, 0.0, 0.38, 1.0, 0.25, 0.62)
+        )
+
+        delegate(
+            -1, 5, 0,
+            AABB(0.31, 0.0, 0.38, 1.0, 0.25, 0.62),
+            AABB(0.31, 0.25, 0.31, 0.69, 0.83, 0.69)
+        )
+
+        delegate(
+            1, 5, 0,
+            AABB(0.0, 0.0, 0.38, 0.69, 0.25, 0.62),
+            AABB(0.31, 0.25, 0.31, 0.69, 0.83, 0.69)
+        )
+    }
+
+    val DOUBLE_GRID_POLE_BLOCK = blockOnly("double_grid_pole") {
+        fun channel(name: String, side: Double, color: MyColor) = GridPoleChannel(
+            name,
+            attachment = Vector3d(side, 5.72, 0.0),
+            selectionBox = BoundingBox3d.fromCenterSize(
+                Vector3d(side * 0.209, 1.5625, 0.0),
+                Vector3d(0.37, 0.65, 0.47)
+            ),
+            color
+        )
+
+        GridPoleBlock(
+            DOUBLE_GRID_POLE_DELEGATE_MAP.value,
+            listOf(
+                channel("red_channel", -1.0, RED_CHANNEL_COLOR),
+                channel("blue_channel", 1.0, BLUE_CHANNEL_COLOR)
+            ),
+            GridMaterialCategory.entries,
+            MICRO_GRID_ANCHOR_CELL
+        )
+    }.withSelfDrop()
+
+    val DOUBLE_GRID_POLE_BLOCK_ITEM = blockItemOnly("double_grid_pole") {
+        BigBlockItem(
+            DOUBLE_GRID_POLE_DELEGATE_MAP.value,
+            DOUBLE_GRID_POLE_BLOCK.get()
+        )
+    }
+
+    val LATTICE_TOWER_DELEGATE_MAP = defineDelegateMap("lattice_tower") {
+        val lowerMast = registerDelegate(
+            0.06, 0.0, 0.06,
+            0.94, 1.0, 0.94
+        )
+
+        val upperMast = registerDelegate(
+            0.16, 0.0, 0.16,
+            0.84, 1.0, 0.84
+        )
+
+        for (y in 1..7) {
+            principal(0, y, 0, lowerMast)
+        }
+
+        for (y in 8..11) {
+            principal(0, y, 0, upperMast)
+        }
+
+        delegate(
+            -1, 0, 0,
+            AABB(0.0, 0.0, 0.0, 0.43, 0.21, 1.0),
+            AABB(0.2, 0.0, 0.06, 0.8, 1.0, 0.94)
+        )
+
+        delegate(
+            1, 0, 0,
+            AABB(0.57, 0.0, 0.0, 1.0, 0.21, 1.0),
+            AABB(0.2, 0.0, 0.06, 0.8, 1.0, 0.94)
+        )
+
+        delegate(-1, 1, 0, AABB(0.55, 0.0, 0.06, 1.0, 1.0, 0.94))
+        delegate(1, 1, 0, AABB(0.0, 0.0, 0.06, 0.45, 1.0, 0.94))
+
+        delegate(
+            0, 0, -1,
+            AABB(0.0, 0.0, 0.0, 1.0, 0.21, 0.43),
+            AABB(0.06, 0.0, 0.2, 0.94, 1.0, 0.8)
+        )
+
+        delegate(
+            0, 0, 1,
+            AABB(0.0, 0.0, 0.57, 1.0, 0.21, 1.0),
+            AABB(0.06, 0.0, 0.2, 0.94, 1.0, 0.8)
+        )
+
+        delegate(0, 1, -1, AABB(0.06, 0.12, 0.37, 0.94, 1.0, 1.0))
+        delegate(0, 1, 1, AABB(0.06, 0.12, 0.0, 0.94, 1.0, 0.63))
+
+        fun arm(height: Int, length: Int, bottom: Double) {
+            val top = (bottom + 0.2).coerceAtMost(1.0)
+            val beam = registerDelegate(
+                0.0, bottom, 0.28,
+                1.0, top, 0.72
+            )
+
+            for (side in listOf(-1, 1)) {
+                for (x in 1 until length) {
+                    principal(side * x, height, 0, beam)
+                }
+
+                delegate(
+                    side * length, height, 0,
+                    AABB(0.0, bottom, 0.28, 1.0, top, 0.72),
+                    AABB(0.29, 0.0, 0.29, 0.71, bottom, 0.71)
+                )
+            }
+        }
+
+        arm(height = 8, length = 3, bottom = 0.56)
+        arm(height = 10, length = 2, bottom = 0.8)
+
+        val lowerInsulator = registerDelegate(
+            0.29, 0.4, 0.29,
+            0.71, 1.0, 0.71
+        )
+
+        val upperInsulator = registerDelegate(
+            0.29, 0.65, 0.29,
+            0.71, 1.0, 0.71
+        )
+
+        principal(-3, 7, 0, lowerInsulator)
+        principal(3, 7, 0, lowerInsulator)
+        principal(-2, 9, 0, upperInsulator)
+        principal(2, 9, 0, upperInsulator)
+    }
+
+    val LATTICE_TOWER_BLOCK = blockOnly("lattice_tower") {
+        fun channel(name: String, x: Double, y: Double, plateHeight: Double, color: MyColor) = GridPoleChannel(
+            name,
+            attachment = Vector3d(x, y, 0.0),
+            selectionBox = BoundingBox3d.fromCenterSize(
+                Vector3d(if (x < 0.0) -0.2125 else 0.2125, plateHeight, 0.0),
+                Vector3d(0.375, 0.375, 2.26)
+            ),
+            color
+        )
+
+        GridPoleBlock(
+            LATTICE_TOWER_DELEGATE_MAP.value,
+            listOf(
+                channel("red_channel", -2.0, 9.75, 1.775, RED_CHANNEL_COLOR),
+                channel("blue_channel", 2.0, 9.75, 1.775, BLUE_CHANNEL_COLOR),
+                channel("yellow_channel", -3.0, 7.5, 1.35, YELLOW_CHANNEL_COLOR),
+                channel("green_channel", 3.0, 7.5, 1.35, GREEN_CHANNEL_COLOR)
+            ),
+            GridMaterialCategory.entries,
+            MICRO_GRID_ANCHOR_CELL
+        )
+    }.withSelfDrop()
+
+    val LATTICE_TOWER_BLOCK_ITEM = blockItemOnly("lattice_tower") {
+        BigBlockItem(
+            LATTICE_TOWER_DELEGATE_MAP.value,
+            LATTICE_TOWER_BLOCK.get()
+        )
+    }
+
+    val GRID_POLE_BLOCK_ENTITY = blockEntityOnly(
+        "grid_pass_pole",
+        ::GridPoleBlockEntity,
+        { GRID_PASS_POLE_BLOCK.get() },
+        { DOUBLE_GRID_POLE_BLOCK.get() },
+        { LATTICE_TOWER_BLOCK.get() }
+    )
+
     //#endregion
 
     init {
@@ -405,7 +604,7 @@ object Eln2Grid : ContentModule() {
 
         assignCategory(
             ItemCategory.Electrical,
-            GRID_PASS_POLE_BLOCK_ITEM,
+            GRID_PASS_POLE_BLOCK_ITEM, DOUBLE_GRID_POLE_BLOCK_ITEM, LATTICE_TOWER_BLOCK_ITEM,
             POWER_GRID_CONNECT_COPPER.item, POWER_GRID_CONNECT_IRON.item, POWER_GRID_CONNECT_ALUMINIUM.item,
             MICRO_GRID_CONNECT_COPPER.item, MICRO_GRID_CONNECT_IRON.item,
             SIGNAL_GRID_CONNECT.item

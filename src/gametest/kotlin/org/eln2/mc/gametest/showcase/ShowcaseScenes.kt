@@ -72,6 +72,7 @@ import org.eln2.mc.common.content.BasicFuelBurnerBlockEntity
 import org.eln2.mc.common.content.FuelBurnerBlockEntity
 import org.eln2.mc.common.content.GridConverterBlockEntity
 import org.eln2.mc.common.content.GridConverterObject
+import org.eln2.mc.common.content.GridPoleBlockEntity
 import org.eln2.mc.common.content.GridSwitchBlockEntity
 import org.eln2.mc.common.content.GridSwitchObject
 import org.eln2.mc.common.content.HandCrankCell
@@ -960,6 +961,39 @@ object ShowcaseScenes {
     ) {
         floor(8, 8)
         bigBlock(3, 3, checkNotNull(ForgeRegistries.ITEMS.getValue(resource("grid_pass_pole"))))
+
+        return@Scene null
+    }
+
+    private val POWER_POLES = Scene(
+        "power_poles",
+        listOf(
+            Shot("line", Vec3(20.0, 7.0, 40.0), Vec3(20.0, 5.0, 8.0), 60),
+            Shot("tower", Vec3(4.0, 3.0, 19.0), Vec3(8.0, 7.0, 8.0), 20),
+            Shot("tower_foot", Vec3(8.5, 1.7, 13.0), Vec3(8.5, 1.8, 8.5), 20),
+            Shot("double_pole", Vec3(33.0, 2.0, 21.0), Vec3(36.5, 3.4, 14.5), 20),
+            Shot("corner", Vec3(43.0, 13.0, 0.0), Vec3(34.0, 6.0, 10.0), 20)
+        )
+    ) {
+        floor(42, 32)
+        bigBlock(8, 8, Eln2Grid.LATTICE_TOWER_BLOCK_ITEM.get(), yaw = 90.0f)
+        bigBlock(34, 8, Eln2Grid.LATTICE_TOWER_BLOCK_ITEM.get(), yaw = 90.0f)
+        bigBlock(36, 16, Eln2Grid.DOUBLE_GRID_POLE_BLOCK_ITEM.get())
+        bigBlock(36, 28, Eln2Grid.DOUBLE_GRID_POLE_BLOCK_ITEM.get())
+        bigBlock(24, 24, Eln2Grid.GRID_PASS_POLE_BLOCK_ITEM.get())
+
+        fun pole(x: Int, z: Int) = level.getBlockEntity(position(x, 0, z)) as GridPoleBlockEntity
+
+        for (channel in 0..3) {
+            connectTerminals(level, pole(8, 8), channel, pole(34, 8), channel)
+        }
+
+        for (channel in 0..1) {
+            connectTerminals(level, pole(34, 8), channel, pole(36, 16), channel)
+            connectTerminals(level, pole(36, 16), channel, pole(36, 28), channel)
+        }
+
+        connectTerminals(level, pole(34, 8), 2, pole(24, 24), 0)
 
         return@Scene null
     }
@@ -3751,6 +3785,7 @@ object ShowcaseScenes {
         FLASHLIGHT,
         HAND_TOOLS,
         GRID_POLE,
+        POWER_POLES,
         SMALL_DEVICES,
         ITEMS,
         CREATIVE_TABS,

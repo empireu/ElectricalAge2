@@ -6,6 +6,7 @@ import dev.engine_room.flywheel.lib.model.baked.PartialModel
 import net.minecraft.world.level.block.Block
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.common.content.PumpjackLinkage
+import org.eln2.mc.common.content.modules.Eln2Grid
 import org.eln2.mc.common.content.modules.Eln2HeatGenerators
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.joml.Vector3f
@@ -1018,6 +1019,19 @@ object Handbook3DScenes {
                 defaultYaw = -65.0f,
                 defaultPitch = 14.0f,
                 height = 148
+            )
+        },
+
+        "power_poles" to {
+            Handbook3DScene(
+                parts = listOf(
+                    block(-3.4f, 0.0f, 0.0f) { Eln2Grid.GRID_PASS_POLE_BLOCK.get() },
+                    block(-1.2f, 0.0f, 0.0f) { Eln2Grid.DOUBLE_GRID_POLE_BLOCK.get() },
+                    block(3.2f, 0.0f, 0.0f) { Eln2Grid.LATTICE_TOWER_BLOCK.get() }
+                ),
+                defaultYaw = 160.0f,
+                defaultPitch = 8.0f,
+                height = 190
             )
         },
 

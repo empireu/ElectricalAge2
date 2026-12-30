@@ -1207,6 +1207,26 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_power_grid_interface", has(Eln2Grid.POWER_GRID_INTERFACE_PART.item.get()))
             .save(pWriter, resource("crafting/grid_pass_pole"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Grid.DOUBLE_GRID_POLE_BLOCK_ITEM.get())
+            .pattern("I I")
+            .pattern("PPP")
+            .pattern("SPS")
+            .define('I', Eln2Grid.POWER_GRID_INTERFACE_PART.item.get())
+            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .define('S', Items.SMOOTH_STONE)
+            .unlockedBy("has_power_grid_interface", has(Eln2Grid.POWER_GRID_INTERFACE_PART.item.get()))
+            .save(pWriter, resource("crafting/double_grid_pole"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Grid.LATTICE_TOWER_BLOCK_ITEM.get())
+            .pattern("IFI")
+            .pattern("IFI")
+            .pattern("SFS")
+            .define('I', Eln2Grid.POWER_GRID_INTERFACE_PART.item.get())
+            .define('F', Eln2Ingredients.STEEL_FRAME.get())
+            .define('S', Items.SMOOTH_STONE)
+            .unlockedBy("has_steel_frame", has(Eln2Ingredients.STEEL_FRAME.get()))
+            .save(pWriter, resource("crafting/lattice_tower"))
+
         //#endregion
 
         //#region Simple Plate Recipes

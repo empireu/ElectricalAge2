@@ -1,0 +1,19 @@
+{
+    "variants": {
+        "facing=north": {
+            "model": "eln2:block/double_grid_pole"
+        },
+        "facing=east": {
+            "model": "eln2:block/double_grid_pole",
+            "y": 90
+        },
+        "facing=south": {
+            "model": "eln2:block/double_grid_pole",
+            "y": 180
+        },
+        "facing=west": {
+            "model": "eln2:block/double_grid_pole",
+            "y": 270
+        }
+    }
+}

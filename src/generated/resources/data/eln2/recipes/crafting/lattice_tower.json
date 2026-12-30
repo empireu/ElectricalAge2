@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": {
+      "item": "eln2:steel_frame"
+    },
+    "I": {
+      "item": "eln2:power_grid_interface"
+    },
+    "S": {
+      "item": "minecraft:smooth_stone"
+    }
+  },
+  "pattern": [
+    "IFI",
+    "IFI",
+    "SFS"
+  ],
+  "result": {
+    "item": "eln2:lattice_tower"
+  },
+  "show_notification": true
+}
