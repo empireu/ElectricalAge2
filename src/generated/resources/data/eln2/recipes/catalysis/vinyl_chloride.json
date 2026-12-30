@@ -1,0 +1,27 @@
+{
+  "type": "eln2:catalysis",
+  "catalyst": {
+    "item": "eln2:gold_catalyst"
+  },
+  "catalystUsedUp": false,
+  "duration": 4.0,
+  "inputFluids": [
+    {
+      "amount": 1000,
+      "fluid": "eln2:acetylene"
+    },
+    {
+      "amount": 1000,
+      "fluid": "eln2:hydrogen_chloride"
+    }
+  ],
+  "maxTemperature": 480.0,
+  "minTemperature": 420.0,
+  "outputFluids": [
+    {
+      "amount": 1000,
+      "fluid": "eln2:vinyl_chloride"
+    }
+  ],
+  "releasedHeat": 0.0
+}

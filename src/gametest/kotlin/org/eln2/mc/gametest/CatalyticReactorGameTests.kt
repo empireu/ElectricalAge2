@@ -243,6 +243,14 @@ object CatalyticReactorGameTests {
 
     @GameTest(template = ARENA, timeoutTicks = 300)
     @JvmStatic
+    fun goldJoinsAcetyleneAndHydrogenChloride(helper: GameTestHelper) = helper.checkReaction(
+        Eln2Ingredients.GOLD_CATALYST.get(), 450.0,
+        listOf(Eln2ForgeFluids.ACETYLENE.get() to 1000, Eln2ForgeFluids.HYDROGEN_CHLORIDE.get() to 1000),
+        listOf(Eln2ForgeFluids.VINYL_CHLORIDE.get() to 1000.0)
+    )
+
+    @GameTest(template = ARENA, timeoutTicks = 300)
+    @JvmStatic
     fun platinumTurnsNaphthaIntoBenzene(helper: GameTestHelper) = helper.checkReaction(
         Eln2Ingredients.PLATINUM_GAUZE.get(), 790.0,
         listOf(Eln2ForgeFluids.NAPHTHA.get() to 50),

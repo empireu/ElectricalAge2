@@ -638,52 +638,6 @@ object Eln2ForgeFluids : ContentModule() {
         withTranslucentLayer()
     }
 
-    val LIQUID_PROPANE = basicForgeFluid("liquid_propane") {
-        tintColor = MyColor(180, 255, 255, 255)
-        properties {
-            FluidType.Properties.create()
-                .density(580)
-                .viscosity(600)
-        }
-
-        withTranslucentLayer()
-        withChemicalBottle()
-    }
-
-    val PROPANE = basicForgeFluid("propane") {
-        tintColor = MyColor(100, 255, 255, 255)
-        properties {
-            FluidType.Properties.create()
-                .density(-600)
-                .viscosity(100)
-        }
-
-        withTranslucentLayer()
-    }
-
-    val LIQUID_BUTANE = basicForgeFluid("liquid_butane") {
-        tintColor = MyColor(180, 255, 240, 220)
-        properties {
-            FluidType.Properties.create()
-                .density(600)
-                .viscosity(700)
-        }
-
-        withTranslucentLayer()
-        withChemicalBottle()
-    }
-
-    val BUTANE = basicForgeFluid("butane") {
-        tintColor = MyColor(100, 255, 250, 230)
-        properties {
-            FluidType.Properties.create()
-                .density(-600)
-                .viscosity(100)
-        }
-
-        withTranslucentLayer()
-    }
-
     val LIQUID_HYDROGEN = basicForgeFluid("liquid_hydrogen") {
         tintColor = MyColor(180, 200, 180, 255)
         properties {

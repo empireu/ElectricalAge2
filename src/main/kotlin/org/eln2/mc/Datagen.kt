@@ -3443,6 +3443,19 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withOutput(FluidStack(Eln2ForgeFluids.AQUA_REGIA.get(), 40))
             .save(pWriter, resource("reacting/aqua_regia"))
 
+        reacting(330.0, 380.0, 5.0, 10.0)
+            .withInput(FluidStack(Eln2ForgeFluids.AQUA_REGIA.get(), 20))
+            .withInput(Ingredient.of(Items.CHARCOAL), 1)
+            .withAdditive(Ingredient.of(Tags.Items.INGOTS_GOLD))
+            .withOutput(ItemStack(Eln2Ingredients.GOLD_CATALYST.get()))
+            .save(pWriter, resource("reacting/gold_catalyst"))
+
+        reacting(275.0, 360.0, 15.0, 5.0)
+            .withInput(FluidStack(Fluids.WATER, 20))
+            .withInput(Ingredient.of(Eln2Ingredients.CALCIUM_CARBIDE.get()), 2)
+            .withOutput(FluidStack(Eln2ForgeFluids.ACETYLENE.get(), 1000))
+            .save(pWriter, resource("reacting/acetylene"))
+
         reacting(340.0, 390.0, 10.0, 15.0)
             .withInput(FluidStack(Eln2ForgeFluids.AQUA_REGIA.get(), 40))
             .withInput(Ingredient.of(Eln2Ingredients.PRECIOUS_METAL_CONCENTRATE.get()), 1)
@@ -3781,6 +3794,12 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withInput(FluidStack(Eln2ForgeFluids.ACETYLENE.get(), 3000))
             .withOutput(FluidStack(Eln2ForgeFluids.BENZENE.get(), 10))
             .save(pWriter, resource("catalysis/benzene_from_acetylene"))
+
+        catalysis(420.0, 480.0, 4.0, Eln2Ingredients.GOLD_CATALYST.get())
+            .withInput(FluidStack(Eln2ForgeFluids.ACETYLENE.get(), 1000))
+            .withInput(FluidStack(Eln2ForgeFluids.HYDROGEN_CHLORIDE.get(), 1000))
+            .withOutput(FluidStack(Eln2ForgeFluids.VINYL_CHLORIDE.get(), 1000))
+            .save(pWriter, resource("catalysis/vinyl_chloride"))
 
         catalysis(450.0, 510.0, 4.0, Eln2Ingredients.NICKEL_CATALYST.get())
             .withInput(FluidStack(Eln2ForgeFluids.BENZENE.get(), 10))

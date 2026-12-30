@@ -1,0 +1,23 @@
+{
+  "type": "eln2:reacting",
+  "duration": 5.0,
+  "inputCount": 2,
+  "inputFluids": [
+    {
+      "amount": 20,
+      "fluid": "minecraft:water"
+    }
+  ],
+  "inputItem": {
+    "item": "eln2:calcium_carbide"
+  },
+  "maxTemperature": 360.0,
+  "minTemperature": 275.0,
+  "outputFluids": [
+    {
+      "amount": 1000,
+      "fluid": "eln2:acetylene"
+    }
+  ],
+  "releasedHeat": 15000.0
+}

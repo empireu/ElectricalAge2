@@ -66,11 +66,13 @@ fun checkClose(expected: Double, actual: Double, tolerance: Double, label: Strin
 }
 
 fun checkProducts(tanks: ReactionTanks, expected: List<Pair<Fluid, Double>>) {
-    checkThat(tanks.outputs.map { it.fluid } == expected.map { it.first }) {
-        "The products are ${tanks.outputs.map { it.fluid.fluidType }}"
+    val products = tanks.outputs.filterNot { it.isEmpty }
+
+    checkThat(products.map { it.fluid } == expected.map { it.first }) {
+        "The products are ${products.map { it.fluid.fluidType }}"
     }
 
-    tanks.outputs.zip(expected).forEach { (tank, product) ->
+    products.zip(expected).forEach { (tank, product) ->
         checkClose(product.second, tank.amount, 1e-3, "${product.first.fluidType}")
     }
 }

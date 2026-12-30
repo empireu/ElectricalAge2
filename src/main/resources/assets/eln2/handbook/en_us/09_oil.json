@@ -284,7 +284,7 @@
           "type": "steps",
           "title": "Start it",
           "items": [
-            "Give it a clean fuel: methane, petroleum gas, fuel gas, propane, butane, ethylene, carbon monoxide, naphtha, kerosene or diesel. Crude and heavy oils would coat the blades.",
+            "Give it a clean fuel: methane, petroleum gas, fuel gas, ethylene, carbon monoxide, naphtha, kerosene or diesel. Crude and heavy oils would coat the blades.",
             "Turn its shaft faster than {gas_turbine.ignition_speed} with a [motor](motors_and_alternator) or an engine. The compressor resists with {gas_turbine.starting_torque} there, so a hand crank is too weak.",
             "Keep turning it until it takes over. It speeds up slowly at first, and then stays near {gas_turbine.rated_speed}."
           ]

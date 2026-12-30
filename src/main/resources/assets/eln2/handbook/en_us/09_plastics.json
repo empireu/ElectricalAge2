@@ -40,7 +40,7 @@
             ],
             [
               "[PVC](pvc)",
-              "Ethylene and chlorine",
+              "Ethylene or acetylene, and chlorine",
               "Cables and batteries, without asbestos"
             ],
             [
@@ -86,7 +86,7 @@
           "type": "bullets",
           "items": [
             "**With platinum:** lead naphtha through a [Catalytic Reactor](catalytic_reactor) with a [platinum gauze](nickel_and_platinum). You also get a lot of hydrogen.",
-            "**Without platinum:** hot charcoal joins acetylene to benzene in the same reactor. This works without oil, but it needs a lot of acetylene."
+            "**Without platinum:** hot charcoal joins [acetylene](acetylene) to benzene in the same reactor. This works without oil, but it needs a lot of acetylene."
           ]
         },
         {
@@ -155,7 +155,7 @@
           "type": "callout",
           "kind": "note",
           "title": "Hydrogen chloride",
-          "text": "The cracker gives back half of the chlorine as hydrogen chloride. A [Catalytic Reactor](catalytic_reactor) with copper dust turns it into chlorine again."
+          "text": "The cracker gives back half of the chlorine as hydrogen chloride. A [Catalytic Reactor](catalytic_reactor) with copper dust turns it into chlorine again, and one with a gold catalyst joins it with [acetylene](acetylene) to more vinyl chloride."
         },
         {
           "type": "items",
@@ -177,10 +177,88 @@
         {
           "type": "related",
           "pages": [
+            "acetylene",
             "steam_cracker",
             "stirred_reactor",
             "electrolysis",
             "battery_storage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "acetylene",
+      "title": "Acetylene",
+      "summary": "A gas from stone, coke and electricity. It replaces oil in PVC and in everything that needs benzene.",
+      "icon": "calcium_carbide",
+      "items": [
+        "gold_catalyst",
+        "acetylene_bucket",
+        "liquid_acetylene_bucket"
+      ],
+      "keywords": [
+        "acetylene",
+        "carbide",
+        "calcium",
+        "gold",
+        "catalyst",
+        "vinyl",
+        "benzene",
+        "coal",
+        "without",
+        "oil"
+      ],
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Melt dripstone or calcite with coke in an [Electric Arc Furnace](arc_furnace). This gives **calcium carbide**.",
+            "Stir 2 calcium carbide into a little cold water in a [Stirred Reactor](stirred_reactor). This gives 1000 mB of **acetylene**, and it needs no heat.",
+            "Lead the gas out at the top of the reactor."
+          ]
+        },
+        {
+          "type": "chain",
+          "fluid": "acetylene",
+          "from": [
+            "calcium_carbide"
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "PVC without oil"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Mix nitric acid with hydrochloric acid in a Stirred Reactor. This gives **aqua regia**, which dissolves gold.",
+            "Stir it with a gold ingot and a piece of charcoal. The charcoal soaks up the gold and becomes a **gold catalyst**. It is never used up.",
+            "Lead acetylene and [hydrogen chloride](hydrogen_chloride_oven) into a [Catalytic Reactor](catalytic_reactor) with the gold catalyst, at {420 K} to {480 K}. This gives **vinyl chloride**.",
+            "Stir it with a little water, and it becomes [PVC](pvc)."
+          ]
+        },
+        {
+          "type": "chain",
+          "item": "gold_catalyst",
+          "from_fluids": [
+            "aqua_regia"
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Benzene without oil"
+        },
+        {
+          "type": "paragraph",
+          "text": "Lead acetylene into a Catalytic Reactor with charcoal, at {850 K} to {920 K}. It takes 3000 mB for 10 mB of **benzene**, so 6 calcium carbide. [Nylon](nylon) starts with benzene."
+        },
+        {
+          "type": "related",
+          "pages": [
+            "arc_furnace",
+            "stirred_reactor",
+            "catalytic_reactor",
+            "pvc"
           ]
         }
       ]

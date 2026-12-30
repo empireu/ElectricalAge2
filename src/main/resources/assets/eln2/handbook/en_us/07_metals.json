@@ -520,7 +520,7 @@
             ["8 raw or crushed ores", "12 ingots"],
             ["Quartz and coke", "Raw silicon", "For [electronics](silicon_pipeline)"],
             ["Tungsten trioxide and coke", "Tungsten carbide", "For tools and sabots"],
-            ["Dripstone or calcite, and coke", "Calcium carbide", "For the [miner's helmet](wearables)"]
+            ["Dripstone or calcite, and coke", "Calcium carbide", "For [acetylene](acetylene) and the [miner's helmet](wearables)"]
           ]
         },
         {

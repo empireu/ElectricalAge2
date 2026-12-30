@@ -2135,6 +2135,120 @@ def nickel_catalyst():
     ], k="1b1912", D="45402f", M="6a634a", L="918a6c", H="c4bd9c")
 
 
+@part_icon("gold_catalyst")
+def gold_catalyst():
+    return pixels([
+        "................",
+        "................",
+        "......kkkk......",
+        "....kkLLMMkk....",
+        "...kLLyMMMMDk...",
+        "..kLyYMMkMyMDk..",
+        "..kLMyMMMyYMDkk.",
+        ".kLMMMkMMMyMMDDk",
+        ".kLyMMMMyMMMkMDk",
+        ".kMYyMMMYyMMMyDk",
+        ".kMyMMkMyMMMyYDk",
+        ".kMMMMMMMMkMMyDk",
+        "..kDMyMMDDMMDDk.",
+        "...kkDDDDDDDkk..",
+        ".....kkkkkkk....",
+        "................",
+    ], k="0e0d10", D="1f1d22", M="302d34", L="4c4852", y="c98f1e", Y="ffdc5e")
+
+
+COBALT_WRAP = dict(Q="8f7bd6", q="6a55b4", p="4b3a8c", P="33265f")
+IRON_WRAP = dict(G="5fae6a", g="3f8650", j="2a5f3a")
+
+
+@part_icon("lithium_cobalt_battery_cell")
+def lithium_cobalt_battery_cell():
+    return pixels([
+        "......kkkk......",
+        "......kHLk......",
+        "....kkkkkkkk....",
+        "...kHHLLMMMDk...",
+        "...kkkkkkkkkk...",
+        "...kQQqqqqppk...",
+        "...kQQqqqqppk...",
+        "...kQQqqqqppk...",
+        "...kwwyyyyxxk...",
+        "...kwwyyyyxxk...",
+        "...kQQqqqqppk...",
+        "...kQQqqqqppk...",
+        "...kQQqqqqppk...",
+        "...kqqppppPPk...",
+        "...kLLMMMMDDk...",
+        "....kkkkkkkk....",
+    ], w="fff0a8", y="f0c23c", x="b5831f", **COBALT_WRAP, **STEEL_PIXELS)
+
+
+@part_icon("lithium_iron_phosphate_battery_cell")
+def lithium_iron_phosphate_battery_cell():
+    return pixels([
+        "................",
+        "..kkkk....kkkk..",
+        "..kRrk....kHMk..",
+        ".kkkkkkkkkkkkkk.",
+        ".kHLLLLLLLLLLMk.",
+        ".kLMMMMMMMMMMDk.",
+        ".kkkkkkkkkkkkkk.",
+        ".kGGGGGGGGGGGgk.",
+        ".kGGGGGGGGGGGgk.",
+        ".kwwwwwwwwwwwWk.",
+        ".kGGGGGGGGGGGgk.",
+        ".kGGGGGGGGGGGgk.",
+        ".kGGGGGGGGGGGgk.",
+        ".kGgggggggggjjk.",
+        ".kgjjjjjjjjjjjk.",
+        ".kkkkkkkkkkkkkk.",
+    ], R="ee9c64", r="c4673a", w="eef2e8", W="b9c4b2", **IRON_WRAP, **STEEL_PIXELS)
+
+
+@part_icon("lithium_cobalt_power_cell")
+def lithium_cobalt_power_cell():
+    return pixels([
+        "....kkkkkkkk....",
+        "...kHLLLLLLMk...",
+        "...kLkkkkkkMk...",
+        ".kkkkkkkkkkkkkk.",
+        "kHHHHHHHHHHHHHLk",
+        "kLMMMMMMMMMMMMDk",
+        "kkkkkkkkkkkkkkkk",
+        "kHMkHMkHMkHMkHMk",
+        "kQqkQqkQqkQqkQqk",
+        "kQqkQqkQqkQqkQqk",
+        "kwyywyywyywyyyxk",
+        "kQqkQqkQqkQqkQqk",
+        "kQqkQqkQqkQqkQqk",
+        "kqpkqpkqpkqpkqpk",
+        "kLMMMMMMMMMMMMDk",
+        ".kkkkkkkkkkkkkk.",
+    ], w="fff0a8", y="f0c23c", x="b5831f", **COBALT_WRAP, **STEEL_PIXELS)
+
+
+@part_icon("lithium_iron_phosphate_power_cell")
+def lithium_iron_phosphate_power_cell():
+    return pixels([
+        ".kkkkk....kkkkk.",
+        ".kwRRk....kwRRk.",
+        ".kRrrk....kRrrk.",
+        ".kkkkkkkkkkkkkk.",
+        "kHHHHHHHHHHHHHLk",
+        "kLMMMMMMMMMMMMDk",
+        "kkkkkkkkkkkkkkkk",
+        "kGGGGyyGGGyyGGgk",
+        "kGGGyyGGGyyGGGgk",
+        "kGGyyyyGyyyyGGgk",
+        "kGGGyyGGGyyGGGgk",
+        "kGGyyGGGyyGGGGgk",
+        "kGGyGGGGyGGGGGgk",
+        "kggggggggggggjjk",
+        "kLMMMMMMMMMMMMDk",
+        ".kkkkkkkkkkkkkk.",
+    ], w="ffcf9e", R="ee9c64", r="a04c2a", y="ffe45c", **IRON_WRAP, **STEEL_PIXELS)
+
+
 @part_icon("uncured_epoxy_circuit_board")
 def uncured_epoxy_circuit_board():
     return pixels([

@@ -1,0 +1,26 @@
+{
+  "type": "eln2:reacting",
+  "catalyst": {
+    "tag": "forge:ingots/gold"
+  },
+  "catalystUsedUp": true,
+  "duration": 10.0,
+  "inputCount": 1,
+  "inputFluids": [
+    {
+      "amount": 20,
+      "fluid": "eln2:aqua_regia"
+    }
+  ],
+  "inputItem": {
+    "item": "minecraft:charcoal"
+  },
+  "maxTemperature": 380.0,
+  "minTemperature": 330.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 1,
+    "item": "eln2:gold_catalyst"
+  },
+  "releasedHeat": 5000.0
+}

@@ -132,6 +132,23 @@ object StirredReactorGameTests {
 
     @GameTest(template = ARENA, timeoutTicks = 500)
     @JvmStatic
+    fun carbideAndColdWaterMakeAcetylene(helper: GameTestHelper) = helper.checkReaction(
+        290.0,
+        listOf(Fluids.WATER to 20),
+        ItemStack(Eln2Ingredients.CALCIUM_CARBIDE.get(), 2),
+        ItemStack.EMPTY
+    ) { reactor ->
+        val product = reactor.tanks.outputs.first()
+
+        checkThat(product.fluid == Eln2ForgeFluids.ACETYLENE.get()) {
+            "The reactor made ${product.fluid.fluidType}"
+        }
+
+        checkClose(1000.0, product.amount, 1e-6, "Acetylene")
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 500)
+    @JvmStatic
     fun copperJoinsSiliconAndChloromethane(helper: GameTestHelper) = helper.checkReaction(
         585.0,
         listOf(Eln2ForgeFluids.CHLOROMETHANE.get() to 2000),

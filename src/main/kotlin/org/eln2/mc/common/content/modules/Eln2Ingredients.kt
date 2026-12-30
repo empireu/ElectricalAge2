@@ -593,6 +593,7 @@ object Eln2Ingredients : ContentModule() {
 
     val IRON_CATALYST = itemDefault("iron_catalyst")
     val NICKEL_CATALYST = itemDefault("nickel_catalyst")
+    val GOLD_CATALYST = itemDefault("gold_catalyst")
 
     val TUNGSTEN_TRIOXIDE_PASTE = itemDefault("tungsten_trioxide_paste")
     val FILAMENT_SHAPED_TUNGSTEN_TRIOXIDE_PASTE = itemDefault("filament_shaped_tungsten_trioxide_paste")

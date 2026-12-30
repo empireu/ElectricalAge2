@@ -203,7 +203,7 @@ class ProgressionTests {
     fun everythingCanBeObtainedInSurvival() {
         val missing = (products - obtainableWithout()).filter { !isVanilla(it) }.toSet()
 
-        assertEquals(FLUIDS_WITHOUT_SOURCE, missing) { "These need themselves" }
+        assertEquals(emptySet<String>(), missing) { "These need themselves" }
     }
 
     @Test
@@ -334,10 +334,6 @@ class ProgressionTests {
         ).flatMap { oreItems(it) }.toSet() + setOf("eln2:gypsum", "fluid:eln2:acidic_water")
 
         private fun oreItems(ore: String) = listOf("eln2:raw_$ore", "eln2:${ore}_ore", "eln2:deepslate_${ore}_ore")
-
-        private val FLUIDS_WITHOUT_SOURCE = listOf("acetylene", "butane", "propane")
-            .flatMap { listOf("fluid:eln2:$it", "fluid:eln2:liquid_$it") }
-            .toSet()
 
         private val DISTILLATION_MACHINES = setOf(
             "eln2:insulated_distillation_module",
