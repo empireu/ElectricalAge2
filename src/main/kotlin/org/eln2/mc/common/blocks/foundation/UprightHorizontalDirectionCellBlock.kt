@@ -502,7 +502,7 @@ abstract class GridCellBlockEntity<C : Cell>(pos: BlockPos, state: BlockState, t
             positiveX * x +
             Vector3d.unitY * y +
             positiveZ * z,
-        orientation * blockState.getValue(HorizontalDirectionalBlock.FACING).toHorizontalFacing().rotation2d,
+        orientation,
         Vector3d(sizeX, sizeY, sizeZ),
         blockState.getValue(HorizontalDirectionalBlock.FACING).toHorizontalFacing(),
         Direction.UP

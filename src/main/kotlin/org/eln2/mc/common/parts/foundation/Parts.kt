@@ -1324,7 +1324,7 @@ abstract class GridCellPart<C : Cell>(
             placement.positiveX.vector3d * x +
             placement.positiveY.vector3d * y +
             placement.positiveZ.vector3d * z,
-        orientation * placement.facing.rotation2d,
+        orientation,
         Vector3d(sizeX, sizeY, sizeZ),
         placement.facing,
         placement.face
