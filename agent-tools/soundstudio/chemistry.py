@@ -249,11 +249,37 @@ def filling_station():
     return np.tanh(gears + flow + hiss), 0.045
 
 
+def fuel_cell():
+    random = np.random.default_rng(2203)
+
+    # The blower that feeds the air, and nothing else, because the cell itself is silent:
+    blades = (0.3 * tone(196.0) + 0.12 * tone(392.0, 0.7) + 0.05 * tone(588.0, 0.2)) * (1.0 + 0.05 * tone(2.0))
+    air = 0.6 * looped_noise(random, 180, 2400, -0.6)
+    return np.tanh(blades + air), 0.035
+
+
+def pressure_electrolyzer():
+    random = np.random.default_rng(3141)
+
+    # A soft hum of the rectifier and many small bubbles behind thick steel:
+    signal = 0.16 * tone(100.0) + 0.08 * tone(200.0, 0.5) + 0.12 * looped_noise(random, 120, 700, -0.5)
+
+    for _ in range(140):
+        length = int(RATE * random.uniform(0.02, 0.06))
+        time = np.arange(length) / RATE
+        pitch = random.uniform(420, 980)
+        bubble = np.sin(2 * np.pi * pitch * time * (1.0 + 5.0 * time)) * np.sin(np.pi * np.arange(length) / length)
+        add_wrapped(signal, random.integers(len(signal)), bubble * random.uniform(0.05, 0.22))
+
+    return np.tanh(signal), 0.04
+
+
 def main():
     builds = (
         birkeland_eyde_furnace, air_separator, absorption_column, hydrogen_chloride_oven, rotary_kiln,
         catalytic_reactor, acheson_furnace, hot_press, molten_salt_pot, vacuum_arc_furnace, coating_chamber,
-        gas_turbine, cobblestone_generator, gas_compressor, filling_station
+        gas_turbine, cobblestone_generator, gas_compressor, filling_station, fuel_cell,
+        pressure_electrolyzer
     )
 
     for build in builds:

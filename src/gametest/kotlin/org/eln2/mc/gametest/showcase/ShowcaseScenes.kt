@@ -116,6 +116,7 @@ import org.eln2.mc.common.content.modules.Eln2FlowControl
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2Grid
 import org.eln2.mc.common.content.modules.Eln2HeatGenerators
+import org.eln2.mc.common.content.modules.Eln2Hydrogen
 import org.eln2.mc.common.content.modules.Eln2Ingredients
 import org.eln2.mc.common.content.modules.Eln2InventoryPower
 import org.eln2.mc.common.content.modules.Eln2Kinetic
@@ -2298,6 +2299,51 @@ object ShowcaseScenes {
         return@Scene null
     }
 
+    private val FUEL_CELLS = Scene(
+        "fuel_cells",
+        listOf(
+            Shot("overview", Vec3(11.6, 4.0, 13.6), Vec3(6.6, 0.9, 6.4), 80),
+            Shot("cells", Vec3(9.8, 2.2, 10.6), Vec3(8.6, 0.7, 7.5), 10),
+            Shot("cells_back", Vec3(10.6, 2.4, 4.2), Vec3(8.8, 0.7, 7.5), 10),
+            Shot("electrolyzer", Vec3(4.6, 2.2, 11.0), Vec3(3.0, 0.8, 8.4), 10),
+            Shot("tank", Vec3(-1.2, 3.4, 10.4), Vec3(3.0, 1.1, 6.6), 10)
+        )
+    ) {
+        floor(14, 13)
+
+        val hydrogen = Eln2ForgeFluids.HYDROGEN.source.get()
+
+        bigBlock(2, 7, Eln2ForgeFluids.LARGE_LINED_PRESSURE_TANK_BLOCK_ITEM.get())
+
+        val tank = level.getBlockEntity(position(2, 0, 7)) as PressureTankBlockEntity
+        tank.compress(hydrogen, tank.options.volume * 40.0, Quantity(20.0, CELSIUS))
+
+        fun powered(x: Int, z: Int, block: Block, potential: Double) {
+            val source = part(x - 1, z, Eln2BasicComponents.VOLTAGE_SOURCE_PART, FacingDirection.EAST)
+
+            cellBlock(x, z, block)
+            part(x + 1, z, Eln2BasicComponents.GROUND_PART)
+            source.graph().runSuspended {
+                source.cellAs<VoltageSourceCell>().voltageSource.source.potential = potential
+            }
+        }
+
+        fun fill(x: Int, z: Int, side: Direction, fluid: Fluid) = level.getBlockEntity(position(x, 0, z))!!
+            .getCapability(ForgeCapabilities.FLUID_HANDLER, side)
+            .resolve()
+            .get()
+            .fill(FluidStack(fluid, 4000), IFluidHandler.FluidAction.EXECUTE)
+
+        powered(3, 8, Eln2Hydrogen.PRESSURE_ELECTROLYZER_BLOCK.block.get(), 240.0)
+        fill(3, 8, Direction.SOUTH, Fluids.WATER)
+        powered(7, 7, Eln2Hydrogen.HYDROGEN_FUEL_CELL_BLOCK.block.get(), 60.0)
+        fill(7, 7, Direction.UP, hydrogen)
+        powered(11, 7, Eln2Hydrogen.METHANOL_FUEL_CELL_BLOCK.block.get(), 60.0)
+        fill(11, 7, Direction.UP, Eln2ForgeFluids.METHANOL.source.get())
+
+        return@Scene null
+    }
+
     private val GRID_SWITCH = Scene(
         "grid_switch",
         listOf(
@@ -3710,6 +3756,7 @@ object ShowcaseScenes {
         GRID_SWITCH,
         LARGE_TANK,
         GAS_STORAGE,
+        FUEL_CELLS,
         INSTRUMENTS,
         TESLA_COIL,
         TESLA_COIL_ROD,

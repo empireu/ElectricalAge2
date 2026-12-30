@@ -201,13 +201,16 @@ class SmallPressureTankVisual(
 class LargePressureTankVisual(
     ctx: VisualizationContext,
     blockEntity: PressureTankBlockEntity,
-    partialTick: Float
-) : PressureTankVisual(ctx, blockEntity, partialTick, FlwModels.LARGE_PRESSURE_TANK_NEEDLE, 1.0, 17.0 / 16.0) {
+    partialTick: Float,
+    half: PartialModel,
+    dial: PartialModel,
+    needle: PartialModel
+) : PressureTankVisual(ctx, blockEntity, partialTick, needle, 1.0, 17.0 / 16.0) {
     init {
-        createInstance(FlwModels.LARGE_PRESSURE_TANK_HALF).toMachineFrame().setChanged()
-        createInstance(FlwModels.LARGE_PRESSURE_TANK_DIAL).toMachineFrame().setChanged()
+        createInstance(half).toMachineFrame().setChanged()
+        createInstance(dial).toMachineFrame().setChanged()
 
-        createInstance(FlwModels.LARGE_PRESSURE_TANK_HALF).toMachineFrame()
+        createInstance(half).toMachineFrame()
             .translate(1.0, 0.0, -1.0)
             .rotate(Quaternionf().rotationY(PI.toFloat()))
             .translate(-1.0, 0.0, 1.0)

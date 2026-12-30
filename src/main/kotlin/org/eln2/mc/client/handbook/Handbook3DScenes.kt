@@ -803,6 +803,18 @@ object Handbook3DScenes {
             )
         },
 
+        "hydrogen_fuel_cell" to {
+            Handbook3DScene(
+                parts = listOf(
+                    partial({ FlwModels.HYDROGEN_FUEL_CELL_BODY }),
+                    partial({ FlwModels.HYDROGEN_FUEL_CELL_FAN }, animation = spinAroundZ(0.5, 7.4 / 16.0, 12.0))
+                ),
+                defaultYaw = -32.0f,
+                defaultPitch = 24.0f,
+                height = 140
+            )
+        },
+
         "flow_controller" to {
             Handbook3DScene(
                 parts = listOf(

@@ -1,0 +1,65 @@
+{
+  "type": "eln2:welding",
+  "duration": 600,
+  "inputItems": [
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:methanol_cell_membrane"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 8
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:graphite_flow_plate"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 9
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "tag": "forge:plates/steel"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 2
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "tag": "forge:plates/copper"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 2
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:fluid_pipe"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 2
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "eln2:methanol_fuel_cell"
+  }
+}

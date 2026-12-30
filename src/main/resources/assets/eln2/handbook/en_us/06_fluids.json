@@ -84,6 +84,7 @@
         "steel_pressure_tank",
         "aluminium_pressure_tank",
         "large_steel_pressure_tank",
+        "large_lined_pressure_tank",
         "primitive_kinetic_gas_compressor",
         "brushed_dc_motor_gas_compressor",
         "steel_kinetic_gas_compressor",
@@ -115,7 +116,8 @@
             ["Bronze", "10 bar", "{bronze_pressure_tank.buckets} buckets"],
             ["Steel", "50 bar", "{steel_pressure_tank.buckets} buckets, hydrogen only up to 10 bar"],
             ["Aluminium", "50 bar", "{aluminium_pressure_tank.buckets} buckets, also of hydrogen"],
-            ["Large, steel", "50 bar", "{large_pressure_tank.buckets} buckets, hydrogen only up to 10 bar"]
+            ["Large, steel", "50 bar", "{large_pressure_tank.buckets} buckets, hydrogen only up to 10 bar"],
+            ["Large, lined", "50 bar", "{large_pressure_tank.buckets} buckets, also of hydrogen"]
           ]
         },
         {
@@ -142,7 +144,7 @@
         },
         {
           "type": "related",
-          "pages": ["pipes_and_tanks", "fluid_transport", "flow_control", "ore_and_shaping"]
+          "pages": ["pipes_and_tanks", "fluid_transport", "flow_control", "ore_and_shaping", "fuel_cells"]
         }
       ]
     },

@@ -26,6 +26,12 @@ METALS = {
     "aluminium": ((206, 212, 218), (92, 132, 172)),
 }
 
+# The lined tank has red bands, the color of hydrogen on the other machines:
+LARGE_TANKS = {
+    "large_steel_pressure_tank": METALS["steel"][1],
+    "large_lined_pressure_tank": (150, 48, 42),
+}
+
 SMALL_AXIS = (8, 0, 8)
 SMALL_RADIUS = 6.4
 SMALL_DIAL = (8, 20, 0)
@@ -84,9 +90,8 @@ def small_needle(texture):
     return model
 
 
-def large_half(texture):
+def large_half(texture, trim_color):
     """Half of the lying tank, from its middle in the north to its end in the south."""
-    trim_color = METALS["steel"][1]
     shell = m.painted((214, 214, 206), chips=0.03, grime=0.12)
     trim = m.metal(trim_color, grime=0.14, edges=False, settle=0.0)
     cap = m.radial(LARGE_AXIS, "z", [(5, 1.06), (10, 1.0), (22, 0.92)], (206, 206, 198), rim=shell, swirl=0.0)
@@ -141,21 +146,21 @@ def main():
         print(texture.save())
         item_model(name, f"{name}/inventory")
 
-    name = "large_steel_pressure_tank"
-    texture = Texture(f"block/tanks/{name}", size=512, density=2)
-    half = large_half(texture)
-    parts = {"half": half, "dial": large_dial(texture), "needle": large_needle(texture)}
-    texture.reserve(*parts.values())
+    for name, trim_color in LARGE_TANKS.items():
+        texture = Texture(f"block/tanks/{name}", size=512, density=2)
+        half = large_half(texture, trim_color)
+        parts = {"half": half, "dial": large_dial(texture), "needle": large_needle(texture)}
+        texture.reserve(*parts.values())
 
-    for part, model in parts.items():
-        print(model.save(f"{name}/{part}"))
+        for part, model in parts.items():
+            print(model.save(f"{name}/{part}"))
 
-    inventory = Model(texture)
-    inventory.extend(half, parts["dial"], parts["needle"], offset=(0, 0, 16), scale=0.5)
-    inventory.extend(turned(half, 2), offset=(8, 0, -8), scale=0.5)
-    print(inventory.save(f"{name}/inventory"))
-    print(texture.save())
-    item_model(name, f"{name}/inventory")
+        inventory = Model(texture)
+        inventory.extend(half, parts["dial"], parts["needle"], offset=(0, 0, 16), scale=0.5)
+        inventory.extend(turned(half, 2), offset=(8, 0, -8), scale=0.5)
+        print(inventory.save(f"{name}/inventory"))
+        print(texture.save())
+        item_model(name, f"{name}/inventory")
 
 
 if __name__ == "__main__":

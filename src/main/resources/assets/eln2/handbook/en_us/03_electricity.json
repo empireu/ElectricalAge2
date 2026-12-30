@@ -628,6 +628,124 @@
       ]
     },
     {
+      "id": "fuel_cells",
+      "title": "Hydrogen and Fuel Cells",
+      "summary": "Store the power of a sunny day as hydrogen, and turn it back into electricity when you need it.",
+      "icon": "hydrogen_fuel_cell",
+      "items": [
+        "pressure_electrolyzer",
+        "hydrogen_fuel_cell",
+        "methanol_fuel_cell",
+        "platinum_catalyst",
+        "platinum_ruthenium_catalyst",
+        "hydrogen_cell_membrane",
+        "methanol_cell_membrane",
+        "graphite_flow_plate"
+      ],
+      "keywords": ["fuel cell", "hydrogen", "methanol", "electrolyzer", "membrane", "platinum", "stack", "storage", "silent"],
+      "blocks": [
+        {
+          "type": "subheading",
+          "text": "Pressure electrolyzer"
+        },
+        {
+          "type": "paragraph",
+          "text": "It splits water like the [large one](electrolysis), but it presses the hydrogen straight into a [pressure tank](gas_storage). You need no compressor."
+        },
+        {
+          "type": "ports",
+          "machine": "pressure_electrolyzer",
+          "ports": [
+            { "sides": ["left"], "kind": "power", "text": "Plus" },
+            { "sides": ["right"], "kind": "power", "text": "Minus" },
+            { "sides": ["front"], "kind": "fluid", "text": "Water goes in, also from below" },
+            { "sides": ["front"], "kind": "signal", "text": "Limits the power" },
+            { "sides": ["back"], "kind": "fluid", "text": "Hydrogen, only into a pressure tank that touches it" },
+            { "sides": ["top"], "kind": "fluid", "text": "Oxygen comes out" }
+          ]
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Use an aluminium tank or a **large lined tank**. Steel holds hydrogen only up to 10 bar.",
+            "Oxygen that no pipe takes escapes into the air.",
+            "A full large lined tank gives a hydrogen fuel cell enough for about {hydrogen_fuel_cell.full_tank} of full power."
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Fuel cells"
+        },
+        {
+          "type": "model",
+          "id": "hydrogen_fuel_cell",
+          "caption": "Fuel goes in at the top. The copper plate at the front gets rid of the heat."
+        },
+        {
+          "type": "ports",
+          "machine": "hydrogen_fuel_cell",
+          "title": "Ports of both fuel cells",
+          "ports": [
+            { "sides": ["left"], "kind": "power", "text": "Plus" },
+            { "sides": ["right"], "kind": "power", "text": "Minus" },
+            { "sides": ["top"], "kind": "fluid", "text": "Hydrogen or methanol goes in" },
+            { "sides": ["back"], "kind": "fluid", "text": "Water comes out, also below" },
+            { "sides": ["front"], "kind": "heat", "text": "Radiators" }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Ratings",
+          "rows": [
+            ["Hydrogen", "{hydrogen_fuel_cell.power}", "At {hydrogen_fuel_cell.voltage}, takes {hydrogen_fuel_cell.fuel}"],
+            ["Methanol", "{methanol_fuel_cell.power}", "At {methanol_fuel_cell.voltage}, takes {methanol_fuel_cell.fuel}"],
+            ["Electrolyzer", "{pressure_electrolyzer.power}", "At 240 V, makes {pressure_electrolyzer.flow} of hydrogen"]
+          ]
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "A fuel cell only uses fuel while something takes power. It never takes power back.",
+            "The voltage falls when you take more. A [converter](batteries_and_converters) makes a steady voltage out of it, for example to charge batteries.",
+            "At full power the hydrogen cell gives off {hydrogen_fuel_cell.heat} of heat and needs two [radiator blocks](cooling_and_radiators). The methanol cell gives off {methanol_fuel_cell.heat} and needs one.",
+            "Above {hydrogen_fuel_cell.throttle} it gives less and less power. Above {hydrogen_fuel_cell.breakdown} it breaks.",
+            "Water that no pipe takes is lost."
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "A round trip",
+          "text": "You get back about half of the power that you put into the hydrogen."
+        },
+        {
+          "type": "subheading",
+          "text": "How to make a stack"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Stir [chloroplatinic acid](nickel_and_platinum), hydrogen and charcoal in a [Stirred Reactor](stirred_reactor). This is the **platinum catalyst**.",
+            "Press it onto an ion-exchange membrane in a [Hot Press](ceramics). The catalyst goes into the lower slot, instead of a mold.",
+            "Saw **flow plates** out of synthetic graphite. Their channels lead the gas to the membrane.",
+            "Weld the membranes and the plates together."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The methanol cell also needs ruthenium in its catalyst, because methanol would poison pure platinum."
+        },
+        {
+          "type": "chain",
+          "item": "hydrogen_fuel_cell"
+        },
+        {
+          "type": "related",
+          "pages": ["electrolysis", "gas_storage", "nickel_and_platinum", "battery_storage", "cooling_and_radiators"]
+        }
+      ]
+    },
+    {
       "id": "rf_exporter",
       "title": "RF Exporter",
       "summary": "Turns electricity into Redstone Flux, which the machines of many other mods run on.",

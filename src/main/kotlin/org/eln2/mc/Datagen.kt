@@ -3606,6 +3606,23 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withOutput(ItemStack(Eln2Ingredients.GOLD_CATALYST.get()))
             .save(pWriter, resource("reacting/gold_catalyst"))
 
+        reacting(330.0, 370.0, 5.0, 15.0)
+            .withInput(FluidStack(Eln2ForgeFluids.CHLOROPLATINIC_ACID.get(), 20))
+            .withInput(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 1000))
+            .withInput(Ingredient.of(Items.CHARCOAL), 2)
+            .withOutput(FluidStack(Eln2ForgeFluids.HYDROCHLORIC_ACID.get(), 20))
+            .withOutput(ItemStack(Eln2Ingredients.PLATINUM_CATALYST.get(), 2))
+            .save(pWriter, resource("reacting/platinum_catalyst"))
+
+        reacting(330.0, 370.0, 5.0, 15.0)
+            .withInput(FluidStack(Eln2ForgeFluids.CHLOROPLATINIC_ACID.get(), 20))
+            .withInput(FluidStack(Eln2ForgeFluids.HYDROGEN.get(), 1500))
+            .withInput(Ingredient.of(Items.CHARCOAL), 2)
+            .withAdditive(Ingredient.of(Eln2Ingredients.RUTHENIUM_IRIDIUM_CHLORIDE.get()))
+            .withOutput(FluidStack(Eln2ForgeFluids.HYDROCHLORIC_ACID.get(), 20))
+            .withOutput(ItemStack(Eln2Ingredients.PLATINUM_RUTHENIUM_CATALYST.get(), 2))
+            .save(pWriter, resource("reacting/platinum_ruthenium_catalyst"))
+
         reacting(275.0, 360.0, 15.0, 5.0)
             .withInput(FluidStack(Fluids.WATER, 20))
             .withInput(Ingredient.of(Eln2Ingredients.CALCIUM_CARBIDE.get()), 2)
@@ -3827,6 +3844,17 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
                 .withOutput(ItemStack(plate))
                 .unlockedBy("has_hot_press", has(Eln2Chemistry.HOT_PRESS_BLOCK_ITEM.get()))
                 .save(pWriter, resource("hot_pressing/${plate.itemID.path}"))
+
+        fun cellMembrane(catalyst: Item, membrane: Item) = ReactingRecipe.Builder(Eln2Chemistry.HOT_PRESSING_RECIPE)
+            .withConditions(absorbingHeat(395.0, 430.0, 1.0, 20.0))
+            .withInput(Ingredient.of(Eln2Ingredients.ION_EXCHANGE_MEMBRANE.get()), 1)
+            .withAdditive(Ingredient.of(catalyst))
+            .withOutput(ItemStack(membrane))
+            .unlockedBy("has_catalyst", has(catalyst))
+            .save(pWriter, resource("hot_pressing/${membrane.itemID.path}"))
+
+        cellMembrane(Eln2Ingredients.PLATINUM_CATALYST.get(), Eln2Ingredients.HYDROGEN_CELL_MEMBRANE.get())
+        cellMembrane(Eln2Ingredients.PLATINUM_RUTHENIUM_CATALYST.get(), Eln2Ingredients.METHANOL_CELL_MEMBRANE.get())
 
         hotPressing(Eln2Ingredients.BORON_CARBIDE.get(), 2, Eln2Ingredients.BORON_CARBIDE_PLATE.get(), 2250.0, 2450.0)
         hotPressing(Eln2Ingredients.ALUMINA.get(), 3, Eln2Ingredients.ALUMINA_PLATE.get(), 1850.0, 2050.0)
@@ -4296,6 +4324,33 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
         )
 
         welding(
+            Eln2ForgeFluids.LARGE_LINED_PRESSURE_TANK_BLOCK_ITEM.get(), 1, 60,
+            Eln2ForgeFluids.LARGE_PRESSURE_TANK_BLOCK_ITEM.get() to 1,
+            Eln2Ingredients.ALUMINIUM_PLATE.get() to 24
+        )
+
+        welding(
+            Eln2Hydrogen.PRESSURE_ELECTROLYZER_BLOCK.item.get(), 1, 40,
+            Eln2Ingredients.ION_EXCHANGE_MEMBRANE.get() to 6,
+            Eln2Processing.METAL_OXIDE_ELECTRODE.get() to 2,
+            Eln2Ingredients.TITANIUM_PLATE.get() to 6,
+            steelPlate to 8,
+            Eln2ForgeFluids.FLUID_PIPE_BLOCK.item.get() to 3
+        )
+
+        fun fuelCell(output: Item, membrane: Item) = welding(
+            output, 1, 30,
+            membrane to 8,
+            Eln2Ingredients.GRAPHITE_FLOW_PLATE.get() to 9,
+            steelPlate to 2,
+            Eln2Ingredients.COPPER_PLATE.get() to 2,
+            Eln2ForgeFluids.FLUID_PIPE_BLOCK.item.get() to 2
+        )
+
+        fuelCell(Eln2Hydrogen.HYDROGEN_FUEL_CELL_BLOCK.item.get(), Eln2Ingredients.HYDROGEN_CELL_MEMBRANE.get())
+        fuelCell(Eln2Hydrogen.METHANOL_FUEL_CELL_BLOCK.item.get(), Eln2Ingredients.METHANOL_CELL_MEMBRANE.get())
+
+        welding(
             Eln2Processing.ARC_FURNACE_BLOCK_ITEM.get(), 1, 60,
             Eln2Ingredients.STEEL_FRAME.get() to 1,
             Eln2Ingredients.CONTROL_UNIT.get() to 1,
@@ -4712,6 +4767,7 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
         sawing(Eln2Ingredients.SILICON_BOULE.get(), Eln2Ingredients.ROUGH_SILICON_WAFER.get(), saw, 8, 40.0)
         sawing(Eln2Ingredients.JUNCTION_WAFER.get(), Eln2Ingredients.DIODE_DIE.get(), saw, 8, 15.0)
         sawing(Eln2Ingredients.MOSFET_WAFER.get(), Eln2Ingredients.MOSFET_DIE.get(), saw, 8, 15.0)
+        sawing(Eln2Ingredients.SYNTHETIC_GRAPHITE.get(), Eln2Ingredients.GRAPHITE_FLOW_PLATE.get(), saw, 4, 30.0)
         sawing(
             Eln2Ingredients.STEEL_SHAFT.get(), Eln2Ingredients.GUN_BARREL.get(),
             Eln2Ingredients.DRILL_BIT.get(), 1, 40.0

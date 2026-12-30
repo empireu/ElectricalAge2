@@ -417,7 +417,7 @@
         },
         {
           "type": "paragraph",
-          "text": "Draw **platinum wire** in an [Extruder](ore_and_shaping) and weave it into **platinum gauze**. In a [Catalytic Reactor](catalytic_reactor) it turns ammonia into nitrogen dioxide, for nitric acid."
+          "text": "Draw **platinum wire** in an [Extruder](ore_and_shaping) and weave it into **platinum gauze**. In a [Catalytic Reactor](catalytic_reactor) it turns ammonia into nitrogen dioxide, for nitric acid. [Fuel cells](fuel_cells) take the acid with the platinum directly."
         },
         {
           "type": "chain",

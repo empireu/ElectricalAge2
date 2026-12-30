@@ -475,6 +475,15 @@ object FlwModels {
     val LARGE_PRESSURE_TANK_HALF = partialBlock("large_steel_pressure_tank/half")
     val LARGE_PRESSURE_TANK_DIAL = partialBlock("large_steel_pressure_tank/dial")
     val LARGE_PRESSURE_TANK_NEEDLE = partialBlock("large_steel_pressure_tank/needle")
+    val LARGE_LINED_PRESSURE_TANK_HALF = partialBlock("large_lined_pressure_tank/half")
+    val LARGE_LINED_PRESSURE_TANK_DIAL = partialBlock("large_lined_pressure_tank/dial")
+    val LARGE_LINED_PRESSURE_TANK_NEEDLE = partialBlock("large_lined_pressure_tank/needle")
+
+    val PRESSURE_ELECTROLYZER_BODY = partialBlock("pressure_electrolyzer/body")
+    val HYDROGEN_FUEL_CELL_BODY = partialBlock("hydrogen_fuel_cell/body")
+    val HYDROGEN_FUEL_CELL_FAN = partialBlock("hydrogen_fuel_cell/fan")
+    val METHANOL_FUEL_CELL_BODY = partialBlock("methanol_fuel_cell/body")
+    val METHANOL_FUEL_CELL_FAN = partialBlock("methanol_fuel_cell/fan")
 
     val GAS_COMPRESSOR_BODY = partialBlock("gas_compressor/body")
     val GAS_COMPRESSOR_WHEEL = partialBlock("gas_compressor/wheel")

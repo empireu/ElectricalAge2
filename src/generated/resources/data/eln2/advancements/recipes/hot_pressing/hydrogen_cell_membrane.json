@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_catalyst": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:platinum_catalyst"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "eln2:hot_pressing/hydrogen_cell_membrane"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_catalyst",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "eln2:hot_pressing/hydrogen_cell_membrane"
+    ]
+  },
+  "sends_telemetry_event": true
+}

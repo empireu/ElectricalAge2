@@ -616,6 +616,11 @@ object Eln2Ingredients : ContentModule() {
     val IRON_CATALYST = itemDefault("iron_catalyst")
     val NICKEL_CATALYST = itemDefault("nickel_catalyst")
     val GOLD_CATALYST = itemDefault("gold_catalyst")
+    val PLATINUM_CATALYST = itemDefault("platinum_catalyst")
+    val PLATINUM_RUTHENIUM_CATALYST = itemDefault("platinum_ruthenium_catalyst")
+    val HYDROGEN_CELL_MEMBRANE = itemDefault("hydrogen_cell_membrane")
+    val METHANOL_CELL_MEMBRANE = itemDefault("methanol_cell_membrane")
+    val GRAPHITE_FLOW_PLATE = itemDefault("graphite_flow_plate")
 
     val TUNGSTEN_TRIOXIDE_PASTE = itemDefault("tungsten_trioxide_paste")
     val FILAMENT_SHAPED_TUNGSTEN_TRIOXIDE_PASTE = itemDefault("filament_shaped_tungsten_trioxide_paste")

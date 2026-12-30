@@ -1,0 +1,21 @@
+{
+  "type": "eln2:hot_pressing",
+  "catalyst": {
+    "item": "eln2:platinum_ruthenium_catalyst"
+  },
+  "catalystUsedUp": true,
+  "duration": 20.0,
+  "inputCount": 1,
+  "inputFluids": [],
+  "inputItem": {
+    "item": "eln2:ion_exchange_membrane"
+  },
+  "maxTemperature": 430.0,
+  "minTemperature": 395.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 1,
+    "item": "eln2:methanol_cell_membrane"
+  },
+  "releasedHeat": -1000000.0
+}

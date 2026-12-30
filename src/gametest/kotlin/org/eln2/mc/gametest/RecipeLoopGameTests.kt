@@ -300,6 +300,7 @@ object RecipeLoopGameTests {
                 Eln2ForgeFluids.HYDROGEN_CHLORIDE.get() to 1.0 / 1000.0,
                 Eln2ForgeFluids.HYDROCHLORIC_ACID.get() to 1.0 / 30.0,
                 Eln2ForgeFluids.AQUA_REGIA.get() to 1.0 / 40.0,
+                Eln2ForgeFluids.CHLOROPLATINIC_ACID.get() to 1.0 / 20.0,
                 Eln2ForgeFluids.CHLOROFORM.get() to 3.0 / 10.0,
                 Eln2ForgeFluids.CHLORODIFLUOROMETHANE.get() to 1.0 / 1000.0,
                 Eln2ForgeFluids.CHLOROMETHANE.get() to 1.0 / 1000.0,

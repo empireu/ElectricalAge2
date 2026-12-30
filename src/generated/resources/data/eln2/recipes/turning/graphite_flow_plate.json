@@ -1,0 +1,14 @@
+{
+  "type": "eln2:turning",
+  "catalyst": {
+    "item": "eln2:diamond_saw_blade"
+  },
+  "duration": 30.0,
+  "ingredient": {
+    "item": "eln2:synthetic_graphite"
+  },
+  "result": {
+    "count": 4,
+    "item": "eln2:graphite_flow_plate"
+  }
+}

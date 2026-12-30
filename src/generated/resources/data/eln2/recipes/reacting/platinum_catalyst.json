@@ -1,0 +1,31 @@
+{
+  "type": "eln2:reacting",
+  "duration": 15.0,
+  "inputCount": 2,
+  "inputFluids": [
+    {
+      "amount": 20,
+      "fluid": "eln2:chloroplatinic_acid"
+    },
+    {
+      "amount": 1000,
+      "fluid": "eln2:hydrogen"
+    }
+  ],
+  "inputItem": {
+    "item": "minecraft:charcoal"
+  },
+  "maxTemperature": 370.0,
+  "minTemperature": 330.0,
+  "outputFluids": [
+    {
+      "amount": 20,
+      "fluid": "eln2:hydrochloric_acid"
+    }
+  ],
+  "outputItem": {
+    "count": 2,
+    "item": "eln2:platinum_catalyst"
+  },
+  "releasedHeat": 5000.0
+}

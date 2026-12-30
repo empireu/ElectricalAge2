@@ -37,6 +37,7 @@ import org.eln2.mc.common.content.modules.Eln2Chemistry
 import org.eln2.mc.common.content.modules.Eln2Grid
 import org.eln2.mc.common.content.modules.Eln2HeatGenerators
 import org.eln2.mc.common.content.modules.Eln2HeatingElements
+import org.eln2.mc.common.content.modules.Eln2Hydrogen
 import org.eln2.mc.common.content.modules.Eln2InventoryPower
 import org.eln2.mc.common.content.modules.Eln2Kinetic
 import org.eln2.mc.common.content.modules.Eln2Metallurgy
@@ -387,6 +388,32 @@ object HandbookValues {
             buckets(Eln2ForgeFluids.ALUMINIUM_PRESSURE_TANK_OPTIONS.hull.capacity)
         },
         "large_pressure_tank.buckets" to { buckets(Eln2ForgeFluids.LARGE_PRESSURE_TANK_OPTIONS.hull.capacity) },
+        "pressure_electrolyzer.power" to { short(Eln2Hydrogen.PRESSURE_ELECTROLYZER_OPTIONS.load.ratedPower) },
+        "pressure_electrolyzer.flow" to { stationFlow(Eln2Hydrogen.PRESSURE_ELECTROLYZER_OPTIONS.flow(50.0)) },
+        "hydrogen_fuel_cell.power" to { short(rounded(Eln2Hydrogen.HYDROGEN_FUEL_CELL_OPTIONS.ratedPower, 100.0)) },
+        "hydrogen_fuel_cell.voltage" to {
+            short(rounded(Eln2Hydrogen.HYDROGEN_FUEL_CELL_OPTIONS.ratedPotential, 1.0))
+        },
+        "hydrogen_fuel_cell.heat" to { short(rounded(Eln2Hydrogen.HYDROGEN_FUEL_CELL_OPTIONS.ratedHeat, 100.0)) },
+        "hydrogen_fuel_cell.fuel" to { stationFlow(Eln2Hydrogen.HYDROGEN_FUEL_CELL_OPTIONS.ratedFuelFlow) },
+        "hydrogen_fuel_cell.throttle" to { temperature(Eln2Hydrogen.HYDROGEN_FUEL_CELL_OPTIONS.throttleTemperature) },
+        "hydrogen_fuel_cell.breakdown" to {
+            temperature(Eln2Hydrogen.HYDROGEN_FUEL_CELL_OPTIONS.breakdownTemperature)
+        },
+        "hydrogen_fuel_cell.full_tank" to {
+            val seconds = Eln2ForgeFluids.LARGE_LINED_PRESSURE_TANK_OPTIONS.hull.capacity /
+                Eln2Hydrogen.HYDROGEN_FUEL_CELL_OPTIONS.ratedFuelFlow
+
+            "${(seconds / SECONDS_PER_MINUTE).roundToInt()} minutes"
+        },
+        "methanol_fuel_cell.power" to { short(rounded(Eln2Hydrogen.METHANOL_FUEL_CELL_OPTIONS.ratedPower, 100.0)) },
+        "methanol_fuel_cell.voltage" to {
+            short(rounded(Eln2Hydrogen.METHANOL_FUEL_CELL_OPTIONS.ratedPotential, 1.0))
+        },
+        "methanol_fuel_cell.heat" to { short(rounded(Eln2Hydrogen.METHANOL_FUEL_CELL_OPTIONS.ratedHeat, 100.0)) },
+        "methanol_fuel_cell.fuel" to {
+            "%.1f mB/s".format(Eln2Hydrogen.METHANOL_FUEL_CELL_OPTIONS.ratedFuelFlow)
+        },
         "strong_compressor.flow" to { "%.0f mB/s".format(Eln2Processing.GAS_COMPRESSOR_STEEL_KINETIC_OPTIONS.flow) },
         "strong_compressor.power" to { compressorPower(Eln2Processing.GAS_COMPRESSOR_STEEL_KINETIC_OPTIONS) },
         "crude_compressor.flow" to { "%.0f mB/s".format(Eln2Processing.GAS_COMPRESSOR_PRIMITIVE_KINETIC_OPTIONS.flow) },

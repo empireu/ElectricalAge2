@@ -142,4 +142,34 @@ object CeramicsGameTests {
             }
             .thenSucceed()
     }
+
+    @GameTest(template = ARENA, timeoutTicks = 300)
+    @JvmStatic
+    fun hotPressUsesUpTheCatalystOfACellMembrane(helper: GameTestHelper) {
+        val press = helper.placeHeatedMachine(Eln2Chemistry.HOT_PRESS_BLOCK_ITEM.get(), 8, WEAK_GRID)
+        val molds = ItemStack(Eln2Ingredients.GRAPHITE_MOLD.get(), 2)
+
+        checkThat(press.inventory.insertItem(ReactionInventory.CATALYST, molds, true).count == 1) {
+            "The press takes more than one mold"
+        }
+
+        press.putIn(ReactionInventory.INPUT, ItemStack(Eln2Ingredients.ION_EXCHANGE_MEMBRANE.get(), 3))
+        press.putIn(ReactionInventory.CATALYST, ItemStack(Eln2Ingredients.PLATINUM_CATALYST.get(), 3))
+
+        helper.startSequence()
+            .thenIdle(100)
+            .thenExecute {
+                press.checkStatus(HeatedReactionStatus.Reacting)
+                press.skipTo(0.97)
+            }
+            .thenIdle(80)
+            .thenExecute {
+                press.checkOutput(Eln2Ingredients.HYDROGEN_CELL_MEMBRANE.get(), 1)
+
+                checkThat(press.inventory.input.count == 2 && press.inventory.catalyst.count == 2) {
+                    "${press.inventory.input} and ${press.inventory.catalyst} are left"
+                }
+            }
+            .thenSucceed()
+    }
 }

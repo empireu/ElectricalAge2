@@ -2249,6 +2249,90 @@ def gold_catalyst():
     ], k="0e0d10", D="1f1d22", M="302d34", L="4c4852", y="c98f1e", Y="ffdc5e")
 
 
+CATALYST_POWDER = [
+    "................",
+    "................",
+    "................",
+    "................",
+    ".......kk.......",
+    "......kLMk......",
+    ".....kLyMMk.....",
+    "....kLMMMyMk....",
+    "...kLMyMMMMMk...",
+    "...kMMMMYMMyDk..",
+    "..kLMYMMMMMMMDk.",
+    ".kLMMMMyMMYMMDk.",
+    ".kMyMMMMMMMMyDDk",
+    ".kDMMDyDDMMDDDDk",
+    "..kkkkkkkkkkkkk.",
+    "................",
+]
+
+
+@part_icon("platinum_catalyst")
+def platinum_catalyst():
+    return pixels(CATALYST_POWDER, k="0c0c0f", D="1c1c21", M="2c2c33", L="4a4a54", y="9fb0bd", Y="eef6fa")
+
+
+@part_icon("platinum_ruthenium_catalyst")
+def platinum_ruthenium_catalyst():
+    return pixels(CATALYST_POWDER, k="0c0c0f", D="1c1c21", M="2c2c33", L="4a4a54", y="b0673c", Y="eef6fa")
+
+
+def cell_membrane(**colors):
+    """A black electrode in the middle of a clear film with a colored seal around it."""
+    return pixels([
+        "................",
+        "................",
+        "....kkkkkkkkkkk.",
+        "...kSSSSSSSSSsk.",
+        "...kSwwwwwwwWsk.",
+        "...kSwBBBBBbWsk.",
+        "..kSwBBgBBBbWsk.",
+        "..kSwBBBBgBbWsk.",
+        "..kSwBgBBBBbWk..",
+        "..kSwBBBBBgbWk..",
+        ".kSwBBBgBBBbWk..",
+        ".kSwbbbbbbbbWk..",
+        ".kSwWWWWWWWWsk..",
+        ".ksssssssssssk..",
+        "..kkkkkkkkkkk...",
+        "................",
+    ], k="24201c", w="fbecc8", W="eab868", B="2c2c33", b="17171b", g="565661", **colors)
+
+
+@part_icon("hydrogen_cell_membrane")
+def hydrogen_cell_membrane():
+    return cell_membrane(S="cf5a50", s="8c2f2a")
+
+
+@part_icon("methanol_cell_membrane")
+def methanol_cell_membrane():
+    return cell_membrane(S="5fae6a", s="2f6f42")
+
+
+@part_icon("graphite_flow_plate")
+def graphite_flow_plate():
+    return pixels([
+        "................",
+        "..kkkkkkkkkkkk..",
+        ".kHLLLLLLLLLLMk.",
+        ".kLoMMMMMMMMoDk.",
+        ".kLMccccccccMDk.",
+        ".kLMMMMMMMMcMDk.",
+        ".kLMccccccccMDk.",
+        ".kLMcMMMMMMMMDk.",
+        ".kLMccccccccMDk.",
+        ".kLMMMMMMMMcMDk.",
+        ".kLMccccccccMDk.",
+        ".kLMcMMMMMMMMDk.",
+        ".kLoccccccccoDk.",
+        ".kMDDDDDDDDDDDk.",
+        "..kkkkkkkkkkkk..",
+        "................",
+    ], k="0f0f12", D="2a2b31", M="44464e", L="666973", H="8b8f9a", c="1b1b20", o="c9cdd4")
+
+
 COBALT_WRAP = dict(Q="8f7bd6", q="6a55b4", p="4b3a8c", P="33265f")
 IRON_WRAP = dict(G="5fae6a", g="3f8650", j="2a5f3a")
 

@@ -389,6 +389,22 @@
             }
         ]
     },
+    "fuel_cell": {
+        "sounds": [
+            {
+                "name": "eln2:fuel_cell/fuel_cell",
+                "stream": false
+            }
+        ]
+    },
+    "pressure_electrolyzer": {
+        "sounds": [
+            {
+                "name": "eln2:pressure_electrolyzer/pressure_electrolyzer",
+                "stream": false
+            }
+        ]
+    },
     "filling_station": {
         "sounds": [
             {

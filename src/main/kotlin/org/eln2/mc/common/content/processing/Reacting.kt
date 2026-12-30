@@ -461,6 +461,17 @@ class ReactionInventory(
         super.getSlotLimit(slot)
     }
 
+    override fun getStackLimit(slot: Int, stack: ItemStack): Int {
+        val isTool = slot == CATALYST && recipes().none { it.isCatalystUsedUp && it.catalyst.test(stack) }
+
+        return if (isTool) {
+            1
+        }
+        else {
+            super.getStackLimit(slot, stack)
+        }
+    }
+
     fun hasSpaceFor(product: ItemStack): Boolean {
         val current = getStackInSlot(OUTPUT)
 

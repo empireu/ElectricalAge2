@@ -1,0 +1,65 @@
+{
+  "type": "eln2:welding",
+  "duration": 800,
+  "inputItems": [
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:ion_exchange_membrane"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 6
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:metal_oxide_electrode"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 2
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "tag": "forge:plates/titanium"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 6
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "tag": "forge:plates/steel"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 8
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "item": "eln2:fluid_pipe"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 3
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "eln2:pressure_electrolyzer"
+  }
+}

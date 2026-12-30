@@ -22,6 +22,7 @@ import org.eln2.mc.common.content.modules.Eln2Chemistry
 import org.eln2.mc.common.content.modules.Eln2FlowControl
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2HeatGenerators
+import org.eln2.mc.common.content.modules.Eln2Hydrogen
 import org.eln2.mc.common.content.modules.Eln2InventoryPower
 import org.eln2.mc.common.content.modules.Eln2Kinetic
 import org.eln2.mc.common.content.modules.Eln2Metallurgy
@@ -97,6 +98,8 @@ object MachinePorts {
         single("industrial_battery") { Eln2Batteries.INDUSTRIAL_BATTERY_BLOCK.block.get() },
         single("primitive_battery_controller") { Eln2Batteries.PRIMITIVE_BATTERY_CONTROLLER_BLOCK.block.get() },
         single("battery_controller") { Eln2Batteries.BATTERY_CONTROLLER_BLOCK.block.get() },
+        single("pressure_electrolyzer") { Eln2Hydrogen.PRESSURE_ELECTROLYZER_BLOCK.block.get() },
+        single("hydrogen_fuel_cell") { Eln2Hydrogen.HYDROGEN_FUEL_CELL_BLOCK.block.get() },
         single("rf_exporter") { Eln2PowerDevices.RF_EXPORTER_BLOCK.block.get() },
         single("insulated_module") { Eln2Processing.INSULATED_DISTILLATION_MODULE_BLOCK.block.get() },
         single("condenser_module") { Eln2Processing.CONDENSER_DISTILLATION_MODULE_BLOCK.block.get() },

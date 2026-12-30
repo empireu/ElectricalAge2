@@ -221,9 +221,30 @@ object Eln2ForgeFluids : ContentModule() {
             FlwModels.ALUMINIUM_PRESSURE_TANK_NEEDLE
         )
 
-        VisualizerRegistry.setVisualizer(
-            LARGE_PRESSURE_TANK_BLOCK_ENTITY.get(),
-            SimpleBlockEntityVisualizer(::LargePressureTankVisual) { true }
+        fun largePressureTank(
+            blockEntity: Supplier<BlockEntityType<PressureTankBlockEntity>>,
+            half: PartialModel,
+            dial: PartialModel,
+            needle: PartialModel
+        ) = VisualizerRegistry.setVisualizer(
+            blockEntity.get(),
+            SimpleBlockEntityVisualizer({ context, tank, partialTick ->
+                LargePressureTankVisual(context, tank, partialTick, half, dial, needle)
+            }) { true }
+        )
+
+        largePressureTank(
+            LARGE_PRESSURE_TANK_BLOCK_ENTITY,
+            FlwModels.LARGE_PRESSURE_TANK_HALF,
+            FlwModels.LARGE_PRESSURE_TANK_DIAL,
+            FlwModels.LARGE_PRESSURE_TANK_NEEDLE
+        )
+
+        largePressureTank(
+            LARGE_LINED_PRESSURE_TANK_BLOCK_ENTITY,
+            FlwModels.LARGE_LINED_PRESSURE_TANK_HALF,
+            FlwModels.LARGE_LINED_PRESSURE_TANK_DIAL,
+            FlwModels.LARGE_LINED_PRESSURE_TANK_NEEDLE
         )
     }
 
@@ -241,7 +262,8 @@ object Eln2ForgeFluids : ContentModule() {
             BRONZE_PRESSURE_TANK_BLOCK_ENTITY,
             STEEL_PRESSURE_TANK_BLOCK_ENTITY,
             ALUMINIUM_PRESSURE_TANK_BLOCK_ENTITY,
-            LARGE_PRESSURE_TANK_BLOCK_ENTITY
+            LARGE_PRESSURE_TANK_BLOCK_ENTITY,
+            LARGE_LINED_PRESSURE_TANK_BLOCK_ENTITY
         ).forEach {
             event.registerBlockEntityRenderer(it.get(), DummyBlockEntityRendererProvider())
         }
@@ -426,7 +448,7 @@ object Eln2ForgeFluids : ContentModule() {
         "large_steel_pressure_tank", LARGE_PRESSURE_TANK_BLOCK, ::PressureTankBlockEntity
     )
 
-    val LARGE_PRESSURE_TANK_DELEGATE_MAP = defineDelegateMap("large_steel_pressure_tank") {
+    private fun largePressureTankDelegates(name: String) = defineDelegateMap(name) {
         for ((x, z) in listOf(1 to 0, 0 to -3, 1 to -3)) {
             principal(x, 0, z) { Eln2Petroleum.MACHINE_PORT_BLOCK.get() }
         }
@@ -442,8 +464,29 @@ object Eln2ForgeFluids : ContentModule() {
         }
     }
 
+    val LARGE_PRESSURE_TANK_DELEGATE_MAP = largePressureTankDelegates("large_steel_pressure_tank")
+
     val LARGE_PRESSURE_TANK_BLOCK_ITEM = blockItemOnly("large_steel_pressure_tank") {
         BigBlockItem(LARGE_PRESSURE_TANK_DELEGATE_MAP.value, LARGE_PRESSURE_TANK_BLOCK.get())
+    }
+
+    val LARGE_LINED_PRESSURE_TANK_OPTIONS = LARGE_PRESSURE_TANK_OPTIONS.copy(
+        maxHydrogenPressure = 50.0,
+        maxTemperature = Quantity(200.0, CELSIUS)
+    )
+
+    val LARGE_LINED_PRESSURE_TANK_BLOCK = blockOnly("large_lined_pressure_tank") {
+        PressureTankBlock(LARGE_LINED_PRESSURE_TANK_OPTIONS) { LARGE_LINED_PRESSURE_TANK_DELEGATE_MAP }
+    }.withSelfDrop()
+
+    val LARGE_LINED_PRESSURE_TANK_BLOCK_ENTITY = blockEntityOnly(
+        "large_lined_pressure_tank", LARGE_LINED_PRESSURE_TANK_BLOCK, ::PressureTankBlockEntity
+    )
+
+    val LARGE_LINED_PRESSURE_TANK_DELEGATE_MAP = largePressureTankDelegates("large_lined_pressure_tank")
+
+    val LARGE_LINED_PRESSURE_TANK_BLOCK_ITEM = blockItemOnly("large_lined_pressure_tank") {
+        BigBlockItem(LARGE_LINED_PRESSURE_TANK_DELEGATE_MAP.value, LARGE_LINED_PRESSURE_TANK_BLOCK.get())
     }
 
     //#endregion
