@@ -183,6 +183,7 @@ object Eln2Ingredients : ContentModule() {
         .withItemTagDatagen(Eln2ConventionTags.COAL_EQUIVALENT)
 
     val CALCIUM_CARBIDE = itemDefault("calcium_carbide")
+    val QUICKLIME = itemDefault("quicklime")
 
     val COKE_DUST = DUSTS.build("coke_dust", MyColor(127, 127, 127)) {
         fromCrushing(COKE)
@@ -749,7 +750,7 @@ object Eln2Ingredients : ContentModule() {
     init {
         assignCategory(
             ItemCategory.Chemicals,
-            CALCIUM_CARBIDE, SULFUR_DUST.item, POTASSIUM_NITRATE_DUST.item, SODIUM_CARBONATE_DUST.item,
+            CALCIUM_CARBIDE, QUICKLIME, SULFUR_DUST.item, POTASSIUM_NITRATE_DUST.item, SODIUM_CARBONATE_DUST.item,
             SCHEELITE_DUST.item, SCHEELITE_FUSION_MIX.item, SODIUM_TUNGSTENATE_MELT.item, TUNGSTIC_ACID.item,
             TUNGSTEN_TRIOXIDE_DUST.item, VANADIUM_PENTOXIDE.item, FLUORITE_DUST.item, CHROMITE_DUST.item,
             SODIUM_CHROMATE.item, CHROMIUM_OXIDE.item, PTFE_POWDER.item,

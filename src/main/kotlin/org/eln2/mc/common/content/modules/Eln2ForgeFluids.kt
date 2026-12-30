@@ -1506,6 +1506,78 @@ object Eln2ForgeFluids : ContentModule() {
         withTranslucentLayer()
     }
 
+    val PLANT_OIL = basicForgeFluid("plant_oil") {
+        tintColor = MyColor(210, 214, 174, 42)
+        properties {
+            FluidType.Properties.create()
+                .density(920)
+                .viscosity(2200)
+        }
+
+        withTranslucentLayer()
+        withChemicalBottle()
+    }
+
+    val BIODIESEL = basicForgeFluid("biodiesel") {
+        tintColor = MyColor(200, 232, 198, 56)
+        properties {
+            FluidType.Properties.create()
+                .density(880)
+                .viscosity(1600)
+        }
+
+        withTranslucentLayer()
+        withChemicalBottle()
+    }
+
+    val GLYCERINE = basicForgeFluid("glycerine") {
+        tintColor = MyColor(165, 224, 232, 228)
+        properties {
+            FluidType.Properties.create()
+                .density(1260)
+                .viscosity(4500)
+        }
+
+        withTranslucentLayer()
+        withChemicalBottle()
+    }
+
+    val FATTY_ACIDS = basicForgeFluid("fatty_acids") {
+        tintColor = MyColor(215, 218, 194, 118)
+        properties {
+            FluidType.Properties.create()
+                .density(895)
+                .viscosity(2600)
+        }
+
+        withTranslucentLayer()
+        withChemicalBottle()
+    }
+
+    val NITRATING_ACID = basicForgeFluid("nitrating_acid") {
+        tintColor = MyColor(195, 226, 214, 104)
+        properties {
+            FluidType.Properties.create()
+                .density(1680)
+                .viscosity(1800)
+        }
+
+        withTranslucentLayer()
+        withChemicalBottle()
+    }
+
+    val NITROGLYCERINE = basicForgeFluid("nitroglycerine") {
+        tintColor = MyColor(200, 234, 222, 152)
+        properties {
+            FluidType.Properties.create()
+                .density(1600)
+                .viscosity(2500)
+        }
+
+        withTranslucentLayer()
+        withChemicalBottle()
+    }
+
     //#region Gas Release Vent
 
     val GAS_RELEASE_BLOCK = blockAndItem("gas_release", ::GasReleaseBlock)

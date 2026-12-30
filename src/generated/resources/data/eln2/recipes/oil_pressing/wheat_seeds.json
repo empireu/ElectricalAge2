@@ -1,0 +1,16 @@
+{
+  "type": "eln2:oil_pressing",
+  "duration": 4.0,
+  "input": {
+    "item": "minecraft:wheat_seeds"
+  },
+  "inputCount": 8,
+  "outputFluid": {
+    "amount": 80,
+    "fluid": "eln2:plant_oil"
+  },
+  "outputItem": {
+    "count": 1,
+    "item": "eln2:press_cake"
+  }
+}

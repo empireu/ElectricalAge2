@@ -1,0 +1,7 @@
+{
+    "forgeFluid": "eln2:plant_oil",
+    "specificHeatCapacity": 1900.0,
+    "density": 0.92,
+    "isGaseous": false,
+    "mixabilityTags": ["plant_oil_miscible"]
+}

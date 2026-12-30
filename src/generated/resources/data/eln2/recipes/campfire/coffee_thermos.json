@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "cookingtime": 400,
+  "experience": 0.35,
+  "ingredient": {
+    "item": "eln2:unbrewed_coffee_thermos"
+  },
+  "result": "eln2:coffee_thermos"
+}

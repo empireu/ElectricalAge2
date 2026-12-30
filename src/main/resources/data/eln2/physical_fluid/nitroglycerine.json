@@ -1,0 +1,7 @@
+{
+    "forgeFluid": "eln2:nitroglycerine",
+    "specificHeatCapacity": 1450.0,
+    "density": 1.60,
+    "isGaseous": false,
+    "mixabilityTags": ["nitroglycerine_miscible"]
+}

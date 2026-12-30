@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "tag": "forge:ingots/bronze"
+    },
+    "C": {
+      "tag": "forge:chests/wooden"
+    },
+    "P": {
+      "tag": "forge:plates/bronze"
+    }
+  },
+  "pattern": [
+    "PBP",
+    "BCB",
+    "PBP"
+  ],
+  "result": {
+    "item": "eln2:bronze_crate"
+  },
+  "show_notification": true
+}

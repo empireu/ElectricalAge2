@@ -101,7 +101,128 @@
         },
         {
           "type": "related",
-          "pages": ["fertilizer_and_sprinkler", "belts_and_elevators", "shaft_basics"]
+          "pages": ["fertilizer_and_sprinkler", "belts_and_elevators", "shaft_basics", "crops_and_thermos", "oil_press_and_biofuels"]
+        }
+      ]
+    },
+    {
+      "id": "crops_and_thermos",
+      "title": "Crops and Thermos",
+      "summary": "Five industrial and stimulant crops grow wild across the overworld and work with the sprinkler and harvester.",
+      "icon": "coffee_thermos",
+      "items": [
+        "coffee_beans",
+        "ephedra_seeds",
+        "ephedra_herb",
+        "flax_seeds",
+        "flax_fiber",
+        "flax_cloth",
+        "rapeseed",
+        "soybean",
+        "thermos",
+        "water_thermos",
+        "unbrewed_coffee_thermos",
+        "unbrewed_ephedra_thermos",
+        "coffee_thermos",
+        "ephedra_thermos"
+      ],
+      "keywords": ["coffee", "ephedra", "flax", "rapeseed", "soybean", "thermos", "stimulant", "cloth", "fiber", "crops"],
+      "blocks": [
+        {
+          "type": "subheading",
+          "text": "Finding wild plants"
+        },
+        {
+          "type": "table",
+          "title": "Wild crops",
+          "rows": [
+            ["Coffee", "Jungles and savannas", "Brewed into coffee"],
+            ["Ephedra", "Deserts, badlands, and savannas", "Brewed into ephedra tea"],
+            ["Flax", "Plains, meadows, and forests", "Seeds for oil, fiber for string, paper, cloth, and smokeless powder"],
+            ["Rapeseed", "Plains, meadows, and hills", "Highest plant oil yield"],
+            ["Soybean", "Rivers, forests, and plains", "Medium oil yield and press cake"]
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Brewing with a thermos"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Craft a **Thermos** from iron plates, glass, and wool or flax cloth.",
+            "Right-click water or a filled cauldron to fill it.",
+            "Combine the water thermos with coffee beans or ephedra herb.",
+            "Heat it in a furnace, smoker, or campfire. Each brewed thermos holds 4 sips and returns the empty thermos when finished."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Coffee lasts 20 minutes and gives faster movement, faster mining, and lower hunger use. Ephedra lasts 10 minutes with stronger speed, mining, and melee damage, at higher hunger use. Neither increases your field of view or makes swirl particles, and you cannot drink another sip while a stimulant is active."
+        },
+        {
+          "type": "related",
+          "pages": ["fertilizer_and_sprinkler", "harvester", "oil_press_and_biofuels"]
+        }
+      ]
+    },
+    {
+      "id": "oil_press_and_biofuels",
+      "title": "Oil Press, Biodiesel, and Dynamite",
+      "summary": "Press oilseeds into plant oil and press cake, then refine them into biodiesel, glycerine, and dynamite.",
+      "icon": "primitive_kinetic_oil_press",
+      "items": [
+        "oil_press",
+        "primitive_kinetic_oil_press",
+        "brushed_dc_motor_oil_press",
+        "steel_kinetic_oil_press",
+        "industrial_dc_motor_oil_press",
+        "press_cake",
+        "quicklime",
+        "plant_oil_bucket",
+        "biodiesel_bucket",
+        "glycerine_bucket",
+        "fatty_acids_bucket",
+        "nitrating_acid_bucket",
+        "nitroglycerine_bucket",
+        "dynamite"
+      ],
+      "keywords": ["oil", "press", "plant oil", "press cake", "quicklime", "biodiesel", "glycerine", "fatty acids", "nitroglycerine", "dynamite"],
+      "blocks": [
+        {
+          "type": "subheading",
+          "text": "Oil press and press cake"
+        },
+        {
+          "type": "paragraph",
+          "text": "Combine an **Oil Press Hull** with any kinetic or motor work box. Feed rapeseed, soybeans, flax seeds, or vanilla seeds into it to extract **plant oil** out the front spout and **press cake** as a solid byproduct."
+        },
+        {
+          "type": "paragraph",
+          "text": "Press cake works as single-block organic fertilizer and runs in a [sprinkler](fertilizer_and_sprinkler) for a third of the time of synthetic fertilizer. It also feeds livestock, composts into bone meal, burns as fuel, cokes into charcoal, or absorbs nitroglycerine in dynamite."
+        },
+        {
+          "type": "subheading",
+          "text": "Biodiesel, glycerine, and dynamite"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Calcine calcite or dripstone in a [Rotary Kiln](rotary_kiln) to make **quicklime**.",
+            "React **plant oil** and **methanol** over quicklime in a [Stirred Reactor](stirred_reactor) to separate **biodiesel** and **glycerine**. Biodiesel runs the [Diesel Engine](diesel_engine), diesel vehicles, gas turbines, and fuel burners.",
+            "Alternatively, split plant oil with hot steam in a Stirred Reactor to make **glycerine** and burnable **fatty acids**.",
+            "Mix nitric acid and concentrated sulfuric acid into **nitrating acid**. React it cold with **glycerine** to make **nitroglycerine**. Craft a bottle of nitroglycerine with paper, press cake, and string or flax fiber to make throwable **dynamite**."
+          ]
+        },
+        {
+          "type": "chain",
+          "item": "dynamite",
+          "from": ["quicklime", "rapeseed", "flax_fiber"],
+          "from_fluids": ["methanol", "nitric_acid", "concentrated_sulfuric_acid"]
+        },
+        {
+          "type": "related",
+          "pages": ["crops_and_thermos", "stirred_reactor", "rotary_kiln", "diesel_engine"]
         }
       ]
     }

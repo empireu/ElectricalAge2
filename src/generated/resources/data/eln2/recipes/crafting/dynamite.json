@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": {
+      "tag": "eln2:dynamite_absorbent"
+    },
+    "B": {
+      "item": "eln2:nitroglycerine_bottle"
+    },
+    "F": {
+      "tag": "eln2:dynamite_fuse"
+    },
+    "P": {
+      "item": "minecraft:paper"
+    }
+  },
+  "pattern": [
+    " F ",
+    "PBP",
+    "PAP"
+  ],
+  "result": {
+    "count": 4,
+    "item": "eln2:dynamite"
+  },
+  "show_notification": true
+}

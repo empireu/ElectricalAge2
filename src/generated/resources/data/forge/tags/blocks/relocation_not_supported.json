@@ -77,6 +77,7 @@
     "eln2:transporter_delegate_15",
     "eln2:transporter_delegate_16",
     "eln2:rf_exporter",
+    "eln2:primitive_rf_exporter",
     "eln2:coke_oven_delegate_0_io",
     "eln2:coke_oven_delegate_1_io",
     "eln2:coke_oven_delegate_2_io",
@@ -100,6 +101,10 @@
     "eln2:brushed_dc_motor_gas_compressor",
     "eln2:steel_kinetic_gas_compressor",
     "eln2:industrial_dc_motor_gas_compressor",
+    "eln2:primitive_kinetic_oil_press",
+    "eln2:brushed_dc_motor_oil_press",
+    "eln2:steel_kinetic_oil_press",
+    "eln2:industrial_dc_motor_oil_press",
     "eln2:primitive_kinetic_filling_station",
     "eln2:brushed_dc_motor_filling_station",
     "eln2:steel_kinetic_filling_station",
@@ -262,6 +267,8 @@
     "eln2:flow_controller",
     "eln2:jumper_pedestal",
     "eln2:vehicle_interface",
+    "eln2:bronze_crate",
+    "eln2:steel_cabinet",
     "eln2:village_workshop_staging"
   ]
 }

@@ -1,0 +1,15 @@
+{
+    "values": [
+        "minecraft:desert",
+        "#minecraft:is_badlands",
+        "#minecraft:is_savanna",
+        {
+            "id": "#forge:is_desert",
+            "required": false
+        },
+        {
+            "id": "#forge:is_dry/overworld",
+            "required": false
+        }
+    ]
+}

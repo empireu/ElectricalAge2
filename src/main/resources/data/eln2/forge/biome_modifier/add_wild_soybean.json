@@ -1,0 +1,6 @@
+{
+    "type": "forge:add_features",
+    "biomes": "#eln2:wild_soybean",
+    "features": "eln2:wild_soybean",
+    "step": "vegetal_decoration"
+}

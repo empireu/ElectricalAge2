@@ -235,4 +235,105 @@ object RfExporterGameTests {
         checkClose(1234.5, !cell.storedEnergy, 1e-6, "Energy after loading")
         helper.succeed()
     }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun primitiveRfExporterIsRatedForTwoKilowatts(helper: GameTestHelper) {
+        val options = Eln2PowerDevices.PRIMITIVE_RF_EXPORTER_OPTIONS
+
+        checkThat(options.ratedOutput == 30 && options.capacity == 1200) {
+            "The primitive exporter gives ${options.ratedOutput} FE per tick and stores ${options.capacity} FE"
+        }
+
+        helper.succeed()
+    }
+
+    private fun GameTestHelper.placePrimitiveExporter(voltage: Double): RfExporterBlockEntity {
+        val exporter = placeCellBlock(
+            POSITION, Eln2PowerDevices.PRIMITIVE_RF_EXPORTER_BLOCK.block.get()
+        ) as RfExporterBlockEntity
+
+        val source = placePart(6, 8, VOLTAGE_SOURCE_ITEM, FacingDirection.EAST)
+        placePart(7, 8, ELECTRICAL_WIRE_ITEM)
+        placePart(9, 8, ELECTRICAL_WIRE_ITEM)
+        placePart(10, 8, GROUND_ITEM)
+        source.setSourcePotential(voltage)
+
+        return exporter
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 300)
+    @JvmStatic
+    fun primitiveRfExporterWorksAt48V(helper: GameTestHelper) {
+        val options = Eln2PowerDevices.PRIMITIVE_RF_EXPORTER_OPTIONS
+        val exporter = helper.placePrimitiveExporter(48.0)
+        val storage = helper.placeReceiver()
+        var energyBefore = 0
+
+        helper.startSequence()
+            .thenExecuteAfter(SETTLING_TICKS) {
+                energyBefore = storage.energyStored
+            }
+            .thenExecuteAfter(MEASURED_TICKS) {
+                val exported = storage.energyStored - energyBefore
+                val expected = options.ratedOutput * MEASURED_TICKS
+
+                checkClose(expected.toDouble(), exported.toDouble(), 0.03 * expected, "FE at 48 V")
+                checkThat(exporter.status == RfExporterStatus.Exporting) {
+                    "The status at 48 V is ${exporter.status}"
+                }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 300)
+    @JvmStatic
+    fun primitiveRfExporterWorksAt240VAndIgnoresSignals(helper: GameTestHelper) {
+        val options = Eln2PowerDevices.PRIMITIVE_RF_EXPORTER_OPTIONS
+        val exporter = helper.placePrimitiveExporter(240.0)
+        val reference = helper.placePart(8, 9, Eln2Signal.SIGNAL_REFERENCE_PART)
+        val storage = helper.placeReceiver()
+        var energyBefore = 0
+
+        checkThat(!exporter.cell.connections.contains(reference.cell())) {
+            "The primitive exporter must not connect to signals"
+        }
+
+        helper.startSequence()
+            .thenExecuteAfter(SETTLING_TICKS) {
+                energyBefore = storage.energyStored
+            }
+            .thenExecuteAfter(MEASURED_TICKS) {
+                val exported = storage.energyStored - energyBefore
+                val expected = options.ratedOutput * MEASURED_TICKS
+
+                checkClose(expected.toDouble(), exported.toDouble(), 0.03 * expected, "FE at 240 V with signal nearby")
+                checkClose(
+                    !options.charge.load.ratedPower,
+                    !exporter.cell.inputPower,
+                    0.02 * !options.charge.load.ratedPower,
+                    "Input power at 240 V"
+                )
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    @JvmStatic
+    fun primitiveRfExporterStillExportsAt24V(helper: GameTestHelper) {
+        val exporter = helper.placePrimitiveExporter(24.0)
+        val storage = helper.placeReceiver()
+
+        helper.startSequence()
+            .thenExecuteAfter(SETTLING_TICKS) {
+                checkThat(storage.energyStored > 0) {
+                    "The primitive exporter did not export FE at 24 V"
+                }
+
+                checkThat(exporter.status == RfExporterStatus.Exporting) {
+                    "The status at 24 V is ${exporter.status}"
+                }
+            }
+            .thenSucceed()
+    }
 }

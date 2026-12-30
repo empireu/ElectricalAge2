@@ -1,0 +1,7 @@
+{
+    "fluid": "eln2:biodiesel",
+    "heatingValue": 31500000.0,
+    "freeBurningTemperature": 1280.0,
+    "compressionIgnition": true,
+    "turbineFuel": true
+}

@@ -1,0 +1,11 @@
+{
+    "values": [
+        "#minecraft:is_jungle",
+        "#minecraft:is_savanna",
+        "minecraft:sparse_jungle",
+        {
+            "id": "#forge:is_jungle",
+            "required": false
+        }
+    ]
+}

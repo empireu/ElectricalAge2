@@ -1,0 +1,7 @@
+{
+    "forgeFluid": "eln2:fatty_acids",
+    "specificHeatCapacity": 2000.0,
+    "density": 0.895,
+    "isGaseous": false,
+    "mixabilityTags": ["fatty_acids_miscible"]
+}

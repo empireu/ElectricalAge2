@@ -247,6 +247,8 @@ object ContentManager {
         Eln2Petroleum.initialize()
         Eln2Vehicles.initialize()
         Eln2HeatingElements.initialize()
+        Eln2Storage.initialize()
+        Eln2Agriculture.initialize()
         Eln2Villages.initialize()
 
         LOG.info("Content init completed.")

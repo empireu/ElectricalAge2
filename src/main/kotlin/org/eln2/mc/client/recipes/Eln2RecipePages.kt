@@ -48,6 +48,16 @@ object Eln2RecipePages {
                 )
             ) { it.getAllRecipesFor(Eln2Processing.ROLLING_RECIPE) },
             Entry(
+                OilPressingPage(
+                    listOf(
+                        Eln2Processing.OIL_PRESS_PRIMITIVE_KINETIC.blockAndItem.item.get(),
+                        Eln2Processing.OIL_PRESS_BRUSHED_DC_MOTOR.blockAndItem.item.get(),
+                        Eln2Processing.OIL_PRESS_STEEL_KINETIC.blockAndItem.item.get(),
+                        Eln2Processing.OIL_PRESS_INDUSTRIAL_DC_MOTOR.blockAndItem.item.get()
+                    )
+                )
+            ) { it.getAllRecipesFor(Eln2Processing.OIL_PRESSING_RECIPE) },
+            Entry(
                 CatalyzedPage(
                     "extruding",
                     listOf(

@@ -440,6 +440,9 @@ object HandbookValues {
         "large_steel_tank.buckets" to { buckets(Eln2ForgeFluids.LARGE_TANK_OPTIONS.capacity) },
         "grid_switch.max_voltage" to { short(Eln2PowerDevices.GRID_SWITCH_OPTIONS.breakdownPotential) },
 
+        "primitive_rf_exporter.power" to { short(Eln2PowerDevices.PRIMITIVE_RF_EXPORTER_OPTIONS.charge.load.ratedPower) },
+        "primitive_rf_exporter.output" to { "${Eln2PowerDevices.PRIMITIVE_RF_EXPORTER_OPTIONS.ratedOutput} FE" },
+        "primitive_rf_exporter.efficiency" to { percent(Eln2PowerDevices.PRIMITIVE_RF_EXPORTER_OPTIONS.efficiency) },
         "rf_exporter.power" to { short(Eln2PowerDevices.RF_EXPORTER_OPTIONS.charge.load.ratedPower) },
         "rf_exporter.output" to { "${Eln2PowerDevices.RF_EXPORTER_OPTIONS.ratedOutput} FE" },
         "rf_exporter.efficiency" to { percent(Eln2PowerDevices.RF_EXPORTER_OPTIONS.efficiency) },

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "eln2:brushed_dc_motor"
+    },
+    "C": {
+      "item": "eln2:copper_coil"
+    },
+    "M": {
+      "item": "eln2:machine_frame"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "pattern": [
+    "CRC",
+    "RBR",
+    "PMP"
+  ],
+  "result": {
+    "item": "eln2:primitive_rf_exporter"
+  },
+  "show_notification": true
+}

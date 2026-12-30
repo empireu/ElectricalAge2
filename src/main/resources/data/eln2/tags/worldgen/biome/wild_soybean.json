@@ -1,0 +1,12 @@
+{
+    "values": [
+        "#minecraft:is_river",
+        "#minecraft:is_forest",
+        "minecraft:plains",
+        "minecraft:swamp",
+        {
+            "id": "#forge:is_wet/overworld",
+            "required": false
+        }
+    ]
+}

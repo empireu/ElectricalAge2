@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": {
+      "item": "eln2:flax_fiber"
+    }
+  },
+  "pattern": [
+    "FF",
+    "F "
+  ],
+  "result": {
+    "count": 3,
+    "item": "minecraft:paper"
+  },
+  "show_notification": true
+}

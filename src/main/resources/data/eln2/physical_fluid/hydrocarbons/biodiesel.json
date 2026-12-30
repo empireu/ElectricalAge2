@@ -1,0 +1,7 @@
+{
+    "forgeFluid": "eln2:biodiesel",
+    "specificHeatCapacity": 1850.0,
+    "density": 0.88,
+    "isGaseous": false,
+    "mixabilityTags": ["biodiesel_miscible"]
+}

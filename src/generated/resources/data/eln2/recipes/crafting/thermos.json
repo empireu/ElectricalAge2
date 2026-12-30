@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "tag": "forge:glass"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    },
+    "W": {
+      "tag": "eln2:thermos_insulation"
+    }
+  },
+  "pattern": [
+    " P ",
+    "WGW",
+    " P "
+  ],
+  "result": {
+    "item": "eln2:thermos"
+  },
+  "show_notification": true
+}

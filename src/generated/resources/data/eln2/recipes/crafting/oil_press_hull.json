@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "tag": "forge:plates/bronze"
+    },
+    "F": {
+      "item": "eln2:fluid_pipe"
+    },
+    "G": {
+      "item": "eln2:iron_gear"
+    },
+    "M": {
+      "item": "eln2:machine_frame"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    }
+  },
+  "pattern": [
+    "PBP",
+    "GMG",
+    " F "
+  ],
+  "result": {
+    "item": "eln2:oil_press"
+  },
+  "show_notification": true
+}

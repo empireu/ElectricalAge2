@@ -1,0 +1,7 @@
+{
+    "fluid": "eln2:fatty_acids",
+    "heatingValue": 30000000.0,
+    "freeBurningTemperature": 1180.0,
+    "compressionIgnition": false,
+    "turbineFuel": false
+}

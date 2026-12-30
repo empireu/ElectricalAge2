@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "eln2:water_thermos"
+    },
+    {
+      "item": "eln2:coffee_beans"
+    },
+    {
+      "item": "eln2:coffee_beans"
+    }
+  ],
+  "result": {
+    "item": "eln2:unbrewed_coffee_thermos"
+  }
+}

@@ -1,0 +1,12 @@
+{
+    "values": [
+        "minecraft:plains",
+        "minecraft:sunflower_plains",
+        "minecraft:meadow",
+        "#minecraft:is_forest",
+        {
+            "id": "#forge:is_plains",
+            "required": false
+        }
+    ]
+}

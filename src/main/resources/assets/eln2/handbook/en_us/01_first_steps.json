@@ -161,7 +161,37 @@
         },
         {
           "type": "related",
-          "pages": ["wires_and_grids", "signal_basics", "vehicle_operation"]
+          "pages": ["wires_and_grids", "signal_basics", "vehicle_operation", "storage_crates"]
+        }
+      ]
+    },
+    {
+      "id": "storage_crates",
+      "title": "Bronze Crate and Steel Cabinet",
+      "summary": "Movable, searchable metal storage blocks that keep their contents when broken.",
+      "icon": "bronze_crate",
+      "items": ["bronze_crate", "steel_cabinet"],
+      "keywords": ["crate", "cabinet", "storage", "chest", "bronze", "steel", "search", "movable", "blast"],
+      "blocks": [
+        {
+          "type": "table",
+          "title": "Capacity",
+          "rows": [
+            ["Bronze Crate", "36 slots", "Bronze plates and ingots"],
+            ["Steel Cabinet", "54 slots", "Blast-resistant, steel plates and ingots"]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Both blocks open even with a solid block directly above them and work with hoppers and storage buses. When broken, they drop as a single item that holds their contents and shows a preview in its tooltip. Crates and shulker boxes cannot be nested inside."
+        },
+        {
+          "type": "paragraph",
+          "text": "Use the search bar at the top right (or press `Ctrl+F`) to filter slots by item name, `@mod`, or `#tag`. Non-matching slots dim in place without moving items around."
+        },
+        {
+          "type": "related",
+          "pages": ["hand_tools"]
         }
       ]
     }

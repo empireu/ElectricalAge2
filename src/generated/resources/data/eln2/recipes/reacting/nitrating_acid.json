@@ -1,0 +1,23 @@
+{
+  "type": "eln2:reacting",
+  "duration": 4.0,
+  "inputFluids": [
+    {
+      "amount": 20,
+      "fluid": "eln2:nitric_acid"
+    },
+    {
+      "amount": 20,
+      "fluid": "eln2:concentrated_sulfuric_acid"
+    }
+  ],
+  "maxTemperature": 305.0,
+  "minTemperature": 275.0,
+  "outputFluids": [
+    {
+      "amount": 40,
+      "fluid": "eln2:nitrating_acid"
+    }
+  ],
+  "releasedHeat": 2000.0
+}

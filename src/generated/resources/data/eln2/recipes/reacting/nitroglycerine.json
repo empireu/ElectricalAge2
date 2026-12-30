@@ -1,0 +1,27 @@
+{
+  "type": "eln2:reacting",
+  "duration": 6.0,
+  "inputFluids": [
+    {
+      "amount": 15,
+      "fluid": "eln2:glycerine"
+    },
+    {
+      "amount": 40,
+      "fluid": "eln2:nitrating_acid"
+    }
+  ],
+  "maxTemperature": 300.0,
+  "minTemperature": 275.0,
+  "outputFluids": [
+    {
+      "amount": 25,
+      "fluid": "eln2:nitroglycerine"
+    },
+    {
+      "amount": 25,
+      "fluid": "eln2:dilute_sulfuric_acid"
+    }
+  ],
+  "releasedHeat": 5000.0
+}

@@ -1,0 +1,6 @@
+{
+    "type": "forge:add_features",
+    "biomes": "#eln2:wild_ephedra",
+    "features": "eln2:wild_ephedra",
+    "step": "vegetal_decoration"
+}

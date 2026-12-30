@@ -160,6 +160,10 @@ object ModEvents {
                     LootTableProvider.SubProviderEntry(
                         ::Eln2BlockOreDropLootDatagen,
                         LootContextParamSets.BLOCK
+                    ),
+                    LootTableProvider.SubProviderEntry(
+                        ::Eln2CropLootDatagen,
+                        LootContextParamSets.BLOCK
                     )
                 )
             )

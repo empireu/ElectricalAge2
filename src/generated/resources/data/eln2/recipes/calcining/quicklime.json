@@ -1,0 +1,22 @@
+{
+  "type": "eln2:calcining",
+  "duration": 20.0,
+  "inputCount": 4,
+  "inputFluids": [],
+  "inputItem": [
+    {
+      "item": "minecraft:calcite"
+    },
+    {
+      "item": "minecraft:dripstone_block"
+    }
+  ],
+  "maxTemperature": 1300.0,
+  "minTemperature": 1100.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 4,
+    "item": "eln2:quicklime"
+  },
+  "releasedHeat": 0.0
+}

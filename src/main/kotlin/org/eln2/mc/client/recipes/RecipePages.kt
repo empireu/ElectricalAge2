@@ -68,6 +68,17 @@ class SingleItemPage(name: String, machines: List<ItemLike>) :
     }
 }
 
+class OilPressingPage(machines: List<ItemLike>) :
+    RecipePage<OilPressingRecipe>("oil_pressing", OilPressingRecipe::class.java, machines, rows = 2)
+{
+    override fun describe(recipe: OilPressingRecipe, page: PageContent) {
+        page.input(recipe.input.items.map { it.copyWithCount(recipe.inputCount) })
+        page.output(recipe.outputFluid)
+        page.output(recipe.outputItem)
+        page.time(recipe.duration, "time_full_speed")
+    }
+}
+
 class CatalyzedPage(name: String, machines: List<ItemLike>) : RecipePage<CatalyzedSimpleProcessingRecipe>(
     name, CatalyzedSimpleProcessingRecipe::class.java, machines, hasCatalysts = true
 ) {

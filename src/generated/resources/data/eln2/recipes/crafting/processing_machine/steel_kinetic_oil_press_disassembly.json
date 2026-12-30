@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "eln2:steel_kinetic_oil_press"
+    }
+  ],
+  "result": {
+    "item": "eln2:oil_press"
+  }
+}

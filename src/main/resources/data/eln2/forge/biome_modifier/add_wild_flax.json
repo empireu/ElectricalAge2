@@ -1,0 +1,6 @@
+{
+    "type": "forge:add_features",
+    "biomes": "#eln2:wild_flax",
+    "features": "eln2:wild_flax",
+    "step": "vegetal_decoration"
+}

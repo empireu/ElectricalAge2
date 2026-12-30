@@ -149,10 +149,17 @@ class RfExporterCell(
 
 //#region Block
 
-class RfExporterBlock : UprightHorizontalDirectionCellBlock<RfExporterCell>() {
-    override fun getCellProvider() = Eln2PowerDevices.RF_EXPORTER_CELL.get()
+open class RfExporterBlock(
+    private val cellProviderSupplier: () -> CellProvider<RfExporterCell> = { Eln2PowerDevices.RF_EXPORTER_CELL.get() },
+    private val blockEntityFactory: (BlockPos, BlockState) -> RfExporterBlockEntity = { pos, state ->
+        RfExporterBlockEntity(pos, state)
+    },
+    val options: RfExporterOptions = Eln2PowerDevices.RF_EXPORTER_OPTIONS,
+    private val purposeTranslationKey: String = "tooltip.$MODID.rf_exporter.purpose"
+) : UprightHorizontalDirectionCellBlock<RfExporterCell>() {
+    override fun getCellProvider() = cellProviderSupplier()
 
-    override fun newBlockEntity(pPos: BlockPos, pState: BlockState) = RfExporterBlockEntity(pPos, pState)
+    override fun newBlockEntity(pPos: BlockPos, pState: BlockState) = blockEntityFactory(pPos, pState)
 
     @Deprecated("Deprecated in Java")
     override fun skipRendering(pState: BlockState, pAdjacentState: BlockState, pDirection: Direction) = true
@@ -165,12 +172,12 @@ class RfExporterBlock : UprightHorizontalDirectionCellBlock<RfExporterCell>() {
     ) {
         super.appendHoverText(pStack, pLevel, pTooltip, pFlag)
 
-        pTooltip.add(Component.translatable("tooltip.$MODID.rf_exporter.purpose").withStyle(ChatFormatting.GRAY))
+        pTooltip.add(Component.translatable(purposeTranslationKey).withStyle(ChatFormatting.GRAY))
 
         pTooltip.add(
             Component.translatable(
                 "tooltip.$MODID.rf_exporter.output",
-                Eln2PowerDevices.RF_EXPORTER_OPTIONS.ratedOutput
+                options.ratedOutput
             ).withStyle(ChatFormatting.GRAY)
         )
     }
@@ -190,12 +197,16 @@ class RfExporterBlock : UprightHorizontalDirectionCellBlock<RfExporterCell>() {
     }
 }
 
-class RfExporterBlockEntity(pos: BlockPos, state: BlockState) :
-    CellBlockEntity<RfExporterCell>(pos, state, Eln2PowerDevices.RF_EXPORTER_BLOCK_ENTITY.get()),
+open class RfExporterBlockEntity(
+    pos: BlockPos,
+    state: BlockState,
+    blockEntityType: BlockEntityType<out RfExporterBlockEntity> = Eln2PowerDevices.RF_EXPORTER_BLOCK_ENTITY.get()
+) :
+    CellBlockEntity<RfExporterCell>(pos, state, blockEntityType),
     BulkPacketHandlerBlockEntity,
     ComponentDisplay
 {
-    private val options get() = Eln2PowerDevices.RF_EXPORTER_OPTIONS
+    val options get() = (blockState.block as RfExporterBlock).options
 
     val facing: Direction
         get() = blockState.getValue(HorizontalDirectionalBlock.FACING)
@@ -352,13 +363,27 @@ class RfExporterBlockEntity(pos: BlockPos, state: BlockState) :
 
         shownActivity = shownActivity.approach(receivedActivity, SHOWN_SMOOTHING)
         lastPhase = phase
-        phase += IDLE_SPEED * shownActivity.charge + WORKING_SPEED * shownActivity.output
+        phase += phaseStep()
 
         if (phase > PHASE_PERIOD) {
             phase -= PHASE_PERIOD
             lastPhase -= PHASE_PERIOD
         }
 
+        emitWorkingEffects()
+    }
+
+    @ClientOnly
+    protected open fun phaseStep() = IDLE_SPEED * shownActivity.charge + WORKING_SPEED * shownActivity.output
+
+    @ClientOnly
+    protected open fun soundPitch(output: Double) = 0.7 + 0.5 * output
+
+    @ClientOnly
+    protected open fun soundVolume(output: Double) = 0.05 + 0.2 * output
+
+    @ClientOnly
+    protected open fun emitWorkingEffects() {
         emitArc()
         emitDust()
     }
@@ -413,7 +438,10 @@ class RfExporterBlockEntity(pos: BlockPos, state: BlockState) :
                     SoundInfo.QUIET
                 }
                 else {
-                    SoundInfo(pitch = 0.7 + 0.5 * shownActivity.output, volume = 0.05 + 0.2 * shownActivity.output)
+                    SoundInfo(
+                        pitch = soundPitch(shownActivity.output),
+                        volume = soundVolume(shownActivity.output)
+                    )
                 }
             }
 
@@ -456,6 +484,46 @@ class RfExporterBlockEntity(pos: BlockPos, state: BlockState) :
         private const val DUST_RADIUS = 0.24
         private const val DUST_SCALE = 0.4f
         private const val SILENT_OUTPUT = 0.02
+    }
+}
+
+class PrimitiveRfExporterBlockEntity(pos: BlockPos, state: BlockState) :
+    RfExporterBlockEntity(pos, state, Eln2PowerDevices.PRIMITIVE_RF_EXPORTER_BLOCK_ENTITY.get())
+{
+    @ClientOnly
+    override fun phaseStep() = ROTOR_IDLE_SPEED * shownActivity.charge + ROTOR_WORKING_SPEED * shownActivity.output
+
+    @ClientOnly
+    override fun soundPitch(output: Double) = 0.55 + 0.35 * output
+
+    @ClientOnly
+    override fun soundVolume(output: Double) = 0.04 + 0.14 * output
+
+    @ClientOnly
+    override fun emitWorkingEffects() {
+        val random = level!!.random
+
+        if (random.nextDouble() > SPARK_RATE * shownActivity.output) {
+            return
+        }
+
+        level!!.addParticle(
+            DustParticleOptions(DustParticleOptions.REDSTONE_PARTICLE_COLOR, SPARK_SCALE),
+            blockPos.x + 0.5 + (random.nextDouble() - 0.5) * 0.28,
+            blockPos.y + ROTOR_CENTER_Y + (random.nextDouble() - 0.5) * 0.12,
+            blockPos.z + 0.5 + (random.nextDouble() - 0.5) * 0.28,
+            0.0, 0.0, 0.0
+        )
+    }
+
+    companion object {
+        const val ROTOR_CENTER_Y = 0.5
+        const val ROTOR_CENTER_Z = 0.5
+
+        private const val ROTOR_IDLE_SPEED = 0.08
+        private const val ROTOR_WORKING_SPEED = 0.65
+        private const val SPARK_RATE = 0.14
+        private const val SPARK_SCALE = 0.35f
     }
 }
 
@@ -573,6 +641,69 @@ class RfExporterBlockEntityVisual(
         private const val STRETCH = 1.35f
         private const val CORNER_PITCH = (PI / 4.0).toFloat()
         private val CORNER_ROLL = atan(1.0 / sqrt(2.0)).toFloat()
+    }
+}
+
+class PrimitiveRfExporterBlockEntityVisual(
+    ctx: VisualizationContext,
+    blockEntity: PrimitiveRfExporterBlockEntity,
+    partialTick: Float
+) : AnimatedMachineVisual<PrimitiveRfExporterBlockEntity>(ctx, blockEntity, partialTick) {
+    private val rotor = createInstance(FlwModels.PRIMITIVE_RF_EXPORTER_ROTOR)
+    private val glow = createGlow(FlwModels.PRIMITIVE_RF_EXPORTER_GLOW)
+    private val gauge = createGlow(FlwModels.PRIMITIVE_RF_EXPORTER_GAUGE)
+
+    override val facing: Direction
+        get() = blockEntity.facing
+
+    init {
+        createInstance(FlwModels.PRIMITIVE_RF_EXPORTER_BODY).toMachineFrame().setChanged()
+        glow.toMachineFrame()
+        pose()
+    }
+
+    private fun createGlow(model: PartialModel) = visualizationContext.instancerProvider()
+        .instancer(InstanceTypes.TRANSFORMED, PartialModelHelper.applyMaterial(model, FlwMaterials.GLOWING))
+        .createInstance()
+
+    private fun TransformedInstance.glow(brightness: Double) {
+        val level = (brightness.coerceIn(0.0, 1.0) * 255.0).toInt()
+
+        this.color(level, level, level, 0xFF).setChanged()
+    }
+
+    override fun spannedSections(): LongSet = LongOpenHashSet.of(SectionPos.asLong(pos))
+
+    override fun pose() {
+        val partialTick = Minecraft.getInstance().partialTick
+        val phase = blockEntity.lastPhase + (blockEntity.phase - blockEntity.lastPhase) * partialTick
+        val output = blockEntity.shownActivity.output
+        val excitation = max(blockEntity.shownActivity.charge, output)
+
+        rotor.toMachineFrame()
+            .translate(0.5, PrimitiveRfExporterBlockEntity.ROTOR_CENTER_Y, PrimitiveRfExporterBlockEntity.ROTOR_CENTER_Z)
+            .rotateX(phase.toFloat())
+            .translate(-0.5, -PrimitiveRfExporterBlockEntity.ROTOR_CENTER_Y, -PrimitiveRfExporterBlockEntity.ROTOR_CENTER_Z)
+            .setChanged()
+
+        glow.glow(0.15 + 0.3 * excitation + 0.55 * output)
+
+        gauge.toMachineFrame()
+            .translate(GAUGE_START, 0.0, 0.0)
+            .scale(output.coerceAtLeast(MIN_GAUGE).toFloat(), 1.0f, 1.0f)
+            .translate(-GAUGE_START, 0.0, 0.0)
+            .glow(1.0)
+    }
+
+    override fun _delete() {
+        super._delete()
+        glow.delete()
+        gauge.delete()
+    }
+
+    companion object {
+        private const val GAUGE_START = 7.3 / 16.0
+        private const val MIN_GAUGE = 0.001
     }
 }
 

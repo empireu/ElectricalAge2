@@ -1313,6 +1313,7 @@ object ShowcaseScenes {
         listOf(
             "crushing",
             "rolling",
+            "oil_pressing",
             "extruding",
             "turning",
             "coking",
@@ -3883,5 +3884,6 @@ object ShowcaseScenes {
         ADVANCEMENTS,
         DEPOSIT
     ) + GunScenes.ALL + GunSoundScenes.ALL + VehicleScenes.ALL + MachineScenes.ALL + HandbookScenes.ALL +
-        ToolScenes.ALL + VillageScenes.ALL + SulfurSpringScenes.ALL + PowerGridScenes.ALL + CableScenes.ALL
+        ToolScenes.ALL + VillageScenes.ALL + SulfurSpringScenes.ALL + PowerGridScenes.ALL + CableScenes.ALL +
+        PackAdditionsScenes.ALL
 }

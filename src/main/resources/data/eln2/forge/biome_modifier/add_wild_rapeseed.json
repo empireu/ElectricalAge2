@@ -1,0 +1,6 @@
+{
+    "type": "forge:add_features",
+    "biomes": "#eln2:wild_rapeseed",
+    "features": "eln2:wild_rapeseed",
+    "step": "vegetal_decoration"
+}

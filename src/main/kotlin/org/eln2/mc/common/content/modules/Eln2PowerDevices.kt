@@ -27,6 +27,8 @@ import org.ageseries.libage.sim.ConnectionParameters
 import org.ageseries.libage.sim.ThermalMassDefinition
 import org.ageseries.libage.sim.electrical.ElectricalSimulation
 import org.eln2.mc.FrictionNodeDescription
+import org.eln2.mc.MODID
+import org.eln2.mc.MonopoleMap
 import org.eln2.mc.NodeFrictionDescription
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.directionPoleMapPlanar
@@ -76,6 +78,8 @@ import org.eln2.mc.common.content.HighPowerConverterBlockEntity
 import org.eln2.mc.common.content.HighPowerConverterBlockEntityVisual
 import org.eln2.mc.common.content.PrimitivePowerConverterBlock
 import org.eln2.mc.common.content.PrimitivePowerConverterBlockEntity
+import org.eln2.mc.common.content.PrimitiveRfExporterBlockEntity
+import org.eln2.mc.common.content.PrimitiveRfExporterBlockEntityVisual
 import org.eln2.mc.common.content.RemoteControlledLoadOptions
 import org.eln2.mc.common.content.RfExporterBlock
 import org.eln2.mc.common.content.RfExporterBlockEntity
@@ -171,6 +175,11 @@ object Eln2PowerDevices : ContentModule() {
             RF_EXPORTER_BLOCK_ENTITY.get(),
             SimpleBlockEntityVisualizer(::RfExporterBlockEntityVisual) { true }
         )
+
+        VisualizerRegistry.setVisualizer(
+            PRIMITIVE_RF_EXPORTER_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer(::PrimitiveRfExporterBlockEntityVisual) { true }
+        )
     }
 
     override fun registerBlockEntityRenderers(event: EntityRenderersEvent.RegisterRenderers) {
@@ -221,6 +230,11 @@ object Eln2PowerDevices : ContentModule() {
 
         event.registerBlockEntityRenderer(
             RF_EXPORTER_BLOCK_ENTITY.get(),
+            DummyBlockEntityRendererProvider()
+        )
+
+        event.registerBlockEntityRenderer(
+            PRIMITIVE_RF_EXPORTER_BLOCK_ENTITY.get(),
             DummyBlockEntityRendererProvider()
         )
     }
@@ -767,6 +781,45 @@ object Eln2PowerDevices : ContentModule() {
     val RF_EXPORTER_BLOCK = blockAndItem("rf_exporter", ::RfExporterBlock).withSelfDrop()
 
     val RF_EXPORTER_BLOCK_ENTITY = blockEntityOnly("rf_exporter", RF_EXPORTER_BLOCK, ::RfExporterBlockEntity)
+
+    val PRIMITIVE_RF_EXPORTER_OPTIONS = RfExporterOptions(
+        charge = ChargeableLoadOptions(
+            load = RemoteControlledLoadOptions(
+                ratedPower = Quantity(2.0, KILO * WATT),
+                inputResistance = Quantity(0.05, OHM),
+                inputCapacitance = Quantity(0.002, FARAD),
+                minEquivalentResistance = Quantity(0.8, OHM),
+                breakdownPotential = Quantity(600.0, VOLT)
+            ),
+            capacity = Quantity(4.0, KILO * JOULE),
+            leakage = Quantity(0.0, WATT)
+        ),
+        efficiency = 0.75
+    )
+
+    val PRIMITIVE_RF_EXPORTER_CELL = cellMemoize("primitive_rf_exporter") {
+        val electricalMap = directionPoleMapPlanar(Base6Direction3d.Left, Base6Direction3d.Right)
+        val signalMap = MonopoleMap { _, _ -> false }
+
+        CellFactory {
+            RfExporterCell(it, electricalMap, signalMap, PRIMITIVE_RF_EXPORTER_OPTIONS)
+        }
+    }
+
+    val PRIMITIVE_RF_EXPORTER_BLOCK = blockAndItem("primitive_rf_exporter") {
+        RfExporterBlock(
+            cellProviderSupplier = { PRIMITIVE_RF_EXPORTER_CELL.get() },
+            blockEntityFactory = ::PrimitiveRfExporterBlockEntity,
+            options = PRIMITIVE_RF_EXPORTER_OPTIONS,
+            purposeTranslationKey = "tooltip.$MODID.primitive_rf_exporter.purpose"
+        )
+    }.withSelfDrop()
+
+    val PRIMITIVE_RF_EXPORTER_BLOCK_ENTITY = blockEntityOnly(
+        "primitive_rf_exporter",
+        PRIMITIVE_RF_EXPORTER_BLOCK,
+        ::PrimitiveRfExporterBlockEntity
+    )
 
     //#endregion
 

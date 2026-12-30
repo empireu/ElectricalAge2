@@ -1,5 +1,6 @@
 package org.eln2.mc
 
+import net.minecraft.advancements.critereon.StatePropertiesPredicate
 import net.minecraft.client.renderer.block.model.BlockModel.GuiLight
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.Registries
@@ -14,9 +15,17 @@ import net.minecraft.world.flag.FeatureFlags
 import net.minecraft.world.item.*
 import net.minecraft.world.item.crafting.Ingredient
 import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.CropBlock
 import net.minecraft.world.level.block.EntityBlock
 import net.minecraft.world.item.crafting.RecipeType
 import net.minecraft.world.level.material.Fluids
+import net.minecraft.world.level.storage.loot.LootPool
+import net.minecraft.world.level.storage.loot.LootTable
+import net.minecraft.world.level.storage.loot.entries.LootItem
+import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction
+import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition
+import net.minecraft.world.level.storage.loot.providers.number.ConstantValue
+import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator
 import net.minecraftforge.client.model.generators.BlockStateProvider
 import net.minecraftforge.client.model.generators.ItemModelBuilder
 import net.minecraftforge.client.model.generators.ItemModelProvider
@@ -42,6 +51,7 @@ import org.eln2.mc.common.content.modules.Eln2ForgeFluids.requireBottle
 import org.eln2.mc.common.content.modules.world.Eln2Ores
 import org.eln2.mc.common.content.processing.AlloyingRecipe
 import org.eln2.mc.common.content.processing.MoltenElectrolysisRecipe
+import org.eln2.mc.common.content.processing.OilPressingRecipe
 import org.eln2.mc.common.content.processing.ReactingRecipe
 import org.eln2.mc.common.content.processing.ReactionConditions
 import org.eln2.mc.common.content.processing.BurningRecipe
@@ -100,6 +110,136 @@ class Eln2BlockOreDropLootDatagen : BlockLootSubProvider(emptySet(), FeatureFlag
     }
 }
 
+class Eln2CropLootDatagen : BlockLootSubProvider(emptySet(), FeatureFlags.REGISTRY.allFlags()) {
+    override fun generate() {
+        registerCrop(
+            Eln2Agriculture.COFFEE_CROP.get(),
+            Eln2Agriculture.COFFEE_BEANS.get(),
+            2f, 4f,
+            null, 0f, 0f
+        )
+
+        registerCrop(
+            Eln2Agriculture.EPHEDRA_CROP.get(),
+            Eln2Agriculture.EPHEDRA_SEEDS.get(),
+            1f, 3f,
+            Eln2Agriculture.EPHEDRA_HERB.get(), 1f, 2f
+        )
+
+        registerCrop(
+            Eln2Agriculture.FLAX_CROP.get(),
+            Eln2Agriculture.FLAX_SEEDS.get(),
+            1f, 3f,
+            Eln2Agriculture.FLAX_FIBER.get(), 2f, 3f
+        )
+
+        registerCrop(
+            Eln2Agriculture.RAPESEED_CROP.get(),
+            Eln2Agriculture.RAPESEED.get(),
+            2f, 4f,
+            null, 0f, 0f
+        )
+
+        registerCrop(
+            Eln2Agriculture.SOYBEAN_CROP.get(),
+            Eln2Agriculture.SOYBEAN.get(),
+            2f, 4f,
+            null, 0f, 0f
+        )
+
+        registerWild(Eln2Agriculture.WILD_COFFEE.get(), Eln2Agriculture.COFFEE_BEANS.get(), 1f, 2f, null, 0f, 0f)
+        registerWild(
+            Eln2Agriculture.WILD_EPHEDRA.get(),
+            Eln2Agriculture.EPHEDRA_SEEDS.get(),
+            1f, 2f,
+            Eln2Agriculture.EPHEDRA_HERB.get(), 1f, 1f
+        )
+        registerWild(
+            Eln2Agriculture.WILD_FLAX.get(),
+            Eln2Agriculture.FLAX_SEEDS.get(),
+            1f, 2f,
+            Eln2Agriculture.FLAX_FIBER.get(), 1f, 2f
+        )
+        registerWild(Eln2Agriculture.WILD_RAPESEED.get(), Eln2Agriculture.RAPESEED.get(), 1f, 2f, null, 0f, 0f)
+        registerWild(Eln2Agriculture.WILD_SOYBEAN.get(), Eln2Agriculture.SOYBEAN.get(), 1f, 2f, null, 0f, 0f)
+    }
+
+    private fun registerCrop(
+        crop: CropBlock,
+        seed: Item,
+        minSeeds: Float,
+        maxSeeds: Float,
+        produce: Item?,
+        minProduce: Float,
+        maxProduce: Float
+    ) {
+        val matureCondition = LootItemBlockStatePropertyCondition.hasBlockStateProperties(crop)
+            .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(CropBlock.AGE, crop.maxAge))
+
+        val table = LootTable.lootTable()
+            .withPool(
+                LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1f))
+                    .add(
+                        LootItem.lootTableItem(seed)
+                            .apply(SetItemCountFunction.setCount(UniformGenerator.between(minSeeds, maxSeeds)))
+                            .`when`(matureCondition)
+                            .otherwise(LootItem.lootTableItem(seed))
+                    )
+            )
+
+        if (produce != null) {
+            table.withPool(
+                LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1f))
+                    .`when`(matureCondition)
+                    .add(
+                        LootItem.lootTableItem(produce)
+                            .apply(SetItemCountFunction.setCount(UniformGenerator.between(minProduce, maxProduce)))
+                    )
+            )
+        }
+
+        add(crop, applyExplosionDecay(crop, table))
+    }
+
+    private fun registerWild(
+        wildBlock: Block,
+        primary: Item,
+        minPrimary: Float,
+        maxPrimary: Float,
+        secondary: Item?,
+        minSecondary: Float,
+        maxSecondary: Float
+    ) {
+        val table = LootTable.lootTable()
+            .withPool(
+                LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1f))
+                    .add(
+                        LootItem.lootTableItem(primary)
+                            .apply(SetItemCountFunction.setCount(UniformGenerator.between(minPrimary, maxPrimary)))
+                    )
+            )
+
+        if (secondary != null) {
+            table.withPool(
+                LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1f))
+                    .add(
+                        LootItem.lootTableItem(secondary)
+                            .apply(SetItemCountFunction.setCount(UniformGenerator.between(minSecondary, maxSecondary)))
+                    )
+            )
+        }
+
+        add(wildBlock, applyExplosionDecay(wildBlock, table))
+    }
+
+    override fun getKnownBlocks(): List<Block> =
+        Eln2Agriculture.ALL_CROPS.map { it.get() } + Eln2Agriculture.ALL_WILD_PLANTS.map { it.get() }
+}
+
 /**
  * Registers tags for blocks, from [ContentManager.BLOCK_TAGS_FOR_DATAGEN].
  * */
@@ -143,6 +283,20 @@ class Eln2ItemTagsDatagen(output: PackOutput, lookupProvider: CompletableFuture<
                 tag(tagKey).add(ForgeRegistries.ITEMS.getResourceKey(item.get()).orElseThrow())
             }
         }
+
+        tag(Eln2Agriculture.THERMOS_INSULATION_TAG)
+            .addTag(ItemTags.WOOL)
+            .add(ForgeRegistries.ITEMS.getResourceKey(Eln2Agriculture.FLAX_CLOTH.get()).orElseThrow())
+
+        tag(Eln2Agriculture.DYNAMITE_ABSORBENT_TAG)
+            .add(ForgeRegistries.ITEMS.getResourceKey(Eln2Agriculture.PRESS_CAKE.get()).orElseThrow())
+            .add(ForgeRegistries.ITEMS.getResourceKey(Items.CLAY_BALL).orElseThrow())
+            .add(ForgeRegistries.ITEMS.getResourceKey(Items.SAND).orElseThrow())
+            .add(ForgeRegistries.ITEMS.getResourceKey(Items.RED_SAND).orElseThrow())
+
+        tag(Eln2Agriculture.DYNAMITE_FUSE_TAG)
+            .add(ForgeRegistries.ITEMS.getResourceKey(Items.STRING).orElseThrow())
+            .add(ForgeRegistries.ITEMS.getResourceKey(Eln2Agriculture.FLAX_FIBER.get()).orElseThrow())
     }
 }
 
@@ -626,6 +780,38 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .define('U', Eln2Ingredients.BLOWER.get())
             .unlockedBy("has_blower", has(Eln2Ingredients.BLOWER.get()))
             .save(pWriter, resource("crafting/suction_collector"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Storage.BRONZE_CRATE_ITEM.get())
+            .pattern("PBP")
+            .pattern("BCB")
+            .pattern("PBP")
+            .define('P', taggedIngredient(Eln2Ingredients.BRONZE_PLATE.get()))
+            .define('B', taggedIngredient(Eln2Ingredients.BRONZE_INGOT.get()))
+            .define('C', Tags.Items.CHESTS_WOODEN)
+            .unlockedBy("has_bronze_ingot", has(Eln2Ingredients.BRONZE_INGOT.get()))
+            .save(pWriter, resource("crafting/bronze_crate"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Storage.STEEL_CABINET_ITEM.get())
+            .pattern("PSP")
+            .pattern("SCS")
+            .pattern("PSP")
+            .define('P', taggedIngredient(Eln2Ingredients.STEEL_PLATE.get()))
+            .define('S', taggedIngredient(Eln2Ingredients.STEEL_INGOT.get()))
+            .define('C', Tags.Items.CHESTS_WOODEN)
+            .unlockedBy("has_steel_plate", has(Eln2Ingredients.STEEL_PLATE.get()))
+            .save(pWriter, resource("crafting/steel_cabinet"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2PowerDevices.PRIMITIVE_RF_EXPORTER_BLOCK.item.get())
+            .pattern("CRC")
+            .pattern("RBR")
+            .pattern("PMP")
+            .define('C', Eln2Ingredients.COPPER_COIL.get())
+            .define('R', Items.REDSTONE)
+            .define('B', Eln2Ingredients.BRUSHED_DC_MOTOR.get())
+            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .define('M', Eln2Ingredients.MACHINE_FRAME.get())
+            .unlockedBy("has_brushed_dc_motor", has(Eln2Ingredients.BRUSHED_DC_MOTOR.get()))
+            .save(pWriter, resource("crafting/primitive_rf_exporter"))
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2PowerDevices.RF_EXPORTER_BLOCK.item.get())
             .pattern("CTC")
@@ -1379,6 +1565,134 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .define('M', Eln2Ingredients.MACHINE_FRAME.get())
             .unlockedBy("has_fluid_pipe", has(Eln2ForgeFluids.FLUID_PIPE_BLOCK.item.get()))
             .save(pWriter, resource("crafting/gas_compressor_hull"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.OIL_PRESS_HULL.hullItem.get())
+            .pattern("PBP")
+            .pattern("GMG")
+            .pattern(" F ")
+            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .define('B', taggedIngredient(Eln2Ingredients.BRONZE_PLATE.get()))
+            .define('G', Eln2Ingredients.IRON_GEAR.get())
+            .define('M', Eln2Ingredients.MACHINE_FRAME.get())
+            .define('F', Eln2ForgeFluids.FLUID_PIPE_BLOCK.item.get())
+            .unlockedBy("has_fluid_pipe", has(Eln2ForgeFluids.FLUID_PIPE_BLOCK.item.get()))
+            .save(pWriter, resource("crafting/oil_press_hull"))
+
+        fun oilPressing(name: String, input: Item, inputCount: Int, oilAmount: Int, duration: Double = 4.0) {
+            OilPressingRecipe.Builder(Eln2Processing.OIL_PRESSING_RECIPE)
+                .withInput(Ingredient.of(input), inputCount)
+                .withOutputFluid(FluidStack(Eln2ForgeFluids.PLANT_OIL.get(), oilAmount))
+                .withOutputItem(ItemStack(Eln2Agriculture.PRESS_CAKE.get(), 1))
+                .withDuration(duration)
+                .unlockedBy("has_oil_press", has(Eln2Processing.OIL_PRESS_HULL.hullItem.get()))
+                .save(pWriter, resource("oil_pressing/$name"))
+        }
+
+        oilPressing("rapeseed", Eln2Agriculture.RAPESEED.get(), 2, 240)
+        oilPressing("soybean", Eln2Agriculture.SOYBEAN.get(), 2, 160)
+        oilPressing("flax_seeds", Eln2Agriculture.FLAX_SEEDS.get(), 2, 120)
+        oilPressing("pumpkin_seeds", Items.PUMPKIN_SEEDS, 4, 120)
+        oilPressing("melon_seeds", Items.MELON_SEEDS, 4, 120)
+        oilPressing("wheat_seeds", Items.WHEAT_SEEDS, 8, 80)
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Items.STRING, 2)
+            .pattern("FFF")
+            .define('F', Eln2Agriculture.FLAX_FIBER.get())
+            .unlockedBy("has_flax_fiber", has(Eln2Agriculture.FLAX_FIBER.get()))
+            .save(pWriter, resource("crafting/string_from_flax_fiber"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Items.PAPER, 3)
+            .pattern("FF")
+            .pattern("F ")
+            .define('F', Eln2Agriculture.FLAX_FIBER.get())
+            .unlockedBy("has_flax_fiber", has(Eln2Agriculture.FLAX_FIBER.get()))
+            .save(pWriter, resource("crafting/paper_from_flax_fiber"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Agriculture.FLAX_CLOTH.get())
+            .pattern("FF")
+            .pattern("FF")
+            .define('F', Eln2Agriculture.FLAX_FIBER.get())
+            .unlockedBy("has_flax_fiber", has(Eln2Agriculture.FLAX_FIBER.get()))
+            .save(pWriter, resource("crafting/flax_cloth"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, Items.WHITE_BED)
+            .pattern("CCC")
+            .pattern("PPP")
+            .define('C', Eln2Agriculture.FLAX_CLOTH.get())
+            .define('P', ItemTags.PLANKS)
+            .unlockedBy("has_flax_cloth", has(Eln2Agriculture.FLAX_CLOTH.get()))
+            .save(pWriter, resource("crafting/bed_from_flax_cloth"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Agriculture.THERMOS.get())
+            .pattern(" P ")
+            .pattern("WGW")
+            .pattern(" P ")
+            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .define('W', Eln2Agriculture.THERMOS_INSULATION_TAG)
+            .define('G', Tags.Items.GLASS)
+            .unlockedBy("has_iron_plate", has(Eln2Ingredients.IRON_PLATE.get()))
+            .save(pWriter, resource("crafting/thermos"))
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Eln2Agriculture.WATER_THERMOS.get())
+            .requires(Eln2Agriculture.THERMOS.get())
+            .requires(Items.WATER_BUCKET)
+            .unlockedBy("has_thermos", has(Eln2Agriculture.THERMOS.get()))
+            .save(pWriter, resource("crafting/water_thermos"))
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Eln2Agriculture.UNBREWED_COFFEE_THERMOS.get())
+            .requires(Eln2Agriculture.WATER_THERMOS.get())
+            .requires(Eln2Agriculture.COFFEE_BEANS.get(), 2)
+            .unlockedBy("has_coffee_beans", has(Eln2Agriculture.COFFEE_BEANS.get()))
+            .save(pWriter, resource("crafting/unbrewed_coffee_thermos"))
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Eln2Agriculture.UNBREWED_EPHEDRA_THERMOS.get())
+            .requires(Eln2Agriculture.WATER_THERMOS.get())
+            .requires(Eln2Agriculture.EPHEDRA_HERB.get(), 2)
+            .unlockedBy("has_ephedra_herb", has(Eln2Agriculture.EPHEDRA_HERB.get()))
+            .save(pWriter, resource("crafting/unbrewed_ephedra_thermos"))
+
+        fun brewThermos(name: String, input: Item, output: Item) {
+            SimpleCookingRecipeBuilder.smelting(
+                Ingredient.of(input), RecipeCategory.FOOD, output, 0.35f, 200
+            )
+                .unlockedBy("has_$name", has(input))
+                .save(pWriter, resource("smelting/$name"))
+
+            SimpleCookingRecipeBuilder.smoking(
+                Ingredient.of(input), RecipeCategory.FOOD, output, 0.35f, 100
+            )
+                .unlockedBy("has_$name", has(input))
+                .save(pWriter, resource("smoking/$name"))
+
+            SimpleCookingRecipeBuilder.campfireCooking(
+                Ingredient.of(input), RecipeCategory.FOOD, output, 0.35f, 400
+            )
+                .unlockedBy("has_$name", has(input))
+                .save(pWriter, resource("campfire/$name"))
+        }
+
+        brewThermos(
+            "coffee_thermos",
+            Eln2Agriculture.UNBREWED_COFFEE_THERMOS.get(),
+            Eln2Agriculture.COFFEE_THERMOS.get()
+        )
+
+        brewThermos(
+            "ephedra_thermos",
+            Eln2Agriculture.UNBREWED_EPHEDRA_THERMOS.get(),
+            Eln2Agriculture.EPHEDRA_THERMOS.get()
+        )
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, Eln2Agriculture.DYNAMITE.get(), 4)
+            .pattern(" F ")
+            .pattern("PBP")
+            .pattern("PAP")
+            .define('F', Eln2Agriculture.DYNAMITE_FUSE_TAG)
+            .define('P', Items.PAPER)
+            .define('B', Eln2ForgeFluids.NITROGLYCERINE.requireBottle().bottleItem.get())
+            .define('A', Eln2Agriculture.DYNAMITE_ABSORBENT_TAG)
+            .unlockedBy("has_nitroglycerine", has(Eln2ForgeFluids.NITROGLYCERINE.requireBottle().bottleItem.get()))
+            .save(pWriter, resource("crafting/dynamite"))
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.FILLING_STATION_HULL.hullItem.get())
             .pattern("FRF")
@@ -3584,6 +3898,42 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withOutput(ItemStack(Eln2Firearms.SMOKELESS_POWDER.get(), 4))
             .save(pWriter, resource("reacting/smokeless_powder"))
 
+        reacting(275.0, 320.0, 5.0, 10.0)
+            .withInput(FluidStack(Eln2ForgeFluids.NITRIC_ACID.get(), 40))
+            .withInput(FluidStack(Eln2ForgeFluids.CONCENTRATED_SULFURIC_ACID.get(), 20))
+            .withInput(Ingredient.of(Eln2Agriculture.FLAX_FIBER.get()), 4)
+            .withOutput(FluidStack(Eln2ForgeFluids.DILUTE_SULFURIC_ACID.get(), 40))
+            .withOutput(ItemStack(Eln2Firearms.SMOKELESS_POWDER.get(), 6))
+            .save(pWriter, resource("reacting/smokeless_powder_from_flax"))
+
+        reacting(325.0, 350.0, 0.0, 4.0)
+            .withInput(FluidStack(Eln2ForgeFluids.PLANT_OIL.get(), 100))
+            .withInput(FluidStack(Eln2ForgeFluids.METHANOL.get(), 20))
+            .withCatalyst(Ingredient.of(Eln2Ingredients.QUICKLIME.get()))
+            .withOutput(FluidStack(Eln2ForgeFluids.BIODIESEL.get(), 100))
+            .withOutput(FluidStack(Eln2ForgeFluids.GLYCERINE.get(), 15))
+            .save(pWriter, resource("reacting/biodiesel"))
+
+        reacting(480.0, 530.0, 0.0, 6.0)
+            .withInput(FluidStack(Eln2ForgeFluids.PLANT_OIL.get(), 100))
+            .withInput(FluidStack(Eln2ForgeFluids.STEAM.get(), 1000))
+            .withOutput(FluidStack(Eln2ForgeFluids.FATTY_ACIDS.get(), 90))
+            .withOutput(FluidStack(Eln2ForgeFluids.GLYCERINE.get(), 15))
+            .save(pWriter, resource("reacting/fat_splitting"))
+
+        reacting(275.0, 305.0, 2.0, 4.0)
+            .withInput(FluidStack(Eln2ForgeFluids.NITRIC_ACID.get(), 20))
+            .withInput(FluidStack(Eln2ForgeFluids.CONCENTRATED_SULFURIC_ACID.get(), 20))
+            .withOutput(FluidStack(Eln2ForgeFluids.NITRATING_ACID.get(), 40))
+            .save(pWriter, resource("reacting/nitrating_acid"))
+
+        reacting(275.0, 300.0, 5.0, 6.0)
+            .withInput(FluidStack(Eln2ForgeFluids.GLYCERINE.get(), 15))
+            .withInput(FluidStack(Eln2ForgeFluids.NITRATING_ACID.get(), 40))
+            .withOutput(FluidStack(Eln2ForgeFluids.NITROGLYCERINE.get(), 25))
+            .withOutput(FluidStack(Eln2ForgeFluids.DILUTE_SULFURIC_ACID.get(), 25))
+            .save(pWriter, resource("reacting/nitroglycerine"))
+
         reacting(275.0, 330.0, 2.0, 4.0)
             .withInput(FluidStack(Eln2ForgeFluids.NITRIC_ACID.get(), 10))
             .withInput(FluidStack(Eln2ForgeFluids.HYDROCHLORIC_ACID.get(), 30))
@@ -3776,6 +4126,11 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withAdditive(Ingredient.of(Eln2Ingredients.LITHIUM_CARBONATE.get()))
             .withOutput(ItemStack(Eln2Ingredients.LITHIUM_COBALT_OXIDE.get(), 2))
             .save(pWriter, resource("calcining/lithium_cobalt_oxide"))
+
+        calcining(1100.0, 1300.0, 20.0)
+            .withInput(Ingredient.of(Items.CALCITE, Items.DRIPSTONE_BLOCK), 4)
+            .withOutput(ItemStack(Eln2Ingredients.QUICKLIME.get(), 4))
+            .save(pWriter, resource("calcining/quicklime"))
 
         fun moltenElectrolysis() = MoltenElectrolysisRecipe.Builder(Eln2Metallurgy.MOLTEN_ELECTROLYSIS_RECIPE)
             .unlockedBy("has_molten_salt_pot", has(Eln2Metallurgy.MOLTEN_SALT_POT_BLOCK_ITEM.get()))

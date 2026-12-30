@@ -489,6 +489,10 @@ object FlwModels {
     val GAS_COMPRESSOR_BODY = partialBlock("gas_compressor/body")
     val GAS_COMPRESSOR_WHEEL = partialBlock("gas_compressor/wheel")
 
+    val OIL_PRESS_BODY = partialBlock("oil_press/body")
+    val OIL_PRESS_SCREW = partialBlock("oil_press/screw")
+    val OIL_PRESS_WHEEL = partialBlock("oil_press/wheel")
+
     val FILLING_STATION_BODY = partialBlock("filling_station/body")
     val FILLING_STATION_ARM = partialBlock("filling_station/arm")
     val FILLING_STATION_NOZZLE = partialBlock("filling_station/nozzle")
@@ -734,6 +738,11 @@ object FlwModels {
     val RF_EXPORTER_RING = partialBlock("rf_exporter/ring")
     val RF_EXPORTER_CONDUITS = partialBlock("rf_exporter/conduits")
     val RF_EXPORTER_GAUGE = partialBlock("rf_exporter/gauge")
+
+    val PRIMITIVE_RF_EXPORTER_BODY = partialBlock("primitive_rf_exporter/body")
+    val PRIMITIVE_RF_EXPORTER_ROTOR = partialBlock("primitive_rf_exporter/rotor")
+    val PRIMITIVE_RF_EXPORTER_GLOW = partialBlock("primitive_rf_exporter/glow")
+    val PRIMITIVE_RF_EXPORTER_GAUGE = partialBlock("primitive_rf_exporter/gauge")
 
     val INDUSTRIAL_BATTERY_RACK = partialBlock("industrial_battery/rack")
     val INDUSTRIAL_BATTERY_CASES = partialBlock("industrial_battery/cases")

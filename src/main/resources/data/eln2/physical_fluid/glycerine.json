@@ -1,0 +1,7 @@
+{
+    "forgeFluid": "eln2:glycerine",
+    "specificHeatCapacity": 2430.0,
+    "density": 1.26,
+    "isGaseous": false,
+    "mixabilityTags": ["glycerine_miscible"]
+}

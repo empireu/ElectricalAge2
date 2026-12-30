@@ -50,6 +50,7 @@ import org.eln2.mc.*
 import org.eln2.mc.common.containers.AutomationItemHandler
 import org.eln2.mc.common.content.fluid.FluidPipeBlock
 import org.eln2.mc.common.content.fluid.PlayerFluidHandlerProvider
+import org.eln2.mc.common.content.modules.Eln2Agriculture
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.fluids.foundation.FillOnlyFluidHandler
 import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
@@ -264,7 +265,8 @@ class SprinklerBlockEntity(pos: BlockPos, state: BlockState) :
     val inventory = object : ItemStackHandler(1) {
         override fun onContentsChanged(slot: Int) = setChanged()
 
-        override fun isItemValid(slot: Int, stack: ItemStack) = stack.`is`(Eln2Processing.FERTILIZER.get())
+        override fun isItemValid(slot: Int, stack: ItemStack) =
+            stack.`is`(Eln2Processing.FERTILIZER.get()) || stack.`is`(Eln2Agriculture.PRESS_CAKE.get())
     }
 
     /**
@@ -356,11 +358,18 @@ class SprinklerBlockEntity(pos: BlockPos, state: BlockState) :
 
     private fun usesFertilizer(): Boolean {
         if (fertilizedTicks <= 0) {
-            if (inventory.extractItem(0, 1, false).isEmpty) {
+            val extracted = inventory.extractItem(0, 1, false)
+
+            if (extracted.isEmpty) {
                 return false
             }
 
-            fertilizedTicks = options.ticksPerFertilizer
+            fertilizedTicks = if (extracted.`is`(Eln2Agriculture.PRESS_CAKE.get())) {
+                options.ticksPerFertilizer / PRESS_CAKE_DURATION_DIVISOR
+            }
+            else {
+                options.ticksPerFertilizer
+            }
         }
 
         fertilizedTicks -= options.cycleTicks
@@ -466,5 +475,6 @@ class SprinklerBlockEntity(pos: BlockPos, state: BlockState) :
         private const val JET_HEIGHT = 1.1
         private const val NOZZLE_HEIGHT = 0.95
         private const val SOUND_INTERVAL = 30L
+        private const val PRESS_CAKE_DURATION_DIVISOR = 3
     }
 }

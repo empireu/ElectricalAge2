@@ -100,6 +100,7 @@ object MachinePorts {
         single("battery_controller") { Eln2Batteries.BATTERY_CONTROLLER_BLOCK.block.get() },
         single("pressure_electrolyzer") { Eln2Hydrogen.PRESSURE_ELECTROLYZER_BLOCK.block.get() },
         single("hydrogen_fuel_cell") { Eln2Hydrogen.HYDROGEN_FUEL_CELL_BLOCK.block.get() },
+        single("primitive_rf_exporter") { Eln2PowerDevices.PRIMITIVE_RF_EXPORTER_BLOCK.block.get() },
         single("rf_exporter") { Eln2PowerDevices.RF_EXPORTER_BLOCK.block.get() },
         single("insulated_module") { Eln2Processing.INSULATED_DISTILLATION_MODULE_BLOCK.block.get() },
         single("condenser_module") { Eln2Processing.CONDENSER_DISTILLATION_MODULE_BLOCK.block.get() },
@@ -109,6 +110,7 @@ object MachinePorts {
         single("kinetic_crusher") { Eln2Processing.CRUSHER_PRIMITIVE_KINETIC.blockAndItem.block.get() },
         single("drain") { Eln2ForgeFluids.DRAIN_BLOCK.block.get() },
         single("gas_compressor") { Eln2Processing.GAS_COMPRESSOR_PRIMITIVE_KINETIC.blockAndItem.block.get() },
+        single("oil_press") { Eln2Processing.OIL_PRESS_PRIMITIVE_KINETIC.blockAndItem.block.get() },
         single("kinetic_filling_station") {
             Eln2Processing.FILLING_STATION_PRIMITIVE_KINETIC.blockAndItem.block.get()
         },

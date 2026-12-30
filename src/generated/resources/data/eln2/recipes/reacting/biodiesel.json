@@ -1,0 +1,31 @@
+{
+  "type": "eln2:reacting",
+  "catalyst": {
+    "item": "eln2:quicklime"
+  },
+  "catalystUsedUp": false,
+  "duration": 4.0,
+  "inputFluids": [
+    {
+      "amount": 100,
+      "fluid": "eln2:plant_oil"
+    },
+    {
+      "amount": 20,
+      "fluid": "eln2:methanol"
+    }
+  ],
+  "maxTemperature": 350.0,
+  "minTemperature": 325.0,
+  "outputFluids": [
+    {
+      "amount": 100,
+      "fluid": "eln2:biodiesel"
+    },
+    {
+      "amount": 15,
+      "fluid": "eln2:glycerine"
+    }
+  ],
+  "releasedHeat": 0.0
+}

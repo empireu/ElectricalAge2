@@ -1,0 +1,7 @@
+{
+    "forgeFluid": "eln2:nitrating_acid",
+    "specificHeatCapacity": 1650.0,
+    "density": 1.68,
+    "isGaseous": false,
+    "mixabilityTags": ["nitrating_acid_miscible"]
+}

@@ -1,0 +1,6 @@
+{
+    "parent": "minecraft:block/crop",
+    "textures": {
+        "crop": "eln2:block/crops/coffee_crop_stage1"
+    }
+}

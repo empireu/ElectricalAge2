@@ -1,0 +1,27 @@
+{
+    "type": "eln2:coking",
+    "inputItems": [
+        {
+            "requiredValue": 8,
+            "options": [
+                {
+                    "ingredient": {
+                        "item": "eln2:press_cake"
+                    },
+                    "value": 1
+                }
+            ]
+        }
+    ],
+    "outputItems": [
+        {
+            "item": "minecraft:charcoal",
+            "count": 4
+        }
+    ],
+    "outputFluid": {
+        "fluid": "eln2:wood_gas",
+        "amount": 8000
+    },
+    "duration": 4000
+}

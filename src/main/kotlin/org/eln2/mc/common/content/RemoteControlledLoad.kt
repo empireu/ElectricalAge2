@@ -62,7 +62,12 @@ class RemoteControlledLoadObject(cell: RemoteControlledLoadCell) :
         when (cell.electricalMap.evaluateOrNull(cell.locator, neighbor)) {
             Pole.Positive -> inputResistor.positive
             Pole.Negative -> inputCapacitor.negative
-            null -> signalResistor.positive
+            null -> if (cell.signalMap.evaluates(cell.locator, neighbor)) {
+                signalResistor.positive
+            }
+            else {
+                null
+            }
         }
 
     override fun addComponents(circuit: ElectricalComponentSet) {

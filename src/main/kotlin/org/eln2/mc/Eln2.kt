@@ -20,6 +20,7 @@ import net.minecraftforge.fml.DistExecutor
 import net.minecraftforge.fml.ModLoadingContext
 import net.minecraftforge.fml.common.Mod
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext
 import net.minecraftforge.fml.loading.FMLEnvironment
 import net.minecraftforge.registries.ForgeRegistries
@@ -60,11 +61,15 @@ import org.eln2.mc.common.content.OscilloscopeCopyManager
 import org.eln2.mc.common.content.OscilloscopeShader
 import org.eln2.mc.common.content.ScopeBeamRenderer
 import org.eln2.mc.common.content.ScrewdriverItem
+import org.eln2.mc.common.content.AgricultureEvents
 import org.eln2.mc.common.content.FlashlightItem
 import org.eln2.mc.common.content.MinersHelmetItem
+import org.eln2.mc.common.content.StimulantEvents
 import org.eln2.mc.client.dynamicLight.DynamicLightManager
 import org.eln2.mc.common.content.fluid.ChemicalBottleItem
 import org.eln2.mc.common.content.modules.ContentManager
+import org.eln2.mc.common.content.modules.Eln2Agriculture
+import org.eln2.mc.common.effects.EffectRegistry
 import org.eln2.mc.common.content.processing.AlloyingRecipe
 import org.eln2.mc.common.content.processing.AqueousElectrolysisRecipe
 import org.eln2.mc.common.content.processing.BurningRecipe
@@ -118,6 +123,7 @@ class Eln2 {
         BlockRegistry.setup(modEventBus)
         EntityRegistry.setup(modEventBus)
         ItemRegistry.setup(modEventBus)
+        EffectRegistry.setup(modEventBus)
         CreativeTabRegistry.setup(modEventBus)
         ContainerRegistry.setup(modEventBus)
         RecipeRegistry.setup(modEventBus)
@@ -139,7 +145,17 @@ class Eln2 {
         SpecRegistry.setup(modEventBus)
         ContentManager.initialize()
 
+        modEventBus.addListener { event: FMLCommonSetupEvent ->
+            event.enqueueWork {
+                Eln2Agriculture.registerCompostables()
+            }
+        }
+
         forgeEventBus.addListener(EventPriority.LOWEST, ChemicalBottleItem::onRightClickBlockEvent)
+        forgeEventBus.addListener(StimulantEvents::onBreakSpeed)
+        forgeEventBus.addListener(StimulantEvents::onPlayerTick)
+        forgeEventBus.addListener(StimulantEvents::onPlayerLogout)
+        forgeEventBus.addListener(AgricultureEvents::onEntityInteract)
 
         LOG.info("Prepared registries.")
     }
@@ -179,6 +195,7 @@ class Eln2 {
         forgeEventBus.addListener(VehicleClient::onClick)
         forgeEventBus.addListener(GunClient::onMovementInput)
         forgeEventBus.addListener(EventPriority.LOWEST, GunClient::onComputeFieldOfView)
+        forgeEventBus.addListener(EventPriority.LOWEST, StimulantEvents::onComputeFovModifier)
         forgeEventBus.addListener(GunClient::onComputeCameraAngles)
         forgeEventBus.addListener(GunClient::onRenderOverlay)
         forgeEventBus.addListener(GunClient::onRenderHand)

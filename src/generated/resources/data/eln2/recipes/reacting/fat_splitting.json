@@ -1,0 +1,27 @@
+{
+  "type": "eln2:reacting",
+  "duration": 6.0,
+  "inputFluids": [
+    {
+      "amount": 100,
+      "fluid": "eln2:plant_oil"
+    },
+    {
+      "amount": 1000,
+      "fluid": "eln2:steam"
+    }
+  ],
+  "maxTemperature": 530.0,
+  "minTemperature": 480.0,
+  "outputFluids": [
+    {
+      "amount": 90,
+      "fluid": "eln2:fatty_acids"
+    },
+    {
+      "amount": 15,
+      "fluid": "eln2:glycerine"
+    }
+  ],
+  "releasedHeat": 0.0
+}

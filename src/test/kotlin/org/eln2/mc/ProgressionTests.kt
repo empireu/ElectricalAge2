@@ -331,7 +331,17 @@ class ProgressionTests {
         private val NATURAL = listOf(
             "magnetite", "lead", "tin", "sulfur", "saltpeter", "asbestos", "scheelite", "trona", "halite", "borax",
             "fluorite", "bauxite", "rutile", "pentlandite", "chromite", "spodumene", "uraninite"
-        ).flatMap { oreItems(it) }.toSet() + setOf("eln2:gypsum", "fluid:eln2:acidic_water")
+        ).flatMap { oreItems(it) }.toSet() + setOf(
+            "eln2:gypsum",
+            "fluid:eln2:acidic_water",
+            "eln2:coffee_beans",
+            "eln2:ephedra_seeds",
+            "eln2:ephedra_herb",
+            "eln2:flax_seeds",
+            "eln2:flax_fiber",
+            "eln2:rapeseed",
+            "eln2:soybean"
+        )
 
         private fun oreItems(ore: String) = listOf("eln2:raw_$ore", "eln2:${ore}_ore", "eln2:deepslate_${ore}_ore")
 
@@ -349,12 +359,22 @@ class ProgressionTests {
             "minecraft:crafting_shapeless" to emptyList(),
             "minecraft:smelting" to emptyList(),
             "minecraft:blasting" to emptyList(),
+            "minecraft:smoking" to emptyList(),
+            "minecraft:campfire_cooking" to emptyList(),
             "eln2:crushing" to listOf(
                 listOf(
                     "primitive_kinetic_crusher",
                     "brushed_dc_motor_crusher",
                     "steel_kinetic_crusher",
                     "industrial_dc_motor_crusher"
+                )
+            ),
+            "eln2:oil_pressing" to listOf(
+                listOf(
+                    "primitive_kinetic_oil_press",
+                    "brushed_dc_motor_oil_press",
+                    "steel_kinetic_oil_press",
+                    "industrial_dc_motor_oil_press"
                 )
             ),
             "eln2:rolling" to listOf(listOf("primitive_kinetic_rolling_machine", "brushed_dc_motor_rolling_machine")),

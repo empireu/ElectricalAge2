@@ -414,6 +414,8 @@ object Eln2Processing : ContentModule() {
 
         MenuScreens.register(FILLING_STATION_MENU.get(), ::FillingStationScreen)
 
+        MenuScreens.register(OIL_PRESS_MENU.get(), ::OilPressScreen)
+
         MenuScreens.register(COBBLESTONE_GENERATOR_MENU.get()) { menu, inventory, title ->
             BasicProgressScreen(
                 menu, inventory, title,
@@ -990,6 +992,65 @@ object Eln2Processing : ContentModule() {
         GAS_COMPRESSOR_MODEL,
         ::ProcessingMachineBlockEntityVisual
     )
+
+    //#endregion
+
+    //#region Oil Press
+
+    val OIL_PRESSING_RECIPE = RecipeRegistry.register<OilPressingRecipe>("oil_pressing") {
+        OilPressingRecipe.Serializer(it)
+    }
+
+    val OIL_PRESS_MODEL = lazy {
+        ProcessingMachineCompositeModel(FlwModels.OIL_PRESS_BODY) {
+            withElement(FlwModels.OIL_PRESS_SCREW, 0.7, Axis3d.Z)
+            withElement(FlwModels.OIL_PRESS_WHEEL, 1.0, Axis3d.X)
+        }
+    }
+
+    val OIL_PRESS_HULL = registerMachineHull("oil_press")
+
+    val OIL_PRESS_PRIMITIVE_KINETIC_OPTIONS = OilPressOptions(Quantity(500.0, WATT), 1.0, 0.15)
+
+    val OIL_PRESS_PRIMITIVE_KINETIC = registerMachine(
+        OIL_PRESS_HULL, PRIMITIVE_KINETIC_WORK_BOX,
+        { OilPressBlock(it, OIL_PRESS_PRIMITIVE_KINETIC_OPTIONS) },
+        ::OilPressBlockEntity,
+        OIL_PRESS_MODEL,
+        ::ProcessingMachineBlockEntityVisual
+    )
+
+    val OIL_PRESS_BRUSHED_DC_MOTOR_OPTIONS = OilPressOptions(Quantity(500.0, WATT), 1.0, 0.2)
+
+    val OIL_PRESS_BRUSHED_DC_MOTOR = registerMachine(
+        OIL_PRESS_HULL, BRUSHED_DC_MOTOR_WORK_BOX,
+        { OilPressBlock(it, OIL_PRESS_BRUSHED_DC_MOTOR_OPTIONS) },
+        ::OilPressBlockEntity,
+        OIL_PRESS_MODEL,
+        ::ProcessingMachineBlockEntityVisual
+    )
+
+    val OIL_PRESS_STEEL_KINETIC_OPTIONS = OilPressOptions(Quantity(2.5, KILO * WATT), 3.0, 0.15)
+
+    val OIL_PRESS_STEEL_KINETIC = registerMachine(
+        OIL_PRESS_HULL, STEEL_KINETIC_WORK_BOX,
+        { OilPressBlock(it, OIL_PRESS_STEEL_KINETIC_OPTIONS) },
+        ::OilPressBlockEntity,
+        OIL_PRESS_MODEL,
+        ::ProcessingMachineBlockEntityVisual
+    )
+
+    val OIL_PRESS_INDUSTRIAL_DC_MOTOR_OPTIONS = OilPressOptions(Quantity(2.5, KILO * WATT), 3.0, 0.2)
+
+    val OIL_PRESS_INDUSTRIAL_DC_MOTOR = registerMachine(
+        OIL_PRESS_HULL, INDUSTRIAL_DC_MOTOR_WORK_BOX,
+        { OilPressBlock(it, OIL_PRESS_INDUSTRIAL_DC_MOTOR_OPTIONS) },
+        ::OilPressBlockEntity,
+        OIL_PRESS_MODEL,
+        ::ProcessingMachineBlockEntityVisual
+    )
+
+    val OIL_PRESS_MENU = menu("oil_press", ::OilPressMenu)
 
     //#endregion
 

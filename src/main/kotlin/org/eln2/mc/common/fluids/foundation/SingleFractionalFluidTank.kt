@@ -102,3 +102,43 @@ class FillOnlyFluidHandler(private vararg val inputs: SingleFractionalFluidTank)
 
     override fun drainFractional(maxDrain: Double, action: IFluidHandler.FluidAction) = FractionalFluidStack.EMPTY
 }
+
+class DrainOnlyFluidHandler(private vararg val outputs: SingleFractionalFluidTank) : IFractionalFluidHandler {
+    private fun findOutput(fluid: Fluid) = outputs.firstOrNull { !it.isEmpty && it.fluid == fluid }
+
+    override fun getTanks() = outputs.size
+
+    override fun getFractionalFluidInTank(tank: Int) = outputs[tank].content
+
+    override fun getFractionalTankCapacity(tank: Int) = outputs[tank].capacity
+
+    override fun getFluidInTank(tank: Int): FluidStack = outputs[tank].content.quantized()
+
+    override fun getTankCapacity(tank: Int) = outputs[tank].getTankCapacity(0)
+
+    override fun isFluidValid(tank: Int, stack: FluidStack) = false
+
+    override fun fill(resource: FluidStack, action: IFluidHandler.FluidAction) = 0
+
+    override fun fillFractional(resource: FractionalFluidStack, action: IFluidHandler.FluidAction) = 0.0
+
+    override fun drain(resource: FluidStack, action: IFluidHandler.FluidAction): FluidStack =
+        findOutput(resource.fluid)?.drain(resource, action) ?: FluidStack.EMPTY
+
+    override fun drain(maxDrain: Int, action: IFluidHandler.FluidAction): FluidStack {
+        val output = outputs.firstOrNull { !it.isEmpty }
+            ?: return FluidStack.EMPTY
+
+        return output.drain(maxDrain, action)
+    }
+
+    override fun drainFractional(resource: FractionalFluidStack, action: IFluidHandler.FluidAction): FractionalFluidStack =
+        findOutput(resource.fluid)?.drainFractional(resource, action) ?: FractionalFluidStack.EMPTY
+
+    override fun drainFractional(maxDrain: Double, action: IFluidHandler.FluidAction): FractionalFluidStack {
+        val output = outputs.firstOrNull { !it.isEmpty }
+            ?: return FractionalFluidStack.EMPTY
+
+        return output.drainFractional(maxDrain, action)
+    }
+}
