@@ -5020,6 +5020,30 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .save(pWriter, resource("alloying/solder"))
     }
 
+    private val ingotsByDust get() = listOf(
+        Eln2ConventionTags.DUST_IRON to Items.IRON_INGOT,
+        Eln2ConventionTags.DUST_COPPER to Items.COPPER_INGOT,
+        Eln2ConventionTags.DUST_TIN to Eln2Ingredients.TIN_INGOT.get(),
+        Eln2ConventionTags.DUST_LEAD to Eln2Ingredients.LEAD_INGOT.get()
+    )
+
+    private fun buildDustSmeltingRecipes(pWriter: Consumer<FinishedRecipe?>) {
+        // No experience, because an ingot can be crushed and smelted again forever:
+        val experience = 0.0f
+
+        ingotsByDust.forEach { (dust, ingot) ->
+            val name = "${ingot.itemID.path}_from_dust"
+
+            SimpleCookingRecipeBuilder.smelting(Ingredient.of(dust), RecipeCategory.MISC, ingot, experience, 200)
+                .unlockedBy("has_dust", has(dust))
+                .save(pWriter, resource("smelting/$name"))
+
+            SimpleCookingRecipeBuilder.blasting(Ingredient.of(dust), RecipeCategory.MISC, ingot, experience, 100)
+                .unlockedBy("has_dust", has(dust))
+                .save(pWriter, resource("blasting/$name"))
+        }
+    }
+
     private fun buildArcSmeltingRecipes(pWriter: Consumer<FinishedRecipe?>) {
         fun arcSmelting(name: String, duration: Int, output: ItemStack, vararg inputs: Pair<Ingredient, Int>) {
             val builder = AlloyingRecipe.Builder(Eln2Processing.ARC_SMELTING_RECIPE)
@@ -5123,12 +5147,7 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             )
         }
 
-        listOf(
-            Eln2ConventionTags.DUST_IRON to Items.IRON_INGOT,
-            Eln2ConventionTags.DUST_COPPER to Items.COPPER_INGOT,
-            Eln2ConventionTags.DUST_TIN to Eln2Ingredients.TIN_INGOT.get(),
-            Eln2ConventionTags.DUST_LEAD to Eln2Ingredients.LEAD_INGOT.get()
-        ).forEach { (dust, ingot) ->
+        ingotsByDust.forEach { (dust, ingot) ->
             arcSmelting("${ingot.itemID.path}_from_dust", 200, ItemStack(ingot, 8), Ingredient.of(dust) to 8)
         }
     }
@@ -5380,6 +5399,7 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_tin", has(Eln2ConventionTags.INGOT_TIN))
             .save(pWriter, resource("alloying/copper_tin_to_bronze"))
 
+        buildDustSmeltingRecipes(pWriter)
         buildArcSmeltingRecipes(pWriter)
         buildSteelPartRecipes(pWriter)
         buildElectronicsRecipes(pWriter)
