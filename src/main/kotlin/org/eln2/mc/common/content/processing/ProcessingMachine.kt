@@ -238,9 +238,6 @@ data class KineticProcessingCellOptions(
 }
 
 /**
- * Steps of resistance in series with the armature, which are taken out one by one as the motor speeds up.
- * */
-/**
  * Work box modeled as an electrical motor.
  * @param startAngularVelocity The processing "starts" at this angular velocity. This value should be relatively high; if the motor gets loaded at a low speed, the current will be enormous, the efficiency low and the motor can stall.
  * */
