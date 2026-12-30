@@ -1,5 +1,6 @@
 package org.eln2.mc.common.grids
 
+import it.unimi.dsi.fastutil.doubles.Double2DoubleOpenHashMap
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.ChunkBufferBuilderPack
 import net.minecraft.client.renderer.LightTexture
@@ -293,9 +294,9 @@ object GridRenderer {
     }
 }
 
-data class CableMesh3d(val extrusion: SketchExtrusion, val quads: ArrayList<CableQuad3d>)
+data class CableMesh3d(val quads: List<CableQuad3d>)
 data class CableQuad3d(val principal: BlockPos, val vertices: List<CableVertex3d>)
-data class CableVertex3d(val position: Vector3d, val normal: Vector3d, val param: Double)
+data class CableVertex3d(val position: Vector3d, val normal: Vector3d, val u: Double, val v: Double)
 
 /**
  * Models a cable using an arclength-parameterized catenary ([ArcReparamCatenary3d]) or a straight tube ([LinearSplineSegment3d])
@@ -390,6 +391,11 @@ abstract class Cable3dA(
             Type.Straight -> {
                 // empty
             }
+            Type.Wall -> {
+                this as WallCable
+
+                saveTo(tag)
+            }
         }
 
         return tag
@@ -399,12 +405,14 @@ abstract class Cable3dA(
 
     private enum class Type {
         Catenary,
-        Straight;
+        Straight,
+        Wall;
 
         companion object {
             fun determine(instance: Cable3dA) = when(instance) {
                 is Cable3dA.Catenary -> Catenary
                 is Cable3dA.Straight -> Straight
+                is WallCable -> Wall
                 else -> error("Invalid cable 3d implementation $instance")
             }
         }
@@ -445,6 +453,9 @@ abstract class Cable3dA(
                         circleVertices, radius,
                         splitDistanceHint, splitParameterHint,
                     )
+                }
+                Type.Wall -> {
+                    WallCable.load(tag, radius)
                 }
             }
         }
@@ -494,8 +505,35 @@ abstract class Cable3dA(
 
         private fun getChunksFromBlocks(blocks: HashSet<BlockPos>) = blocks.associateByMulti { ChunkPos(it) }
 
-        private fun meshExtrusion(spline: Spline3d, extrusion: SketchExtrusion) : CableMesh3d {
+        private fun scanUProgression(extrusion: SketchExtrusion, circumference: Double) : Double2DoubleOpenHashMap {
+            var p0 = extrusion.rmfProgression.first()
+            var arcLength = 0.0
+            val uCoordinates = Double2DoubleOpenHashMap(extrusion.rmfProgression.size)
+
+            extrusion.rmfProgression.forEach { p1 ->
+                arcLength += (p0.value.translation .. p1.value.translation)
+
+                val coordinate = arcLength.mod(circumference) / circumference
+
+                uCoordinates.put(
+                    p1.t,
+                    if(arcLength.mod(circumference * 2.0) > circumference) {
+                        1.0 - coordinate
+                    }
+                    else {
+                        coordinate
+                    }
+                )
+
+                p0 = p1
+            }
+
+            return uCoordinates
+        }
+
+        private fun meshExtrusion(spline: Spline3d, extrusion: SketchExtrusion, circumference: Double) : CableMesh3d {
             val quads = ArrayList<CableQuad3d>()
+            val uCoordinates = scanUProgression(extrusion, circumference)
 
             val mesh = extrusion.mesh
 
@@ -517,7 +555,15 @@ abstract class Cable3dA(
                     val vertexPosition = vertexParametric.value
                     val vertexNormal = (vertexPosition - (spline.evaluate(vertexParametric.t))).normalized()
 
-                    return CableVertex3d(vertexPosition, vertexNormal, vertexParametric.t)
+                    val orientation = extrusion.rmfLookup.get(vertexParametric.t)!!.rotation
+                    val phase = vertexNormal angle orientation.invoke().c2
+
+                    return CableVertex3d(
+                        vertexPosition,
+                        vertexNormal,
+                        uCoordinates.get(vertexParametric.t),
+                        map(phase, -PI, PI, 0.0, 1.0)
+                    )
                 }
 
                 val vertices = listOf(vert(ptv.a), vert(ptv.b), vert(ptv.c), vert(ptv.d))
@@ -525,7 +571,7 @@ abstract class Cable3dA(
                 quads.add(CableQuad3d(ordinate.floorBlockPos(), vertices))
             }
 
-            return CableMesh3d(extrusion, quads)
+            return CableMesh3d(quads)
         }
     }
 
@@ -653,7 +699,7 @@ abstract class Cable3dA(
                 )
             }
 
-            return meshExtrusion(spline, extrusion)
+            return meshExtrusion(spline, extrusion, circumference)
         }
 
         override fun toString() =
@@ -734,7 +780,7 @@ abstract class Cable3dA(
 
             val extrusion = linearExtrusion(sketchCrossSection(), spline, samples, supports)
 
-            return meshExtrusion(spline, extrusion)
+            return meshExtrusion(spline, extrusion, circumference)
         }
 
         override fun toString() =

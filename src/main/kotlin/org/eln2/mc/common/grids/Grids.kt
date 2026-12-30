@@ -486,6 +486,10 @@ class GridConnectionCell(ci: CellCreateInfo) : Cell(ci), GridConnectionOwner {
         tag.putInt(TERMINAL_B, state.terminalB)
         tag.putQuantity(TEMPERATURE, thermal.mass.temperature)
 
+        if (state.connection.cable is WallCable) {
+            tag.put(WALL_CABLE, state.connection.cable.toNbt())
+        }
+
         return tag
     }
 
@@ -499,8 +503,15 @@ class GridConnectionCell(ci: CellCreateInfo) : Cell(ci), GridConnectionOwner {
         val terminalA = tag.getInt(TERMINAL_A)
         val terminalB = tag.getInt(TERMINAL_B)
 
+        val connection = if (tag.contains(WALL_CABLE)) {
+            GridConnection(Cable3dA.fromNbt(tag.getCompound(WALL_CABLE)), material)
+        }
+        else {
+            GridConnection.create(pair, material)
+        }
+
         this.stateField = State(
-            GridConnection.create(pair, material),
+            connection,
             pair,
             terminalA,
             terminalB
@@ -699,6 +710,7 @@ class GridConnectionCell(ci: CellCreateInfo) : Cell(ci), GridConnectionOwner {
         private const val TERMINAL_B = "termB"
         private const val TEMPERATURE = "temperature"
         private const val PAIR = "pair"
+        private const val WALL_CABLE = "wallCable"
 
         private const val TEMPERATURE_SAVE_EPS = 0.1
         private const val TEMPERATURE_SEND_EPS = 5.0

@@ -6,6 +6,7 @@ import org.ageseries.libage.mathematics.geometry.Vector3d
 import org.eln2.mc.extensions.vector3d
 import org.eln2.mc.mathematics.floorBlockPos
 import kotlin.math.abs
+import kotlin.math.min
 
 interface WallSurfaces {
     fun isSupport(position: BlockPos, face: Direction): Boolean
@@ -16,6 +17,20 @@ data class WallPoint(val position: Vector3d, val face: Direction)
 
 class WallLeg(val face: Direction, val heading: Direction, val start: Vector3d, val length: Double) {
     val end get() = start + heading.vector3d * length
+
+    fun findSupportBlocks(): List<BlockPos> {
+        val depth = face.vector3d * -INSET
+        val margin = heading.vector3d * min(INSET, length / 2.0)
+
+        return BlockPos.betweenClosed(
+            (start + depth + margin).floorBlockPos(),
+            (end + depth - margin).floorBlockPos()
+        ).map { it.immutable() }
+    }
+
+    companion object {
+        private const val INSET = 1e-3
+    }
 }
 
 object WallCableRouter {

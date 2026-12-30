@@ -1,6 +1,5 @@
 package org.eln2.mc.common.grids
 
-import it.unimi.dsi.fastutil.doubles.Double2DoubleOpenHashMap
 import it.unimi.dsi.fastutil.floats.FloatArrayList
 import net.minecraft.client.Minecraft
 import net.minecraft.core.BlockPos
@@ -26,7 +25,6 @@ import org.ageseries.libage.sim.electrical.ElectricalSimulation
 import org.ageseries.libage.utils.addUnique
 import org.ageseries.libage.utils.putUnique
 import org.eln2.mc.*
-import org.eln2.mc.client.render.foundation.SketchExtrusion
 import org.eln2.mc.common.blocks.foundation.MultiblockDelegateBlockEntity
 import org.eln2.mc.common.blocks.foundation.MultipartBlock
 import org.eln2.mc.common.blocks.foundation.MultipartBlockEntity
@@ -42,7 +40,6 @@ import java.util.concurrent.locks.ReentrantReadWriteLock
 import java.util.function.Supplier
 import kotlin.concurrent.read
 import kotlin.concurrent.write
-import kotlin.math.PI
 
 /**
  * [Cable3dA] with extra information needed for syncing and state management.
@@ -792,37 +789,6 @@ object GridConnectionManagerClient {
         return result
     }
 
-    private fun scanUProgression(extrusion: SketchExtrusion, catenary: Cable3dA, u0: Double, u1: Double) : Double2DoubleOpenHashMap {
-        var p0 = extrusion.rmfProgression.first()
-        var arcLength = 0.0
-        val uCoordinates = Double2DoubleOpenHashMap(extrusion.rmfProgression.size)
-
-        extrusion.rmfProgression.forEach { p1 ->
-            arcLength += (p0.value.translation .. p1.value.translation)
-
-            val coordinate = if(arcLength.mod(catenary.circumference * 2.0) > catenary.circumference) {
-                map(
-                    arcLength.mod(catenary.circumference),
-                    0.0, catenary.circumference,
-                    u1, u0
-                )
-            }
-            else {
-                map(
-                    arcLength.mod(catenary.circumference),
-                    0.0, catenary.circumference,
-                    u0, u1
-                )
-            }
-
-            uCoordinates.put(p1.t, coordinate)
-
-            p0 = p1
-        }
-
-        return uCoordinates
-    }
-
     private fun setDirty(sectionPos: SectionPos) {
         Minecraft.getInstance().levelRenderer.setSectionDirty(
             sectionPos.x,
@@ -834,19 +800,13 @@ object GridConnectionManagerClient {
     fun addConnection(connection: GridConnection) {
         val data = DataHolder(GridRenderOptions())
 
-        val cable = connection.cable
-        val (extrusion, quads) = cable.mesh()
+        val (quads) = connection.cable.mesh()
         val sprite = connection.material.sprite
 
         LOG.info("Generated ${quads.size} quads")
 
-        val uCoordinates = scanUProgression(
-            extrusion,
-            cable,
-            sprite.u0.toDouble(),
-            sprite.u1.toDouble()
-        )
-
+        val u0 = sprite.u0.toDouble()
+        val u1 = sprite.u1.toDouble()
         val v0 = sprite.v0.toDouble()
         val v1 = sprite.v1.toDouble()
 
@@ -868,16 +828,11 @@ object GridConnectionManagerClient {
             val sectionData = getSlice(quad.principal)
 
             quad.vertices.forEach { vertex ->
-                val orientation = extrusion.rmfLookup.get(vertex.param)!!.rotation
-                val phase = vertex.normal angle orientation.invoke().c2
-
-                val u = uCoordinates.get(vertex.param)
-                val v = map(phase, -PI, PI, v0, v1)
-
                 sectionData.vertices.add(
                     vertex.position,
                     vertex.normal,
-                    u, v
+                    map(vertex.u, 0.0, 1.0, u0, u1),
+                    map(vertex.v, 0.0, 1.0, v0, v1)
                 )
             }
         }
