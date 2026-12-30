@@ -6,7 +6,7 @@
     {
       "id": "minerals",
       "title": "Finding Minerals",
-      "summary": "Most ores lie deep underground. A few hide in deserts, rivers and below turquoise lakes.",
+      "summary": "Most ores lie deep underground. A few hide in deserts, rivers and sulfur springs.",
       "icon": "raw_magnetite",
       "items": [
         "raw_lead",
@@ -69,7 +69,7 @@
         },
         {
           "type": "paragraph",
-          "text": "A turquoise lake with a yellow shore is a **sulfur spring**. They are rare, and a bit more common in mountains, savannas and badlands. A tunnel next to the lake winds down into a cave full of sulfur."
+          "text": "A patch of yellow and orange ground with steaming vents is a **sulfur spring**. Many have a turquoise lake or a few small pools, others are dry. They are rare, and a bit more common in mountains, savannas and badlands. Below each of them is a cave full of sulfur. A winding tunnel, a sloped cave or an open pit leads down."
         },
         {
           "type": "bullets",
@@ -77,7 +77,7 @@
             "The yellow and white ground is **native sulfur**. Each block gives several pieces of raw sulfur, and the small yellow crystals give some too.",
             "The orange, brown and grey rock holds no sulfur. It surrounds the veins, so dig where the rock turns orange.",
             "The white crystals are **gypsum**, which makes white dye.",
-            "The lake is **acidic water**. [Electrolysis](electrolysis) turns it into dilute sulfuric acid, so you need no saltpeter and no [Lead Chamber](lead_chamber)."
+            "The turquoise liquid is **acidic water**. A dry spring often has some in its cave. [Electrolysis](electrolysis) turns it into dilute sulfuric acid, so you need no saltpeter and no [Lead Chamber](lead_chamber)."
           ]
         },
         {
