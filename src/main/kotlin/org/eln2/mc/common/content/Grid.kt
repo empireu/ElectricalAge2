@@ -79,6 +79,8 @@ class GridPoleBlockEntity(pos: BlockPos, state: BlockState) :
 {
     private val representativeBlock = state.block as GridPoleBlock
 
+    override val hangsCables get() = true
+
     override fun createTerminals() {
         val origin = blockPos.toVector3d() + Vector3d(0.5, 0.0, 0.5)
 

@@ -170,9 +170,15 @@ import org.eln2.mc.gametest.ENERGY_RECEIVER_BLOCK
 import org.eln2.mc.gametest.SECONDS_PER_TICK
 import org.eln2.mc.gametest.cellAs
 import org.eln2.mc.gametest.connectTerminal
+import org.ageseries.libage.mathematics.geometry.Vector3d
+import org.eln2.mc.common.grids.WallPoint
 import org.eln2.mc.common.parts.foundation.GridCellPart
+import org.eln2.mc.common.parts.foundation.Part
+import org.eln2.mc.extensions.toVector3d
 import org.eln2.mc.gametest.connectSignalTerminals
 import org.eln2.mc.gametest.connectTerminals
+import org.eln2.mc.gametest.layCable
+import org.eln2.mc.gametest.terminalHandle
 import org.eln2.mc.gametest.graph
 import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
 import org.eln2.mc.common.items.CreativeTabRegistry
@@ -1050,6 +1056,50 @@ object ShowcaseScenes {
         }
 
         connectTerminals(level, pole(34, 8), 2, pole(24, 24), 0)
+
+        return@Scene null
+    }
+
+    private val WALL_CABLES = Scene(
+        "wall_cables",
+        listOf(
+            Shot("room", Vec3(5.5, 3.2, 8.0), Vec3(5.5, 0.8, 1.5), 60),
+            Shot("jump", Vec3(4.5, 1.6, 6.2), Vec3(4.5, 0.1, 4.5), 20),
+            Shot("wall", Vec3(6.0, 1.8, 3.6), Vec3(8.0, 1.3, 1.0), 20),
+            Shot("signal", Vec3(9.5, 1.4, 6.6), Vec3(9.5, 0.1, 5.0), 20)
+        )
+    ) {
+        floor(12, 9)
+
+        for (x in 0..11) {
+            for (y in 0..2) {
+                level.setBlockAndUpdate(position(x, y, 0), Blocks.STONE_BRICKS.defaultBlockState())
+            }
+        }
+
+        fun handle(part: Part) = (part as GridCellPart<*>).terminalHandle()
+        fun corner(x: Double, y: Double, z: Double, face: Direction) =
+            WallPoint(origin.toVector3d() + Vector3d(x, y, z), face)
+
+        val copper = Eln2Grid.MICRO_GRID_CONNECT_COPPER.item.get()
+        val iron = Eln2Grid.MICRO_GRID_CONNECT_IRON.item.get()
+        val signal = Eln2Grid.SIGNAL_GRID_CONNECT.item.get()
+        val first = part(1, 4, Eln2Grid.MICRO_GRID_INTERFACE_PART)
+        val second = part(8, 4, Eln2Grid.MICRO_GRID_INTERFACE_PART)
+        val lower = part(2, 7, Eln2Grid.MICRO_GRID_INTERFACE_PART)
+        val upper = part(10, 1, Eln2Grid.MICRO_GRID_INTERFACE_PART, y = 1, face = Direction.SOUTH)
+
+        part(4, 4, Eln2Signal.RELAY_PART)
+        layCable(level, copper, handle(first), handle(second))
+        layCable(
+            level, iron, handle(lower), handle(upper),
+            listOf(corner(6.5, 0.0, 7.5, Direction.UP), corner(6.5, 1.5, 1.0, Direction.SOUTH))
+        )
+
+        val source = part(9, 6, Eln2Grid.SIGNAL_GRID_INTERFACE_PART)
+        val probe = part(11, 4, Eln2Grid.SIGNAL_GRID_INTERFACE_PART)
+
+        layCable(level, signal, handle(source), handle(probe))
 
         return@Scene null
     }
@@ -3869,6 +3919,7 @@ object ShowcaseScenes {
         HAND_TOOLS,
         GRID_POLE,
         POWER_POLES,
+        WALL_CABLES,
         TOWER_CULLING,
         SIGNAL_DEVICES,
         SMALL_DEVICES,

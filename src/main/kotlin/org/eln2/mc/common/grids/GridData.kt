@@ -370,6 +370,17 @@ class GridPruningStructure {
         return result
     }
 
+    fun findCables(box: BoundingBox3d): Set<GridConnection> {
+        val cables = HashSet<GridConnection>()
+
+        boundingBoxTree.queryIntersecting({ it.box intersectsWith box }) {
+            cables.add(it.data!!.cable)
+            true
+        }
+
+        return cables
+    }
+
     /**
      * Gets the closest segment intersected by [line].
      * @return The closest segment intersected by [line] and the [RayIntersection], or null, if no segments intersect.
@@ -414,6 +425,7 @@ class GridPruningStructure {
  * */
 interface GridConnectionOwner {
     fun cutWithPliers(player: ServerPlayer, pliers: GridCablePliersItem) : Boolean
+    fun loseSupport(position: BlockPos)
 }
 
 @ServerOnly
@@ -476,6 +488,14 @@ object GridConnectionManagerServer {
         pick(line)
     }
 
+    fun findCables(level: ServerLevel, box: BoundingBox3d) = invoke(level) {
+        findCables(box)
+    }
+
+    fun handleBlockEvent(level: ServerLevel, position: BlockPos) = invoke(level) {
+        checkSupport(position)
+    }
+
     fun getHandle(level: ServerLevel, id: Int) = invoke(level) {
         getHandle(id)
     }
@@ -488,6 +508,7 @@ object GridConnectionManagerServer {
         private val watchedChunksByPlayer = MutableSetMapMultiMap<ServerPlayer, ChunkPos>()
         private val pairMap = PairMap()
         private val handlesByPair = HashMap<GridEndpointPair, Handle>()
+        private val handlesBySupportBlock = MutableSetMapMultiMap<BlockPos, Handle>()
         private val collider = GridPruningStructure()
 
         fun watch(player: ServerPlayer, chunkPos: ChunkPos) {
@@ -521,6 +542,16 @@ object GridConnectionManagerServer {
         fun intersects(box: BoundingBox3d) = collider.intersects(box)
         fun intersects(box: OrientedBoundingBox3d) = collider.intersects(box)
         fun pick(line: Line3d) = collider.pick(line)
+        fun findCables(box: BoundingBox3d) = collider.findCables(box)
+
+        fun checkSupport(position: BlockPos) {
+            val handles = handlesBySupportBlock.map[position] ?: return
+
+            if (!MultipartBlockEntity.isValidPartSubstrateBlock(level, position)) {
+                handles.toList().forEach { it.owner?.loseSupport(position) }
+            }
+        }
+
         fun getHandle(id: Int) : GridConnectionHandle? = handles.forward[id]
 
         private fun createHandle(pair: GridEndpointPair, connection: GridConnection, owner: GridConnectionOwner?) : Handle {
@@ -531,6 +562,8 @@ object GridConnectionManagerServer {
             connection.cable.chunks.keys.forEach { chunkPos ->
                 handlesByChunk[chunkPos].add(handle)
             }
+
+            handle.supportBlocks.forEach { handlesBySupportBlock[it].add(handle) }
 
             watchedChunksByPlayer.map.forEach { (player, playerWatchedChunks) ->
                 val intersectedChunks = HashSet<ChunkPos>()
@@ -583,6 +616,8 @@ object GridConnectionManagerServer {
             init {
                 collider.add(connection)
             }
+
+            val supportBlocks get() = (connection.cable as? WallCable)?.supportBlocks.orEmpty()
 
             private var isDestroyed = false
             private val players = MutableSetMapMultiMap<ServerPlayer, ChunkPos>()
@@ -650,6 +685,8 @@ object GridConnectionManagerServer {
                         connection.cable.chunks.keys.forEach { chunk ->
                             handlesByChunk[chunk].remove(this)
                         }
+
+                        supportBlocks.forEach { handlesBySupportBlock.remove(it, this) }
 
                         players.keys.forEach { player ->
                             sendDeletedConnection(player, this)
@@ -945,6 +982,12 @@ object GridConnectionManagerClient {
         return result
     }
 
+    fun findCables(box: BoundingBox3d): Set<GridConnection> {
+        lock.read {
+            return collider.findCables(box)
+        }
+    }
+
     fun clipsBlock(blockPos: BlockPos) : Boolean {
         var result = false
 
@@ -1108,6 +1151,13 @@ object GridCollisions {
         }
 
         return false
+    }
+
+    fun findCables(level: Level, box: BoundingBox3d) = if (level is ServerLevel) {
+        GridConnectionManagerServer.findCables(level, box)
+    }
+    else {
+        GridConnectionManagerClient.findCables(box)
     }
 
     fun pick(level: Level, line: Line3d) = if(level.isClientSide) {

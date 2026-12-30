@@ -42,6 +42,7 @@ import java.util.function.Consumer
 import kotlin.math.abs
 
 const val ARENA = "arena"
+const val ARENA_SIZE = 16
 const val PART_LAYER = 2
 
 /**
@@ -78,6 +79,14 @@ fun checkProducts(tanks: ReactionTanks, expected: List<Pair<Fluid, Double>>) {
 }
 
 fun arenaPosition(x: Int, z: Int) = BlockPos(x, PART_LAYER, z)
+
+fun GameTestHelper.placeFloor() {
+    val lastPosition = ARENA_SIZE - 1
+
+    BlockPos.betweenClosed(arenaPosition(0, 0).below(), arenaPosition(lastPosition, lastPosition).below()).forEach {
+        setBlock(it, Blocks.STONE)
+    }
+}
 
 /**
  * Places a part in the multipart at [position] on the [face], creating a stone substrate behind it if there is none.

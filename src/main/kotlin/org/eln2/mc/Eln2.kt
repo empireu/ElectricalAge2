@@ -72,6 +72,7 @@ import org.eln2.mc.common.content.processing.CokingRecipe
 import org.eln2.mc.common.content.processing.HydrogenReductionRecipe
 import org.eln2.mc.common.entities.EntityRegistry
 import org.eln2.mc.common.fluids.ForgeFluidRegistry
+import org.eln2.mc.common.grids.GridCablePreviewRenderer
 import org.eln2.mc.common.grids.TerminalHighlightRenderer
 import org.eln2.mc.common.items.CreativeTabRegistry
 import org.eln2.mc.common.items.ItemRegistry
@@ -191,6 +192,7 @@ class Eln2 {
         forgeEventBus.addListener(EventPriority.HIGHEST, ScrewdriverItem::onScroll)
         forgeEventBus.addListener(SpecPlacementOverlayClient::onKey)
         forgeEventBus.addListener(SpecPreviewRenderer::render)
+        forgeEventBus.addListener(GridCablePreviewRenderer::render)
         forgeEventBus.addListener(OscilloscopeCopyManager::execute)
 
         if(SodiumPlugin.shouldApply()) {

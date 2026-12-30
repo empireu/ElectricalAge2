@@ -48,6 +48,49 @@ abstract class GridTerminalHandle(val terminal: GridTerminal) {
      * */
     fun isSameContainer(other: GridTerminalHandle) = gameObject === other.gameObject
 
+    open val mountingSurface: WallPoint? get() = null
+
+    val hangsCables get() = (gameObject as? GridTerminalContainer)?.hangsCables == true
+
+    @ServerOnly
+    fun isConnectedWith(other: GridTerminalHandle): Boolean {
+        fun isConnected(first: GridTerminal, second: GridTerminal) = (first as GridTerminalServer).storage
+            .hasConnectionWith(second.gridEndpointInfo.id, second.terminalID)
+
+        val isConnected = isConnected(terminal, other.terminal)
+
+        check(isConnected == isConnected(other.terminal, terminal)) {
+            "Invalid reciprocal state between $terminal and ${other.terminal}"
+        }
+
+        return isConnected
+    }
+
+    @ServerOnly
+    fun connect(level: ServerLevel, other: GridTerminalHandle, connection: GridConnection) {
+        val first = terminal as GridTerminalServer
+        val second = other.terminal as GridTerminalServer
+        val description = GridConnectionDescription(connection.material, connection.resistance)
+        val hasCells = first is CellTerminal && second is CellTerminal
+
+        first.beginConnectStaging(RemoteTerminalConnection(other, description))
+        second.beginConnectStaging(RemoteTerminalConnection(this, description))
+
+        if (hasCells) {
+            GridConnectionCell.beginStaging(first as CellTerminal, second as CellTerminal, level, connection)
+        }
+
+        first.addConnection()
+        second.addConnection()
+
+        if (hasCells) {
+            GridConnectionCell.endStaging(first as CellTerminal, second as CellTerminal)
+        }
+
+        first.endConnectStaging()
+        second.endConnectStaging()
+    }
+
     /**
      * Used to store all information necessary to get the [GridTerminal] from the world at a later time.
      * This is how [GridTerminal] edges are meant to be stored long-term.
@@ -68,6 +111,8 @@ abstract class GridTerminalHandle(val terminal: GridTerminal) {
         override val gameObject: Any
             get() = spec
 
+        override val mountingSurface get() = WallPoint(spec.placement.mountingPointWorld, part.placement.face)
+
         override fun toNbt(): CompoundTag {
             val tag = CompoundTag()
 
@@ -85,6 +130,8 @@ abstract class GridTerminalHandle(val terminal: GridTerminal) {
     class PartHandle(terminal: GridTerminal, val part: GridCellPart<*>) : GridTerminalHandle(terminal) {
         override val gameObject: Any
             get() = part
+
+        override val mountingSurface get() = WallPoint(part.placement.mountingPointWorld, part.placement.face)
 
         override fun toNbt(): CompoundTag {
             val tag = CompoundTag()
@@ -127,7 +174,7 @@ abstract class GridTerminalHandle(val terminal: GridTerminal) {
          * Restores a handle from the saved data immediately (the chunks will get loaded).
          * @return The restored handle or null, if something went wrong (the game object is no longer there), or the saved data is invalid.
          * */
-        fun restoreImmediate(pLevel: ServerLevel, tag: CompoundTag) : GridTerminalHandle? {
+        fun restoreImmediate(pLevel: Level, tag: CompoundTag) : GridTerminalHandle? {
             if(!tag.contains(TYPE)) {
                 return null
             }
@@ -469,6 +516,8 @@ abstract class GridTerminalServer(
  * Usually implemented by a game object.
  * */
 interface GridTerminalContainer {
+    val hangsCables: Boolean get() = false
+
     /**
      * Gets the terminal selected by [player].
      * @return The terminal selected by [player] or null, if the player's view does not intersect any terminals.

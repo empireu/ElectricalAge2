@@ -6,7 +6,7 @@ import org.eln2.mc.extensions.vector3d
 import kotlin.math.max
 import kotlin.math.min
 
-class WallObstacle(val box: BoundingBox3d, val passageHeight: Double? = null)
+class WallObstacle(val box: BoundingBox3d, val passage: Vector3d? = null)
 
 fun interface WallObstacleSource {
     fun find(region: BoundingBox3d): List<WallObstacle>
@@ -16,8 +16,8 @@ class WallCableShaper(
     private val legs: List<WallLeg>,
     private val radius: Double,
     private val obstacles: WallObstacleSource,
-    private val startHeight: Double,
-    private val endHeight: Double
+    private val start: Vector3d,
+    private val end: Vector3d
 ) {
     private class Step(val start: Double, val end: Double, val height: Double)
 
@@ -59,6 +59,11 @@ class WallCableShaper(
 
     private fun isSame(first: List<Step>?, second: List<Step>) = first != null && first.size == second.size &&
         first.zip(second).all { (a, b) -> a.start == b.start && a.end == b.end && a.height == b.height }
+
+    private fun heightOf(leg: WallLeg, point: Vector3d) = (point - leg.start) dot leg.face.vector3d
+
+    private fun liftOffSurface(leg: WallLeg, point: Vector3d) =
+        point + leg.face.vector3d * max(0.0, radius - heightOf(leg, point))
 
     private fun heightAtEnd(index: Int) = profiles[index]?.last()?.height?.takeIf { it.isFinite() } ?: 0.0
 
@@ -166,7 +171,7 @@ class WallCableShaper(
         val margin = radius + CLEARANCE
         val first = leg.start + leg.heading.vector3d * (start - margin) - side * radius
         val second = leg.start + leg.heading.vector3d * (end + margin) + side * radius +
-            leg.face.vector3d * (MAX_JUMP + max(startHeight, endHeight) + diameter)
+            leg.face.vector3d * (max(MAX_JUMP, max(heightOf(leg, this.start), heightOf(leg, this.end))) + diameter)
 
         return obstacles.find(BoundingBox3d(first, first) including second).mapNotNull { obstacle ->
             val near = obstacle.box.min - leg.start
@@ -186,7 +191,7 @@ class WallCableShaper(
             Range(
                 min(alongNear, alongFar) - margin, max(alongNear, alongFar) + margin,
                 min(heightNear, heightFar), max(heightNear, heightFar),
-                obstacle.passageHeight?.let { max(0.0, it - radius) }
+                obstacle.passage?.let { max(0.0, heightOf(leg, it) - radius) }
             ).takeIf {
                 it.high > TOLERANCE && it.start < end - CLEARANCE - TOLERANCE && it.end > start + CLEARANCE + TOLERANCE
             }
@@ -218,7 +223,7 @@ class WallCableShaper(
                 leg.start + leg.heading.vector3d * position + leg.face.vector3d * height
 
             if (index == 0) {
-                add(pointAt(0.0, startHeight))
+                add(liftOffSurface(leg, start))
             }
 
             for (step in profiles[index]!!) {
@@ -231,7 +236,7 @@ class WallCableShaper(
             }
 
             if (index == legs.lastIndex) {
-                add(pointAt(leg.length, endHeight))
+                add(liftOffSurface(leg, end))
             }
         }
 

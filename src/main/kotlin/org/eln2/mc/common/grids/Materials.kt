@@ -13,8 +13,11 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.SectionPos
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.resources.ResourceLocation
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.inventory.InventoryMenu
+import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.ChunkPos
+import net.minecraft.world.phys.Vec3
 import net.minecraftforge.registries.RegistryObject
 import org.ageseries.libage.data.*
 import org.ageseries.libage.mathematics.*
@@ -24,6 +27,7 @@ import org.eln2.mc.DEBUGGER_BREAK
 import org.eln2.mc.client.render.*
 import org.eln2.mc.client.render.foundation.*
 import org.eln2.mc.common.items.ItemRegistry
+import org.eln2.mc.extensions.addItem
 import org.eln2.mc.extensions.getVector3d
 import org.eln2.mc.extensions.putVector3d
 import org.eln2.mc.client.render.foundation.MyColor
@@ -64,6 +68,7 @@ enum class GridMaterialCategory {
  * @param conductorArea The cross section of the metal in the cable. It is smaller than the cross section of the [shape], which is only drawn.
  * @param cooling The heat that every meter of the cable gives to the air, per kelvin.
  * @param breakdownPotential The cable breaks above this potential to ground. If null, the cable holds any potential.
+ * @param wallRadius Half of the width of the cable on a wall. If null, the cable can only hang.
  * */
 class GridMaterial(
     private val spriteSupplier: Supplier<TextureAtlasSprite>,
@@ -75,6 +80,7 @@ class GridMaterial(
     val breakdownPotential: Quantity<Potential>?,
     val meltingTemperature: Quantity<Temperature>,
     val explosionParticlesPerMeter: Int,
+    val wallRadius: Double? = null,
     val vertexColor: MyColor = MyColor.WHITE,
     val thermalColor: ThermalTint = ThermalTint.DEFAULT
 ) {
@@ -179,6 +185,15 @@ object GridMaterials {
     }
 
     fun getGridConnectOrNull(material: GridMaterial) = items.forward[material]
+
+    fun dropCable(level: ServerLevel, position: Vec3, connection: GridConnection) {
+        val item = getGridConnectOrNull(connection.material)?.get() ?: return
+        val remaining = ItemStack(item, item.getNumberOfItems(connection.cable.arcLength))
+
+        while (!remaining.isEmpty) {
+            level.addItem(position.x, position.y, position.z, remaining.split(item.maxStackSize))
+        }
+    }
 }
 
 @FunctionalInterface

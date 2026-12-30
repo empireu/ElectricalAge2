@@ -26,12 +26,6 @@ object MachinePortGameTests {
 
     private fun machine(name: String) = MachinePorts.MACHINES.first { it.name == name }
 
-    private fun GameTestHelper.placeFloor() {
-        BlockPos.betweenClosed(POSITION.offset(-5, -1, -5), POSITION.offset(5, -1, 5)).forEach {
-            setBlock(it, Blocks.STONE)
-        }
-    }
-
     private fun GameTestHelper.placeMachine(machine: Machine) {
         machine.place(level, absolutePos(POSITION))
     }

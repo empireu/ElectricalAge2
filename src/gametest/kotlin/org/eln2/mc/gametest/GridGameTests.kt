@@ -16,11 +16,9 @@ import org.eln2.mc.common.content.modules.Eln2Lights
 import org.eln2.mc.common.grids.CellTerminal
 import org.eln2.mc.common.grids.GridConnection
 import org.eln2.mc.common.grids.GridConnectionCell
-import org.eln2.mc.common.grids.GridConnectionDescription
 import org.eln2.mc.common.grids.GridEndpointPair
 import org.eln2.mc.common.grids.GridMaterial
 import org.eln2.mc.common.grids.GridTerminalHandle
-import org.eln2.mc.common.grids.RemoteTerminalConnection
 import org.eln2.mc.common.parts.PartRegistry
 import org.eln2.mc.common.parts.foundation.Part
 import org.eln2.mc.mathematics.FacingDirection
@@ -72,16 +70,8 @@ object GridGameTests {
 
         val pair = GridEndpointPair.create(firstTerminal.gridEndpointInfo, secondTerminal.gridEndpointInfo)
         val connection = GridConnection.create(pair, material)
-        val description = GridConnectionDescription(connection.material, connection.resistance)
 
-        firstTerminal.beginConnectStaging(RemoteTerminalConnection(secondHandle, description))
-        secondTerminal.beginConnectStaging(RemoteTerminalConnection(firstHandle, description))
-        GridConnectionCell.beginStaging(firstTerminal, secondTerminal, level, connection)
-        firstTerminal.addConnection()
-        secondTerminal.addConnection()
-        GridConnectionCell.endStaging(firstTerminal, secondTerminal)
-        firstTerminal.endConnectStaging()
-        secondTerminal.endConnectStaging()
+        firstHandle.connect(level, secondHandle, connection)
 
         return connection
     }

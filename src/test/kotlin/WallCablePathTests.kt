@@ -27,11 +27,13 @@ class WallCablePathTests {
         world: World,
         corners: List<WallPoint>,
         obstacles: List<WallObstacle> = emptyList(),
-        startHeight: Double = radius,
-        endHeight: Double = radius
+        start: Vector3d = outside(corners.first()),
+        end: Vector3d = outside(corners.last())
     ) = WallCableRouter.route(world, corners)?.let {
-        WallCableShaper(it, radius, { obstacles }, startHeight, endHeight).shape()
+        WallCableShaper(it, radius, { obstacles }, start, end).shape()
     }
+
+    private fun outside(point: WallPoint) = point.position + point.face.vector3d * radius
 
     private fun box(x0: Double, y0: Double, z0: Double, x1: Double, y1: Double, z1: Double) =
         BoundingBox3d(Vector3d(x0, y0, z0), Vector3d(x1, y1, z1))
@@ -160,13 +162,32 @@ class WallCablePathTests {
     @Test
     fun leavesADeviceAtTheHeightOfItsTerminal() {
         val device = box(0.2, 0.0, 0.2, 0.8, 0.5, 0.8)
+        val terminal = Vector3d(0.7, 0.3, 0.5)
         val vertices = shape(
-            World(floor), listOf(up(0.7, 0.5), up(3.5, 0.5)), listOf(WallObstacle(device, 0.3)), startHeight = 0.3
+            World(floor), listOf(up(0.7, 0.5), up(3.5, 0.5)), listOf(WallObstacle(device, terminal)), terminal
         )!!
 
-        assertEquals(0.0, vertices.first() distanceTo Vector3d(0.7, 0.3, 0.5), 1e-9)
+        assertEquals(0.0, vertices.first() distanceTo terminal, 1e-9)
         assertTrue(vertices[1].x > 0.8 + radius && abs(vertices[1].y - 0.3) < 1e-6)
         assertEquals(radius, vertices.last().y, 1e-6)
+    }
+
+    @Test
+    fun terminalsOnTheSurfaceDoNotPullTheCableIntoIt() {
+        val corners = listOf(up(0.5, 0.5), up(3.5, 0.5))
+        val vertices = shape(
+            World(floor), corners, start = corners.first().position, end = corners.last().position
+        )!!
+
+        assertTrue(vertices.all { it.y >= radius - 1e-9 })
+    }
+
+    @Test
+    fun climbsOverAWallOfTwoBlocksButNotOverThree() {
+        fun wall(height: Int) = (-8..8).flatMap { z -> (0 until height).map { y -> BlockPos(2, y, z) } }
+
+        assertNotNull(shape(World(floor + wall(2)), listOf(up(0.5, 0.5), up(4.5, 0.5))))
+        assertNull(shape(World(floor + wall(3)), listOf(up(0.5, 0.5), up(4.5, 0.5))))
     }
 
     @Test
@@ -222,8 +243,6 @@ class WallCablePathTests {
                     block.x + 1.0, block.y + 1.0, block.z + 1.0
                 )
             })
-
-            fun outside(point: WallPoint) = point.position + point.face.vector3d * radius
 
             assertTrue((vertices.first() - outside(start)).norm < 1e-6)
             assertTrue((vertices.last() - outside(end)).norm < 1e-6)

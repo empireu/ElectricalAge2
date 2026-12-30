@@ -593,6 +593,15 @@ object ForgeEvents {
     }
 
     @SubscribeEvent @JvmStatic
+    fun onNeighborNotifyEvent(event: BlockEvent.NeighborNotifyEvent) {
+        val level = event.level as? ServerLevel ?: return
+
+        if (level.server.isSameThread) {
+            GridConnectionManagerServer.handleBlockEvent(level, event.pos)
+        }
+    }
+
+    @SubscribeEvent @JvmStatic
     fun onBlockBreakEvent(event: BlockEvent.BreakEvent) {
         scheduleWorldTrackingEventServer(event, GhostLightServer::handleBlockEvent)
         scheduleWorldTrackingEventServer(event, WindSystem::handleBlockEvent)

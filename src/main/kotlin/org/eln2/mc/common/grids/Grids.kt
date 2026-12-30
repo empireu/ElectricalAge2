@@ -1,5 +1,6 @@
 package org.eln2.mc.common.grids
 
+import net.minecraft.core.BlockPos
 import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.ChatFormatting
 import net.minecraft.core.particles.SimpleParticleType
@@ -18,6 +19,7 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.level.Level
+import net.minecraft.world.phys.HitResult
 import net.minecraft.world.phys.Vec3
 import org.ageseries.libage.data.*
 import org.ageseries.libage.mathematics.approxEq
@@ -28,6 +30,7 @@ import org.ageseries.libage.sim.electrical.ElectricalPin
 import org.ageseries.libage.sim.electrical.Resistor
 import org.eln2.mc.DEBUGGER_BREAK
 import org.eln2.mc.Eln2Config
+import org.eln2.mc.MODID
 import org.eln2.mc.client.render.foundation.MyColor
 import org.eln2.mc.common.cells.CellRegistry
 import org.eln2.mc.common.cells.foundation.*
@@ -38,12 +41,12 @@ import org.eln2.mc.OnServerThread
 import org.eln2.mc.SortedUUIDPair
 import org.eln2.mc.plusAssign
 import org.eln2.mc.extensions.*
+import org.eln2.mc.getPlayerPOVHitResult
 import org.eln2.mc.randomFloat
 import java.util.*
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.max
-import kotlin.math.min
 import kotlin.random.Random
 
 /**
@@ -641,6 +644,18 @@ class GridConnectionCell(ci: CellCreateInfo) : Cell(ci), GridConnectionOwner {
         return true
     }
 
+    override fun loseSupport(position: BlockPos) {
+        if (isRemoving || isBeingRemoved) {
+            return
+        }
+
+        val level = graph.level
+
+        isRemoving = true
+        CellConnections.destroy(this, this.container!!)
+        GridMaterials.dropCable(level, Vec3.atCenterOf(position), state.connection)
+    }
+
     override fun onDestroyed() {
         super.onDestroyed()
         handle?.remove()
@@ -840,121 +855,147 @@ open class GridCableItem(val material: GridMaterial, val itemsPerMeter: Int) : I
     }
 
     override fun use(pLevel: Level, pPlayer: Player, pUsedHand: InteractionHand): InteractionResultHolder<ItemStack> {
-        val actualStack = pPlayer.getItemInHand(pUsedHand)
+        val stack = pPlayer.getItemInHand(pUsedHand)
 
-        fun tell(text: String) {
-            if(text.isNotEmpty()) {
-                pPlayer.sendSystemMessage(Component.literal(text))
-            }
+        if (pLevel !is ServerLevel) {
+            return InteractionResultHolder.fail(stack)
         }
 
-        fun fail(reason: String = "") : InteractionResultHolder<ItemStack> {
-            actualStack.tag = null
-            tell(reason)
-            return InteractionResultHolder.fail(actualStack)
+        val laying = GridCableLaying.load(stack)
+        val target = GridTerminalHandle.pick(pLevel, pPlayer)
+
+        val error = when {
+            laying == null -> begin(pPlayer, stack, target)
+            pPlayer.isSecondaryUseActive -> takeBack(pPlayer, stack, laying)
+            target == null -> addCorner(pLevel, pPlayer, stack, laying)
+            else -> finish(pLevel, pPlayer, stack, laying, target)
+        } ?: return InteractionResultHolder.success(stack)
+
+        pPlayer.displayClientMessage(error, true)
+
+        return InteractionResultHolder.fail(stack)
+    }
+
+    private fun message(name: String, vararg arguments: Any) =
+        Component.translatable("message.$MODID.grid_cable.$name", *arguments)
+
+    private fun begin(player: Player, stack: ItemStack, target: GridTerminalHandle?): Component? {
+        if (target == null) {
+            return message("no_terminal")
         }
 
-        fun success(message: String = "") : InteractionResultHolder<ItemStack> {
-            actualStack.tag = null
-            tell(message)
-            return InteractionResultHolder.success(actualStack)
+        if (!(target.terminal as GridTerminalServer).acceptsMaterial(player, material)) {
+            return message("wrong_terminal")
         }
 
-        fun successConsume(message: String, consume: Int) : InteractionResultHolder<ItemStack> {
-            actualStack.tag = null
-            tell(message)
-            return InteractionResultHolder.success(actualStack.copyWithCount(actualStack.count - consume))
-        }
-
-        if (pLevel.isClientSide) {
-            return fail()
-        }
-
-        pLevel as ServerLevel
-
-        val hTarget = GridTerminalHandle.pick(pLevel, pPlayer)
-            ?: return fail("No valid terminal selected!")
-
-        if(!(hTarget.terminal as GridTerminalServer).acceptsMaterial(pPlayer, material)) {
-            return fail("Incompatible material!")
-        }
-
-        if (actualStack.tag != null && !actualStack.tag!!.isEmpty) {
-            val tag = actualStack.tag!!
-
-            val hRemote = GridTerminalHandle.restoreImmediate(pLevel, tag)
-                ?: return fail("The remote terminal has disappeared!")
-
-            if (hTarget.isSameContainer(hRemote)) {
-                return fail("Can't really do that!")
-            }
-
-            if (hRemote.terminal === hTarget.terminal) {
-                return fail("Can't connect a terminal with itself!")
-            }
-
-            hRemote.terminal as GridTerminalServer
-
-            if (hTarget.terminal.storage.hasConnectionWith(hRemote.terminal.gridEndpointInfo.id, hRemote.terminal.terminalID)) {
-                check(hRemote.terminal.storage.hasConnectionWith(hTarget.terminal.gridEndpointInfo.id, hTarget.terminal.terminalID)) {
-                    "Invalid reciprocal state - missing remote"
+        GridCableLaying(target.toNbt()).saveTo(stack)
+        player.displayClientMessage(
+            message(
+                if (material.wallRadius == null || target.hangsCables) {
+                    "started_hanging"
                 }
-
-                return fail("Can't do that!")
-            } else {
-                check(!hRemote.terminal.storage.hasConnectionWith(hTarget.terminal.gridEndpointInfo.id, hTarget.terminal.terminalID)) {
-                    "Invalid reciprocal state - unexpected remote"
+                else {
+                    "started_wall"
                 }
-            }
+            ),
+            true
+        )
 
-            val pair = GridEndpointPair.create(hTarget.terminal.gridEndpointInfo, hRemote.terminal.gridEndpointInfo)
-            val gridCatenary = GridConnection.create(pair, material)
+        return null
+    }
 
-            val numberOfItems = getNumberOfItems(gridCatenary.cable.arcLength)
-
-            if(!pPlayer.isCreative && numberOfItems > actualStack.count) {
-                return fail("You need $numberOfItems items!")
-            }
-
-            if(GridCollisions.cablePlacementIntersects(pLevel, gridCatenary.cable, hTarget, hRemote)) {
-                return fail("Stuff in the way!")
-            }
-
-            val connectionInfo = GridConnectionDescription(
-                gridCatenary.material,
-                gridCatenary.resistance
-            )
-
-            hTarget.terminal.beginConnectStaging(RemoteTerminalConnection(hRemote, connectionInfo))
-            hRemote.terminal.beginConnectStaging(RemoteTerminalConnection(hTarget, connectionInfo))
-
-            if(hTarget.terminal is CellTerminal && hRemote.terminal is CellTerminal) {
-                GridConnectionCell.beginStaging(hTarget.terminal, hRemote.terminal, pLevel, gridCatenary)
-            }
-
-            hTarget.terminal.addConnection()
-            hRemote.terminal.addConnection()
-
-            if(hTarget.terminal is CellTerminal && hRemote.terminal is CellTerminal) {
-                GridConnectionCell.endStaging(hTarget.terminal, hRemote.terminal)
-            }
-
-            hTarget.terminal.endConnectStaging()
-            hRemote.terminal.endConnectStaging()
-
-            return if(pPlayer.isCreative) {
-                success("Connected successfully!")
-            }
-            else {
-                successConsume("Connected successfully!", numberOfItems)
-            }
+    private fun takeBack(player: Player, stack: ItemStack, laying: GridCableLaying): Component? {
+        if (laying.corners.isEmpty()) {
+            stack.tag = null
+            player.displayClientMessage(message("cancelled"), true)
+        }
+        else {
+            laying.copy(corners = laying.corners.dropLast(1)).saveTo(stack)
         }
 
-        actualStack.tag = hTarget.toNbt()
+        return null
+    }
 
-        tell("Start recorded!")
+    private fun addCorner(level: ServerLevel, player: Player, stack: ItemStack, laying: GridCableLaying): Component? {
+        val start = GridTerminalHandle.restoreImmediate(level, laying.start) ?: return loseStart(stack)
+        val radius = material.wallRadius.takeUnless { start.hangsCables } ?: return message("no_terminal")
 
-        return InteractionResultHolder.success(actualStack)
+        if (laying.corners.size >= GridCableLaying.MAX_CORNERS) {
+            return message("too_many_corners")
+        }
+
+        val corner = getPlayerPOVHitResult(level, player)
+            .takeIf { it.type == HitResult.Type.BLOCK }
+            ?.let { WallCablePlacement.findCorner(level, it, radius) }
+            ?: return message("no_surface")
+
+        WallCablePlacement(level, radius, WallCableEnd(start), WallCableEnd(corner, radius)).create(laying.corners)
+            ?: return message("blocked")
+
+        laying.copy(corners = laying.corners + corner).saveTo(stack)
+
+        return null
+    }
+
+    private fun finish(
+        level: ServerLevel, player: Player, stack: ItemStack, laying: GridCableLaying, target: GridTerminalHandle
+    ): Component? {
+        val start = GridTerminalHandle.restoreImmediate(level, laying.start) ?: return loseStart(stack)
+
+        if (!(target.terminal as GridTerminalServer).acceptsMaterial(player, material)) {
+            return message("wrong_terminal")
+        }
+
+        if (target.isSameContainer(start)) {
+            return message("same_device")
+        }
+
+        if (start.isConnectedWith(target)) {
+            return message("already_connected")
+        }
+
+        val connection = createConnection(level, start, laying.corners, target) ?: return message("blocked")
+        val numberOfItems = getNumberOfItems(connection.cable.arcLength)
+
+        if (!player.isCreative && numberOfItems > stack.count) {
+            return message("not_enough", numberOfItems)
+        }
+
+        start.connect(level, target, connection)
+        stack.tag = null
+
+        if (!player.isCreative) {
+            stack.shrink(numberOfItems)
+        }
+
+        player.displayClientMessage(message("connected"), true)
+
+        return null
+    }
+
+    private fun loseStart(stack: ItemStack): Component {
+        stack.tag = null
+
+        return message("start_gone")
+    }
+
+    fun createConnection(
+        level: Level, start: GridTerminalHandle, corners: List<WallPoint>, end: GridTerminalHandle
+    ): GridConnection? {
+        if (material.wallRadius != null && !start.hangsCables && !end.hangsCables) {
+            return WallCablePlacement(level, material.wallRadius, WallCableEnd(start), WallCableEnd(end))
+                .create(corners)
+                ?.let { GridConnection(it, material) }
+        }
+
+        if (corners.isNotEmpty()) {
+            return null
+        }
+
+        val pair = GridEndpointPair.create(start.terminal.gridEndpointInfo, end.terminal.gridEndpointInfo)
+
+        return GridConnection.create(pair, material)
+            .takeUnless { GridCollisions.cablePlacementIntersects(level, it.cable, start, end) }
     }
 }
 
@@ -986,16 +1027,7 @@ open class GridCablePliersItem : Item(Properties()) {
 
         return if(success) {
             if(!pPlayer.isCreative) {
-                val item = GridMaterials.getGridConnectOrNull(pick.first.cable.material)
-
-                if(item != null) {
-                    val count = min(item.get().getNumberOfItems(pick.first.cable.cable.arcLength), 64)
-
-                    if(count > 0) {
-                        val stack = ItemStack(item.get(), count)
-                        pLevel.addItem(pPlayer.position().x, pPlayer.position().y, pPlayer.position().z, stack)
-                    }
-                }
+                GridMaterials.dropCable(pLevel, pPlayer.position(), pick.first.cable)
             }
             InteractionResultHolder(InteractionResult.SUCCESS, itemStack)
         }

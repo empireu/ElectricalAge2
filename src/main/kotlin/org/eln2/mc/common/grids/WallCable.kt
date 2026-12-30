@@ -34,6 +34,8 @@ class WallCable(
 
     private val runs: List<Run>
 
+    val boxes: List<BoundingBox3d>
+
     override val arcLength: Double
     override val spline: Spline3d
     override val segments: List<Cylinder3d>
@@ -60,16 +62,21 @@ class WallCable(
             )
         )
         segments = runs.map { Cylinder3d(Line3d.fromStartEnd(it.start, it.end), radius) }
-        blocks = runs.flatMapTo(HashSet(), ::findBlocks)
+        boxes = runs.map { run ->
+            val margin = Vector3d(radius - TOLERANCE)
+
+            (BoundingBox3d(run.start, run.start) including run.end).let {
+                BoundingBox3d(it.min - margin, it.max + margin)
+            }
+        }
+        blocks = boxes.flatMapTo(HashSet()) { box ->
+            BlockPos.betweenClosed(box.min.floorBlockPos(), box.max.floorBlockPos()).map { it.immutable() }
+        }
         chunks = blocks.associateByMulti { ChunkPos(it) }
     }
 
-    private fun findBlocks(run: Run): List<BlockPos> {
-        val margin = Vector3d.one * (radius - TOLERANCE)
-        val box = BoundingBox3d(run.start, run.start) including run.end
-
-        return BlockPos.betweenClosed((box.min - margin).floorBlockPos(), (box.max + margin).floorBlockPos())
-            .map { it.immutable() }
+    private fun isFree(obstacles: WallObstacleSource) = boxes.none { box ->
+        obstacles.find(box).any { it.passage == null && it.box intersectsWith box }
     }
 
     fun saveTo(tag: CompoundTag) {
@@ -204,13 +211,14 @@ class WallCable(
             obstacles: WallObstacleSource,
             corners: List<WallPoint>,
             radius: Double,
-            startHeight: Double,
-            endHeight: Double
+            start: Vector3d,
+            end: Vector3d
         ): WallCable? {
             val legs = WallCableRouter.route(surfaces, corners) ?: return null
-            val vertices = WallCableShaper(legs, radius, obstacles, startHeight, endHeight).shape() ?: return null
+            val vertices = WallCableShaper(legs, radius, obstacles, start, end).shape() ?: return null
 
             return WallCable(vertices, legs.flatMapTo(HashSet()) { it.findSupportBlocks() }, radius)
+                .takeIf { it.isFree(obstacles) }
         }
 
         fun load(tag: CompoundTag, radius: Double): WallCable {

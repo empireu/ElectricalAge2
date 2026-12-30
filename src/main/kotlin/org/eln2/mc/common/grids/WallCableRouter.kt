@@ -13,7 +13,12 @@ interface WallSurfaces {
     fun isOpen(position: BlockPos): Boolean
 }
 
-data class WallPoint(val position: Vector3d, val face: Direction)
+data class WallPoint(val position: Vector3d, val face: Direction) {
+    fun project(point: Vector3d) = WallPoint(
+        point - face.vector3d * ((point - position) dot face.vector3d),
+        face
+    )
+}
 
 class WallLeg(val face: Direction, val heading: Direction, val start: Vector3d, val length: Double) {
     val end get() = start + heading.vector3d * length
@@ -35,6 +40,7 @@ class WallLeg(val face: Direction, val heading: Direction, val start: Vector3d, 
 
 object WallCableRouter {
     const val MAX_LENGTH = 64.0
+    const val MAX_DETOUR = 4.0
     private const val LEG_COST = 0.01
     private const val EPSILON = 1e-6
     private const val CELL_OFFSET = 1e-4
@@ -64,9 +70,12 @@ object WallCableRouter {
     }
 
     private fun connect(surfaces: WallSurfaces, start: WallPoint, end: WallPoint): List<WallLeg>? {
+        val offset = end.position - start.position
+        val limit = min(MAX_LENGTH, abs(offset.x) + abs(offset.y) + abs(offset.z) + MAX_DETOUR)
+
         fun traceAll(point: WallPoint) = Direction.entries
             .filter { it.axis != point.face.axis }
-            .map { trace(surfaces, point, it) }
+            .map { trace(surfaces, point, it, limit) }
 
         val forward = traceAll(start)
         val backward = traceAll(end)
@@ -86,10 +95,10 @@ object WallCableRouter {
                         if (crossing != null) {
                             val firstPart = (crossing - firstLeg.start) dot firstLeg.heading.vector3d
                             val secondPart = (crossing - secondLeg.start) dot secondLeg.heading.vector3d
-                            val cost = firstLength + firstPart + secondLength + secondPart +
-                                LEG_COST * (firstIndex + secondIndex)
+                            val length = firstLength + firstPart + secondLength + secondPart
+                            val cost = length + LEG_COST * (firstIndex + secondIndex)
 
-                            if (cost < bestCost - EPSILON) {
+                            if (length < limit + EPSILON && cost < bestCost - EPSILON) {
                                 bestCost = cost
                                 best = join(first, firstIndex, firstPart, second, secondIndex, secondPart)
                             }
@@ -147,7 +156,9 @@ object WallCableRouter {
         return crossing.takeIf { first.contains(it) && second.contains(it) }
     }
 
-    private fun trace(surfaces: WallSurfaces, point: WallPoint, heading: Direction): List<WallLeg> {
+    private fun trace(
+        surfaces: WallSurfaces, point: WallPoint, heading: Direction, limit: Double
+    ): List<WallLeg> {
         val legs = ArrayList<WallLeg>()
         var face = point.face
         var direction = heading
@@ -161,7 +172,7 @@ object WallCableRouter {
             legStart = position
         }
 
-        while (distance < MAX_LENGTH) {
+        while (distance < limit) {
             if (!surfaces.isOpen(cell) || !surfaces.isSupport(cell.relative(face.opposite), face)) {
                 break
             }

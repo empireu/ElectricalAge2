@@ -21,13 +21,12 @@ import org.eln2.mc.common.content.modules.Eln2Wires
 import org.eln2.mc.common.fluids.foundation.FluidFuelManager
 import org.eln2.mc.common.fluids.foundation.FluidTransformationManager
 import org.eln2.mc.common.grids.CellTerminal
+import org.eln2.mc.common.grids.GridCableItem
 import org.eln2.mc.common.grids.GridConnection
-import org.eln2.mc.common.grids.GridConnectionCell
-import org.eln2.mc.common.grids.GridConnectionDescription
 import org.eln2.mc.common.grids.GridEndpointPair
 import org.eln2.mc.common.grids.GridMaterial
 import org.eln2.mc.common.grids.GridTerminalHandle
-import org.eln2.mc.common.grids.RemoteTerminalConnection
+import org.eln2.mc.common.grids.WallPoint
 import org.eln2.mc.common.parts.foundation.GridCellPart
 import org.eln2.mc.common.parts.foundation.Part
 import org.eln2.mc.mathematics.FacingDirection
@@ -119,17 +118,8 @@ private fun connectWithPowerCable(
     material: GridMaterial = Eln2Grid.POWER_GRID_CONNECT_COPPER.item.get().material
 ) {
     val pair = GridEndpointPair.create(firstTerminal.gridEndpointInfo, secondTerminal.gridEndpointInfo)
-    val connection = GridConnection.create(pair, material)
-    val description = GridConnectionDescription(connection.material, connection.resistance)
 
-    firstTerminal.beginConnectStaging(RemoteTerminalConnection(secondHandle, description))
-    secondTerminal.beginConnectStaging(RemoteTerminalConnection(firstHandle, description))
-    GridConnectionCell.beginStaging(firstTerminal, secondTerminal, level, connection)
-    firstTerminal.addConnection()
-    secondTerminal.addConnection()
-    GridConnectionCell.endStaging(firstTerminal, secondTerminal)
-    firstTerminal.endConnectStaging()
-    secondTerminal.endConnectStaging()
+    firstHandle.connect(level, secondHandle, GridConnection.create(pair, material))
 }
 
 private fun GridCellBlockEntity<*>.cellTerminal(index: Int) =
@@ -148,6 +138,24 @@ fun connectTerminal(level: ServerLevel, blockEntity: GridCellBlockEntity<*>, ter
         partTerminal,
         GridTerminalHandle.PartHandle(partTerminal, interfacePart)
     )
+}
+
+fun GridCellPart<*>.terminalHandle(index: Int = 0) =
+    GridTerminalHandle.PartHandle(gridTerminalSystem.instances.getValue(index), this)
+
+fun layCable(
+    level: ServerLevel,
+    item: GridCableItem,
+    start: GridTerminalHandle,
+    end: GridTerminalHandle,
+    corners: List<WallPoint> = emptyList()
+): GridConnection {
+    val connection = item.createConnection(level, start, corners, end)
+        ?: gameTestFail("There is no way for the cable from ${start.gameObject} to ${end.gameObject}")
+
+    start.connect(level, end, connection)
+
+    return connection
 }
 
 fun connectSignalTerminals(
