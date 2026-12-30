@@ -300,7 +300,6 @@ class ElectricalHeatEngineCell(
         generator.preTick(dt)
         source.generator.maxPotential = !generator.potentialOpenCircuit
         source.generator.targetPower = !generator.availablePower
-        source.generator.restartIfReversed()
     }
 
     private fun postTick(dt: Double, phase: SimulationPhase) {

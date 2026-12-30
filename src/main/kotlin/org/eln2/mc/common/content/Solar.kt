@@ -101,7 +101,6 @@ class PhotovoltaicGeneratorObject(cell: PhotovoltaicGeneratorCell) : ElectricalO
          * Available power for conversion:
          * */
         powerSource.targetPower = !LEVEL_INTENSITY * !cell.model.surfaceArea * irradiance * cell.model.efficiency
-        powerSource.restartIfReversed()
     }
 }
 

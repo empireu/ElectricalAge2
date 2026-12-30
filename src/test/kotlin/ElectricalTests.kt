@@ -17,6 +17,7 @@ import org.junit.jupiter.api.fail
 import kotlin.math.cos
 import kotlin.math.pow
 import kotlin.math.sin
+import kotlin.math.sqrt
 import kotlin.random.Random
 
 class ElectricalTests {
@@ -963,7 +964,7 @@ class ElectricalTests {
 
             Assertions.assertEquals(10.0, powerSource.power, 1e-6) // Creating a current through the potential source
             Assertions.assertEquals(-10.0, potentialSource.power, 1e-6)
-            Assertions.assertTrue(circuit.lastPowerSourceIterationCount < 3)
+            Assertions.assertTrue(circuit.lastPowerSourceIterationCount < 5)
         }
 
         potentialSource.potential = -10.0
@@ -985,6 +986,117 @@ class ElectricalTests {
             Assertions.assertEquals(-10.0, potentialSource.power, 1e-6)
             Assertions.assertTrue(circuit.lastPowerSourceIterationCount < 3)
         }
+    }
+
+    /**
+     * Tests that a power source which starts at a negative potential doesn't deliver its power in reverse.
+     * */
+    @Test
+    fun testPowerSourceStartingAtNegativePotential() {
+        val builder = ElectricalCircuitForestBuilder()
+
+        val powerSource = PowerSource()
+        val line = Resistor()
+        val load = Resistor()
+        val potentialSource = PotentialSource()
+
+        builder.add(powerSource, line, load, potentialSource)
+        builder.join(powerSource.positive, line.positive)
+        builder.join(line.negative, load.positive)
+        builder.join(load.negative, potentialSource.positive)
+        builder.ground(potentialSource.negative)
+        builder.ground(powerSource.negative)
+
+        powerSource.maxPotential = 480.0
+        line.resistance = 0.01
+        load.resistance = 0.1
+        potentialSource.potential = -0.2
+
+        val circuit = builder.testBuild()
+
+        repeat(19) {
+            circuit.step()
+        }
+
+        powerSource.targetPower = 46200.0
+
+        repeat(20) {
+            circuit.step()
+
+            Assertions.assertEquals(71.188, powerSource.potential, 1e-3)
+            Assertions.assertEquals(46200.0, powerSource.power, 0.1)
+        }
+    }
+
+    /**
+     * Tests that a power source isn't reversed by a consumer which wants more power than it has.
+     * */
+    @Test
+    fun testPowerSourceOverloadedByConsumer() {
+        val powerSource = PowerSource()
+        val line = Resistor()
+        val powerConsumer = PowerConsumer()
+
+        powerSource.maxPotential = 240.0
+        line.resistance = 0.1
+        powerConsumer.minEquivalentResistance = 1.0
+
+        val circuit = buildSourceLineConsumer(powerSource, line, powerConsumer)
+        circuit.step()
+
+        powerSource.targetPower = 100.0
+        powerConsumer.targetPower = 500.0
+
+        repeat(20) {
+            circuit.step()
+
+            Assertions.assertEquals(sqrt(100.0 * 1.1), powerSource.potential, 1e-3)
+            Assertions.assertEquals(100.0, powerSource.power, 1e-3)
+        }
+    }
+
+    /**
+     * Tests that rounding errors don't create a false solution when nothing except the power devices connects the line to ground.
+     * */
+    @Test
+    fun testPowerSourceToConsumerWithoutOtherPathToGround() {
+        val powerSource = PowerSource()
+        val line = Resistor()
+        val powerConsumer = PowerConsumer()
+
+        powerSource.maxPotential = 12.0
+        line.resistance = 0.03164
+        powerConsumer.minEquivalentResistance = 0.0106
+
+        val circuit = buildSourceLineConsumer(powerSource, line, powerConsumer)
+        circuit.step()
+
+        powerSource.targetPower = 7324.2
+        powerConsumer.targetPower = 1153.8
+
+        repeat(20) {
+            circuit.step()
+            Assertions.assertTrue(powerSource.potential in 0.0..12.0)
+        }
+
+        Assertions.assertEquals(11.733, powerSource.potential, 1e-2)
+        Assertions.assertEquals(817.9, powerConsumer.power, 1.0)
+    }
+
+    private fun buildSourceLineConsumer(
+        powerSource: PowerSource,
+        line: Resistor,
+        powerConsumer: PowerConsumer
+    ): ElectricalSimulation {
+        val builder = ElectricalCircuitForestBuilder()
+
+        builder.add(powerSource, line, powerConsumer)
+        builder.join(powerSource.positive, line.positive)
+        builder.join(line.negative, powerConsumer.positive)
+        builder.ground(powerSource.negative)
+        builder.ground(powerConsumer.negative)
+
+        return builder.testBuild()
     }
 
     /**

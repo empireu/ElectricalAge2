@@ -119,13 +119,13 @@ class ElectricalCircuitCompiler(val subSolverData: ElectricalCircuitForestBuilde
         /**
          * The nodes for each pin.
          * */
-        val nodesByPin = HashMap<ElectricalPin, PinDisjointSet>()
+        val nodesByPin = HashMap<ElectricalPin, PinDisjointSet>(maxOf(16, circuitData.forest.map.size * 4))
 
         /**
          * All internal nodes found by [gatherInternalNodes].
          * These nodes are on the interior of each line. For a line of `N` resistors, there are `N - 1` internal nodes.
          * */
-        private val internalNodes = HashMap<PinDisjointSet, MutableSet<ElectricalPin>>()
+        private val internalNodes = HashMap<PinDisjointSet, MutableSet<ElectricalPin>>(maxOf(16, circuitData.forest.map.size))
 
         /**
          * Line graph with associated information.
@@ -160,7 +160,10 @@ class ElectricalCircuitCompiler(val subSolverData: ElectricalCircuitForestBuilde
                     return@forEach
                 }
 
-                this@LineOptimizer.internalNodes.putUnique(disjointSet.representative, pins)
+                val prev = this@LineOptimizer.internalNodes.put(disjointSet.representative, pins)
+                check(prev == null) {
+                    "Duplicate internal node in LineOptimizer"
+                }
             }
         }
 
@@ -169,7 +172,8 @@ class ElectricalCircuitCompiler(val subSolverData: ElectricalCircuitForestBuilde
          * The line graph contain 2 endpoint resistors, and 0 or more internal resistors.
          * */
         private fun isolateProtoLineGraphs() {
-            val candidateInternalNodes = internalNodes.keys.toHashSet()
+            val candidateInternalNodes = LinkedHashSet<PinDisjointSet>(internalNodes.size * 2)
+            candidateInternalNodes.addAll(internalNodes.keys)
 
             val visitedNodes = HashSet<PinDisjointSet>()
             val visitedResistors = HashSet<Resistor>()
@@ -346,7 +350,10 @@ class ElectricalCircuitCompiler(val subSolverData: ElectricalCircuitForestBuilde
              * */
             circuitData.forest.map.forEach { (disjointSet, pins) ->
                 pins.forEach { pin ->
-                    nodesByPin.putUnique(pin, disjointSet)
+                    val prev = nodesByPin.put(pin, disjointSet)
+                    check(prev == null) {
+                        "Duplicate pin $pin in LineOptimizer"
+                    }
                 }
             }
 
@@ -489,10 +496,24 @@ class ElectricalCircuitForestBuilder : ElectricalComponentSet, ElectricalConnect
         }
     }
 
-    private val joint = HashSet<Pair<ElectricalPin, ElectricalPin>>()
-    private val builder = SubSolverSystemBuilder<ElectricalComponent, SubSolverData> {
-        SubSolverData()
-    }
+    private val compList = ArrayList<ElectricalComponent>()
+    private val compToIndex = HashMap<ElectricalComponent, Int>()
+    private var compPinBase = IntArray(32)
+    private var totalPinCount = 0
+
+    private var edgePinA = IntArray(64)
+    private var edgePinB = IntArray(64)
+    private var edgeCompA = IntArray(64)
+    private var edgeCompB = IntArray(64)
+    private var edgeCount = 0
+
+    private var groundedPinIds = IntArray(16)
+    private var groundedPinCount = 0
+
+    private var edgeKeyTable = LongArray(128) { -1L }
+    private var edgeKeyMask = 127
+    private var edgeKeyResizeThreshold = 84
+
     private var built = false
 
     private fun validateUsage() {
@@ -501,12 +522,104 @@ class ElectricalCircuitForestBuilder : ElectricalComponentSet, ElectricalConnect
         }
     }
 
+    private fun addEdgeKey(key: Long): Boolean {
+        if (edgeCount >= edgeKeyResizeThreshold) {
+            val newCap = edgeKeyTable.size shl 1
+            val newMask = newCap - 1
+            val newTable = LongArray(newCap) { -1L }
+            val oldTable = edgeKeyTable
+
+            for (i in oldTable.indices) {
+                val existing = oldTable[i]
+
+                if (existing != -1L) {
+                    var slot = mixLong(existing) and newMask
+
+                    while (newTable[slot] != -1L) {
+                        slot = (slot + 1) and newMask
+                    }
+
+                    newTable[slot] = existing
+                }
+            }
+
+            edgeKeyTable = newTable
+            edgeKeyMask = newMask
+            edgeKeyResizeThreshold = (newCap * 2) / 3
+        }
+
+        val table = edgeKeyTable
+        val mask = edgeKeyMask
+        var slot = mixLong(key) and mask
+
+        while (true) {
+            val existing = table[slot]
+
+            if (existing == -1L) {
+                table[slot] = key
+                return true
+            }
+
+            if (existing == key) {
+                return false
+            }
+
+            slot = (slot + 1) and mask
+        }
+    }
+
+    private fun mixLong(value: Long): Int {
+        var x = value xor (value ushr 33)
+        x *= -0xae502812aa7333L
+        x = x xor (x ushr 33)
+        return x.toInt()
+    }
+
+    private fun pinIdOf(pin: ElectricalPin, cIdx: Int): Int {
+        val comp = pin.component
+        val base = compPinBase[cIdx]
+
+        if (comp is Port) {
+            if (pin === comp.positive) {
+                return base
+            }
+
+            if (pin === comp.negative) {
+                return base + 1
+            }
+        }
+
+        val pins = comp.allPins
+
+        for (i in pins.indices) {
+            if (pins[i] === pin) {
+                return base + i
+            }
+        }
+
+        error("Pin $pin does not belong to component $comp")
+    }
+
     /**
      * Adds a component to the builder. This must be called before any connections can be made with the pins of the component.
      * */
     override fun add(component: ElectricalComponent) {
         validateUsage()
-        builder.addNode(component)
+
+        if (compToIndex.containsKey(component)) {
+            return
+        }
+
+        val cIdx = compList.size
+        compList.add(component)
+        compToIndex[component] = cIdx
+
+        if (cIdx == compPinBase.size) {
+            compPinBase = compPinBase.copyOf(compPinBase.size shl 1)
+        }
+
+        compPinBase[cIdx] = totalPinCount
+        totalPinCount += if (component is Port) 2 else component.allPins.size
     }
 
     /**
@@ -514,8 +627,9 @@ class ElectricalCircuitForestBuilder : ElectricalComponentSet, ElectricalConnect
      * */
     override fun add(vararg components: ElectricalComponent) {
         validateUsage()
-        components.forEach {
-            add(it)
+
+        for (i in components.indices) {
+            add(components[i])
         }
     }
 
@@ -525,17 +639,38 @@ class ElectricalCircuitForestBuilder : ElectricalComponentSet, ElectricalConnect
     override fun join(a: ElectricalPin, b: ElectricalPin) {
         validateUsage()
 
-        if(a.component === b.component) {
+        if (a.component === b.component) {
             error("Cannot connect pins $a and $b (they belong to the same component)!")
         }
 
-        if(!joint.add(Pair(a, b)) || !joint.add(Pair(b, a))) {
+        val cIdxA = compToIndex[a.component] ?: error("Node ${a.component} is not added")
+        val cIdxB = compToIndex[b.component] ?: error("Node ${b.component} is not added")
+        val pinIdA = pinIdOf(a, cIdxA)
+        val pinIdB = pinIdOf(b, cIdxB)
+
+        val lo = if (pinIdA < pinIdB) pinIdA else pinIdB
+        val hi = if (pinIdA < pinIdB) pinIdB else pinIdA
+        val key = (lo.toLong() shl 32) or (hi.toLong() and 0xFFFFFFFFL)
+
+        if (!addEdgeKey(key)) {
             return
         }
 
-        builder
-            .unite(a.component, b.component)
-            .connect(a, b)
+        val e = edgeCount
+
+        if (e == edgePinA.size) {
+            val nextCap = edgePinA.size shl 1
+            edgePinA = edgePinA.copyOf(nextCap)
+            edgePinB = edgePinB.copyOf(nextCap)
+            edgeCompA = edgeCompA.copyOf(nextCap)
+            edgeCompB = edgeCompB.copyOf(nextCap)
+        }
+
+        edgePinA[e] = pinIdA
+        edgePinB[e] = pinIdB
+        edgeCompA[e] = cIdxA
+        edgeCompB[e] = cIdxB
+        edgeCount = e + 1
     }
 
     /**
@@ -543,45 +678,523 @@ class ElectricalCircuitForestBuilder : ElectricalComponentSet, ElectricalConnect
      * */
     override fun ground(pin: ElectricalPin) {
         validateUsage()
-        builder
-            .getSubSolverOf(pin.component)
-            .ground(pin)
-    }
+        val cIdx = compToIndex[pin.component] ?: error("Node ${pin.component} is not added")
+        val pinId = pinIdOf(pin, cIdx)
+        val g = groundedPinCount
 
-    /**
-     * Used to select a ground node for each sub solver if a node isn't already grounded.
-     * */
-    private fun selectReferenceNodes() {
-        // If no node is grounded, we select any node to be the reference:
-        builder.subSolvers.forEach { subSolver ->
-            if(subSolver.groundings.isEmpty()) {
-                // Prefer not selecting resistors, so we don't break a line optimization somewhere:
-                var referenceNode = subSolver.nodes.firstOrNull { it is Port && it !is Resistor }
-
-                if(referenceNode == null) {
-                    referenceNode = subSolver.nodes.firstOrNull { it is Port }
-                }
-
-                check(referenceNode != null) {
-                    "Could not find a known node to select as reference"
-                }
-
-                // Arbitrary choice:
-                ground((referenceNode as Port).negative)
-            }
+        if (g == groundedPinIds.size) {
+            groundedPinIds = groundedPinIds.copyOf(groundedPinIds.size shl 1)
         }
+
+        groundedPinIds[g] = pinId
+        groundedPinCount = g + 1
     }
 
     /**
      * Builds all sub solvers. It also ensures each sub solver has a chosen reference node.
      * */
-    fun build(dt: Double, useLineOptimization: Boolean, constructionOptions: ElectricalSimulation.ConstructionOptions) = SubSolverSet(run {
+    fun build(dt: Double, useLineOptimization: Boolean, constructionOptions: ElectricalSimulation.ConstructionOptions): SubSolverSet<ElectricalSimulation> {
         validateUsage()
-        selectReferenceNodes()
+        val compCount = compList.size
 
-        builder.subSolvers.map { subSolver ->
-            val compiler = ElectricalCircuitCompiler(subSolver)
-            compiler.compile(dt, useLineOptimization, constructionOptions)
+        if (compCount == 0) {
+            return SubSolverSet(emptyList())
         }
-    })
+
+        val compParent = IntArray(compCount) { it }
+        val compSize = IntArray(compCount) { 1 }
+
+        fun findComp(x: Int): Int {
+            var r = x
+
+            while (compParent[r] != r) {
+                compParent[r] = compParent[compParent[r]]
+                r = compParent[r]
+            }
+
+            return r
+        }
+
+        for (e in 0 until edgeCount) {
+            val ra = findComp(edgeCompA[e])
+            val rb = findComp(edgeCompB[e])
+
+            if (ra != rb) {
+                if (compSize[ra] < compSize[rb]) {
+                    compParent[ra] = rb
+                    compSize[rb] += compSize[ra]
+                }
+                else {
+                    compParent[rb] = ra
+                    compSize[ra] += compSize[rb]
+                }
+            }
+        }
+
+        val rootToIsland = IntArray(compCount) { -1 }
+        var islandCount = 0
+
+        for (c in 0 until compCount) {
+            val r = findComp(c)
+
+            if (rootToIsland[r] == -1) {
+                rootToIsland[r] = islandCount++
+            }
+        }
+
+        val compIsland = IntArray(compCount)
+        val islandCompCounts = IntArray(islandCount)
+
+        for (c in 0 until compCount) {
+            val isl = rootToIsland[findComp(c)]
+            compIsland[c] = isl
+            islandCompCounts[isl]++
+        }
+
+        val islandCompPtr = IntArray(islandCount + 1)
+
+        for (isl in 0 until islandCount) {
+            islandCompPtr[isl + 1] = islandCompPtr[isl] + islandCompCounts[isl]
+        }
+
+        val islandCompOrder = IntArray(compCount)
+        val compWritePos = islandCompPtr.copyOf(islandCount)
+
+        for (c in 0 until compCount) {
+            val isl = compIsland[c]
+            islandCompOrder[compWritePos[isl]++] = c
+        }
+
+        val pinCount = totalPinCount
+        val allPins = arrayOfNulls<ElectricalPin>(pinCount)
+        val pinIsland = IntArray(pinCount)
+
+        for (c in 0 until compCount) {
+            val comp = compList[c]
+            val isl = compIsland[c]
+            val base = compPinBase[c]
+
+            if (comp is Port) {
+                allPins[base] = comp.positive
+                allPins[base + 1] = comp.negative
+                pinIsland[base] = isl
+                pinIsland[base + 1] = isl
+            }
+            else {
+                val pins = comp.allPins
+
+                for (k in pins.indices) {
+                    allPins[base + k] = pins[k]
+                    pinIsland[base + k] = isl
+                }
+            }
+        }
+
+        val pinParent = IntArray(pinCount) { it }
+        val pinSize = IntArray(pinCount) { 1 }
+        val pinGrounded = BooleanArray(pinCount)
+
+        fun findPin(x: Int): Int {
+            var r = x
+
+            while (pinParent[r] != r) {
+                pinParent[r] = pinParent[pinParent[r]]
+                r = pinParent[r]
+            }
+
+            return r
+        }
+
+        val islandHasGround = BooleanArray(islandCount)
+
+        for (g in 0 until groundedPinCount) {
+            val p = groundedPinIds[g]
+            pinGrounded[p] = true
+            islandHasGround[pinIsland[p]] = true
+        }
+
+        for (e in 0 until edgeCount) {
+            val ra = findPin(edgePinA[e])
+            val rb = findPin(edgePinB[e])
+
+            if (ra != rb) {
+                val grounded = pinGrounded[ra] || pinGrounded[rb]
+
+                if (pinSize[ra] < pinSize[rb]) {
+                    pinParent[ra] = rb
+                    pinSize[rb] += pinSize[ra]
+                    pinGrounded[rb] = grounded
+                }
+                else {
+                    pinParent[rb] = ra
+                    pinSize[ra] += pinSize[rb]
+                    pinGrounded[ra] = grounded
+                }
+            }
+        }
+
+        for (isl in 0 until islandCount) {
+            if (islandHasGround[isl]) {
+                continue
+            }
+
+            var refCompIdx = -1
+            val start = islandCompPtr[isl]
+            val end = islandCompPtr[isl + 1]
+
+            for (pos in start until end) {
+                val c = islandCompOrder[pos]
+                val comp = compList[c]
+
+                if (comp is Port && comp !is Resistor) {
+                    refCompIdx = c
+                    break
+                }
+            }
+
+            if (refCompIdx == -1) {
+                for (pos in start until end) {
+                    val c = islandCompOrder[pos]
+
+                    if (compList[c] is Port) {
+                        refCompIdx = c
+                        break
+                    }
+                }
+            }
+
+            check(refCompIdx != -1) {
+                "Could not find a known node to select as reference"
+            }
+
+            val negPinId = compPinBase[refCompIdx] + 1
+            pinGrounded[findPin(negPinId)] = true
+        }
+
+        val compRemoved = if (useLineOptimization) BooleanArray(compCount) else null
+        val rootRemoved = if (useLineOptimization) BooleanArray(pinCount) else null
+        val islandAddedSystems = if (useLineOptimization) Array(islandCount) { ArrayList<ResistorSystem>() } else null
+
+        if (useLineOptimization) {
+            val pinCompIdx = IntArray(pinCount)
+
+            for (c in 0 until compCount) {
+                val comp = compList[c]
+                val base = compPinBase[c]
+
+                if (comp is Port) {
+                    pinCompIdx[base] = c
+                    pinCompIdx[base + 1] = c
+                }
+                else {
+                    val pins = comp.allPins
+
+                    for (k in pins.indices) {
+                        pinCompIdx[base + k] = c
+                    }
+                }
+            }
+
+            val rootDeg = IntArray(pinCount)
+            val rootPin0 = IntArray(pinCount) { -1 }
+            val rootPin1 = IntArray(pinCount) { -1 }
+
+            for (p in 0 until pinCount) {
+                val r = findPin(p)
+                val d = rootDeg[r]
+
+                if (d == 0) {
+                    rootPin0[r] = p
+                }
+                else if (d == 1) {
+                    rootPin1[r] = p
+                }
+
+                rootDeg[r] = d + 1
+            }
+
+            val isInternal = BooleanArray(pinCount)
+            val candidateRoots = IntArray(pinCount)
+            var candidateCount = 0
+
+            for (r in 0 until pinCount) {
+                if (rootDeg[r] == 2 && !pinGrounded[r]) {
+                    val c0 = pinCompIdx[rootPin0[r]]
+                    val c1 = pinCompIdx[rootPin1[r]]
+
+                    if (c0 != c1 && compList[c0] is Resistor && compList[c1] is Resistor) {
+                        isInternal[r] = true
+                        candidateRoots[candidateCount++] = r
+                    }
+                }
+            }
+
+            if (candidateCount > 0) {
+                val remainingCandidate = isInternal.copyOf()
+                val visitedRootStamp = IntArray(pinCount)
+                val visitedCompStamp = IntArray(compCount)
+                var stamp = 0
+
+                val chainResistors = IntArray(candidateCount + 2)
+                val chainNodes = IntArray(candidateCount + 1)
+                val chainExtPin = IntArray(2)
+
+                for (ci in 0 until candidateCount) {
+                    val anchor = candidateRoots[ci]
+
+                    if (!remainingCandidate[anchor]) {
+                        continue
+                    }
+
+                    remainingCandidate[anchor] = false
+                    stamp++
+
+                    var rCount = 0
+                    var nCount = 0
+                    var foundCycle = false
+
+                    for (dir in 0 until 2) {
+                        var curPin = if (dir == 0) rootPin0[anchor] else rootPin1[anchor]
+
+                        while (true) {
+                            val cIdx = pinCompIdx[curPin]
+
+                            if (visitedCompStamp[cIdx] == stamp) {
+                                foundCycle = true
+                                break
+                            }
+
+                            visitedCompStamp[cIdx] = stamp
+                            chainResistors[rCount++] = cIdx
+
+                            val base = compPinBase[cIdx]
+                            val oppPin = if (curPin == base) base + 1 else base
+                            val oppRoot = findPin(oppPin)
+
+                            if (oppRoot == anchor || visitedRootStamp[oppRoot] == stamp) {
+                                foundCycle = true
+                                break
+                            }
+
+                            visitedRootStamp[oppRoot] = stamp
+
+                            if (!isInternal[oppRoot]) {
+                                chainExtPin[dir] = oppPin
+                                break
+                            }
+
+                            chainNodes[nCount++] = oppRoot
+
+                            if (!remainingCandidate[oppRoot]) {
+                                foundCycle = true
+                                break
+                            }
+
+                            remainingCandidate[oppRoot] = false
+                            val np0 = rootPin0[oppRoot]
+                            val np1 = rootPin1[oppRoot]
+                            curPin = if (np0 != oppPin) np0 else np1
+                        }
+
+                        if (foundCycle) {
+                            break
+                        }
+
+                        if (dir == 0) {
+                            var lo = 0
+                            var hi = rCount - 1
+
+                            while (lo < hi) {
+                                val tmp = chainResistors[lo]
+                                chainResistors[lo] = chainResistors[hi]
+                                chainResistors[hi] = tmp
+                                lo++
+                                hi--
+                            }
+
+                            lo = 0
+                            hi = nCount - 1
+
+                            while (lo < hi) {
+                                val tmp = chainNodes[lo]
+                                chainNodes[lo] = chainNodes[hi]
+                                chainNodes[hi] = tmp
+                                lo++
+                                hi--
+                            }
+
+                            chainNodes[nCount++] = anchor
+                        }
+                    }
+
+                    if (foundCycle) {
+                        continue
+                    }
+
+                    val resArr = Array(rCount) { idx -> compList[chainResistors[idx]] as Resistor }
+                    val vNodes = arrayOfNulls<ElectricalNode>(rCount + 1)
+                    val firstExtPinId = chainExtPin[0]
+                    val lastExtPinId = chainExtPin[1]
+                    vNodes[0] = ElectricalNode(ElectricalNode.VIRTUAL_ID, arrayOf(allPins[firstExtPinId]!!))
+
+                    for (k in 0 until nCount) {
+                        val intRoot = chainNodes[k]
+                        rootRemoved!![intRoot] = true
+                        vNodes[k + 1] = ElectricalNode(
+                            ElectricalNode.VIRTUAL_ID,
+                            arrayOf(allPins[rootPin0[intRoot]]!!, allPins[rootPin1[intRoot]]!!)
+                        )
+                    }
+
+                    vNodes[rCount] = ElectricalNode(ElectricalNode.VIRTUAL_ID, arrayOf(allPins[lastExtPinId]!!))
+
+                    @Suppress("UNCHECKED_CAST")
+                    val system = ResistorSystem.createFast(resArr, vNodes as Array<ElectricalNode>)
+
+                    allPins[firstExtPinId] = system.positive
+                    allPins[lastExtPinId] = system.negative
+
+                    for (idx in 0 until rCount) {
+                        compRemoved!![chainResistors[idx]] = true
+                    }
+
+                    val isl = compIsland[chainResistors[0]]
+                    islandAddedSystems!![isl].add(system)
+                }
+            }
+        }
+
+        val rootToNodeIdx = IntArray(pinCount) { -1 }
+        val islandGroundPinCount = IntArray(islandCount)
+        val islandNodeCount = IntArray(islandCount)
+
+        for (p in 0 until pinCount) {
+            val r = findPin(p)
+
+            if (rootRemoved != null && rootRemoved[r]) {
+                continue
+            }
+
+            val isl = pinIsland[p]
+
+            if (pinGrounded[r]) {
+                islandGroundPinCount[isl]++
+            }
+            else if (rootToNodeIdx[r] == -1) {
+                rootToNodeIdx[r] = islandNodeCount[isl]++
+            }
+        }
+
+        val simulations = ArrayList<ElectricalSimulation>(islandCount)
+        val islandNodeBase = IntArray(islandCount + 1)
+
+        for (isl in 0 until islandCount) {
+            islandNodeBase[isl + 1] = islandNodeBase[isl] + islandNodeCount[isl]
+        }
+
+        val totalNonGroundNodes = islandNodeBase[islandCount]
+        val nodePinCounts = IntArray(totalNonGroundNodes)
+
+        for (p in 0 until pinCount) {
+            val r = findPin(p)
+
+            if (rootRemoved != null && rootRemoved[r]) {
+                continue
+            }
+
+            if (!pinGrounded[r]) {
+                val isl = pinIsland[p]
+                val globalNode = islandNodeBase[isl] + rootToNodeIdx[r]
+                nodePinCounts[globalNode]++
+            }
+        }
+
+        val groundArrays = Array(islandCount) { isl ->
+            arrayOfNulls<ElectricalPin>(islandGroundPinCount[isl])
+        }
+        val groundCursor = IntArray(islandCount)
+
+        val nodePinArrays = Array(totalNonGroundNodes) { gNode ->
+            arrayOfNulls<ElectricalPin>(nodePinCounts[gNode])
+        }
+        val nodePinCursor = IntArray(totalNonGroundNodes)
+
+        for (p in 0 until pinCount) {
+            val r = findPin(p)
+
+            if (rootRemoved != null && rootRemoved[r]) {
+                continue
+            }
+
+            val pin = allPins[p]!!
+            val isl = pinIsland[p]
+
+            if (pinGrounded[r]) {
+                groundArrays[isl][groundCursor[isl]++] = pin
+            }
+            else {
+                val globalNode = islandNodeBase[isl] + rootToNodeIdx[r]
+                nodePinArrays[globalNode][nodePinCursor[globalNode]++] = pin
+            }
+        }
+
+        @Suppress("UNCHECKED_CAST")
+        for (isl in 0 until islandCount) {
+            val start = islandCompPtr[isl]
+            val end = islandCompPtr[isl + 1]
+            val islandComps: Array<ElectricalComponent>
+
+            if (compRemoved == null) {
+                val count = end - start
+                islandComps = Array(count) { k -> compList[islandCompOrder[start + k]] }
+            }
+            else {
+                var kept = 0
+
+                for (pos in start until end) {
+                    if (!compRemoved[islandCompOrder[pos]]) {
+                        kept++
+                    }
+                }
+
+                val added = islandAddedSystems!![isl]
+                val arr = arrayOfNulls<ElectricalComponent>(kept + added.size)
+                var write = 0
+
+                for (pos in start until end) {
+                    val c = islandCompOrder[pos]
+
+                    if (!compRemoved[c]) {
+                        arr[write++] = compList[c]
+                    }
+                }
+
+                for (i in added.indices) {
+                    arr[write++] = added[i]
+                }
+
+                islandComps = arr as Array<ElectricalComponent>
+            }
+
+            val gPins = groundArrays[isl] as Array<ElectricalPin>
+            val gNode = ElectricalNode(ElectricalNode.GROUND_ID, gPins)
+            val nBase = islandNodeBase[isl]
+            val nCount = islandNodeCount[isl]
+            val nonGroundNodes = Array(nCount) { id ->
+                ElectricalNode(id, nodePinArrays[nBase + id] as Array<ElectricalPin>)
+            }
+
+            simulations.add(
+                ElectricalSimulation.createFast(
+                    dt,
+                    islandComps,
+                    constructionOptions,
+                    gNode,
+                    nonGroundNodes
+                )
+            )
+        }
+
+        return SubSolverSet(simulations)
+    }
 }

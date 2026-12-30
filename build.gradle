@@ -198,36 +198,6 @@ dependencies {
 
     implementation(fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}"))
 
-    // These `transitive = false` are all necessary. It doesn't work otherwise.
-    // Note one of them has `transitive = true`!
-    shade minecraftLibrary("org.ejml:ejml-core:0.44.0") {
-        transitive = false
-    }
-
-    shade minecraftLibrary("org.ejml:ejml-simple:0.44.0") {
-        transitive = false
-    }
-
-    shade minecraftLibrary("org.ejml:ejml-fdense:0.44.0") {
-        transitive = false
-    }
-
-    shade minecraftLibrary("org.ejml:ejml-ddense:0.44.0") {
-        transitive = true // Necessary, or it doesn't work (?)
-    }
-
-    shade minecraftLibrary("org.ejml:ejml-cdense:0.44.0") {
-        transitive = false
-    }
-
-    shade minecraftLibrary("org.ejml:ejml-zdense:0.44.0") {
-        transitive = false
-    }
-
-    shade minecraftLibrary("org.ejml:ejml-dsparse:0.44.0") {
-        transitive = false
-    }
-
     shade minecraftLibrary("org.apache.commons:commons-math3:3.6.1")
 
     implementation fg.deobf("curse.maven:jade-324717:4801177")
@@ -263,19 +233,6 @@ configurations.shade {
     exclude group: 'org.jetbrains.kotlinx', module: 'kotlinx-serialization-json'
 }
 
-// Maybe not necessary (?)
-configurations.all {
-    resolutionStrategy {
-        force "org.ejml:ejml-core:0.44.0"
-        force "org.ejml:ejml-simple:0.44.0"
-        force "org.ejml:ejml-fdense:0.44.0"
-        force "org.ejml:ejml-ddense:0.44.0"
-        force "org.ejml:ejml-cdense:0.44.0"
-        force "org.ejml:ejml-zdense:0.44.0"
-        force "org.ejml:ejml-dsparse:0.44.0"
-    }
-}
-
 jar {
     archiveClassifier = 'slim'
 
@@ -299,8 +256,6 @@ shadowJar {
     def domain = "${project.group}.shaded"
 
     relocate "org.snakeyaml.engine", "${domain}.snakeyaml.engine"
-    relocate "pabeles.concurrency", "${domain}.pabeles.concurrency"
-    relocate "org.ejml", "${domain}.ejml"
     relocate "org.apache.commons.math3", "${domain}.apache.commons.math3"
 
     finalizedBy("reobfShadowJar")

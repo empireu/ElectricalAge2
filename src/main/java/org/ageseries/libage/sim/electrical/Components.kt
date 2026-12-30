@@ -208,6 +208,7 @@ open class Resistor : Port(), ReadoutElectricalComponent<Resistor, Resistor.Repo
      * If the resistor gets optimized away by the [ElectricalCircuitCompiler.LineOptimizer], this field will be set on compilation.
      * */
     private var resistorSystemInternal: ResistorSystem? = null
+    private var conductanceHandle = -1
 
     /**
      * Gets the optimized system.
@@ -232,12 +233,13 @@ open class Resistor : Port(), ReadoutElectricalComponent<Resistor, Resistor.Repo
         super.simulationDestroyed()
 
         resistorSystemInternal = null
+        conductanceHandle = -1
     }
 
     override fun stamp() {
         check(!isInOptimizedSystem)
 
-        simulation.system.stampResistance(
+        conductanceHandle = simulation.system.stampResistance(
             positive.node,
             negative.node,
             resistance
@@ -269,10 +271,8 @@ open class Resistor : Port(), ReadoutElectricalComponent<Resistor, Resistor.Repo
                     resistorSystem.setChildChanged()
                 }
                 else if(isStamped) {
-                    simulation.system.changeResistance(
-                        positive.node,
-                        negative.node,
-                        field,
+                    simulation.system.updateResistance(
+                        conductanceHandle,
                         value
                     )
                 }
@@ -308,149 +308,156 @@ open class Resistor : Port(), ReadoutElectricalComponent<Resistor, Resistor.Repo
  * Series resistors, optimized into one resistor.
  * For more information, see [ElectricalCircuitCompiler.LineOptimizer].
  * */
-class ResistorSystem(graph: ElectricalCircuitCompiler.LineOptimizer.ProtoLineGraph, optimizer: ElectricalCircuitCompiler.LineOptimizer) : Port() {
-    val resistors = graph.resistors.toTypedArray()
-
+class ResistorSystem private constructor(
+    val resistors: Array<Resistor>,
+    initialVirtualNodes: Array<ElectricalNode>
+) : Port() {
     /**
      * We will have N+1 virtual nodes.
      * The first and last are external nodes, and the `N - 1` rest of the nodes are internal.
      * */
-    val virtualNodes: Array<ElectricalNode>
+    var virtualNodes: Array<ElectricalNode> = initialVirtualNodes
+        private set
 
-    /**
-     * Re-writes the circuit data. See a summary of the process in [ElectricalCircuitCompiler.LineOptimizer].
-     * */
-    init {
-        val internalNodeLookup = graph.internalNodes.toHashSet()
-
-        /**
-         * Removes the components from the simulation:
-         * */
-        graph.resistors.forEach {
-            check(optimizer.circuitData.components.remove(it))
+    companion object {
+        internal fun createFast(
+            resistors: Array<Resistor>,
+            virtualNodes: Array<ElectricalNode>
+        ): ResistorSystem {
+            val system = ResistorSystem(resistors, virtualNodes)
+            system.bindResistorsAndVirtualNodes()
+            return system
         }
 
-        // Find external poles for each resistor:
-        fun getExternalPole(edge: Resistor) : Pole {
-            val nodeP = optimizer.nodesByPin[edge.positive]
-            val nodeN = optimizer.nodesByPin[edge.negative]
-            check(nodeP != null || nodeN != null)
+        /**
+         * Re-writes the circuit data. See a summary of the process in [ElectricalCircuitCompiler.LineOptimizer].
+         * */
+        private fun buildFromOptimizer(
+            graph: ElectricalCircuitCompiler.LineOptimizer.ProtoLineGraph,
+            optimizer: ElectricalCircuitCompiler.LineOptimizer,
+            system: ResistorSystem
+        ): Array<ElectricalNode> {
+            val internalNodeLookup = graph.internalNodes.toHashSet()
 
-            if(nodeP != null && nodeN != null) {
-                if(internalNodeLookup.contains(nodeP)) {
+            /**
+             * Removes the components from the simulation:
+             * */
+            graph.resistors.forEach {
+                check(optimizer.circuitData.components.remove(it))
+            }
+
+            // Find external poles for each resistor:
+            fun getExternalPole(edge: Resistor): Pole {
+                val nodeP = optimizer.nodesByPin[edge.positive]
+                val nodeN = optimizer.nodesByPin[edge.negative]
+                check(nodeP != null || nodeN != null)
+
+                if (nodeP != null && nodeN != null) {
+                    if (internalNodeLookup.contains(nodeP)) {
+                        return Pole.Negative
+                    }
+
+                    if (internalNodeLookup.contains(nodeN)) {
+                        return Pole.Positive
+                    }
+
+                    error("Could not find external pole")
+                }
+                else if (nodeP != null) {
+                    check(internalNodeLookup.contains(nodeP))
                     return Pole.Negative
                 }
-
-                if(internalNodeLookup.contains(nodeN)) {
+                else {
+                    check(internalNodeLookup.contains(nodeN))
                     return Pole.Positive
                 }
+            }
 
-                error("Could not find external pole")
+            val externalPoleFirst = getExternalPole(graph.resistors.first())
+            val externalPoleLast = getExternalPole(graph.resistors.last())
+
+            /**
+             * Goes into the external nodes, removes the edge resistor pins and adds the system's pins.
+             * Creates a virtual node:
+             * */
+            fun remapEdgeAndCreateVNode(edge: Resistor, externalPole: Pole, systemPole: Pole): ElectricalNode {
+                // Find the pole of the resistor that goes to the outside:
+                val externalPin = edge.getPin(externalPole)
+                val externalNode = optimizer.nodesByPin[externalPin]
+                    ?: return ElectricalNode(ElectricalNode.VIRTUAL_ID, arrayOf(externalPin)) // Nothing to remap.
+
+                val pinsInNode = optimizer.circuitData.forest[externalNode]
+
+                if (ElectricalCircuitCompiler.USE_VALIDATION) {
+                    check(!graph.internalNodes.contains(externalNode))
+                    check(pinsInNode.contains(externalPin))
+                }
+
+                // Remove old pin:
+                pinsInNode.remove(externalPin)
+
+                // Add system pin:
+                pinsInNode.add(system.getPin(systemPole))
+                return ElectricalNode(ElectricalNode.VIRTUAL_ID, arrayOf(externalPin))
             }
-            else if(nodeP != null) {
-                check(internalNodeLookup.contains(nodeP))
-                return Pole.Negative
+
+            // Choose system poles arbitrarily:
+            val vP = remapEdgeAndCreateVNode(graph.resistors.first(), externalPoleFirst, Pole.Positive)
+            val vN = remapEdgeAndCreateVNode(graph.resistors.last(), externalPoleLast, Pole.Negative)
+
+            val vNodes = ArrayList<ElectricalNode>(graph.internalNodes.size + 2)
+            vNodes.add(vP)
+
+            /**
+             * Deletes the internal nodes from the simulation and creates the virtual internal nodes:
+             * */
+            graph.internalNodes.forEach {
+                val pins = optimizer.circuitData.forest.map.remove(it)
+                check(pins != null)
+                vNodes.add(ElectricalNode(ElectricalNode.VIRTUAL_ID, pins.toTypedArray()))
             }
-            else {
-                check(internalNodeLookup.contains(nodeN))
-                return Pole.Positive
-            }
+
+            vNodes.add(vN)
+            check(vNodes.size == graph.internalNodes.size + 2 && vNodes.size == graph.resistors.size + 1)
+
+            /**
+             * Adds this system to the new components.
+             * */
+            optimizer.circuitData.components.add(system)
+            return vNodes.toTypedArray()
         }
+    }
 
-        val externalPoleFirst = getExternalPole(graph.resistors.first())
-        val externalPoleLast = getExternalPole(graph.resistors.last())
+    constructor(
+        graph: ElectricalCircuitCompiler.LineOptimizer.ProtoLineGraph,
+        optimizer: ElectricalCircuitCompiler.LineOptimizer
+    ) : this(graph.resistors.toTypedArray(), emptyArray()) {
+        virtualNodes = buildFromOptimizer(graph, optimizer, this)
+        bindResistorsAndVirtualNodes()
+    }
 
-        /**
-         * Goes into the external nodes, removes the edge resistor pins and adds the system's pins.
-         * Creates a virtual node:
-         * */
-        fun remapEdgeAndCreateVNode(edge: Resistor, externalPole: Pole, systemPole: Pole) : ElectricalNode {
-            // Find the pole of the resistor that goes to the outside:
-
-            val externalPin = edge.getPin(externalPole)
-            val externalNode = optimizer.nodesByPin[externalPin]
-                ?: return ElectricalNode(ElectricalNode.VIRTUAL_ID, arrayOf(externalPin)) // Nothing to remap.
-
-            val pinsInNode = optimizer.circuitData.forest[externalNode]
-
-            if(ElectricalCircuitCompiler.USE_VALIDATION) {
-                check(!graph.internalNodes.contains(externalNode))
-                check(pinsInNode.contains(externalPin))
-            }
-
-            // Remove old pin:
-            pinsInNode.remove(externalPin)
-
-            val systemPin = getPin(systemPole)
-
-            // Add system pin:
-            pinsInNode.add(systemPin)
-
-            // All done. The pin of the edge resistor has been removed from the circuit and replaced with ours.
-            return  ElectricalNode(ElectricalNode.VIRTUAL_ID, arrayOf(externalPin))
-        }
-
-        // Choose system poles arbitrarily:
-
-        val vP = remapEdgeAndCreateVNode(graph.resistors.first(), externalPoleFirst, Pole.Positive)
-        val vN = remapEdgeAndCreateVNode(graph.resistors.last(), externalPoleLast, Pole.Negative)
-
-        val virtualNodes = ArrayList<ElectricalNode>()
-        virtualNodes.add(vP)
+    private fun bindResistorsAndVirtualNodes() {
+        val vNodes = virtualNodes
 
         /**
-         * Deletes the internal nodes from the simulation and creates the virtual internal nodes:
+         * Sets the virtual nodes for the resistors:
          * */
-        graph.internalNodes.forEach {
-            val pins = optimizer.circuitData.forest.map.remove(it)
-            check(pins != null)
-            virtualNodes.add(ElectricalNode(ElectricalNode.VIRTUAL_ID, pins.toTypedArray()))
-        }
+        for (i in vNodes.indices) {
+            val node = vNodes[i]
+            val pins = node.pins
 
-        virtualNodes.add(vN)
-        check(virtualNodes.size == graph.internalNodes.size + 2 && virtualNodes.size == graph.resistors.size + 1)
-
-        /**
-         * Creates the "virtual" nodes. We created a left and right virtual node, and then internal virtual nodes.
-         * In total, we have `N + 1` virtual nodes, where `N` is the number of resistors.
-         * */
-        this.virtualNodes = virtualNodes.toTypedArray()
-
-        /**
-         * Sets the external virtual nodes for the resistors:
-         * */
-        graph.resistors.first().getPin(externalPoleFirst).setNode(virtualNodes.first())
-        graph.resistors.last().getPin(externalPoleLast).setNode(virtualNodes.last())
-
-        /**
-         * Sets the internal virtual nodes for the resistors:
-         * */
-        for (i in 1 until virtualNodes.size - 1) {
-            val internalNode = virtualNodes[i]
-            check(internalNode.pins.size == 2)
-
-            internalNode.pins.forEach { pin ->
-                pin.setNode(internalNode)
+            for (k in pins.indices) {
+                pins[k].setNode(node)
             }
         }
 
         /**
-         * Adds this system to the new components.
+         * Sets the linear system and loads their presentation (for normal components, it's done in the simulation's constructor):
          * */
-        optimizer.circuitData.components.add(this)
-
-        /**
-         * Sets the linear system:
-         * */
-        resistors.forEach {
-            it.setSystem(this)
-        }
-
-        /**
-         * Loads their presentation (for normal components, it's done in the simulation's constructor):
-         * */
-        resistors.forEach {
-            it.repositoryLayer.loadPresentation()
+        for (i in resistors.indices) {
+            val r = resistors[i]
+            r.setSystem(this)
+            r.repositoryLayer.loadPresentation()
         }
     }
 
@@ -465,6 +472,8 @@ class ResistorSystem(graph: ElectricalCircuitCompiler.LineOptimizer.ProtoLineGra
         }
     }
 
+    private var conductanceHandle = -1
+
     /**
      * Stamps the [seriesResistance].
      * */
@@ -474,7 +483,7 @@ class ResistorSystem(graph: ElectricalCircuitCompiler.LineOptimizer.ProtoLineGra
             dirty = false
         }
 
-        simulation.system.stampResistance(
+        conductanceHandle = simulation.system.stampResistance(
             positive.node,
             negative.node,
             seriesResistance
@@ -515,10 +524,8 @@ class ResistorSystem(graph: ElectricalCircuitCompiler.LineOptimizer.ProtoLineGra
 
         if(isStamped) {
             if(newResistance != seriesResistance) {
-                simulation.system.changeResistance(
-                    positive.node,
-                    negative.node,
-                    seriesResistance,
+                simulation.system.updateResistance(
+                    conductanceHandle,
                     newResistance
                 )
             }
@@ -584,6 +591,8 @@ class ResistorSystem(graph: ElectricalCircuitCompiler.LineOptimizer.ProtoLineGra
      * */
     override fun simulationDestroyed() {
         super.simulationDestroyed()
+
+        conductanceHandle = -1
 
         resistors.forEach {
             it.simulationDestroyed()
@@ -948,6 +957,8 @@ class LinearDiode : Resistor() {
  * These are not solved simultaneously. For more information, see the documentation on [ElectricalSimulation].
  * */
 abstract class PowerDevice : NortonSystem() {
+    override fun getNortonResistance(value: Double): Double = 1e5
+
     /**
      * The stabilizing resistance of the Norton system.
      * The smaller it is, the stiffer the problem.

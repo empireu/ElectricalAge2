@@ -77,7 +77,7 @@ At its core, the mod vendors a pure-JVM physics library (`libage`) that implemen
 
 **libage** is a Minecraft-agnostic physics/math library. Key systems:
 
-- **Electrical solver** (`sim/electrical/Simulation.kt`): sparse-MNA using EJML (`DMatrixSparseCSC` + sparse LU). Components use Norton companion models (Backward Euler for L/C). Nonlinear power devices solved via Gauss-Seidel SOR (consumers) and Broyden quasi-Newton (sources).
+- **Electrical solver** (`sim/electrical/Simulation.kt`): sparse MNA without a matrix library. `MnaSpdSolver.kt` merges the nodes of potential sources and factors the remaining symmetric matrix (LDL^T, ordered by minimum degree), and updates the factors when resistances change. Components use Norton companion models (Backward Euler for L/C). `CoupledPortNewtonSolver.kt` solves all nonlinear power devices of a circuit together with Newton's method.
 - **Thermal** (`sim/Thermal.kt`): lumped-capacitance, separate from MNA — coupled behaviorally (electrical power → heat) at the Cell / SimulationObject level (i.e. "user" code).
 - **Kinetic** (`sim/kinetic`): Constraint-solver for rotating shafts, gears, clutches etc.
 - **Data structures** (`data/`): `BiMap`, `MultiMap`, `DisjointSet` (union-find), `BVH`, `SegmentTree`, `Quantity` (dimensional units in SI base — zero-cost via Kotlin value class), `Locators` (efficient set of "locator shards", i.e. block, face, orientation, ...), `Events`.

@@ -134,8 +134,6 @@ class JumperPedestalCell(
         else {
             supply.maxPower * lerp(supply.generator.idleShare, 1.0, engineResponse)
         }
-
-        source.restartIfReversed()
     }
 
     private fun simulationPost(dt: Double, phase: SimulationPhase) {
