@@ -289,6 +289,20 @@ object HandbookScenes {
         return@Scene null
     }
 
+    private val HANDBOOK_VEHICLES = Scene(
+        "handbook_vehicles",
+        listOf(
+            shot("buggy_1", openScreen = showPage("buggy", 0.0)),
+            shot("buggy_2", openScreen = showPage("buggy", 300.0)),
+            shot("armored_car_1", openScreen = showPage("armored_car", 0.0)),
+            shot("armored_car_2", openScreen = showPage("armored_car", 1e6))
+        )
+    ) {
+        floor(4, 4)
+
+        return@Scene null
+    }
+
     private val HANDBOOK_CHARTS = Scene(
         "handbook_charts",
         listOf(
@@ -421,5 +435,5 @@ object HandbookScenes {
         return@Scene null
     }
 
-    val ALL = listOf(HANDBOOK, HANDBOOK_CHARTS, HANDBOOK_FIGURES, HANDBOOK_PAGES)
+    val ALL = listOf(HANDBOOK, HANDBOOK_VEHICLES, HANDBOOK_CHARTS, HANDBOOK_FIGURES, HANDBOOK_PAGES)
 }

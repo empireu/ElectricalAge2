@@ -175,6 +175,10 @@
           "text": "The buggy is made for exploring and for hauling. Its panels are thin, and shots go through them and through the gaps in the cage. When someone shoots at you, keep driving."
         },
         {
+          "type": "paragraph",
+          "text": "While it is parked, its engine can power your machines with {buggy.generator_power}. Place a [jumper pedestal](car_power) next to the engine in the back and clamp the cables to it."
+        },
+        {
           "type": "table",
           "title": "Ratings",
           "rows": [
@@ -186,7 +190,7 @@
         },
         {
           "type": "related",
-          "pages": ["vehicle_operation", "armored_car", "guns_and_attachments"]
+          "pages": ["vehicle_operation", "car_power", "armored_car", "guns_and_attachments"]
         }
       ]
     },
@@ -226,7 +230,7 @@
         },
         {
           "type": "related",
-          "pages": ["vehicle_operation", "buggy", "heavy_assembly_station", "guns_and_attachments"]
+          "pages": ["vehicle_operation", "car_power", "buggy", "heavy_assembly_station", "guns_and_attachments"]
         }
       ]
     },

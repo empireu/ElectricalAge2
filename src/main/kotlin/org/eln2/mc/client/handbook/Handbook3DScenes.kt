@@ -4,11 +4,15 @@ import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
 import dev.engine_room.flywheel.lib.model.baked.PartialModel
 import net.minecraft.world.level.block.Block
+import net.minecraft.world.phys.Vec3
 import org.eln2.mc.client.render.FlwModels
+import org.eln2.mc.client.vehicles.CarModel
+import org.eln2.mc.client.vehicles.VehicleRenderer
 import org.eln2.mc.common.content.PumpjackLinkage
 import org.eln2.mc.common.content.modules.Eln2Grid
 import org.eln2.mc.common.content.modules.Eln2HeatGenerators
 import org.eln2.mc.common.content.modules.Eln2Processing
+import org.eln2.mc.common.content.modules.Eln2Vehicles
 import org.joml.Vector3f
 import kotlin.math.PI
 import kotlin.math.cos
@@ -66,6 +70,32 @@ object Handbook3DScenes {
 
     private fun block(x: Float, y: Float, z: Float, yaw: Float = 0.0f, block: () -> Block) =
         Handbook3DPart.BlockModelPart(x, y, z, { block().defaultBlockState() }, yawDegrees = yaw)
+
+    private fun car(model: CarModel): List<Handbook3DPart> {
+        val pixel = VehicleRenderer.PIXEL.toFloat() * model.scale
+
+        fun piece(piece: PartialModel, offset: Vec3 = Vec3.ZERO, translucent: Boolean = false) = partial(
+            { piece },
+            x = offset.x.toFloat() * pixel,
+            y = offset.y.toFloat() * pixel,
+            z = offset.z.toFloat() * pixel,
+            scale = model.scale,
+            translucent = translucent
+        )
+
+        val wheels = model.wheels.flatMap { wheel ->
+            val corner = wheel.pivot.subtract(8.0, 8.0, 8.0)
+
+            listOfNotNull(
+                wheel.knuckle?.let { piece(it, corner) },
+                piece(model.wheel, corner.add(wheel.offset, 0.0, 0.0))
+            )
+        }
+
+        return listOfNotNull(piece(model.body), model.tieRod?.let { piece(it) }) +
+            wheels +
+            listOfNotNull(model.glass?.let { piece(it.intact, translucent = true) })
+    }
 
     private val scenes: Map<String, () -> Handbook3DScene> = mapOf(
         "steam_turbine" to {
@@ -950,15 +980,8 @@ object Handbook3DScenes {
         },
 
         "buggy" to {
-            val scale = 1.15f
             Handbook3DScene(
-                parts = listOf(
-                    partial({ FlwModels.BUGGY_BODY }, x = -0.5f, scale = scale),
-                    partial({ FlwModels.BUGGY_WHEEL }, x = -0.95f, y = 0.0f, z = 0.8f, scale = scale),
-                    partial({ FlwModels.BUGGY_WHEEL }, x = 0.1f, y = 0.0f, z = 0.8f, scale = scale),
-                    partial({ FlwModels.BUGGY_WHEEL }, x = -0.95f, y = 0.0f, z = -0.8f, scale = scale),
-                    partial({ FlwModels.BUGGY_WHEEL }, x = 0.1f, y = 0.0f, z = -0.8f, scale = scale)
-                ),
+                parts = car(Eln2Vehicles.createBuggyModel()),
                 defaultYaw = -40.0f,
                 defaultPitch = 20.0f,
                 height = 152
@@ -981,16 +1004,8 @@ object Handbook3DScenes {
         },
 
         "armored_car" to {
-            val scale = 1.3f
             Handbook3DScene(
-                parts = listOf(
-                    partial({ FlwModels.ARMORED_CAR_HULL }, x = -0.5f, scale = scale),
-                    partial({ FlwModels.ARMORED_CAR_GLASS }, x = -0.5f, scale = scale, translucent = true),
-                    partial({ FlwModels.ARMORED_CAR_WHEEL }, x = -1.1f, y = 0.0f, z = 1.2f, scale = scale),
-                    partial({ FlwModels.ARMORED_CAR_WHEEL }, x = 0.2f, y = 0.0f, z = 1.2f, scale = scale),
-                    partial({ FlwModels.ARMORED_CAR_WHEEL }, x = -1.1f, y = 0.0f, z = -0.8f, scale = scale),
-                    partial({ FlwModels.ARMORED_CAR_WHEEL }, x = 0.2f, y = 0.0f, z = -0.8f, scale = scale)
-                ),
+                parts = car(Eln2Vehicles.createArmoredCarModel()),
                 defaultYaw = -42.0f,
                 defaultPitch = 20.0f,
                 height = 156

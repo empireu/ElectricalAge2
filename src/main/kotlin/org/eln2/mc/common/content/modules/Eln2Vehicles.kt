@@ -578,7 +578,7 @@ object Eln2Vehicles : ContentModule() {
         assignCategory(ItemCategory.Gear, MOTORBIKE_ITEM, BUGGY_ITEM, ARMORED_CAR_ITEM, HELICOPTER_ITEM)
     }
 
-    private fun createBuggyModel() = CarModel(
+    fun createBuggyModel() = CarModel(
         body = FlwModels.BUGGY_BODY,
         glass = null,
         wheel = FlwModels.BUGGY_WHEEL,
@@ -594,7 +594,7 @@ object Eln2Vehicles : ContentModule() {
         shadow = 1.1f
     )
 
-    private fun createArmoredCarModel() = CarModel(
+    fun createArmoredCarModel() = CarModel(
         body = FlwModels.ARMORED_CAR_HULL,
         glass = VehicleGlass(FlwModels.ARMORED_CAR_GLASS, FlwModels.ARMORED_CAR_BROKEN_GLASS),
         wheel = FlwModels.ARMORED_CAR_WHEEL,
