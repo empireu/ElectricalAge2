@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.tags.BlockTags
+import net.minecraft.util.Mth
 import net.minecraft.util.RandomSource
 import net.minecraft.util.StringRepresentable
 import net.minecraft.util.valueproviders.IntProvider
@@ -23,6 +24,7 @@ import net.minecraft.world.level.block.state.StateDefinition
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.world.level.block.state.properties.EnumProperty
 import net.minecraft.world.level.levelgen.Heightmap
+import net.minecraft.world.level.levelgen.XoroshiroRandomSource
 import net.minecraft.world.level.levelgen.feature.Feature
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration
@@ -1376,7 +1378,7 @@ class SulfurSpringFeature : Feature<SulfurSpringConfiguration>(SulfurSpringConfi
             }
         }
 
-        private fun isGround(state: BlockState) = state.isSolid && !isTree(state)
+        private fun isGround(state: BlockState) = state.isSolid && !isTree(state) && !state.`is`(Blocks.ICE)
     }
 
     private class Builder(
@@ -1389,6 +1391,8 @@ class SulfurSpringFeature : Feature<SulfurSpringConfiguration>(SulfurSpringConfi
         private val origin = terrain.origin
         private val noise = SimplexNoise(random)
         private val crustWidth = random.nextDouble(MIN_CRUST_WIDTH, MAX_CRUST_WIDTH)
+        private val blockSeed = random.nextLong()
+        private val blockRandom = XoroshiroRandomSource(blockSeed)
         private val position = BlockPos.MutableBlockPos()
 
         private val distances = DoubleArray(SIZE * SIZE) {
@@ -1437,6 +1441,12 @@ class SulfurSpringFeature : Feature<SulfurSpringConfiguration>(SulfurSpringConfi
             level.setBlock(move(x, y, z), state, UPDATE_CLIENTS)
         }
 
+        private fun randomAt(x: Int, y: Int, z: Int): RandomSource {
+            blockRandom.setSeed(blockSeed xor Mth.getSeed(x, y, z))
+
+            return blockRandom
+        }
+
         private fun isInReach(x: Int, z: Int) = abs(x) <= REACH && abs(z) <= REACH
 
         private fun distanceFromShore(x: Int, z: Int) = distances[columnIndex(x, z)]
@@ -1480,6 +1490,7 @@ class SulfurSpringFeature : Feature<SulfurSpringConfiguration>(SulfurSpringConfi
         }
 
         private fun shoreMaterial(x: Int, z: Int): BlockState? {
+            val random = randomAt(x, 0, z)
             val distance = distanceFromShore(x, z).coerceAtLeast(0.0)
             val spread = SHORE_ROUGHNESS * noise.getValue(x * SHORE_SCALE, z * SHORE_SCALE)
             val fraction = distance / crustWidth + spread + random.triangle(0.0, SHORE_SCATTER)
@@ -1592,7 +1603,7 @@ class SulfurSpringFeature : Feature<SulfurSpringConfiguration>(SulfurSpringConfi
 
         private fun outcropMaterial(x: Int, y: Int, z: Int, fraction: Double, isSulfur: Boolean): BlockState {
             val patch = noise.getValue(x * OUTCROP_SCALE, y * OUTCROP_SCALE, z * OUTCROP_SCALE)
-            val tone = fraction + OUTCROP_ROUGHNESS * patch + random.triangle(0.0, OUTCROP_SCATTER)
+            val tone = fraction + OUTCROP_ROUGHNESS * patch + randomAt(x, y, z).triangle(0.0, OUTCROP_SCATTER)
 
             if (isSulfur) {
                 return when {
@@ -1613,12 +1624,14 @@ class SulfurSpringFeature : Feature<SulfurSpringConfiguration>(SulfurSpringConfi
         }
 
         private fun growShoreCrystals() = forEachColumn { x, z ->
-            if (distanceFromShore(x, z) !in 0.0..crustWidth || random.nextInt(SHORE_CRYSTAL_INTERVAL) != 0) {
-                return@forEachColumn
-            }
-
             var y = groundHeight(x, z)
                 ?: return@forEachColumn
+
+            if (distanceFromShore(x, z) !in 0.0..crustWidth ||
+                randomAt(x, y + 1, z).nextInt(SHORE_CRYSTAL_INTERVAL) != 0
+            ) {
+                return@forEachColumn
+            }
 
             while (isSulfur(level.getBlockState(move(x, y + 1, z)))) {
                 y++
@@ -1688,7 +1701,7 @@ class SulfurSpringFeature : Feature<SulfurSpringConfiguration>(SulfurSpringConfi
             val vein = noise.getValue(x * VEIN_SCALE, y * VEIN_SCALE, z * VEIN_SCALE)
             val depth = (y.toDouble() / cave.floor).coerceIn(0.0, 1.0)
             val threshold = SULFUR_THRESHOLD_TOP + (SULFUR_THRESHOLD_BOTTOM - SULFUR_THRESHOLD_TOP) * depth
-            val richness = vein - threshold + random.triangle(0.0, VEIN_SCATTER)
+            val richness = vein - threshold + randomAt(x, y, z).triangle(0.0, VEIN_SCATTER)
 
             return when {
                 vein < CALCITE_THRESHOLD -> calcite
@@ -1837,16 +1850,18 @@ class SulfurSpringFeature : Feature<SulfurSpringConfiguration>(SulfurSpringConfi
                 .map { BlockPos.of(it.longKey) }
                 .filter { level.getBlockState(move(it.x, it.y, it.z)).isAir }
                 .forEach { cell ->
+                    val random = randomAt(cell.x, cell.y, cell.z)
+
                     if (cell.y in chamberFloors && random.nextInt(FLOOR_FLAME_INTERVAL) == 0) {
                         placeFlame(cell.x, cell.y, cell.z)
                     }
                     else if (cell.y < CRYSTAL_MAX_HEIGHT) {
-                        placeCrystals(cell)
+                        placeCrystals(cell, random)
                     }
                 }
         }
 
-        private fun placeCrystals(cell: BlockPos) {
+        private fun placeCrystals(cell: BlockPos, random: RandomSource) {
             val cluster = noise.getValue(cell.x * CRYSTAL_SCALE, cell.y * CRYSTAL_SCALE, cell.z * CRYSTAL_SCALE)
 
             if (cluster < CRYSTAL_THRESHOLD || random.nextInt(CRYSTAL_INTERVAL) != 0) {
