@@ -33,6 +33,7 @@ import net.minecraftforge.fml.DistExecutor
 import net.minecraftforge.registries.RegistryObject
 import org.ageseries.libage.data.CELSIUS
 import org.ageseries.libage.data.ImmutableIntArrayView
+import org.ageseries.libage.data.Locator
 import org.ageseries.libage.data.OHM
 import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.data.Temperature
@@ -174,7 +175,7 @@ class SingleElectricalWireObject(cell: Cell) : ElectricalObject<Cell>(cell) {
      * */
     var resistance by resistors::crossResistance
 
-    override fun offerPolar(remote: ElectricalObject<*>) = resistors.getOfferedResistor(remote)
+    override fun offerPolar(remote: ElectricalObject<*>, neighbor: Locator) = resistors.getOfferedResistor(remote)
 
     override fun clearComponents() = resistors.clear()
 

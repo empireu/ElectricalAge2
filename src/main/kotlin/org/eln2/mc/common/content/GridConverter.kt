@@ -120,7 +120,7 @@ class GridConverterObject(
         regulator.connectComponents(map)
         map.ground(signalResistor.negative)
 
-        isRemoteControlled = connections.any { signalMap.evaluates(cell, it.cell) }
+        isRemoteControlled = isConnected(signalResistor.positive)
     }
 
     override fun saveObjectNbt() = CompoundTag().also {

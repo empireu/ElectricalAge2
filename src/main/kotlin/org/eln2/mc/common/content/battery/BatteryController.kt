@@ -279,7 +279,7 @@ class BatteryControllerObject(cell: BatteryControllerCell) :
         map.ground(signalInput.negative)
         signalOutput.build(map)
 
-        isRemoteControlled = connections.any { cell.signalInputMap.evaluates(cell, it.cell) }
+        isRemoteControlled = isConnected(signalInput.positive)
     }
 
     override fun saveObjectNbt() = CompoundTag().also {

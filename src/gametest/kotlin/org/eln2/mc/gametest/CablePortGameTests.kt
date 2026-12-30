@@ -15,6 +15,11 @@ import org.eln2.mc.common.blocks.foundation.CellBlockEntity
 import org.eln2.mc.common.blocks.foundation.GridCellBlockEntity
 import org.eln2.mc.common.blocks.foundation.MultipartBlockEntity
 import org.eln2.mc.common.cells.foundation.Cell
+import org.eln2.mc.common.content.AlternatorCell
+import org.eln2.mc.common.content.GridConverterCell
+import org.eln2.mc.common.content.GridSwitchCell
+import org.eln2.mc.common.content.RemoteControlledLoadCell
+import org.eln2.mc.common.content.battery.BatteryControllerCell
 import org.eln2.mc.common.content.modules.Eln2Grid
 import org.eln2.mc.common.grids.CablePort
 import org.eln2.mc.common.grids.CellTerminal
@@ -61,6 +66,15 @@ object CablePortGameTests {
 
     private fun Cell.offeredPin(remote: Cell): ElectricalPin? =
         objects.electricalObject.offerComponent(remote.objects.electricalObject)
+
+    private fun Cell.noticesSignal() = when (this) {
+        is AlternatorCell -> electrical.isRemoteControlled
+        is BatteryControllerCell -> controller.isRemoteControlled
+        is GridConverterCell -> electrical.isRemoteControlled
+        is GridSwitchCell -> electrical.isRemoteControlled
+        is RemoteControlledLoadCell -> electrical.isRemoteControlled
+        else -> true
+    }
 
     private fun createTerminals(cell: Cell, handles: List<GridTerminalHandle>) = handles.flatMap { handle ->
         (handle.terminal as CellTerminal).categories
@@ -175,6 +189,10 @@ object CablePortGameTests {
             if (cablePins.none { (terminal, cablePin) -> terminal.category == port.category && cablePin === pin }) {
                 fail(port, "no terminal for cables has the pin of the wire")
             }
+        }
+
+        terminals.filter { it.category == GridMaterialCategory.SignalGrid && !it.cell.noticesSignal() }.forEach {
+            failures.add("${machine.name} ignores its signal cable")
         }
 
         MachinePorts.remove(level, center)

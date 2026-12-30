@@ -79,7 +79,7 @@ class RemoteControlledLoadObject(cell: RemoteControlledLoadCell) :
         map.join(inputCapacitor.negative, inputConsumer.negative)
         map.ground(signalResistor.negative)
 
-        isRemoteControlled = connections.any { cell.signalMap.evaluates(cell, it.cell) }
+        isRemoteControlled = isConnected(signalResistor.positive)
     }
 
     override fun saveObjectNbt() = CompoundTag().also {

@@ -240,22 +240,27 @@ abstract class ElectricalObject<C : Cell>(cell: C) : SimulationObject<C>(cell) {
             val neighbor = CablePort.findNeighbor(cell.locator, node.terminal)
 
             if (neighbor != null) {
-                offerPort(neighbor)
+                offerPolar(remote, neighbor)
             }
             else {
                 offerTerminal(remoteCell, node)
             }
         }
         else {
-            offerPolar(remote)
+            offerPolar(remote, remoteCell.locator)
         }
     }
+
+    /**
+     * Checks if a wire or a cable is connected to the [pin]. It can be used while the circuit is built.
+     * */
+    protected fun isConnected(pin: ElectricalPin) = connections.any { offerComponent(it) === pin }
 
     /**
      * Called by electrical objects to fetch a connection candidate.
      * The same component and pin **must** be returned by subsequent calls to this method, during same re-building moment.
      * */
-    protected open fun offerPolar(remote: ElectricalObject<*>): ElectricalPin? = offerPort(remote.cell.locator)
+    protected open fun offerPolar(remote: ElectricalObject<*>, neighbor: Locator): ElectricalPin? = offerPort(neighbor)
 
     /**
      * Gets the pin that a wire at the location of [neighbor] connects to.
@@ -718,7 +723,7 @@ class VoltageSourceObject(cell: Cell) : ElectricalObject<Cell>(cell), Persistent
         source.potential = tag.getDouble(POTENTIAL)
     }
 
-    override fun offerPolar(remote: ElectricalObject<*>) = resistors.getOfferedResistor(remote)
+    override fun offerPolar(remote: ElectricalObject<*>, neighbor: Locator) = resistors.getOfferedResistor(remote)
 
     override fun clearComponents() {
         resistors.clear()
@@ -746,7 +751,7 @@ class VoltageSourceObject(cell: Cell) : ElectricalObject<Cell>(cell), Persistent
 class GroundObject(cell: Cell) : ElectricalObject<Cell>(cell) {
     val resistors = ResistorBundle(cell, 1e-5)
 
-    override fun offerPolar(remote: ElectricalObject<*>) = resistors.getOfferedResistor(remote)
+    override fun offerPolar(remote: ElectricalObject<*>, neighbor: Locator) = resistors.getOfferedResistor(remote)
 
     override fun offerTerminal(gc: GridConnectionCell, m0: GridConnectionCell.NodeInfo) = resistors.getOfferedResistor(gc.electrical)
 

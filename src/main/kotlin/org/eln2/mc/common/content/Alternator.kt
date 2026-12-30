@@ -104,7 +104,7 @@ class AlternatorElectricalObject(cell: AlternatorCell) : ElectricalObject<Altern
         map.join(source.positive, rectifier.positive)
         map.ground(signalResistor.negative)
 
-        isRemoteControlled = connections.any { cell.signalMap.evaluates(cell, it.cell) }
+        isRemoteControlled = isConnected(signalResistor.positive)
     }
 
     companion object {

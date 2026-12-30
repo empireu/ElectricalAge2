@@ -212,7 +212,7 @@ class GridConnectionElectricalObject(cell: GridConnectionCell) : ElectricalObjec
         this.resistorInternal = resistor
     }
 
-    override fun offerPolar(remote: ElectricalObject<*>): ElectricalPin {
+    override fun offerPolar(remote: ElectricalObject<*>, neighbor: Locator): ElectricalPin {
         val remoteCell = remote.cell
 
         return if(remoteCell === cell.cellA) {
