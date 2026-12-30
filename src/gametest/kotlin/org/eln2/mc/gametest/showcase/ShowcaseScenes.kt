@@ -171,6 +171,7 @@ import org.eln2.mc.gametest.SECONDS_PER_TICK
 import org.eln2.mc.gametest.cellAs
 import org.eln2.mc.gametest.connectTerminal
 import org.ageseries.libage.mathematics.geometry.Vector3d
+import org.eln2.mc.common.grids.GridCableLaying
 import org.eln2.mc.common.grids.WallPoint
 import org.eln2.mc.common.parts.foundation.GridCellPart
 import org.eln2.mc.common.parts.foundation.Part
@@ -1100,6 +1101,35 @@ object ShowcaseScenes {
         val probe = part(11, 4, Eln2Grid.SIGNAL_GRID_INTERFACE_PART)
 
         layCable(level, signal, handle(source), handle(probe))
+
+        return@Scene null
+    }
+
+    private val WALL_CABLE_PREVIEW = Scene(
+        "wall_cable_preview",
+        listOf(
+            Shot("possible", Vec3(3.8, 2.4, 5.0), Vec3(5.5, 1.3, 1.0), 60),
+            Shot("blocked", Vec3(7.6, 2.4, 5.5), Vec3(7.5, 0.0, 2.5), 20)
+        )
+    ) {
+        floor(9, 9)
+
+        for (x in 0..8) {
+            for (y in 0..2) {
+                level.setBlockAndUpdate(position(x, y, 0), Blocks.STONE_BRICKS.defaultBlockState())
+            }
+        }
+
+        for (z in 1..8) {
+            level.setBlockAndUpdate(position(6, 0, z), Blocks.STONE_BRICK_WALL.defaultBlockState())
+        }
+
+        val start = part(2, 2, Eln2Grid.MICRO_GRID_INTERFACE_PART) as GridCellPart<*>
+        val stack = ItemStack(Eln2Grid.MICRO_GRID_CONNECT_COPPER.item.get(), 64)
+        val corner = WallPoint(origin.toVector3d() + Vector3d(4.5, 0.0, 2.5), Direction.UP)
+
+        GridCableLaying(start.terminalHandle().toNbt(), listOf(corner)).saveTo(stack)
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack)
 
         return@Scene null
     }
@@ -3920,6 +3950,7 @@ object ShowcaseScenes {
         GRID_POLE,
         POWER_POLES,
         WALL_CABLES,
+        WALL_CABLE_PREVIEW,
         TOWER_CULLING,
         SIGNAL_DEVICES,
         SMALL_DEVICES,

@@ -298,7 +298,9 @@ object WallCableGameTests {
                     "The cable fell although its wall is still there"
                 }
 
-                helper.level.destroyBlock(helper.absolutePos(support), false)
+                for (broken in listOf(support, support.east(), support.west())) {
+                    helper.level.destroyBlock(helper.absolutePos(broken), false)
+                }
             }
             .thenExecuteAfter(5) {
                 checkThat(first.connectionCells().isEmpty() && second.connectionCells().isEmpty()) {
