@@ -15,6 +15,7 @@ import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.InteractionResultHolder
 import net.minecraft.world.entity.player.Player
+import net.minecraft.world.item.DyeColor
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.TooltipFlag
@@ -50,6 +51,8 @@ import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.random.Random
+import org.eln2.mc.integration.ComponentDisplay
+import org.eln2.mc.integration.ComponentDisplayList
 
 /**
  * Encapsulates information about a grid connection to a remote end point.
@@ -276,8 +279,9 @@ class GridConnectionThermalObject(cell: GridConnectionCell) : ThermalObject<Grid
  * This cell owns the [GridConnection].
  * It will check if [GridConnectionManagerServer] already has a connection between the two endpoints, and if so, it will error out.
  * */
-class GridConnectionCell(ci: CellCreateInfo) : Cell(ci), GridConnectionOwner {
+class GridConnectionCell(ci: CellCreateInfo) : Cell(ci), GridConnectionOwner, ComponentDisplay {
     private var stateField: State? = null
+    private var dyeColor: DyeColor? = null
 
     /**
      * Set to true when the connection is being removed or one of the endpoints is being removed.
@@ -477,18 +481,36 @@ class GridConnectionCell(ci: CellCreateInfo) : Cell(ci), GridConnectionOwner {
             "Expected to have handle to send updates!"
         }
 
-        val color = state.connection.material.thermalColor.evaluateRGBL(
-            thermal.mass.temperature
-        )
+        val material = state.connection.material
+        val color = material.thermalColor.evaluateRGBL(thermal.mass.temperature)
+        val insulation = dyeColor?.let { MyColor(it.textureDiffuseColors) } ?: material.insulationColor ?: MyColor.WHITE
 
         handle.options = GridRenderOptions(
-            tint = MyColor(
-                color.r,
-                color.g,
-                color.b
-            ),
+            tint = color * insulation,
             brightnessOverride = (color.a / 255.0)
         )
+    }
+
+    override fun dye(color: DyeColor): Boolean {
+        if (state.connection.material.insulationColor == null || color == dyeColor) {
+            return false
+        }
+
+        dyeColor = color
+        setChanged()
+        sendRenderUpdates()
+
+        return true
+    }
+
+    override fun submitDisplay(builder: ComponentDisplayList) {
+        val connection = state.connection
+
+        builder.quantity(Quantity(abs(electrical.resistor.current), AMPERE))
+        builder.quantityDissipated(Quantity(abs(electrical.resistor.power), WATT))
+        builder.quantity(thermal.mass.temperature)
+        builder.translateQuantityRow("grid_cable_rating", connection.material.ratedCurrent)
+        builder.translateQuantityRow("grid_cable_length", Quantity(connection.cable.arcLength, METER))
     }
 
     override fun onWorldLoadedPreSolver() {
@@ -513,6 +535,8 @@ class GridConnectionCell(ci: CellCreateInfo) : Cell(ci), GridConnectionOwner {
         if (state.connection.cable is WallCable) {
             tag.put(WALL_CABLE, state.connection.cable.toNbt())
         }
+
+        dyeColor?.let { tag.putInt(DYE_COLOR, it.id) }
 
         return tag
     }
@@ -540,6 +564,10 @@ class GridConnectionCell(ci: CellCreateInfo) : Cell(ci), GridConnectionOwner {
             terminalA,
             terminalB
         )
+
+        if (tag.contains(DYE_COLOR)) {
+            dyeColor = DyeColor.byId(tag.getInt(DYE_COLOR))
+        }
 
         initializeObjects()
 
@@ -747,6 +775,7 @@ class GridConnectionCell(ci: CellCreateInfo) : Cell(ci), GridConnectionOwner {
         private const val TEMPERATURE = "temperature"
         private const val PAIR = "pair"
         private const val WALL_CABLE = "wallCable"
+        private const val DYE_COLOR = "dyeColor"
 
         private const val TEMPERATURE_SAVE_EPS = 0.1
         private const val TEMPERATURE_SEND_EPS = 5.0
@@ -873,6 +902,12 @@ open class GridCableItem(val material: GridMaterial, val itemsPerMeter: Int) : I
                 ).withStyle(ChatFormatting.GRAY)
             )
         }
+
+        if (material.insulationColor != null) {
+            pTooltipComponents.add(
+                Component.translatable("tooltip.eln2.grid_cable.dye").withStyle(ChatFormatting.GRAY)
+            )
+        }
     }
 
     override fun use(pLevel: Level, pPlayer: Player, pUsedHand: InteractionHand): InteractionResultHolder<ItemStack> {
@@ -992,6 +1027,7 @@ open class GridCableItem(val material: GridMaterial, val itemsPerMeter: Int) : I
         }
 
         start.connect(level, target, connection)
+        GridCableDyeing.dye(level, player, connection, player.offhandItem)
         stack.tag = null
 
         if (!player.isCreative) {

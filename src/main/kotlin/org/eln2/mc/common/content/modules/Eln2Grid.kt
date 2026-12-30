@@ -48,6 +48,7 @@ import org.eln2.mc.common.grids.GridMaterialCategory
 import org.eln2.mc.common.grids.GridMaterials
 import org.eln2.mc.common.items.ItemCategory
 import org.eln2.mc.common.items.ItemRegistry.item
+import org.eln2.mc.common.items.blacklistCreativeTab
 import org.eln2.mc.common.parts.PartRegistry.partMemoizeBB
 import org.eln2.mc.common.parts.foundation.PartFactory
 import org.eln2.mc.common.specs.SpecRegistry.specMemoizeBB
@@ -237,7 +238,7 @@ object Eln2Grid : ContentModule() {
     val MICRO_GRID_CONNECT_COPPER = GridMaterials.gridConnect(
         "micro_grid_copper_cable",
         GridMaterial(
-            GRID_COPPER_TEXTURE,
+            GRID_INSULATED_TEXTURE,
             GRID_COPPER_MATERIAL,
             MICRO_GRID_SHAPE,
             GridMaterialCategory.MicroGrid,
@@ -245,14 +246,15 @@ object Eln2Grid : ContentModule() {
             MICRO_GRID_COOLING,
             MICRO_GRID_BREAKDOWN_POTENTIAL,
             ChemicalElement.Copper.meltingPoint * 0.9,
-            10
+            10,
+            insulationColor = MyColor(158, 82, 48)
         )
     )
 
     val MICRO_GRID_CONNECT_IRON = GridMaterials.gridConnect(
         "micro_grid_iron_cable",
         GridMaterial(
-            GRID_IRON_TEXTURE,
+            GRID_INSULATED_TEXTURE,
             GRID_IRON_MATERIAL,
             MICRO_GRID_SHAPE,
             GridMaterialCategory.MicroGrid,
@@ -260,7 +262,8 @@ object Eln2Grid : ContentModule() {
             MICRO_GRID_COOLING,
             MICRO_GRID_BREAKDOWN_POTENTIAL,
             ChemicalElement.Iron.meltingPoint * 0.9,
-            35
+            35,
+            insulationColor = MyColor(122, 128, 134)
         )
     )
 
@@ -275,7 +278,8 @@ object Eln2Grid : ContentModule() {
             SIGNAL_GRID_COOLING,
             null,
             Quantity(140.0, CELSIUS),
-            5
+            5,
+            insulationColor = MyColor(70, 70, 74)
         )
     )
 
@@ -308,7 +312,7 @@ object Eln2Grid : ContentModule() {
                 categories
             )
         }
-    }
+    }.blacklistCreativeTab()
 
     val SIGNAL_GRID_ANCHOR_SPEC = specMemoizeBB("signal_grid_anchor", FlwModels.SIGNAL_GRID_ANCHOR, 1.0, 1.5, 1.0) {
         val terminalSize = Vector3d(1.0 / 16.0, 1.5 / 16.0, 1.0 / 16.0)
@@ -321,7 +325,7 @@ object Eln2Grid : ContentModule() {
                 categories
             )
         }
-    }
+    }.blacklistCreativeTab()
 
     //#endregion
 
@@ -368,26 +372,28 @@ object Eln2Grid : ContentModule() {
         )
     }
 
-    val MICRO_GRID_INTERFACE_PART = partMemoizeBB("micro_grid_interface", 4.0, 4.0, 4.0) {
+    val MICRO_GRID_INTERFACE_PART = partMemoizeBB("micro_grid_interface", 7.8, 3.0, 7.8) {
+        val terminalSize = Vector3d(7.8, 3.0, 7.8) / 16.0
         val categories = listOf(GridMaterialCategory.MicroGrid)
 
         PartFactory {
             GridInterfacePart(
                 it,
-                Vector3d(2.0 / 16.0, 4.0 / 16.0, 2.0 / 16.0),
+                terminalSize,
                 categories,
                 MICRO_GRID_INTERFACE_CELL
             )
         }
     }
 
-    val SIGNAL_GRID_INTERFACE_PART = partMemoizeBB("signal_grid_interface", 2.85, 4.0, 2.85) {
+    val SIGNAL_GRID_INTERFACE_PART = partMemoizeBB("signal_grid_interface", 5.5, 2.0, 5.5) {
+        val terminalSize = Vector3d(5.5, 2.0, 5.5) / 16.0
         val categories = listOf(GridMaterialCategory.SignalGrid)
 
         PartFactory {
             GridInterfacePart(
                 it,
-                Vector3d(2.0 / 16.0, 4.0 / 16.0, 2.0 / 16.0),
+                terminalSize,
                 categories,
                 SIGNAL_GRID_INTERFACE_CELL
             )

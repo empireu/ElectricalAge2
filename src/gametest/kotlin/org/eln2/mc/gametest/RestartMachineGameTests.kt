@@ -35,8 +35,12 @@ import org.eln2.mc.common.content.ThermostatHeaterCell
 import org.eln2.mc.common.content.fluid.LargeTankBlockEntity
 import org.eln2.mc.common.content.fluid.PressureTankBlockEntity
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
+import org.eln2.mc.common.content.modules.Eln2Grid
 import org.eln2.mc.common.content.processing.GasCompressorBlockEntity
 import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
+import org.eln2.mc.common.grids.GridConnection
+import org.eln2.mc.common.grids.GridConnectionCell
+import org.eln2.mc.common.grids.GridEndpointPair
 import org.eln2.mc.common.parts.foundation.PartWithCell
 
 private const val MACHINES_PER_ROW = 10
@@ -100,7 +104,26 @@ private inline fun <reified C : Cell> cellState(
 
 private fun Boolean.toDouble() = if (this) 1.0 else 0.0
 
+private fun connectHeaterToRheostat(rheostat: BlockEntity) {
+    val level = rheostat.level as ServerLevel
+    val heater = level.getBlockEntity(machinePosition("resistance_heater")) as CellBlockEntity<*>
+    val start = (rheostat as CellBlockEntity<*>).portHandle(Direction.EAST)
+    val end = heater.portHandle(Direction.WEST)
+    val pair = GridEndpointPair.create(start.terminal.gridEndpointInfo, end.terminal.gridEndpointInfo)
+
+    start.connect(level, end, GridConnection.create(pair, Eln2Grid.MICRO_GRID_CONNECT_COPPER.material))
+}
+
+private fun countPortCables(device: BlockEntity): Double {
+    val port = (device as CellBlockEntity<*>).portHandle(Direction.EAST).terminal
+
+    return device.cell.connections.filterIsInstance<GridConnectionCell>().count {
+        it.getFullMetadata(device.cell).endpointInfo == port.gridEndpointInfo
+    }.toDouble()
+}
+
 private val SAVED_STATES = listOf(
+    SavedState("rheostat", 1.0, ::connectHeaterToRheostat, ::countPortCables),
     cellState<GridSwitchCell>("grid_switch", 1.0, { it.toggle() }, { it.isClosed.toDouble() }),
     cellState<GridConverterCell>(
         "grid_converter",

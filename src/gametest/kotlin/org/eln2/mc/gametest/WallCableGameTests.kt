@@ -5,31 +5,43 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.item.ItemEntity
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
 import net.minecraft.world.level.GameType
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
+import net.minecraftforge.event.entity.player.PlayerInteractEvent
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
+import org.ageseries.libage.mathematics.geometry.Vector3d
 import org.eln2.mc.MODID
+import org.eln2.mc.common.blocks.foundation.CellBlockEntity
 import org.eln2.mc.common.cells.foundation.CellCreateInfo
 import org.eln2.mc.common.content.GridInterfaceCell
 import org.eln2.mc.common.content.GridInterfacePart
 import org.eln2.mc.common.content.GridPoleBlockEntity
 import org.eln2.mc.common.content.VoltageSourceCell
 import org.eln2.mc.common.content.modules.Eln2Grid
+import org.eln2.mc.common.content.modules.Eln2HeatGenerators
 import org.eln2.mc.common.content.modules.Eln2Signal
+import org.eln2.mc.common.grids.GridCableDyeing
 import org.eln2.mc.common.grids.GridCableLaying
+import org.eln2.mc.common.grids.GridConnection
 import org.eln2.mc.common.grids.GridConnectionCell
+import org.eln2.mc.common.grids.GridConnectionManagerServer
 import org.eln2.mc.common.grids.GridTerminalHandle
 import org.eln2.mc.common.grids.WallCable
+import org.eln2.mc.common.grids.WallPoint
+import org.eln2.mc.common.parts.foundation.CellPart
 import org.eln2.mc.common.parts.foundation.Part
 import org.eln2.mc.extensions.cast
 import org.eln2.mc.extensions.toVec3
+import org.eln2.mc.extensions.vector3d
 import org.eln2.mc.mathematics.FacingDirection
 import kotlin.math.abs
 
@@ -38,6 +50,7 @@ import kotlin.math.abs
 object WallCableGameTests {
     private const val STACK_SIZE = 64
     private const val EYE_DISTANCE = 2.0
+    private const val LANE_WIDTH = 3.0 / 16.0
 
     private val CABLE get() = Eln2Grid.MICRO_GRID_CONNECT_COPPER.item.get()
     private val INTERFACE get() = Eln2Grid.MICRO_GRID_INTERFACE_PART
@@ -73,6 +86,13 @@ object WallCableGameTests {
     private fun ServerPlayer.click(part: Part) = click(
         (part as GridInterfacePart).terminal.get().gridEndpointInfo.attachment.toVec3(), part.placement.face
     )
+
+    private fun ServerPlayer.click(port: GridTerminalHandle, side: Direction) = click(
+        port.terminal.gridEndpointInfo.attachment.toVec3(), side
+    )
+
+    private fun GridConnection.tint(level: ServerLevel) =
+        GridConnectionManagerServer.getHandle(level, netID)!!.options.tint
 
     private fun GameTestHelper.point(x: Double, y: Double, z: Double) = absoluteVec(Vec3(x, PART_LAYER + y, z))
 
@@ -126,6 +146,97 @@ object WallCableGameTests {
                 }
             }
             .thenSucceed()
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 100)
+    @JvmStatic
+    fun aCableConnectsTwoMachinesWithoutAWire(helper: GameTestHelper) {
+        helper.placeFloor()
+        val source = helper.placePart(3, 6, VOLTAGE_SOURCE_ITEM) as CellPart<*>
+        val position = helper.absolutePos(arenaPosition(9, 6))
+
+        MachinePorts.placeCellBlock(
+            helper.level, position, Eln2HeatGenerators.RESISTANCE_HEATER_BLOCK.block.get().defaultBlockState()
+        )
+
+        val heater = helper.level.getBlockEntity(position) as CellBlockEntity<*>
+        val sourceSide = source.firstPortSide()
+
+        source.setSourcePotential(24.0)
+        helper.placePart(10, 6, GROUND_ITEM)
+
+        helper.withElectrician { player ->
+            checkThat(player.click(source.portHandle(sourceSide), sourceSide)) {
+                "The terminal of the source could not be used"
+            }
+
+            checkThat(player.click(heater.portHandle(Direction.WEST), Direction.WEST)) {
+                "The terminal of the heater could not be used"
+            }
+        }
+
+        helper.startSequence()
+            .thenExecuteAfter(15) {
+                val cable = heater.cell.connections.filterIsInstance<GridConnectionCell>().single()
+                val current = cable.graph.runSuspended { abs(cable.electrical.resistor.current) }
+
+                checkThat(current > 0.1) {
+                    "The heater gets only $current A"
+                }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun dyesColorTheInsulation(helper: GameTestHelper) {
+        helper.placeFloor()
+        val first = helper.placePart(3, 6, INTERFACE)
+        val second = helper.placePart(10, 6, INTERFACE)
+
+        helper.withElectrician { player ->
+            player.setItemInHand(InteractionHand.OFF_HAND, ItemStack(Items.RED_DYE, 2))
+            player.click(first)
+            player.click(second)
+
+            val cell = first.connectionCells().single()
+            val connection = cell.state.connection
+            val red = connection.tint(helper.level)
+
+            checkThat(player.offhandItem.count == 1 && red.r > red.b) {
+                "The dye in the other hand gave $red and ${player.offhandItem.count} dyes are left"
+            }
+
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack(Items.BLUE_DYE, 2))
+            player.click(helper.point(6.5, 0.06, 6.5))
+
+            repeat(2) {
+                val event = PlayerInteractEvent.RightClickItem(player, InteractionHand.MAIN_HAND)
+
+                GridCableDyeing.onRightClickItem(event)
+
+                checkThat(event.isCanceled) {
+                    "The dye was not used on the cable"
+                }
+            }
+
+            val blue = connection.tint(helper.level)
+
+            checkThat(player.mainHandItem.count == 1 && blue.b > blue.r) {
+                "The dye gave $blue and ${player.mainHandItem.count} dyes are left"
+            }
+
+            val copy = GridConnectionCell(CellCreateInfo(cell.locator, cell.id, cell.environmentData))
+            val tag = cell.graph.runSuspended { cell.createTag() }
+
+            copy.loadTag(tag)
+
+            checkThat(copy.createTag() == tag) {
+                "The loaded cable differs from the saved one"
+            }
+        }
+
+        helper.succeed()
     }
 
     @GameTest(template = ARENA)
@@ -245,6 +356,41 @@ object WallCableGameTests {
 
         checkThat(hub.connectionCells().size == others.size) {
             "The terminal has ${hub.connectionCells().size} cables"
+        }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun cablesLeaveAJunctionBoxSideBySide(helper: GameTestHelper) {
+        helper.placeFloor()
+        val hub = helper.placePart(7, 7, INTERFACE) as GridInterfacePart
+
+        for (side in Direction.Plane.HORIZONTAL) {
+            val across = side.clockWise
+
+            for (lane in -1..1) {
+                val end = arenaPosition(7, 7).relative(side, 6 - abs(lane)).relative(across, 2 * lane)
+                val part = helper.placePart(end.x, end.z, INTERFACE) as GridInterfacePart
+                val corner = hub.terminalHandle().terminal.gridEndpointInfo.attachment +
+                    side.vector3d * 3.0 + across.vector3d * (lane * LANE_WIDTH)
+                val floor = Vector3d(corner.x, helper.absolutePos(end).y.toDouble(), corner.z)
+
+                layCable(
+                    helper.level, CABLE, hub.terminalHandle(), part.terminalHandle(),
+                    listOf(WallPoint(floor, Direction.UP))
+                )
+            }
+        }
+
+        val floorHeight = helper.absolutePos(arenaPosition(0, 0)).y
+        val height = hub.terminalHandle().terminal.gridEndpointInfo.attachment.y - floorHeight
+
+        for (cell in hub.connectionCells()) {
+            val highest = (cell.state.connection.cable as WallCable).vertices.maxOf { it.y } - floorHeight
+
+            checkClose(height, highest, 1e-3, "Height of the cable to ${cell.state.pair}")
         }
 
         helper.succeed()

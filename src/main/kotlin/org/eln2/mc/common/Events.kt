@@ -87,6 +87,7 @@ import org.eln2.mc.common.fluids.foundation.FluidTransformationManager
 import org.eln2.mc.common.fluids.ForgeFluidRegistry
 import org.eln2.mc.common.fluids.foundation.PhysicalFluidManager
 import org.eln2.mc.common.fluids.foundation.appendThermalFluidTooltip
+import org.eln2.mc.common.grids.GridCableDyeing
 import org.eln2.mc.common.grids.GridCableItem
 import org.eln2.mc.common.grids.GridCollisions
 import org.eln2.mc.common.grids.GridConnectionManagerClient
@@ -407,6 +408,12 @@ object ForgeEvents {
     @SubscribeEvent @JvmStatic
     fun onCableRightClickBlock(event: PlayerInteractEvent.RightClickBlock) {
         (event.itemStack.item as? GridCableItem)?.onRightClickBlock(event)
+        GridCableDyeing.onRightClickBlock(event)
+    }
+
+    @SubscribeEvent @JvmStatic
+    fun onCableRightClickItem(event: PlayerInteractEvent.RightClickItem) {
+        GridCableDyeing.onRightClickItem(event)
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

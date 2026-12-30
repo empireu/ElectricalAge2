@@ -37,6 +37,8 @@ class Eln2WailaPlugin : IWailaPlugin {
     }
 
     override fun registerClient(registration: IWailaClientRegistration) {
+        CableAccessorHandler.register(registration)
+
         registration.registerBlockComponent(DistillationFluidProvider, PhaseChangeModuleBlock::class.java)
         registration.registerBlockComponent(ElectrolysisProxyProvider, ElectrolysisProxyBlock::class.java)
         registration.registerBlockComponent(ComponentDisplayProvider, Block::class.java)
@@ -386,7 +388,7 @@ interface ComponentDisplay {
 private const val ENTRIES = "entries"
 private const val JSON = "json"
 
-private fun unpackComponentList(tag: CompoundTag): List<Component> {
+internal fun unpackComponentList(tag: CompoundTag): List<Component> {
     val listTag = tag.get(ENTRIES) as? ListTag
 
     if (listTag == null || listTag.isEmpty()) {
@@ -437,7 +439,7 @@ private fun unpackComponentList(tag: CompoundTag): List<Component> {
     return results
 }
 
-private fun packComponentList(components: List<Component>) : CompoundTag {
+internal fun packComponentList(components: List<Component>) : CompoundTag {
     val tag = CompoundTag()
     val listTag = ListTag()
 

@@ -107,7 +107,7 @@
     {
       "id": "hand_tools",
       "title": "Hand Tools",
-      "summary": "The wrench turns parts, the screwdriver sets values, and the pliers take down hanging cables.",
+      "summary": "The wrench turns parts, the screwdriver sets values, and the pliers take down grid cables.",
       "icon": "wrench",
       "items": ["wrench", "screwdriver", "grid_cable_pliers"],
       "keywords": ["rotate", "knob", "tune", "cut", "cable", "repair", "tool", "setpoint"],
@@ -157,7 +157,7 @@
         },
         {
           "type": "paragraph",
-          "text": "Use them on a hanging cable to take it down. The cable drops in front of you."
+          "text": "Use them on a grid cable to take it down. The cable drops in front of you."
         },
         {
           "type": "related",

@@ -63,12 +63,12 @@ enum class GridMaterialCategory(val wallRadius: Double?) {
 /**
  * Grid connection material.
  * @param spriteSupplier Supplier for the texture. It must be in the block atlas.
- * @param vertexColor Per-vertex color, applied when rendering.
  * @param physicalMaterial The physical properties of the grid cable.
  * @param shape The shape of the cable. This is either [Straight] or [Catenary].
  * @param conductorArea The cross section of the metal in the cable. It is smaller than the cross section of the [shape], which is only drawn.
  * @param cooling The heat that every meter of the cable gives to the air, per kelvin.
  * @param breakdownPotential The cable breaks above this potential to ground. If null, the cable holds any potential.
+ * @param insulationColor The color of the insulation, or null for a bare cable, which can't be dyed.
  * */
 class GridMaterial(
     private val spriteSupplier: Supplier<TextureAtlasSprite>,
@@ -80,7 +80,7 @@ class GridMaterial(
     val breakdownPotential: Quantity<Potential>?,
     val meltingTemperature: Quantity<Temperature>,
     val explosionParticlesPerMeter: Int,
-    val vertexColor: MyColor = MyColor.WHITE,
+    val insulationColor: MyColor? = null,
     val thermalColor: ThermalTint = ThermalTint.DEFAULT
 ) {
     val id get() = GridMaterials.getId(this)
@@ -242,18 +242,10 @@ object GridRenderer {
 
     @JvmStatic
     fun submitSection(section: SectionPos, lightReader: CachingLightReader, neighborLights: NeighborLightReader, consumer: GridRendererVertexConsumer) {
-        GridConnectionManagerClient.read(section) { material, vertexList, data ->
-            val mr = material.vertexColor.rF
-            val mg = material.vertexColor.gF
-            val mb = material.vertexColor.bF
-
-            val tr = data.tint.rF
-            val tg = data.tint.gF
-            val tb = data.tint.bF
-
-            val r = mr * tr
-            val g = mg * tg
-            val b = mb * tb
+        GridConnectionManagerClient.read(section) { _, vertexList, data ->
+            val r = data.tint.rF
+            val g = data.tint.gF
+            val b = data.tint.bF
 
             val originX = vertexList.originX
             val originY = vertexList.originY

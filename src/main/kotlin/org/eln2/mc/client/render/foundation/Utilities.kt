@@ -623,6 +623,10 @@ value class MyColor(val data : Int) {
     constructor(r: Int, g: Int, b: Int) : this(255, r, g, b)
     constructor(r: Float, g: Float, b: Float) : this(1f, r, g, b)
 
+    constructor(rgb: FloatArray) : this(rgb[0], rgb[1], rgb[2])
+
+    operator fun times(other: MyColor) = MyColor(aF * other.aF, rF * other.rF, gF * other.gF, bF * other.bF)
+
     override fun toString() = "ARGB[$a, $r, $g, $b]"
 
     fun toVector4d() = Vector4d(

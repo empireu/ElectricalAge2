@@ -8,12 +8,15 @@ import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.BlockItem
+import net.minecraft.world.item.DyeColor
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.ChunkPos
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.AABB
+import net.minecraft.world.phys.HitResult
 import net.minecraftforge.network.NetworkEvent
 import org.ageseries.libage.data.BoundingBoxTree3d
 import org.ageseries.libage.data.Locator
@@ -100,6 +103,11 @@ interface GridConnectionHandle {
      * Sets the rendering options for the connection. Changing this will sync it to clients.
      * */
     var options: GridRenderOptions
+
+    /**
+     * Checks if the connection was sent to the [player].
+     * */
+    fun isVisibleTo(player: ServerPlayer): Boolean
 
     fun remove()
 }
@@ -223,19 +231,21 @@ class GridEndpointPair private constructor(val a: GridEndpointInfo, val b: GridE
     }
 }
 
-data class GridConnectionCreateMessage(val connection: GridConnection) {
+data class GridConnectionCreateMessage(val connection: GridConnection, val options: GridRenderOptions) {
     companion object {
         fun encode(message: GridConnectionCreateMessage, buf: FriendlyByteBuf) {
             buf.writeNbt(message.connection.toNbt())
+            message.options.write(buf)
         }
 
         fun decode(buf: FriendlyByteBuf) = GridConnectionCreateMessage(
-            GridConnection.fromNbt(buf.readNbt()!!)
+            GridConnection.fromNbt(buf.readNbt()!!),
+            GridRenderOptions.read(buf)
         )
 
         fun handle(message: GridConnectionCreateMessage, ctx: Supplier<NetworkEvent.Context>) {
             ctx.get().enqueueWork {
-                GridConnectionManagerClient.addConnection(message.connection)
+                GridConnectionManagerClient.addConnection(message.connection, message.options)
             }
 
             ctx.get().packetHandled = true
@@ -267,22 +277,12 @@ data class GridConnectionUpdateRenderMessage(val id: Int, val options: GridRende
     companion object {
         fun encode(message: GridConnectionUpdateRenderMessage, buf: FriendlyByteBuf) {
             buf.writeInt(message.id)
-            buf.writeFloat(message.options.tint.rF)
-            buf.writeFloat(message.options.tint.gF)
-            buf.writeFloat(message.options.tint.bF)
-            buf.writeDouble(message.options.brightnessOverride)
+            message.options.write(buf)
         }
 
         fun decode(buf: FriendlyByteBuf) = GridConnectionUpdateRenderMessage(
             buf.readInt(),
-            GridRenderOptions(
-                MyColor(
-                    buf.readFloat(),
-                    buf.readFloat(),
-                    buf.readFloat()
-                ),
-                buf.readDouble()
-            )
+            GridRenderOptions.read(buf)
         )
 
         fun handle(message: GridConnectionUpdateRenderMessage, ctx: Supplier<NetworkEvent.Context>) {
@@ -426,6 +426,12 @@ class GridPruningStructure {
 interface GridConnectionOwner {
     fun cutWithPliers(player: ServerPlayer, pliers: GridCablePliersItem) : Boolean
     fun loseSupport(position: BlockPos)
+
+    /**
+     * Colors the insulation of the cable.
+     * @return True, if the color changed.
+     * */
+    fun dye(color: DyeColor): Boolean
 }
 
 @ServerOnly
@@ -532,7 +538,7 @@ object GridConnectionManagerServer {
         }
 
         private fun sendConnection(player: ServerPlayer, handle: Handle) {
-            Networking.send(GridConnectionCreateMessage(handle.connection), player)
+            Networking.send(GridConnectionCreateMessage(handle.connection, handle.options), player)
         }
 
         private fun sendDeletedConnection(player: ServerPlayer, handle: Handle) {
@@ -625,7 +631,7 @@ object GridConnectionManagerServer {
             // for modifying [options] from simulation threads
             private val lock = ReentrantReadWriteLock()
 
-            override var options: GridRenderOptions = GridRenderOptions()
+            override var options = GridRenderOptions(connection.material.insulationColor ?: MyColor.WHITE)
                 set(value) {
                     if(field != value) {
                         field = value
@@ -644,6 +650,8 @@ object GridConnectionManagerServer {
                         }
                     }
                 }
+
+            override fun isVisibleTo(player: ServerPlayer) = lock.read { player in players.map }
 
             fun addPlayer(player: ServerPlayer, chunkPos: ChunkPos) : Boolean {
                 lock.write {
@@ -774,7 +782,16 @@ object GridConnectionManagerServer {
 data class GridRenderOptions(
     val tint: MyColor = MyColor(1f, 1f, 1f),
     val brightnessOverride: Double = 0.0
-)
+) {
+    fun write(buffer: FriendlyByteBuf) {
+        buffer.writeInt(tint.data)
+        buffer.writeDouble(brightnessOverride)
+    }
+
+    companion object {
+        fun read(buffer: FriendlyByteBuf) = GridRenderOptions(MyColor(buffer.readInt()), buffer.readDouble())
+    }
+}
 
 @ClientOnly
 object GridConnectionManagerClient {
@@ -834,8 +851,8 @@ object GridConnectionManagerClient {
         )
     }
 
-    fun addConnection(connection: GridConnection) {
-        val data = DataHolder(GridRenderOptions())
+    fun addConnection(connection: GridConnection, options: GridRenderOptions) {
+        val data = DataHolder(options)
 
         val (quads) = connection.cable.mesh()
         val sprite = connection.material.sprite
@@ -1165,5 +1182,18 @@ object GridCollisions {
     }
     else {
         GridConnectionManagerServer.pick(level as ServerLevel, line)
+    }
+
+    /**
+     * Gets the cable that the [player] looks at, if no block is in front of it.
+     * */
+    fun pickVisible(level: Level, player: Player): GridConnection? {
+        val line = player.getViewLine()
+        val (segment, intersection) = pick(level, line) ?: return null
+        val hit = getPlayerPOVHitResult(level, player)
+        val isBehindBlock = hit.type != HitResult.Type.MISS &&
+            intersection.entry > (hit.location.cast() distanceTo line.origin)
+
+        return segment.cable.takeUnless { isBehindBlock }
     }
 }

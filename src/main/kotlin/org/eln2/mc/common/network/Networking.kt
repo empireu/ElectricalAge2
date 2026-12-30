@@ -27,6 +27,8 @@ import org.eln2.mc.common.content.vehicles.VehicleImpactMessage
 import org.eln2.mc.common.content.vehicles.VehicleSwitchMessage
 import org.eln2.mc.common.grids.GridConnectionCreateMessage
 import org.eln2.mc.common.grids.GridConnectionDeleteMessage
+import org.eln2.mc.common.grids.GridCableInfoMessage
+import org.eln2.mc.common.grids.GridCableInfoRequest
 import org.eln2.mc.common.grids.GridConnectionUpdateRenderMessage
 import org.eln2.mc.common.network.serverToClient.*
 import org.eln2.mc.common.specs.foundation.SpecOverlayMessage
@@ -116,6 +118,24 @@ object Networking {
             GridConnectionUpdateRenderMessage::encode,
             GridConnectionUpdateRenderMessage::decode,
             GridConnectionUpdateRenderMessage::handle,
+            Optional.of(NetworkDirection.PLAY_TO_CLIENT)
+        )
+
+        channel.registerMessage(
+            id(),
+            GridCableInfoRequest::class.java,
+            GridCableInfoRequest::encode,
+            GridCableInfoRequest::decode,
+            GridCableInfoRequest::handle,
+            Optional.of(NetworkDirection.PLAY_TO_SERVER)
+        )
+
+        channel.registerMessage(
+            id(),
+            GridCableInfoMessage::class.java,
+            GridCableInfoMessage::encode,
+            GridCableInfoMessage::decode,
+            GridCableInfoMessage::handle,
             Optional.of(NetworkDirection.PLAY_TO_CLIENT)
         )
 

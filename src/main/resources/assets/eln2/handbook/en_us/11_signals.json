@@ -8,12 +8,12 @@
       "title": "How Signals Work",
       "summary": "A signal is a voltage from 0 to 100 V that carries information instead of power.",
       "icon": "signal_wire",
-      "items": ["signal_wire", "signal_grid_cable", "signal_grid_interface", "signal_grid_anchor"],
+      "items": ["signal_wire", "signal_grid_cable", "signal_grid_interface"],
       "keywords": ["signal", "100v", "control", "analog", "automation", "open", "wire"],
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Sensors make signals, and machines obey them. `0 V` means nothing, `100 V` means everything, and `50 V` is half. Signals need no return wire, but they need their own cables. Signal wires stick to surfaces, and signal grid cables hang freely."
+          "text": "Sensors make signals, and machines obey them. `0 V` means nothing, `100 V` means everything, and `50 V` is half. Signals need no return wire, but they need their own cables. Signal wires fill a whole block. Signal grid cables are thin, so several of them fit side by side. You [lay them](wires_and_grids) from terminal to terminal like the cables for power, and a Signal Junction Box joins them."
         },
         {
           "type": "callout",

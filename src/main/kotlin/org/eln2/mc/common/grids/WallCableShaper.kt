@@ -173,7 +173,7 @@ class WallCableShaper(
         val second = leg.start + leg.heading.vector3d * (end + margin) + side * radius +
             leg.face.vector3d * (max(MAX_JUMP, max(heightOf(leg, this.start), heightOf(leg, this.end))) + diameter)
 
-        val canPassDevices = leg === legs.first() || leg === legs.last()
+        val isAtTerminal = leg === legs.first() || leg === legs.last()
 
         return obstacles.find(BoundingBox3d(first, first) including second).mapNotNull { obstacle ->
             val near = obstacle.box.min - leg.start
@@ -187,13 +187,16 @@ class WallCableShaper(
 
             val alongNear = near dot leg.heading.vector3d
             val alongFar = far dot leg.heading.vector3d
+            val beginning = min(alongNear, alongFar)
+            val ending = max(alongNear, alongFar)
+            val turnsInside = 0.0 in beginning..ending || leg.length in beginning..ending
             val heightNear = near dot leg.face.vector3d
             val heightFar = far dot leg.face.vector3d
 
             Range(
-                min(alongNear, alongFar) - margin, max(alongNear, alongFar) + margin,
+                beginning - margin, ending + margin,
                 min(heightNear, heightFar), max(heightNear, heightFar),
-                obstacle.passage?.takeIf { canPassDevices }?.let { max(0.0, heightOf(leg, it) - radius) }
+                obstacle.passage?.takeIf { isAtTerminal || turnsInside }?.let { max(0.0, heightOf(leg, it) - radius) }
             ).takeIf {
                 it.high > TOLERANCE && it.start < end - CLEARANCE - TOLERANCE && it.end > start + CLEARANCE + TOLERANCE
             }

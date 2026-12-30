@@ -1189,14 +1189,6 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_micro_grid_cable", has(Eln2Grid.MICRO_GRID_CONNECT_COPPER.item.get()))
             .save(pWriter, resource("crafting/micro_grid_interface"))
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Grid.MICRO_GRID_ANCHOR_SPEC.item.get(), 4)
-            .pattern(" R ")
-            .pattern(" P ")
-            .define('R', Eln2Ingredients.COPPER_ROD.get())
-            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
-            .unlockedBy("has_copper_rod", has(Eln2Ingredients.COPPER_ROD.get()))
-            .save(pWriter, resource("crafting/micro_grid_anchor"))
-
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Grid.GRID_PASS_POLE_BLOCK_ITEM.get())
             .pattern("IPI")
             .pattern(" P ")
@@ -2459,13 +2451,6 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .define('R', Items.REDSTONE)
             .unlockedBy("has_redstone", has(Items.REDSTONE))
             .save(pWriter, resource("crafting/signal_grid_cable"))
-
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Grid.SIGNAL_GRID_ANCHOR_SPEC.item.get(), 4)
-            .pattern(" R ")
-            .pattern(" R ")
-            .define('R', Items.REDSTONE)
-            .unlockedBy("has_redstone", has(Items.REDSTONE))
-            .save(pWriter, resource("crafting/signal_grid_anchor"))
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Grid.SIGNAL_GRID_INTERFACE_PART.item.get(), 4)
             .pattern(" R ")

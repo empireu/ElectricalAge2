@@ -156,6 +156,11 @@ fun<T : Block> BlockRegistry.BlockRegistryItem<T>.blacklistCreativeTab() : Block
     return this
 }
 
+fun SpecRegistry.SpecRegistryItem.blacklistCreativeTab() : SpecRegistry.SpecRegistryItem {
+    CreativeTabRegistry.blacklistTab(this.item)
+    return this
+}
+
 fun PartRegistry.PartRegistryItem.blacklistCreativeTab() : PartRegistry.PartRegistryItem {
     CreativeTabRegistry.blacklistTab(this.item)
     return this

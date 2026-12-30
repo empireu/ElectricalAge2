@@ -44,6 +44,7 @@ object WallCableRouter {
     const val MAX_LENGTH = 64.0
     const val MAX_DETOUR = 4.0
     private const val LEG_COST = 0.01
+    private const val TERMINAL_LEG_COST = LEG_COST / (2.0 * MAX_LENGTH)
     private const val EPSILON = 1e-6
     private const val CELL_OFFSET = 1e-4
 
@@ -59,7 +60,8 @@ object WallCableRouter {
 
         points.zipWithNext().forEachIndexed { index, (start, end) ->
             val next = entry.takeIf { index == points.lastIndex - 1 }
-            val connection = connect(surfaces, start, end, legs.lastOrNull(), next) ?: return null
+            val isLast = index > 0 && index == points.lastIndex - 1
+            val connection = connect(surfaces, start, end, legs.lastOrNull(), next, index == 0, isLast) ?: return null
 
             if (!connection.all { append(legs, it) }) {
                 return null
@@ -90,7 +92,8 @@ object WallCableRouter {
     }
 
     private fun connect(
-        surfaces: WallSurfaces, start: WallPoint, end: WallPoint, previous: WallLeg?, next: WallLeg?
+        surfaces: WallSurfaces, start: WallPoint, end: WallPoint, previous: WallLeg?, next: WallLeg?,
+        startsAtTerminal: Boolean, endsAtTerminal: Boolean
     ): List<WallLeg>? {
         val offset = end.position - start.position
         val limit = min(MAX_LENGTH, abs(offset.x) + abs(offset.y) + abs(offset.z) + MAX_DETOUR)
@@ -118,7 +121,13 @@ object WallCableRouter {
                             val firstPart = (crossing - firstLeg.start) dot firstLeg.heading.vector3d
                             val secondPart = (crossing - secondLeg.start) dot secondLeg.heading.vector3d
                             val length = firstLength + firstPart + secondLength + secondPart
-                            val cost = length + LEG_COST * (firstIndex + secondIndex)
+                            val terminalLength = when {
+                                startsAtTerminal -> if (firstIndex == 0) firstPart else first.first().length
+                                endsAtTerminal -> if (secondIndex == 0) secondPart else second.first().length
+                                else -> 0.0
+                            }
+                            val cost = length + LEG_COST * (firstIndex + secondIndex) +
+                                TERMINAL_LEG_COST * terminalLength
 
                             if (length < limit + EPSILON && cost < bestCost - EPSILON) {
                                 bestCost = cost

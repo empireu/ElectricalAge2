@@ -8,6 +8,7 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
 import net.minecraft.world.level.material.Fluid
+import org.eln2.mc.common.blocks.foundation.CellBlockEntity
 import org.eln2.mc.common.blocks.foundation.GridCellBlockEntity
 import org.eln2.mc.common.content.ConveyorBeltBlockEntity
 import org.eln2.mc.common.content.GridInterfacePart
@@ -20,6 +21,8 @@ import org.eln2.mc.common.content.modules.Eln2Lights
 import org.eln2.mc.common.content.modules.Eln2Wires
 import org.eln2.mc.common.fluids.foundation.FluidFuelManager
 import org.eln2.mc.common.fluids.foundation.FluidTransformationManager
+import org.eln2.mc.common.grids.CablePort
+import org.eln2.mc.common.grids.CablePortTerminals
 import org.eln2.mc.common.grids.CellTerminal
 import org.eln2.mc.common.grids.GridCableItem
 import org.eln2.mc.common.grids.GridConnection
@@ -27,6 +30,7 @@ import org.eln2.mc.common.grids.GridEndpointPair
 import org.eln2.mc.common.grids.GridMaterial
 import org.eln2.mc.common.grids.GridTerminalHandle
 import org.eln2.mc.common.grids.WallPoint
+import org.eln2.mc.common.parts.foundation.CellPart
 import org.eln2.mc.common.parts.foundation.GridCellPart
 import org.eln2.mc.common.parts.foundation.Part
 import org.eln2.mc.mathematics.FacingDirection
@@ -142,6 +146,19 @@ fun connectTerminal(level: ServerLevel, blockEntity: GridCellBlockEntity<*>, ter
 
 fun GridCellPart<*>.terminalHandle(index: Int = 0) =
     GridTerminalHandle.PartHandle(gridTerminalSystem.instances.getValue(index), this)
+
+private fun Direction.portOf(terminals: CablePortTerminals) = terminals.instances.values.first {
+    CablePort.findSide(it.gridEndpointInfo.locator, it.terminalID) == this
+}
+
+fun CellPart<*>.firstPortSide() = cablePorts.instances.values.first().let {
+    CablePort.findSide(it.gridEndpointInfo.locator, it.terminalID)!!
+}
+
+fun CellPart<*>.portHandle(side: Direction) = GridTerminalHandle.PartHandle(side.portOf(cablePorts), this)
+
+fun CellBlockEntity<*>.portHandle(side: Direction) =
+    GridTerminalHandle.BlockEntityHandle(side.portOf(cablePorts), this)
 
 fun layCable(
     level: ServerLevel,

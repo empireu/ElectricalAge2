@@ -102,8 +102,8 @@
     "advancements.eln2.boiler_burst.description": "Burst a pressure boiler",
     "advancements.eln2.generator.title": "First Spark",
     "advancements.eln2.generator.description": "Build a thermoelectric generator. Heat one side, keep the other side cool, and it makes electricity",
-    "advancements.eln2.grid_cable.title": "Strung Up",
-    "advancements.eln2.grid_cable.description": "Make a micro-grid cable and hang it between two interfaces",
+    "advancements.eln2.grid_cable.title": "Wired Up",
+    "advancements.eln2.grid_cable.description": "Make a micro-grid cable and lay it from one machine to another",
     "advancements.eln2.power_grid.title": "High Wires",
     "advancements.eln2.power_grid.description": "Make power grid cables, which carry large amounts of power over long distances",
     "advancements.eln2.cable_melted.title": "Resistance Is Not Futile",
@@ -774,8 +774,8 @@
 
     // Grid Interfaces and Anchors:
     "item.eln2.power_grid_interface": "Power Grid Interface",
-    "item.eln2.micro_grid_interface": "Micro-Grid Interface",
-    "item.eln2.signal_grid_interface": "Signal Grid Interface",
+    "item.eln2.micro_grid_interface": "Power Junction Box",
+    "item.eln2.signal_grid_interface": "Signal Junction Box",
     "item.eln2.micro_grid_anchor": "Micro-Grid Anchor",
     "item.eln2.signal_grid_anchor": "Signal Grid Anchor",
 
@@ -1900,6 +1900,7 @@
     "waila.eln2.Energy_output_implicit": "Output Energy",
     "waila.eln2.Power_output_implicit": "Output Power",
     "waila.eln2.Torque_output_implicit": "Output Torque",
+    "waila.eln2.Power_dissipated_implicit": "Power Loss",
 
     // All thermal units:
     "waila.eln2.Energy_thermal": "Thermal Energy",
@@ -2457,6 +2458,9 @@
     "tooltip.eln2.grid_pliers.use": "Right-click a grid cable to cut and retrieve it",
     "tooltip.eln2.grid_cable.rating": "Carries about %s, and has %s per kilometer",
     "tooltip.eln2.grid_cable.breakdown": "Breaks above %s",
+    "tooltip.eln2.grid_cable.dye": "Use a dye on the laid cable, or hold it in the other hand while laying",
+    "waila.eln2.grid_cable_rating": "Rated Current",
+    "waila.eln2.grid_cable_length": "Length",
 
     "tooltip.eln2.fluid_pipe.placement": "Connects to the block you place it against",
     "tooltip.eln2.fluid_pipe.wrench": "Use a wrench on it to open or close a connection",

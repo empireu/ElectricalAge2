@@ -47,8 +47,8 @@
     },
     {
       "id": "wires_and_grids",
-      "title": "Wires and Hanging Cables",
-      "summary": "Wires run along walls and floors. Cables hang freely between two interfaces.",
+      "title": "Wires and Cables",
+      "summary": "Wires and thin cables run along walls and floors. Thick cables hang between poles.",
       "icon": "power_grid_copper_cable",
       "items": [
         "standard_insulated_copper_electrical_wire",
@@ -60,24 +60,23 @@
         "micro_grid_iron_cable",
         "power_grid_interface",
         "micro_grid_interface",
-        "micro_grid_anchor",
         "ground",
         "ground_micro_grid",
         "voltage_source"
       ],
-      "keywords": ["wire", "grid", "cable", "hanging", "interface", "anchor", "ground", "copper", "iron"],
+      "keywords": ["wire", "grid", "cable", "hanging", "wall", "junction box", "terminal", "dye", "interface", "ground", "copper", "iron"],
       "blocks": [
         {
           "type": "bullets",
           "items": [
             "**Electrical wire** sticks to walls, floors and ceilings and goes around corners. Use it inside a machine room. The red [silicone](silicone) cable carries more current.",
-            "**Micro-grid cables** are thin and hang between small interfaces. They suit a workshop and its lamps, but they break above {micro_grid_cable.max_voltage}. An anchor holds a cable where it should turn.",
+            "**Micro-grid cables** are thin and insulated. They lie on walls and floors, from the terminal of one machine to the terminal of another, and jump over small devices and other cables. They break above {micro_grid_cable.max_voltage}.",
             "**Power grid cables** are thick and cross the land from [pole to pole](power_poles). They hold any voltage. Copper carries more current than iron, and the thick aluminium cable carries the most."
           ]
         },
         {
           "type": "table",
-          "title": "Hanging cables",
+          "title": "How much they carry",
           "rows": [
             ["Aluminium power cable", "{power_aluminium_cable.current}", "{power_aluminium_cable.resistance} per kilometer"],
             ["Copper power cable", "{power_copper_cable.current}", "{power_copper_cable.resistance} per kilometer"],
@@ -94,11 +93,20 @@
         },
         {
           "type": "steps",
-          "title": "Hang a cable",
+          "title": "Lay a micro-grid cable",
           "items": [
-            "Put an interface at each end, and connect your wires to it.",
-            "Hold the cable, use it on the first interface, then on the second one.",
-            "To take a cable down, use [Grid Cable Pliers](hand_tools) on it. You get the cable back."
+            "Hold the cable and look at the side of a machine where a wire would connect. The terminal lights up. Use the cable on it.",
+            "Use it on the wall or floor wherever the cable should turn. The preview is green if the cable fits, and red if it doesn't. Sneak and use it to take back the last corner.",
+            "Use it on the terminal of the other machine. A terminal takes several cables.",
+            "To take a cable down, use [Grid Cable Pliers](hand_tools) on it. You get the cable back. It also drops if the wall behind it breaks."
+          ]
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "A **Power Junction Box** joins all cables that end in it, and the wire next to it.",
+            "Use a dye on a cable to color it, or hold the dye in your other hand while you lay the cable.",
+            "Power grid cables hang. They need a pole or a Power Grid Interface at each end."
           ]
         },
         {
