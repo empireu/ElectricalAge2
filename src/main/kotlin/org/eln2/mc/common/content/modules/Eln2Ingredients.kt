@@ -347,6 +347,9 @@ object Eln2Ingredients : ContentModule() {
     val PHENOLIC_RESIN = itemDefault("phenolic_resin")
     val BAKELITE = itemDefault("bakelite")
     val POLYETHYLENE = itemDefault("polyethylene")
+    val OIL_FILLED_POLYETHYLENE = itemDefault("oil_filled_polyethylene")
+    val POLYETHYLENE_FILM = itemDefault("polyethylene_film")
+    val BATTERY_SEPARATOR = itemDefault("battery_separator")
     val SYNTHETIC_RUBBER = itemDefault("synthetic_rubber")
     val BUBBLE_CAP = itemDefault("bubble_cap")
     val RAW_TIRE = itemDefault("raw_tire")
@@ -451,6 +454,7 @@ object Eln2Ingredients : ContentModule() {
     val PTFE_POWDER = DUSTS.build("ptfe_powder", MyColor(244, 247, 250))
     val PTFE_BILLET = itemDefault("ptfe_billet")
     val PTFE_SHEET = itemDefault("ptfe_sheet")
+    val ION_EXCHANGE_MEMBRANE = itemDefault("ion_exchange_membrane")
 
     val PVC = itemDefault("pvc")
 

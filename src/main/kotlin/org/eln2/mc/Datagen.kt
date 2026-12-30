@@ -1728,7 +1728,7 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
                 .pattern("EGC")
                 .define('A', taggedIngredient(Eln2Ingredients.ALUMINIUM_PLATE.get()))
                 .define('L', cathode)
-                .define('S', Eln2Ingredients.POLYETHYLENE.get())
+                .define('S', Eln2Ingredients.BATTERY_SEPARATOR.get())
                 .define('E', Eln2ForgeFluids.LITHIUM_ELECTROLYTE.requireBottle().bottleItem.get())
                 .define('G', Eln2Ingredients.SYNTHETIC_GRAPHITE.get())
                 .define('C', taggedIngredient(Eln2Ingredients.COPPER_PLATE.get()))
@@ -2289,10 +2289,11 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.PTFE_SEPARATOR.get())
             .pattern("PPP")
-            .pattern("P P")
+            .pattern("PMP")
             .pattern("PPP")
             .define('P', Eln2Ingredients.PTFE_SHEET.get())
-            .unlockedBy("has_ptfe_sheet", has(Eln2Ingredients.PTFE_SHEET.get()))
+            .define('M', Eln2Ingredients.ION_EXCHANGE_MEMBRANE.get())
+            .unlockedBy("has_ion_exchange_membrane", has(Eln2Ingredients.ION_EXCHANGE_MEMBRANE.get()))
             .save(pWriter, resource("crafting/ptfe_separator"))
 
         SimpleCookingRecipeBuilder.smelting(
@@ -3216,6 +3217,18 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withOutput(ItemStack(Eln2Ingredients.POLYETHYLENE.get(), 4))
             .save(pWriter, resource("reacting/polyethylene"))
 
+        reacting(420.0, 480.0, 0.0, 10.0)
+            .withInput(FluidStack(Eln2ForgeFluids.LUBRICATING_OIL.get(), 40))
+            .withInput(Ingredient.of(Eln2Ingredients.POLYETHYLENE.get()), 4)
+            .withOutput(ItemStack(Eln2Ingredients.OIL_FILLED_POLYETHYLENE.get(), 4))
+            .save(pWriter, resource("reacting/oil_filled_polyethylene"))
+
+        reacting(290.0, 340.0, 0.0, 10.0)
+            .withInput(FluidStack(Eln2ForgeFluids.NAPHTHA.get(), 40))
+            .withInput(Ingredient.of(Eln2Ingredients.POLYETHYLENE_FILM.get()), 4)
+            .withOutput(ItemStack(Eln2Ingredients.BATTERY_SEPARATOR.get(), 4))
+            .save(pWriter, resource("reacting/battery_separator"))
+
         reacting(320.0, 380.0, 10.0, 8.0)
             .withInput(FluidStack(Eln2ForgeFluids.BUTADIENE.get(), 1000))
             .withCatalyst(Ingredient.of(Eln2Ingredients.ROCK_SALT_DUST.get()))
@@ -3597,6 +3610,12 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .withInput(FluidStack(Fluids.WATER, 10))
             .withOutput(ItemStack(Eln2Ingredients.PTFE_POWDER.get(), 4))
             .save(pWriter, resource("reacting/ptfe_powder"))
+
+        reacting(330.0, 390.0, 10.0, 15.0)
+            .withInput(FluidStack(Eln2ForgeFluids.SULFUR_TRIOXIDE.get(), 500))
+            .withInput(Ingredient.of(Eln2Ingredients.PTFE_SHEET.get()), 2)
+            .withOutput(ItemStack(Eln2Ingredients.ION_EXCHANGE_MEMBRANE.get(), 2))
+            .save(pWriter, resource("reacting/ion_exchange_membrane"))
 
         fun uncontrolled(type: RecipeType<ReactingRecipe>, duration: Double, machine: BlockItem) =
             ReactingRecipe.Builder(type)
@@ -5184,6 +5203,13 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
                 LOG.info("Added plate rolling recipe from {} to {}", rollingItem.itemID, plateItem.itemID)
             }
         }
+
+        DirectSimpleProcessingRecipeBuilder(Eln2Processing.ROLLING_RECIPE)
+            .withInput(Eln2Ingredients.OIL_FILLED_POLYETHYLENE.get())
+            .withOutput(Eln2Ingredients.POLYETHYLENE_FILM.get(), 2)
+            .withDuration(20.0)
+            .unlockedBy("has_oil_filled_polyethylene", has(Eln2Ingredients.OIL_FILLED_POLYETHYLENE.get()))
+            .save(pWriter, resource("rolling/polyethylene_film"))
 
         Eln2Ingredients.WIRES.itemsForRecipeDatagen.forEach { obj ->
             val wireItem = obj.info.get()

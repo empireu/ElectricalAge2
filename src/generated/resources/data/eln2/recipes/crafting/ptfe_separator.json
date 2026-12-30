@@ -2,13 +2,16 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
+    "M": {
+      "item": "eln2:ion_exchange_membrane"
+    },
     "P": {
       "item": "eln2:ptfe_sheet"
     }
   },
   "pattern": [
     "PPP",
-    "P P",
+    "PMP",
     "PPP"
   ],
   "result": {

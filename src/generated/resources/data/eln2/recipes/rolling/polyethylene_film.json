@@ -1,0 +1,11 @@
+{
+  "type": "eln2:rolling",
+  "duration": 20.0,
+  "ingredient": {
+    "item": "eln2:oil_filled_polyethylene"
+  },
+  "result": {
+    "count": 2,
+    "item": "eln2:polyethylene_film"
+  }
+}

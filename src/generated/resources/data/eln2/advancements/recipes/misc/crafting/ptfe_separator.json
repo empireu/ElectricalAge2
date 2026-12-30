@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_ptfe_sheet": {
+    "has_ion_exchange_membrane": {
       "conditions": {
         "items": [
           {
             "items": [
-              "eln2:ptfe_sheet"
+              "eln2:ion_exchange_membrane"
             ]
           }
         ]
@@ -22,7 +22,7 @@
   },
   "requirements": [
     [
-      "has_ptfe_sheet",
+      "has_ion_exchange_membrane",
       "has_the_recipe"
     ]
   ],

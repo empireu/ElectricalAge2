@@ -745,6 +745,7 @@
         "ptfe_powder",
         "ptfe_billet",
         "ptfe_sheet",
+        "ion_exchange_membrane",
         "ptfe_separator",
         "hydrogen_fluoride_bucket",
         "hydrofluoric_acid_bucket",
@@ -768,6 +769,7 @@
         "chromium",
         "chromite",
         "etching",
+        "membrane",
         "deacon",
         "separator"
       ],
@@ -799,16 +801,17 @@
             "Lead chloroform and hydrogen fluoride into a second reactor with chromium oxide. This gives **chlorodifluoromethane**.",
             "Crack it with steam in a [Steam Cracker](steam_cracker). This gives **tetrafluoroethylene**.",
             "Stir that gas with water in a [Stirred Reactor](stirred_reactor). PTFE powder settles.",
-            "Melt the powder to a billet in a furnace, and turn sheets from it in a [Lathe](lathe)."
+            "Melt the powder to a billet in a furnace, and turn sheets from it in a [Lathe](lathe).",
+            "PTFE repels water, so ions can't get through a plain sheet. Stir two sheets with [sulfur trioxide](catalytic_reactor) at 330 K to 390 K. They become **ion-exchange membranes**."
           ]
         },
         {
           "type": "paragraph",
-          "text": "The **PTFE separator** replaces the asbestos one in an [electrolysis](electrolysis) device. The device then takes more power at the same voltage and works faster."
+          "text": "A frame of PTFE sheets around a membrane is the **PTFE separator**. It replaces the asbestos one in an [electrolysis](electrolysis) device. The device then takes more power at the same voltage and works faster."
         },
         {
           "type": "chain",
-          "item": "ptfe_sheet"
+          "item": "ptfe_separator"
         },
         {
           "type": "subheading",

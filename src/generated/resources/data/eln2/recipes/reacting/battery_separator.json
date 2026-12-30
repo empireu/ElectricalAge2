@@ -1,0 +1,22 @@
+{
+  "type": "eln2:reacting",
+  "duration": 10.0,
+  "inputCount": 4,
+  "inputFluids": [
+    {
+      "amount": 40,
+      "fluid": "eln2:naphtha"
+    }
+  ],
+  "inputItem": {
+    "item": "eln2:polyethylene_film"
+  },
+  "maxTemperature": 340.0,
+  "minTemperature": 290.0,
+  "outputFluids": [],
+  "outputItem": {
+    "count": 4,
+    "item": "eln2:battery_separator"
+  },
+  "releasedHeat": 0.0
+}

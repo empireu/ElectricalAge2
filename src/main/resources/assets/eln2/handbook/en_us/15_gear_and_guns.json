@@ -58,6 +58,9 @@
         "lithium_iron_phosphate_power_cell",
         "lithium_cobalt_battery_cell",
         "lithium_iron_phosphate_battery_cell",
+        "oil_filled_polyethylene",
+        "polyethylene_film",
+        "battery_separator",
         "spodumene_dust",
         "roasted_spodumene",
         "lithium_carbonate",
@@ -70,7 +73,7 @@
         "lithium_electrolyte_bucket",
         "lithium_electrolyte_bottle"
       ],
-      "keywords": ["lithium", "cobalt", "iron", "phosphate", "lifepo4", "lico", "spodumene", "electrolyte", "power", "cell", "battery"],
+      "keywords": ["lithium", "cobalt", "iron", "phosphate", "lifepo4", "lico", "spodumene", "electrolyte", "power", "cell", "battery", "separator"],
       "blocks": [
         {
           "type": "table",
@@ -124,13 +127,29 @@
         },
         {
           "type": "subheading",
+          "text": "The separator"
+        },
+        {
+          "type": "paragraph",
+          "text": "The separator keeps the two sides of a cell apart and lets the lithium through. Plain polyethylene has no holes for that."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Stir [polyethylene](steam_cracker) with [lubricating oil](fractionating_column) at 420 K to 480 K. The plastic soaks up the oil.",
+            "Roll it to a film in a rolling machine.",
+            "Wash the film with naphtha in a Stirred Reactor. Keep it below 340 K. The oil comes out and leaves fine holes."
+          ]
+        },
+        {
+          "type": "subheading",
           "text": "The cell"
         },
         {
           "type": "steps",
           "items": [
             "Stir methanol, [hydrogen fluoride](fluorine), lithium carbonate and phosphorus dust. Keep it below 320 K. This gives the **lithium electrolyte**. Fill it into bottles.",
-            "Craft a battery cell from aluminium, copper, polyethylene, [synthetic graphite](ceramics), the electrolyte and one of the two oxides.",
+            "Craft a battery cell from aluminium, copper, a separator, [synthetic graphite](ceramics), the electrolyte and one of the two oxides.",
             "Four battery cells and a [control unit](wafers_and_circuits) make a power cell."
           ]
         },

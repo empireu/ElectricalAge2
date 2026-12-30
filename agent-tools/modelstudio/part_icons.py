@@ -379,6 +379,98 @@ def ptfe_sheet():
     ], k="596069", D="a9b4bd", M="cbd4da", L="e6ecef", H="ffffff")
 
 
+@part_icon("ion_exchange_membrane")
+def ion_exchange_membrane():
+    return pixels([
+        "................",
+        "................",
+        "................",
+        "....kkkkkkkkkkk.",
+        "...kHHLLLLLLLMk.",
+        "...kHLLLLLHHLMk.",
+        "..kHLLLLLHHLLMk.",
+        "..kHLLLLHHLLMk..",
+        "..kLLLLHHLLLMk..",
+        ".kHLLLLLLLLLMk..",
+        ".kHLLLLLLLLMk...",
+        ".kkkkLLLLLLMk...",
+        ".kwwDkMMMMMMk...",
+        "..kwwDkkkkkk....",
+        "...kkk..........",
+        "................",
+    ], k="7a4e1c", D="c08a3c", M="d29a48", L="eab868", H="f9dca0", w="fbecc8")
+
+
+@part_icon("oil_filled_polyethylene")
+def oil_filled_polyethylene():
+    return pixels([
+        "................",
+        "......kkkk......",
+        "....kkHHHLkk....",
+        "...kHHHLLLLMk...",
+        "..kHHLLLLLLMMk..",
+        "..kHLLLLLLLMMk..",
+        ".kHHLLLLLLMMMDk.",
+        ".kHLLLoLLLLMMDk.",
+        "kHLLLoooLLLMMMDk",
+        "kHLLLowooLMMMMDk",
+        "kLLLLoooooMMMDDk",
+        "kLLLMMoooMMMMDDk",
+        ".kMMMMMMMMMDDDk.",
+        "..kkDDDDDDDDkk..",
+        "....kkkkkkkk....",
+        "................",
+    ], k="5c5236", D="b0a270", M="cfc493", L="e8e0ba", H="fbf7e2", o="b87a22", w="f0c468")
+
+
+def film_roll(**palette):
+    return pixels([
+        "................",
+        ".....kkkkkkkkk..",
+        "....kHkkkHLLLMk.",
+        "...kHkcckHLLLMMk",
+        "...kLkcckLHLLLMk",
+        "...kLkcckLHLLLMk",
+        "...kLkcckLHLLLMk",
+        "...kLkcckLHLLLMk",
+        "...kLkcckLHLLLMk",
+        "...kLkkkkLLLLMDk",
+        "...kMLLLMLLLMMk.",
+        "..kHLMMMMkkkkk..",
+        ".kHLLLLMMk......",
+        "kHLLLLMMk.......",
+        "kkkkkkkk........",
+        "................",
+    ], **palette)
+
+
+@part_icon("polyethylene_film")
+def polyethylene_film():
+    return film_roll(k="5c5236", D="b0a270", M="cfc493", L="e8e0ba", H="fbf7e2", c="8a6a3c")
+
+
+@part_icon("battery_separator")
+def battery_separator():
+    return pixels([
+        "................",
+        ".kkkkkkkk.......",
+        "kHHHHHHHLk......",
+        "kHdHHdHHdLk.....",
+        "kHHHHHHHHLkkk...",
+        "kHHdHHdHHLkLMk..",
+        "kHHHHHHHHLkdLMk.",
+        "kHdHHdHHdLkLLMk.",
+        "kHHHHHHHHLkLdMk.",
+        "kHHdHHdHHLkLLMk.",
+        "kHHHHHHHHLkdLMk.",
+        "kHdHHdHHdLkLLMk.",
+        ".kLLLLLLLLkLdMk.",
+        "..kkkkkkkkkLLMk.",
+        "...........kkk..",
+        "................",
+    ], k="596069", M="cbd4da", L="dfe6ea", H="ffffff", d="8fa3b4")
+
+
 CERAMIC_PLATE = [
     "................",
     "...kkkkkkkkkk...",
