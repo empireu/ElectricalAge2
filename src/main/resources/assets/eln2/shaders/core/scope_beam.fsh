@@ -2,8 +2,8 @@
 
 const vec3 COLOR = vec3(0.43, 1.0, 0.55);
 const float HALO_BRIGHTNESS = 0.4;
-const vec2 SCREEN_SIZE = vec2(10.0, 8.0);
 
+uniform vec2 u_screen;
 uniform vec2 u_width;
 uniform float u_strength;
 
@@ -15,7 +15,7 @@ in float v_light;
 out vec4 fragColor;
 
 void main() {
-    if (any(lessThan(v_position, vec2(0.0))) || any(greaterThan(v_position, SCREEN_SIZE))) {
+    if (any(lessThan(v_position, vec2(0.0))) || any(greaterThan(v_position, u_screen))) {
         discard;
     }
 

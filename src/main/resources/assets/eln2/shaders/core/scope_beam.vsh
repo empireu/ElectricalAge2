@@ -1,8 +1,5 @@
 #version 150
 
-const int CAPACITY = 2048;
-const float TIME_PERIOD = 1024.0;
-const float HALF_HEIGHT = 4.0;
 const float FADE_EXPONENT = 1.2;
 
 uniform mat4 ModelViewMat;
@@ -10,7 +7,8 @@ uniform mat4 ProjMat;
 uniform sampler2D Sampler0;
 uniform ivec4 u_trace;
 uniform vec4 u_canvas;
-uniform vec2 u_clock;
+uniform vec3 u_clock;
+uniform vec2 u_screen;
 uniform vec2 u_width;
 
 out vec2 v_position;
@@ -19,7 +17,9 @@ flat out float v_length;
 out float v_light;
 
 vec4 fetchPoint(int index) {
-    return texelFetch(Sampler0, ivec2((u_trace.x + index) % CAPACITY, u_trace.z), 0);
+    int capacity = textureSize(Sampler0, 0).x;
+
+    return texelFetch(Sampler0, ivec2((u_trace.x + index) % capacity, u_trace.z), 0);
 }
 
 vec2 catmullRom(vec2 p0, vec2 p1, vec2 p2, vec2 p3, float t) {
@@ -32,7 +32,7 @@ vec2 catmullRom(vec2 p0, vec2 p1, vec2 p2, vec2 p3, float t) {
 float ageOf(vec4 point) {
     float age = u_clock.x - point.z;
 
-    return age < -0.5 * TIME_PERIOD ? age + TIME_PERIOD : age;
+    return age < -0.5 * u_clock.z ? age + u_clock.z : age;
 }
 
 void main() {
@@ -82,7 +82,7 @@ void main() {
     vec2 position = first + along * v_line.x + across * v_line.y;
     float age = mix(ageOf(start), ageOf(end), isLast ? lastProgress : firstProgress);
 
-    v_position = vec2(position.x, position.y + HALF_HEIGHT);
+    v_position = vec2(position.x, position.y + 0.5 * u_screen.y);
     v_light = pow(clamp(1.0 - age / u_clock.y, 0.0, 1.0), FADE_EXPONENT);
 
     gl_Position = ProjMat * ModelViewMat * vec4(u_canvas.xy + v_position * u_canvas.zw, 0.0, 1.0);

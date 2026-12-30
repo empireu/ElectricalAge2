@@ -35,7 +35,8 @@
         },
         { "name": "u_trace", "type": "int", "count": 4, "values": [ 0, 0, 0, 1 ] },
         { "name": "u_canvas", "type": "float", "count": 4, "values": [ 0.0, 0.0, 1.0, 1.0 ] },
-        { "name": "u_clock", "type": "float", "count": 2, "values": [ 0.0, 1.0 ] },
+        { "name": "u_clock", "type": "float", "count": 3, "values": [ 0.0, 1.0, 1.0 ] },
+        { "name": "u_screen", "type": "float", "count": 2, "values": [ 1.0, 1.0 ] },
         { "name": "u_width", "type": "float", "count": 2, "values": [ 0.05, 0.15 ] },
         { "name": "u_strength", "type": "float", "count": 1, "values": [ 1.0 ] }
     ]

@@ -176,7 +176,12 @@ object ScopeBeamRenderer {
         shader.PROJECTION_MATRIX?.set(projection)
         shader.setSampler("Sampler0", texture.id)
         shader.safeGetUniform("u_canvas").set(canvas.left, canvas.bottom, canvas.divisionX, canvas.divisionY)
-        shader.safeGetUniform("u_clock").set((time % TIME_PERIOD).toFloat(), settings.persistence.toFloat())
+        shader.safeGetUniform("u_clock").set(
+            (time % TIME_PERIOD).toFloat(), settings.persistence.toFloat(), TIME_PERIOD.toFloat()
+        )
+        shader.safeGetUniform("u_screen").set(
+            ScopeSettings.HORIZONTAL_DIVISIONS.toFloat(), ScopeSettings.VERTICAL_DIVISIONS.toFloat()
+        )
         shader.safeGetUniform("u_strength").set(sqrt(settings.brightness / ScopeSettings.MAX_BRIGHTNESS.toFloat()))
         shader.safeGetUniform("u_width").set(
             max(canvas.halfWidth, MIN_HALF_WIDTH_PIXELS * pixel),
