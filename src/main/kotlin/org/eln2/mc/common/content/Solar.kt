@@ -1,5 +1,6 @@
 package org.eln2.mc.common.content
 
+import net.minecraft.nbt.CompoundTag
 import org.ageseries.libage.data.*
 import org.ageseries.libage.mathematics.frac
 import org.ageseries.libage.mathematics.geometry.Vector3d
@@ -115,14 +116,40 @@ class PhotovoltaicGeneratorCell(
     override val electricalSize: ElectricalSize
         get() = ElectricalSize.Standard
 
+    private var isSkyVisible = true
+
     init {
         locator.requireLocator(Locators.BLOCK)
     }
 
-    fun irradianceFactor() = graph.level.evaluateDiffuseIrradianceFactor(
-        normalSupplier(this),
-        locator.requireLocator(Locators.BLOCK)
-    )
+    /**
+     * An unloaded chunk has no light data, so the last known view of the sky is used there.
+     * */
+    fun irradianceFactor(): Double {
+        val position = locator.requireLocator(Locators.BLOCK)
+
+        if (graph.level.isLoaded(position)) {
+            isSkyVisible = graph.level.canSeeSky(position)
+        }
+
+        if (!isSkyVisible) {
+            return 0.0
+        }
+
+        return graph.level.evaluateDiffuseIrradianceFactor(normalSupplier(this))
+    }
+
+    override fun saveCellData() = CompoundTag().also {
+        it.putBoolean(IS_SKY_VISIBLE, isSkyVisible)
+    }
+
+    override fun loadCellData(tag: CompoundTag) {
+        isSkyVisible = tag.getBoolean(IS_SKY_VISIBLE)
+    }
+
+    companion object {
+        private const val IS_SKY_VISIBLE = "isSkyVisible"
+    }
 }
 
 class PhotovoltaicPanelPart(ci: PartCreateInfo, provider: CellProvider<PhotovoltaicGeneratorCell>) : CellPart<PhotovoltaicGeneratorCell>(ci, provider), ComponentDisplay {

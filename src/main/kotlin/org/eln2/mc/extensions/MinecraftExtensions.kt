@@ -358,14 +358,6 @@ fun Level.evaluateDiffuseIrradianceFactor(normal: Vector3d) : Double {
     }
 }
 
-fun Level.evaluateDiffuseIrradianceFactor(normal: Vector3d, blockPos: BlockPos) : Double {
-    if(!this.canSeeSky(blockPos)) {
-        return 0.0
-    }
-
-    return this.evaluateDiffuseIrradianceFactor(normal)
-}
-
 fun Level.playLocalSound(
     pos: Vec3,
     pSound: SoundEvent,

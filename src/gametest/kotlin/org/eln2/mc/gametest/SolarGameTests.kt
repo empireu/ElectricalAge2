@@ -4,11 +4,11 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
+import net.minecraft.world.level.ChunkPos
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.levelgen.Heightmap
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
-import org.ageseries.libage.mathematics.geometry.Vector3d
 import org.eln2.mc.MODID
 import org.eln2.mc.common.content.PhotovoltaicGeneratorCell
 import org.eln2.mc.common.content.PolarLightCell
@@ -16,7 +16,6 @@ import org.eln2.mc.common.content.modules.Eln2Lights
 import org.eln2.mc.common.content.modules.Eln2Solar
 import org.eln2.mc.common.parts.PartRegistry
 import org.eln2.mc.common.parts.foundation.Part
-import org.eln2.mc.extensions.evaluateDiffuseIrradianceFactor
 import org.eln2.mc.mathematics.FacingDirection
 import kotlin.math.abs
 import kotlin.math.max
@@ -84,10 +83,7 @@ object SolarGameTests {
         }
     }
 
-    private fun GameTestHelper.irradianceAt(rig: SolarRig) = level.evaluateDiffuseIrradianceFactor(
-        Vector3d.unitY,
-        absolutePos(BlockPos(RIG_X, rig.height, 6))
-    )
+    private val SolarRig.irradiance get() = panelCell.irradianceFactor()
 
     @GameTest(template = ARENA, timeoutTicks = 100)
     @JvmStatic
@@ -96,7 +92,7 @@ object SolarGameTests {
 
         helper.startSequence()
             .thenExecuteAfter(30) {
-                checkThat(helper.irradianceAt(rig) > 0.1) {
+                checkThat(rig.irradiance > 0.1) {
                     "The surface rig at height ${rig.height} receives no sunlight at noon"
                 }
 
@@ -122,7 +118,7 @@ object SolarGameTests {
 
         helper.startSequence()
             .thenExecuteAfter(30) {
-                checkClose(0.0, helper.irradianceAt(rig), 1e-9, "Irradiance below a roof")
+                checkClose(0.0, rig.irradiance, 1e-9, "Irradiance below a roof")
 
                 rig.panel.graph().runSuspended {
                     checkClose(0.0, abs(rig.loadCell.potential), 0.5, "Potential from a shaded panel")
@@ -138,7 +134,7 @@ object SolarGameTests {
 
         startSequence()
             .thenExecuteAfter(40) {
-                val irradiance = irradianceAt(rig)
+                val irradiance = rig.irradiance
 
                 checkThat(irradiance > 0.1) {
                     "The surface rig at height ${rig.height} receives no sunlight at noon"
@@ -169,4 +165,37 @@ object SolarGameTests {
     @JvmStatic
     fun passivatedPanelGivesTheMost(helper: GameTestHelper) =
         helper.checkPeakPower(Eln2Solar.PASSIVATED_PHOTOVOLTAIC_PANEL_PART, 220.0)
+
+    @GameTest(template = ARENA, timeoutTicks = 400)
+    @JvmStatic
+    fun coveredPanelStaysDarkWhenItsChunkUnloads(helper: GameTestHelper) {
+        val position = BlockPos(6144, 0, 6144)
+        val chunk = ChunkPos(position)
+        val level = helper.level
+
+        level.setDayTime(NOON_TIME)
+        level.setChunkForced(chunk.x, chunk.z, true)
+
+        val panel = helper.placePart(
+            position.subtract(helper.absolutePos(BlockPos.ZERO)), Eln2Solar.PHOTOVOLTAIC_PANEL_PART
+        )
+        val panelCell = panel.cellAs<PhotovoltaicGeneratorCell>()
+
+        level.setBlockAndUpdate(position.above(), Blocks.STONE.defaultBlockState())
+
+        helper.startSequence()
+            .thenExecuteAfter(20) {
+                checkClose(0.0, panelCell.irradianceFactor(), 1e-9, "Irradiance below a roof")
+                level.setChunkForced(chunk.x, chunk.z, false)
+            }
+            .thenWaitUntil {
+                checkThat(level.canSeeSky(position)) {
+                    "The light data of the chunk is still there"
+                }
+            }
+            .thenExecute {
+                checkClose(0.0, panelCell.irradianceFactor(), 1e-9, "Irradiance below a roof in an unloaded chunk")
+            }
+            .thenSucceed()
+    }
 }
