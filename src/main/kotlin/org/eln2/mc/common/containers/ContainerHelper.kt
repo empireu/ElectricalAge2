@@ -11,6 +11,7 @@ import net.minecraft.world.inventory.SimpleContainerData
 import net.minecraft.world.inventory.Slot
 import net.minecraft.world.item.ItemStack
 import net.minecraftforge.items.IItemHandler
+import net.minecraftforge.items.IItemHandlerModifiable
 import net.minecraftforge.items.SlotItemHandler
 import kotlin.math.min
 
@@ -209,9 +210,17 @@ abstract class MyAbstractContainerScreen<T : AbstractContainerMenu>(pMenu: T, pP
     }
 }
 
+fun SlotItemHandler.notifyHandler() {
+    (itemHandler as? IItemHandlerModifiable)?.setStackInSlot(slotIndex, item)
+}
+
 class SlotItemHandlerWithPlacePredicate(itemHandler: IItemHandler?, index: Int, xPosition: Int, yPosition: Int, private val predicate: (ItemStack) -> Boolean) : SlotItemHandler(itemHandler, index, xPosition, yPosition) {
     override fun mayPlace(stack: ItemStack): Boolean {
         return super.mayPlace(stack) && predicate(stack)
+    }
+
+    override fun setChanged() {
+        notifyHandler()
     }
 }
 
@@ -236,6 +245,10 @@ class SlotItemHandlerWithPlacePredicateAndSkipPickupCheck(itemHandler: IItemHand
 
         this.setChanged()
         return result
+    }
+
+    override fun setChanged() {
+        notifyHandler()
     }
 }
 

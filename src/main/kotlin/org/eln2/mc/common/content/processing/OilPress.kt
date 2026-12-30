@@ -70,6 +70,7 @@ import org.eln2.mc.common.recipes.foundation.Eln2RecipeSerializer
 import org.eln2.mc.extensions.eln2StillValid
 import org.eln2.mc.extensions.eln2Unlock
 import org.eln2.mc.integration.ComponentDisplayList
+import org.eln2.mc.resource
 import java.util.function.Consumer
 import kotlin.math.floor
 import kotlin.math.min
@@ -341,7 +342,7 @@ class OilPressBlockEntity<C : ProcessingCell>(pPos: BlockPos, pState: BlockState
 
     val tank = SingleFractionalFluidTank(TANK_CAPACITY, { true }, ::setChanged)
 
-    override val playerFluidHandler get() = tank
+    override val playerFluidHandler get() = fluidHandler
 
     val inventory = object : ItemStackHandler(2) {
         override fun onContentsChanged(slot: Int) {
@@ -688,129 +689,43 @@ class OilPressMenu private constructor(
 class OilPressScreen(menu: OilPressMenu, playerInventory: Inventory, title: Component) :
     MyAbstractContainerScreen<OilPressMenu>(menu, playerInventory, title)
 {
-    init {
-        imageWidth = 176
-        imageHeight = 166
-        titleLabelX = 8
-        titleLabelY = 7
-        inventoryLabelX = 8
-        inventoryLabelY = 72
+    override fun renderBg(pGuiGraphics: GuiGraphics, pPartialTick: Float, pMouseX: Int, pMouseY: Int) {
+        blitHelper(pGuiGraphics, TEXTURE)
+
+        val progressWidth = (menu.data.progress.coerceIn(0.0, 1.0) * ARROW_WIDTH).roundToInt()
+
+        pGuiGraphics.blit(
+            TEXTURE, leftPos + ARROW_X, topPos + ARROW_Y, OVERLAY_U, 0, progressWidth, ARROW_HEIGHT
+        )
+
+        renderFluid(pGuiGraphics)
+
+        pGuiGraphics.blit(
+            TEXTURE, leftPos + GAUGE_X, topPos + GAUGE_Y, OVERLAY_U, ARROW_HEIGHT, GAUGE_WIDTH, GAUGE_HEIGHT
+        )
     }
 
-    override fun renderLabels(pGuiGraphics: GuiGraphics, pMouseX: Int, pMouseY: Int) {
-        pGuiGraphics.drawString(font, title, titleLabelX, titleLabelY, 0xFF2B2F36.toInt(), false)
-        pGuiGraphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0xFF3B4049.toInt(), false)
+    private fun renderFluid(graphics: GuiGraphics) {
+        val fluid = menu.data.fluid
+
+        if (fluid.isEmpty) {
+            return
+        }
+
+        val height = (fluid.amount / OilPressBlockEntity.TANK_CAPACITY * GAUGE_HEIGHT)
+            .roundToInt()
+            .coerceIn(1, GAUGE_HEIGHT)
+        val left = leftPos + GAUGE_X
+        val bottom = topPos + GAUGE_Y + GAUGE_HEIGHT
+        val color = IClientFluidTypeExtensions.of(fluid.fluid).tintColor or OPAQUE
+
+        graphics.fill(left, bottom - height, left + GAUGE_WIDTH, bottom, color)
     }
 
     override fun render(pGuiGraphics: GuiGraphics, pMouseX: Int, pMouseY: Int, pPartialTick: Float) {
-        renderBackground(pGuiGraphics)
         super.render(pGuiGraphics, pMouseX, pMouseY, pPartialTick)
-        renderTooltip(pGuiGraphics, pMouseX, pMouseY)
-        renderFluidTooltip(pGuiGraphics, pMouseX, pMouseY)
-    }
 
-    override fun renderBg(pGuiGraphics: GuiGraphics, pPartialTick: Float, pMouseX: Int, pMouseY: Int) {
-        val x = leftPos
-        val y = topPos
-
-        pGuiGraphics.fill(x + 1, y, x + imageWidth - 1, y + imageHeight, 0xFF25282D.toInt())
-        pGuiGraphics.fill(x, y + 1, x + imageWidth, y + imageHeight - 1, 0xFF25282D.toInt())
-        pGuiGraphics.fill(x + 1, y + 1, x + imageWidth - 1, y + imageHeight - 1, 0xFFD6D9DE.toInt())
-        pGuiGraphics.fill(x + 1, y + 1, x + imageWidth - 2, y + 2, 0xFFF2F5F8.toInt())
-        pGuiGraphics.fill(x + 1, y + 1, x + 2, y + imageHeight - 2, 0xFFF2F5F8.toInt())
-        pGuiGraphics.fill(x + 2, y + imageHeight - 2, x + imageWidth - 1, y + imageHeight - 1, 0xFF6B7078.toInt())
-        pGuiGraphics.fill(x + imageWidth - 2, y + 2, x + imageWidth - 1, y + imageHeight - 1, 0xFF6B7078.toInt())
-        pGuiGraphics.fill(x + 7, y + 18, x + imageWidth - 7, y + 19, 0xFF8B9099.toInt())
-        pGuiGraphics.fill(x + 7, y + 19, x + imageWidth - 7, y + 20, 0xFFEEF1F5.toInt())
-
-        drawSlot(pGuiGraphics, x + OilPressMenu.INPUT_X - 1, y + OilPressMenu.SLOT_Y - 1)
-        drawSlot(pGuiGraphics, x + OilPressMenu.OUTPUT_X - 1, y + OilPressMenu.SLOT_Y - 1)
-
-        for (row in 0 until 3) {
-            for (column in 0 until 9) {
-                drawSlot(pGuiGraphics, x + 7 + column * 18, y + 83 + row * 18)
-            }
-        }
-
-        for (column in 0 until 9) {
-            drawSlot(pGuiGraphics, x + 7 + column * 18, y + 141)
-        }
-
-        drawProgressArrow(pGuiGraphics, x + PROGRESS_X, y + PROGRESS_Y, menu.data.progress)
-
-        val tankX = x + TANK_X
-        val tankY = y + TANK_Y
-        pGuiGraphics.fill(tankX, tankY, tankX + TANK_WIDTH, tankY + TANK_HEIGHT, 0xFF3A3F47.toInt())
-        pGuiGraphics.fill(tankX + 1, tankY + 1, tankX + TANK_WIDTH - 1, tankY + TANK_HEIGHT - 1, 0xFF22262C.toInt())
-
-        val fluid = menu.data.fluid
-
-        if (!fluid.isEmpty) {
-            val fillHeight = (fluid.amount / OilPressBlockEntity.TANK_CAPACITY * (TANK_HEIGHT - 2))
-                .roundToInt()
-                .coerceIn(1, TANK_HEIGHT - 2)
-            val tint = IClientFluidTypeExtensions.of(fluid.fluid).tintColor
-            val color = (0xFF000000.toInt()) or (tint and 0x00FFFFFF)
-            pGuiGraphics.fill(
-                tankX + 1,
-                tankY + TANK_HEIGHT - 1 - fillHeight,
-                tankX + TANK_WIDTH - 1,
-                tankY + TANK_HEIGHT - 1,
-                color
-            )
-        }
-
-        for (step in 1..3) {
-            val tickY = tankY + 1 + ((TANK_HEIGHT - 2) * step) / 4
-            val tickWidth = if (step == 2) {
-                6
-            }
-            else {
-                4
-            }
-            pGuiGraphics.fill(tankX + 1, tickY, tankX + 1 + tickWidth, tickY + 1, 0x9912151A.toInt())
-            pGuiGraphics.fill(tankX + TANK_WIDTH - 1 - tickWidth, tickY, tankX + TANK_WIDTH - 1, tickY + 1, 0x9912151A.toInt())
-        }
-    }
-
-    private fun drawProgressArrow(graphics: GuiGraphics, x: Int, y: Int, progress: Double) {
-        val shaftWidth = PROGRESS_WIDTH - ARROW_HEAD_LENGTH
-        val shaftTop = y + (ARROW_TOTAL_HEIGHT - PROGRESS_HEIGHT) / 2
-        val shaftBottom = shaftTop + PROGRESS_HEIGHT
-        val filledColumns = (progress.coerceIn(0.0, 1.0) * PROGRESS_WIDTH).roundToInt()
-
-        for (column in 0 until PROGRESS_WIDTH) {
-            val top: Int
-            val bottom: Int
-
-            if (column < shaftWidth) {
-                top = shaftTop
-                bottom = shaftBottom
-            }
-            else {
-                val headStep = column - shaftWidth
-                val halfHeight = (ARROW_HEAD_LENGTH - headStep).coerceAtLeast(1)
-                val centerY = y + ARROW_TOTAL_HEIGHT / 2
-                top = centerY - halfHeight
-                bottom = centerY + halfHeight
-            }
-
-            val color = if (column < filledColumns) {
-                0xFFD4A036.toInt()
-            }
-            else {
-                0xFF565C67.toInt()
-            }
-
-            graphics.fill(x + column, top, x + column + 1, bottom, color)
-        }
-    }
-
-    private fun renderFluidTooltip(graphics: GuiGraphics, mouseX: Int, mouseY: Int) {
-        val tankX = leftPos + TANK_X
-        val tankY = topPos + TANK_Y
-
-        if (mouseX !in tankX until (tankX + TANK_WIDTH) || mouseY !in tankY until (tankY + TANK_HEIGHT)) {
+        if (!isHovering(GAUGE_X, GAUGE_Y, GAUGE_WIDTH, GAUGE_HEIGHT, pMouseX.toDouble(), pMouseY.toDouble())) {
             return
         }
 
@@ -826,27 +741,20 @@ class OilPressScreen(menu: OilPressMenu, playerInventory: Inventory, title: Comp
             )
         }
 
-        graphics.renderComponentTooltip(font, tooltip, mouseX, mouseY)
-    }
-
-    private fun drawSlot(graphics: GuiGraphics, x: Int, y: Int) {
-        graphics.fill(x, y, x + 18, y + 18, 0xFFAAB0BA.toInt())
-        graphics.fill(x, y, x + 17, y + 1, 0xFF5A606A.toInt())
-        graphics.fill(x, y, x + 1, y + 17, 0xFF5A606A.toInt())
-        graphics.fill(x + 1, y + 17, x + 18, y + 18, 0xFFF4F6F9.toInt())
-        graphics.fill(x + 17, y + 1, x + 18, y + 18, 0xFFF4F6F9.toInt())
+        pGuiGraphics.renderComponentTooltip(font, tooltip, pMouseX, pMouseY)
     }
 
     companion object {
-        private const val PROGRESS_X = 60
-        private const val PROGRESS_Y = 36
-        private const val PROGRESS_WIDTH = 36
-        private const val PROGRESS_HEIGHT = 6
-        private const val ARROW_HEAD_LENGTH = 7
-        private const val ARROW_TOTAL_HEIGHT = 14
-        private const val TANK_X = 136
-        private const val TANK_Y = 23
-        private const val TANK_WIDTH = 18
-        private const val TANK_HEIGHT = 44
+        private val TEXTURE = resource("textures/gui/container/oil_press.png")
+        private const val OVERLAY_U = 176
+        private const val ARROW_X = 61
+        private const val ARROW_Y = 37
+        private const val ARROW_WIDTH = 34
+        private const val ARROW_HEIGHT = 12
+        private const val GAUGE_X = 137
+        private const val GAUGE_Y = 23
+        private const val GAUGE_WIDTH = 16
+        private const val GAUGE_HEIGHT = 42
+        private const val OPAQUE = 0xFF000000.toInt()
     }
 }

@@ -463,13 +463,16 @@ object BuggyGameTests {
         val zombie = helper.spawnWithNoFreeWill(EntityType.HUSK, arenaPosition(8, 5))
         val buggy = helper.placeBuggy()
 
+        zombie.isNoAi = true
+
         helper.startSequence()
             .thenExecuteAfter(5) {
                 buggy.controls = VehicleControls(1.0, 0.0)
             }
             .thenExecuteAfter(30) {
                 checkThat(zombie.health < zombie.maxHealth) {
-                    "The husk was not hurt, the buggy is at ${helper.relativeVec(buggy.position())}"
+                    "The husk at ${helper.relativeVec(zombie.position())} was not hurt, " +
+                        "the buggy is at ${helper.relativeVec(buggy.position())}"
                 }
             }
             .thenSucceed()

@@ -1,11 +1,13 @@
 package org.eln2.mc.gametest.showcase
 
+import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
+import net.minecraft.world.level.GameType
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
 import net.minecraft.world.phys.BlockHitResult
@@ -209,5 +211,36 @@ object PackAdditionsScenes {
         return@Scene null
     }
 
-    val ALL = listOf(PACK_ADDITIONS, STORAGE_CRATE_GUI)
+    private fun holdUse(minecraft: Minecraft) {
+        minecraft.options.keyUse.isDown = true
+        KeyMapping.click(minecraft.options.keyUse.key)
+    }
+
+    private val THERMOS = Scene(
+        "thermos",
+        listOf(
+            Shot("ready", Vec3(4.5, 1.62, 7.0), Vec3(4.5, 1.6, 1.0), 20) { minecraft ->
+                val player = minecraft.singleplayerServer!!.playerList.players.first()
+
+                minecraft.setScreen(null)
+                minecraft.options.hideGui = false
+
+                player.server.execute {
+                    player.setGameMode(GameType.SURVIVAL)
+                    player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack(Eln2Agriculture.COFFEE_THERMOS.get()))
+                }
+            },
+            Shot("drinking", Vec3(4.5, 1.62, 7.0), Vec3(4.5, 1.6, 1.0), 20, ::holdUse),
+            Shot("drunk_and_held", Vec3(4.5, 1.62, 7.0), Vec3(4.5, 1.6, 1.0), 40) { },
+            Shot("released", Vec3(4.5, 1.62, 7.0), Vec3(4.5, 1.6, 1.0), 10) { it.options.keyUse.isDown = false },
+            Shot("pressed_again", Vec3(4.5, 1.62, 7.0), Vec3(4.5, 1.6, 1.0), 10, ::holdUse),
+            Shot("end", Vec3(4.5, 1.62, 7.0), Vec3(4.5, 1.6, 1.0), 5) { it.options.keyUse.isDown = false }
+        )
+    ) {
+        floor(9, 9)
+
+        return@Scene null
+    }
+
+    val ALL = listOf(PACK_ADDITIONS, STORAGE_CRATE_GUI, THERMOS)
 }

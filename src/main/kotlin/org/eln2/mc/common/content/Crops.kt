@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.network.chat.Component
 import net.minecraft.tags.BlockTags
 import net.minecraft.world.InteractionResult
+import net.minecraft.world.entity.AgeableMob
 import net.minecraft.world.entity.animal.Animal
 import net.minecraft.world.entity.animal.Chicken
 import net.minecraft.world.entity.animal.Cow
@@ -95,7 +96,11 @@ class Eln2WildPlantBlock(private val allowAridSoil: Boolean = false) :
         pLevel: BlockGetter,
         pPos: BlockPos,
         pContext: CollisionContext
-    ): VoxelShape = SHAPE
+    ): VoxelShape {
+        val offset = pState.getOffset(pLevel, pPos)
+
+        return SHAPE.move(offset.x, offset.y, offset.z)
+    }
 
     companion object {
         private val SHAPE = box(2.0, 0.0, 2.0, 14.0, 13.0, 14.0)
@@ -164,19 +169,29 @@ object AgricultureEvents {
 
         val player = event.entity
 
-        if (animal.age != 0 || !animal.canFallInLove()) {
+        if (event.level.isClientSide) {
+            event.isCanceled = true
+            event.cancellationResult = if (animal.isBaby) {
+                InteractionResult.SUCCESS
+            }
+            else {
+                InteractionResult.CONSUME
+            }
+
             return
         }
 
-        if (!event.level.isClientSide) {
-            if (!player.abilities.instabuild) {
-                stack.shrink(1)
-            }
+        when {
+            animal.isBaby -> animal.ageUp(AgeableMob.getSpeedUpSecondsWhenFeeding(-animal.age), true)
+            animal.age == 0 && animal.canFallInLove() -> animal.setInLove(player)
+            else -> return
+        }
 
-            animal.setInLove(player)
+        if (!player.abilities.instabuild) {
+            stack.shrink(1)
         }
 
         event.isCanceled = true
-        event.cancellationResult = InteractionResult.sidedSuccess(event.level.isClientSide)
+        event.cancellationResult = InteractionResult.SUCCESS
     }
 }

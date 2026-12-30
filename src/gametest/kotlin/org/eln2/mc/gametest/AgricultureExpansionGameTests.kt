@@ -5,14 +5,24 @@ import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.tags.BlockTags
 import net.minecraft.world.InteractionHand
+import net.minecraft.world.entity.EntityType
+import net.minecraft.world.item.EnchantedBookItem
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.enchantment.EnchantmentInstance
+import net.minecraft.world.item.enchantment.Enchantments
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.CropBlock
+import net.minecraft.world.level.material.Fluids
+import net.minecraft.world.phys.Vec3
 import net.minecraftforge.common.capabilities.ForgeCapabilities
+import net.minecraftforge.event.entity.player.PlayerInteractEvent
+import net.minecraftforge.fluids.FluidStack
+import net.minecraftforge.fluids.capability.IFluidHandler
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
 import org.eln2.mc.MODID
 import org.eln2.mc.client.render.foundation.ConnectedPart
+import org.eln2.mc.common.content.AgricultureEvents
 import org.eln2.mc.common.content.CropHarvesting
 import org.eln2.mc.common.content.DynamiteEntity
 import org.eln2.mc.common.content.GroundPart
@@ -25,6 +35,7 @@ import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.processing.OilPressBlockEntity
 import org.eln2.mc.common.fluids.foundation.FluidFuelManager
+import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
 import org.eln2.mc.mathematics.FacingDirection
 
 @GameTestHolder(MODID)
@@ -229,4 +240,98 @@ object AgricultureExpansionGameTests {
             }
             .thenSucceed()
     }
+
+    @GameTest(template = ARENA, timeoutTicks = 80)
+    @JvmStatic
+    fun dynamiteFallsAfterHittingAWall(helper: GameTestHelper) {
+        val wall = arenaPosition(8, 8)
+        helper.placeFloor()
+
+        repeat(WALL_HEIGHT) {
+            helper.setBlock(wall.above(it), Blocks.STONE)
+        }
+
+        val start = helper.absoluteVec(Vec3.atCenterOf(wall.west().above(WALL_HEIGHT - 1)))
+        val dynamite = DynamiteEntity(helper.level, start.x, start.y, start.z)
+
+        dynamite.setDeltaMovement(SLOW_THROW, 0.0, 0.0)
+        helper.level.addFreshEntity(dynamite)
+
+        helper.startSequence()
+            .thenExecuteAfter(40) {
+                val fallen = start.y - dynamite.y
+
+                checkThat(!dynamite.isRemoved && fallen > WALL_HEIGHT - 2) {
+                    "The dynamite fell only $fallen m"
+                }
+
+                dynamite.discard()
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun brewedThermosesCannotBeEnchanted(helper: GameTestHelper) {
+        listOf(Eln2Agriculture.COFFEE_THERMOS.get(), Eln2Agriculture.EPHEDRA_THERMOS.get()).forEach { item ->
+            val stack = ItemStack(item)
+            val book = EnchantedBookItem.createForEnchantment(EnchantmentInstance(Enchantments.MENDING, 1))
+
+            checkThat(!stack.isEnchantable && !stack.isBookEnchantable(book)) { "$item can be enchanted" }
+        }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun playersCannotPourFluidsIntoTheOilPress(helper: GameTestHelper) {
+        val press = helper.placeCellBlock(
+            arenaPosition(8, 8), Eln2Processing.OIL_PRESS_BRUSHED_DC_MOTOR.blockAndItem.block.get()
+        ) as OilPressBlockEntity<*>
+        val oil = FractionalFluidStack(Eln2ForgeFluids.PLANT_OIL.get(), 1500.0)
+
+        val filled = press.playerFluidHandler.fill(
+            FluidStack(Fluids.WATER, 1000), IFluidHandler.FluidAction.EXECUTE
+        )
+
+        checkThat(filled == 0 && press.tank.isEmpty) { "The press took $filled mB of water" }
+
+        press.tank.fillFractional(oil, IFluidHandler.FluidAction.EXECUTE)
+
+        val drained = press.playerFluidHandler.drain(1000, IFluidHandler.FluidAction.EXECUTE)
+
+        checkThat(drained.amount == 1000 && drained.fluid == Eln2ForgeFluids.PLANT_OIL.get()) {
+            "A bucket got ${drained.amount} mB of ${drained.fluid}"
+        }
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun pressCakeFeedsAdultAndYoungAnimals(helper: GameTestHelper) {
+        helper.placeFloor()
+
+        val player = helper.makeMockPlayer()
+        val adult = helper.spawn(EntityType.COW, arenaPosition(6, 6))
+        val calf = helper.spawn(EntityType.COW, arenaPosition(9, 6))
+
+        calf.age = CALF_AGE
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack(Eln2Agriculture.PRESS_CAKE.get(), 5))
+
+        for (cow in listOf(adult, calf, adult)) {
+            AgricultureEvents.onEntityInteract(
+                PlayerInteractEvent.EntityInteract(player, InteractionHand.MAIN_HAND, cow)
+            )
+        }
+
+        checkThat(adult.isInLove) { "The adult cow is not in love" }
+        checkThat(calf.age > CALF_AGE) { "The calf did not grow" }
+        checkThat(player.mainHandItem.count == 3) { "${player.mainHandItem.count} of 5 press cakes are left" }
+        helper.succeed()
+    }
+
+    private const val WALL_HEIGHT = 5
+    private const val SLOW_THROW = 0.3
+    private const val CALF_AGE = -24000
 }

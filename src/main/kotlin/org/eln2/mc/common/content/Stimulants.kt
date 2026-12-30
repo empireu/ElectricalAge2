@@ -172,33 +172,38 @@ object StimulantEvents {
             }
         }
 
-        if (stimulantMultiplier == 1.0) {
-            return
-        }
-
         val walkSpeed = player.abilities.walkingSpeed.toDouble()
 
-        if (walkSpeed <= 0.0) {
+        if (stimulantMultiplier == 1.0 || walkSpeed <= 0.0) {
             return
         }
 
-        val speedWith = speedAttribute.value
-        val speedWithout = speedWith / stimulantMultiplier
-        val factorWith = ((speedWith / walkSpeed) + 1.0) / 2.0
-        val factorWithout = ((speedWithout / walkSpeed) + 1.0) / 2.0
-
-        if (factorWith <= 0.0) {
-            return
-        }
-
-        val adjustedRaw = event.fovModifier * (factorWithout / factorWith)
+        val speed = speedAttribute.value
+        val speedWithoutStimulant = speed / stimulantMultiplier
+        val modifierWithoutStimulant = event.fovModifier * (speedWithoutStimulant + walkSpeed) / (speed + walkSpeed)
         val effectScale = Minecraft.getInstance().options.fovEffectScale().get()
 
-        event.newFovModifier = Mth.lerp(effectScale, 1.0, adjustedRaw).toFloat()
+        event.newFovModifier += ((modifierWithoutStimulant - event.fovModifier) * effectScale).toFloat()
     }
 
     private const val EXHAUSTION_STEP = 4.0f
     private const val EXHAUSTION_WRAP_THRESHOLD = 2.0f
+}
+
+class HeldUseTracker {
+    private var lastTick: Int? = null
+
+    fun update(tick: Int): Boolean {
+        val ticksSinceLastUse = lastTick?.let { tick - it }
+
+        lastTick = tick
+
+        return ticksSinceLastUse == null || ticksSinceLastUse !in 0..REPEAT_TICKS
+    }
+
+    companion object {
+        const val REPEAT_TICKS = 6
+    }
 }
 
 class ThermosItem : Item(Properties().stacksTo(16)) {
@@ -295,7 +300,11 @@ class BrewedThermosItem(
 
     override fun getEatingSound() = SoundEvents.GENERIC_DRINK
 
-    override fun isBarVisible(pStack: ItemStack) = true
+    override fun isEnchantable(pStack: ItemStack) = false
+
+    override fun isBookEnchantable(stack: ItemStack, book: ItemStack) = false
+
+    override fun isBarVisible(pStack: ItemStack) = sipsRemaining(pStack) < maxSips
 
     override fun getBarWidth(pStack: ItemStack) =
         Mth.ceil(sipsRemaining(pStack).toDouble() / maxSips.toDouble() * 13.0).coerceIn(1, 13)
@@ -304,9 +313,10 @@ class BrewedThermosItem(
 
     override fun use(pLevel: Level, pPlayer: Player, pUsedHand: InteractionHand): InteractionResultHolder<ItemStack> {
         val stack = pPlayer.getItemInHand(pUsedHand)
+        val isNewPress = pLevel.isClientSide && CLIENT_USE_TRACKER.update(pPlayer.tickCount)
 
         if (StimulantEvents.hasActiveStimulant(pPlayer)) {
-            if (!pLevel.isClientSide) {
+            if (isNewPress) {
                 pPlayer.displayClientMessage(
                     Component.translatable("message.$MODID.thermos.already_active").withStyle(ChatFormatting.YELLOW),
                     true
@@ -319,7 +329,19 @@ class BrewedThermosItem(
         return ItemUtils.startUsingInstantly(pLevel, pPlayer, pUsedHand)
     }
 
+    private fun continuePress(entity: LivingEntity) {
+        if (entity is Player && entity.isLocalPlayer) {
+            CLIENT_USE_TRACKER.update(entity.tickCount)
+        }
+    }
+
+    override fun onUseTick(pLevel: Level, pLivingEntity: LivingEntity, pStack: ItemStack, pRemainingUseDuration: Int) {
+        continuePress(pLivingEntity)
+    }
+
     override fun finishUsingItem(pStack: ItemStack, pLevel: Level, pLivingEntity: LivingEntity): ItemStack {
+        continuePress(pLivingEntity)
+
         if (StimulantEvents.hasActiveStimulant(pLivingEntity)) {
             return pStack
         }
@@ -372,5 +394,6 @@ class BrewedThermosItem(
 
     companion object {
         private const val DRINK_TICKS = 32
+        private val CLIENT_USE_TRACKER = HeldUseTracker()
     }
 }

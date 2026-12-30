@@ -5,9 +5,13 @@ import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.network.chat.Component
 import net.minecraft.world.InteractionHand
+import net.minecraft.world.entity.item.ItemEntity
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.storage.loot.LootParams
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams
+import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.Vec3
 import net.minecraftforge.common.capabilities.ForgeCapabilities
@@ -17,6 +21,7 @@ import org.eln2.mc.MODID
 import org.eln2.mc.common.content.StorageCrateBlock
 import org.eln2.mc.common.content.StorageCrateBlockEntity
 import org.eln2.mc.common.content.StorageCrateBlockItem
+import org.eln2.mc.common.content.StorageCrateMenu
 import org.eln2.mc.common.content.modules.Eln2Ingredients
 import org.eln2.mc.common.content.modules.Eln2Storage
 
@@ -130,4 +135,86 @@ object StorageCrateGameTests {
         checkThat(result.consumesAction()) { "Crate refused to open with a solid block above it" }
         helper.succeed()
     }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun aFilledCrateIsNotLostInAnExplosion(helper: GameTestHelper) {
+        val pos = arenaPosition(6, 6)
+        helper.setBlock(pos, Eln2Storage.BRONZE_CRATE_BLOCK.get())
+
+        val blockEntity = helper.getBlockEntity(pos) as StorageCrateBlockEntity
+        blockEntity.inventory.setStackInSlot(3, ItemStack(Items.DIAMOND, 9))
+
+        repeat(EXPLOSION_ATTEMPTS) {
+            val drops = helper.getBlockState(pos).getDrops(
+                LootParams.Builder(helper.level)
+                    .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(helper.absolutePos(pos)))
+                    .withParameter(LootContextParams.TOOL, ItemStack.EMPTY)
+                    .withParameter(LootContextParams.EXPLOSION_RADIUS, CREEPER_RADIUS)
+                    .withOptionalParameter(LootContextParams.BLOCK_ENTITY, blockEntity)
+            )
+
+            checkThat(drops.size == 1 && StorageCrateBlockItem.hasStoredItems(drops.single())) {
+                "Explosion $it left $drops"
+            }
+        }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun aDestroyedCrateItemSpillsItsContents(helper: GameTestHelper) {
+        val pos = arenaPosition(6, 6)
+        helper.placeFloor()
+        helper.setBlock(pos, Eln2Storage.BRONZE_CRATE_BLOCK.get())
+
+        val blockEntity = helper.getBlockEntity(pos) as StorageCrateBlockEntity
+        val crate = ItemStack(Eln2Storage.BRONZE_CRATE_ITEM.get())
+
+        blockEntity.inventory.setStackInSlot(3, ItemStack(Items.DIAMOND, 9))
+        blockEntity.writeToItemStack(crate)
+
+        val center = Vec3.atCenterOf(helper.absolutePos(arenaPosition(10, 10)))
+        val entity = ItemEntity(helper.level, center.x, center.y, center.z, crate)
+
+        helper.level.addFreshEntity(entity)
+        entity.hurt(helper.level.damageSources().cactus(), 100.0f)
+
+        val diamonds = helper.level.getEntitiesOfClass(ItemEntity::class.java, AABB.ofSize(center, 3.0, 3.0, 3.0))
+            .filter { it.item.`is`(Items.DIAMOND) }
+            .sumOf { it.item.count }
+
+        checkThat(entity.isRemoved && diamonds == 9) { "$diamonds diamonds are left of the destroyed crate" }
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun mergingIntoACrateStackIsSaved(helper: GameTestHelper) {
+        val pos = arenaPosition(6, 6)
+        helper.setBlock(pos, Eln2Storage.BRONZE_CRATE_BLOCK.get())
+
+        val blockEntity = helper.getBlockEntity(pos) as StorageCrateBlockEntity
+        val player = helper.makeMockPlayer()
+        val chunk = helper.level.getChunkAt(helper.absolutePos(pos))
+
+        blockEntity.inventory.setStackInSlot(0, ItemStack(Items.COPPER_INGOT, 10))
+        player.inventory.setItem(PLAYER_SLOT, ItemStack(Items.COPPER_INGOT, 5))
+
+        val menu = StorageCrateMenu(1, player.inventory, blockEntity)
+
+        chunk.isUnsaved = false
+        menu.quickMoveStack(player, menu.crateSlotCount)
+
+        checkThat(blockEntity.inventory.getStackInSlot(0).count == 15) {
+            "The crate has ${blockEntity.inventory.getStackInSlot(0)}"
+        }
+        checkThat(chunk.isUnsaved) { "The merged stack would not be saved" }
+        helper.succeed()
+    }
+
+    private const val EXPLOSION_ATTEMPTS = 50
+    private const val CREEPER_RADIUS = 3.0f
+    private const val PLAYER_SLOT = 9
 }

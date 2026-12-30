@@ -3,6 +3,7 @@
 package org.eln2.mc.common.content
 
 import net.minecraft.ChatFormatting
+import net.minecraft.core.Direction
 import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
@@ -152,7 +153,7 @@ class DynamiteEntity : ThrowableItemProjectile {
         val dot = velocity.dot(normal)
         val reflected = velocity.subtract(normal.scale(2.0 * dot)).scale(BOUNCE_DAMPING)
 
-        if (reflected.lengthSqr() < SETTLE_SPEED_SQR) {
+        if (pResult.direction == Direction.UP && reflected.lengthSqr() < SETTLE_SPEED_SQR) {
             deltaMovement = Vec3.ZERO
             isNoGravity = true
         }

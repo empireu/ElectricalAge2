@@ -6,6 +6,7 @@ import net.minecraft.ChatFormatting
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.Tag
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
@@ -24,6 +25,7 @@ import net.minecraft.world.inventory.ContainerLevelAccess
 import net.minecraft.world.inventory.Slot
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.ItemUtils
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.BlockGetter
@@ -52,6 +54,7 @@ import net.minecraftforge.items.SlotItemHandler
 import net.minecraftforge.network.NetworkHooks
 import org.eln2.mc.ClientOnly
 import org.eln2.mc.MODID
+import org.eln2.mc.common.containers.notifyHandler
 import org.eln2.mc.common.content.modules.Eln2Storage
 import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.integration.ComponentDisplayList
@@ -155,14 +158,32 @@ class StorageCrateBlock(val options: StorageCrateOptions) :
 
     @Suppress("OVERRIDE_DEPRECATION", "DEPRECATION")
     override fun getDrops(pState: BlockState, pParams: LootParams.Builder): MutableList<ItemStack> {
-        val drops = super.getDrops(pState, pParams)
+        val drops = ArrayList(super.getDrops(pState, pParams))
         val blockEntity = pParams.getOptionalParameter(LootContextParams.BLOCK_ENTITY) as? StorageCrateBlockEntity
+            ?: return drops
 
-        if (blockEntity != null) {
-            drops.forEach { blockEntity.writeToItemStack(it) }
+        if (blockEntity.countFilledSlots() > 0 && drops.none { it.`is`(asItem()) }) {
+            drops.add(ItemStack(this))
         }
 
+        drops.firstOrNull { it.`is`(asItem()) }?.let { blockEntity.writeToItemStack(it) }
+
         return drops
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onRemove(
+        pState: BlockState,
+        pLevel: Level,
+        pPos: BlockPos,
+        pNewState: BlockState,
+        pMovedByPiston: Boolean
+    ) {
+        super.onRemove(pState, pLevel, pPos, pNewState, pMovedByPiston)
+
+        if (!pState.`is`(pNewState.block)) {
+            pLevel.updateNeighbourForOutputSignal(pPos, this)
+        }
     }
 
     override fun getCloneItemStack(
@@ -198,6 +219,10 @@ class StorageCrateBlockItem(private val crateBlock: StorageCrateBlock) : BlockIt
     }
 
     override fun canFitInsideContainerItems() = false
+
+    override fun onDestroyed(pItemEntity: ItemEntity) {
+        ItemUtils.onContainerDestroyed(pItemEntity, readStoredStacks(pItemEntity.item, options.slotCount).stream())
+    }
 
     override fun updateCustomBlockEntityTag(
         pPos: BlockPos,
@@ -274,6 +299,7 @@ class StorageCrateBlockItem(private val crateBlock: StorageCrateBlock) : BlockIt
     companion object {
         const val CONTENTS_KEY = "crateContents"
 
+        private const val ITEMS_KEY = "Items"
         private const val MAX_EMPTY_STACK_SIZE = 64
         private const val MAX_PREVIEW_LINES = 6
 
@@ -301,16 +327,7 @@ class StorageCrateBlockItem(private val crateBlock: StorageCrateBlock) : BlockIt
             val tag = stack.getTagElement(CONTENTS_KEY)
                 ?: return false
 
-            val handler = ItemStackHandler()
-            handler.deserializeNBT(tag)
-
-            for (slot in 0 until handler.slots) {
-                if (!handler.getStackInSlot(slot).isEmpty) {
-                    return true
-                }
-            }
-
-            return false
+            return !tag.getList(ITEMS_KEY, Tag.TAG_COMPOUND.toInt()).isEmpty()
         }
 
         fun readStoredStacks(stack: ItemStack, slotCount: Int): List<ItemStack> {
@@ -617,18 +634,22 @@ class StorageCrateMenu(
         yPosition: Int
     ) : SlotItemHandler(handler, index, xPosition, yPosition) {
         override fun mayPlace(stack: ItemStack) = StorageCrateBlockItem.canStore(stack)
+
+        override fun setChanged() {
+            notifyHandler()
+        }
     }
 
     companion object {
         const val PANEL_WIDTH = 176
         const val SLOT_LEFT = 8
         const val SLOT_STEP = 18
-        const val CRATE_TOP = 26
+        const val CRATE_TOP = 18
         const val PLAYER_ROWS = 3
 
-        fun playerLabelTop(rows: Int) = CRATE_TOP + rows * SLOT_STEP + 4
+        fun playerLabelTop(rows: Int) = CRATE_TOP + rows * SLOT_STEP + 2
 
-        fun playerInventoryTop(rows: Int) = CRATE_TOP + rows * SLOT_STEP + 15
+        fun playerInventoryTop(rows: Int) = CRATE_TOP + rows * SLOT_STEP + 13
 
         fun hotbarTop(rows: Int) = playerInventoryTop(rows) + PLAYER_ROWS * SLOT_STEP + 4
 
