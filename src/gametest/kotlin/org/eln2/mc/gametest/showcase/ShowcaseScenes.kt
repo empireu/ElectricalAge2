@@ -9,6 +9,7 @@ import net.minecraft.client.gui.screens.inventory.BookViewScreen
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
+import net.minecraft.core.SectionPos
 import net.minecraft.core.registries.Registries
 import net.minecraft.data.worldgen.features.TreeFeatures
 import net.minecraft.resources.ResourceKey
@@ -992,6 +993,24 @@ object ShowcaseScenes {
         }
 
         connectTerminals(level, pole(34, 8), 2, pole(24, 24), 0)
+
+        return@Scene null
+    }
+
+    private val TOWER_CULLING = Scene(
+        "tower_culling",
+        listOf(
+            Shot("foot_visible", Vec3(13.0, 4.5, 15.0), Vec3(8.5, 6.5, 8.5), 40),
+            Shot("foot_hidden", Vec3(8.5, 4.0, 15.0), Vec3(8.5, 9.5, 8.5), 20),
+            Shot("double_pole_foot_hidden", Vec3(24.5, 2.6, 13.0), Vec3(24.5, 5.0, 8.5), 20)
+        )
+    ) {
+        val lastLayerOfSection = SectionPos.sectionToBlockCoord(SectionPos.blockToSectionCoord(origin.y)) + 15
+        origin = origin.atY(lastLayerOfSection)
+
+        floor(30, 18)
+        bigBlock(8, 8, Eln2Grid.LATTICE_TOWER_BLOCK_ITEM.get())
+        bigBlock(24, 8, Eln2Grid.DOUBLE_GRID_POLE_BLOCK_ITEM.get())
 
         return@Scene null
     }
@@ -3696,6 +3715,7 @@ object ShowcaseScenes {
         HAND_TOOLS,
         GRID_POLE,
         POWER_POLES,
+        TOWER_CULLING,
         SMALL_DEVICES,
         ITEMS,
         CREATIVE_TABS,

@@ -1567,7 +1567,8 @@ class SimpleBigBlockEntityVisual<TBlockEntity>(
     blockEntity: TBlockEntity,
     partialTick: Float,
     model: PartialModel,
-    material: SimpleMaterial = FlwMaterials.SMOOTH_LIT
+    material: SimpleMaterial = FlwMaterials.SMOOTH_LIT,
+    facing: Direction = blockEntity.representativeFacing.opposite
 ) : AbstractBlockEntityVisual<TBlockEntity>(ctx, blockEntity, partialTick), ShaderLightVisual where TBlockEntity : BigBlockRepresentativeBlockEntity<TBlockEntity>, TBlockEntity : BlockEntity {
     val body: TransformedInstance = visualizationContext.instancerProvider()
         .instancer(InstanceTypes.TRANSFORMED, PartialModelHelper.applyMaterial(model, material))
@@ -1575,7 +1576,7 @@ class SimpleBigBlockEntityVisual<TBlockEntity>(
         .also {
             it.translate(visualPosition)
             it.center()
-            it.rotateToFace(blockEntity.representativeFacing.opposite)
+            it.rotateToFace(facing)
             it.uncenter()
         }
 

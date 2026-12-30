@@ -50,6 +50,8 @@ class GunTurretRenderer : BlockEntityRenderer<GunTurretBlockEntity> {
         pPoseStack.popPose()
     }
 
+    override fun shouldRenderOffScreen(pBlockEntity: GunTurretBlockEntity) = true
+
     private fun draw(model: PartialModel, poseStack: PoseStack, buffer: MultiBufferSource, light: Int) {
         poseStack.pushPose()
         poseStack.translate(-0.5, -GunTurretBlockEntity.PIVOT_HEIGHT, -0.5)

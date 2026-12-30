@@ -2,7 +2,12 @@
 
 package org.eln2.mc.common.content.modules
 
+import dev.engine_room.flywheel.api.visualization.VisualizerRegistry
+import dev.engine_room.flywheel.lib.model.baked.PartialModel
+import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer
+import net.minecraft.world.level.block.Block
 import net.minecraft.world.phys.AABB
+import net.minecraftforge.client.event.EntityRenderersEvent
 import org.ageseries.libage.data.CELSIUS
 import org.ageseries.libage.data.METER2
 import org.ageseries.libage.data.MILLI
@@ -17,9 +22,11 @@ import org.ageseries.libage.sim.ChemicalElement
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.BasicSpecVisual
 import org.eln2.mc.client.render.foundation.ConnectedPartVisual
+import org.eln2.mc.client.render.foundation.DummyBlockEntityRendererProvider
 import org.eln2.mc.client.render.foundation.FlwVisualizerRegistry.setPartVisualizer
 import org.eln2.mc.client.render.foundation.FlwVisualizerRegistry.setSpecVisualizer
 import org.eln2.mc.client.render.foundation.MyColor
+import org.eln2.mc.client.render.foundation.SimpleBigBlockEntityVisual
 import org.eln2.mc.common.blocks.BlockRegistry.blockEntityOnly
 import org.eln2.mc.common.blocks.BlockRegistry.blockItemOnly
 import org.eln2.mc.common.blocks.BlockRegistry.blockOnly
@@ -48,6 +55,29 @@ import org.eln2.mc.common.specs.foundation.SpecFactory
 import kotlin.math.PI
 
 object Eln2Grid : ContentModule() {
+    override fun registerBlockEntityVisualizers() {
+        val models = mapOf<Block, PartialModel>(
+            GRID_PASS_POLE_BLOCK.get() to FlwModels.GRID_PASS_POLE,
+            DOUBLE_GRID_POLE_BLOCK.get() to FlwModels.DOUBLE_GRID_POLE,
+            LATTICE_TOWER_BLOCK.get() to FlwModels.LATTICE_TOWER
+        )
+
+        VisualizerRegistry.setVisualizer(
+            GRID_POLE_BLOCK_ENTITY.get(),
+            SimpleBlockEntityVisualizer({ context, pole, partialTick ->
+                SimpleBigBlockEntityVisual(
+                    context, pole, partialTick,
+                    models.getValue(pole.blockState.block),
+                    facing = pole.representativeFacing
+                )
+            }) { true }
+        )
+    }
+
+    override fun registerBlockEntityRenderers(event: EntityRenderersEvent.RegisterRenderers) {
+        event.registerBlockEntityRenderer(GRID_POLE_BLOCK_ENTITY.get(), DummyBlockEntityRendererProvider())
+    }
+
     override fun registerPartVisualizers() {
         setPartVisualizer<GridInterfacePart>(POWER_GRID_INTERFACE_PART.part.get()) { ctx, part ->
             ConnectedPartVisual(

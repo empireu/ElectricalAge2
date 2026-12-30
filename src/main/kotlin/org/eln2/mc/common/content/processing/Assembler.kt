@@ -957,6 +957,8 @@ class AssemblerRenderer(context: BlockEntityRendererProvider.Context) : BlockEnt
         pPoseStack.popPose()
     }
 
+    override fun shouldRenderOffScreen(pBlockEntity: AssemblerBlockEntity) = true
+
     companion object {
         private const val TABLE_HEIGHT = 11.0 / 16.0
         private const val BLOCK_SIZE = 0.7f

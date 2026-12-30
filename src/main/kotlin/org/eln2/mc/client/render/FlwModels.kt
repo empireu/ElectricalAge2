@@ -220,6 +220,9 @@ object FlwModels {
 
     val MICRO_GRID_INTERFACE = partialBlock("grid/micro_grid_interface")
     val MICRO_GRID_ANCHOR = partialBlock("grid/micro_grid_anchor")
+    val GRID_PASS_POLE = partialBlock("grid_pass_pole")
+    val DOUBLE_GRID_POLE = partialBlock("double_grid_pole")
+    val LATTICE_TOWER = partialBlock("lattice_tower")
 
     val SIGNAL_GRID_INTERFACE = partialBlock("grid/signal_grid_interface")
     val SIGNAL_GRID_ANCHOR = partialBlock("grid/signal_grid_anchor")

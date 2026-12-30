@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.level.block.RenderShape
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraftforge.registries.RegistryObject
 import org.ageseries.libage.data.AMPERE
@@ -62,6 +63,9 @@ class GridPoleBlock(
     override fun skipRendering(pState: BlockState, pAdjacentState: BlockState, pDirection: Direction): Boolean {
         return true
     }
+
+    @Suppress("OVERRIDE_DEPRECATION")
+    override fun getRenderShape(pState: BlockState) = RenderShape.INVISIBLE
 
     override fun getCellProvider() = cellProvider.get()
 
