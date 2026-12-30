@@ -26,8 +26,8 @@ import org.eln2.mc.client.handbook.ModelViewportState
 import org.eln2.mc.client.handbook.PlacedHandbookElement
 import org.eln2.mc.client.handbook.ProcessChartElement
 import org.eln2.mc.client.screens.HandbookScreen
+import org.eln2.mc.common.content.modules.Eln2Ingredients
 import org.eln2.mc.common.content.modules.Eln2Kinetic
-import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.integration.HandbookJeiButtonWidget
 import org.eln2.mc.integration.HandbookJeiCategory
 import org.eln2.mc.integration.HandbookJeiEntry
@@ -279,9 +279,9 @@ object HandbookScenes {
             },
             shot("jei_crafting_clicked") { clickInFirstRecipe(it, 71, 46, "hand_crank_and_renewables") },
             shot("jei_smelting") {
-                ShowcaseJeiPlugin.showRecipesFor(ItemStack(Eln2Processing.GRAPHITE_ELECTRODE.get()))
+                ShowcaseJeiPlugin.showRecipesFor(ItemStack(Eln2Ingredients.BORON_OXIDE.item.get()))
             },
-            shot("jei_smelting_clicked") { clickInFirstRecipe(it, 36, 46, "arc_furnace") }
+            shot("jei_smelting_clicked") { clickInFirstRecipe(it, 36, 46, "ceramics") }
         )
     ) {
         floor(4, 4)
