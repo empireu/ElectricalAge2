@@ -2230,10 +2230,10 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
 
         //#region Oscilloscopes
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Signal.BASIC_SINGLE_CHANNEL_OSCILLOSCOPE_PART.item.get())
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Signal.ANALOG_OSCILLOSCOPE_PART.item.get())
             .pattern("BTB")
             .pattern("VCV")
-            .pattern("PXP")
+            .pattern("XPX")
             .define('B', Eln2Ingredients.BAKELITE.get())
             .define('T', Eln2Ingredients.CATHODE_RAY_TUBE.get())
             .define('V', Eln2Ingredients.VACUUM_TUBE.get())
@@ -2241,13 +2241,19 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
             .define('X', Eln2Ingredients.PROBE_BODY.get())
             .unlockedBy("has_cathode_ray_tube", has(Eln2Ingredients.CATHODE_RAY_TUBE.get()))
-            .save(pWriter, resource("crafting/basic_single_channel_oscilloscope"))
+            .save(pWriter, resource("crafting/analog_oscilloscope"))
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Eln2Signal.FLAT_OSCILLOSCOPE_PART.item.get())
-            .requires(Eln2Signal.BASIC_SINGLE_CHANNEL_OSCILLOSCOPE_PART.item.get())
-            .requires(Eln2Ingredients.VACUUM_TUBE.get())
-            .requires(Eln2Ingredients.PROBE_BODY.get())
-            .unlockedBy("has_probe_body", has(Eln2Ingredients.PROBE_BODY.get()))
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Signal.FLAT_OSCILLOSCOPE_PART.item.get())
+            .pattern("BGB")
+            .pattern("TCT")
+            .pattern("XPX")
+            .define('B', Eln2Ingredients.BAKELITE.get())
+            .define('G', Items.GLASS_PANE)
+            .define('T', Eln2Ingredients.TRANSISTOR.get())
+            .define('C', Eln2Ingredients.SOLID_STATE_CIRCUIT.get())
+            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .define('X', Eln2Ingredients.PROBE_BODY.get())
+            .unlockedBy("has_transistor", has(Eln2Ingredients.TRANSISTOR.get()))
             .save(pWriter, resource("crafting/basic_two_channel_oscilloscope"))
 
         //#endregion

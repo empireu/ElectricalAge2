@@ -256,6 +256,7 @@ object FlwModels {
     val SMALL_DC_TO_DC_CONVERTER = partialBlock("small_dc_to_dc_converter/full")
 
     val FLAT_OSCILLOSCOPE_PART = partialBlock("oscilloscopes/flat_oscilloscope_part")
+    val ANALOG_OSCILLOSCOPE_BODY = partialBlock("analog_oscilloscope/body")
 
     val BASIC_SINGLE_CHANNEL_OSCILLOSCOPE_PART = partialBlock("oscilloscopes/flat_oscilloscope_part_single_channel")
 

@@ -1,18 +1,33 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "ingredients": [
-    {
-      "item": "eln2:basic_single_channel_oscilloscope"
+  "key": {
+    "B": {
+      "item": "eln2:bakelite"
     },
-    {
-      "item": "eln2:vacuum_tube"
+    "C": {
+      "item": "eln2:solid_state_circuit"
     },
-    {
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "P": {
+      "tag": "forge:plates/iron"
+    },
+    "T": {
+      "item": "eln2:transistor"
+    },
+    "X": {
       "item": "eln2:probe_body"
     }
+  },
+  "pattern": [
+    "BGB",
+    "TCT",
+    "XPX"
   ],
   "result": {
     "item": "eln2:basic_two_channel_oscilloscope"
-  }
+  },
+  "show_notification": true
 }

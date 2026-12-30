@@ -182,6 +182,7 @@ object MachinePorts {
         small("tachometer") { Eln2Signal.TACHOMETER_PART },
         small("pyrometer") { Eln2Signal.PYROMETER_PART },
         small("potential_probe") { Eln2Signal.POTENTIAL_PROBE_PART },
+        small("analog_oscilloscope") { Eln2Signal.ANALOG_OSCILLOSCOPE_PART },
         small("signal_pid") { Eln2Signal.SIGNAL_PID_PART },
         small("signal_capacitor") { Eln2Signal.SIGNAL_CAPACITOR_PART },
         small("signal_relay") { Eln2Signal.SIGNAL_RELAY_PART },

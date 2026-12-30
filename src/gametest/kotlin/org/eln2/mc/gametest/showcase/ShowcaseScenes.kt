@@ -78,7 +78,12 @@ import org.eln2.mc.common.content.GridSwitchObject
 import org.eln2.mc.common.content.HandCrankCell
 import org.eln2.mc.common.content.HeatValveCell
 import org.eln2.mc.common.content.HighPowerConverterBlockEntity
+import org.eln2.mc.common.blocks.foundation.MultipartBlockEntity
 import org.eln2.mc.common.content.InstrumentRange
+import org.eln2.mc.common.content.ScopeChannelSettings
+import org.eln2.mc.common.content.ScopeSettings
+import org.eln2.mc.common.content.ScopeView
+import org.eln2.mc.common.content.AnalogOscilloscopePart
 import org.eln2.mc.common.content.MetalEquipment
 import org.eln2.mc.common.content.MiningRigBlockEntity
 import org.eln2.mc.common.content.NixieDisplayCell
@@ -2344,6 +2349,56 @@ object ShowcaseScenes {
         return@Scene null
     }
 
+    private var oscilloscopePosition = BlockPos.ZERO
+
+    private fun changeOscilloscope(minecraft: Minecraft, change: (ScopeSettings) -> ScopeSettings) {
+        val multipart = minecraft.level!!.getBlockEntity(oscilloscopePosition) as MultipartBlockEntity
+        val part = multipart.getPart(Direction.UP) as AnalogOscilloscopePart
+
+        part.changeSettings(change(part.beam.settings))
+    }
+
+    private val OSCILLOSCOPE = Scene(
+        "oscilloscope",
+        listOf(
+            Shot("overview", Vec3(6.4, 2.0, 8.4), Vec3(5.0, 0.5, 5.4), 100),
+            Shot("screen", Vec3(5.4, 1.0, 7.4), Vec3(5.4, 0.5, 5.5), 20),
+            Shot("side", Vec3(2.6, 1.6, 6.6), Vec3(5.3, 0.4, 5.4), 10),
+            Shot("menu", Vec3(5.4, 1.0, 7.4), Vec3(5.4, 0.5, 5.5), 60) { useBlock(it, oscilloscopePosition) },
+            Shot("xy", Vec3(5.4, 1.0, 7.4), Vec3(5.4, 0.5, 5.5), 80) { minecraft ->
+                changeOscilloscope(minecraft) {
+                    it.copy(
+                        view = ScopeView.XY,
+                        first = ScopeChannelSettings(scale = 7, position = -10),
+                        second = ScopeChannelSettings(scale = 7, position = -10)
+                    )
+                }
+            }
+        )
+    ) {
+        floor(11, 11)
+        player.closeContainer()
+        oscilloscopePosition = position(5, 0, 5)
+
+        val references = listOf(3, 7).map { part(it, 5, Eln2Signal.SIGNAL_REFERENCE_PART) }
+
+        part(4, 5, Eln2Wires.SIGNAL_WIRE.part)
+        part(5, 5, Eln2Signal.ANALOG_OSCILLOSCOPE_PART)
+        part(6, 5, Eln2Wires.SIGNAL_WIRE.part)
+
+        var ticks = 0
+
+        return@Scene {
+            val angle = 2.0 * PI * ticks++ / 20.0
+
+            references.zip(listOf(sin(angle), cos(angle))).forEach { (reference, value) ->
+                reference.graph().runSuspended {
+                    reference.cellAs<SignalReferenceCell>().value = 50.0 + 40.0 * value
+                }
+            }
+        }
+    }
+
     private val GRID_SWITCH = Scene(
         "grid_switch",
         listOf(
@@ -3757,6 +3812,7 @@ object ShowcaseScenes {
         LARGE_TANK,
         GAS_STORAGE,
         FUEL_CELLS,
+        OSCILLOSCOPE,
         INSTRUMENTS,
         TESLA_COIL,
         TESLA_COIL_ROD,

@@ -190,21 +190,19 @@
       "icon": "nixie_display",
       "items": [
         "nixie_display",
-        "basic_single_channel_oscilloscope",
-        "basic_two_channel_oscilloscope",
         "siren",
         "radio_transmitter",
         "radio_receiver",
         "redstone_receiver",
         "redstone_emitter"
       ],
-      "keywords": ["nixie", "display", "oscilloscope", "scope", "siren", "alarm", "radio", "512", "redstone", "channel"],
+      "keywords": ["nixie", "display", "siren", "alarm", "radio", "512", "redstone", "channel"],
       "blocks": [
         {
           "type": "bullets",
           "items": [
             "A **nixie display** shows a signal as a number. Its knobs set the numbers for `0 V` and `100 V`, so it can show degrees or turns per minute.",
-            "An **oscilloscope** draws a signal over time. This helps you tune a controller.",
+            "An [oscilloscope](oscilloscopes) draws a signal over time.",
             "A **siren** sounds above `50 V`. A screwdriver mutes it, and then only its light flashes.",
             "A **radio transmitter** sends a signal to all receivers on its channel, up to 512 blocks away. If several send on one channel, the receiver takes the highest signal.",
             "A **redstone receiver** turns redstone at its front into a signal, and a **redstone emitter** turns a signal into redstone at its back."
@@ -231,7 +229,64 @@
         },
         {
           "type": "related",
-          "pages": ["signal_basics", "sensors_and_probes", "pressure_boiler"]
+          "pages": ["signal_basics", "sensors_and_probes", "pressure_boiler", "oscilloscopes"]
+        }
+      ]
+    },
+    {
+      "id": "oscilloscopes",
+      "title": "Oscilloscopes",
+      "summary": "Draws two signals over time, so that you can see what a controller really does.",
+      "icon": "analog_oscilloscope",
+      "items": ["analog_oscilloscope", "basic_two_channel_oscilloscope"],
+      "keywords": ["oscilloscope", "scope", "trigger", "signal", "curve", "x-y", "lissajous", "division", "channel"],
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Connect a signal cable to the left side for input 1 and to the right side for input 2. You can also hang signal lines on the two sockets at the front.",
+            "Use it with an empty hand. This opens the front panel.",
+            "Turn a knob with the mouse wheel, or drag it. A click on its left or right half turns it by one step."
+          ]
+        },
+        {
+          "type": "ports",
+          "machine": "analog_oscilloscope",
+          "ports": [
+            { "sides": ["left"], "kind": "signal", "text": "Input 1" },
+            { "sides": ["right"], "kind": "signal", "text": "Input 2" }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "The front panel",
+          "rows": [
+            ["Volts/div", "How many volts one square is high"],
+            ["Position", "Moves the 0 V line, which the small numbers on the screen mark"],
+            ["Input", "DC shows all of the signal, AC only its changes, GND shows 0 V"],
+            ["Time/div", "How long the beam takes for one square"],
+            ["Show", "One input, both, or X-Y"],
+            ["Level", "The red mark. The beam starts when the signal passes it"],
+            ["Start", "Which input starts the beam, and in which direction"],
+            ["Trigger", "Auto also draws without a start, normal waits for one"]
+          ]
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "To tune a [controller](controllers_and_math), show the value you want on input 1 and the measured one on input 2. Set `1 s` per square and look how far the curve swings.",
+            "Use AC to see a small ripple on a high voltage. Then turn the volts down.",
+            "**X-Y** draws input 2 over input 1. Two waves of the same speed give an ellipse, and its shape shows how far one is behind the other.",
+            "The screen shows changes up to about 20 times per second."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The **digital oscilloscope** is flat and needs transistors. It scrolls, and you type the range of every input."
+        },
+        {
+          "type": "related",
+          "pages": ["signal_basics", "displays_radios_and_redstone", "sensors_and_probes"]
         }
       ]
     }

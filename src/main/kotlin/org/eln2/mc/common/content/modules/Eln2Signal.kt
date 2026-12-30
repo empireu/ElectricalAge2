@@ -14,7 +14,9 @@ import org.ageseries.libage.sim.electrical.ElectricalSimulation
 import org.eln2.mc.FrictionNodeDescription
 import org.eln2.mc.client.render.FlwModels
 import org.eln2.mc.client.render.foundation.BasicPartVisual
+import org.eln2.mc.client.render.foundation.ConnectedPartVisual
 import org.eln2.mc.client.render.foundation.FlwVisualizerRegistry.setPartVisualizer
+import org.eln2.mc.client.render.foundation.MyColor
 import org.eln2.mc.common.ScrewdriverUnit
 import org.eln2.mc.common.cells.CellRegistry.cellImmediate
 import org.eln2.mc.common.cells.CellRegistry.cellMemoize
@@ -24,6 +26,7 @@ import org.eln2.mc.common.containers.ContainerRegistry.menu
 import org.eln2.mc.common.content.*
 import org.eln2.mc.common.content.OscilloscopePart.OscilloscopeScreen
 import org.eln2.mc.common.grids.GridMaterialCategory
+import org.eln2.mc.common.items.blacklistCreativeTab
 import org.eln2.mc.common.parts.PartRegistry.partImmediateBB
 import org.eln2.mc.common.parts.PartRegistry.partMemoizeBB
 import org.eln2.mc.common.parts.foundation.PartFactory
@@ -51,10 +54,15 @@ object Eln2Signal : ContentModule() {
                 smoothLighting = true
             )
         }
+
+        setPartVisualizer<AnalogOscilloscopePart>(ANALOG_OSCILLOSCOPE_PART.part.get()) { ctx, part ->
+            ConnectedPartVisual(ctx, part, FlwModels.ANALOG_OSCILLOSCOPE_BODY, ANALOG_OSCILLOSCOPE_CONNECTIONS)
+        }
     }
 
     override fun setupScreens() {
         MenuScreens.register(FLAT_OSCILLOSCOPE_MENU.get(), ::OscilloscopeScreen)
+        MenuScreens.register(ANALOG_OSCILLOSCOPE_MENU.get(), ::AnalogOscilloscopeScreen)
     }
 
     //#region Probes
@@ -289,6 +297,30 @@ object Eln2Signal : ContentModule() {
 
     //#region Oscilloscopes
 
+    val OSCILLOSCOPE_FIRST_COLOR = MyColor(255, 226, 176, 48)
+    val OSCILLOSCOPE_SECOND_COLOR = MyColor(255, 64, 128, 196)
+
+    val ANALOG_OSCILLOSCOPE_CONNECTIONS = mapOf(
+        Base6Direction3d.Left to FlwModels.SIGNAL_WIRE_CONNECTION.hub,
+        Base6Direction3d.Right to FlwModels.SIGNAL_WIRE_CONNECTION.hub
+    )
+
+    val ANALOG_OSCILLOSCOPE_CELL = cellMemoize("analog_oscilloscope") {
+        val channelMaps = ANALOG_OSCILLOSCOPE_CONNECTIONS.keys.map { monopolarMapPlanar(it) }
+
+        CellFactory {
+            AnalogOscilloscopeCell(it, channelMaps)
+        }
+    }
+
+    val ANALOG_OSCILLOSCOPE_PART = partImmediateBB("analog_oscilloscope", 13.6, 12.8, 14.0) {
+        AnalogOscilloscopePart(it, ANALOG_OSCILLOSCOPE_CELL)
+    }
+
+    val ANALOG_OSCILLOSCOPE_MENU = menu("analog_oscilloscope") { id, inventory, buffer ->
+        AnalogOscilloscopeMenu(id, buffer.eln2ReadPartGuiData<AnalogOscilloscopePart>(inventory))
+    }
+
     val BASIC_TWO_CHANNEL_OSCILLOSCOPE_SPECIFICATION = OscilloscopeSpecification(
         2,
         10,
@@ -366,7 +398,7 @@ object Eln2Signal : ContentModule() {
         PartFactory {
             OscilloscopePart(it, BASIC_SINGLE_CHANNEL_OSCILLOSCOPE_SPECIFICATION, generators, BASIC_SINGLE_CHANNEL_OSCILLOSCOPE_CELL.get())
         }
-    }
+    }.blacklistCreativeTab()
 
     //#endregion
 

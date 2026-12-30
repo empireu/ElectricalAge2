@@ -58,6 +58,7 @@ import org.eln2.mc.common.cells.CellRegistry
 import org.eln2.mc.common.containers.ContainerRegistry
 import org.eln2.mc.common.content.OscilloscopeCopyManager
 import org.eln2.mc.common.content.OscilloscopeShader
+import org.eln2.mc.common.content.ScopeBeamRenderer
 import org.eln2.mc.common.content.ScrewdriverItem
 import org.eln2.mc.common.content.FlashlightItem
 import org.eln2.mc.common.content.MinersHelmetItem
@@ -162,6 +163,7 @@ class Eln2 {
         modEventBus.addListener(KeyMappingRegistry::register)
         modEventBus.addListener(HandbookClient::registerReloadListener)
         modEventBus.addListener(OscilloscopeShader::register)
+        modEventBus.addListener(ScopeBeamRenderer::register)
         modEventBus.addListener(DynamicLightManager::register)
         modEventBus.addListener(SurfaceGlowRenderer::register)
 

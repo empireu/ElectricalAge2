@@ -24,10 +24,10 @@
   "pattern": [
     "BTB",
     "VCV",
-    "PXP"
+    "XPX"
   ],
   "result": {
-    "item": "eln2:basic_single_channel_oscilloscope"
+    "item": "eln2:analog_oscilloscope"
   },
   "show_notification": true
 }
