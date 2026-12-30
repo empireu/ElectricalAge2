@@ -101,7 +101,7 @@ class GunProjectile(
 
         flight.advance(dt)
 
-        if (!level.hasChunksAt(BlockPos.containing(start), BlockPos.containing(flight.position))) {
+        if (!isLoaded(start, flight.position)) {
             isFinished = true
             return
         }
@@ -126,6 +126,14 @@ class GunProjectile(
         if (block.type == HitResult.Type.BLOCK) {
             strikeBlock(block)
         }
+    }
+
+    private fun isLoaded(start: Vec3, end: Vec3): Boolean {
+        val area = AABB(start, end)
+
+        return level.hasChunksAt(
+            BlockPos.containing(area.minX, area.minY, area.minZ), BlockPos.containing(area.maxX, area.maxY, area.maxZ)
+        )
     }
 
     private fun findStrikes(start: Vec3, end: Vec3): List<Pair<Double, () -> Boolean>> {
@@ -331,7 +339,8 @@ class GunProjectile(
 
         GunProjectiles.sendToWitnesses(
             level, position, position,
-            GunImpactMessage(id, shot.gun, position, normal, kind, state, isFinal, throwsBurningMetal, velocity)
+            GunImpactMessage(id, shot.gun, position, normal, kind, state, isFinal, throwsBurningMetal, velocity),
+            gunner.player
         )
     }
 
@@ -394,9 +403,11 @@ object GunProjectiles {
 
     fun clearAll() = projectiles.clear()
 
-    fun sendToWitnesses(level: ServerLevel, start: Vec3, end: Vec3, message: Any) {
+    fun sendToWitnesses(
+        level: ServerLevel, start: Vec3, end: Vec3, message: Any, shooter: ServerPlayer? = null
+    ) {
         for (player in level.players()) {
-            if (distanceToPath(player.eyePosition, start, end) < WITNESS_DISTANCE) {
+            if (player === shooter || distanceToPath(player.eyePosition, start, end) < WITNESS_DISTANCE) {
                 Networking.send(message, player)
             }
         }

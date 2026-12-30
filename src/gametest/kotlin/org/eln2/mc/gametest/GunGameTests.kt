@@ -47,8 +47,10 @@ import org.eln2.mc.common.content.guns.GunProjectiles
 import org.eln2.mc.common.content.guns.GunShooters
 import org.eln2.mc.common.content.guns.GunShot
 import org.eln2.mc.common.content.guns.GunTableMenu
+import org.eln2.mc.common.content.guns.Gunner
 import org.eln2.mc.common.content.guns.ImpactKind
 import org.eln2.mc.common.content.guns.PlatePocket
+import org.eln2.mc.common.content.guns.PlayerGunner
 import org.eln2.mc.common.content.guns.ShooterMotion
 import org.eln2.mc.common.content.guns.ShotResult
 import org.eln2.mc.common.content.guns.StrikeOutcome
@@ -71,6 +73,8 @@ object GunGameTests {
     private const val LANE = 8
     private const val ROUNDS = 8
     private const val BACKSTOP_HEIGHT = 6
+    private const val FREE_HEIGHT = 300.0
+    private const val UNLOADED = 160_000.0
     private val COILGUN get() = Eln2Tools.COILGUN.get()
     private val RAILGUN get() = Eln2Tools.RAILGUN.get()
     private val OPTIONS get() = Eln2Tools.COILGUN_OPTIONS
@@ -157,6 +161,28 @@ object GunGameTests {
 
         checkThat(flight.energyFactor > 0.5 && flight.energyFactor < 0.8) {
             "The slug has ${flight.energyFactor} of its energy after 100 blocks"
+        }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun bulletsDoNotLoadTerrain(helper: GameTestHelper) {
+        val shooter = PlayerGunner(helper.placeShooter(COILGUN, 0.0))
+        val shot = GunShot(Eln2Firearms.SNIPER_RIFLE.get(), Eln2Firearms.HEAVY_CARTRIDGE.get())
+
+        for (direction in Direction.Plane.HORIZONTAL) {
+            val flight = Vec3.atLowerCornerOf(direction.normal)
+            val border = Vec3(UNLOADED, FREE_HEIGHT, UNLOADED).add(8.0, 0.0, 8.0).add(flight.scale(6.0))
+
+            val gunner = object : Gunner by shooter {
+                override val origin = border
+            }
+
+            checkThat(GunProjectiles.launch(gunner, shot, flight).isFinished) {
+                "The bullet flies $direction through terrain that is not loaded"
+            }
         }
 
         helper.succeed()
