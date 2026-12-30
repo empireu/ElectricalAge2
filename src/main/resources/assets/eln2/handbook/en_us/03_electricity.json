@@ -325,7 +325,7 @@
         },
         {
           "type": "paragraph",
-          "text": "A converter takes power at one voltage and gives it back at another. Set the output with a [Screwdriver](hand_tools), or connect a [signal](signal_basics) to its side. Power goes in and out through hanging cables."
+          "text": "A converter takes power at one voltage and gives it back at another. Set the output with a [Screwdriver](hand_tools), or connect a [signal](signal_basics) to its side. Power goes in and out through grid cables."
         },
         {
           "type": "table",
