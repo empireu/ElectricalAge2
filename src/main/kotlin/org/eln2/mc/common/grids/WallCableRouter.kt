@@ -1,0 +1,195 @@
+package org.eln2.mc.common.grids
+
+import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
+import org.ageseries.libage.mathematics.geometry.Vector3d
+import org.eln2.mc.extensions.vector3d
+import org.eln2.mc.mathematics.floorBlockPos
+import kotlin.math.abs
+
+interface WallSurfaces {
+    fun isSupport(position: BlockPos, face: Direction): Boolean
+    fun isOpen(position: BlockPos): Boolean
+}
+
+data class WallPoint(val position: Vector3d, val face: Direction)
+
+class WallLeg(val face: Direction, val heading: Direction, val start: Vector3d, val length: Double) {
+    val end get() = start + heading.vector3d * length
+}
+
+object WallCableRouter {
+    const val MAX_LENGTH = 64.0
+    private const val LEG_COST = 0.01
+    private const val EPSILON = 1e-6
+    private const val CELL_OFFSET = 1e-4
+
+    fun route(surfaces: WallSurfaces, corners: List<WallPoint>): List<WallLeg>? {
+        val legs = ArrayList<WallLeg>()
+
+        for ((start, end) in corners.zipWithNext()) {
+            for (leg in connect(surfaces, start, end) ?: return null) {
+                val previous = legs.lastOrNull()
+
+                if (previous == null || previous.face != leg.face || previous.heading.axis != leg.heading.axis) {
+                    legs.add(leg)
+                }
+                else if (previous.heading == leg.heading) {
+                    legs[legs.lastIndex] = WallLeg(
+                        previous.face, previous.heading, previous.start, previous.length + leg.length
+                    )
+                }
+                else {
+                    return null
+                }
+            }
+        }
+
+        return legs.takeIf { it.sumOf(WallLeg::length) <= MAX_LENGTH }
+    }
+
+    private fun connect(surfaces: WallSurfaces, start: WallPoint, end: WallPoint): List<WallLeg>? {
+        fun traceAll(point: WallPoint) = Direction.entries
+            .filter { it.axis != point.face.axis }
+            .map { trace(surfaces, point, it) }
+
+        val forward = traceAll(start)
+        val backward = traceAll(end)
+        var bestCost = Double.POSITIVE_INFINITY
+        var best: List<WallLeg>? = null
+
+        for (first in forward) {
+            var firstLength = 0.0
+
+            for ((firstIndex, firstLeg) in first.withIndex()) {
+                for (second in backward) {
+                    var secondLength = 0.0
+
+                    for ((secondIndex, secondLeg) in second.withIndex()) {
+                        val crossing = findCrossing(firstLeg, secondLeg)
+
+                        if (crossing != null) {
+                            val firstPart = (crossing - firstLeg.start) dot firstLeg.heading.vector3d
+                            val secondPart = (crossing - secondLeg.start) dot secondLeg.heading.vector3d
+                            val cost = firstLength + firstPart + secondLength + secondPart +
+                                LEG_COST * (firstIndex + secondIndex)
+
+                            if (cost < bestCost - EPSILON) {
+                                bestCost = cost
+                                best = join(first, firstIndex, firstPart, second, secondIndex, secondPart)
+                            }
+                        }
+
+                        secondLength += secondLeg.length
+                    }
+                }
+
+                firstLength += firstLeg.length
+            }
+        }
+
+        return best
+    }
+
+    private fun join(
+        first: List<WallLeg>, firstIndex: Int, firstPart: Double,
+        second: List<WallLeg>, secondIndex: Int, secondPart: Double
+    ): List<WallLeg> {
+        fun WallLeg.cut(length: Double) = WallLeg(face, heading, start, length)
+        fun WallLeg.reversed() = WallLeg(face, heading.opposite, end, length)
+
+        val legs = first.take(firstIndex) + first[firstIndex].cut(firstPart) +
+            second[secondIndex].cut(secondPart).reversed() + second.take(secondIndex).reversed().map { it.reversed() }
+
+        return legs.filter { it.length > EPSILON }
+    }
+
+    private fun findCrossing(first: WallLeg, second: WallLeg): Vector3d? {
+        if (first.face != second.face || abs((first.start - second.start) dot first.face.vector3d) > EPSILON) {
+            return null
+        }
+
+        fun WallLeg.contains(point: Vector3d): Boolean {
+            val offset = point - start
+            val progress = offset dot heading.vector3d
+
+            return progress >= -EPSILON && progress <= length + EPSILON &&
+                (offset - heading.vector3d * progress).norm < EPSILON
+        }
+
+        if (first.heading.axis == second.heading.axis) {
+            if (first.heading == second.heading) {
+                return null
+            }
+
+            return listOf(second.start, first.start, first.end).firstOrNull {
+                first.contains(it) && second.contains(it)
+            }
+        }
+
+        val crossing = first.start + first.heading.vector3d * ((second.start - first.start) dot first.heading.vector3d)
+
+        return crossing.takeIf { first.contains(it) && second.contains(it) }
+    }
+
+    private fun trace(surfaces: WallSurfaces, point: WallPoint, heading: Direction): List<WallLeg> {
+        val legs = ArrayList<WallLeg>()
+        var face = point.face
+        var direction = heading
+        var position = point.position
+        var legStart = position
+        var distance = 0.0
+        var cell = (position + (face.vector3d + direction.vector3d) * CELL_OFFSET).floorBlockPos()
+
+        fun finishLeg() {
+            legs.add(WallLeg(face, direction, legStart, (position - legStart) dot direction.vector3d))
+            legStart = position
+        }
+
+        while (distance < MAX_LENGTH) {
+            if (!surfaces.isOpen(cell) || !surfaces.isSupport(cell.relative(face.opposite), face)) {
+                break
+            }
+
+            val step = distanceToBorder(cell, position, direction)
+
+            position += direction.vector3d * step
+            distance += step
+
+            val next = cell.relative(direction)
+
+            if (!surfaces.isOpen(next)) {
+                finishLeg()
+
+                val previousFace = face
+
+                face = direction.opposite
+                direction = previousFace
+            }
+            else if (surfaces.isSupport(next.relative(face.opposite), face)) {
+                cell = next
+            }
+            else {
+                finishLeg()
+                cell = next.relative(face.opposite)
+
+                val previousFace = face
+
+                face = direction
+                direction = previousFace.opposite
+            }
+        }
+
+        if ((position - legStart) dot direction.vector3d > EPSILON) {
+            finishLeg()
+        }
+
+        return legs
+    }
+
+    private fun distanceToBorder(cell: BlockPos, position: Vector3d, direction: Direction): Double {
+        val center = Vector3d(cell.x + 0.5, cell.y + 0.5, cell.z + 0.5)
+
+        return ((center - position) dot direction.vector3d) + 0.5
+    }
+}
