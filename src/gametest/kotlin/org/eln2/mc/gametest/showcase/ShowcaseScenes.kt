@@ -3708,5 +3708,5 @@ object ShowcaseScenes {
         ADVANCEMENTS,
         DEPOSIT
     ) + GunScenes.ALL + GunSoundScenes.ALL + VehicleScenes.ALL + MachineScenes.ALL + HandbookScenes.ALL +
-        ToolScenes.ALL + VillageScenes.ALL + SulfurSpringScenes.ALL
+        ToolScenes.ALL + VillageScenes.ALL + SulfurSpringScenes.ALL + PowerGridScenes.ALL
 }
