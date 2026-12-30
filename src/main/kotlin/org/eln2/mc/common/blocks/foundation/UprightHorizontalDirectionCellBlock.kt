@@ -629,6 +629,7 @@ abstract class GridCellBlockEntity<C : Cell>(pos: BlockPos, state: BlockState, t
         val tag = CompoundTag()
 
         if (gridTerminalSystem.isInitialized) {
+            tag.putUUID(CONTAINER_ID, containerID)
             tag.put(GRID_TERMINAL_SYSTEM, gridTerminalSystem.save(GridTerminalSystem.SaveType.Client))
         }
 
@@ -647,6 +648,7 @@ abstract class GridCellBlockEntity<C : Cell>(pos: BlockPos, state: BlockState, t
         }
 
         if(tag.contains(GRID_TERMINAL_SYSTEM)) {
+            containerID = tag.getUUID(CONTAINER_ID)
             gridTerminalSystem.initializeSaved(tag.getCompound(GRID_TERMINAL_SYSTEM))
         }
     }

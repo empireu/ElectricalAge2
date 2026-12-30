@@ -26,6 +26,7 @@ import org.eln2.mc.common.content.GridInterfaceCell
 import org.eln2.mc.common.content.GridInterfacePart
 import org.eln2.mc.common.content.GridPoleBlockEntity
 import org.eln2.mc.common.content.VoltageSourceCell
+import org.eln2.mc.common.content.modules.Eln2Batteries
 import org.eln2.mc.common.content.modules.Eln2Grid
 import org.eln2.mc.common.content.modules.Eln2HeatGenerators
 import org.eln2.mc.common.content.modules.Eln2Signal
@@ -37,8 +38,10 @@ import org.eln2.mc.common.grids.GridConnectionManagerServer
 import org.eln2.mc.common.grids.GridTerminalHandle
 import org.eln2.mc.common.grids.WallCable
 import org.eln2.mc.common.grids.WallPoint
+import org.eln2.mc.common.parts.PartRegistry
 import org.eln2.mc.common.parts.foundation.CellPart
 import org.eln2.mc.common.parts.foundation.Part
+import org.eln2.mc.common.specs.foundation.SpecContainerPart
 import org.eln2.mc.extensions.cast
 import org.eln2.mc.extensions.toVec3
 import org.eln2.mc.extensions.vector3d
@@ -502,6 +505,26 @@ object WallCableGameTests {
 
         checkThat(loaded.vertices == first.wallCable().vertices) {
             "The loaded cable takes another way"
+        }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun theClientLearnsTheContainerOfEveryTerminal(helper: GameTestHelper) {
+        val battery = helper.placeCellBlock(arenaPosition(4, 6), Eln2Batteries.INDUSTRIAL_BATTERY_BLOCK.block.get())!!
+        val container = helper.placePart(8, 6, PartRegistry.SPEC_CONTAINER_PART) as SpecContainerPart
+        val box = helper.placePart(12, 6, INTERFACE) as GridInterfacePart
+
+        listOf(
+            battery.containerID to battery.updateTag,
+            container.containerID to container.getClientSaveTag(),
+            box.containerID to box.getClientSaveTag()
+        ).forEach { (containerID, tag) ->
+            checkThat(tag.allKeys.any { tag.hasUUID(it) && tag.getUUID(it) == containerID }) {
+                "The client does not learn the container $containerID from ${tag.allKeys}"
+            }
         }
 
         helper.succeed()

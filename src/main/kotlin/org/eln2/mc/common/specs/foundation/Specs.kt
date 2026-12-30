@@ -202,7 +202,6 @@ data class SpecUseInfo(
 data class SpecCreateInfo(val id: ResourceLocation, val placement: SpecPlacementInfo)
 
 class SpecContainerPart(ci: PartCreateInfo) : Part(ci), PartCellContainer {
-    @ServerOnly
     var containerID: UUID = UUID.randomUUID()
         private set
 
@@ -534,11 +533,13 @@ class SpecContainerPart(ci: PartCreateInfo) : Part(ci), PartCellContainer {
 
     override fun getClientSaveTag(): CompoundTag {
         val tag = CompoundTag()
+        tag.putUUID(CONTAINER_ID, containerID)
         saveSpecs(tag, SaveType.ClientData)
         return tag
     }
 
     override fun loadClientSaveTag(tag: CompoundTag) {
+        containerID = tag.getUUID(CONTAINER_ID)
         loadSpecs(tag, SaveType.ClientData)
 
         specsInternal.values.forEach {

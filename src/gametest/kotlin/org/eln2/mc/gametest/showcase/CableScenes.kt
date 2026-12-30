@@ -1,5 +1,6 @@
 package org.eln2.mc.gametest.showcase
 
+import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.core.Direction
 import net.minecraft.world.InteractionHand
@@ -8,9 +9,12 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.GameType
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.Vec3
+import net.minecraftforge.common.util.FakePlayerFactory
+import org.ageseries.libage.mathematics.geometry.Rotation2d
 import org.ageseries.libage.mathematics.geometry.Vector3d
 import org.eln2.mc.common.blocks.foundation.CellBlockEntity
 import org.eln2.mc.common.content.modules.Eln2BasicComponents
+import org.eln2.mc.common.content.modules.Eln2Batteries
 import org.eln2.mc.common.content.modules.Eln2Grid
 import org.eln2.mc.common.content.modules.Eln2HeatGenerators
 import org.eln2.mc.common.content.modules.Eln2Signal
@@ -20,6 +24,8 @@ import org.eln2.mc.common.grids.WallPoint
 import org.eln2.mc.common.parts.PartRegistry
 import org.eln2.mc.common.parts.foundation.CellPart
 import org.eln2.mc.common.parts.foundation.GridCellPart
+import org.eln2.mc.common.specs.foundation.SpecContainerPart
+import org.eln2.mc.common.specs.foundation.SpecPlacementSnap
 import org.eln2.mc.extensions.toVector3d
 import org.eln2.mc.gametest.MachinePorts
 import org.eln2.mc.gametest.firstPortSide
@@ -53,6 +59,18 @@ object CableScenes {
         y: Int = 0,
         face: Direction = Direction.UP
     ) = part(x, z, item, y = y, face = face) as GridCellPart<*>
+
+    private fun SceneBuilder.anchor(x: Int, z: Int) {
+        val fakePlayer = FakePlayerFactory.getMinecraft(level)
+        val position = position(x, 0, z)
+        val container = part(x, z, PartRegistry.SPEC_CONTAINER_PART) as SpecContainerPart
+
+        fakePlayer.moveTo(position.x + 0.5, position.y + 1.0, position.z + 0.5, 0.0f, 90.0f)
+        container.placeSpec(
+            fakePlayer, Rotation2d.identity, SpecPlacementSnap.Free, Eln2Grid.MICRO_GRID_ANCHOR_SPEC.spec.get(),
+            isFreshlyPlacedSpecContainer = true
+        )
+    }
 
     private fun SceneBuilder.corner(x: Double, y: Double, z: Double, face: Direction) =
         WallPoint(origin.toVector3d() + Vector3d(x, y, z), face)
@@ -195,5 +213,54 @@ object CableScenes {
         return@Scene null
     }
 
-    val ALL = listOf(WALL_CABLES, WALL_CABLE_PREVIEW, CABLE_COLOR_SCENE, MACHINE_CABLES)
+    private fun click(minecraft: Minecraft) {
+        KeyMapping.click(minecraft.options.keyUse.key)
+    }
+
+    private val WALL_CABLE_LAYING = Scene(
+        "wall_cable_laying",
+        listOf(
+            Shot(
+                "port", Vec3(4.2, 1.62, 6.0), Vec3(6.0, 0.15, 4.5), 40,
+                playWith(ItemStack(Eln2Grid.MICRO_GRID_CONNECT_COPPER.item.get(), 64))
+            ),
+            Shot("port_started", Vec3(4.2, 1.62, 6.0), Vec3(6.0, 0.15, 4.5), 20, ::click),
+            Shot("port_floor", Vec3(4.2, 1.62, 6.0), Vec3(4.4, 0.0, 3.6), 20),
+            Shot("port_wall", Vec3(4.2, 1.62, 3.4), Vec3(3.4, 1.2, 1.0), 20),
+            Shot(
+                "box", Vec3(3.4, 1.62, 6.0), Vec3(2.5, 0.05, 4.5), 40,
+                playWith(ItemStack(Eln2Grid.MICRO_GRID_CONNECT_COPPER.item.get(), 64))
+            ),
+            Shot("box_started", Vec3(3.4, 1.62, 6.0), Vec3(2.5, 0.05, 4.5), 20, ::click),
+            Shot("box_floor", Vec3(3.4, 1.62, 6.0), Vec3(4.4, 0.0, 3.6), 20),
+            Shot(
+                "battery", Vec3(10.4, 1.62, 7.0), Vec3(11.5, 0.15, 5.0), 40,
+                playWith(ItemStack(Eln2Grid.MICRO_GRID_CONNECT_COPPER.item.get(), 64))
+            ),
+            Shot("battery_started", Vec3(10.4, 1.62, 7.0), Vec3(11.5, 0.15, 5.0), 20, ::click),
+            Shot("battery_floor", Vec3(10.4, 1.62, 7.0), Vec3(10.4, 0.0, 5.6), 20),
+            Shot(
+                "anchor", Vec3(7.6, 1.62, 8.0), Vec3(8.5, 0.05, 6.5), 40,
+                playWith(ItemStack(Eln2Grid.MICRO_GRID_CONNECT_COPPER.item.get(), 64))
+            ),
+            Shot("anchor_started", Vec3(7.6, 1.62, 8.0), Vec3(8.5, 0.05, 6.5), 20, ::click),
+            Shot("anchor_floor", Vec3(7.6, 1.62, 8.0), Vec3(9.4, 0.0, 5.6), 20)
+        )
+    ) {
+        floor(14, 9)
+        backWall(14)
+
+        MachinePorts.placeCellBlock(
+            level, position(6, 0, 4), Eln2HeatGenerators.RESISTANCE_HEATER_BLOCK.block.get().defaultBlockState()
+        )
+        box(2, 4, Eln2Grid.MICRO_GRID_INTERFACE_PART)
+        MachinePorts.placeCellBlock(
+            level, position(11, 0, 4), Eln2Batteries.INDUSTRIAL_BATTERY_BLOCK.block.get().defaultBlockState()
+        )
+        anchor(8, 6)
+
+        return@Scene null
+    }
+
+    val ALL = listOf(WALL_CABLES, WALL_CABLE_PREVIEW, WALL_CABLE_LAYING, CABLE_COLOR_SCENE, MACHINE_CABLES)
 }
