@@ -1,12 +1,12 @@
 {
     "parent": "eln2:block/signal_opamp/inventory",
     "display": {
-        "gui": {"rotation": [30.0, 225.0, 0.0], "translation": [-0.02, 11.68, 6.76], "scale": [1.775, 1.775, 1.775]},
-        "ground": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 8.21, 0.46], "scale": [0.71, 0.71, 0.71]},
-        "fixed": {"rotation": [0.0, 0.0, 0.0], "translation": [0.01, 10.42, 0.93], "scale": [1.42, 1.42, 1.42]},
-        "thirdperson_righthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.01, 4.6, 7.74], "scale": [1.065, 1.065, 1.065]},
-        "thirdperson_lefthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.01, 4.6, 7.74], "scale": [1.065, 1.065, 1.065]},
-        "firstperson_righthand": {"rotation": [0.0, 45.0, 0.0], "translation": [0.01, 10.0, -0.01], "scale": [0.959, 0.959, 0.959]},
-        "firstperson_lefthand": {"rotation": [0.0, 225.0, 0.0], "translation": [-0.01, 10.0, 0.01], "scale": [0.959, 0.959, 0.959]}
+        "gui": {"rotation": [30.0, 225.0, 0.0], "translation": [0.0, 8.26, 5.15], "scale": [1.316, 1.316, 1.316]},
+        "ground": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 6.37, 0.0], "scale": [0.526, 0.526, 0.526]},
+        "fixed": {"rotation": [0.0, 0.0, 0.0], "translation": [0.0, 6.74, 0.0], "scale": [1.053, 1.053, 1.053]},
+        "thirdperson_righthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 4.1, 5.18], "scale": [0.79, 0.79, 0.79]},
+        "thirdperson_lefthand": {"rotation": [75.0, 45.0, 0.0], "translation": [0.0, 4.1, 5.18], "scale": [0.79, 0.79, 0.79]},
+        "firstperson_righthand": {"rotation": [0.0, 45.0, 0.0], "translation": [0.0, 7.01, 0.0], "scale": [0.711, 0.711, 0.711]},
+        "firstperson_lefthand": {"rotation": [0.0, 225.0, 0.0], "translation": [0.0, 7.01, 0.0], "scale": [0.711, 0.711, 0.711]}
     }
 }

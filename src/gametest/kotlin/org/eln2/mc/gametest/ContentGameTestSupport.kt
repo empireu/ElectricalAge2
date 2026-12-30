@@ -25,8 +25,10 @@ import org.eln2.mc.common.grids.GridConnection
 import org.eln2.mc.common.grids.GridConnectionCell
 import org.eln2.mc.common.grids.GridConnectionDescription
 import org.eln2.mc.common.grids.GridEndpointPair
+import org.eln2.mc.common.grids.GridMaterial
 import org.eln2.mc.common.grids.GridTerminalHandle
 import org.eln2.mc.common.grids.RemoteTerminalConnection
+import org.eln2.mc.common.parts.foundation.GridCellPart
 import org.eln2.mc.common.parts.foundation.Part
 import org.eln2.mc.mathematics.FacingDirection
 import kotlin.math.max
@@ -113,10 +115,11 @@ private fun connectWithPowerCable(
     firstTerminal: CellTerminal,
     firstHandle: GridTerminalHandle,
     secondTerminal: CellTerminal,
-    secondHandle: GridTerminalHandle
+    secondHandle: GridTerminalHandle,
+    material: GridMaterial = Eln2Grid.POWER_GRID_CONNECT_COPPER.item.get().material
 ) {
     val pair = GridEndpointPair.create(firstTerminal.gridEndpointInfo, secondTerminal.gridEndpointInfo)
-    val connection = GridConnection.create(pair, Eln2Grid.POWER_GRID_CONNECT_COPPER.item.get().material)
+    val connection = GridConnection.create(pair, material)
     val description = GridConnectionDescription(connection.material, connection.resistance)
 
     firstTerminal.beginConnectStaging(RemoteTerminalConnection(secondHandle, description))
@@ -144,6 +147,22 @@ fun connectTerminal(level: ServerLevel, blockEntity: GridCellBlockEntity<*>, ter
         GridTerminalHandle.BlockEntityHandle(terminal, blockEntity),
         partTerminal,
         GridTerminalHandle.PartHandle(partTerminal, interfacePart)
+    )
+}
+
+fun connectSignalTerminals(
+    level: ServerLevel, first: GridCellPart<*>, firstIndex: Int, second: GridCellPart<*>, secondIndex: Int
+) {
+    val firstTerminal = first.gridTerminalSystem.instances[firstIndex] as CellTerminal
+    val secondTerminal = second.gridTerminalSystem.instances[secondIndex] as CellTerminal
+
+    connectWithPowerCable(
+        level,
+        firstTerminal,
+        GridTerminalHandle.PartHandle(firstTerminal, first),
+        secondTerminal,
+        GridTerminalHandle.PartHandle(secondTerminal, second),
+        Eln2Grid.SIGNAL_GRID_CONNECT.item.get().material
     )
 }
 

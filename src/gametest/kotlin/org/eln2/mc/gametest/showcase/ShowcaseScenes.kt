@@ -7,6 +7,7 @@ import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen
 import net.minecraft.client.gui.screens.inventory.BookViewScreen
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen
+import net.minecraft.client.gui.screens.inventory.InventoryScreen
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.SectionPos
@@ -86,6 +87,9 @@ import org.eln2.mc.common.content.PumpjackBlockEntity
 import org.eln2.mc.common.content.ResistanceHeaterBlockEntity
 import org.eln2.mc.common.content.ScrewdriverItem
 import org.eln2.mc.common.content.ShaftBrakeCell
+import org.eln2.mc.common.content.SignalClamperCell
+import org.eln2.mc.common.content.SignalOpAmpCell
+import org.eln2.mc.common.content.SignalPidCell
 import org.eln2.mc.common.content.SignalReferenceCell
 import org.eln2.mc.common.content.SortingBeltBlockEntity
 import org.eln2.mc.common.content.SprinklerBlockEntity
@@ -160,6 +164,8 @@ import org.eln2.mc.gametest.ENERGY_RECEIVER_BLOCK
 import org.eln2.mc.gametest.SECONDS_PER_TICK
 import org.eln2.mc.gametest.cellAs
 import org.eln2.mc.gametest.connectTerminal
+import org.eln2.mc.common.parts.foundation.GridCellPart
+import org.eln2.mc.gametest.connectSignalTerminals
 import org.eln2.mc.gametest.connectTerminals
 import org.eln2.mc.gametest.graph
 import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
@@ -594,6 +600,51 @@ object ShowcaseScenes {
         part(2, 8, Eln2Signal.SIGNAL_REFERENCE_PART).cellAs<SignalReferenceCell>().value = 90.0
         part(1, 9, Eln2Signal.SIGNAL_REFERENCE_PART).cellAs<SignalReferenceCell>().value = 75.0
         part(1, 7, Eln2Wires.SIGNAL_WIRE.part)
+
+        return@Scene null
+    }
+
+    private val SIGNAL_DEVICES = Scene(
+        "signal_devices",
+        listOf(
+            Shot("overview", Vec3(5.0, 2.4, 6.4), Vec3(5.0, 0.0, 2.9), 40),
+            Shot("opamp", Vec3(2.5, 0.95, 3.5), Vec3(2.5, 0.1, 2.5), 20),
+            Shot("reference", Vec3(1.5, 0.95, 3.5), Vec3(1.5, 0.1, 2.5), 10),
+            Shot("clamper", Vec3(5.5, 0.95, 3.5), Vec3(5.5, 0.1, 2.5), 10),
+            Shot("pid", Vec3(8.5, 0.95, 3.5), Vec3(8.5, 0.1, 2.5), 10),
+            Shot("cables", Vec3(4.4, 1.3, 7.6), Vec3(4.4, 0.1, 5.5), 10),
+            Shot("items", Vec3(5.0, 2.4, 6.4), Vec3(5.0, 0.0, 2.9), 10) { minecraft ->
+                val player = checkNotNull(minecraft.player)
+
+                minecraft.setScreen(InventoryScreen(player))
+            }
+        )
+    ) {
+        floor(11, 9)
+
+        part(2, 2, Eln2Signal.SIGNAL_OPAMP_PART).cellAs<SignalOpAmpCell>().gain = 0.8
+        part(1, 2, Eln2Signal.SIGNAL_REFERENCE_PART).cellAs<SignalReferenceCell>().value = 20.0
+        part(3, 2, Eln2Signal.SIGNAL_REFERENCE_PART).cellAs<SignalReferenceCell>().value = 30.0
+        part(2, 1, Eln2Wires.SIGNAL_WIRE.part)
+
+        part(5, 2, Eln2Signal.SIGNAL_CLAMPER_PART).cellAs<SignalClamperCell>().clampMax = 40.0
+        part(5, 1, Eln2Wires.SIGNAL_WIRE.part)
+        part(5, 3, Eln2Wires.SIGNAL_WIRE.part)
+
+        part(8, 2, Eln2Signal.SIGNAL_PID_PART).cellAs<SignalPidCell>().kP = 1.0
+        part(7, 2, Eln2Wires.SIGNAL_WIRE.part)
+        part(9, 2, Eln2Wires.SIGNAL_WIRE.part)
+        part(8, 1, Eln2Wires.SIGNAL_WIRE.part)
+
+        val reference = part(3, 5, Eln2Signal.SIGNAL_REFERENCE_PART) as GridCellPart<*>
+        val opAmp = part(5, 5, Eln2Signal.SIGNAL_OPAMP_PART) as GridCellPart<*>
+
+        connectSignalTerminals(level, reference, 0, opAmp, 0)
+
+        listOf(
+            Eln2Signal.SIGNAL_OPAMP_PART, Eln2Signal.SIGNAL_REFERENCE_PART, Eln2Signal.SIGNAL_CLAMPER_PART,
+            Eln2Signal.SIGNAL_PID_PART, Eln2Signal.SIGNAL_RELAY_PART, Eln2Signal.SIGNAL_CAPACITOR_PART
+        ).forEachIndexed { slot, item -> player.inventory.setItem(slot, ItemStack(item.item.get())) }
 
         return@Scene null
     }
@@ -3716,6 +3767,7 @@ object ShowcaseScenes {
         GRID_POLE,
         POWER_POLES,
         TOWER_CULLING,
+        SIGNAL_DEVICES,
         SMALL_DEVICES,
         ITEMS,
         CREATIVE_TABS,

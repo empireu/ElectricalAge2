@@ -37,6 +37,17 @@ import org.eln2.mc.integration.ComponentDisplay
 import org.eln2.mc.integration.ComponentDisplayList
 import org.eln2.mc.mathematics.Base6Direction3d
 
+private const val SIGNAL_PIN_SIZE = 0.4
+private const val SIGNAL_PIN_HEIGHT = 0.9
+private const val SIGNAL_PIN_BOTTOM = 0.6
+
+private fun GridCellPart<*>.defineSignalPin(x: Double, z: Double, color: MyColor) = defineCellBoxTerminalBB(
+    x, SIGNAL_PIN_BOTTOM, z,
+    SIGNAL_PIN_SIZE, SIGNAL_PIN_HEIGHT, SIGNAL_PIN_SIZE,
+    highlightColor = color,
+    categories = listOf(GridMaterialCategory.SignalGrid)
+)
+
 //#region OpAmp
 
 /**
@@ -175,30 +186,15 @@ class SignalOpAmpPart(ci: PartCreateInfo, provider: CellProvider<SignalOpAmpCell
         FlwModels.OPAMP_GAIN_KNOB,
         Vector3d.unitY,
         "knob_gain",
-        5.85, 0.8, 5.675,
-        0.325, 0.45, 0.325
+        9.68, 0.6, 5.08,
+        1.24, 0.82, 1.24
     ).configure { setLimits(0.0, 10.0); makeInteractable("waila.eln2.opamp_gain") }
 
-    val inputATerminal = defineCellBoxTerminalBB(
-        4.7875, 0.775, 7.85,
-        0.3, 0.55, 0.3,
-        highlightColor = MyColor.RED,
-        categories = listOf(GridMaterialCategory.SignalGrid)
-    )
+    val inputATerminal = defineSignalPin(4.9, 7.8, MyColor.RED)
 
-    val inputBTerminal = defineCellBoxTerminalBB(
-        10.9, 0.775, 7.85,
-        0.3, 0.55, 0.3,
-        highlightColor = MyColor.BLUE,
-        categories = listOf(GridMaterialCategory.SignalGrid)
-    )
+    val inputBTerminal = defineSignalPin(10.7, 7.8, MyColor.BLUE)
 
-    val outputTerminal = defineCellBoxTerminalBB(
-        7.8438, 0.775, 4.1437,
-        0.3, 0.55, 0.3,
-        highlightColor = MyColor.GREEN,
-        categories = listOf(GridMaterialCategory.SignalGrid)
-    )
+    val outputTerminal = defineSignalPin(7.8, 4.7, MyColor.GREEN)
 
     @ClientOnly
     var subtractMode = false
@@ -384,19 +380,14 @@ class SignalReferencePart(ci: PartCreateInfo, provider: CellProvider<SignalRefer
         FlwModels.SIGNAL_REFERENCE_VALUE_KNOB,
         Vector3d.unitY,
         "knob_value",
-        6.2, 1.0, 6.175,
-        0.325, 0.45, 0.325
+        6.6, 0.95, 6.6,
+        2.8, 1.42, 2.8
     ).configure {
         setLimits(-MAX_SIGNAL, MAX_SIGNAL)
         makeInteractable("waila.eln2.signal_reference_value")
     }
 
-    val outputTerminal = defineCellBoxTerminalBB(
-        7.8, 1.0, 7.8,
-        0.4, 1.0, 0.4,
-        highlightColor = MyColor.GREEN,
-        categories = listOf(GridMaterialCategory.SignalGrid)
-    )
+    val outputTerminal = defineSignalPin(10.6, 10.6, MyColor.GREEN)
 
     @ClientOnly
     private var renderStateImpl = ConnectedPartRenderStateImpl.createIfApplicable(this)
@@ -582,8 +573,8 @@ class SignalClamperPart(ci: PartCreateInfo, provider: CellProvider<SignalClamper
         FlwModels.SIGNAL_CLAMPER_MIN_KNOB,
         Vector3d.unitY,
         "knob_min",
-        5.85, 0.8, 5.675,
-        0.325, 0.45, 0.325
+        5.05, 0.6, 8.85,
+        1.7, 0.82, 1.7
     ).configure {
         setLimits(-MAX_SIGNAL, MAX_SIGNAL)
         makeInteractable("waila.eln2.clamper_min")
@@ -594,26 +585,16 @@ class SignalClamperPart(ci: PartCreateInfo, provider: CellProvider<SignalClamper
         FlwModels.SIGNAL_CLAMPER_MAX_KNOB,
         Vector3d.unitY,
         "knob_max",
-        5.85, 0.8, 6.175,
-        0.325, 0.45, 0.325
+        9.25, 0.6, 8.85,
+        1.7, 0.82, 1.7
     ).configure {
         setLimits(-MAX_SIGNAL, MAX_SIGNAL)
         makeInteractable("waila.eln2.clamper_max")
     }
 
-    val inputTerminal = defineCellBoxTerminalBB(
-        7.8438, 0.775, 4.1437,
-        0.3, 0.55, 0.3,
-        highlightColor = MyColor.RED,
-        categories = listOf(GridMaterialCategory.SignalGrid)
-    )
+    val inputTerminal = defineSignalPin(7.8, 4.7, MyColor.RED)
 
-    val outputTerminal = defineCellBoxTerminalBB(
-        7.8437, 0.775, 11.5812,
-        0.3, 0.55, 0.3,
-        highlightColor = MyColor.BLUE,
-        categories = listOf(GridMaterialCategory.SignalGrid)
-    )
+    val outputTerminal = defineSignalPin(7.8, 10.9, MyColor.BLUE)
 
     @ClientOnly
     private var renderStateImpl = ConnectedPartRenderStateImpl.createIfApplicable(this)
@@ -885,8 +866,8 @@ class SignalPidPart(ci: PartCreateInfo, provider: CellProvider<SignalPidCell>) :
         FlwModels.SIGNAL_PID_KP_KNOB,
         Vector3d.unitY,
         "knob_kP",
-        5.85, 0.8, 5.675,
-        0.325, 0.45, 0.325
+        5.28, 0.6, 8.68,
+        1.24, 0.82, 1.24
     ).configure {
         setLimits(0.0, 10.0)
         makeInteractable("waila.eln2.pid_kP")
@@ -897,8 +878,8 @@ class SignalPidPart(ci: PartCreateInfo, provider: CellProvider<SignalPidCell>) :
         FlwModels.SIGNAL_PID_KI_KNOB,
         Vector3d.unitY,
         "knob_kI",
-        5.85, 0.8, 6.175,
-        0.325, 0.45, 0.325
+        7.38, 0.6, 8.68,
+        1.24, 0.82, 1.24
     ).configure {
         setLimits(0.0, 10.0)
         makeInteractable("waila.eln2.pid_kI")
@@ -909,33 +890,18 @@ class SignalPidPart(ci: PartCreateInfo, provider: CellProvider<SignalPidCell>) :
         FlwModels.SIGNAL_PID_KD_KNOB,
         Vector3d.unitY,
         "knob_kD",
-        5.85, 0.8, 6.675,
-        0.325, 0.45, 0.325
+        9.48, 0.6, 8.68,
+        1.24, 0.82, 1.24
     ).configure {
         setLimits(0.0, 10.0)
         makeInteractable("waila.eln2.pid_kD")
     }
 
-    val inputTerminal = defineCellBoxTerminalBB(
-        10.9, 0.775, 7.85,
-        0.3, 0.55, 0.3,
-        highlightColor = MyColor.RED,
-        categories = listOf(GridMaterialCategory.SignalGrid)
-    )
+    val inputTerminal = defineSignalPin(10.7, 7.8, MyColor.RED)
 
-    val referenceTerminal = defineCellBoxTerminalBB(
-        4.7875, 0.775, 7.85,
-        0.3, 0.55, 0.3,
-        highlightColor = MyColor.BLUE,
-        categories = listOf(GridMaterialCategory.SignalGrid)
-    )
+    val referenceTerminal = defineSignalPin(4.9, 7.8, MyColor.BLUE)
 
-    val outputTerminal = defineCellBoxTerminalBB(
-        7.8438, 0.775, 4.1437,
-        0.3, 0.55, 0.3,
-        highlightColor = MyColor.GREEN,
-        categories = listOf(GridMaterialCategory.SignalGrid)
-    )
+    val outputTerminal = defineSignalPin(7.8, 4.7, MyColor.GREEN)
 
     @ClientOnly
     private var renderStateImpl = ConnectedPartRenderStateImpl.createIfApplicable(this)

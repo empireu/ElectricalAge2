@@ -164,7 +164,7 @@ object Eln2Signal : ContentModule() {
         SignalOpAmpCell(it, SIGNAL_OPAMP_INPUT_A_MAP, SIGNAL_OPAMP_INPUT_B_MAP, SIGNAL_OPAMP_OUTPUT_MAP)
     }
 
-    val SIGNAL_OPAMP_PART = partImmediateBB("signal_opamp", 7.3, 1.25, 7.3) {
+    val SIGNAL_OPAMP_PART = partImmediateBB("signal_opamp", 7.2, 3.2, 7.2) {
         SignalOpAmpPart(it, SIGNAL_OPAMP_CELL.get())
     }
 
@@ -185,7 +185,7 @@ object Eln2Signal : ContentModule() {
         SignalReferenceCell(it, SIGNAL_REFERENCE_OUTPUT_MAP)
     }
 
-    val SIGNAL_REFERENCE_PART = partImmediateBB("signal_reference", 4.0, 2.0, 4.0) {
+    val SIGNAL_REFERENCE_PART = partImmediateBB("signal_reference", 7.2, 2.8, 7.2) {
         SignalReferencePart(it, SIGNAL_REFERENCE_CELL.get())
     }
 
@@ -254,7 +254,7 @@ object Eln2Signal : ContentModule() {
         SignalClamperCell(it, SIGNAL_CLAMPER_INPUT_MAP, SIGNAL_CLAMPER_OUTPUT_MAP)
     }
 
-    val SIGNAL_CLAMPER_PART = partImmediateBB("signal_clamper", 4.675, 1.25, 8.625) {
+    val SIGNAL_CLAMPER_PART = partImmediateBB("signal_clamper", 7.2, 2.8, 7.2) {
         SignalClamperPart(it, SIGNAL_CLAMPER_CELL.get())
     }
 
@@ -281,7 +281,7 @@ object Eln2Signal : ContentModule() {
         )
     }
 
-    val SIGNAL_PID_PART = partImmediateBB("signal_pid", 7.3, 1.325, 7.3) {
+    val SIGNAL_PID_PART = partImmediateBB("signal_pid", 7.2, 3.2, 7.2) {
         SignalPidPart(it, SIGNAL_PID_CELL.get())
     }
 
