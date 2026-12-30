@@ -89,7 +89,7 @@ def large_half(texture):
     trim_color = METALS["steel"][1]
     shell = m.painted((214, 214, 206), chips=0.03, grime=0.12)
     trim = m.metal(trim_color, grime=0.14, edges=False, settle=0.0)
-    cap = m.radial(LARGE_AXIS, "z", [(5, 1.06), (10, 1.0), (22, 0.92)], (206, 206, 198), rim=shell)
+    cap = m.radial(LARGE_AXIS, "z", [(5, 1.06), (10, 1.0), (22, 0.92)], (206, 206, 198), rim=shell, swirl=0.0)
 
     model = Model(texture)
     model.drum("shell", LARGE_AXIS, LARGE_RADIUS, -16.0, 9.4, cap, sides=16, omit=("north",))

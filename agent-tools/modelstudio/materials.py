@@ -120,7 +120,8 @@ def brushed(color=STEEL, axis="z"):
     return paint
 
 
-def radial(center, axis, rings, color=IRON, grime=0.1, spokes=0, spoke_color=None, spoke_range=(0, 0), rim=None):
+def radial(center, axis, rings, color=IRON, grime=0.1, spokes=0, spoke_color=None, spoke_range=(0, 0), rim=None,
+           swirl=0.05):
     """Lathe turned face. rings is a list of (outer radius, brightness), painted by distance from the axis.
 
     The faces around the rim use the rim material, or a plain metal.
@@ -144,7 +145,7 @@ def radial(center, axis, rings, color=IRON, grime=0.1, spokes=0, spoke_color=Non
             brightness[distance <= outer] = value
 
         # The noise is a function of position, so that crossed boxes agree where they overlap:
-        ripple = np.sin(distance * 9.0) * 0.02 + np.sin(angle * 3.0 + distance * 1.7) * 0.05
+        ripple = np.sin(distance * 9.0) * 0.02 + np.sin(angle * 3.0 + distance * 1.7) * swirl
         colors = tint(color, steps(brightness * (1.0 + ripple)))
 
         if spokes:
