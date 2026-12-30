@@ -7,6 +7,7 @@ import org.ageseries.libage.sim.electrical.ElectricalConnectivityMap
 import org.ageseries.libage.sim.electrical.PowerConsumer
 import org.ageseries.libage.sim.electrical.PowerSource
 import org.ageseries.libage.sim.electrical.Resistor
+import org.eln2.mc.common.cells.foundation.restartIfReversed
 import kotlin.math.max
 import kotlin.math.min
 
@@ -152,6 +153,7 @@ class GridConverterRegulator(val rating: GridConverterRating) {
 
         output.source.maxPotential = targetPotential
         output.source.targetPower = if (isOn && !isBlocked) availablePower else 0.0
+        output.source.restartIfReversed()
         status = evaluateStatus(isOn, targetPotential, thermalLimit)
     }
 

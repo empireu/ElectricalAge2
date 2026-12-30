@@ -751,6 +751,17 @@ class GroundObject(cell: Cell) : ElectricalObject<Cell>(cell) {
     }
 }
 
+/**
+ * Lets the source start from zero again when its output is reversed.
+ * Without this, a source that starts at a slightly negative potential delivers its full power in reverse, and [PowerSource.maxPotential] doesn't limit it.
+ * It must be called before every step, after the target power is set.
+ * */
+fun PowerSource.restartIfReversed() {
+    if (targetPower > 0.0 && potential < 0.0) {
+        nortonCurrent = 0.0
+    }
+}
+
 class PowerVoltageSourceObject<C : Cell>(cell: C, val map: PoleMap) : ElectricalObject<C>(cell) {
     val generator = PowerSource()
     val resistor = Resistor()

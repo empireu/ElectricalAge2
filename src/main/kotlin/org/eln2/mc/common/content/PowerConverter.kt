@@ -254,6 +254,8 @@ abstract class DcToDcConverterObject<C : Cell>(
         else {
             min(maxInstantaneousPower, !model.powerRating)
         }
+
+        outputSource.restartIfReversed()
     }
 
     private fun tickPre(dt: Double, phase: SimulationPhase) {
