@@ -50,6 +50,7 @@ import org.eln2.mc.client.guns.GunMounts
 import org.eln2.mc.common.content.modules.Eln2Firearms
 import org.eln2.mc.extensions.eln2StandardBlockProperties
 import kotlin.math.abs
+import kotlin.math.asin
 import kotlin.math.ceil
 import kotlin.math.hypot
 import kotlin.math.max
@@ -521,6 +522,9 @@ object FireControl {
 
         return aimPoint.subtract(start).normalize()
     }
+
+    fun findElevation(options: BallisticOptions, distance: Double) =
+        asin(findDirection(options, Vec3.ZERO, Vec3(0.0, 0.0, distance), Vec3.ZERO).y)
 
     private fun simulate(options: BallisticOptions, start: Vec3, aimPoint: Vec3): Arrival {
         val path = aimPoint.subtract(start)

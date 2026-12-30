@@ -193,6 +193,12 @@ object GunTurretGameTests {
             }
         }
 
+        listOf(Eln2Firearms.RIFLE_CARTRIDGE.get(), Eln2Firearms.HEAVY_CARTRIDGE.get()).forEach { cartridge ->
+            listOf(300.0, 500.0).forEach { distance ->
+                checkClose(0.0, miss(cartridge.ballistics, distance), 0.2, "Miss of $cartridge at $distance m")
+            }
+        }
+
         helper.succeed()
     }
 }

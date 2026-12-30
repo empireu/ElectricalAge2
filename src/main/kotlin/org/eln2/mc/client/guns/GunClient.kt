@@ -104,6 +104,7 @@ object GunClient {
         tracker = ShooterTracker()
         recoil.reset()
         sequenceTicks = NO_SEQUENCE
+        Rangefinder.clear()
     }
 
     fun onClientTick(event: TickEvent.ClientTickEvent) {
@@ -142,11 +143,13 @@ object GunClient {
         if (held == null) {
             spread = 0.0
             lowering = 0.0f
+            Rangefinder.clear()
             return
         }
 
         spread = tracker.accuracy.spread(held.accuracyOptions(player.mainHandItem))
         updateLowering(player)
+        Rangefinder.update(player, tracker.aim)
         updateTrigger(minecraft, player, held)
     }
 
@@ -408,7 +411,10 @@ object GunClient {
     }
 
     @JvmStatic
-    fun mouseSensitivity(): Double = 1.0 / zoom(Minecraft.getInstance().partialTick.toDouble())
+    fun magnification(): Double = zoom(Minecraft.getInstance().partialTick.toDouble())
+
+    @JvmStatic
+    fun mouseSensitivity(): Double = 1.0 / magnification()
 
     fun onComputeFieldOfView(event: ViewportEvent.ComputeFov) {
         if (!event.usedConfiguredFov()) {

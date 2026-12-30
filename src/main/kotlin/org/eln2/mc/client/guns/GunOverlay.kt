@@ -12,15 +12,18 @@ import net.minecraft.client.renderer.GameRenderer
 import net.minecraft.network.chat.Component
 import net.minecraftforge.client.gui.overlay.ForgeGui
 import net.minecraftforge.client.gui.overlay.IGuiOverlay
+import org.ageseries.libage.mathematics.lerp
 import org.eln2.mc.ClientOnly
 import org.eln2.mc.MODID
 import org.eln2.mc.client.render.foundation.GlowColor
+import org.eln2.mc.common.content.guns.BallisticOptions
 import org.eln2.mc.common.content.guns.ElectricGunItem
 import org.joml.Matrix4f
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.max
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.tan
 
@@ -33,7 +36,11 @@ object GunOverlay : IGuiOverlay {
     private const val CIRCLE_WIDTH = 0.65
     private const val CIRCLE_FEATHER = 0.6
     private const val DOT_RADIUS = 0.5
-    private const val MARK_COUNT = 5
+    private const val SIDE_MARKS = 5
+    private const val MARK_SPACING = 2.5
+    private const val LABEL_SPACING = 5.5
+    private const val LABEL_SCALE = 0.5f
+    private const val RANGE_COLOR = 0x9CFFA8
     private const val TEXT_COLOR = 0xE0F0E8
     private const val LOW_COLOR = 0xE05040
     private val CIRCLE_COLOR = GlowColor(0.55f, 1.0f, 0.62f)
@@ -58,6 +65,7 @@ object GunOverlay : IGuiOverlay {
         val centerX = screenWidth / 2.0
         val centerY = screenHeight / 2.0
         val visibility = GunClient.scopeVisibility(partialTick.toDouble())
+        val halfAngle = Math.toRadians(GunClient.fieldOfView) / 2.0
         val matrix = guiGraphics.pose().last().pose()
 
         guiGraphics.flush()
@@ -66,11 +74,17 @@ object GunOverlay : IGuiOverlay {
         RenderSystem.disableDepthTest()
         RenderSystem.setShader(GameRenderer::getPositionColorShader)
 
-        if (visibility > 0.0) {
-            drawScope(matrix, centerX, centerY, screenWidth, screenHeight, visibility)
+        val marks = if (visibility > 0.0) {
+            placeMarks(gun.createFreeShot(player.mainHandItem).ballistics, centerY, halfAngle)
+        }
+        else {
+            emptyList()
         }
 
-        val halfAngle = Math.toRadians(GunClient.fieldOfView) / 2.0
+        if (visibility > 0.0) {
+            drawScope(matrix, centerX, centerY, screenWidth, screenHeight, visibility, marks)
+        }
+
         val spread = Math.toRadians(GunClient.spreadOf(partialTick.toDouble()))
         val radius = max(centerY * tan(spread) / tan(halfAngle), MINIMUM_CIRCLE)
 
@@ -78,8 +92,16 @@ object GunOverlay : IGuiOverlay {
         drawRing(matrix, centerX, centerY, radius, CIRCLE_WIDTH, CIRCLE_COLOR, 0.9f)
         drawDisc(matrix, centerX, centerY, DOT_RADIUS, CIRCLE_COLOR, 0.9f)
 
+        if (visibility >= 1.0) {
+            drawMarkLabels(gui, guiGraphics, centerX, centerY, marks)
+        }
+
         RenderSystem.disableBlend()
         RenderSystem.enableDepthTest()
+
+        if (Rangefinder.isActive) {
+            drawRange(gui, guiGraphics, centerX, centerY, screenHeight, visibility)
+        }
 
         if (!player.abilities.instabuild) {
             val shots = gun.countReadyShots(player.mainHandItem)
@@ -101,6 +123,63 @@ object GunOverlay : IGuiOverlay {
 
             guiGraphics.drawString(gui.font, text, screenWidth / 2 + 98, screenHeight - 15, color, true)
         }
+    }
+
+    private fun placeMarks(
+        ballistics: BallisticOptions, halfHeight: Double, halfAngle: Double
+    ): List<Pair<ScopeMark, Double>> {
+        val placed = ArrayList<Pair<ScopeMark, Double>>()
+        var previous = 0.0
+
+        for (mark in ScopeMarks.of(ballistics)) {
+            val offset = halfHeight * tan(mark.elevation) / tan(halfAngle)
+
+            if (offset - previous >= MARK_SPACING && offset < 2.0 * halfHeight * SCOPE_RADIUS) {
+                placed.add(Pair(mark, offset))
+                previous = offset
+            }
+        }
+
+        return placed
+    }
+
+    private fun drawMarkLabels(
+        gui: ForgeGui, guiGraphics: GuiGraphics, x: Double, y: Double, marks: List<Pair<ScopeMark, Double>>
+    ) {
+        var previous = 0.0
+
+        for ((mark, offset) in marks) {
+            if (!mark.isLabeled || offset - previous < LABEL_SPACING) {
+                continue
+            }
+
+            previous = offset
+
+            guiGraphics.pose().pushPose()
+            guiGraphics.pose().translate(x + 5.0, y + offset - 0.5 * LABEL_SCALE * gui.font.lineHeight + 0.5, 0.0)
+            guiGraphics.pose().scale(LABEL_SCALE, LABEL_SCALE, 1.0f)
+            guiGraphics.drawString(gui.font, mark.distance.toString(), 0, 0, 0x101414, false)
+            guiGraphics.pose().popPose()
+        }
+    }
+
+    private fun drawRange(
+        gui: ForgeGui, guiGraphics: GuiGraphics, x: Double, y: Double, height: Int, visibility: Double
+    ) {
+        val distance = Rangefinder.distance
+
+        val text = if (distance == null) {
+            Component.translatable("gun.$MODID.range.unknown")
+        }
+        else {
+            Component.translatable("gun.$MODID.range", distance.roundToInt())
+        }
+
+        val offset = lerp(0.05, 0.14, visibility) * height
+
+        guiGraphics.drawString(
+            gui.font, text, (x + offset).roundToInt(), (y - offset).roundToInt(), RANGE_COLOR, true
+        )
     }
 
     private fun begin(mode: VertexFormat.Mode): BufferBuilder {
@@ -162,7 +241,8 @@ object GunOverlay : IGuiOverlay {
     }
 
     private fun drawScope(
-        matrix: Matrix4f, x: Double, y: Double, width: Int, height: Int, visibility: Double
+        matrix: Matrix4f, x: Double, y: Double, width: Int, height: Int, visibility: Double,
+        marks: List<Pair<ScopeMark, Double>>
     ) {
         val alpha = visibility.toFloat()
         val radius = height * SCOPE_RADIUS
@@ -181,11 +261,14 @@ object GunOverlay : IGuiOverlay {
         drawBar(matrix, x + post, y - thick, x + radius, y + thick, RETICLE_COLOR, 0.95f * alpha)
         drawBar(matrix, x - thick, y + post, x + thick, y + radius, RETICLE_COLOR, 0.95f * alpha)
 
-        for (mark in 1..MARK_COUNT) {
-            val offset = post * mark / (MARK_COUNT + 1)
-            val size = 2.0
+        val size = 2.0
 
+        for ((_, offset) in marks) {
             drawBar(matrix, x - size, y + offset - thin, x + size, y + offset + thin, RETICLE_COLOR, 0.8f * alpha)
+        }
+
+        for (mark in 1..SIDE_MARKS) {
+            val offset = post * mark / (SIDE_MARKS + 1)
 
             for (side in listOf(-1.0, 1.0)) {
                 val markX = x + side * offset

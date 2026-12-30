@@ -17,6 +17,7 @@
     "MixinRenderRegionCache",
     "client.AccessorParticle",
     "client.MixinCamera",
+    "client.MixinEntityViewScale",
     "client.MixinHumanoidModel",
     "client.MixinItemInHandRenderer",
     "client.MixinLevelRenderer",

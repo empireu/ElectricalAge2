@@ -7,6 +7,8 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.level.Level
+import org.ageseries.libage.data.Distance
+import org.ageseries.libage.data.Quantity
 import org.eln2.mc.MODID
 import org.eln2.mc.common.content.FlashlightModel
 
@@ -23,11 +25,14 @@ data class SightOptions(val zoom: Double, val hasReticle: Boolean)
 
 data class LaserOptions(val hipSpreadFactor: Double, val color: Int)
 
+data class RangefinderOptions(val maximumDistance: Quantity<Distance>)
+
 data class GunAttachment(
     val slot: AttachmentSlot,
     val sight: SightOptions? = null,
     val light: FlashlightModel? = null,
     val laser: LaserOptions? = null,
+    val rangefinder: RangefinderOptions? = null,
     val isSuppressor: Boolean = false
 ) {
     val isSwitchable get() = light != null || laser != null
@@ -128,6 +133,8 @@ object GunAttachments {
         (get(gun, AttachmentSlot.Sight).item as? GunAttachmentItem)?.attachment?.sight
 
     fun light(gun: ItemStack): FlashlightModel? = active(gun).firstNotNullOfOrNull { it.light }
+
+    fun rangefinder(gun: ItemStack): RangefinderOptions? = active(gun).firstNotNullOfOrNull { it.rangefinder }
 
     fun hasSuppressor(gun: ItemStack) = active(gun).any { it.isSuppressor }
 

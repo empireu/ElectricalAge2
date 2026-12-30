@@ -267,6 +267,7 @@ object GunModels {
                 FlwModels.LASER_SIGHT,
                 lens = Vector3f(-1.1f, 0.0f, -3.2f)
             ),
+            Eln2Tools.RANGEFINDER.get() to AttachmentModel(FlwModels.RANGEFINDER),
             Eln2Firearms.SUPPRESSOR.get() to AttachmentModel(
                 FlwModels.SUPPRESSOR,
                 muzzleExtension = 8.0f

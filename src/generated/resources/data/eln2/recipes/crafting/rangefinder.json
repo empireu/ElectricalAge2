@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": {
+      "item": "eln2:control_unit"
+    },
+    "D": {
+      "item": "eln2:laser_diode"
+    },
+    "L": {
+      "item": "eln2:lens"
+    },
+    "P": {
+      "tag": "forge:plates/steel"
+    }
+  },
+  "pattern": [
+    "PCP",
+    "LDL"
+  ],
+  "result": {
+    "item": "eln2:rangefinder"
+  },
+  "show_notification": true
+}

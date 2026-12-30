@@ -210,14 +210,15 @@ object Eln2Firearms : ContentModule() {
                 muzzleSpeed = Quantity(muzzleSpeed, METER_PER_SECOND),
                 speedVariation = 0.004,
                 drag = drag,
-                flatDistance = Quantity(50.0, METER),
-                maximumDistance = Quantity(320.0, METER),
+                flatDistance = Quantity(0.0, METER),
+                maximumDistance = Quantity(800.0, METER),
                 damage = damage,
                 penetration = Quantity(penetration, MILLI * METER),
                 maximumTargets = 2,
                 pierceFactor = 0.5,
                 knockback = 0.1,
                 breaksBlocks = false,
+                gravityFactor = 3.0,
                 isPyrophoric = isPyrophoric
             )
         )

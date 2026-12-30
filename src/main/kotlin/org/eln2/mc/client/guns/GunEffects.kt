@@ -322,7 +322,13 @@ object GunEffects {
     }
 
     private fun smoke(gunner: GunnerView, direction: Vec3) {
-        val muzzle = gunner.muzzlePosition(Minecraft.getInstance().partialTick)
+        val partialTick = Minecraft.getInstance().partialTick
+
+        if (gunner.isLocalPlayer && GunClient.scopeVisibility(partialTick.toDouble()) > 0.0) {
+            return
+        }
+
+        val muzzle = gunner.muzzlePosition(partialTick)
 
         val position = muzzle.add(direction.scale(0.3))
         val velocity = direction.scale(0.16).add(randomVector(0.02))
@@ -546,6 +552,7 @@ object GunEffects {
     private fun showImpact(level: ClientLevel, message: GunImpactMessage, style: ShotStyle) {
         val position = message.position
         val isHeavy = style.leavesTracer
+        val isFar = listener.distanceTo(position) > PARTICLE_DISTANCE
 
         if (message.state != null) {
             repeat(
@@ -559,9 +566,13 @@ object GunEffects {
                 val velocity = message.normal.scale(0.18).add(randomVector(0.12))
 
                 level.addParticle(
-                    BlockParticleOption(ParticleTypes.BLOCK, message.state),
+                    BlockParticleOption(ParticleTypes.BLOCK, message.state), isFar,
                     position.x, position.y, position.z, velocity.x, velocity.y, velocity.z
                 )
+            }
+
+            if (isFar) {
+                raiseDust(level, message)
             }
         }
 
@@ -679,6 +690,21 @@ object GunEffects {
         }
     }
 
+    private fun raiseDust(level: ClientLevel, message: GunImpactMessage) {
+        val position = message.position
+
+        repeat(DUST_CLOUDS) {
+            val velocity = message.normal.scale(0.12).add(randomVector(0.05))
+
+            level.addParticle(
+                ParticleTypes.POOF, true,
+                position.x, position.y, position.z, velocity.x, velocity.y, velocity.z
+            )
+        }
+    }
+
+    private const val PARTICLE_DISTANCE = 32.0
+    private const val DUST_CLOUDS = 6
     private const val BURNING_SPARKS = 45
     private const val EXIT_DISTANCE = 0.15
 

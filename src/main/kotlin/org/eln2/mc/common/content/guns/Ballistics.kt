@@ -32,6 +32,7 @@ data class BallisticOptions(
     val pierceFactor: Double,
     val knockback: Double,
     val breaksBlocks: Boolean,
+    val gravityFactor: Double = 1.0,
     val isPyrophoric: Boolean = false
 )
 
@@ -59,7 +60,8 @@ class BallisticFlight(
     fun stepsFor(dt: Double) = ceil(velocity.length() * dt / MAXIMUM_STEP).toInt().coerceAtLeast(1)
 
     fun advance(dt: Double) {
-        val fall = GRAVITY * smoothstep((distance - !options.flatDistance) / DROP_TRANSITION) * dt
+        val gravity = GRAVITY * options.gravityFactor
+        val fall = gravity * smoothstep((distance - !options.flatDistance) / DROP_TRANSITION) * dt
         val start = position
         val remainingSpeed = exp(-options.drag * velocity.length() * dt)
 

@@ -66,6 +66,7 @@ import org.eln2.mc.common.content.guns.GunTableBlock
 import org.eln2.mc.common.content.guns.GunTableMenu
 import org.eln2.mc.common.content.guns.GunTableScreen
 import org.eln2.mc.common.content.guns.LaserOptions
+import org.eln2.mc.common.content.guns.RangefinderOptions
 import org.eln2.mc.common.content.guns.SightOptions
 import org.eln2.mc.common.content.guns.PlateCarrierItem
 import org.eln2.mc.common.content.guns.PlateCarrierOptions
@@ -150,6 +151,15 @@ object Eln2Tools : ContentModule() {
             GunAttachment(
                 AttachmentSlot.Side,
                 laser = LaserOptions(hipSpreadFactor = 0.55, color = 0xFF2418)
+            )
+        )
+    }
+
+    val RANGEFINDER = item("rangefinder") {
+        GunAttachmentItem(
+            GunAttachment(
+                AttachmentSlot.Side,
+                rangefinder = RangefinderOptions(maximumDistance = Quantity(800.0, METER))
             )
         )
     }
@@ -460,7 +470,7 @@ object Eln2Tools : ContentModule() {
         assignCategory(
             ItemCategory.Gear,
             HANDBOOK, WRENCH, SCREWDRIVER, DRILL, CHAINSAW, FLASHLIGHT, MINERS_COMPASS, METAL_DETECTOR,
-            COILGUN, RAILGUN, TUNGSTEN_SABOT, IRON_SIGHTS, SCOPE, GUN_FLASHLIGHT, LASER_SIGHT,
+            COILGUN, RAILGUN, TUNGSTEN_SABOT, IRON_SIGHTS, SCOPE, GUN_FLASHLIGHT, LASER_SIGHT, RANGEFINDER,
             GUN_TABLE.item, BALLISTIC_TEST_TARGET.item,
             PLATE_CARRIER, EXOSKELETON, DIVING_HELMET, OXYGEN_TANK, MINERS_HELMET
         )

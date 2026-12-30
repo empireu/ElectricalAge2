@@ -752,6 +752,7 @@ object FlwModels {
     val SCOPE = partialBlock("gun/scope")
     val GUN_FLASHLIGHT = partialBlock("gun/flashlight")
     val LASER_SIGHT = partialBlock("gun/laser_sight")
+    val RANGEFINDER = partialBlock("gun/rangefinder")
     val BALLISTIC_TEST_TARGET_STEEL = partialBlock("gun/ballistic_test_target_steel")
     val BALLISTIC_TEST_TARGET_IRON = partialBlock("gun/ballistic_test_target_iron")
     val BALLISTIC_TEST_TARGET_BORON_CARBIDE = partialBlock("gun/ballistic_test_target_boron_carbide")

@@ -42,7 +42,7 @@ LARGE_ITEM_NAMES = (
     "high_power_converter", "hot_press", "hydrogen_chloride_oven",
     "aluminium_pressure_tank", "bronze_pressure_tank", "large_steel_pressure_tank", "steel_pressure_tank",
     "large_steel_tank", "laser_sight", "lead_acid_battery_12v", "molten_salt_pot", "motorbike", "pressure_boiler",
-    "primitive_birkeland_eyde_furnace", "pumpjack", "rotary_kiln", "scope", "sprinkler", "steam_cracker", "steam_turbine", "thermal_radiator",
+    "primitive_birkeland_eyde_furnace", "pumpjack", "rangefinder", "rotary_kiln", "scope", "sprinkler", "steam_cracker", "steam_turbine", "thermal_radiator",
     "transporter", "vacuum_arc_furnace",
 )
 

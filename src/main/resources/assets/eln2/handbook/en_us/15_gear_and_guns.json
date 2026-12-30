@@ -334,8 +334,8 @@
       "title": "Coilgun and Railgun",
       "summary": "Both shoot metal with magnetism and charge from the power cells in your inventory.",
       "icon": "railgun",
-      "items": ["coilgun", "railgun", "tungsten_sabot", "gun_table", "iron_sights", "scope", "gun_flashlight", "laser_sight", "ballistic_test_target"],
-      "keywords": ["gun", "coilgun", "railgun", "sabot", "nugget", "scope", "laser", "flashlight", "table", "aim", "target", "penetration", "armor", "ballistic"],
+      "items": ["coilgun", "railgun", "tungsten_sabot", "gun_table", "iron_sights", "scope", "gun_flashlight", "laser_sight", "rangefinder", "ballistic_test_target"],
+      "keywords": ["gun", "coilgun", "railgun", "sabot", "nugget", "scope", "laser", "rangefinder", "distance", "flashlight", "table", "aim", "target", "penetration", "armor", "ballistic"],
       "blocks": [
         {
           "type": "model",
@@ -371,12 +371,16 @@
         },
         {
           "type": "paragraph",
-          "text": "A gun table puts iron sights, a scope, a flashlight or a laser on a gun. Press `{key.gun_menu}` while you hold the gun to switch them on and off."
+          "text": "A gun table puts iron sights, a scope, a flashlight, a laser or a rangefinder on a gun. Press `{key.gun_menu}` while you hold the gun to switch lights and lasers on and off."
+        },
+        {
+          "type": "paragraph",
+          "text": "The **rangefinder** shows how far away your target is while you aim, up to {rangefinder.range}. The scope has a mark for each distance, so put the mark on the target instead of the middle. It fits whatever the gun is loaded with."
         },
         {
           "type": "items",
           "title": "Guns and attachments",
-          "items": ["coilgun", "railgun", "tungsten_sabot", "gun_table", "scope", "laser_sight"]
+          "items": ["coilgun", "railgun", "tungsten_sabot", "gun_table", "scope", "laser_sight", "rangefinder"]
         },
         {
           "type": "subheading",
@@ -483,6 +487,23 @@
         {
           "type": "paragraph",
           "text": "**Depleted uranium** burns after it goes through armor. It throws sparks out of both sides of the plate, and sets fire to whatever it hits behind it. This cartridge exists only in creative mode."
+        },
+        {
+          "type": "subheading",
+          "text": "Far shots"
+        },
+        {
+          "type": "table",
+          "title": "Drop after 100, 200 and 300 blocks",
+          "rows": [
+            ["Rifle", "{rifle_cartridge.drops} blocks"],
+            ["Rifle, subsonic", "{subsonic_rifle_cartridge.drops} blocks"],
+            ["Heavy", "{heavy_cartridge.drops} blocks"]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Bullets fall from the moment they leave the barrel, so aim higher at far targets. A [scope and a rangefinder](guns_and_attachments) show you how much."
         },
         {
           "type": "subheading",

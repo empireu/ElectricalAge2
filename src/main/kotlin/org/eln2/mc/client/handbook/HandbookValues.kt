@@ -26,6 +26,7 @@ import org.eln2.mc.common.content.RemoteControlledLoadOptions
 import org.eln2.mc.common.content.ResistanceHeaterOptions
 import org.eln2.mc.common.content.guns.ArmorMaterial
 import org.eln2.mc.common.content.guns.CartridgeItem
+import org.eln2.mc.common.content.guns.FireControl
 import org.eln2.mc.common.content.guns.GunNoise
 import org.eln2.mc.common.content.guns.millimeters
 import org.eln2.mc.common.content.modules.Eln2BasicComponents
@@ -58,6 +59,7 @@ import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.ceil
 import kotlin.math.roundToInt
+import kotlin.math.tan
 
 object HandbookValues {
     private const val TICKS_PER_SECOND = 20.0
@@ -614,6 +616,12 @@ object HandbookValues {
         "armor_piercing_heavy_cartridge.speed" to { muzzleSpeed(Eln2Firearms.ARMOR_PIERCING_HEAVY_CARTRIDGE.get()) },
         "depleted_uranium_cartridge.penetration" to { penetration(Eln2Firearms.DEPLETED_URANIUM_CARTRIDGE.get()) },
         "depleted_uranium_cartridge.speed" to { muzzleSpeed(Eln2Firearms.DEPLETED_URANIUM_CARTRIDGE.get()) },
+        "rifle_cartridge.drops" to { drops(Eln2Firearms.RIFLE_CARTRIDGE.get()) },
+        "subsonic_rifle_cartridge.drops" to { drops(Eln2Firearms.SUBSONIC_RIFLE_CARTRIDGE.get()) },
+        "heavy_cartridge.drops" to { drops(Eln2Firearms.HEAVY_CARTRIDGE.get()) },
+        "rangefinder.range" to {
+            blocks(!checkNotNull(Eln2Tools.RANGEFINDER.get().attachment.rangefinder).maximumDistance)
+        },
         "railgun.energy_per_shot" to { short(Eln2Tools.ELECTRIC_RAILGUN_OPTIONS.shotEnergy) },
         "railgun.piercing" to { "${Eln2Tools.ELECTRIC_RAILGUN_OPTIONS.ballistics.maximumTargets}" }
     )
@@ -705,6 +713,10 @@ object HandbookValues {
 
     private fun penetration(cartridge: CartridgeItem) =
         "${millimeters(cartridge.ballistics.penetration)} of steel"
+
+    private fun drops(cartridge: CartridgeItem) = listOf(100.0, 200.0, 300.0).joinToString(", ") {
+        String.format(Locale.ROOT, "%.1f", it * tan(FireControl.findElevation(cartridge.ballistics, it)))
+    }
 
     private fun muzzleSpeed(cartridge: CartridgeItem) = cartridge.ballistics.muzzleSpeed.classify()
 

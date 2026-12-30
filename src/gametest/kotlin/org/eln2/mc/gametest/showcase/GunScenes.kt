@@ -50,6 +50,8 @@ object GunScenes {
     private val SHOOTER = Vec3(4.5, 1.62, 46.5)
     private val TARGET = Vec3(4.5, 1.3, 20.5)
     private val FAR_TARGET = Vec3(4.5, 7.0, -103.0)
+    private const val FAR_WALL = -150
+    private const val FAR_GOLEM = -70
     private const val FAR_RENDER_DISTANCE = 14
     private const val NEAR_RENDER_DISTANCE = 6
     private const val CLICKING_TICKS = 400
@@ -61,6 +63,8 @@ object GunScenes {
         ScopeAndLight,
         Laser,
         ScopeAndLaser,
+        ScopeAndRangefinder,
+        Rangefinder,
         Suppressor
     }
 
@@ -201,6 +205,14 @@ object GunScenes {
                 GunAttachments.set(it, AttachmentSlot.Sight, ItemStack(Eln2Tools.SCOPE.get()))
                 GunAttachments.set(it, AttachmentSlot.Side, ItemStack(Eln2Tools.LASER_SIGHT.get()))
             }
+            Setup.ScopeAndRangefinder -> {
+                GunAttachments.set(it, AttachmentSlot.Sight, ItemStack(Eln2Tools.SCOPE.get()))
+                GunAttachments.set(it, AttachmentSlot.Side, ItemStack(Eln2Tools.RANGEFINDER.get()))
+            }
+            Setup.Rangefinder -> {
+                GunAttachments.set(it, AttachmentSlot.Sight, ItemStack(Eln2Tools.IRON_SIGHTS.get()))
+                GunAttachments.set(it, AttachmentSlot.Side, ItemStack(Eln2Tools.RANGEFINDER.get()))
+            }
         }
     }
 
@@ -338,6 +350,51 @@ object GunScenes {
         level.dayTime = 13600L
         buildRange(Eln2Tools.RAILGUN.get())
     }
+
+    private fun SceneBuilder.buildLongRange(gun: GunItem): () -> Unit {
+        floor(9, 50)
+
+        for (x in -6..15) {
+            for (y in 0..14) {
+                level.setBlockAndUpdate(position(x, y, FAR_WALL), Blocks.STONE_BRICKS.defaultBlockState())
+            }
+        }
+
+        for ((type, x) in listOf(Pair(EntityType.IRON_GOLEM, 4), Pair(EntityType.CHICKEN, 6))) {
+            val target = checkNotNull(type.create(level))
+            val position = position(x, 0, FAR_GOLEM)
+
+            level.setBlockAndUpdate(position.below(), Blocks.STONE_BRICKS.defaultBlockState())
+            target.isNoAi = true
+            target.moveTo(position.x + 0.5, position.y.toDouble(), position.z + 0.5, 0.0f, 0.0f)
+            level.addFreshEntity(target)
+        }
+
+        return equip(gun, Setup.ScopeAndRangefinder)
+    }
+
+    private val RANGEFINDER = Scene(
+        "rangefinder",
+        listOf(
+            Shot("golem", SHOOTER, Vec3(4.5, 1.3, FAR_GOLEM + 0.5), 160) {
+                it.options.renderDistance().set(FAR_RENDER_DISTANCE)
+                look(it, isAiming = true)
+            },
+            Shot("wall", SHOOTER, Vec3(8.5, 6.0, FAR_WALL + 1.0), 40) { look(it, isAiming = true) },
+            Shot("impact", SHOOTER, Vec3(8.5, 6.0, FAR_WALL + 1.0), 6) { shoot(it) },
+            Shot("dust", SHOOTER, Vec3(8.5, 6.0, FAR_WALL + 1.0), 5) { },
+            Shot("sky", SHOOTER, Vec3(8.5, 60.0, FAR_WALL + 1.0), 60) { look(it, isAiming = true) },
+            Shot("sights", SHOOTER, Vec3(8.5, 6.0, FAR_WALL + 1.0), 60) {
+                look(it, isAiming = true)
+                setup = Setup.Rangefinder
+            },
+            Shot("hip", SHOOTER, Vec3(8.5, 6.0, FAR_WALL + 1.0), 40) { look(it) },
+            Shot("front", SHOOTER, TARGET, 40) {
+                look(it, CameraType.THIRD_PERSON_FRONT)
+                it.options.renderDistance().set(NEAR_RENDER_DISTANCE)
+            }
+        )
+    ) { buildLongRange(Eln2Firearms.SNIPER_RIFLE.get()) }
 
     private val LASER = Scene(
         "laser",
@@ -582,7 +639,10 @@ object GunScenes {
     private val TURRETS = Scene(
         "turrets",
         listOf(
-            Shot("waiting", Vec3(-1.5, 2.6, 35.5), Vec3(5.0, 1.0, 29.0), 60) { it.options.hideGui = true },
+            Shot("waiting", Vec3(-1.5, 2.6, 35.5), Vec3(5.0, 1.0, 29.0), 60) {
+                look(it)
+                it.options.hideGui = true
+            },
             Shot("rifle", Vec3(3.2, 1.9, 28.4), Vec3(1.5, 1.0, 30.5), 40),
             Shot("railgun", Vec3(12.4, 1.9, 32.6), Vec3(10.5, 1.0, 30.5), 40),
             Shot("aiming", Vec3(-1.5, 2.6, 35.5), Vec3(5.0, 1.0, 26.0), 14, ::placeTurretTargets),
@@ -606,7 +666,7 @@ object GunScenes {
     }
 
     val ALL = listOf(
-        COILGUN, COILGUN_CLICKS, RAILGUN, LASER, TEST_TARGET, TEST_TARGET_PLATES, AUTOMATIC_RIFLE, SNIPER_RIFLE,
-        TURRETS
+        COILGUN, COILGUN_CLICKS, RAILGUN, LASER, RANGEFINDER, TEST_TARGET, TEST_TARGET_PLATES, AUTOMATIC_RIFLE,
+        SNIPER_RIFLE, TURRETS
     )
 }

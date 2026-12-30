@@ -2931,6 +2931,16 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_laser_diode", has(Eln2Ingredients.LASER_DIODE.get()))
             .save(pWriter, resource("crafting/laser_sight"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, Eln2Tools.RANGEFINDER.get())
+            .pattern("PCP")
+            .pattern("LDL")
+            .define('P', taggedIngredient(Eln2Ingredients.STEEL_PLATE.get()))
+            .define('C', Eln2Ingredients.CONTROL_UNIT.get())
+            .define('L', Eln2Ingredients.LENS.get())
+            .define('D', Eln2Ingredients.LASER_DIODE.get())
+            .unlockedBy("has_laser_diode", has(Eln2Ingredients.LASER_DIODE.get()))
+            .save(pWriter, resource("crafting/rangefinder"))
+
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, Eln2Tools.MINERS_HELMET.get())
             .pattern("L")
             .pattern("P")

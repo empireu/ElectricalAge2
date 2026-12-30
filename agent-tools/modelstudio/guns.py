@@ -380,6 +380,22 @@ def laser_sight(texture):
     return model
 
 
+def rangefinder(texture):
+    model = Model(texture)
+    body = m.painted((66, 72, 58), chips=0.04)
+    receiver = m.radial((6.6, 7.75, 0), "z", [(0.35, 1.5), (0.7, 1.1), (0.95, 0.5)], GLASS, grime=0.0, rim=FRAME)
+    emitter = m.radial((6.6, 9.35, 0), "z", [(0.25, 1.3), (0.5, 0.6)], (150, 60, 170), grime=0.0, rim=FRAME)
+
+    model.box("body", (5.5, 6.7, 5.2), (7.7, 9.9, 10.4), body)
+    model.drum("receiver", (6.6, 7.75, 0), 0.95, 4.5, 5.2, receiver, sides=8)
+    model.drum("emitter", (6.6, 9.35, 0), 0.45, 4.7, 5.2, emitter, sides=8)
+    model.box("display", (5.9, 7.6, 10.4), (7.3, 9.1, 10.55), lamp((120, 236, 140)))
+    model.box("button", (6.2, 9.9, 8.6), (7.0, 10.1, 9.6), m.metal(m.ORANGE, edges=False))
+    model.box("clamp", (7.7, 7.3, 6.8), (8.3, 8.7, 9.2), FRAME)
+
+    return model
+
+
 def tungsten_sabot(texture):
     center = (8, 8, 0)
     model = Model(texture)
@@ -494,13 +510,17 @@ def main():
 
     print(texture.save())
 
+    texture = Texture("block/gun/rangefinder", size=64, density=4)
+    print(rangefinder(texture).save("gun/rangefinder", attachment_display(1.5, (1.4, -0.4, 0))))
+    print(texture.save())
+
     texture = Texture("block/gun/tungsten_sabot", size=128, density=3)
     print(tungsten_sabot(texture).save("gun/tungsten_sabot", attachment_display(1.05)))
     print(texture.save())
 
     for item, parent in (
         ("iron_sights", "iron_sights_item"), ("scope", "scope"), ("gun_flashlight", "flashlight"),
-        ("laser_sight", "laser_sight"), ("suppressor", "suppressor"), ("tungsten_sabot", "tungsten_sabot")
+        ("laser_sight", "laser_sight"), ("rangefinder", "rangefinder"), ("suppressor", "suppressor"), ("tungsten_sabot", "tungsten_sabot")
     ):
         item_model(item, "gun/" + parent)
 
