@@ -2966,6 +2966,17 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_control_unit", has(Eln2Ingredients.CONTROL_UNIT.get()))
             .save(pWriter, resource("crafting/power_cell_charger"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Vehicles.JUMPER_PEDESTAL_BLOCK.item.get())
+            .pattern("C C")
+            .pattern("WPW")
+            .pattern("PPP")
+            .define('C', taggedIngredient(Eln2Ingredients.COPPER_PLATE.get()))
+            .define('W', Eln2Wires.STANDARD_INSULATED_COPPER_ELECTRICAL_WIRE.part.item.get())
+            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .unlockedBy("has_buggy", has(Eln2Vehicles.BUGGY_ITEM.get()))
+            .unlockedBy("has_armored_car", has(Eln2Vehicles.ARMORED_CAR_ITEM.get()))
+            .save(pWriter, resource("crafting/jumper_pedestal"))
+
         //#region Steam Turbine
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.TURBINE_ROTOR.get())

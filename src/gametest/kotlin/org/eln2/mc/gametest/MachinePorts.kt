@@ -32,6 +32,7 @@ import org.eln2.mc.common.content.modules.Eln2Signal
 import org.eln2.mc.common.content.modules.Eln2SteamTurbine
 import org.eln2.mc.common.content.modules.Eln2Thermal
 import org.eln2.mc.common.content.modules.Eln2ThinFilms
+import org.eln2.mc.common.content.modules.Eln2Vehicles
 import org.eln2.mc.common.content.modules.Eln2Wires
 import org.eln2.mc.common.parts.PartRegistry
 import org.eln2.mc.common.parts.foundation.Part
@@ -83,6 +84,7 @@ object MachinePorts {
         single("resistance_heater") { Eln2HeatGenerators.RESISTANCE_HEATER_BLOCK.block.get() },
         single("electric_heater") { Eln2HeatGenerators.ELECTRIC_HEATER_BLOCK.block.get() },
         single("power_cell_charger") { Eln2InventoryPower.POWER_CELL_CHARGER_BLOCK.block.get() },
+        single("jumper_pedestal") { Eln2Vehicles.JUMPER_PEDESTAL_BLOCK.block.get() },
         single("centrifugal_pump") { Eln2Kinetic.CENTRIFUGAL_PUMP_BLOCK.block.get() },
         single("stirling_engine") { Eln2Kinetic.STIRLING_ENGINE_BLOCK.block.get() },
         single("bucket_elevator") { Eln2Kinetic.BUCKET_ELEVATOR_BLOCK.block.get() },

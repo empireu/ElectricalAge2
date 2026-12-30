@@ -224,6 +224,7 @@
     "eln2:signal_valve",
     "eln2:flow_meter",
     "eln2:flow_controller",
+    "eln2:jumper_pedestal",
     "eln2:village_workshop_staging"
   ]
 }

@@ -46,7 +46,8 @@ data class VehicleOptions(
     val speedometerRange: Quantity<Velocity>,
     val cameraDistance: Quantity<Distance>,
     val enginePitchRange: Double = 0.7,
-    val hasTrunk: Boolean = true
+    val hasTrunk: Boolean = true,
+    val generator: VehicleGeneratorOptions? = null
 )
 
 enum class VehicleFuel(val id: String, private val burns: (FluidFuel) -> Boolean) {

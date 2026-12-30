@@ -17,17 +17,27 @@ import org.eln2.mc.client.vehicles.HelicopterModel
 import org.eln2.mc.client.vehicles.HelicopterRenderer
 import org.eln2.mc.client.vehicles.MotorbikeRenderer
 import org.eln2.mc.client.vehicles.VehicleGlass
+import org.eln2.mc.common.blocks.BlockRegistry.blockAndItem
+import org.eln2.mc.common.blocks.BlockRegistry.blockEntityOnly
+import org.eln2.mc.common.cells.CellRegistry.cellMemoize
+import org.eln2.mc.common.cells.foundation.CellFactory
 import org.eln2.mc.common.content.guns.ArmorMaterial
+import org.eln2.mc.common.content.modules.ContentManager.withSelfDrop
 import org.eln2.mc.common.content.vehicles.CarEntity
 import org.eln2.mc.common.content.vehicles.CarOptions
 import org.eln2.mc.common.content.vehicles.HelicopterEntity
 import org.eln2.mc.common.content.vehicles.HelicopterOptions
+import org.eln2.mc.common.content.vehicles.JumperPedestalBlock
+import org.eln2.mc.common.content.vehicles.JumperPedestalBlockEntity
+import org.eln2.mc.common.content.vehicles.JumperPedestalCell
+import org.eln2.mc.common.content.vehicles.JumperPedestalOptions
 import org.eln2.mc.common.content.vehicles.MotorbikeEntity
 import org.eln2.mc.common.content.vehicles.VehicleArmorOptions
 import org.eln2.mc.common.content.vehicles.VehicleArmorSlot
 import org.eln2.mc.common.content.vehicles.VehicleBox
 import org.eln2.mc.common.content.vehicles.VehicleColliderSource
 import org.eln2.mc.common.content.vehicles.VehicleFuel
+import org.eln2.mc.common.content.vehicles.VehicleGeneratorOptions
 import org.eln2.mc.common.content.vehicles.VehicleHeadlights
 import org.eln2.mc.common.content.vehicles.VehicleItem
 import org.eln2.mc.common.content.vehicles.VehicleOptions
@@ -50,6 +60,8 @@ import org.eln2.mc.common.entities.EntityRegistry
 import org.eln2.mc.common.items.ItemCategory
 import org.eln2.mc.common.items.ItemRegistry.item
 import org.eln2.mc.common.sounds.SoundRegistry.soundEventVariableRange
+import org.eln2.mc.directionPoleMapPlanar
+import org.eln2.mc.mathematics.Base6Direction3d
 import org.eln2.mc.resource
 
 object Eln2Vehicles : ContentModule() {
@@ -64,6 +76,36 @@ object Eln2Vehicles : ContentModule() {
 
     private val CAR_SPEEDOMETER_RANGE = Quantity(25.0, METER_PER_SECOND)
     private val CAR_CAMERA_DISTANCE = Quantity(4.0, METER)
+    private val CAR_GENERATOR_POTENTIAL = Quantity(240.0, VOLT)
+    private const val CAR_GENERATOR_EFFICIENCY = 0.9
+
+    //#region Jumper Pedestal
+
+    val JUMPER_PEDESTAL_OPTIONS = JumperPedestalOptions(
+        outputResistance = Quantity(0.02, OHM),
+        breakdownPotential = Quantity(1000.0, VOLT),
+        reach = Quantity(4.0, METER),
+        releaseDistance = Quantity(5.0, METER)
+    )
+
+    val JUMPER_PEDESTAL_CELL = cellMemoize("jumper_pedestal") {
+        val electricalMap = directionPoleMapPlanar(Base6Direction3d.Left, Base6Direction3d.Right)
+
+        CellFactory {
+            JumperPedestalCell(it, electricalMap, JUMPER_PEDESTAL_OPTIONS)
+        }
+    }
+
+    val JUMPER_PEDESTAL_BLOCK = blockAndItem("jumper_pedestal", ::JumperPedestalBlock)
+        .withSelfDrop()
+
+    val JUMPER_PEDESTAL_BLOCK_ENTITY = blockEntityOnly(
+        "jumper_pedestal",
+        JUMPER_PEDESTAL_BLOCK,
+        ::JumperPedestalBlockEntity
+    )
+
+    //#endregion
 
     //#region Buggy
 
@@ -115,7 +157,15 @@ object Eln2Vehicles : ContentModule() {
             engineSound = { Eln2Petroleum.DIESEL_ENGINE_SOUND.get() },
             enginePitch = 1.0,
             speedometerRange = CAR_SPEEDOMETER_RANGE,
-            cameraDistance = CAR_CAMERA_DISTANCE
+            cameraDistance = CAR_CAMERA_DISTANCE,
+            generator = VehicleGeneratorOptions(
+                potential = CAR_GENERATOR_POTENTIAL,
+                ratedPower = Quantity(10.0, KILO * WATT),
+                efficiency = CAR_GENERATOR_EFFICIENCY,
+                positiveClamp = Vec3(0.2, 0.78, -1.38),
+                negativeClamp = Vec3(-0.2, 0.78, -1.38),
+                clampDirection = Vec3(0.0, 0.25, -1.0)
+            )
         ),
         mass = Quantity(800.0, KILOGRAM),
         enginePower = Quantity(40.0, KILO * WATT),
@@ -319,7 +369,16 @@ object Eln2Vehicles : ContentModule() {
             engineSound = { Eln2Petroleum.DIESEL_ENGINE_SOUND.get() },
             enginePitch = 0.72,
             speedometerRange = CAR_SPEEDOMETER_RANGE,
-            cameraDistance = CAR_CAMERA_DISTANCE
+            cameraDistance = CAR_CAMERA_DISTANCE,
+            generator = VehicleGeneratorOptions(
+                potential = CAR_GENERATOR_POTENTIAL,
+                ratedPower = Quantity(25.0, KILO * WATT),
+                efficiency = CAR_GENERATOR_EFFICIENCY,
+                positiveClamp = Vec3(0.2, 1.36, 1.4),
+                negativeClamp = Vec3(-0.2, 1.36, 1.4),
+                clampDirection = Vec3(0.0, 1.0, 0.45),
+                bodyEdge = Vec3(0.0, -0.21, 0.6)
+            )
         ),
         mass = Quantity(4500.0, KILOGRAM),
         enginePower = Quantity(110.0, KILO * WATT),

@@ -77,10 +77,12 @@ data class CarOptions(
             return 0.0
         }
 
-        val power = !enginePower * lerp(FAILING_ENGINE_POWER, 1.0, engineCondition)
+        val power = !enginePower * engineStrength(engineCondition)
 
         return throttle * min(power / max(abs(speed), 1.0), weight * surface.grip)
     }
+
+    fun engineStrength(engineCondition: Double) = lerp(FAILING_ENGINE_POWER, 1.0, engineCondition)
 
     fun isBraking(speed: Double, throttle: Double) = throttle * speed < 0.0 && abs(speed) > STANDSTILL_SPEED
 
@@ -202,7 +204,9 @@ open class CarEntity(
 
     private val engineCondition get() = partHealth.fraction(VehiclePartOptions.ENGINE)
 
-    override val engineLoad get() = (abs(speed) / REFERENCE_SPEED).coerceIn(0.0, 1.0)
+    override val engineLoad get() = max(abs(speed) / REFERENCE_SPEED, generatorLoad).coerceIn(0.0, 1.0)
+
+    override val engineStrength get() = carOptions.engineStrength(engineCondition)
 
     override fun defineSynchedData() {
         super.defineSynchedData()

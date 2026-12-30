@@ -57,7 +57,58 @@
         },
         {
           "type": "related",
-          "pages": ["motorbike", "buggy", "armored_car", "plate_carrier", "diesel_engine", "hand_tools"]
+          "pages": ["motorbike", "buggy", "armored_car", "car_power", "plate_carrier", "diesel_engine", "hand_tools"]
+        }
+      ]
+    },
+    {
+      "id": "car_power",
+      "title": "Power from a Car",
+      "summary": "A parked car can power a small base. A pedestal with jumper cables connects its engine to your wires.",
+      "icon": "jumper_pedestal",
+      "items": ["jumper_pedestal"],
+      "keywords": ["car", "buggy", "armored", "generator", "jumper", "cable", "clamp", "pedestal", "power", "engine", "outpost"],
+      "blocks": [
+        {
+          "type": "ports",
+          "machine": "jumper_pedestal",
+          "ports": [
+            { "sides": ["left"], "kind": "power", "text": "Plus" },
+            { "sides": ["right"], "kind": "power", "text": "Minus" }
+          ]
+        },
+        {
+          "type": "steps",
+          "title": "Connect a car",
+          "items": [
+            "Connect your machines to the left and right side of the pedestal.",
+            "Park a car so that its engine is within {jumper_pedestal.reach} of the pedestal. The engine of the buggy is in the back, the one of the armored car is in the front.",
+            "Start the engine on the dashboard and leave it running.",
+            "Use the pedestal to clamp its cables to the engine. Use it again to take them off."
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Output",
+          "rows": [
+            ["[Buggy](buggy)", "{buggy.generator_potential}, {buggy.generator_power}"],
+            ["[Armored car](armored_car)", "{armored_car.generator_potential}, {armored_car.generator_power}"]
+          ]
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "The engine needs about a second to speed up for a larger load. Until then the voltage drops.",
+            "When the load is too large, the voltage stays low. A damaged engine gives less power.",
+            "The more power you take, the more diesel the car burns. It also burns some when nothing takes power.",
+            "When the car runs out of fuel, the power is gone, but the clamps stay on.",
+            "The clamps come off when the car drives away or breaks down.",
+            "The motorbike and the helicopter don't fit."
+          ]
+        },
+        {
+          "type": "related",
+          "pages": ["vehicle_operation", "buggy", "armored_car", "diesel_engine"]
         }
       ]
     },

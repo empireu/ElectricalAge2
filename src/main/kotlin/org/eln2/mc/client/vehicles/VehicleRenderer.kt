@@ -6,6 +6,7 @@ import dev.engine_room.flywheel.lib.model.baked.PartialModel
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.RenderType
+import net.minecraft.client.renderer.culling.Frustum
 import net.minecraft.client.renderer.entity.EntityRenderer
 import net.minecraft.client.renderer.entity.EntityRendererProvider
 import net.minecraft.client.renderer.texture.OverlayTexture
@@ -75,8 +76,14 @@ abstract class VehicleRenderer<T : VehicleEntity>(
         drawMarks(pEntity.marks.all, pPoseStack, pBuffer, pPackedLight)
         pPoseStack.popPose()
 
+        JumperCableRenderer.draw(pEntity, pEntityYaw, pPartialTick, pPoseStack, pBuffer)
+
         super.render(pEntity, pEntityYaw, pPartialTick, pPoseStack, pBuffer, pPackedLight)
     }
+
+    override fun shouldRender(pLivingEntity: T, pCamera: Frustum, pCamX: Double, pCamY: Double, pCamZ: Double) =
+        super.shouldRender(pLivingEntity, pCamera, pCamX, pCamY, pCamZ) ||
+            JumperCableRenderer.bounds(pLivingEntity)?.let { pCamera.isVisible(it) } == true
 
     private fun moveToModel(poseStack: PoseStack) {
         poseStack.scale(scale, scale, scale)

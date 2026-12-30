@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.NonNullList
 import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.NbtUtils
 import net.minecraft.network.chat.Component
 import net.minecraft.network.syncher.EntityDataAccessor
 import net.minecraft.network.syncher.EntityDataSerializers
@@ -67,9 +68,11 @@ import org.eln2.mc.common.content.modules.Eln2Ingredients
 import org.eln2.mc.common.content.modules.Eln2Vehicles
 import org.eln2.mc.common.fluids.foundation.FluidFuelManager
 import org.eln2.mc.mixin.InvokerProjectile
+import java.util.Optional
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.max
+import kotlin.math.round
 import kotlin.math.sin
 import kotlin.math.tan
 
@@ -172,7 +175,12 @@ abstract class VehicleEntity(
     val isBroken get() = partHealth.isBroken
     val isFlooded get() = getFluidHeight(FluidTags.WATER) > FLOODING_DEPTH
 
+    val jumperPedestal: BlockPos? get() = entityData.get(JUMPER_PEDESTAL).orElse(null)
+    val generatorLoad: Double get() = entityData.get(GENERATOR_LOAD).toDouble()
+
     open val engineLoad get() = 0.0
+
+    protected open val engineStrength get() = 1.0
 
     val heading: Vec3
         get() {
@@ -217,6 +225,8 @@ abstract class VehicleEntity(
         entityData.define(MARKS, CompoundTag())
         entityData.define(ARMOR, CompoundTag())
         entityData.define(SEATS, CompoundTag())
+        entityData.define(JUMPER_PEDESTAL, Optional.empty())
+        entityData.define(GENERATOR_LOAD, 0.0f)
     }
 
     override fun onSyncedDataUpdated(pKey: EntityDataAccessor<*>) {
@@ -325,13 +335,17 @@ abstract class VehicleEntity(
 
     @OnServerThread
     private fun runEngine(controls: VehicleControls?) {
+        val pedestal = holdJumperCables()
+
         if (!isIgnitionOn || isFlooded || isBroken) {
             entityData.set(ENGINE_RUNNING, false)
+            updateGeneratorLoad(null)
             updateFuelAmount()
             return
         }
 
-        val heat = (max(engineWork(controls), 0.0) / options.efficiency + !options.idlePower) * TICK
+        val work = max(engineWork(controls), 0.0) + generatorWork(pedestal)
+        val heat = (work / options.efficiency + !options.idlePower) * TICK
 
         while (!fuelEnergy < heat && !tank.isEmpty) {
             val fuel = FluidFuelManager.getFuel(tank.fluid.fluid)
@@ -348,6 +362,81 @@ abstract class VehicleEntity(
 
         entityData.set(ENGINE_RUNNING, isRunning)
         updateFuelAmount()
+
+        if (!isRunning) {
+            updateGeneratorLoad(null)
+            return
+        }
+
+        updateGeneratorLoad(pedestal)
+        options.generator?.let { pedestal?.cell?.offerSupply(VehicleSupply(it, engineStrength)) }
+    }
+
+    private fun generatorWork(pedestal: JumperPedestalBlockEntity?): Double {
+        val generator = options.generator
+
+        if (generator == null || pedestal == null) {
+            return 0.0
+        }
+
+        return !pedestal.cell.generatedPower / generator.efficiency
+    }
+
+    @OnServerThread
+    private fun updateGeneratorLoad(pedestal: JumperPedestalBlockEntity?) {
+        val load = pedestal?.cell?.engineLoad ?: 0.0
+
+        entityData.set(GENERATOR_LOAD, (round(load * GENERATOR_LOAD_STEPS) / GENERATOR_LOAD_STEPS).toFloat())
+    }
+
+    fun distanceToJumperPedestal(position: BlockPos): Double {
+        val generator = options.generator
+            ?: return Double.POSITIVE_INFINITY
+
+        return toWorld(generator.clampCenter).distanceTo(Vec3.atCenterOf(position))
+    }
+
+    @OnServerThread
+    fun connectJumperCables(position: BlockPos) {
+        entityData.set(JUMPER_PEDESTAL, Optional.of(position.immutable()))
+        playVehicleSound(SoundEvents.CHAIN_PLACE, 1.0f, 1.3f)
+    }
+
+    @OnServerThread
+    fun releaseJumperCables() {
+        if (jumperPedestal == null) {
+            return
+        }
+
+        entityData.set(JUMPER_PEDESTAL, Optional.empty())
+        playVehicleSound(SoundEvents.CHAIN_BREAK, 1.0f, 1.3f)
+    }
+
+    /**
+     * Finds the pedestal that the jumper cables lead to, or takes the clamps off if it is gone or too far away.
+     * */
+    @OnServerThread
+    private fun holdJumperCables(): JumperPedestalBlockEntity? {
+        val position = jumperPedestal
+            ?: return null
+
+        if (isBroken || distanceToJumperPedestal(position) > !Eln2Vehicles.JUMPER_PEDESTAL_OPTIONS.releaseDistance) {
+            releaseJumperCables()
+            return null
+        }
+
+        if (!level().isLoaded(position)) {
+            return null
+        }
+
+        val pedestal = level().getBlockEntity(position) as? JumperPedestalBlockEntity
+
+        if (pedestal == null || !pedestal.claim(this)) {
+            releaseJumperCables()
+            return null
+        }
+
+        return pedestal.takeIf { it.hasCell }
     }
 
     @OnServerThread
@@ -1080,7 +1169,7 @@ abstract class VehicleEntity(
                 sound = VehicleEngineSound(this).also { Minecraft.getInstance().soundManager.queueTickingSound(it) }
             }
 
-            if (random.nextDouble() < 0.1 + 0.4 * abs(controls?.throttle ?: 0.0)) {
+            if (random.nextDouble() < 0.1 + 0.4 * max(abs(controls?.throttle ?: 0.0), generatorLoad)) {
                 emit(options.exhaust, heading.scale(-0.05).add(0.0, 0.02, 0.0), false)
             }
         }
@@ -1161,6 +1250,7 @@ abstract class VehicleEntity(
 
     override fun remove(pReason: RemovalReason) {
         if (!level().isClientSide && pReason.shouldDestroy()) {
+            releaseJumperCables()
             Containers.dropContents(level(), this, trunk)
         }
 
@@ -1247,6 +1337,7 @@ abstract class VehicleEntity(
         pCompound.put(VehicleItem.ARMOR, armor.save())
         pCompound.putBoolean(SAVED_IGNITION, isIgnitionOn)
         pCompound.putBoolean(SAVED_HEADLIGHTS, areHeadlightsOn)
+        jumperPedestal?.let { pCompound.put(SAVED_JUMPER_PEDESTAL, NbtUtils.writeBlockPos(it)) }
     }
 
     override fun readAdditionalSaveData(pCompound: CompoundTag) {
@@ -1264,6 +1355,12 @@ abstract class VehicleEntity(
         loadArmor(pCompound.getCompound(VehicleItem.ARMOR))
         entityData.set(IGNITION, pCompound.getBoolean(SAVED_IGNITION))
         entityData.set(HEADLIGHTS, pCompound.getBoolean(SAVED_HEADLIGHTS))
+
+        if (pCompound.contains(SAVED_JUMPER_PEDESTAL)) {
+            val pedestal = NbtUtils.readBlockPos(pCompound.getCompound(SAVED_JUMPER_PEDESTAL))
+
+            entityData.set(JUMPER_PEDESTAL, Optional.of(pedestal))
+        }
     }
 
     companion object {
@@ -1290,6 +1387,12 @@ abstract class VehicleEntity(
 
         private val SEATS: EntityDataAccessor<CompoundTag> =
             SynchedEntityData.defineId(VehicleEntity::class.java, EntityDataSerializers.COMPOUND_TAG)
+
+        private val JUMPER_PEDESTAL: EntityDataAccessor<Optional<BlockPos>> =
+            SynchedEntityData.defineId(VehicleEntity::class.java, EntityDataSerializers.OPTIONAL_BLOCK_POS)
+
+        private val GENERATOR_LOAD: EntityDataAccessor<Float> =
+            SynchedEntityData.defineId(VehicleEntity::class.java, EntityDataSerializers.FLOAT)
 
         const val TICK = 0.05
         const val REPAIR_HEALTH = 30.0
@@ -1318,5 +1421,7 @@ abstract class VehicleEntity(
         private const val FUEL_ENERGY = "fuelEnergy"
         private const val SAVED_IGNITION = "ignition"
         private const val SAVED_HEADLIGHTS = "headlights"
+        private const val SAVED_JUMPER_PEDESTAL = "jumperPedestal"
+        private const val GENERATOR_LOAD_STEPS = 50.0
     }
 }

@@ -174,6 +174,9 @@ object FlwModels {
     val ARMORED_CAR_KNUCKLE_RIGHT = partialBlock("armored_car/knuckle_right")
     val ARMORED_CAR_TIE_ROD = partialBlock("armored_car/tie_rod")
 
+    val JUMPER_CLAMP_POSITIVE = partialBlock("jumper_pedestal/clamp_positive")
+    val JUMPER_CLAMP_NEGATIVE = partialBlock("jumper_pedestal/clamp_negative")
+
     val ALTERNATOR_BODY = partialBlock("alternator/body")
     val ALTERNATOR_ROTOR = partialBlock("alternator/rotor")
 

@@ -42,6 +42,7 @@ import org.eln2.mc.common.content.vehicles.MotorbikeEntity
 import org.eln2.mc.common.content.vehicles.VehicleControls
 import org.eln2.mc.common.content.vehicles.VehicleEntity
 import org.eln2.mc.common.content.vehicles.VehiclePartOptions
+import org.eln2.mc.gametest.MachinePorts
 import kotlin.math.abs
 import kotlin.math.sin
 
@@ -609,8 +610,40 @@ object VehicleScenes {
         }
     }
 
+    private val CAR_POWER = Scene(
+        "car_power",
+        listOf(
+            Shot("buggy", Vec3(7.4, 2.0, 0.6), Vec3(4.2, 0.5, 4.4), 60),
+            Shot("buggy_clamps", Vec3(5.4, 1.4, 3.4), Vec3(4.0, 0.7, 5.6), 10),
+            Shot("pedestal", Vec3(5.6, 1.4, 1.2), Vec3(4.5, 0.6, 3.2), 10),
+            Shot("armored_car", Vec3(14.6, 2.6, 13.4), Vec3(11.0, 0.8, 9.0), 10),
+            Shot("armored_clamps", Vec3(12.6, 2.4, 10.6), Vec3(11.0, 1.4, 8.4), 10),
+            Shot("unused", Vec3(18.4, 1.6, 6.4), Vec3(17.4, 0.5, 4.4), 10)
+        )
+    ) {
+        floor(21, 40)
+
+        val buggy = place(checkNotNull(Eln2Vehicles.BUGGY_ENTITY.get().create(level)), 4.0, 7.0, true)
+        val armoredCar = place(checkNotNull(Eln2Vehicles.ARMORED_CAR_ENTITY.get().create(level)), 11.0, 7.0, true)
+
+        fun placePedestal(x: Int, z: Int): BlockPos {
+            val pedestal = position(x, 0, z)
+            val block = Eln2Vehicles.JUMPER_PEDESTAL_BLOCK.block.get()
+
+            MachinePorts.placeCellBlock(level, pedestal, block.defaultBlockState())
+
+            return pedestal
+        }
+
+        buggy.connectJumperCables(placePedestal(4, 3))
+        armoredCar.connectJumperCables(placePedestal(12, 11))
+        placePedestal(17, 4)
+
+        return@Scene { }
+    }
+
     val ALL = listOf(
         VEHICLES, HEADLIGHTS, BULLET_HOLES, ADDED_PLATES, BURNING_METAL, HELICOPTER, FLIGHT, GLASS_AND_WATER,
-        MOTORBIKE
+        MOTORBIKE, CAR_POWER
     )
 }

@@ -501,6 +501,11 @@ object HandbookValues {
         "harvester.turns" to { "${Eln2Kinetic.HARVESTER_OPTIONS.shaftTurnsPerBoomTurn.roundToInt()}" },
 
         "vehicle.armor_plates" to { Eln2Vehicles.PLATES_PER_ARMOR_SLOT.toString() },
+        "jumper_pedestal.reach" to { blocks(!Eln2Vehicles.JUMPER_PEDESTAL_OPTIONS.reach) },
+        "buggy.generator_potential" to { short(Eln2Vehicles.BUGGY_OPTIONS.vehicle.generator!!.potential) },
+        "buggy.generator_power" to { short(Eln2Vehicles.BUGGY_OPTIONS.vehicle.generator!!.ratedPower) },
+        "armored_car.generator_potential" to { short(Eln2Vehicles.ARMORED_CAR_OPTIONS.vehicle.generator!!.potential) },
+        "armored_car.generator_power" to { short(Eln2Vehicles.ARMORED_CAR_OPTIONS.vehicle.generator!!.ratedPower) },
         "motorbike.engine_power" to { short(Eln2Vehicles.MOTORBIKE_OPTIONS.enginePower) },
         "motorbike.mass" to { mass(Eln2Vehicles.MOTORBIKE_OPTIONS.mass) },
         "motorbike.tank" to { volume(Eln2Vehicles.MOTORBIKE_OPTIONS.vehicle.tankCapacity) },
