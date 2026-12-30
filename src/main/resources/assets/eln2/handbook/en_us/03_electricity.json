@@ -391,6 +391,7 @@
           "type": "bullets",
           "items": [
             "One cable can't carry the current of a whole power plant at a low voltage. Give each alternator its own cable to the converter.",
+            "Two converters side by side share the power. Set both to the same voltages.",
             "To save the cable for the way back, connect the minus insulators of both converters to a **ground**.",
             "[Micro-grid cables](wires_and_grids) break at the voltage of the high side.",
             "Without a signal wire the converter gives the voltage that you set. A signal of `50 V` gives half of it, and `0 V` turns it off."
