@@ -1,6 +1,7 @@
 package org.eln2.mc.common.cells.foundation
 
 import net.minecraft.nbt.CompoundTag
+import org.ageseries.libage.data.Locator
 import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.data.Temperature
 import org.ageseries.libage.mathematics.approxEq
@@ -14,6 +15,7 @@ import org.ageseries.libage.sim.kinetic.*
 import org.ageseries.libage.utils.addUnique
 import org.eln2.mc.MINUS
 import org.eln2.mc.PLUS
+import org.eln2.mc.common.grids.CablePort
 import org.eln2.mc.common.grids.GridConnectionCell
 import org.eln2.mc.PoleMap
 import org.eln2.mc.evaluate
@@ -234,7 +236,15 @@ abstract class ElectricalObject<C : Cell>(cell: C) : SimulationObject<C>(cell) {
         val remoteCell = remote.cell
 
         return if(remoteCell is GridConnectionCell) {
-            offerTerminal(remoteCell, remoteCell.getFullMetadata(cell))
+            val node = remoteCell.getFullMetadata(cell)
+            val neighbor = CablePort.findNeighbor(cell.locator, node.terminal)
+
+            if (neighbor != null) {
+                offerPort(neighbor)
+            }
+            else {
+                offerTerminal(remoteCell, node)
+            }
         }
         else {
             offerPolar(remote)
@@ -245,7 +255,13 @@ abstract class ElectricalObject<C : Cell>(cell: C) : SimulationObject<C>(cell) {
      * Called by electrical objects to fetch a connection candidate.
      * The same component and pin **must** be returned by subsequent calls to this method, during same re-building moment.
      * */
-    protected open fun offerPolar(remote: ElectricalObject<*>): ElectricalPin? = null
+    protected open fun offerPolar(remote: ElectricalObject<*>): ElectricalPin? = offerPort(remote.cell.locator)
+
+    /**
+     * Gets the pin that a wire at the location of [neighbor] connects to.
+     * It must only depend on the location, because the terminal of a port asks for the same pin when there is no wire.
+     * */
+    protected open fun offerPort(neighbor: Locator): ElectricalPin? = null
 
     /**
      * Called by the grid connection cell's electrical object to fetch a connection candidate, for the specified terminal [m0].
@@ -512,7 +528,7 @@ class ThermalBipoleObject<C : Cell>(
     }
 
     override fun offerComponent(remote: ThermalObject<*>) = ThermalComponentInfo(
-        when (map.evaluate(cell, remote.cell)) {
+        when (map.evaluate(cell.locator, remote.cell.locator)) {
             Pole.Positive -> b1
             Pole.Negative -> b2
         }
@@ -573,7 +589,7 @@ class PolarResistorObject<C : Cell>(cell: C, val map: PoleMap?) : ElectricalObje
         circuit.add(component)
     }
 
-    override fun offerPolar(remote: ElectricalObject<*>) = if(map == null) null else when(map.evaluateOrNull(cell, remote.cell)) {
+    override fun offerPort(neighbor: Locator) = if(map == null) null else when(map.evaluateOrNull(cell.locator, neighbor)) {
         Pole.Positive -> component.positive
         Pole.Negative -> component.negative
         null -> null
@@ -648,8 +664,8 @@ abstract class VRGObject<C : Cell>(cell: C) : ElectricalObject<C>(cell) {
  * Generator model consisting of a [VoltageSource] + [Resistor], whose poles are mapped using a [PoleMap].
  * */
 open class PolarVRGObject<C : Cell>(cell: C, val map: PoleMap) : VRGObject<C>(cell) {
-    override fun offerPolar(remote: ElectricalObject<*>) =
-        when (map.evaluateOrNull(this.cell, remote.cell)) {
+    override fun offerPort(neighbor: Locator) =
+        when (map.evaluateOrNull(cell.locator, neighbor)) {
             Pole.Positive -> plusOffer()
             Pole.Negative -> minusOffer()
             else -> null
@@ -755,7 +771,7 @@ class PowerVoltageSourceObject<C : Cell>(cell: C, val map: PoleMap) : Electrical
     val generator = PowerSource()
     val resistor = Resistor()
 
-    override fun offerPolar(remote: ElectricalObject<*>) = when(map.evaluateOrNull(cell, remote.cell)) {
+    override fun offerPort(neighbor: Locator) = when(map.evaluateOrNull(cell.locator, neighbor)) {
         Pole.Positive -> generator.positive
         Pole.Negative -> resistor.negative
         null -> null

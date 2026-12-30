@@ -540,8 +540,8 @@ class PowerCellChargerObject<C : Cell>(cell: C, val map: PoleMap) : ElectricalOb
         circuit.add(inputSeriesResistor, inputParallelCapacitor, inputConsumer)
     }
 
-    override fun offerPolar(remote: ElectricalObject<*>): ElectricalPin? =
-        when (map.evaluateOrNull(cell, remote.cell)) {
+    override fun offerPort(neighbor: Locator): ElectricalPin? =
+        when (map.evaluateOrNull(cell.locator, neighbor)) {
             Pole.Positive -> inputSeriesResistor.positive
             Pole.Negative -> inputParallelCapacitor.negative
             null -> null

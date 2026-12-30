@@ -13,6 +13,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.item.ItemStack
 import net.minecraftforge.network.NetworkHooks
 import net.minecraftforge.registries.RegistryObject
+import org.ageseries.libage.data.Locator
 import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.data.VOLT
 import org.ageseries.libage.data.classify
@@ -43,8 +44,8 @@ class AnalogOscilloscopeObject(cell: AnalogOscilloscopeCell) : ElectricalObject<
         Resistor().also { it.resistance = PRECISE_INPUT_RESISTANCE }
     }
 
-    override fun offerPolar(remote: ElectricalObject<*>): ElectricalPin? =
-        cell.findChannel(remote.cell)?.let { inputs[it].positive }
+    override fun offerPort(neighbor: Locator): ElectricalPin? =
+        cell.findChannel(neighbor)?.let { inputs[it].positive }
 
     override fun offerTerminal(gc: GridConnectionCell, m0: GridConnectionCell.NodeInfo): ElectricalPin? =
         inputs.getOrNull(m0.terminal)?.positive
@@ -84,7 +85,7 @@ class AnalogOscilloscopeCell(
     private val batch = ArrayList<ScopeSample>(BATCH_SIZE)
     private var time = 0.0
 
-    fun findChannel(remote: Cell) = channelMaps.indexOfFirst { it.evaluates(this, remote) }.takeIf { it >= 0 }
+    fun findChannel(neighbor: Locator) = channelMaps.indexOfFirst { it.evaluates(locator, neighbor) }.takeIf { it >= 0 }
 
     fun getPotential(channel: Int): Double {
         val potential = electrical.inputs[channel].potential * AnalogOscilloscopeObject.INPUT_CORRECTION
@@ -97,8 +98,8 @@ class AnalogOscilloscopeCell(
         }
     }
 
-    override fun getElectricalSizeOnSide(side: Base6Direction3d, targetCell: Cell) =
-        if (findChannel(targetCell) != null) {
+    override fun getElectricalSizeOnSide(side: Base6Direction3d, neighbor: Locator) =
+        if (findChannel(neighbor) != null) {
             ElectricalSize.Signal
         }
         else {

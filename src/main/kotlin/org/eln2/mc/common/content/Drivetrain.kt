@@ -626,7 +626,7 @@ class ClutchKineticObject(cell: ClutchCell) : KineticObject<ClutchCell>(cell), P
 class ClutchElectricalObject(cell: ClutchCell) : ElectricalObject<ClutchCell>(cell) {
     val signalResistor = Resistor().also { it.resistance = SIGNAL_COMPARE_RESISTANCE }
 
-    override fun offerPolar(remote: ElectricalObject<*>) = if (cell.signalMap.evaluates(cell, remote.cell)) {
+    override fun offerPort(neighbor: Locator) = if (cell.signalMap.evaluates(cell.locator, neighbor)) {
         signalResistor.positive
     }
     else {
@@ -691,8 +691,8 @@ class ClutchCell(
 
     override fun thermalObjectPredicate(remote: ThermalObject<*>) = false
 
-    override fun getElectricalSizeOnSide(side: Base6Direction3d, targetCell: Cell) =
-        if (signalMap.evaluates(this, targetCell)) {
+    override fun getElectricalSizeOnSide(side: Base6Direction3d, neighbor: Locator) =
+        if (signalMap.evaluates(locator, neighbor)) {
             ElectricalSize.Signal
         }
         else {

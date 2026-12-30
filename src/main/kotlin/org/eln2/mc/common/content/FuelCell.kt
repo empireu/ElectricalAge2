@@ -103,8 +103,8 @@ class FuelCellObject(cell: FuelCellCell) : ElectricalObject<FuelCellCell>(cell) 
         it.reverseResistance = RECTIFIER_REVERSE_RESISTANCE
     }
 
-    override fun offerPolar(remote: ElectricalObject<*>) =
-        when (cell.electricalMap.evaluateOrNull(cell, remote.cell)) {
+    override fun offerPort(neighbor: Locator) =
+        when (cell.electricalMap.evaluateOrNull(cell.locator, neighbor)) {
             Pole.Positive -> rectifier.negative
             Pole.Negative -> stackResistor.negative
             null -> null

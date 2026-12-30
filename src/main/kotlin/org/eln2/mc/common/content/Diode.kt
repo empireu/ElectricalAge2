@@ -43,7 +43,7 @@ class DiodeObject(cell: DiodeCell) : ElectricalObject<DiodeCell>(cell), Persiste
         circuit.add(diode)
     }
 
-    override fun offerPolar(remote: ElectricalObject<*>) = when(cell.electricalMap.evaluateOrNull(cell, remote.cell)) {
+    override fun offerPort(neighbor: Locator) = when(cell.electricalMap.evaluateOrNull(cell.locator, neighbor)) {
         Pole.Positive -> diode.positive
         Pole.Negative -> diode.negative
         null -> null

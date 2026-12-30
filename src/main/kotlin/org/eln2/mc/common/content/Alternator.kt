@@ -82,8 +82,8 @@ class AlternatorElectricalObject(cell: AlternatorCell) : ElectricalObject<Altern
             1.0
         }
 
-    override fun offerPolar(remote: ElectricalObject<*>) =
-        when (cell.electricalMap.evaluateOrNull(cell, remote.cell)) {
+    override fun offerPort(neighbor: Locator) =
+        when (cell.electricalMap.evaluateOrNull(cell.locator, neighbor)) {
             Pole.Positive -> rectifier.negative
             Pole.Negative -> armatureResistor.negative
             null -> signalResistor.positive
@@ -193,9 +193,9 @@ class AlternatorCell(
 
     override fun thermalObjectPredicate(remote: ThermalObject<*>) = false
 
-    override fun getElectricalSizeOnSide(side: Base6Direction3d, targetCell: Cell) = when {
-        signalMap.evaluates(this, targetCell) -> ElectricalSize.Signal
-        electricalMap.evaluateOrNull(this, targetCell) != null -> ElectricalSize.Standard
+    override fun getElectricalSizeOnSide(side: Base6Direction3d, neighbor: Locator) = when {
+        signalMap.evaluates(locator, neighbor) -> ElectricalSize.Signal
+        electricalMap.evaluateOrNull(locator, neighbor) != null -> ElectricalSize.Standard
         else -> null
     }
 

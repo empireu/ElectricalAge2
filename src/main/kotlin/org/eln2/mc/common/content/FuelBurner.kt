@@ -111,7 +111,7 @@ class FuelBurnerSignalObject(cell: FuelBurnerCell) : ElectricalObject<FuelBurner
             (signalResistor.potential / MAX_SIGNAL).coerceIn(0.0, 1.0)
         }
 
-    override fun offerPolar(remote: ElectricalObject<*>) = signalResistor.positive
+    override fun offerPort(neighbor: Locator) = signalResistor.positive
 
     override fun addComponents(circuit: ElectricalComponentSet) {
         circuit.add(signalResistor)
@@ -341,8 +341,8 @@ class FuelBurnerCell(
 
     override val statusTranslationKey get() = status.translationKey
 
-    override fun getElectricalSizeOnSide(side: Base6Direction3d, targetCell: Cell) =
-        if (signalMap.evaluates(this, targetCell)) {
+    override fun getElectricalSizeOnSide(side: Base6Direction3d, neighbor: Locator) =
+        if (signalMap.evaluates(locator, neighbor)) {
             ElectricalSize.Signal
         }
         else {

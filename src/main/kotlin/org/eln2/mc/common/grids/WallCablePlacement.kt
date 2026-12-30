@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.phys.BlockHitResult
 import org.ageseries.libage.mathematics.geometry.BoundingBox3d
 import org.ageseries.libage.mathematics.geometry.Vector3d
@@ -16,6 +17,7 @@ import org.eln2.mc.extensions.toBoxList
 import org.eln2.mc.extensions.toVector3d
 import org.eln2.mc.extensions.vector3d
 import org.eln2.mc.mathematics.floorBlockPos
+import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
@@ -23,16 +25,40 @@ import kotlin.math.roundToInt
 
 class WallCableEnd private constructor(
     val attachment: Vector3d,
-    val gameObject: Any?,
-    private val surface: WallPoint?
+    private val surface: WallPoint?,
+    private val handle: GridTerminalHandle?
 ) {
+    val gameObject = handle?.gameObject.let { (it as? BlockEntity)?.resolveRepresentative() ?: it }
+
+    val mustExit get() = handle?.isPort == true
+
     constructor(handle: GridTerminalHandle) : this(
         handle.terminal.gridEndpointInfo.attachment,
-        handle.gameObject,
-        handle.mountingSurface?.project(handle.terminal.gridEndpointInfo.attachment)
+        handle.mountingSurface?.project(handle.terminal.gridEndpointInfo.attachment),
+        handle
     )
 
-    constructor(point: WallPoint, radius: Double) : this(point.position + point.face.vector3d * radius, null, point)
+    constructor(point: WallPoint, radius: Double) : this(point.position + point.face.vector3d * radius, point, null)
+
+    fun findExit(surface: WallPoint, radius: Double): WallLeg? {
+        val terminal = handle?.terminal ?: return null
+        val device = handle.deviceBox
+        val side = if (handle.isPort) {
+            CablePort.findSide(terminal.gridEndpointInfo.locator, terminal.terminalID)
+                ?.takeIf { it.axis != surface.face.axis }
+        }
+        else {
+            findNearestSide(device.center, device.size, surface.face.axis, attachment)
+        }
+
+        if (side == null) {
+            return null
+        }
+
+        val distance = ((device.center - attachment) dot side.vector3d) + abs(device.size dot side.vector3d) / 2.0
+
+        return WallLeg(surface.face, side, surface.position, distance + radius + EXIT_CLEARANCE)
+    }
 
     fun findSurfaces(surfaces: WallSurfaces) = if (surface != null) {
         listOf(surface)
@@ -63,6 +89,7 @@ class WallCableEnd private constructor(
 
     companion object {
         private const val REACH = 2
+        private const val EXIT_CLEARANCE = 0.5 / 16.0
     }
 }
 
@@ -71,30 +98,68 @@ class WallCablePlacement(
     private val radius: Double,
     private val start: WallCableEnd,
     private val end: WallCableEnd
-) : WallSurfaces, WallObstacleSource {
+) : WallObstacleSource {
     private val ends = listOf(start, end)
 
     fun create(corners: List<WallPoint>): WallCable? {
-        val candidates = start.findSurfaces(this).flatMap { first ->
-            end.findSurfaces(this).mapNotNull { last ->
-                WallCable.create(this, this, listOf(first) + corners + last, radius, start.attachment, end.attachment)
-            }
+        val surfaces = Surfaces(ends)
+        val candidates = start.findSurfaces(surfaces).flatMap { first ->
+            end.findSurfaces(surfaces).mapNotNull { last -> create(first, corners, last) }
         }
 
         return candidates.minByOrNull { it.arcLength }
     }
 
-    override fun isSupport(position: BlockPos, face: Direction) = level.isLoaded(position) &&
-        MultipartBlockEntity.isValidPartSubstrateBlock(level, position) && findEnd(position) == null
+    private fun create(first: WallPoint, corners: List<WallPoint>, last: WallPoint): WallCable? {
+        val exit = start.findExit(first, radius)
+        val entry = end.findExit(last, radius)?.reversed()
 
-    override fun isOpen(position: BlockPos): Boolean {
-        if (!level.isLoaded(position)) {
-            return false
+        if (exit == null && start.mustExit || entry == null && end.mustExit) {
+            return null
         }
 
-        val state = level.getBlockState(position)
+        val points = listOf(first) + corners + last
 
-        return state.isAir || state.`is`(Blocks.WATER) || state.block is MultipartBlock || findEnd(position) != null
+        return create(points, exit, entry)
+            ?: create(points, exit.takeIf { start.mustExit }, entry.takeIf { end.mustExit })
+    }
+
+    private fun create(points: List<WallPoint>, exit: WallLeg?, entry: WallLeg?): WallCable? {
+        val surfaces = Surfaces(listOfNotNull(start.takeIf { exit == null }, end.takeIf { entry == null }))
+        val outside = listOfNotNull(
+            exit?.let { WallPoint(it.end, it.face) },
+            entry?.let { WallPoint(it.start, it.face) }
+        )
+
+        if (!outside.all { isReachable(surfaces, it) }) {
+            return null
+        }
+
+        val legs = WallCableRouter.route(surfaces, points, exit, entry) ?: return null
+
+        return WallCable.create(this, legs, radius, start.attachment, end.attachment)
+    }
+
+    private fun isReachable(surfaces: WallSurfaces, point: WallPoint): Boolean {
+        val block = (point.position + point.face.vector3d * TOLERANCE).floorBlockPos()
+
+        return surfaces.isOpen(block) && surfaces.isSupport(block.relative(point.face.opposite), point.face)
+    }
+
+    private inner class Surfaces(private val passable: List<WallCableEnd>) : WallSurfaces {
+        override fun isSupport(position: BlockPos, face: Direction) = level.isLoaded(position) &&
+            MultipartBlockEntity.isValidPartSubstrateBlock(level, position) && findEnd(position) == null
+
+        override fun isOpen(position: BlockPos): Boolean {
+            if (!level.isLoaded(position)) {
+                return false
+            }
+
+            val state = level.getBlockState(position)
+
+            return state.isAir || state.`is`(Blocks.WATER) || state.block is MultipartBlock ||
+                findEnd(position)?.let { it in passable } == true
+        }
     }
 
     private fun findEnd(position: BlockPos) = level.getBlockEntity(position)?.resolveRepresentative()?.let { device ->
@@ -160,7 +225,7 @@ class WallCablePlacement(
         return WallObstacle(remaining)
     }
 
-    private fun findHeight(end: WallCableEnd) = end.findSurfaces(this)
+    private fun findHeight(end: WallCableEnd) = end.findSurfaces(Surfaces(ends))
         .minOfOrNull { it.position distanceTo end.attachment } ?: 0.0
 
     private fun cutOff(box: BoundingBox3d, space: BoundingBox3d): BoundingBox3d? {

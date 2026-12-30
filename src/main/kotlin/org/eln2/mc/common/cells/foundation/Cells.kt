@@ -11,6 +11,7 @@ import net.minecraft.world.level.Level
 import net.minecraft.world.level.chunk.ChunkStatus
 import org.ageseries.libage.data.*
 import org.ageseries.libage.sim.ConnectionParameters
+import org.ageseries.libage.sim.STANDARD_TEMPERATURE
 import org.ageseries.libage.sim.Simulator
 import org.ageseries.libage.sim.ThermalMass
 import org.ageseries.libage.utils.*
@@ -19,6 +20,7 @@ import org.eln2.mc.common.cells.CellRegistry
 import org.eln2.mc.common.cells.foundation.CellLayer.*
 import org.eln2.mc.common.cells.foundation.SimulationObjectType.*
 import org.eln2.mc.common.grids.GridConnectionCell
+import org.eln2.mc.common.grids.GridNode
 import org.eln2.mc.common.parts.foundation.CellPartConnectionMode
 import org.eln2.mc.common.parts.foundation.getPartConnectionOrNull
 import org.eln2.mc.extensions.*
@@ -34,6 +36,8 @@ import kotlin.reflect.full.isSuperclassOf
  * */
 data class CellEnvironment(val ambientTemperature: Quantity<Temperature>) {
     companion object {
+        val STANDARD = CellEnvironment(STANDARD_TEMPERATURE)
+
         fun evaluate(level: Level, pos: Locator): CellEnvironment {
             val positions : Iterable<BlockPos> = if(pos.has(Locators.BLOCK)) {
                 listOf(pos.requireLocator(Locators.BLOCK))
@@ -142,6 +146,7 @@ abstract class Cell(val locator: Locator, val id: ResourceLocation, val environm
         private val BEHAVIOR_READERS_LAZY = ConcurrentHashMap<Class<*>, List<FieldInfo<Cell>>>()
         private val CELL_NODE_READERS = ConcurrentHashMap<Class<*>, List<FieldInfo<Cell>>>()
 
+        private const val CABLE_PORTS_NODE = "cablePorts"
         private const val CELL_DATA = "cellData"
         private const val OBJECT_DATA = "objectData"
         private const val NODE_DATA = "nodeData"
@@ -356,6 +361,10 @@ abstract class Cell(val locator: Locator, val id: ResourceLocation, val environm
                 }
             }
         }
+
+        if (hasCablePorts && getNode(GridNode::class.java) == null) {
+            uniqueContainer.addUnique(CABLE_PORTS_NODE, GridNode(this))
+        }
     }
 
     /**
@@ -411,7 +420,7 @@ abstract class Cell(val locator: Locator, val id: ResourceLocation, val environm
      * */
     protected open fun defaultElectricalConnectionPredicate(remote: Cell) : Boolean {
         return remote is GridConnectionCell || !connectionSizeRejection<SidedElectrical<*>, ElectricalSize>(this, remote, ElectricalSize.compatibility) {
-            int, dir, b -> int.getElectricalSizeOnSide(dir, b)
+            int, dir, b -> int.getElectricalSizeOnSide(dir, b.locator)
         }
     }
 
@@ -436,6 +445,12 @@ abstract class Cell(val locator: Locator, val id: ResourceLocation, val environm
      * P.S.
      * */
     open val isExclusivelyGridConnected get() = false
+
+    /**
+     * If true, the sides where wires connect get terminals for cables. Wires don't have them.
+     * */
+    open val hasCablePorts get() = this is SidedElectrical<*> && this !is SidedElectricalFLBR<*> &&
+        !isExclusivelyGridConnected
 
     /**
      * If true, the default connection predicate will, instead of allowing connection if a **thermal OR electrical OR kinetic connection** is possible, allow the cell connection only if **the default thermal predicate reports true**.

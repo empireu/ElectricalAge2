@@ -168,8 +168,8 @@ class ShaftBrakeCell(
         setChanged()
     }
 
-    override fun getElectricalSizeOnSide(side: Base6Direction3d, targetCell: Cell) =
-        if (signalMap.evaluates(this, targetCell)) {
+    override fun getElectricalSizeOnSide(side: Base6Direction3d, neighbor: Locator) =
+        if (signalMap.evaluates(locator, neighbor)) {
             ElectricalSize.Signal
         }
         else {

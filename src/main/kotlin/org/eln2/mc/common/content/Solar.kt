@@ -65,7 +65,7 @@ class PhotovoltaicGeneratorObject(cell: PhotovoltaicGeneratorCell) : ElectricalO
         circuit.add(powerSource, bypassDiode, seriesResistor)
     }
 
-    override fun offerPolar(remote: ElectricalObject<*>) = when(cell.electricalMap.evaluateOrNull(cell, remote.cell)) {
+    override fun offerPort(neighbor: Locator) = when(cell.electricalMap.evaluateOrNull(cell.locator, neighbor)) {
         Pole.Positive -> seriesResistor.positive
         Pole.Negative -> powerSource.negative
         null -> null

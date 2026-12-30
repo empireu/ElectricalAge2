@@ -56,7 +56,7 @@ object GridCablePreviewRenderer {
     private fun findPreview(
         level: ClientLevel, player: LocalPlayer, material: GridMaterial, laying: GridCableLaying
     ): Preview? {
-        val radius = material.wallRadius ?: return null
+        val radius = material.category.wallRadius ?: return null
         val end = findEnd(level, player, radius) ?: return null
         val target = Target(end.attachment, laying, level.gameTime / REFRESH_TICKS)
 

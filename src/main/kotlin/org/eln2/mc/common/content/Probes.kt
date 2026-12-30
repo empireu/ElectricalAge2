@@ -3,6 +3,7 @@ package org.eln2.mc.common.content
 import dev.engine_room.flywheel.lib.model.baked.PartialModel
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.server.level.ServerPlayer
+import org.ageseries.libage.data.Locator
 import org.ageseries.libage.data.classify
 import org.ageseries.libage.mathematics.geometry.Vector3d
 import org.ageseries.libage.mathematics.map
@@ -116,14 +117,14 @@ abstract class PassthroughElectricalProbeObject(
      * */
     val internalResistor = Resistor()
 
-    override fun offerPolar(remote: ElectricalObject<*>) : ElectricalPin? {
-        when(comparerMap.evaluateOrNull(cell, remote.cell)) {
+    override fun offerPort(neighbor: Locator) : ElectricalPin? {
+        when(comparerMap.evaluateOrNull(cell.locator, neighbor)) {
             Pole.Positive -> return internalResistor.positive
             Pole.Negative -> return internalResistor.negative
             else -> { /* ignored */ }
         }
 
-        if(outputMap.evaluates(cell, remote.cell)) {
+        if(outputMap.evaluates(cell.locator, neighbor)) {
             return signalSource.offerOutput()
         }
 
@@ -220,12 +221,12 @@ class ElectricalProbeCell(
         signalMap.loadFromTag(tag)
     }
 
-    override fun getElectricalSizeOnSide(side: Base6Direction3d, targetCell: Cell): ElectricalSize? {
-        if(probe.comparerMap.evaluateOrNull(this, targetCell) != null) {
+    override fun getElectricalSizeOnSide(side: Base6Direction3d, neighbor: Locator): ElectricalSize? {
+        if(probe.comparerMap.evaluateOrNull(locator, neighbor) != null) {
             return comparerWireSize
         }
 
-        if(probe.outputMap.evaluates(this, targetCell)) {
+        if(probe.outputMap.evaluates(locator, neighbor)) {
             return ElectricalSize.Signal
         }
 

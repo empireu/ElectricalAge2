@@ -164,7 +164,7 @@ class DcMotorElectricalObject(cell: DcMotorCell) : ElectricalObject<DcMotorCell>
     /**
      * Offers the positive terminal of the [voltageSource] to plus and the negative terminal of the [armatureResistor] to minus.
      * */
-    override fun offerPolar(remote: ElectricalObject<*>) = when(cell.electricalMap.evaluate(this.cell, remote.cell)) {
+    override fun offerPort(neighbor: Locator) = when(cell.electricalMap.evaluate(cell.locator, neighbor)) {
         Pole.Positive -> voltageSource.positive
         Pole.Negative -> armatureResistor.negative
     }

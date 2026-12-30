@@ -244,9 +244,9 @@ class BatteryControllerObject(cell: BatteryControllerCell) :
             1.0
         }
 
-    override fun offerPolar(remote: ElectricalObject<*>): ElectricalPin? = when {
-        cell.signalInputMap.evaluates(cell, remote.cell) -> signalInput.positive
-        cell.signalOutputMap.evaluates(cell, remote.cell) -> signalOutput.offerOutput()
+    override fun offerPort(neighbor: Locator): ElectricalPin? = when {
+        cell.signalInputMap.evaluates(cell.locator, neighbor) -> signalInput.positive
+        cell.signalOutputMap.evaluates(cell.locator, neighbor) -> signalOutput.offerOutput()
         else -> null
     }
 
@@ -353,8 +353,8 @@ class BatteryControllerCell(
     @OnServerThread
     val history = BatteryHistory()
 
-    override fun getElectricalSizeOnSide(side: Base6Direction3d, targetCell: Cell) =
-        if (signalInputMap.evaluates(this, targetCell) || signalOutputMap.evaluates(this, targetCell)) {
+    override fun getElectricalSizeOnSide(side: Base6Direction3d, neighbor: Locator) =
+        if (signalInputMap.evaluates(locator, neighbor) || signalOutputMap.evaluates(locator, neighbor)) {
             ElectricalSize.Signal
         }
         else {

@@ -87,6 +87,7 @@ import org.eln2.mc.common.fluids.foundation.FluidTransformationManager
 import org.eln2.mc.common.fluids.ForgeFluidRegistry
 import org.eln2.mc.common.fluids.foundation.PhysicalFluidManager
 import org.eln2.mc.common.fluids.foundation.appendThermalFluidTooltip
+import org.eln2.mc.common.grids.GridCableItem
 import org.eln2.mc.common.grids.GridCollisions
 import org.eln2.mc.common.grids.GridConnectionManagerClient
 import org.eln2.mc.common.grids.GridConnectionManagerServer
@@ -401,6 +402,11 @@ object ForgeEvents {
         if (item == Items.BUCKET || item == Items.GLASS_BOTTLE) {
             event.toolTip.add(Component.translatable("tooltip.eln2.fluid_container.load").withStyle(ChatFormatting.GRAY))
         }
+    }
+
+    @SubscribeEvent @JvmStatic
+    fun onCableRightClickBlock(event: PlayerInteractEvent.RightClickBlock) {
+        (event.itemStack.item as? GridCableItem)?.onRightClickBlock(event)
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

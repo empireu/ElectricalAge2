@@ -7,6 +7,7 @@ import dev.engine_room.flywheel.lib.model.Models
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.item.context.UseOnContext
+import org.ageseries.libage.data.Locator
 import org.ageseries.libage.data.OptionalDouble
 import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.data.VOLT
@@ -53,20 +54,20 @@ class SignalRelayElectricalObject(
 
     private var switchCooldown = 0
 
-    override fun offerPolar(remote: ElectricalObject<*>): ElectricalPin? {
-        if(maps.restInput.evaluates(cell, remote.cell)) {
+    override fun offerPort(neighbor: Locator): ElectricalPin? {
+        if(maps.restInput.evaluates(cell.locator, neighbor)) {
             return restResistor.positive
         }
 
-        if(maps.activeInput.evaluates(cell, remote.cell)) {
+        if(maps.activeInput.evaluates(cell.locator, neighbor)) {
             return activeResistor.positive
         }
 
-        if(maps.control.evaluates(cell, remote.cell)) {
+        if(maps.control.evaluates(cell.locator, neighbor)) {
             return controlResistor.positive
         }
 
-        if(maps.output.evaluates(cell, remote.cell)) {
+        if(maps.output.evaluates(cell.locator, neighbor)) {
             return signalSource.offerOutput()
         }
 
@@ -166,10 +167,10 @@ class SignalRelayCell(ci: CellCreateInfo, maps: SignalRelayMaps) : Cell(ci), Sid
         onSwitched?.invoke()
     }
 
-    override fun getElectricalSizeOnSide(side: Base6Direction3d, targetCell: Cell): ElectricalSize? {
+    override fun getElectricalSizeOnSide(side: Base6Direction3d, neighbor: Locator): ElectricalSize? {
         val maps = electrical.maps
         val isPort = listOf(maps.restInput, maps.activeInput, maps.control, maps.output).any {
-            it.evaluates(this, targetCell)
+            it.evaluates(locator, neighbor)
         }
 
         return if(isPort) {

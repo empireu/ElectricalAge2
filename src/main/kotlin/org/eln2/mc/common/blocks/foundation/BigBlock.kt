@@ -203,6 +203,10 @@ interface BigBlockRepresentativeBlockEntity<Self> : MultiblockRepresentative whe
     val representativeLevel: Level?
         get() = self.level
 
+    fun occupies(position: BlockPos) = delegateMap.delegates.keys.any {
+        MultiblockTransformations.transformMultiblockWorld(representativeFacing, representativePos, it) == position
+    }
+
     // Destroys on server only but allowed to call from client
     fun destroyDelegates() {
         val level = self.level

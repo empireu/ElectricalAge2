@@ -41,22 +41,23 @@ import kotlin.math.sqrt
 
 /**
  * Category of the grid connection material - used to filter which terminals accept which materials.
+ * @param wallRadius Half of the width of the cable on a wall. If null, the cable can only hang.
  * */
-enum class GridMaterialCategory {
+enum class GridMaterialCategory(val wallRadius: Double?) {
     /**
      * Micro grids - used by standard size specs.
      * */
-    MicroGrid,
+    MicroGrid(1.0 / 16.0),
 
     /**
      * Power grids - used by poles.
      * */
-    PowerGrid,
+    PowerGrid(null),
 
     /**
      * Signals only - doesn't allow connections to any other type.
      * */
-    SignalGrid
+    SignalGrid(0.5 / 16.0)
 }
 
 /**
@@ -68,7 +69,6 @@ enum class GridMaterialCategory {
  * @param conductorArea The cross section of the metal in the cable. It is smaller than the cross section of the [shape], which is only drawn.
  * @param cooling The heat that every meter of the cable gives to the air, per kelvin.
  * @param breakdownPotential The cable breaks above this potential to ground. If null, the cable holds any potential.
- * @param wallRadius Half of the width of the cable on a wall. If null, the cable can only hang.
  * */
 class GridMaterial(
     private val spriteSupplier: Supplier<TextureAtlasSprite>,
@@ -80,7 +80,6 @@ class GridMaterial(
     val breakdownPotential: Quantity<Potential>?,
     val meltingTemperature: Quantity<Temperature>,
     val explosionParticlesPerMeter: Int,
-    val wallRadius: Double? = null,
     val vertexColor: MyColor = MyColor.WHITE,
     val thermalColor: ThermalTint = ThermalTint.DEFAULT
 ) {

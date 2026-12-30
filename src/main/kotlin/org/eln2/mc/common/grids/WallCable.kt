@@ -207,14 +207,12 @@ class WallCable(
         private const val SUPPORT_BLOCKS = "supportBlocks"
 
         fun create(
-            surfaces: WallSurfaces,
             obstacles: WallObstacleSource,
-            corners: List<WallPoint>,
+            legs: List<WallLeg>,
             radius: Double,
             start: Vector3d,
             end: Vector3d
         ): WallCable? {
-            val legs = WallCableRouter.route(surfaces, corners) ?: return null
             val vertices = WallCableShaper(legs, radius, obstacles, start, end).shape() ?: return null
 
             return WallCable(vertices, legs.flatMapTo(HashSet()) { it.findSupportBlocks() }, radius)

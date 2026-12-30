@@ -4,6 +4,7 @@ import net.minecraft.nbt.CompoundTag
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.context.UseOnContext
+import org.ageseries.libage.data.Locator
 import org.ageseries.libage.data.Capacitance
 import org.ageseries.libage.data.FARAD
 import org.ageseries.libage.data.OptionalDouble
@@ -66,7 +67,7 @@ class SignalCapacitorElectricalObject(
 ) : ElectricalObject<SignalCapacitorCell>(cell) {
     val capacitor = Capacitor().also { it.capacitance = !cell.capacitance }
 
-    override fun offerPolar(remote: ElectricalObject<*>) = if(signalMap.evaluates(cell, remote.cell)) {
+    override fun offerPort(neighbor: Locator) = if(signalMap.evaluates(cell.locator, neighbor)) {
         capacitor.positive
     }
     else {
@@ -125,8 +126,8 @@ class SignalCapacitorCell(ci: CellCreateInfo, signalMap: MonopoleMap) : Cell(ci)
         setChanged()
     }
 
-    override fun getElectricalSizeOnSide(side: Base6Direction3d, targetCell: Cell): ElectricalSize? {
-        if(electrical.signalMap.evaluates(this, targetCell)) {
+    override fun getElectricalSizeOnSide(side: Base6Direction3d, neighbor: Locator): ElectricalSize? {
+        if(electrical.signalMap.evaluates(locator, neighbor)) {
             return ElectricalSize.Signal
         }
 

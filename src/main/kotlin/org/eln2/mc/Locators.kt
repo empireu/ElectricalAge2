@@ -194,16 +194,20 @@ fun Locator.findDirActualPart(other: Locator): Base6Direction3d {
 }
 
 fun interface PoleMap {
-    fun evaluateOrNull(sourceCell: Cell, targetCell: Cell): Pole?
+    fun evaluateOrNull(source: Locator, target: Locator): Pole?
+
+    fun evaluateOrNull(sourceCell: Cell, targetCell: Cell) = evaluateOrNull(sourceCell.locator, targetCell.locator)
 }
 
 fun interface MonopoleMap {
-    fun evaluates(sourceCell: Cell, targetCell: Cell): Boolean
+    fun evaluates(source: Locator, target: Locator): Boolean
+
+    fun evaluates(sourceCell: Cell, targetCell: Cell) = evaluates(sourceCell.locator, targetCell.locator)
 }
 
 // Inlined:
 
-fun anyEvaluates(source: Cell, target: Cell, a: MonopoleMap, b: MonopoleMap, c: MonopoleMap) =
+fun anyEvaluates(source: Locator, target: Locator, a: MonopoleMap, b: MonopoleMap, c: MonopoleMap) =
     if(ELN2_DEBUG) {
         val rA = a.evaluates(source, target)
         val rB = b.evaluates(source, target)
@@ -226,9 +230,9 @@ fun anyEvaluates(source: Cell, target: Cell, a: MonopoleMap, b: MonopoleMap, c: 
         c.evaluates(source, target)
     }
 
-fun PoleMap.evaluate(sourceCell: Cell, targetCell: Cell): Pole =
-    checkNotNull(evaluateOrNull(sourceCell, targetCell)) {
-        "Unhandled pole map direction $sourceCell $targetCell $this"
+fun PoleMap.evaluate(source: Locator, target: Locator): Pole =
+    checkNotNull(evaluateOrNull(source, target)) {
+        "Unhandled pole map direction $source $target $this"
     }
 
 /**
@@ -238,7 +242,7 @@ fun PoleMap.evaluate(sourceCell: Cell, targetCell: Cell): Pole =
  * */
 fun directionPoleMapPlanar(plusDir: Base6Direction3d = Base6Direction3d.Front, minusDir: Base6Direction3d = Base6Direction3d.Back) =
     PoleMap { c1, c2 ->
-        when (c1.locator.findDirActualPlanarOrNull(c2.locator)) {
+        when (c1.findDirActualPlanarOrNull(c2)) {
             plusDir -> Pole.Positive
             minusDir -> Pole.Negative
             else -> null
@@ -249,21 +253,21 @@ fun directionPoleMapPlanar(plusDir: Base6Direction3d = Base6Direction3d.Front, m
  * Creates a [PoleMap] that maps [dir] to [pole]. Used for devices that have only one port (e.g. [pole] is the input for a radiator).
  * */
 fun directionMonopolarMapPlanar(dir: Base6Direction3d, pole: Pole) = PoleMap { c1, c2 ->
-    when (c1.locator.findDirActualPlanarOrNull(c2.locator)) {
+    when (c1.findDirActualPlanarOrNull(c2)) {
         dir -> pole
         else -> null
     }
 }
 
 fun monopolarMapPlanar(dir: Base6Direction3d) = MonopoleMap { c1, c2 ->
-    when(c1.locator.findDirActualPlanarOrNull(c2.locator)) {
+    when(c1.findDirActualPlanarOrNull(c2)) {
         dir -> true
         else -> false
     }
 }
 
 fun monopolarMapPlanar(dirs: Base6Direction3dMask) = MonopoleMap { c1, c2 ->
-    val dir = c1.locator.findDirActualPlanarOrNull(c2.locator)
+    val dir = c1.findDirActualPlanarOrNull(c2)
         ?: return@MonopoleMap false
 
     return@MonopoleMap dirs.has(dir)
@@ -280,7 +284,7 @@ fun nullMonopoleMap() = MonopoleMap { a, b -> false }
  * */
 fun directionPoleMapPart(plusDir: Base6Direction3d = Base6Direction3d.Front, minusDir: Base6Direction3d = Base6Direction3d.Back) =
     PoleMap { c1, c2 ->
-        when (c1.locator.findDirActualSpecificFrameOrNull(c2.locator)) {
+        when (c1.findDirActualSpecificFrameOrNull(c2)) {
             plusDir -> Pole.Positive
             minusDir -> Pole.Negative
             else -> null

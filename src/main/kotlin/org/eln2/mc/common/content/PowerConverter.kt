@@ -156,8 +156,8 @@ abstract class DcToDcConverterObject<C : Cell>(
         signalConnected = false
     }
 
-    override fun offerPolar(remote: ElectricalObject<*>): ElectricalPin? {
-        if(signalMap != null && signalMap.evaluates(cell, remote.cell)) {
+    override fun offerPort(neighbor: Locator): ElectricalPin? {
+        if(signalMap != null && signalMap.evaluates(cell.locator, neighbor)) {
             signalConnected = true
             return signalResistor!!.positive
         }
@@ -404,8 +404,8 @@ class TerminalDcToDcConverterCell(
     @Node
     val grid = GridNode(this)
 
-    override fun getElectricalSizeOnSide(side: Base6Direction3d, targetCell: Cell): ElectricalSize? {
-        if(signalMap != null && signalMap.evaluates(this, targetCell)) {
+    override fun getElectricalSizeOnSide(side: Base6Direction3d, neighbor: Locator): ElectricalSize? {
+        if(signalMap != null && signalMap.evaluates(locator, neighbor)) {
             return ElectricalSize.Signal
         }
 

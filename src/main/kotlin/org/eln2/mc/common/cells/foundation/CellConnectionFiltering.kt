@@ -1,5 +1,6 @@
 package org.eln2.mc.common.cells.foundation
 
+import org.ageseries.libage.data.Locator
 import org.eln2.mc.MonopoleMap
 import org.eln2.mc.PoleMap
 import org.eln2.mc.findDirActualSpecificFrameOrNull
@@ -133,9 +134,9 @@ interface SidedElectrical<C> where C : Cell, C : SidedElectrical<C> {
     /**
      * Gets the size of the electrical wire on that side.
      * @param side The side, pre-calculated, in the cell's local frame.
-     * @param targetCell The remote cell, useful if a locator map is used instead of raw directions in the connection code.
+     * @param neighbor The locator of the remote cell, useful if a locator map is used instead of raw directions in the connection code.
      * */
-    fun getElectricalSizeOnSide(side: Base6Direction3d, targetCell: Cell) : ElectricalSize?
+    fun getElectricalSizeOnSide(side: Base6Direction3d, neighbor: Locator) : ElectricalSize?
 }
 
 /**
@@ -148,7 +149,7 @@ interface SidedElectricalFLBR<C> : SidedElectrical<C> where C : Cell, C : SidedE
      * */
     val electricalSize: ElectricalSize?
 
-    override fun getElectricalSizeOnSide(side: Base6Direction3d, targetCell: Cell) = when(side) {
+    override fun getElectricalSizeOnSide(side: Base6Direction3d, neighbor: Locator) = when(side) {
         Base6Direction3d.Front -> electricalSize
         Base6Direction3d.Back -> electricalSize
         Base6Direction3d.Left -> electricalSize
@@ -166,7 +167,7 @@ interface SidedElectricalBipole<C> : SidedElectrical<C> where C : Cell, C : Side
     val side2: Base6Direction3d
     val electricalSize: ElectricalSize
 
-    override fun getElectricalSizeOnSide(side: Base6Direction3d, targetCell: Cell) = when(side) {
+    override fun getElectricalSizeOnSide(side: Base6Direction3d, neighbor: Locator) = when(side) {
         side1 -> electricalSize
         side2 -> electricalSize
         else -> null
@@ -187,8 +188,8 @@ interface SidedElectricalMapped<C> : SidedElectrical<C> where C : Cell, C : Side
     /**
      * Returns the [electricalSize] if the [electricalMap] covers this connection.
      * */
-    override fun getElectricalSizeOnSide(side: Base6Direction3d, targetCell: Cell): ElectricalSize? {
-        return if(electricalMap.evaluateOrNull(this as Cell, targetCell) != null) electricalSize else null
+    override fun getElectricalSizeOnSide(side: Base6Direction3d, neighbor: Locator): ElectricalSize? {
+        return if(electricalMap.evaluateOrNull((this as Cell).locator, neighbor) != null) electricalSize else null
     }
 }
 
@@ -203,8 +204,8 @@ interface SidedElectricalMonoMapped<C> : SidedElectrical<C> where C : Cell, C : 
      * */
     val electricalSize: ElectricalSize?
 
-    override fun getElectricalSizeOnSide(side: Base6Direction3d, targetCell: Cell): ElectricalSize? {
-        if(electricalMap.evaluates(this as Cell, targetCell)) {
+    override fun getElectricalSizeOnSide(side: Base6Direction3d, neighbor: Locator): ElectricalSize? {
+        if(electricalMap.evaluates((this as Cell).locator, neighbor)) {
             return electricalSize
         }
 

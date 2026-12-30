@@ -7,6 +7,7 @@ import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.level.block.RenderShape
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraftforge.registries.RegistryObject
+import org.ageseries.libage.data.Locator
 import org.ageseries.libage.data.AMPERE
 import org.ageseries.libage.data.Current
 import org.ageseries.libage.data.Quantity
@@ -236,7 +237,7 @@ class GridInterfaceObject(cell: GridInterfaceCell, val tapResistance: Double, va
     val totalCurrent get() = anchorResistors.values.sumOf { abs(it.current) } + if(tapResistor.isInitialized()) abs(!tapResistor.value.readouts.current) else 0.0
     val totalPower get() = anchorResistors.values.sumOf { abs(it.power) } + if(tapResistor.isInitialized()) abs(!tapResistor.value.readouts.power) else 0.0
 
-    override fun offerPolar(remote: ElectricalObject<*>) = tapResistor.value.offerExternal()
+    override fun offerPort(neighbor: Locator) = tapResistor.value.offerExternal()
 
     override fun offerTerminal(gc: GridConnectionCell, m0: GridConnectionCell.NodeInfo) =
         anchorResistors.computeIfAbsent(gc) {

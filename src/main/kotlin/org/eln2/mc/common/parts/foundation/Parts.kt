@@ -32,6 +32,7 @@ import net.minecraft.world.phys.Vec3
 import net.minecraft.world.phys.shapes.Shapes
 import net.minecraft.world.phys.shapes.VoxelShape
 import org.ageseries.libage.data.Locator
+import org.ageseries.libage.data.MutableSetMapMultiMap
 import org.ageseries.libage.data.put
 import org.ageseries.libage.data.requireLocator
 import org.ageseries.libage.mathematics.geometry.BoundingBox3d
@@ -53,6 +54,8 @@ import org.eln2.mc.common.cells.foundation.CellEnvironment
 import org.eln2.mc.common.cells.foundation.CellGraphManager
 import org.eln2.mc.common.cells.foundation.CellProvider
 import org.eln2.mc.common.cells.foundation.ifNode
+import org.eln2.mc.common.grids.CablePort
+import org.eln2.mc.common.grids.CablePortTerminals
 import org.eln2.mc.common.grids.CellTerminal
 import org.eln2.mc.common.grids.GridMaterialCategory
 import org.eln2.mc.common.grids.GridNode
@@ -61,6 +64,7 @@ import org.eln2.mc.common.grids.GridTerminalClient
 import org.eln2.mc.common.grids.GridTerminalContainer
 import org.eln2.mc.common.grids.GridTerminalSystem
 import org.eln2.mc.common.grids.TerminalFactories
+import org.eln2.mc.common.grids.findNearestSide
 import org.eln2.mc.common.network.serverToClient.BulkMessages
 import org.eln2.mc.common.network.serverToClient.ClientSidePacketHandler
 import org.eln2.mc.common.network.serverToClient.ClientSidePacketHandlerBuilder
@@ -786,7 +790,7 @@ abstract class CellPart<C: Cell>(
     ci: PartCreateInfo,
     final override val provider: CellProvider<C>,
     val pipelikeMaskPart: Base6Direction3dMask = Base6Direction3dMask.EMPTY
-) : Part(ci), PartWithCell<C> {
+) : Part(ci), PartWithCell<C>, GridTerminalContainer {
     companion object {
         private const val GRAPH_ID = "GraphID"
         private const val CUSTOM_SIMULATION_DATA = "SimulationData"
@@ -813,6 +817,35 @@ abstract class CellPart<C: Cell>(
 
     val locator = placement.createLocator(pipelikeMaskPart)
 
+    val cablePorts by lazy {
+        CablePortTerminals(
+            placement.level,
+            locator,
+            placement.mountingPointWorld,
+            placement.provider.placementCollisionSize,
+            CablePort.findAll(provider).filter(::hasCablePort)
+        ) { this.cell }
+    }
+
+    /**
+     * Checks if the [port] needs a terminal.
+     * */
+    protected open fun hasCablePort(port: CablePort) = true
+
+    open val containerID: UUID get() = cablePorts.containerID
+
+    override fun pickTerminal(player: LivingEntity) = cablePorts.pick(player)
+
+    override fun getTerminalByEndpointID(endpointID: UUID) = cablePorts.findByEndpointID(endpointID)
+
+    override fun addExtraConnections(results: MutableSet<CellAndContainerHandle>) {
+        cablePorts.collectStagingCells(results)
+
+        if (hasCell) {
+            cell.ifNode<GridNode> { it.collectConnectionCells(results) }
+        }
+    }
+
     /**
      * Used by the loading procedures.
      * */
@@ -828,6 +861,7 @@ abstract class CellPart<C: Cell>(
     override fun onPlaced() {
         cellField = provider.create(locator, CellEnvironment.evaluate(placement.level, locator))
         cell.container = placement.multipart
+        cablePorts.mapTo(cell)
         onCellAcquired()
     }
 
@@ -918,6 +952,7 @@ abstract class CellPart<C: Cell>(
         cellField = graphManager.getGraph(graphId).getCellByLocator(locator) as C
 
         cell.container = placement.multipart
+        cablePorts.mapTo(cell)
         cell.onContainerLoaded()
 
         if (this.customSimulationData != null) {
@@ -1254,9 +1289,17 @@ abstract class GridCellPart<C : Cell>(
     ci: PartCreateInfo,
     provider: CellProvider<C>,
     pipelikeMaskPart: Base6Direction3dMask = Base6Direction3dMask.EMPTY
-) : CellPart<C>(ci, provider, pipelikeMaskPart), GridTerminalContainer {
-    var containerID: UUID = UUID.randomUUID()
+) : CellPart<C>(ci, provider, pipelikeMaskPart) {
+    final override var containerID: UUID = UUID.randomUUID()
         private set
+
+    private val terminalBoxes = MutableSetMapMultiMap<GridMaterialCategory, OrientedBoundingBox3d>()
+
+    override fun hasCablePort(port: CablePort) = terminalBoxes[port.category].none {
+        val box = worldBoundingBox.cast()
+
+        findNearestSide(box.center, box.size, placement.face.axis, it.center) == locator.transformPartWorld(port.side)
+    }
 
     val gridTerminalSystem = GridTerminalSystem(placement.level)
 
@@ -1341,16 +1384,15 @@ abstract class GridCellPart<C : Cell>(
         1f,
         0.58f,
         0.44f
-    ), categories: List<GridMaterialCategory>) = gridTerminalSystem.defineTerminal<GridTerminal>(
-        TerminalFactories(
-            { ci ->
-                CellTerminal(ci, locator, attachment ?: box3d.center, box3d) { this.cell }.also {
-                    it.categories.addAll(categories)
-                }
-            },
-            { GridTerminalClient(it, locator, attachment ?: box3d.center, box3d, highlightColor) }
+    ), categories: List<GridMaterialCategory>): Supplier<GridTerminal> {
+        categories.forEach { terminalBoxes[it].add(box3d) }
+
+        return gridTerminalSystem.defineTerminal(
+            TerminalFactories.createForCell(
+                locator, attachment ?: box3d.center, box3d, highlightColor, categories
+            ) { this.cell }
         )
-    )
+    }
 
     protected fun defineCellBoxTerminal(
         x: Double, y: Double, z: Double,
@@ -1376,24 +1418,14 @@ abstract class GridCellPart<C : Cell>(
         return defineCellBoxTerminal(boundingBox(box, orientation), attachment, highlightColor, categories)
     }
 
-    override fun pickTerminal(player: LivingEntity) = gridTerminalSystem.pick(player)
+    override fun pickTerminal(player: LivingEntity) = gridTerminalSystem.pick(player) ?: super.pickTerminal(player)
 
-    override fun getTerminalByEndpointID(endpointID: UUID) = gridTerminalSystem.getByEndpointID(endpointID)
+    override fun getTerminalByEndpointID(endpointID: UUID) =
+        gridTerminalSystem.getByEndpointID(endpointID) ?: super.getTerminalByEndpointID(endpointID)
 
     override fun addExtraConnections(results: MutableSet<CellAndContainerHandle>) {
-        gridTerminalSystem.forEachTerminalOfType<CellTerminal> {
-            if(it.stagingCell != null) {
-                results.add(CellAndContainerHandle.captureInScope(it.stagingCell!!))
-            }
-        }
-
-        if(hasCell) {
-            cell.ifNode<GridNode> { node ->
-                node.forEachConnectionCell {
-                    results.add(CellAndContainerHandle.captureInScope(it))
-                }
-            }
-        }
+        super.addExtraConnections(results)
+        gridTerminalSystem.collectStagingCells(results)
     }
 
     override fun onBroken() {

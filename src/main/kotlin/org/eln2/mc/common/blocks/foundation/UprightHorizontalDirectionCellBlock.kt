@@ -22,7 +22,9 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams
 import net.minecraftforge.client.extensions.common.IClientBlockExtensions
 import net.minecraftforge.items.IItemHandler
 import org.ageseries.libage.data.LocatorBuilder
+import org.ageseries.libage.data.MutableSetMapMultiMap
 import org.ageseries.libage.data.put
+import net.minecraft.world.phys.Vec3
 import org.ageseries.libage.mathematics.geometry.BoundingBox3d
 import org.ageseries.libage.mathematics.geometry.OrientedBoundingBox3d
 import org.ageseries.libage.mathematics.geometry.Rotation2d
@@ -38,9 +40,12 @@ import org.eln2.mc.common.cells.foundation.*
 import org.eln2.mc.common.containers.dropContents
 import org.eln2.mc.common.grids.*
 import org.eln2.mc.common.parts.foundation.incrementFromForwardUp
+import org.eln2.mc.common.parts.foundation.transformPartWorld
 import org.eln2.mc.common.specs.foundation.SpecGeometry
 import org.eln2.mc.Locators
+import org.eln2.mc.extensions.cast
 import org.eln2.mc.extensions.eln2StandardBlockProperties
+import org.eln2.mc.extensions.plus
 import org.eln2.mc.extensions.toVector3d
 import org.eln2.mc.mathematics.Base6Direction3dMask
 import org.eln2.mc.mathematics.maskXY
@@ -226,7 +231,7 @@ abstract class UprightHorizontalDirectionCellBlock<C : Cell>(p : Properties? = n
  * It can be owned by various implementations of the [CellBlock]. The connection logic needs to take that into account ([spatialNeighborScan]).
  * The default implementation is the simple case for [UprightHorizontalDirectionCellBlock].
  * */
-open class CellBlockEntity<C : Cell>(pos: BlockPos, state: BlockState, targetType: BlockEntityType<*>) : BlockEntity(targetType, pos, state), CellContainer {
+open class CellBlockEntity<C : Cell>(pos: BlockPos, state: BlockState, targetType: BlockEntityType<*>) : BlockEntity(targetType, pos, state), CellContainer, GridTerminalContainer {
     /**
      * Builds the locator, by appending known information (the [CellLayer.Block] and the [blockPos]), and then appending custom data via [CellBlock.appendLocatorData]).
      * */
@@ -237,6 +242,30 @@ open class CellBlockEntity<C : Cell>(pos: BlockPos, state: BlockState, targetTyp
         val block = state.block as CellBlock<*>
         block.appendLocatorData(blockState, it)
     }
+
+    val cablePorts by lazy {
+        val ports = CablePort.findAll((state.block as CellBlock<*>).getCellProvider())
+
+        CablePortTerminals(
+            level!!,
+            locator,
+            Vec3.atBottomCenterOf(pos).cast(),
+            Vector3d.one,
+            ports.filter(::hasCablePort)
+        ) { this.cell }
+    }
+
+    /**
+     * Checks if the [port] needs a terminal and if it can be reached.
+     * */
+    protected open fun hasCablePort(port: CablePort) =
+        this !is BigBlockRepresentativeBlockEntity<*> || !occupies(blockPos + locator.transformPartWorld(port.side))
+
+    open val containerID: UUID get() = cablePorts.containerID
+
+    override fun pickTerminal(player: LivingEntity) = cablePorts.pick(player)
+
+    override fun getTerminalByEndpointID(endpointID: UUID) = cablePorts.findByEndpointID(endpointID)
 
     private lateinit var graphManager: CellGraphManager
     private lateinit var cellProvider: CellProvider<C>
@@ -280,6 +309,7 @@ open class CellBlockEntity<C : Cell>(pos: BlockPos, state: BlockState, targetTyp
         cellField = cellProvider.create(locator, CellEnvironment.evaluate(level, locator))
 
         cell.container = this
+        cablePorts.mapTo(cell)
 
         CellConnections.insertFresh(this, cell)
         setChanged()
@@ -375,6 +405,7 @@ open class CellBlockEntity<C : Cell>(pos: BlockPos, state: BlockState, targetTyp
 
                 cellProvider = CellRegistry.getCellProvider(cell.id) as CellProvider<C>
                 cell.container = this
+                cablePorts.mapTo(cell)
                 cell.onContainerLoaded()
                 cell.bindGameObjects(createObjectList())
 
@@ -448,7 +479,13 @@ open class CellBlockEntity<C : Cell>(pos: BlockPos, state: BlockState, targetTyp
     /**
      * Adds special simulation neighbors (e.g. grid-connected neighbors).
      * */
-    protected open fun addExtraConnections(results: MutableSet<CellAndContainerHandle>) { }
+    protected open fun addExtraConnections(results: MutableSet<CellAndContainerHandle>) {
+        cablePorts.collectStagingCells(results)
+
+        if (hasCell) {
+            cell.ifNode<GridNode> { it.collectConnectionCells(results) }
+        }
+    }
 
     override fun onCellConnected(actualCell: Cell, remoteCell: Cell) {
         LOG.debug("Cell Block recorded connection from {} to {}", actualCell, remoteCell)
@@ -466,9 +503,16 @@ open class CellBlockEntity<C : Cell>(pos: BlockPos, state: BlockState, targetTyp
         get() = CellGraphManager.getFor(level as ServerLevel)
 }
 
-abstract class GridCellBlockEntity<C : Cell>(pos: BlockPos, state: BlockState, targetType: BlockEntityType<*>) : CellBlockEntity<C>(pos, state, targetType), GridTerminalContainer {
-    var containerID: UUID = UUID.randomUUID()
+abstract class GridCellBlockEntity<C : Cell>(pos: BlockPos, state: BlockState, targetType: BlockEntityType<*>) : CellBlockEntity<C>(pos, state, targetType) {
+    final override var containerID: UUID = UUID.randomUUID()
         private set
+
+    private val terminalBoxes = MutableSetMapMultiMap<GridMaterialCategory, OrientedBoundingBox3d>()
+
+    override fun hasCablePort(port: CablePort) = super.hasCablePort(port) && terminalBoxes[port.category].none {
+        findNearestSide(Vec3.atCenterOf(blockPos).cast(), Vector3d.one, Direction.Axis.Y, it.center) ==
+            locator.transformPartWorld(port.side)
+    }
 
     private var gridTerminalSystemField: GridTerminalSystem? = null
     // FRAK YOU!
@@ -517,16 +561,15 @@ abstract class GridCellBlockEntity<C : Cell>(pos: BlockPos, state: BlockState, t
             0.44f
         ),
         categories: List<GridMaterialCategory>,
-    ) = gridTerminalSystem.defineTerminal<GridTerminal>(
-        TerminalFactories(
-            { ci ->
-                CellTerminal(ci, locator, attachment ?: box3d.center, box3d) { this.cell }.also {
-                    it.categories.addAll(categories)
-                }
-            },
-            { GridTerminalClient(it, locator, attachment ?: box3d.center, box3d, highlightColor) }
+    ): Supplier<GridTerminal> {
+        categories.forEach { terminalBoxes[it].add(box3d) }
+
+        return gridTerminalSystem.defineTerminal(
+            TerminalFactories.createForCell(
+                locator, attachment ?: box3d.center, box3d, highlightColor, categories
+            ) { this.cell }
         )
-    )
+    }
 
     protected fun defineCellBoxTerminal(
         x: Double, y: Double, z: Double,
@@ -639,9 +682,10 @@ abstract class GridCellBlockEntity<C : Cell>(pos: BlockPos, state: BlockState, t
 
     protected abstract fun createTerminals()
 
-    override fun pickTerminal(player: LivingEntity) = gridTerminalSystem.pick(player)
+    override fun pickTerminal(player: LivingEntity) = gridTerminalSystem.pick(player) ?: super.pickTerminal(player)
 
-    override fun getTerminalByEndpointID(endpointID: UUID) = gridTerminalSystem.getByEndpointID(endpointID)
+    override fun getTerminalByEndpointID(endpointID: UUID) =
+        gridTerminalSystem.getByEndpointID(endpointID) ?: super.getTerminalByEndpointID(endpointID)
 
     override fun setDestroyed() {
         super.setDestroyed()
@@ -649,19 +693,8 @@ abstract class GridCellBlockEntity<C : Cell>(pos: BlockPos, state: BlockState, t
     }
 
     override fun addExtraConnections(results: MutableSet<CellAndContainerHandle>) {
-        gridTerminalSystem.forEachTerminalOfType<CellTerminal> {
-            if(it.stagingCell != null) {
-                results.add(CellAndContainerHandle.captureInScope(it.stagingCell!!))
-            }
-        }
-
-        if(hasCell) {
-            cell.ifNode<GridNode> { node ->
-                node.forEachConnectionCell {
-                    results.add(CellAndContainerHandle.captureInScope(it))
-                }
-            }
-        }
+        super.addExtraConnections(results)
+        gridTerminalSystem.collectStagingCells(results)
     }
 
     companion object {

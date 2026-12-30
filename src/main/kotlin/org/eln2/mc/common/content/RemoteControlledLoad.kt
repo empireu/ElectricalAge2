@@ -58,8 +58,8 @@ class RemoteControlledLoadObject(cell: RemoteControlledLoadCell) :
             1.0
         }
 
-    override fun offerPolar(remote: ElectricalObject<*>) =
-        when (cell.electricalMap.evaluateOrNull(cell, remote.cell)) {
+    override fun offerPort(neighbor: Locator) =
+        when (cell.electricalMap.evaluateOrNull(cell.locator, neighbor)) {
             Pole.Positive -> inputResistor.positive
             Pole.Negative -> inputCapacitor.negative
             null -> signalResistor.positive
@@ -127,9 +127,9 @@ abstract class RemoteControlledLoadCell(
             else -> null
         }
 
-    override fun getElectricalSizeOnSide(side: Base6Direction3d, targetCell: Cell) = when {
-        signalMap.evaluates(this, targetCell) -> ElectricalSize.Signal
-        electricalMap.evaluateOrNull(this, targetCell) != null -> ElectricalSize.Standard
+    override fun getElectricalSizeOnSide(side: Base6Direction3d, neighbor: Locator) = when {
+        signalMap.evaluates(locator, neighbor) -> ElectricalSize.Signal
+        electricalMap.evaluateOrNull(locator, neighbor) != null -> ElectricalSize.Standard
         else -> null
     }
 

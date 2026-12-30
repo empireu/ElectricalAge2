@@ -21,6 +21,8 @@ import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.level.Level
 import net.minecraft.world.phys.HitResult
 import net.minecraft.world.phys.Vec3
+import net.minecraftforge.event.entity.player.PlayerInteractEvent
+import net.minecraftforge.eventbus.api.Event
 import org.ageseries.libage.data.*
 import org.ageseries.libage.mathematics.approxEq
 import org.ageseries.libage.sim.ConnectionParameters
@@ -74,11 +76,24 @@ class GridNode(val cell: Cell) : UniqueCellNode {
      * This must be done once, when the cell is created. This data is saved and must be the same the next time the grid terminal system is created.
      * */
     fun mapFromGridTerminalSystem(gridTerminalSystem: GridTerminalSystem) {
-        check(terminals.size == 0) {
+        check(gridTerminalSystem.instances.keys.none { it in terminals.forward }) {
             "Multiple map from grid terminal system"
         }
 
-        gridTerminalSystem.instances.forEach { (terminalID, terminal) ->
+        mapMissing(gridTerminalSystem)
+    }
+
+    /**
+     * Takes the terminals from the [gridTerminalSystem] that this cell doesn't have yet.
+     * */
+    fun mapMissing(gridTerminalSystem: GridTerminalSystem) {
+        val missing = gridTerminalSystem.instances.filterKeys { it !in terminals.forward }
+
+        if (missing.isEmpty()) {
+            return
+        }
+
+        missing.forEach { (terminalID, terminal) ->
             terminals.add(terminalID, terminal.gridEndpointInfo)
         }
 
@@ -100,6 +115,10 @@ class GridNode(val cell: Cell) : UniqueCellNode {
      * Gets a list of all [GridConnectionCell]s.
      * */
     fun getConnectionCells() = cell.connections.filterIsInstance<GridConnectionCell>()
+
+    fun collectConnectionCells(results: MutableSet<CellAndContainerHandle>) = forEachConnectionCell {
+        results.add(CellAndContainerHandle.captureInScope(it))
+    }
 
     /**
      * Checks if a connection to [remoteEndpointID] exists, between this cell's [terminal] and the other cell's [remoteTerminal].
@@ -154,6 +173,8 @@ class GridNode(val cell: Cell) : UniqueCellNode {
 
     override fun loadNodeData(tag: CompoundTag) {
         val listTag = tag.getListTag(TERMINALS)
+
+        terminals.clear()
 
         listTag.forEachCompound { entryCompound ->
             val terminal = entryCompound.getInt(TERMINAL)
@@ -876,6 +897,15 @@ open class GridCableItem(val material: GridMaterial, val itemsPerMeter: Int) : I
         return InteractionResultHolder.fail(stack)
     }
 
+    /**
+     * Keeps the block from opening its menu when the click is meant for the cable.
+     * */
+    fun onRightClickBlock(event: PlayerInteractEvent.RightClickBlock) {
+        if (GridCableLaying.load(event.itemStack) != null || GridTerminalHandle.pick(event.level, event.entity) != null) {
+            event.useBlock = Event.Result.DENY
+        }
+    }
+
     private fun message(name: String, vararg arguments: Any) =
         Component.translatable("message.$MODID.grid_cable.$name", *arguments)
 
@@ -891,7 +921,7 @@ open class GridCableItem(val material: GridMaterial, val itemsPerMeter: Int) : I
         GridCableLaying(target.toNbt()).saveTo(stack)
         player.displayClientMessage(
             message(
-                if (material.wallRadius == null || target.hangsCables) {
+                if (material.category.wallRadius == null || target.hangsCables) {
                     "started_hanging"
                 }
                 else {
@@ -918,7 +948,7 @@ open class GridCableItem(val material: GridMaterial, val itemsPerMeter: Int) : I
 
     private fun addCorner(level: ServerLevel, player: Player, stack: ItemStack, laying: GridCableLaying): Component? {
         val start = GridTerminalHandle.restoreImmediate(level, laying.start) ?: return loseStart(stack)
-        val radius = material.wallRadius.takeUnless { start.hangsCables } ?: return message("no_terminal")
+        val radius = material.category.wallRadius.takeUnless { start.hangsCables } ?: return message("no_terminal")
 
         if (laying.corners.size >= GridCableLaying.MAX_CORNERS) {
             return message("too_many_corners")
@@ -982,8 +1012,10 @@ open class GridCableItem(val material: GridMaterial, val itemsPerMeter: Int) : I
     fun createConnection(
         level: Level, start: GridTerminalHandle, corners: List<WallPoint>, end: GridTerminalHandle
     ): GridConnection? {
-        if (material.wallRadius != null && !start.hangsCables && !end.hangsCables) {
-            return WallCablePlacement(level, material.wallRadius, WallCableEnd(start), WallCableEnd(end))
+        val radius = material.category.wallRadius
+
+        if (radius != null && !start.hangsCables && !end.hangsCables) {
+            return WallCablePlacement(level, radius, WallCableEnd(start), WallCableEnd(end))
                 .create(corners)
                 ?.let { GridConnection(it, material) }
         }

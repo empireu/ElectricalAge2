@@ -134,7 +134,7 @@ class GridSwitchObject(cell: GridSwitchCell, private val signalMap: MonopoleMap)
     var isRemoteControlled = false
         private set
 
-    override fun offerPolar(remote: ElectricalObject<*>): ElectricalPin? = if (signalMap.evaluates(cell, remote.cell)) {
+    override fun offerPort(neighbor: Locator): ElectricalPin? = if (signalMap.evaluates(cell.locator, neighbor)) {
         signalResistor.positive
     }
     else {
@@ -201,8 +201,8 @@ class GridSwitchCell(
     private var bladePosition = 0.0
     private var isTouching = false
 
-    override fun getElectricalSizeOnSide(side: Base6Direction3d, targetCell: Cell) =
-        if (signalMap.evaluates(this, targetCell)) {
+    override fun getElectricalSizeOnSide(side: Base6Direction3d, neighbor: Locator) =
+        if (signalMap.evaluates(locator, neighbor)) {
             ElectricalSize.Signal
         }
         else {

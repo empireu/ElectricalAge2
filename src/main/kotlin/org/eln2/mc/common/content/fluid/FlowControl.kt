@@ -33,6 +33,7 @@ import net.minecraftforge.common.capabilities.Capability
 import net.minecraftforge.common.capabilities.ForgeCapabilities
 import net.minecraftforge.common.util.LazyOptional
 import net.minecraftforge.fluids.capability.IFluidHandler
+import org.ageseries.libage.data.Locator
 import org.ageseries.libage.data.OptionalDouble
 import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.data.VOLT
@@ -78,13 +79,13 @@ class FlowSignalObject(cell: FlowDeviceCell) : ElectricalObject<FlowDeviceCell>(
         isInputConnected = false
     }
 
-    override fun offerPolar(remote: ElectricalObject<*>): ElectricalPin? {
-        if (cell.inputMap?.evaluates(cell, remote.cell) == true) {
+    override fun offerPort(neighbor: Locator): ElectricalPin? {
+        if (cell.inputMap?.evaluates(cell.locator, neighbor) == true) {
             isInputConnected = true
             return inputResistor.positive
         }
 
-        if (cell.outputMap?.evaluates(cell, remote.cell) == true) {
+        if (cell.outputMap?.evaluates(cell.locator, neighbor) == true) {
             return outputSource.offerOutput()
         }
 
@@ -155,8 +156,8 @@ abstract class FlowDeviceCell(
 
     abstract fun updateLimit(dt: Double)
 
-    override fun getElectricalSizeOnSide(side: Base6Direction3d, targetCell: Cell) =
-        if (inputMap?.evaluates(this, targetCell) == true || outputMap?.evaluates(this, targetCell) == true) {
+    override fun getElectricalSizeOnSide(side: Base6Direction3d, neighbor: Locator) =
+        if (inputMap?.evaluates(locator, neighbor) == true || outputMap?.evaluates(locator, neighbor) == true) {
             ElectricalSize.Signal
         }
         else {

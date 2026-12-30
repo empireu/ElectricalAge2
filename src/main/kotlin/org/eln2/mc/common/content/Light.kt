@@ -50,7 +50,6 @@ import org.eln2.mc.common.content.modules.Eln2Lights
 import org.eln2.mc.common.events.EventListener
 import org.eln2.mc.common.events.EventQueue
 import org.eln2.mc.common.events.Scheduler
-import org.eln2.mc.common.grids.GridCableItem
 import org.eln2.mc.common.grids.GridNode
 import org.eln2.mc.common.network.serverToClient.BulkMessageHandlerBlockEntity
 import org.eln2.mc.common.network.serverToClient.with
@@ -427,13 +426,6 @@ class TerminalPoweredLightPart(
         attachment = posAttachment
     )
 
-    override fun onUsedBy(context: PartUseInfo): InteractionResult {
-        if(context.player.getItemInHand(context.hand).item is GridCableItem) {
-            return InteractionResult.FAIL
-        }
-
-        return super.onUsedBy(context)
-    }
 }
 
 data class SolarLightModel(

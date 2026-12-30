@@ -35,6 +35,7 @@ import net.minecraft.world.item.ItemStack
 import net.minecraftforge.client.event.RegisterShadersEvent
 import net.minecraftforge.client.event.RenderLevelStageEvent
 import net.minecraftforge.network.NetworkHooks
+import org.ageseries.libage.data.Locator
 import org.ageseries.libage.data.Quantity
 import org.ageseries.libage.data.SECOND
 import org.ageseries.libage.data.classify
@@ -401,8 +402,8 @@ class OscilloscopeObject(cell: OscilloscopeCell, val specification: Oscilloscope
         return resistor.positive
     }
 
-    override fun offerPolar(remote: ElectricalObject<*>) =
-        if(cell.electricalMap.evaluates(cell, remote.cell)) {
+    override fun offerPort(neighbor: Locator) =
+        if(cell.electricalMap.evaluates(cell.locator, neighbor)) {
             getResistorForTerminal(0)
         }
         else {

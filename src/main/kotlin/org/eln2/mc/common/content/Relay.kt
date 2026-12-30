@@ -67,14 +67,14 @@ class RelayElectricalObject(
 
     private var switchCooldown = 0
 
-    override fun offerPolar(remote: ElectricalObject<*>): ElectricalPin? {
-        when(powerMap.evaluateOrNull(cell, remote.cell)) {
+    override fun offerPort(neighbor: Locator): ElectricalPin? {
+        when(powerMap.evaluateOrNull(cell.locator, neighbor)) {
             Pole.Positive -> return powerResistor.positive
             Pole.Negative -> return powerResistor.negative
             else -> { }
         }
 
-        if(signalMap.evaluates(cell, remote.cell)) {
+        if(signalMap.evaluates(cell.locator, neighbor)) {
             return signalResistor.positive
         }
 
@@ -204,12 +204,12 @@ class RelayCell(
         thermal.thermalBody.energy += Quantity(electrical.powerResistor.power * dt, JOULE)
     }
 
-    override fun getElectricalSizeOnSide(side: Base6Direction3d, targetCell: Cell): ElectricalSize? {
-        if(powerMap.evaluateOrNull(this, targetCell) != null) {
+    override fun getElectricalSizeOnSide(side: Base6Direction3d, neighbor: Locator): ElectricalSize? {
+        if(powerMap.evaluateOrNull(locator, neighbor) != null) {
             return powerWireSize
         }
 
-        if(signalMap.evaluates(this, targetCell)) {
+        if(signalMap.evaluates(locator, neighbor)) {
             return ElectricalSize.Signal
         }
 

@@ -6,6 +6,7 @@ import net.minecraft.nbt.CompoundTag
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.item.context.UseOnContext
+import org.ageseries.libage.data.Locator
 import org.ageseries.libage.data.OptionalDouble
 import org.ageseries.libage.data.Potential
 import org.ageseries.libage.data.Quantity
@@ -66,16 +67,16 @@ class SignalOpAmpElectricalObject(
     val inputBResistor = Resistor().also { it.resistance = SIGNAL_COMPARE_RESISTANCE }
     val signalSource = SignalSource()
 
-    override fun offerPolar(remote: ElectricalObject<*>): ElectricalPin? {
-        if(inputAMap.evaluates(cell, remote.cell)) {
+    override fun offerPort(neighbor: Locator): ElectricalPin? {
+        if(inputAMap.evaluates(cell.locator, neighbor)) {
             return inputAResistor.positive
         }
 
-        if(inputBMap.evaluates(cell, remote.cell)) {
+        if(inputBMap.evaluates(cell.locator, neighbor)) {
             return inputBResistor.positive
         }
 
-        if(outputMap.evaluates(cell, remote.cell)) {
+        if(outputMap.evaluates(cell.locator, neighbor)) {
             return signalSource.offerOutput()
         }
 
@@ -150,10 +151,10 @@ class SignalOpAmpCell(
     @Node
     val grid = GridNode(this)
 
-    override fun getElectricalSizeOnSide(side: Base6Direction3d, targetCell: Cell): ElectricalSize? {
-        if(opamp.inputAMap.evaluates(this, targetCell) ||
-            opamp.inputBMap.evaluates(this, targetCell) ||
-            opamp.outputMap.evaluates(this, targetCell)) {
+    override fun getElectricalSizeOnSide(side: Base6Direction3d, neighbor: Locator): ElectricalSize? {
+        if(opamp.inputAMap.evaluates(locator, neighbor) ||
+            opamp.inputBMap.evaluates(locator, neighbor) ||
+            opamp.outputMap.evaluates(locator, neighbor)) {
             return ElectricalSize.Signal
         }
 
@@ -299,8 +300,8 @@ class SignalOpAmpPart(ci: PartCreateInfo, provider: CellProvider<SignalOpAmpCell
 class SignalReferenceElectricalObject(cell: SignalReferenceCell, val outputMap: MonopoleMap) : ElectricalObject<SignalReferenceCell>(cell) {
     val signalSource = SignalSource()
 
-    override fun offerPolar(remote: ElectricalObject<*>): ElectricalPin? {
-        if(outputMap.evaluates(cell, remote.cell)) {
+    override fun offerPort(neighbor: Locator): ElectricalPin? {
+        if(outputMap.evaluates(cell.locator, neighbor)) {
             return signalSource.offerOutput()
         }
 
@@ -344,8 +345,8 @@ class SignalReferenceCell(ci: CellCreateInfo, outputMap: MonopoleMap) : Cell(ci)
     @Node
     val grid = GridNode(this)
 
-    override fun getElectricalSizeOnSide(side: Base6Direction3d, targetCell: Cell): ElectricalSize? {
-        if(reference.outputMap.evaluates(this, targetCell)) {
+    override fun getElectricalSizeOnSide(side: Base6Direction3d, neighbor: Locator): ElectricalSize? {
+        if(reference.outputMap.evaluates(locator, neighbor)) {
             return ElectricalSize.Signal
         }
 
@@ -463,12 +464,12 @@ class SignalClamperElectricalObject(cell: SignalClamperCell, val inputMap: Monop
     val inputResistor = Resistor().also { it.resistance = SIGNAL_COMPARE_RESISTANCE }
     val signalSource = SignalSource()
 
-    override fun offerPolar(remote: ElectricalObject<*>): ElectricalPin? {
-        if(inputMap.evaluates(cell, remote.cell)) {
+    override fun offerPort(neighbor: Locator): ElectricalPin? {
+        if(inputMap.evaluates(cell.locator, neighbor)) {
             return inputResistor.positive
         }
 
-        if(outputMap.evaluates(cell, remote.cell)) {
+        if(outputMap.evaluates(cell.locator, neighbor)) {
             return signalSource.offerOutput()
         }
 
@@ -537,9 +538,9 @@ class SignalClamperCell(
     @Node
     val grid = GridNode(this)
 
-    override fun getElectricalSizeOnSide(side: Base6Direction3d, targetCell: Cell): ElectricalSize? {
-        if(clamper.inputMap.evaluates(this, targetCell) ||
-            clamper.outputMap.evaluates(this, targetCell)) {
+    override fun getElectricalSizeOnSide(side: Base6Direction3d, neighbor: Locator): ElectricalSize? {
+        if(clamper.inputMap.evaluates(locator, neighbor) ||
+            clamper.outputMap.evaluates(locator, neighbor)) {
             return ElectricalSize.Signal
         }
 
@@ -688,17 +689,17 @@ class SignalPidElectricalObject(
         referenceConnected = false
     }
 
-    override fun offerPolar(remote: ElectricalObject<*>): ElectricalPin? {
-        if(inputMap.evaluates(cell, remote.cell)) {
+    override fun offerPort(neighbor: Locator): ElectricalPin? {
+        if(inputMap.evaluates(cell.locator, neighbor)) {
             return inputResistor.positive
         }
 
-        if(referenceMap.evaluates(cell, remote.cell)) {
+        if(referenceMap.evaluates(cell.locator, neighbor)) {
             referenceConnected = true
             return referenceResistor.positive
         }
 
-        if(outputMap.evaluates(cell, remote.cell)) {
+        if(outputMap.evaluates(cell.locator, neighbor)) {
             return signalSource.offerOutput()
         }
 
@@ -815,10 +816,10 @@ class SignalPidCell(
     @Node
     val grid = GridNode(this)
 
-    override fun getElectricalSizeOnSide(side: Base6Direction3d, targetCell: Cell): ElectricalSize? {
-        if(pid.inputMap.evaluates(this, targetCell) ||
-            pid.referenceMap.evaluates(this, targetCell) ||
-            pid.outputMap.evaluates(this, targetCell)) {
+    override fun getElectricalSizeOnSide(side: Base6Direction3d, neighbor: Locator): ElectricalSize? {
+        if(pid.inputMap.evaluates(locator, neighbor) ||
+            pid.referenceMap.evaluates(locator, neighbor) ||
+            pid.outputMap.evaluates(locator, neighbor)) {
             return ElectricalSize.Signal
         }
 

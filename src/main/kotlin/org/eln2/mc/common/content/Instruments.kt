@@ -58,7 +58,7 @@ import kotlin.math.roundToInt
 class SignalOutputObject(cell: SignalOutputCell) : ElectricalObject<SignalOutputCell>(cell) {
     val signalSource = SignalSource()
 
-    override fun offerPolar(remote: ElectricalObject<*>): ElectricalPin? = if (cell.signalMap.evaluates(cell, remote.cell)) {
+    override fun offerPort(neighbor: Locator): ElectricalPin? = if (cell.signalMap.evaluates(cell.locator, neighbor)) {
         signalSource.offerOutput()
     }
     else {
@@ -91,7 +91,7 @@ class SignalInputObject(
 ) : ElectricalObject<InstrumentCell>(cell) {
     val signalResistor = Resistor().also { it.resistance = resistance }
 
-    override fun offerPolar(remote: ElectricalObject<*>): ElectricalPin? = if (cell.signalMap.evaluates(cell, remote.cell)) {
+    override fun offerPort(neighbor: Locator): ElectricalPin? = if (cell.signalMap.evaluates(cell.locator, neighbor)) {
         signalResistor.positive
     }
     else {
@@ -116,7 +116,7 @@ class MappedSignalInputObject<C : Cell>(
 ) : ElectricalObject<C>(cell) {
     val signalResistor = Resistor().also { it.resistance = SIGNAL_COMPARE_RESISTANCE }
 
-    override fun offerPolar(remote: ElectricalObject<*>): ElectricalPin? = if (signalMap.evaluates(cell, remote.cell)) {
+    override fun offerPort(neighbor: Locator): ElectricalPin? = if (signalMap.evaluates(cell.locator, neighbor)) {
         signalResistor.positive
     }
     else {
@@ -147,8 +147,8 @@ abstract class InstrumentCell(
     @Replicator
     fun gaugeReplicator(target: InstrumentPart<*>) = GaugeReplicator(this, target)
 
-    override fun getElectricalSizeOnSide(side: Base6Direction3d, targetCell: Cell) =
-        if (signalMap.evaluates(this, targetCell)) {
+    override fun getElectricalSizeOnSide(side: Base6Direction3d, neighbor: Locator) =
+        if (signalMap.evaluates(locator, neighbor)) {
             ElectricalSize.Signal
         }
         else {

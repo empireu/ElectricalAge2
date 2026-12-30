@@ -95,7 +95,7 @@ class GridConverterObject(
             1.0
         }
 
-    override fun offerPolar(remote: ElectricalObject<*>): ElectricalPin? = if (signalMap.evaluates(cell, remote.cell)) {
+    override fun offerPort(neighbor: Locator): ElectricalPin? = if (signalMap.evaluates(cell.locator, neighbor)) {
         signalResistor.positive
     }
     else {
@@ -189,8 +189,8 @@ class GridConverterCell(
         }
     }
 
-    override fun getElectricalSizeOnSide(side: Base6Direction3d, targetCell: Cell) =
-        if (signalMap.evaluates(this, targetCell)) {
+    override fun getElectricalSizeOnSide(side: Base6Direction3d, neighbor: Locator) =
+        if (signalMap.evaluates(locator, neighbor)) {
             ElectricalSize.Signal
         }
         else {

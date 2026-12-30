@@ -565,7 +565,7 @@ class MotorProcessingCell private constructor(ci: CellCreateInfo, val options: M
             potentialSource.potential = 0.0
         }
 
-        override fun offerPolar(remote: ElectricalObject<*>) = when(cell.electricalMap.evaluate(cell, remote.cell)) {
+        override fun offerPort(neighbor: Locator) = when(cell.electricalMap.evaluate(cell.locator, neighbor)) {
             Pole.Positive -> armatureResistor.negative
             Pole.Negative -> potentialSource.negative
         }

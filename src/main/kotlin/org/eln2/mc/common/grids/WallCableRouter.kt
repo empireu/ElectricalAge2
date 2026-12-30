@@ -23,6 +23,8 @@ data class WallPoint(val position: Vector3d, val face: Direction) {
 class WallLeg(val face: Direction, val heading: Direction, val start: Vector3d, val length: Double) {
     val end get() = start + heading.vector3d * length
 
+    fun reversed() = WallLeg(face, heading.opposite, end, length)
+
     fun findSupportBlocks(): List<BlockPos> {
         val depth = face.vector3d * -INSET
         val margin = heading.vector3d * min(INSET, length / 2.0)
@@ -45,40 +47,60 @@ object WallCableRouter {
     private const val EPSILON = 1e-6
     private const val CELL_OFFSET = 1e-4
 
-    fun route(surfaces: WallSurfaces, corners: List<WallPoint>): List<WallLeg>? {
+    fun route(
+        surfaces: WallSurfaces, corners: List<WallPoint>, exit: WallLeg? = null, entry: WallLeg? = null
+    ): List<WallLeg>? {
         val legs = ArrayList<WallLeg>()
+        val points = listOfNotNull(exit?.let { WallPoint(it.end, it.face) }) +
+            corners.drop(if (exit == null) 0 else 1).dropLast(if (entry == null) 0 else 1) +
+            listOfNotNull(entry?.let { WallPoint(it.start, it.face) })
 
-        for ((start, end) in corners.zipWithNext()) {
-            for (leg in connect(surfaces, start, end) ?: return null) {
-                val previous = legs.lastOrNull()
+        exit?.let(legs::add)
 
-                if (previous == null || previous.face != leg.face || previous.heading.axis != leg.heading.axis) {
-                    legs.add(leg)
-                }
-                else if (previous.heading == leg.heading) {
-                    legs[legs.lastIndex] = WallLeg(
-                        previous.face, previous.heading, previous.start, previous.length + leg.length
-                    )
-                }
-                else {
-                    return null
-                }
+        points.zipWithNext().forEachIndexed { index, (start, end) ->
+            val next = entry.takeIf { index == points.lastIndex - 1 }
+            val connection = connect(surfaces, start, end, legs.lastOrNull(), next) ?: return null
+
+            if (!connection.all { append(legs, it) }) {
+                return null
             }
+        }
+
+        if (entry != null && !append(legs, entry)) {
+            return null
         }
 
         return legs.takeIf { it.sumOf(WallLeg::length) <= MAX_LENGTH }
     }
 
-    private fun connect(surfaces: WallSurfaces, start: WallPoint, end: WallPoint): List<WallLeg>? {
+    private fun append(legs: MutableList<WallLeg>, leg: WallLeg): Boolean {
+        val previous = legs.lastOrNull()
+
+        if (previous == null || previous.face != leg.face || previous.heading.axis != leg.heading.axis) {
+            return legs.add(leg)
+        }
+
+        if (previous.heading != leg.heading) {
+            return false
+        }
+
+        legs[legs.lastIndex] = WallLeg(previous.face, previous.heading, previous.start, previous.length + leg.length)
+
+        return true
+    }
+
+    private fun connect(
+        surfaces: WallSurfaces, start: WallPoint, end: WallPoint, previous: WallLeg?, next: WallLeg?
+    ): List<WallLeg>? {
         val offset = end.position - start.position
         val limit = min(MAX_LENGTH, abs(offset.x) + abs(offset.y) + abs(offset.z) + MAX_DETOUR)
 
-        fun traceAll(point: WallPoint) = Direction.entries
-            .filter { it.axis != point.face.axis }
+        fun traceAll(point: WallPoint, forbidden: Direction?) = Direction.entries
+            .filter { it.axis != point.face.axis && it != forbidden }
             .map { trace(surfaces, point, it, limit) }
 
-        val forward = traceAll(start)
-        val backward = traceAll(end)
+        val forward = traceAll(start, previous?.takeIf { it.face == start.face }?.heading?.opposite)
+        val backward = traceAll(end, next?.takeIf { it.face == end.face }?.heading)
         var bestCost = Double.POSITIVE_INFINITY
         var best: List<WallLeg>? = null
 
@@ -120,7 +142,6 @@ object WallCableRouter {
         second: List<WallLeg>, secondIndex: Int, secondPart: Double
     ): List<WallLeg> {
         fun WallLeg.cut(length: Double) = WallLeg(face, heading, start, length)
-        fun WallLeg.reversed() = WallLeg(face, heading.opposite, end, length)
 
         val legs = first.take(firstIndex) + first[firstIndex].cut(firstPart) +
             second[secondIndex].cut(secondPart).reversed() + second.take(secondIndex).reversed().map { it.reversed() }

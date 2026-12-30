@@ -152,9 +152,6 @@ object Eln2Grid : ContentModule() {
 
     //#endregion
 
-    private const val MICRO_GRID_WALL_RADIUS = 1.0 / 16.0
-    private const val SIGNAL_GRID_WALL_RADIUS = 0.5 / 16.0
-
     //#region Simulation Materials (physical properties of conductor material)
 
     private val GRID_COPPER_MATERIAL = ChemicalElement.Copper.asMaterial.copy(
@@ -248,8 +245,7 @@ object Eln2Grid : ContentModule() {
             MICRO_GRID_COOLING,
             MICRO_GRID_BREAKDOWN_POTENTIAL,
             ChemicalElement.Copper.meltingPoint * 0.9,
-            10,
-            MICRO_GRID_WALL_RADIUS
+            10
         )
     )
 
@@ -264,8 +260,7 @@ object Eln2Grid : ContentModule() {
             MICRO_GRID_COOLING,
             MICRO_GRID_BREAKDOWN_POTENTIAL,
             ChemicalElement.Iron.meltingPoint * 0.9,
-            35,
-            MICRO_GRID_WALL_RADIUS
+            35
         )
     )
 
@@ -280,8 +275,7 @@ object Eln2Grid : ContentModule() {
             SIGNAL_GRID_COOLING,
             null,
             Quantity(140.0, CELSIUS),
-            5,
-            SIGNAL_GRID_WALL_RADIUS
+            5
         )
     )
 

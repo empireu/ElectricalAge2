@@ -8,10 +8,12 @@ import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.level.Level
+import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.HitResult
 import net.minecraftforge.client.event.RenderHighlightEvent
 import org.ageseries.libage.data.Locator
 import org.ageseries.libage.data.MutableMapPairBiMap
+import org.ageseries.libage.mathematics.geometry.BoundingBox3d
 import org.ageseries.libage.mathematics.geometry.OrientedBoundingBox3d
 import org.ageseries.libage.mathematics.geometry.Ray3d
 import org.ageseries.libage.mathematics.geometry.Vector3d
@@ -19,18 +21,20 @@ import org.ageseries.libage.utils.putUnique
 import org.eln2.mc.ClientOnly
 import org.eln2.mc.ServerOnly
 import org.eln2.mc.client.render.foundation.eln2SubmitOBBAtLevelStage
-import org.eln2.mc.common.blocks.foundation.GridCellBlockEntity
+import org.eln2.mc.common.blocks.foundation.CellBlockEntity
 import org.eln2.mc.common.blocks.foundation.MultipartBlockEntity
 import org.eln2.mc.common.blocks.foundation.resolveRepresentative
 import org.eln2.mc.common.cells.foundation.Cell
+import org.eln2.mc.common.cells.foundation.CellAndContainerHandle
 import org.eln2.mc.common.cells.foundation.requireNode
-import org.eln2.mc.common.parts.foundation.GridCellPart
+import org.eln2.mc.common.parts.foundation.CellPart
 import org.eln2.mc.common.specs.foundation.GridSpec
 import org.eln2.mc.common.specs.foundation.SpecContainerPart
 import org.eln2.mc.NotificationBus
 import org.eln2.mc.extensions.*
 import org.eln2.mc.client.render.foundation.MyColor
 import org.eln2.mc.getPlayerPOVHitResult
+import org.eln2.mc.mathematics.floorBlockPos
 import org.eln2.mc.requireIsOnRenderThread
 import org.eln2.mc.requireIsOnServerThread
 import java.util.*
@@ -49,6 +53,10 @@ abstract class GridTerminalHandle(val terminal: GridTerminal) {
     fun isSameContainer(other: GridTerminalHandle) = gameObject === other.gameObject
 
     open val mountingSurface: WallPoint? get() = null
+
+    abstract val deviceBox: BoundingBox3d
+
+    val isPort get() = CablePort.isPort(terminal.terminalID)
 
     val hangsCables get() = (gameObject as? GridTerminalContainer)?.hangsCables == true
 
@@ -113,6 +121,8 @@ abstract class GridTerminalHandle(val terminal: GridTerminal) {
 
         override val mountingSurface get() = WallPoint(spec.placement.mountingPointWorld, part.placement.face)
 
+        override val deviceBox get() = BoundingBox3d.fromOrientedBoundingBox(spec.placement.orientedBoundingBoxWorld)
+
         override fun toNbt(): CompoundTag {
             val tag = CompoundTag()
 
@@ -127,11 +137,13 @@ abstract class GridTerminalHandle(val terminal: GridTerminal) {
         }
     }
 
-    class PartHandle(terminal: GridTerminal, val part: GridCellPart<*>) : GridTerminalHandle(terminal) {
+    class PartHandle(terminal: GridTerminal, val part: CellPart<*>) : GridTerminalHandle(terminal) {
         override val gameObject: Any
             get() = part
 
         override val mountingSurface get() = WallPoint(part.placement.mountingPointWorld, part.placement.face)
+
+        override val deviceBox get() = part.worldBoundingBox.cast()
 
         override fun toNbt(): CompoundTag {
             val tag = CompoundTag()
@@ -146,9 +158,11 @@ abstract class GridTerminalHandle(val terminal: GridTerminal) {
         }
     }
 
-    class BlockEntityHandle(terminal: GridTerminal, val blockEntity: GridCellBlockEntity<*>) : GridTerminalHandle(terminal) {
+    class BlockEntityHandle(terminal: GridTerminal, val blockEntity: CellBlockEntity<*>) : GridTerminalHandle(terminal) {
         override val gameObject: Any
             get() = blockEntity
+
+        override val deviceBox get() = AABB(terminal.gridEndpointInfo.attachment.floorBlockPos()).cast()
 
         override fun toNbt(): CompoundTag {
             val tag = CompoundTag()
@@ -208,7 +222,7 @@ abstract class GridTerminalHandle(val terminal: GridTerminal) {
                     val multipart = pLevel.getBlockEntity(pos) as? MultipartBlockEntity
                         ?: return null
 
-                    val part = multipart.getPart(tag.getDirection(FACE)) as? GridCellPart<*>
+                    val part = multipart.getPart(tag.getDirection(FACE)) as? CellPart<*>
                         ?: return null
 
                     if(part.containerID != tag.getUUID(CONTAINER_ID)) {
@@ -224,7 +238,7 @@ abstract class GridTerminalHandle(val terminal: GridTerminal) {
                 Type.BlockEntity -> {
                     val pos = tag.getBlockPos(BLOCK_POS)
 
-                    val blockEntity = pLevel.getBlockEntity(pos) as? GridCellBlockEntity<*>
+                    val blockEntity = pLevel.getBlockEntity(pos) as? CellBlockEntity<*>
                         ?: return null
 
                     if(blockEntity.containerID != tag.getUUID(CONTAINER_ID)) {
@@ -249,18 +263,15 @@ abstract class GridTerminalHandle(val terminal: GridTerminal) {
                 return null
             }
 
-            val targetBlockEntity = pLevel.getBlockEntity(hit.blockPos)?.resolveRepresentative()
+            val targetBlockEntity = pLevel.getBlockEntity(hit.blockPos)
                 ?: return null
 
             if(targetBlockEntity !is MultipartBlockEntity) {
-                if(targetBlockEntity !is GridCellBlockEntity<*>) {
-                    return null
-                }
-
-                val terminal = targetBlockEntity.pickTerminal(pPlayer)
-                    ?: return null
-
-                return BlockEntityHandle(terminal, targetBlockEntity)
+                return setOf(targetBlockEntity, targetBlockEntity.resolveRepresentative())
+                    .filterIsInstance<CellBlockEntity<*>>()
+                    .firstNotNullOfOrNull { device ->
+                        device.pickTerminal(pPlayer)?.let { BlockEntityHandle(it, device) }
+                    }
             }
 
             val part = targetBlockEntity.pickPart(pPlayer)
@@ -277,7 +288,7 @@ abstract class GridTerminalHandle(val terminal: GridTerminal) {
                     return SpecHandle(terminal, part, spec)
                 }
 
-                is GridCellPart<*> -> {
+                is CellPart<*> -> {
                     val terminal = part.pickTerminal(pPlayer)
                         ?: return null
 
@@ -550,7 +561,27 @@ data class TerminalCreateInfoClient(
 data class TerminalFactories(
     val server: (TerminalCreateInfoServer) -> GridTerminalServer,
     val client: (TerminalCreateInfoClient) -> GridTerminalClient,
-)
+) {
+    companion object {
+        /**
+         * Creates the factories for a terminal of a cell.
+         * @param color The highlight color. If null, the terminal is not highlighted.
+         * */
+        fun createForCell(
+            locator: Locator,
+            attachment: Vector3d,
+            box: OrientedBoundingBox3d,
+            color: MyColor?,
+            categories: List<GridMaterialCategory>,
+            cellAccessor: () -> Cell
+        ) = TerminalFactories(
+            { info ->
+                CellTerminal(info, locator, attachment, box, cellAccessor).also { it.categories.addAll(categories) }
+            },
+            { info -> GridTerminalClient(info, locator, attachment, box, color) }
+        )
+    }
+}
 
 /**
  * State management for a collection of [GridTerminal]s.
@@ -637,14 +668,36 @@ class GridTerminalSystem(val level: Level) {
             "Tried to initialize fresh grid terminals after destroyed"
         }
 
+        initialize { UUID.randomUUID() }
+    }
+
+    /**
+     * Initializes the current deferred terminals with endpoints that only depend on [seed].
+     * This is for terminals that are not saved. The [seed] must be unique for every container.
+     * */
+    fun initializeDerived(seed: UUID) {
+        check(!isInitialized) {
+            "Tried to initialize derived grid terminal system multiple times"
+        }
+
+        initialize { UUID.nameUUIDFromBytes("$seed $it".toByteArray()) }
+    }
+
+    private fun initialize(createEndpointID: (Int) -> UUID) {
         isInitialized = true
 
         factories.forEach { (id, factories) ->
-            val terminal = create(factories, id, UUID.randomUUID(), null)
-            instancesInternal.add(id, terminal)
+            instancesInternal.add(id, create(factories, id, createEndpointID(id), null))
         }
 
         factories.clear()
+    }
+
+    /**
+     * Collects the connections that are being made to the terminals.
+     * */
+    fun collectStagingCells(results: MutableSet<CellAndContainerHandle>) = forEachTerminalOfType<CellTerminal> { terminal ->
+        terminal.stagingCell?.let { results.add(CellAndContainerHandle.captureInScope(it)) }
     }
 
     /**
@@ -769,7 +822,12 @@ class GridTerminalSystem(val level: Level) {
      * @param factory The factories to create the terminal.
      * @return A supplier that will return the instance of the terminal. Only valid to use after [initializeFresh] or [initializeSaved] was called.
      * */
-    fun <T : GridTerminal> defineTerminal(factory: TerminalFactories): Supplier<T> {
+    fun <T : GridTerminal> defineTerminal(factory: TerminalFactories): Supplier<T> = defineTerminal(currentID++, factory)
+
+    /**
+     * Defines a terminal with a fixed [id] for deferred creation.
+     * */
+    fun <T : GridTerminal> defineTerminal(id: Int, factory: TerminalFactories): Supplier<T> {
         check(!isInitialized) {
             "Tried to define terminal after initialized"
         }
@@ -777,8 +835,6 @@ class GridTerminalSystem(val level: Level) {
         check(!isDestroyed) {
             "Tried to define terminals after destroyed"
         }
-
-        val id = currentID++
 
         factories.putUnique(id, TerminalFactories(
             { pCreateInfo ->
@@ -848,6 +904,10 @@ object TerminalHighlightRenderer {
             ?: return
 
         handle.terminal as GridTerminalClient
+
+        if (handle.isPort && player.mainHandItem.item !is GridCableItem) {
+            return
+        }
 
         val color = handle.terminal.color
             ?: return
