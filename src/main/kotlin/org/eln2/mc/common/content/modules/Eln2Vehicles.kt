@@ -39,6 +39,9 @@ import org.eln2.mc.common.content.vehicles.VehicleColliderSource
 import org.eln2.mc.common.content.vehicles.VehicleFuel
 import org.eln2.mc.common.content.vehicles.VehicleGeneratorOptions
 import org.eln2.mc.common.content.vehicles.VehicleHeadlights
+import org.eln2.mc.common.content.vehicles.VehicleInterfaceBlock
+import org.eln2.mc.common.content.vehicles.VehicleInterfaceBlockEntity
+import org.eln2.mc.common.content.vehicles.VehicleInterfaceOptions
 import org.eln2.mc.common.content.vehicles.VehicleItem
 import org.eln2.mc.common.content.vehicles.VehicleOptions
 import org.eln2.mc.common.content.vehicles.VehiclePartOptions
@@ -103,6 +106,21 @@ object Eln2Vehicles : ContentModule() {
         "jumper_pedestal",
         JUMPER_PEDESTAL_BLOCK,
         ::JumperPedestalBlockEntity
+    )
+
+    //#endregion
+
+    //#region Vehicle Interface
+
+    val VEHICLE_INTERFACE_OPTIONS = VehicleInterfaceOptions(reach = Quantity(3.0, METER))
+
+    val VEHICLE_INTERFACE_BLOCK = blockAndItem("vehicle_interface", ::VehicleInterfaceBlock)
+        .withSelfDrop()
+
+    val VEHICLE_INTERFACE_BLOCK_ENTITY = blockEntityOnly(
+        "vehicle_interface",
+        VEHICLE_INTERFACE_BLOCK,
+        ::VehicleInterfaceBlockEntity
     )
 
     //#endregion

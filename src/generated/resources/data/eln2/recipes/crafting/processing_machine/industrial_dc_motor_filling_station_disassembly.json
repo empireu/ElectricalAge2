@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "eln2:industrial_dc_motor_filling_station"
+    }
+  ],
+  "result": {
+    "item": "eln2:filling_station"
+  }
+}

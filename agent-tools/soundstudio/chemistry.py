@@ -239,11 +239,21 @@ def gas_compressor():
     return np.tanh(0.9 * puff + knock + motor + valves), 0.06
 
 
+def filling_station():
+    random = np.random.default_rng(1859)
+
+    # A small gear pump, with the liquid that rushes through the hose:
+    gears = (0.3 * tone(74.0) + 0.16 * tone(148.0, 0.6) + 0.06 * tone(296.0, 1.1)) * (1.0 + 0.15 * tone(9.0))
+    flow = 0.5 * looped_noise(random, 260, 1700, -0.5) * (1.0 + 0.2 * tone(1.5, 0.3))
+    hiss = 0.08 * looped_noise(random, 2400, 6200, -0.3)
+    return np.tanh(gears + flow + hiss), 0.045
+
+
 def main():
     builds = (
         birkeland_eyde_furnace, air_separator, absorption_column, hydrogen_chloride_oven, rotary_kiln,
         catalytic_reactor, acheson_furnace, hot_press, molten_salt_pot, vacuum_arc_furnace, coating_chamber,
-        gas_turbine, cobblestone_generator, gas_compressor
+        gas_turbine, cobblestone_generator, gas_compressor, filling_station
     )
 
     for build in builds:

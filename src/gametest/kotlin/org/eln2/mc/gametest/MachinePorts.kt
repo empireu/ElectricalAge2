@@ -106,6 +106,9 @@ object MachinePorts {
         single("kinetic_crusher") { Eln2Processing.CRUSHER_PRIMITIVE_KINETIC.blockAndItem.block.get() },
         single("drain") { Eln2ForgeFluids.DRAIN_BLOCK.block.get() },
         single("gas_compressor") { Eln2Processing.GAS_COMPRESSOR_PRIMITIVE_KINETIC.blockAndItem.block.get() },
+        single("kinetic_filling_station") {
+            Eln2Processing.FILLING_STATION_PRIMITIVE_KINETIC.blockAndItem.block.get()
+        },
         single("kinetic_cobblestone_generator") {
             Eln2Processing.COBBLESTONE_GENERATOR_PRIMITIVE_KINETIC.blockAndItem.block.get()
         },

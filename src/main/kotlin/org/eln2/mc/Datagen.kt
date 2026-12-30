@@ -1388,6 +1388,24 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_fluid_pipe", has(Eln2ForgeFluids.FLUID_PIPE_BLOCK.item.get()))
             .save(pWriter, resource("crafting/gas_compressor_hull"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Processing.FILLING_STATION_HULL.hullItem.get())
+            .pattern("FRF")
+            .pattern("GMG")
+            .define('F', Eln2ForgeFluids.FLUID_PIPE_BLOCK.item.get())
+            .define('R', Eln2Ingredients.RUBBER.get())
+            .define('G', Eln2Ingredients.IRON_GEAR.get())
+            .define('M', Eln2Ingredients.MACHINE_FRAME.get())
+            .unlockedBy("has_fluid_pipe", has(Eln2ForgeFluids.FLUID_PIPE_BLOCK.item.get()))
+            .save(pWriter, resource("crafting/filling_station_hull"))
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2ForgeFluids.STEEL_BARREL_BLOCK.item.get(), 2)
+            .pattern("P P")
+            .pattern("P P")
+            .pattern("PPP")
+            .define('P', taggedIngredient(Eln2Ingredients.STEEL_PLATE.get()))
+            .unlockedBy("has_steel_plate", has(Eln2Ingredients.STEEL_PLATE.get()))
+            .save(pWriter, resource("crafting/steel_barrel"))
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2ForgeFluids.BRONZE_PRESSURE_TANK_BLOCK_ITEM.get())
             .pattern("PFP")
             .pattern("PGP")
@@ -3050,6 +3068,19 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             .unlockedBy("has_armored_car", has(Eln2Vehicles.ARMORED_CAR_ITEM.get()))
             .save(pWriter, resource("crafting/jumper_pedestal"))
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Vehicles.VEHICLE_INTERFACE_BLOCK.item.get())
+            .pattern("PHP")
+            .pattern("PCP")
+            .pattern("RFP")
+            .define('P', taggedIngredient(Eln2Ingredients.IRON_PLATE.get()))
+            .define('H', Items.HOPPER)
+            .define('C', Items.CHEST)
+            .define('R', Eln2Ingredients.RUBBER.get())
+            .define('F', Eln2ForgeFluids.FLUID_PIPE_BLOCK.item.get())
+            .unlockedBy("has_buggy", has(Eln2Vehicles.BUGGY_ITEM.get()))
+            .unlockedBy("has_armored_car", has(Eln2Vehicles.ARMORED_CAR_ITEM.get()))
+            .save(pWriter, resource("crafting/vehicle_interface"))
+
         //#region Steam Turbine
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Eln2Ingredients.TURBINE_ROTOR.get())
@@ -4243,6 +4274,18 @@ class Eln2RecipeProviderDatagen(output: PackOutput) : RecipeProvider(output) {
             Eln2ForgeFluids.ALUMINIUM_PRESSURE_TANK_BLOCK_ITEM.get(), 1, 30,
             Eln2Ingredients.ALUMINIUM_PLATE.get() to 10,
             Eln2ForgeFluids.FLUID_PIPE_BLOCK.item.get() to 2
+        )
+
+        welding(
+            Eln2ForgeFluids.STEEL_GAS_CYLINDER_BLOCK.item.get(), 1, 10,
+            steelPlate to 3,
+            Eln2Ingredients.BRONZE_PLATE.get() to 1
+        )
+
+        welding(
+            Eln2ForgeFluids.ALUMINIUM_GAS_CYLINDER_BLOCK.item.get(), 1, 10,
+            Eln2Ingredients.ALUMINIUM_PLATE.get() to 3,
+            Eln2Ingredients.BRONZE_PLATE.get() to 1
         )
 
         welding(

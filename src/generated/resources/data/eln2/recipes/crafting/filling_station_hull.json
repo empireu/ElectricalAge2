@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": {
+      "item": "eln2:fluid_pipe"
+    },
+    "G": {
+      "item": "eln2:iron_gear"
+    },
+    "M": {
+      "item": "eln2:machine_frame"
+    },
+    "R": {
+      "item": "eln2:rubber"
+    }
+  },
+  "pattern": [
+    "FRF",
+    "GMG"
+  ],
+  "result": {
+    "item": "eln2:filling_station"
+  },
+  "show_notification": true
+}

@@ -1,0 +1,34 @@
+{
+    "variants": {
+        "attached=false,facing=north": {
+            "model": "eln2:block/vehicle_interface/vehicle_interface"
+        },
+        "attached=true,facing=north": {
+            "model": "eln2:block/vehicle_interface/vehicle_interface_attached"
+        },
+        "attached=false,facing=east": {
+            "model": "eln2:block/vehicle_interface/vehicle_interface",
+            "y": 90
+        },
+        "attached=true,facing=east": {
+            "model": "eln2:block/vehicle_interface/vehicle_interface_attached",
+            "y": 90
+        },
+        "attached=false,facing=south": {
+            "model": "eln2:block/vehicle_interface/vehicle_interface",
+            "y": 180
+        },
+        "attached=true,facing=south": {
+            "model": "eln2:block/vehicle_interface/vehicle_interface_attached",
+            "y": 180
+        },
+        "attached=false,facing=west": {
+            "model": "eln2:block/vehicle_interface/vehicle_interface",
+            "y": 270
+        },
+        "attached=true,facing=west": {
+            "model": "eln2:block/vehicle_interface/vehicle_interface_attached",
+            "y": 270
+        }
+    }
+}

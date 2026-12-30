@@ -412,6 +412,8 @@ object Eln2Processing : ContentModule() {
             )
         }
 
+        MenuScreens.register(FILLING_STATION_MENU.get(), ::FillingStationScreen)
+
         MenuScreens.register(COBBLESTONE_GENERATOR_MENU.get()) { menu, inventory, title ->
             BasicProgressScreen(
                 menu, inventory, title,
@@ -988,6 +990,70 @@ object Eln2Processing : ContentModule() {
         GAS_COMPRESSOR_MODEL,
         ::ProcessingMachineBlockEntityVisual
     )
+
+    //#endregion
+
+    //#region Filling Station
+
+    val FILLING_STATION_SOUND = soundEventVariableRange("filling_station")
+
+    val FILLING_STATION_MODEL = lazy {
+        ProcessingMachineCompositeModel(FlwModels.FILLING_STATION_BODY)
+    }
+
+    val FILLING_STATION_HULL = registerMachineHull("filling_station")
+
+    private const val FILLING_STATION_HEAT_SHARE = 0.1
+
+    val FILLING_STATION_PRIMITIVE_KINETIC_OPTIONS = FillingStationOptions(
+        gasFlow = 10.0, liquidFlow = 100.0, heatShare = FILLING_STATION_HEAT_SHARE
+    )
+
+    val FILLING_STATION_PRIMITIVE_KINETIC = registerMachine(
+        FILLING_STATION_HULL, PRIMITIVE_KINETIC_WORK_BOX,
+        { FillingStationBlock(it, FILLING_STATION_PRIMITIVE_KINETIC_OPTIONS) },
+        ::FillingStationBlockEntity,
+        FILLING_STATION_MODEL,
+        ::FillingStationVisual
+    )
+
+    val FILLING_STATION_BRUSHED_DC_MOTOR_OPTIONS = FillingStationOptions(
+        gasFlow = 2.0, liquidFlow = 50.0, heatShare = FILLING_STATION_HEAT_SHARE
+    )
+
+    val FILLING_STATION_BRUSHED_DC_MOTOR = registerMachine(
+        FILLING_STATION_HULL, BRUSHED_DC_MOTOR_WORK_BOX,
+        { FillingStationBlock(it, FILLING_STATION_BRUSHED_DC_MOTOR_OPTIONS) },
+        ::FillingStationBlockEntity,
+        FILLING_STATION_MODEL,
+        ::FillingStationVisual
+    )
+
+    val FILLING_STATION_STEEL_KINETIC_OPTIONS = FillingStationOptions(
+        gasFlow = 80.0, liquidFlow = 800.0, heatShare = FILLING_STATION_HEAT_SHARE
+    )
+
+    val FILLING_STATION_STEEL_KINETIC = registerMachine(
+        FILLING_STATION_HULL, STEEL_KINETIC_WORK_BOX,
+        { FillingStationBlock(it, FILLING_STATION_STEEL_KINETIC_OPTIONS) },
+        ::FillingStationBlockEntity,
+        FILLING_STATION_MODEL,
+        ::FillingStationVisual
+    )
+
+    val FILLING_STATION_INDUSTRIAL_DC_MOTOR_OPTIONS = FillingStationOptions(
+        gasFlow = 80.0, liquidFlow = 800.0, heatShare = FILLING_STATION_HEAT_SHARE
+    )
+
+    val FILLING_STATION_INDUSTRIAL_DC_MOTOR = registerMachine(
+        FILLING_STATION_HULL, INDUSTRIAL_DC_MOTOR_WORK_BOX,
+        { FillingStationBlock(it, FILLING_STATION_INDUSTRIAL_DC_MOTOR_OPTIONS) },
+        ::FillingStationBlockEntity,
+        FILLING_STATION_MODEL,
+        ::FillingStationVisual
+    )
+
+    val FILLING_STATION_MENU = menu("filling_station", ::FillingStationMenu)
 
     //#endregion
 

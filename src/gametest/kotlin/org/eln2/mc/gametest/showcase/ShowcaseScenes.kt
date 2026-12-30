@@ -1381,7 +1381,7 @@ object ShowcaseScenes {
     private var extruderPosition = BlockPos.ZERO
     private var lathePosition = BlockPos.ZERO
 
-    private fun useBlock(minecraft: Minecraft, position: BlockPos) {
+    fun useBlock(minecraft: Minecraft, position: BlockPos) {
         val server = minecraft.singleplayerServer!!
 
         server.execute {

@@ -397,6 +397,19 @@ object HandbookValues {
         "small_compressor.power" to {
             compressorPower(Eln2Processing.GAS_COMPRESSOR_BRUSHED_DC_MOTOR_OPTIONS)
         },
+        "steel_barrel.buckets" to { buckets(Eln2ForgeFluids.STEEL_BARREL_OPTIONS.volume.toDouble()) },
+        "gas_cylinder.buckets" to {
+            buckets(Eln2ForgeFluids.STEEL_GAS_CYLINDER_OPTIONS.let { it.volume * it.maxPressure })
+        },
+        "gas_cylinder.hydrogen_buckets" to {
+            buckets(Eln2ForgeFluids.STEEL_GAS_CYLINDER_OPTIONS.let { it.volume * it.maxHydrogenPressure })
+        },
+        "crude_station.liquid" to { stationFlow(Eln2Processing.FILLING_STATION_PRIMITIVE_KINETIC_OPTIONS.liquidFlow) },
+        "crude_station.gas" to { stationFlow(Eln2Processing.FILLING_STATION_PRIMITIVE_KINETIC_OPTIONS.gasFlow) },
+        "small_station.liquid" to { stationFlow(Eln2Processing.FILLING_STATION_BRUSHED_DC_MOTOR_OPTIONS.liquidFlow) },
+        "small_station.gas" to { stationFlow(Eln2Processing.FILLING_STATION_BRUSHED_DC_MOTOR_OPTIONS.gasFlow) },
+        "strong_station.liquid" to { stationFlow(Eln2Processing.FILLING_STATION_STEEL_KINETIC_OPTIONS.liquidFlow) },
+        "strong_station.gas" to { stationFlow(Eln2Processing.FILLING_STATION_STEEL_KINETIC_OPTIONS.gasFlow) },
         "large_steel_tank.buckets" to { buckets(Eln2ForgeFluids.LARGE_TANK_OPTIONS.capacity) },
         "grid_switch.max_voltage" to { short(Eln2PowerDevices.GRID_SWITCH_OPTIONS.breakdownPotential) },
 
@@ -503,6 +516,7 @@ object HandbookValues {
         "harvester.turns" to { "${Eln2Kinetic.HARVESTER_OPTIONS.shaftTurnsPerBoomTurn.roundToInt()}" },
 
         "vehicle.armor_plates" to { Eln2Vehicles.PLATES_PER_ARMOR_SLOT.toString() },
+        "vehicle_interface.reach" to { blocks(!Eln2Vehicles.VEHICLE_INTERFACE_OPTIONS.reach) },
         "jumper_pedestal.reach" to { blocks(!Eln2Vehicles.JUMPER_PEDESTAL_OPTIONS.reach) },
         "buggy.generator_potential" to { short(Eln2Vehicles.BUGGY_OPTIONS.vehicle.generator!!.potential) },
         "buggy.generator_power" to { short(Eln2Vehicles.BUGGY_OPTIONS.vehicle.generator!!.ratedPower) },
@@ -706,6 +720,8 @@ object HandbookValues {
 
         return short(Quantity((power / 100.0).roundToInt() * 100.0, WATT))
     }
+
+    private fun stationFlow(flow: Double) = "%.0f mB/s".format(flow)
 
     private fun buckets(capacity: Double) = "${(capacity / MILLIBUCKETS_PER_BUCKET).toInt()}"
 

@@ -479,6 +479,19 @@ object FlwModels {
     val GAS_COMPRESSOR_BODY = partialBlock("gas_compressor/body")
     val GAS_COMPRESSOR_WHEEL = partialBlock("gas_compressor/wheel")
 
+    val FILLING_STATION_BODY = partialBlock("filling_station/body")
+    val FILLING_STATION_ARM = partialBlock("filling_station/arm")
+    val FILLING_STATION_NOZZLE = partialBlock("filling_station/nozzle")
+
+    private val BARREL_BAND = partialBlock("fluid_container/barrel_band")
+    private val CYLINDER_BAND = partialBlock("fluid_container/cylinder_band")
+
+    val SHOWN_FLUID_CONTAINERS = mapOf(
+        "steel_barrel" to Pair(partialBlock("fluid_container/steel_barrel"), BARREL_BAND),
+        "steel_gas_cylinder" to Pair(partialBlock("fluid_container/steel_gas_cylinder"), CYLINDER_BAND),
+        "aluminium_gas_cylinder" to Pair(partialBlock("fluid_container/aluminium_gas_cylinder"), CYLINDER_BAND)
+    )
+
     //#endregion
 
     //#region Vacuum Sealing

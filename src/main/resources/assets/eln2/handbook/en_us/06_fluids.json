@@ -70,7 +70,7 @@
         },
         {
           "type": "related",
-          "pages": ["gas_storage", "flow_control", "centrifugal_pump", "distillation_modules", "steam_overview"]
+          "pages": ["gas_storage", "fluid_transport", "flow_control", "centrifugal_pump", "distillation_modules", "steam_overview"]
         }
       ]
     },
@@ -142,7 +142,88 @@
         },
         {
           "type": "related",
-          "pages": ["pipes_and_tanks", "flow_control", "ore_and_shaping"]
+          "pages": ["pipes_and_tanks", "fluid_transport", "flow_control", "ore_and_shaping"]
+        }
+      ]
+    },
+    {
+      "id": "fluid_transport",
+      "title": "Barrels and Gas Cylinders",
+      "summary": "Carry liquids and gases as items, in your pockets or in the trunk of a car.",
+      "icon": "steel_barrel",
+      "items": [
+        "steel_barrel",
+        "steel_gas_cylinder",
+        "aluminium_gas_cylinder",
+        "filling_station",
+        "primitive_kinetic_filling_station",
+        "brushed_dc_motor_filling_station",
+        "steel_kinetic_filling_station",
+        "industrial_dc_motor_filling_station"
+      ],
+      "keywords": ["barrel", "drum", "cylinder", "bottle", "transport", "carry", "filling", "station", "car", "trunk", "oil", "gas", "warehouse"],
+      "blocks": [
+        {
+          "type": "table",
+          "title": "Containers",
+          "rows": [
+            ["Steel barrel", "{steel_barrel.buckets} buckets", "One liquid"],
+            ["Steel cylinder", "{gas_cylinder.buckets} buckets", "One gas at 50 bar, hydrogen only up to {gas_cylinder.hydrogen_buckets} buckets"],
+            ["Aluminium cylinder", "{gas_cylinder.buckets} buckets", "One gas at 50 bar, also hydrogen"]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Empty containers stack, filled ones don't. You can place them, stand them up or lay them down, and stack them. The band shows the color of the content. They keep it when you break them."
+        },
+        {
+          "type": "ports",
+          "machine": "kinetic_filling_station",
+          "ports": [
+            { "sides": ["back"], "kind": "fluid", "text": "A tank or a pipe" },
+            { "sides": ["left", "right"], "kind": "shaft", "text": "A shaft, or plus and minus in the electric versions" }
+          ]
+        },
+        {
+          "type": "steps",
+          "title": "Fill containers",
+          "items": [
+            "Place the station with its **back** against a tank. It pumps out of the tank by itself. A pipe with an insertion valve works too.",
+            "Put a chest with empty containers in front of the station, below it or above it.",
+            "Give the station a shaft or a cable. It takes one container after the other and puts them back when they are full."
+          ]
+        },
+        {
+          "type": "steps",
+          "title": "Empty containers",
+          "items": [
+            "Set the switch in the menu of the station to **Empty**.",
+            "It pushes the fluid into the tank or the pipe behind it. A pressure tank needs a [compressor](gas_storage) in between."
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Flow at full speed",
+          "rows": [
+            ["Primitive kinetic", "{crude_station.liquid} of a liquid", "{crude_station.gas} of a gas"],
+            ["Brushed DC motor", "{small_station.liquid} of a liquid", "{small_station.gas} of a gas"],
+            ["Steel kinetic", "{strong_station.liquid} of a liquid", "{strong_station.gas} of a gas"],
+            ["Industrial DC motor", "{strong_station.liquid} of a liquid", "{strong_station.gas} of a gas"]
+          ]
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "The station compresses gas on its own. This takes as much power as a [gas compressor](gas_storage).",
+            "Gas leaves a cylinder by itself, without power.",
+            "A storage tank only gives gas at its **top**. Connect a pipe there to fill cylinders.",
+            "Liquids that must stay cold, such as liquid nitrogen, don't fit into a barrel.",
+            "A hopper can put containers into the station. A hopper below it only takes out finished ones."
+          ]
+        },
+        {
+          "type": "related",
+          "pages": ["pipes_and_tanks", "gas_storage", "car_loading"]
         }
       ]
     },

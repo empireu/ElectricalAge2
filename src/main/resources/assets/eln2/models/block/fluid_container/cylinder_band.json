@@ -1,0 +1,86 @@
+{
+	"credit": "Made with modelstudio",
+	"texture_size": [256, 256],
+	"textures": {"0": "eln2:block/fluid_container/fluid_container", "particle": "eln2:block/fluid_container/fluid_container"},
+	"elements": [
+		{
+			"name": "band_0",
+			"from": [7.0789, 8.6, 3.47],
+			"to": [8.9211, 10.8, 12.53],
+			"faces": {
+				"north": {"uv": [15.75, 7.5, 16.0, 7.75], "texture": "#0"},
+				"south": {"uv": [7.4375, 8.0, 7.6875, 8.25], "texture": "#0"}
+			}
+		},
+		{
+			"name": "band_1",
+			"from": [3.47, 8.612, 7.0789],
+			"to": [12.53, 10.788, 8.9211],
+			"faces": {
+				"west": {"uv": [8.9375, 8.0, 9.1875, 8.25], "texture": "#0"},
+				"east": {"uv": [8.6875, 8.0, 8.9375, 8.25], "texture": "#0"}
+			}
+		},
+		{
+			"name": "band_2",
+			"from": [7.0789, 8.624, 3.47],
+			"to": [8.9211, 10.776, 12.53],
+			"rotation": {"angle": 22.5, "axis": "y", "origin": [8.0, 8.0, 8.0]},
+			"faces": {
+				"north": {"uv": [10.1875, 8.0, 10.4375, 8.25], "texture": "#0"},
+				"south": {"uv": [10.4375, 8.0, 10.6875, 8.25], "texture": "#0"}
+			}
+		},
+		{
+			"name": "band_3",
+			"from": [3.47, 8.636, 7.0789],
+			"to": [12.53, 10.764, 8.9211],
+			"rotation": {"angle": 22.5, "axis": "y", "origin": [8.0, 8.0, 8.0]},
+			"faces": {
+				"west": {"uv": [11.9375, 8.0, 12.1875, 8.25], "texture": "#0"},
+				"east": {"uv": [11.6875, 8.0, 11.9375, 8.25], "texture": "#0"}
+			}
+		},
+		{
+			"name": "band_4",
+			"from": [7.0789, 8.648, 3.47],
+			"to": [8.9211, 10.752, 12.53],
+			"rotation": {"angle": 45.0, "axis": "y", "origin": [8.0, 8.0, 8.0]},
+			"faces": {
+				"north": {"uv": [13.1875, 8.0, 13.4375, 8.25], "texture": "#0"},
+				"south": {"uv": [13.4375, 8.0, 13.6875, 8.25], "texture": "#0"}
+			}
+		},
+		{
+			"name": "band_5",
+			"from": [3.47, 8.66, 7.0789],
+			"to": [12.53, 10.74, 8.9211],
+			"rotation": {"angle": 45.0, "axis": "y", "origin": [8.0, 8.0, 8.0]},
+			"faces": {
+				"west": {"uv": [14.9375, 8.0, 15.1875, 8.25], "texture": "#0"},
+				"east": {"uv": [14.6875, 8.0, 14.9375, 8.25], "texture": "#0"}
+			}
+		},
+		{
+			"name": "band_6",
+			"from": [7.0789, 8.672, 3.47],
+			"to": [8.9211, 10.728, 12.53],
+			"rotation": {"angle": -22.5, "axis": "y", "origin": [8.0, 8.0, 8.0]},
+			"faces": {
+				"north": {"uv": [0.0, 8.25, 0.25, 8.5], "texture": "#0"},
+				"south": {"uv": [0.25, 8.25, 0.5, 8.5], "texture": "#0"}
+			}
+		},
+		{
+			"name": "band_7",
+			"from": [3.47, 8.684, 7.0789],
+			"to": [12.53, 10.716, 8.9211],
+			"rotation": {"angle": -22.5, "axis": "y", "origin": [8.0, 8.0, 8.0]},
+			"faces": {
+				"west": {"uv": [1.75, 8.25, 2.0, 8.5], "texture": "#0"},
+				"east": {"uv": [1.5, 8.25, 1.75, 8.5], "texture": "#0"}
+			}
+		}
+	],
+	"display": {"thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "thirdperson_lefthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.4, 0.4, 0.4]}, "firstperson_lefthand": {"rotation": [0, 225, 0], "scale": [0.4, 0.4, 0.4]}, "ground": {"translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]}, "gui": {"rotation": [30, 225, 0], "scale": [0.625, 0.625, 0.625]}, "fixed": {"scale": [0.5, 0.5, 0.5]}}
+}

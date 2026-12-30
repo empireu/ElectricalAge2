@@ -389,6 +389,14 @@
             }
         ]
     },
+    "filling_station": {
+        "sounds": [
+            {
+                "name": "eln2:filling_station/filling_station",
+                "stream": false
+            }
+        ]
+    },
     "cobblestone_generator": {
         "sounds": [
             {

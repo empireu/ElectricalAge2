@@ -1,0 +1,14 @@
+{
+    "variants": {
+        "axis=y": {
+            "model": "eln2:block/fluid_container/aluminium_gas_cylinder"
+        },
+        "axis=z": {
+            "model": "eln2:block/fluid_container/aluminium_gas_cylinder_lying"
+        },
+        "axis=x": {
+            "model": "eln2:block/fluid_container/aluminium_gas_cylinder_lying",
+            "y": 90
+        }
+    }
+}

@@ -448,6 +448,55 @@ object Eln2ForgeFluids : ContentModule() {
 
     //#endregion
 
+    //#region Fluid Containers
+
+    val STEEL_BARREL_OPTIONS = FluidContainerOptions(
+        volume = 8000,
+        maxPressure = 1.0,
+        maxHydrogenPressure = 1.0,
+        radius = 6.6
+    )
+
+    val STEEL_BARREL_BLOCK = blockAndItem("steel_barrel", ::FluidContainerItem) {
+        FluidContainerBlock(STEEL_BARREL_OPTIONS)
+    }.withSelfDrop()
+
+    val STEEL_BARREL_BLOCK_ENTITY = blockEntityOnly("steel_barrel", STEEL_BARREL_BLOCK, ::FluidContainerBlockEntity)
+
+    val STEEL_GAS_CYLINDER_OPTIONS = FluidContainerOptions(
+        volume = 400,
+        maxPressure = 50.0,
+        maxHydrogenPressure = 10.0,
+        radius = 4.4
+    )
+
+    val STEEL_GAS_CYLINDER_BLOCK = blockAndItem("steel_gas_cylinder", ::FluidContainerItem) {
+        FluidContainerBlock(STEEL_GAS_CYLINDER_OPTIONS)
+    }.withSelfDrop()
+
+    val STEEL_GAS_CYLINDER_BLOCK_ENTITY = blockEntityOnly(
+        "steel_gas_cylinder", STEEL_GAS_CYLINDER_BLOCK, ::FluidContainerBlockEntity
+    )
+
+    val ALUMINIUM_GAS_CYLINDER_OPTIONS = FluidContainerOptions(
+        volume = 400,
+        maxPressure = 50.0,
+        maxHydrogenPressure = 50.0,
+        radius = 4.4
+    )
+
+    val ALUMINIUM_GAS_CYLINDER_BLOCK = blockAndItem("aluminium_gas_cylinder", ::FluidContainerItem) {
+        FluidContainerBlock(ALUMINIUM_GAS_CYLINDER_OPTIONS)
+    }.withSelfDrop()
+
+    val ALUMINIUM_GAS_CYLINDER_BLOCK_ENTITY = blockEntityOnly(
+        "aluminium_gas_cylinder", ALUMINIUM_GAS_CYLINDER_BLOCK, ::FluidContainerBlockEntity
+    )
+
+    val FLUID_CONTAINERS = listOf(STEEL_BARREL_BLOCK, STEEL_GAS_CYLINDER_BLOCK, ALUMINIUM_GAS_CYLINDER_BLOCK)
+
+    //#endregion
+
     val STEAM = basicForgeFluid("steam") {
         tintColor = MyColor(150, 240, 240, 240)
         properties {

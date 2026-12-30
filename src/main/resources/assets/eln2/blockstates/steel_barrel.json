@@ -1,0 +1,14 @@
+{
+    "variants": {
+        "axis=y": {
+            "model": "eln2:block/fluid_container/steel_barrel"
+        },
+        "axis=z": {
+            "model": "eln2:block/fluid_container/steel_barrel_lying"
+        },
+        "axis=x": {
+            "model": "eln2:block/fluid_container/steel_barrel_lying",
+            "y": 90
+        }
+    }
+}

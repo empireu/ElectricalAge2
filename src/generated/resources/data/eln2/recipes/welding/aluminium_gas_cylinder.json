@@ -1,0 +1,32 @@
+{
+  "type": "eln2:welding",
+  "duration": 200,
+  "inputItems": [
+    {
+      "options": [
+        {
+          "ingredient": {
+            "tag": "forge:plates/aluminum"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 3
+    },
+    {
+      "options": [
+        {
+          "ingredient": {
+            "tag": "forge:plates/bronze"
+          },
+          "value": 1
+        }
+      ],
+      "requiredValue": 1
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "eln2:aluminium_gas_cylinder"
+  }
+}

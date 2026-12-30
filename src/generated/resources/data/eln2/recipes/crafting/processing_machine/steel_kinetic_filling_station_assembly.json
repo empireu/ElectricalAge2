@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "eln2:filling_station"
+    },
+    {
+      "item": "eln2:steel_kinetic_work_box"
+    }
+  ],
+  "result": {
+    "item": "eln2:steel_kinetic_filling_station"
+  }
+}

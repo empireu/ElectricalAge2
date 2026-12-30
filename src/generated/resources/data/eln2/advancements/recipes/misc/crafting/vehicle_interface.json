@@ -1,0 +1,48 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_armored_car": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:armored_car"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_buggy": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eln2:buggy"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "eln2:crafting/vehicle_interface"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_buggy",
+      "has_armored_car",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "eln2:crafting/vehicle_interface"
+    ]
+  },
+  "sends_telemetry_event": false
+}

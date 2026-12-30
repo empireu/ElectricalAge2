@@ -100,6 +100,10 @@
     "eln2:brushed_dc_motor_gas_compressor",
     "eln2:steel_kinetic_gas_compressor",
     "eln2:industrial_dc_motor_gas_compressor",
+    "eln2:primitive_kinetic_filling_station",
+    "eln2:brushed_dc_motor_filling_station",
+    "eln2:steel_kinetic_filling_station",
+    "eln2:industrial_dc_motor_filling_station",
     "eln2:primitive_kinetic_cobblestone_generator",
     "eln2:brushed_dc_motor_cobblestone_generator",
     "eln2:primitive_kinetic_extruder",
@@ -244,12 +248,16 @@
     "eln2:steel_pressure_tank",
     "eln2:aluminium_pressure_tank",
     "eln2:large_steel_pressure_tank",
+    "eln2:steel_barrel",
+    "eln2:steel_gas_cylinder",
+    "eln2:aluminium_gas_cylinder",
     "eln2:gas_release",
     "eln2:drain",
     "eln2:signal_valve",
     "eln2:flow_meter",
     "eln2:flow_controller",
     "eln2:jumper_pedestal",
+    "eln2:vehicle_interface",
     "eln2:village_workshop_staging"
   ]
 }

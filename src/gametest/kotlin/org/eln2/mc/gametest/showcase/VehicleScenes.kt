@@ -4,25 +4,33 @@ import net.minecraft.client.CameraType
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
 import net.minecraft.core.Holder
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerLevel
-import net.minecraft.world.InteractionHand
 import net.minecraft.world.damagesource.DamageType
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EntityType
+import net.minecraft.world.InteractionHand
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.GameType
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.RotatedPillarBlock
+import net.minecraft.world.level.material.Fluid
+import net.minecraft.world.level.material.Fluids
 import net.minecraft.world.phys.Vec3
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.capability.IFluidHandler
 import org.eln2.mc.client.guns.GunClient
 import org.eln2.mc.client.vehicles.DashboardScreen
 import org.eln2.mc.client.vehicles.VehicleEngineSound
+import org.eln2.mc.common.blocks.BlockRegistry
+import org.eln2.mc.common.content.fluid.FluidContainerBlock
+import org.eln2.mc.common.content.fluid.FluidContainerBlockEntity
+import org.eln2.mc.common.content.fluid.FluidContainerItem
 import org.eln2.mc.common.content.guns.GunItem
 import org.eln2.mc.common.content.guns.GunProjectiles
 import org.eln2.mc.common.content.guns.GunShot
@@ -32,9 +40,11 @@ import org.eln2.mc.common.content.guns.MachineDamageSource
 import org.eln2.mc.common.content.modules.Eln2Firearms
 import org.eln2.mc.common.content.modules.Eln2ForgeFluids
 import org.eln2.mc.common.content.modules.Eln2Ingredients
+import org.eln2.mc.common.content.modules.Eln2Processing
 import org.eln2.mc.common.content.modules.Eln2ThinFilms
 import org.eln2.mc.common.content.modules.Eln2Tools
 import org.eln2.mc.common.content.modules.Eln2Vehicles
+import org.eln2.mc.common.content.processing.FillingStationBlockEntity
 import org.eln2.mc.common.content.vehicles.CarEntity
 import org.eln2.mc.common.content.vehicles.CarOptions
 import org.eln2.mc.common.content.vehicles.HelicopterEntity
@@ -42,6 +52,7 @@ import org.eln2.mc.common.content.vehicles.MotorbikeEntity
 import org.eln2.mc.common.content.vehicles.VehicleControls
 import org.eln2.mc.common.content.vehicles.VehicleEntity
 import org.eln2.mc.common.content.vehicles.VehiclePartOptions
+import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
 import org.eln2.mc.gametest.MachinePorts
 import kotlin.math.abs
 import kotlin.math.sin
@@ -642,8 +653,107 @@ object VehicleScenes {
         return@Scene { }
     }
 
+    private var stationPosition = BlockPos.ZERO
+
+    private fun openStation(minecraft: Minecraft) = ShowcaseScenes.useBlock(minecraft, stationPosition)
+
+    private val FLUID_TRANSPORT = Scene(
+        "fluid_transport",
+        listOf(
+            Shot("overview", Vec3(11.5, 4.6, 14.5), Vec3(7.0, 0.8, 5.0), 60),
+            Shot("warehouse", Vec3(5.6, 2.2, 6.6), Vec3(2.4, 0.9, 2.0), 10),
+            Shot("stations", Vec3(9.6, 2.4, 7.4), Vec3(8.4, 0.9, 3.6), 10),
+            Shot("station_side", Vec3(6.2, 1.7, 5.4), Vec3(7.5, 1.0, 3.5), 10),
+            Shot("interface", Vec3(17.4, 2.0, 2.4), Vec3(15.4, 0.6, 5.0), 10),
+            Shot("interface_station", Vec3(12.2, 2.6, 5.6), Vec3(15.0, 0.7, 3.4), 10),
+            Shot("menu", Vec3(9.6, 2.4, 7.4), Vec3(8.4, 0.9, 3.6), 20, ::openStation)
+        )
+    ) {
+        floor(22, 40)
+        player.closeContainer()
+
+        val diesel = Eln2ForgeFluids.DIESEL.get()
+        val methane = Eln2ForgeFluids.METHANE.source.get()
+        val barrel = Eln2ForgeFluids.STEEL_BARREL_BLOCK
+        val steelCylinder = Eln2ForgeFluids.STEEL_GAS_CYLINDER_BLOCK
+        val aluminiumCylinder = Eln2ForgeFluids.ALUMINIUM_GAS_CYLINDER_BLOCK
+
+        fun fill(item: Item, fluid: Fluid, amount: Int) =
+            (item as FluidContainerItem).createFilled(FluidStack(fluid, amount))
+
+        fun container(
+            x: Int, y: Int, z: Int,
+            registryItem: BlockRegistry.BlockRegistryItem<FluidContainerBlock>,
+            fluid: Fluid?,
+            axis: Direction.Axis = Direction.Axis.Y
+        ) {
+            val state = registryItem.block.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis)
+
+            level.setBlockAndUpdate(position(x, y, z), state)
+
+            if (fluid != null) {
+                (level.getBlockEntity(position(x, y, z)) as FluidContainerBlockEntity).content = FluidStack(fluid, 400)
+            }
+        }
+
+        val liquids = listOf(
+            diesel, Eln2ForgeFluids.METHANOL.source.get(), Eln2ForgeFluids.NAPHTHA.get(), Fluids.WATER,
+            Eln2ForgeFluids.CONCENTRATED_SULFURIC_ACID.source.get(), null
+        )
+
+        for (x in 0..3) {
+            for (y in 0..1) {
+                container(x, y, 0, barrel, liquids[(x + y * 2) % liquids.size])
+            }
+        }
+
+        for (x in 0..2) {
+            container(x, 0, 1, barrel, liquids[(x + 3) % liquids.size], Direction.Axis.Z)
+        }
+
+        container(0, 1, 1, barrel, diesel, Direction.Axis.Z)
+        container(3, 0, 2, steelCylinder, methane)
+        container(4, 0, 2, aluminiumCylinder, Eln2ForgeFluids.HYDROGEN.source.get())
+        container(4, 0, 1, steelCylinder, null)
+        container(4, 0, 3, steelCylinder, Eln2ForgeFluids.OXYGEN.source.get(), Direction.Axis.X)
+
+        fun station(x: Int, z: Int, machine: Eln2Processing.ProcessingMachineRegistryItem, content: ItemStack) {
+            val block = machine.blockAndItem.block.get()
+            val state = block.defaultBlockState()
+
+            MachinePorts.placeCellBlock(level, position(x, 0, z), state)
+
+            (level.getBlockEntity(position(x, 0, z)) as FillingStationBlockEntity<*>).also {
+                it.inventory.setStackInSlot(0, content)
+                it.tank.fillFractional(FractionalFluidStack(diesel, 640.0), IFluidHandler.FluidAction.EXECUTE)
+            }
+        }
+
+        val tank = Eln2ForgeFluids.IRON_TANK.blockAndItem.block.get().defaultBlockState()
+
+        MachinePorts.placeCellBlock(level, position(7, 0, 2), tank)
+        level.setBlockAndUpdate(position(7, 0, 4), Blocks.BARREL.defaultBlockState())
+        station(7, 3, Eln2Processing.FILLING_STATION_STEEL_KINETIC, fill(barrel.item.get(), diesel, 5200))
+        station(
+            9, 3, Eln2Processing.FILLING_STATION_INDUSTRIAL_DC_MOTOR,
+            fill(steelCylinder.item.get(), methane, 14_000)
+        )
+        station(11, 3, Eln2Processing.FILLING_STATION_BRUSHED_DC_MOTOR, ItemStack.EMPTY)
+        stationPosition = position(7, 0, 3)
+
+        place(checkNotNull(Eln2Vehicles.BUGGY_ENTITY.get().create(level)), 16.0, 7.0, false)
+
+        MachinePorts.placeCellBlock(level, position(15, 0, 2), tank)
+        station(15, 3, Eln2Processing.FILLING_STATION_PRIMITIVE_KINETIC, ItemStack(barrel.item.get()))
+        level.setBlockAndUpdate(
+            position(15, 0, 4), Eln2Vehicles.VEHICLE_INTERFACE_BLOCK.block.get().defaultBlockState()
+        )
+
+        return@Scene null
+    }
+
     val ALL = listOf(
         VEHICLES, HEADLIGHTS, BULLET_HOLES, ADDED_PLATES, BURNING_METAL, HELICOPTER, FLIGHT, GLASS_AND_WATER,
-        MOTORBIKE, CAR_POWER
+        MOTORBIKE, CAR_POWER, FLUID_TRANSPORT
     )
 }

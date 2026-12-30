@@ -57,7 +57,7 @@
         },
         {
           "type": "related",
-          "pages": ["motorbike", "buggy", "armored_car", "car_power", "plate_carrier", "diesel_engine", "hand_tools"]
+          "pages": ["motorbike", "buggy", "armored_car", "car_power", "car_loading", "plate_carrier", "diesel_engine", "hand_tools"]
         }
       ]
     },
@@ -108,7 +108,38 @@
         },
         {
           "type": "related",
-          "pages": ["vehicle_operation", "buggy", "armored_car", "diesel_engine"]
+          "pages": ["vehicle_operation", "car_loading", "buggy", "armored_car", "diesel_engine"]
+        }
+      ]
+    },
+    {
+      "id": "car_loading",
+      "title": "Loading a Car",
+      "summary": "A vehicle interface opens the trunk of a parked car for hoppers and item pipes, and fills up its tank.",
+      "icon": "vehicle_interface",
+      "items": ["vehicle_interface"],
+      "keywords": ["car", "trunk", "load", "unload", "interface", "hopper", "refuel", "fuel", "transport", "barrel", "cargo"],
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Place the interface where you want to park.",
+            "Park a car within {vehicle_interface.reach} of it. The lamp turns green.",
+            "Use the interface to open the trunk, or connect hoppers and item pipes to it as if it were a chest.",
+            "Connect a pipe with fuel to fill up the car."
+          ]
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "It holds nothing itself. Without a car it is empty and takes nothing.",
+            "The motorbike has no trunk, but the interface can fill it up.",
+            "A [filling station](fluid_transport) next to the interface fills or empties the barrels in the trunk."
+          ]
+        },
+        {
+          "type": "related",
+          "pages": ["vehicle_operation", "fluid_transport", "car_power"]
         }
       ]
     },

@@ -1398,7 +1398,7 @@ abstract class VehicleEntity(
         const val REPAIR_HEALTH = 30.0
         private const val MARKS_PER_REPAIR = 6
         private const val LOOK_DISTANCE = 8.0
-        private const val TRUNK_SIZE = 27
+        const val TRUNK_SIZE = 27
         private const val TRUNK_REACH = 8.0
         private const val SPEED_SMOOTHING = 0.35
         private const val INTERPOLATION_STEPS = 5
