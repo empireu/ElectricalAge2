@@ -73,15 +73,13 @@ class GunActionSound(gunner: GunnerView, event: SoundEvent) : HeldGunSound(gunne
 
 @ClientOnly
 class GunChargingSound(player: AbstractClientPlayer, event: SoundEvent) : HeldGunSound(CreatureView(player), event) {
-    var charge = 0.0
-
     private var target = 0.0f
 
     init {
         looping = true
         delay = 0
         volume = 0.01f
-        update()
+        follow()
     }
 
     fun setActive(isActive: Boolean) {
@@ -93,11 +91,6 @@ class GunChargingSound(player: AbstractClientPlayer, event: SoundEvent) : HeldGu
         }
     }
 
-    private fun update() {
-        follow()
-        pitch = (0.75 + 0.55 * charge).toFloat()
-    }
-
     override fun tick() {
         volume = Mth.approach(volume, target, FADE_STEP)
 
@@ -106,12 +99,12 @@ class GunChargingSound(player: AbstractClientPlayer, event: SoundEvent) : HeldGu
             return
         }
 
-        update()
+        follow()
     }
 
     companion object {
-        private const val FULL_VOLUME = 0.55f
-        private const val FADE_STEP = 0.11f
+        private const val FULL_VOLUME = 0.4f
+        private const val FADE_STEP = 0.04f
     }
 }
 
@@ -180,12 +173,10 @@ object GunChargingSounds {
 
         if (isActive && state.sound?.isStopped != false) {
             state.sound = GunChargingSound(player, state.gun.electric.chargingSound.get()).also {
-                it.charge = energy / capacity
                 Minecraft.getInstance().soundManager.queueTickingSound(it)
             }
         }
 
         state.sound?.setActive(isActive)
-        state.sound?.charge = energy / capacity
     }
 }

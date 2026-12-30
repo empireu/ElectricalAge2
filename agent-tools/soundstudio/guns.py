@@ -64,15 +64,6 @@ def master(signal, drive, peak, fade):
     return normalized(signal, peak)
 
 
-def seamless(signal, overlap):
-    """Crossfades the end into the beginning, so that the sound can loop."""
-    count = int(overlap * RATE)
-    fade = np.linspace(0.0, 1.0, count)
-    body = signal[:-count].copy()
-    body[:count] = body[:count] * np.sqrt(fade) + signal[-count:] * np.sqrt(1.0 - fade)
-    return body
-
-
 def coilgun_shot(seed, pitch):
     random = np.random.default_rng(seed)
     time = timeline(0.55)
@@ -94,25 +85,6 @@ def coilgun_shot(seed, pitch):
     )
 
     return master(0.35 * coils + crack + 0.5 * rush + 0.75 * thump + 0.13 * ringing, 1.5, 0.8, 0.1)
-
-
-def charging(seed):
-    """The buzz of a converter that fills the capacitors, a loop."""
-    random = np.random.default_rng(seed)
-    length = 2.0
-    time = timeline(length + 0.25)
-    hum = sum(np.sin(2.0 * np.pi * 100.0 * n * time) / n ** 0.8 for n in (1, 2, 3, 5, 7))
-    buzz = np.tanh(4.0 * np.sin(2.0 * np.pi * 200.0 * time)) * (0.7 + 0.3 * np.sin(2.0 * np.pi * 8.0 * time))
-    whine = np.sin(2.0 * np.pi * 2100.0 * time + 2.0 * np.sin(2.0 * np.pi * 6.0 * time))
-    overtone = np.sin(2.0 * np.pi * 4200.0 * time + 3.0 * np.sin(2.0 * np.pi * 5.0 * time))
-    crackle = filtered(noise(random, time) * (random.uniform(0, 1, len(time)) > 0.9985), 1800, 9000)
-
-    signal = (
-        0.42 * normalized(hum) + 0.3 * normalized(filtered(buzz, 180, 3600)) + 0.13 * whine + 0.05 * overtone
-        + 0.22 * normalized(crackle)
-    )
-
-    return normalized(seamless(signal, 0.25), 0.55)
 
 
 def shaped_noise(random, time, curve):
@@ -141,8 +113,20 @@ def electric_tone(random, time, frequency, width):
 SIZZLE = {30: -60, 400: -22, 700: -4, 1200: -2, 3000: 0, 6000: -4, 9000: -1, 13000: -3, 15500: -12, 17000: -50}
 GROWL = {30: -30, 90: -8, 160: 0, 330: -2, 560: -5, 1000: -20, 3000: -60}
 PLASMA = {30: -40, 200: -8, 500: -2, 1000: -1, 3000: 0, 8000: 0, 13000: -4, 16000: -12, 18000: -50}
+CHARGING_AIR = {20: -60, 60: -6, 120: 0, 300: -6, 700: -24, 1500: -60}
 SNAP = {30: -60, 500: -16, 1500: -9, 3000: -6, 5000: -3, 8000: 2, 11000: -1, 15000: -8, 18000: -50}
 RUMBLE = {15: -40, 28: -3, 40: 0, 70: -2, 130: -5, 300: -10, 700: -18, 1500: -34, 3000: -60}
+
+
+def charging(seed):
+    """The deep and steady hum of a converter that fills the capacitors, a loop.
+
+    Every tone fits into the loop a whole number of times, and the noise repeats by itself."""
+    random = np.random.default_rng(seed)
+    time = timeline(4.0)
+    tones = {55.0: 0.8, 110.0: 1.0, 165.0: 0.35, 220.0: 0.25, 330.0: 0.08}
+    hum = sum(level * np.sin(2.0 * np.pi * frequency * time) for frequency, level in tones.items())
+    return normalized(hum + 0.12 * shaped_noise(random, time, CHARGING_AIR), 0.5)
 
 
 def railgun_sequence(seed, length):
