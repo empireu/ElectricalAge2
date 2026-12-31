@@ -67,6 +67,19 @@ object VillageWorkshops {
             candidates.add(0, workshop)
         }
     }
+
+    @JvmStatic
+    fun arrangedCandidates(candidates: List<StructurePoolElement>, pieces: List<*>): List<StructurePoolElement> {
+        if (candidates.none { isWorkshop(it) }) {
+            return candidates
+        }
+
+        val arranged = ArrayList(candidates)
+
+        arrangeCandidates(arranged, pieces)
+
+        return arranged
+    }
 }
 
 class SetPowerCellChargeFunction(

@@ -291,6 +291,7 @@ mixin {
     config "eln2.mixins.json"
     config "eln2.mixins.sodium.json"
     config "eln2.mixins.flywheel.json"
+    config "eln2.mixins.lithostitched.json"
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
