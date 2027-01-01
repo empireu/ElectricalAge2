@@ -1,19 +1,28 @@
 package org.eln2.mc.client.vehicles
 
+import net.minecraft.client.Camera
 import net.minecraft.client.Minecraft
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance
 import net.minecraft.client.resources.sounds.SoundInstance
 import net.minecraft.sounds.SoundSource
 import net.minecraft.world.InteractionHand
+import net.minecraft.world.entity.Entity
+import net.minecraft.world.level.ClipContext
+import net.minecraft.world.phys.HitResult
+import net.minecraft.world.phys.Vec3
 import net.minecraftforge.client.event.InputEvent
 import net.minecraftforge.client.event.RenderLevelStageEvent
 import net.minecraftforge.client.event.ViewportEvent
 import org.ageseries.libage.data.*
 import org.eln2.mc.ClientOnly
+import org.eln2.mc.client.ClientClock
 import org.eln2.mc.client.render.foundation.GlassRenderTypes
 import org.eln2.mc.common.content.guns.GunItem
+import org.eln2.mc.common.content.vehicles.CarEntity
 import org.eln2.mc.common.content.vehicles.VehicleEntity
+import kotlin.math.exp
 import kotlin.math.max
+import kotlin.math.min
 
 /**
  * The vehicle of the local player is heard without a direction.
@@ -63,6 +72,15 @@ class VehicleEngineSound(private val vehicle: VehicleEntity) : AbstractTickableS
 
 @ClientOnly
 object VehicleClient {
+    private const val CHASE_CLEARANCE = 0.5
+    private const val CHASE_MARGIN = 0.2
+    private const val CHASE_APPROACH_RATE = 4.0
+    private const val CHASE_RETURN_RATE = 1.5
+    private const val SECONDS_PER_NANOSECOND = 1e-9
+
+    private var chaseDistance = 0.0
+    private var chaseTime = 0L
+
     /**
      * The largest distance of the camera behind the player, which is more than usual for a long vehicle.
      * */
@@ -71,6 +89,66 @@ object VehicleClient {
             ?: return distance
 
         return max(distance, !vehicle.options.cameraDistance)
+    }
+
+    fun chasePoint(passenger: Entity, partialTick: Float): Vec3? {
+        val car = passenger.vehicle as? CarEntity
+            ?: return null
+
+        val start = car.getPosition(partialTick).add(0.0, CHASE_CLEARANCE, 0.0)
+        val target = car.chasePoint(passenger, partialTick)
+
+        val hit = car.level().clip(
+            ClipContext(start, target, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, passenger)
+        )
+
+        if (hit.type == HitResult.Type.MISS || hit.isInside) {
+            return target
+        }
+
+        return hit.location.add(start.subtract(target).normalize().scale(CHASE_MARGIN))
+    }
+
+    fun chaseDistance(camera: Camera, distance: Double): Double {
+        val time = ClientClock.asLong
+        val elapsed = (time - chaseTime) * SECONDS_PER_NANOSECOND
+
+        chaseTime = time
+
+        if (camera.entity.vehicle !is CarEntity) {
+            chaseDistance = distance
+            return distance
+        }
+
+        val target = min(distance, distanceToLeaves(camera, distance))
+
+        val rate = if (target < chaseDistance) {
+            CHASE_APPROACH_RATE
+        }
+        else {
+            CHASE_RETURN_RATE
+        }
+
+        val change = (target - chaseDistance) * (1.0 - exp(-rate * elapsed))
+
+        chaseDistance = min(distance, chaseDistance + change)
+
+        return chaseDistance
+    }
+
+    private fun distanceToLeaves(camera: Camera, distance: Double): Double {
+        val start = camera.position
+        val end = start.subtract(Vec3(camera.lookVector).scale(distance))
+
+        val hit = camera.entity.level().clip(
+            ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, camera.entity)
+        )
+
+        if (hit.type == HitResult.Type.MISS) {
+            return distance
+        }
+
+        return max(hit.location.distanceTo(start) - CHASE_MARGIN, 0.0)
     }
 
     /**

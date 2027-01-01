@@ -4,6 +4,7 @@ import net.minecraft.network.syncher.EntityDataAccessor
 import net.minecraft.network.syncher.EntityDataSerializers
 import net.minecraft.network.syncher.SynchedEntityData
 import net.minecraft.tags.BlockTags
+import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.MoverType
@@ -27,9 +28,11 @@ import java.util.function.Supplier
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
+import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sign
+import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.math.tan
 
@@ -190,6 +193,10 @@ open class CarEntity(
     private var loadedOptions = carOptions
 
     protected val suspension = CarSuspension(carOptions.rollDampingRatio)
+
+    @ClientOnly
+    private val chaseView = ChaseView()
+
     private var previousSpeed = 0.0
 
     init {
@@ -235,6 +242,20 @@ open class CarEntity(
     override fun onServerTick(controls: VehicleControls?) {
         entityData.set(STEERING, controls?.steering?.toFloat() ?: 0.0f)
         runOver()
+    }
+
+    override fun move(pType: MoverType, pPos: Vec3) {
+        val isReportedClimb = pType == MoverType.PLAYER && pPos.y > 0.0
+
+        super.move(
+            pType,
+            if (isReportedClimb) {
+                pPos.add(0.0, CLIMBING_TOLERANCE, 0.0)
+            }
+            else {
+                pPos
+            }
+        )
     }
 
     private fun steer(steering: Double) {
@@ -344,6 +365,20 @@ open class CarEntity(
         val rest = lower(ground ?: VehiclePose.LEVEL)
 
         suspension.update(leanPose(rest, acceleration, corneringAcceleration), TICK)
+        chaseView.update(viewPoseAt(1.0f), y, TICK)
+    }
+
+    @ClientOnly
+    override fun chasePose() = chaseView.pose
+
+    @ClientOnly
+    fun chasePoint(passenger: Entity, partialTick: Float): Vec3 {
+        val yaw = Math.toRadians(getViewYRot(partialTick).toDouble())
+        val eyes = chaseView.poseAt(partialTick).transform(eyesOf(passenger))
+        val offset = rotateToWorld(eyes, Vec3(-sin(yaw), 0.0, cos(yaw)))
+        val position = getPosition(partialTick)
+
+        return Vec3(position.x + offset.x, chaseView.heightAt(partialTick) + offset.y, position.z + offset.z)
     }
 
     @ClientOnly
@@ -434,6 +469,7 @@ open class CarEntity(
         private const val SINKING_SPEED = 0.1
         private const val WATER_DRAG = 0.85
         private const val CLIMBING_EFFORT = 0.4
+        private const val CLIMBING_TOLERANCE = 1e-5
         private const val HARMFUL_SPEED = 4.0
         private const val DAMAGE_PER_SPEED = 0.8
         const val WHEEL_REACH = 1.1

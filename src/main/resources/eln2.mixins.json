@@ -9,6 +9,7 @@
     "MixinBlockPlaceContext",
     "MixinEntity",
     "MixinJigsawPlacer",
+    "MixinLeavesBlock",
     "MixinLightEngine"
   ],
   "client": [

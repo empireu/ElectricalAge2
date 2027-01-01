@@ -212,6 +212,9 @@ abstract class VehicleEntity(
 
     open fun viewPoseAt(partialTick: Float) = poseAt(partialTick)
 
+    @ClientOnly
+    protected open fun chasePose() = viewPoseAt(1.0f)
+
     open fun readControls(): VehicleControls? = controllingPassenger?.let {
         VehicleControls(it.zza.toDouble().coerceIn(-1.0, 1.0), it.xxa.toDouble().coerceIn(-1.0, 1.0))
     }
@@ -496,7 +499,7 @@ abstract class VehicleEntity(
 
     fun toWorld(point: Vec3): Vec3 = rotateToWorld(point).add(position())
 
-    private fun rotateToWorld(vector: Vec3, direction: Vec3 = heading) = Vec3(
+    protected fun rotateToWorld(vector: Vec3, direction: Vec3 = heading) = Vec3(
         direction.x * vector.z + direction.z * vector.x,
         vector.y,
         direction.z * vector.z - direction.x * vector.x
@@ -1039,15 +1042,16 @@ abstract class VehicleEntity(
 
     override fun canAddPassenger(pPassenger: Entity) = passengers.size < options.seats.size
 
+    protected fun eyesOf(passenger: Entity): Vec3 =
+        options.seats[seatOf(passenger)].position.add(0.0, passenger.myRidingOffset + passenger.eyeHeight, 0.0)
+
     override fun positionRider(pPassenger: Entity, pCallback: MoveFunction) {
         if (!hasPassenger(pPassenger)) {
             return
         }
 
-        val position = options.seats[seatOf(pPassenger)].position
         val eyeHeight = pPassenger.eyeHeight.toDouble()
-        val eyes = position.add(0.0, pPassenger.myRidingOffset + eyeHeight, 0.0)
-        val seat = toWorld(viewPoseAt(1.0f).transform(eyes).subtract(0.0, eyeHeight, 0.0))
+        val seat = toWorld(viewPoseAt(1.0f).transform(eyesOf(pPassenger)).subtract(0.0, eyeHeight, 0.0))
 
         pCallback.accept(pPassenger, seat.x, seat.y, seat.z)
         pPassenger.yRot += turnedDegrees
@@ -1062,7 +1066,15 @@ abstract class VehicleEntity(
     @ClientOnly
     private fun tiltView(player: Player) {
         val relativeYaw = Math.toRadians((player.yRot - yRot).toDouble())
-        val tilt = Math.toDegrees(viewPoseAt(1.0f).viewPitch(relativeYaw)).toFloat()
+
+        val pose = if (Minecraft.getInstance().options.cameraType.isFirstPerson) {
+            viewPoseAt(1.0f)
+        }
+        else {
+            chasePose()
+        }
+
+        val tilt = Math.toDegrees(pose.viewPitch(relativeYaw)).toFloat()
 
         player.xRot = Mth.clamp(player.xRot + tilt - viewTilt, -90.0f, 90.0f)
         viewTilt = tilt

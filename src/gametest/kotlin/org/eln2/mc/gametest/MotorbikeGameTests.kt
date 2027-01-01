@@ -1,15 +1,18 @@
 package org.eln2.mc.gametest
 
+import net.minecraft.core.BlockPos
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.world.InteractionHand
+import net.minecraft.world.entity.MoverType
 import net.minecraft.world.inventory.ChestMenu
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.GameType
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.LeavesBlock
 import net.minecraft.world.phys.Vec3
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.capability.IFluidHandler
@@ -28,6 +31,7 @@ import org.eln2.mc.common.content.vehicles.VehicleSwitch
 import org.eln2.mc.common.content.vehicles.VehicleSwitchMessage
 import org.eln2.mc.common.fluids.foundation.FluidFuelManager
 import kotlin.math.atan2
+import kotlin.math.min
 
 @GameTestHolder(MODID)
 @PrefixGameTestTemplate(false)
@@ -179,6 +183,95 @@ object MotorbikeGameTests {
         checkClose(atan2(1.0, 1.5), climbing.pitch, 0.02, "Pitch in front of a step")
         checkClose(0.0, climbing.roll, 1e-6, "Roll in front of a step")
         helper.succeed()
+    }
+
+    private fun GameTestHelper.placeLeaves(position: BlockPos) =
+        setBlock(position, Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true))
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun motorbikeRidesOverABumpUnderLowLeaves(helper: GameTestHelper) {
+        helper.pave()
+
+        for (x in 6..10) {
+            for (z in 0..11) {
+                helper.placeLeaves(arenaPosition(x, z).above(2))
+                helper.placeLeaves(arenaPosition(x, z).above(3))
+            }
+
+            for (z in 7..9) {
+                helper.setBlock(arenaPosition(x, z), Blocks.STONE)
+            }
+        }
+
+        val motorbike = helper.placeMotorbike()
+        val start = motorbike.position()
+        var isClimbing = false
+        var slowestSpeed = Double.POSITIVE_INFINITY
+
+        motorbike.controls = VehicleControls(1.0, 0.0)
+
+        helper.startSequence()
+            .thenExecuteFor(37) {
+                isClimbing = isClimbing || motorbike.y > start.y + 0.9
+
+                if (isClimbing) {
+                    slowestSpeed = min(slowestSpeed, motorbike.speed)
+                }
+            }
+            .thenExecute {
+                val way = start.z - motorbike.z
+
+                checkThat(isClimbing && way > 9.0 && slowestSpeed > 5.0) {
+                    "The motorbike rode $way m under the leaves, its lowest speed was $slowestSpeed m/s"
+                }
+            }
+            .thenSucceed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun serverAcceptsAMotorbikeThatLandsOnAStep(helper: GameTestHelper) {
+        helper.pave()
+        helper.setBlock(arenaPosition(8, 7), Blocks.STONE)
+
+        val motorbike = helper.placeMotorbike(z = 8)
+        val ground = motorbike.y
+        val start = Vec3(motorbike.x, ground + 0.25, motorbike.z)
+        val target = Vec3(start.x, ground + 1.0, start.z - 0.5)
+
+        motorbike.moveTo(start.x, start.y, start.z)
+        motorbike.setOnGround(false)
+        motorbike.move(MoverType.PLAYER, target.subtract(start).subtract(0.0, 1e-6, 0.0))
+
+        checkThat(motorbike.position().distanceTo(target) < 1e-3) {
+            "The server moved the motorbike to ${motorbike.position()} instead of $target"
+        }
+
+        helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun leavesCarryTheMotorbike(helper: GameTestHelper) {
+        helper.pave()
+
+        for (x in 7..9) {
+            for (z in 7..9) {
+                helper.placeLeaves(arenaPosition(x, z))
+            }
+        }
+
+        val motorbike = helper.placeMotorbike(z = 8)
+        val ground = motorbike.y
+
+        motorbike.moveTo(motorbike.x, ground + 2.5, motorbike.z)
+
+        helper.startSequence()
+            .thenExecuteAfter(40) {
+                checkClose(ground + 1.0, motorbike.y, 1e-3, "Height of the motorbike on the leaves")
+            }
+            .thenSucceed()
     }
 
     @GameTest(template = ARENA)

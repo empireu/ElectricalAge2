@@ -18,6 +18,7 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.GameType
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.LeavesBlock
 import net.minecraft.world.level.block.RotatedPillarBlock
 import net.minecraft.world.level.material.Fluid
 import net.minecraft.world.level.material.Fluids
@@ -55,6 +56,7 @@ import org.eln2.mc.common.content.vehicles.VehiclePartOptions
 import org.eln2.mc.common.fluids.foundation.FractionalFluidStack
 import org.eln2.mc.gametest.MachinePorts
 import kotlin.math.abs
+import kotlin.math.floor
 import kotlin.math.sin
 
 object VehicleScenes {
@@ -621,6 +623,100 @@ object VehicleScenes {
         }
     }
 
+    private const val FOREST_START = 45
+
+    private fun roughGround(z: Int) = if (z < 10) {
+        0
+    }
+    else {
+        floor(2.7 + 1.5 * sin(0.5 * z) + 1.2 * sin(0.17 * z + 1.0)).toInt()
+    }
+
+    private fun SceneBuilder.plantOak(x: Int, y: Int, z: Int) {
+        val leaves = Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true)
+
+        for ((layer, radius) in listOf(2, 2, 1, 1).withIndex()) {
+            for (offsetX in -radius..radius) {
+                for (offsetZ in -radius..radius) {
+                    level.setBlockAndUpdate(position(x + offsetX, y + 2 + layer, z + offsetZ), leaves)
+                }
+            }
+        }
+
+        for (height in 0..4) {
+            level.setBlockAndUpdate(position(x, y + height, z), Blocks.OAK_LOG.defaultBlockState())
+        }
+    }
+
+    private fun checkCalmView(name: String, maximumSwayRate: Double) {
+        val motion = ChaseViewRecorder.finish(name)
+
+        check(motion.way > 25.0) {
+            "The motorbike only rode ${motion.way} m over the $name"
+        }
+
+        check(motion.tiltRate < 30.0 && motion.liftRate < 3.0 && motion.swayRate < maximumSwayRate) {
+            "The camera whips around over the $name"
+        }
+    }
+
+    private val ROUGH_RIDE = Scene(
+        "rough_ride",
+        listOf(
+            Shot("hills", Vec3(6.0, 3.0, 0.0), Vec3(6.0, 1.6, 20.0), 130) {
+                sit(it, CameraType.THIRD_PERSON_BACK)
+                hold(it, it.options.keyUp)
+                ChaseViewRecorder.start()
+            },
+            Shot("forest", Vec3(6.0, 3.0, 0.0), Vec3(6.0, 1.6, 20.0), 130) {
+                checkCalmView("hills", 1.5)
+                ChaseViewRecorder.start()
+            },
+            Shot("parked", Vec3(-4.0, 6.0, 0.0), Vec3(6.0, 1.6, 20.0), 20) {
+                checkCalmView("forest", 6.0)
+                hold(it)
+                getOut(it)
+            }
+        )
+    ) {
+        isDriving = false
+
+        for (x in 0..12) {
+            for (z in -4..170) {
+                val ground = roughGround(z)
+
+                for (y in -1 until ground) {
+                    level.setBlockAndUpdate(position(x, y, z), Blocks.GRASS_BLOCK.defaultBlockState())
+                }
+            }
+        }
+
+        for (z in FOREST_START..160 step 7) {
+            plantOak(4, roughGround(z), z)
+            plantOak(9, roughGround(z + 3), z + 3)
+        }
+
+        val corner = Vec3.atLowerCornerOf(position(0, 0, 0))
+        val motorbike = checkNotNull(Eln2Vehicles.MOTORBIKE_ENTITY.get().create(level))
+
+        motorbike.moveTo(corner.x + 6.5, corner.y, corner.z + 2.0, 0.0f, 0.0f)
+        motorbike.tank.fill(FluidStack(Eln2ForgeFluids.NAPHTHA.get(), 150), IFluidHandler.FluidAction.EXECUTE)
+        level.addFreshEntity(motorbike)
+
+        return@Scene {
+            if (isDriving && player.vehicle == null) {
+                player.setGameMode(GameType.CREATIVE)
+                player.startRiding(motorbike, true)
+                motorbike.setIgnition(true)
+            }
+
+            if (!isDriving && player.vehicle != null) {
+                player.stopRiding()
+                player.setGameMode(GameType.SPECTATOR)
+            }
+        }
+    }
+
     private val CAR_POWER = Scene(
         "car_power",
         listOf(
@@ -754,6 +850,6 @@ object VehicleScenes {
 
     val ALL = listOf(
         VEHICLES, HEADLIGHTS, BULLET_HOLES, ADDED_PLATES, BURNING_METAL, HELICOPTER, FLIGHT, GLASS_AND_WATER,
-        MOTORBIKE, CAR_POWER, FLUID_TRANSPORT
+        MOTORBIKE, ROUGH_RIDE, CAR_POWER, FLUID_TRANSPORT
     )
 }
