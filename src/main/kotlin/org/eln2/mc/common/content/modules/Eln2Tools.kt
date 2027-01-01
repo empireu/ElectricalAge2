@@ -337,7 +337,7 @@ object Eln2Tools : ContentModule() {
     val CHAINSAW_OPTIONS = ChainsawOptions(
         storeCapacity = Quantity(30.0, KILO * JOULE),
         chargingPower = Quantity(400.0, WATT),
-        energyPerBlock = Quantity(500.0, JOULE),
+        energyPerBlock = Quantity(50.0, JOULE),
         woodSpeed = 14.0f,
         leavesSpeed = 20.0f,
         maximumLogs = 160,

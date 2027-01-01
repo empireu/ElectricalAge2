@@ -15,6 +15,9 @@ import net.minecraft.world.phys.AABB
 import net.minecraftforge.gametest.GameTestHolder
 import net.minecraftforge.gametest.PrefixGameTestTemplate
 import org.eln2.mc.MODID
+import org.eln2.mc.common.content.ChargedItem
+import org.eln2.mc.common.content.PlayerPowerManager
+import org.eln2.mc.common.content.modules.Eln2InventoryPower
 import org.eln2.mc.common.content.modules.Eln2Tools
 
 @GameTestHolder(MODID)
@@ -115,6 +118,33 @@ object ChainsawGameTests {
 
         player.leave()
         helper.succeed()
+    }
+
+    @GameTest(template = ARENA)
+    @JvmStatic
+    fun chainsawFellsATreeAfterTwoSecondsOnOneLeadAcidCell(helper: GameTestHelper) {
+        helper.placeTree(hasGrown = true)
+
+        val player = helper.placeLumberjack(0.0)
+
+        player.inventory.setItem(10, Eln2InventoryPower.LEAD_ACID_POWER_CELL.get().createStack())
+
+        helper.startSequence()
+            .thenExecuteFor(40) {
+                PlayerPowerManager.tick(player)
+                ChargedItem.onPlayerTickEnd(player)
+            }
+            .thenExecute {
+                ChargedItem.storeReceivedEnergy(player)
+                helper.cut(player, TRUNK)
+
+                checkThat(helper.countLogs() == 0) {
+                    "${helper.countLogs()} logs are left, the chainsaw has ${SAW.getEnergy(player.mainHandItem)} J"
+                }
+
+                player.leave()
+            }
+            .thenSucceed()
     }
 
     @GameTest(template = ARENA)
